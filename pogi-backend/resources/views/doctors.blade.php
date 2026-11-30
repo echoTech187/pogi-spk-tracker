@@ -131,6 +131,7 @@
               <th class="py-3 px-4">Name</th>
               <th class="py-3 px-4">SKP</th>
               <th class="py-3 px-4">Pending</th>
+              <th class="py-3 px-4 text-center">Tahun Berjalan</th>
               <th class="py-3 px-4">Pengabdian</th>
               <th class="py-3 px-4">Pelayanan</th>
               <th class="py-3 px-4">Pembelajaran</th>
@@ -661,7 +662,7 @@
         if (tbody) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="9" class="py-14 px-4 text-center">
+              <td colspan="10" class="py-14 px-4 text-center">
                 <div class="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">
                   <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
                     <span class="material-symbols-outlined text-2xl">person_off</span>
@@ -739,7 +740,21 @@
                     : `<span class="text-slate-400">—</span>`
                   }
                 </td>
-                <!-- 4. Pengabdian -->
+                <!-- 4. Tahun Berjalan -->
+                <td class="py-3 px-4 text-center">
+                  <div class="inline-flex flex-col items-center">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-tight ${
+                      (d.currentYear || 5) >= 5 
+                        ? 'bg-purple-50 text-purple-700 border border-purple-200' 
+                        : 'bg-sky-50 text-sky-700 border border-sky-200'
+                    }">
+                      <span class="w-1.5 h-1.5 rounded-full ${(d.currentYear || 5) >= 5 ? 'bg-purple-500' : 'bg-sky-500'}"></span>
+                      <span>Tahun ke-${d.currentYear || 5}</span>
+                    </span>
+                    <span class="text-[9px] font-mono text-slate-400 mt-0.5">${d.cyclePeriodLabel || 'Siklus 5 Thn'}</span>
+                  </div>
+                </td>
+                <!-- 5. Pengabdian -->
                 <td class="py-3 px-4">
                   ${renderDomainCell(stats.pengabdian.achieved, stats.pengabdian.target)}
                 </td>
@@ -807,15 +822,21 @@
                   </div>
                 </div>
 
-                <!-- SKP & Pending -->
+                <!-- SKP, Pending & Tahun Berjalan -->
                 <div class="flex items-center justify-between text-xs pt-1">
                   <div>
                     <span class="text-[10px] text-slate-400">SKP:</span>
                     <span class="font-bold text-slate-800 ml-1">${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)}</span>
                   </div>
-                  <div>
-                    <span class="text-[10px] text-slate-400">Pending:</span>
-                    <span class="font-bold text-amber-500 ml-1">${pendingVal > 0 ? formatNumberID(pendingVal) : '—'}</span>
+                  <div class="flex items-center gap-2.5">
+                    <div>
+                      <span class="text-[10px] text-slate-400">Tahun:</span>
+                      <span class="font-bold text-slate-700 ml-1">Ke-${d.currentYear || 5}</span>
+                    </div>
+                    <div>
+                      <span class="text-[10px] text-slate-400">Pending:</span>
+                      <span class="font-bold text-amber-500 ml-1">${pendingVal > 0 ? formatNumberID(pendingVal) : '—'}</span>
+                    </div>
                   </div>
                 </div>
 
@@ -1164,6 +1185,9 @@
             avatar: initials,
             lastActivity: 'Baru didaftarkan (Live Database)',
             periodLabel: periodLabel,
+            currentYear: 1,
+            currentYearLabel: 'Tahun ke-1',
+            cyclePeriodLabel: new Date().getFullYear() + '–' + (new Date().getFullYear() + 5),
             achievedCredits: 0,
             targetCredits: 160,
             pendingCredits: 0,

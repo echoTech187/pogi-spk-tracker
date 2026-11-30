@@ -83,6 +83,9 @@ class DoctorController extends Controller
                 'institutions.name as institution_name',
                 'pic.id as assigned_pic_id',
                 'pic.full_name as assigned_pic_name',
+                'period.start_date',
+                'period.end_date',
+                'period.cycle_number',
                 'period.target_total_credits',
                 'period.achieved_total_credits',
                 'period.achieved_pelayanan_credits',
@@ -138,10 +141,18 @@ class DoctorController extends Controller
         $regulationSettings = SkpRegulationSetting::getActiveSettings();
 
         // Format data dokter untuk Blade SSR dan sinkronisasi ke JavaScript
-        $formattedDoctors = $rawDoctors->map(function ($d) use ($regulationSettings) {
+        $formattedDoctors = $rawDoctors->map(function ($d) use ($regulationSettings, $now) {
             $target = (float) ($d->target_total_credits ?: $regulationSettings->target_total_credits);
             $achieved = (float) ($d->achieved_total_credits ?: 0.0);
             $pct = $target > 0 ? round(($achieved / $target) * 100, 1) : 0.0;
+
+            // Perhitungan Tahun Berjalan Siklus 5 Tahun
+            $startDate = !empty($d->start_date) ? Carbon::parse($d->start_date) : $now->copy()->subYears(4);
+            $endDate = !empty($d->end_date) ? Carbon::parse($d->end_date) : $startDate->copy()->addYears(5);
+            $elapsedMonths = min(60, max(0, $startDate->diffInMonths($now)));
+            $currentYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
+            $remainingMonths = max(0, $now->diffInMonths($endDate));
+            $yearPeriodLabel = $startDate->format('Y') . '–' . $endDate->format('Y');
 
             // Inisial nama dokter
             $words = explode(' ', preg_replace('/^(dr\.|drg\.|Prof\.|Sp\.OG|\,)/i', '', $d->full_name));
@@ -180,6 +191,12 @@ class DoctorController extends Controller
                 'assignedPicId' => $d->assigned_pic_id,
                 'status' => $cleanStatus,
                 'rawStatus' => $d->status ?: 'INCOMPLETE',
+                'startDate' => $startDate->format('d M Y'),
+                'endDate' => $endDate->format('d M Y'),
+                'currentYear' => $currentYear,
+                'currentYearLabel' => "Tahun ke-{$currentYear}",
+                'remainingMonths' => $remainingMonths,
+                'cyclePeriodLabel' => $yearPeriodLabel,
                 'achievedCredits' => $achieved,
                 'targetCredits' => $target,
                 'progressPct' => $pct,
@@ -191,7 +208,7 @@ class DoctorController extends Controller
                 'targetPelayananCredits' => (float) ($d->target_pelayanan_credits ?: $regulationSettings->target_pelayanan_credits),
                 'targetPengabdianCredits' => (float) ($d->target_pengabdian_credits ?: $regulationSettings->target_pengabdian_credits),
                 'targetPembelajaranCredits' => (float) ($d->target_pembelajaran_credits ?: $regulationSettings->target_pembelajaran_credits),
-                'targetFlexibilityCredits' => (float) ($d->target_flexibility_credits ?: $regulationSettings->target_flexibility_credits),
+                'targetFlexibilityCredits' => (float) (($d->target_flexibility_credits ?? null) ?: $regulationSettings->target_flexibility_credits),
                 'lastActivity' => $d->dashboard_updated_at ? Carbon::parse($d->dashboard_updated_at)->format('d M Y, H.i') : Carbon::now()->format('d M Y, H.i'),
                 'dashboardUpdatedAt' => $d->dashboard_updated_at ? Carbon::parse($d->dashboard_updated_at)->format('d M Y H:i') : Carbon::now()->format('d M Y H:i'),
                 'kemenkesUpdatedAt' => $d->kemenkes_updated_at ? Carbon::parse($d->kemenkes_updated_at)->format('d M Y H:i') : Carbon::now()->format('d M Y H:i'),
