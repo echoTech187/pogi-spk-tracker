@@ -1299,8 +1299,6 @@
         }
       }
 
-      // Subbidang Values (KMK No. HK.01.07/MENKES/1111/2026 atau regulasi aktif)
-      const reg = window.LIVE_SERVER_REGULATION_SETTINGS || {};
       // Perbarui Kartu Komposisi Ranah & Akumulasi Bebas
       updateDomainCards();
 
