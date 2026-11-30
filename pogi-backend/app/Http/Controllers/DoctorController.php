@@ -149,9 +149,9 @@ class DoctorController extends Controller
             // Perhitungan Tahun Berjalan Siklus 5 Tahun
             $startDate = !empty($d->start_date) ? Carbon::parse($d->start_date) : $now->copy()->subYears(4);
             $endDate = !empty($d->end_date) ? Carbon::parse($d->end_date) : $startDate->copy()->addYears(5);
-            $elapsedMonths = min(60, max(0, $startDate->diffInMonths($now)));
+            $elapsedMonths = (int) round(min(60, max(0, $startDate->diffInMonths($now))));
             $currentYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
-            $remainingMonths = max(0, $now->diffInMonths($endDate));
+            $remainingMonths = (int) round(max(0, $now->diffInMonths($endDate)));
             $yearPeriodLabel = $startDate->format('Y') . '–' . $endDate->format('Y');
 
             // Inisial nama dokter
@@ -535,8 +535,8 @@ class DoctorController extends Controller
 
         $totalCycleDays = max(1, $startCarbon->diffInDays($endCarbon));
         $elapsedDays = min($totalCycleDays, max(0, $startCarbon->diffInDays($nowCarbon)));
-        $elapsedMonths = min(60, max(0, $startCarbon->diffInMonths($nowCarbon)));
-        $remainingMonths = max(0, $nowCarbon->diffInMonths($endCarbon));
+        $elapsedMonths = (int) round(min(60, max(0, $startCarbon->diffInMonths($nowCarbon))));
+        $remainingMonths = (int) round(max(0, $nowCarbon->diffInMonths($endCarbon)));
         $currentCycleYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
 
         $targetTotal = (float) ($regulationSettings->target_total_credits ?: 160.0);

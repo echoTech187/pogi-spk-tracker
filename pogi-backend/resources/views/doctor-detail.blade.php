@@ -242,7 +242,7 @@
             </span>
           </div>
           <p class="text-xs text-slate-500">
-            Siklus Periode: <strong class="text-slate-700">{{ $ms['start_date'] }} s/d {{ $ms['end_date'] }}</strong> &bull; Posisi Saat Ini: <strong class="text-[#16b3ac]">Tahun ke-{{ $ms['current_year'] }}</strong> (Sisa {{ $ms['remaining_months'] }} bulan).
+            Siklus Periode: <strong class="text-slate-700">{{ $ms['start_date'] }} s/d {{ $ms['end_date'] }}</strong> &bull; Posisi Saat Ini: <strong class="text-[#16b3ac]">Tahun ke-{{ $ms['current_year'] }}</strong> (Sisa {{ (int) round($ms['remaining_months']) }} bulan).
           </p>
         </div>
         <div class="flex items-center gap-2 self-start md:self-auto bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
