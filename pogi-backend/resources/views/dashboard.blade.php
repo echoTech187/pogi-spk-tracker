@@ -4,7 +4,7 @@
 
 @section('content')
         <!-- Welcome Banner -->
-        <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#16b3ac] via-[#16b3ac] to-[#16b3ac] text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-[#16b3ac] via-[#16b3ac] to-[#16b3ac] text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div class="space-y-1">
             <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[11px] font-bold border border-white/10">
               <span class="material-symbols-outlined text-xs">verified</span> Standardisasi Mandatori 160 SKP / 5 Tahun
@@ -14,8 +14,8 @@
               Memantau ketercapaian kredit SKP di 3 Subbidang (Pelayanan, Pengabdian, Pembelajaran) untuk dokter Obgyn se-Indonesia. Lakukan tindak lanjut (FU) kepada Rumah Sakit jejaring dan Pengurus Cabang di daerah.
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" onclick="launchKemenkesPortal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-sm transition flex items-center gap-1.5 border border-emerald-400/40 cursor-pointer" title="Otomatis catat jam kerja/sesi Kemenkes ke log kinerja admin">
+          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
+            <button type="button" onclick="launchKemenkesPortal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5 border border-emerald-400/40 cursor-pointer" title="Otomatis catat jam kerja/sesi Kemenkes ke log kinerja admin">
               <span class="material-symbols-outlined text-base">open_in_new</span>
               <span>Akses Portal Kemenkes</span>
             </button>
@@ -23,7 +23,7 @@
         </div>
 
         <!-- 4 Primary Metric Cards (Sesuai Dashboard Asli Klien) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
           <!-- Total Doctors -->
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
             <div class="flex items-center justify-between gap-3 mb-2">
@@ -34,7 +34,7 @@
             </div>
             <div>
               <div id="metricTotalDoctors" class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $summary->totalDoctors }}</div>
-              <div class="mt-2">
+              <div class="mt-2 flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                   <span>100% Sp.OG Aktif</span>
@@ -70,7 +70,7 @@
             </div>
             <div>
               <div id="metricComplete" class="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight">{{ $summary->completeCount }}</div>
-              <div class="mt-2">
+              <div class="mt-2 flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-[11px] font-bold">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                   <span>{{ $summary->completePercentage() }}% Penuhi Target</span>
@@ -89,7 +89,7 @@
             </div>
             <div>
               <div id="metricIncomplete" class="text-2xl sm:text-3xl font-black text-amber-600 tracking-tight">{{ $summary->incompleteCount }}</div>
-              <div class="mt-2">
+              <div class="mt-2 flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-[11px] font-bold">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                   <span>{{ $summary->incompletePercentage() }}% Butuh Follow-Up</span>
@@ -247,15 +247,15 @@
 
         <!-- Doctors by province Map Card (Persis Screenshot Klien) -->
         <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div>
               <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-[#16b3ac] text-xl">map</span>
-                <h2 class="text-base font-extrabold text-slate-900">Doctors by province</h2>
+                <span class="material-symbols-outlined text-[#16b3ac] text-xl shrink-0">map</span>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Doctors by province</h2>
               </div>
               <p id="mapSubTitle" class="text-xs text-slate-500 mt-0.5">{{ $summary->totalDoctors }} doctors in 38 provinces.</p>
             </div>
-            <a href="/provinces" class="text-xs font-bold text-[#16b3ac] hover:underline flex items-center gap-1">
+            <a href="/provinces" class="text-xs font-bold text-[#16b3ac] hover:underline inline-flex items-center gap-1 self-start sm:self-auto shrink-0">
               <span>Monitoring 38 Cabang</span>
               <span class="material-symbols-outlined text-sm">open_in_new</span>
             </a>
@@ -343,15 +343,18 @@
 
         <!-- Quick Activity Log Teaser -->
         <div class="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div>
               <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
-                <span class="material-symbols-outlined text-[#16b3ac] text-lg">update</span>
-                Aktivitas Verifikasi &amp; Pengelolaan Data Terbaru
+                <span class="material-symbols-outlined text-[#16b3ac] text-lg shrink-0">update</span>
+                <span>Aktivitas Verifikasi &amp; Pengelolaan Data Terbaru</span>
               </h3>
-              <p class="text-[11px] text-slate-500">Pencatatan real-time verifikasi kredit oleh tim data pusat &amp; cabang</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Pencatatan real-time verifikasi kredit oleh tim data pusat &amp; cabang</p>
             </div>
-            <a href="/activity" class="text-xs font-bold text-[#16b3ac] hover:underline">Semua Log Aktivitas &rarr;</a>
+            <a href="/activity" class="text-xs font-bold text-[#16b3ac] hover:underline inline-flex items-center gap-1 self-start sm:self-auto shrink-0">
+              <span>Semua Log Aktivitas</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
           </div>
 
           <div id="recentActivityList" class="space-y-2.5">
@@ -377,10 +380,10 @@
 
 @section('modals')
   <!-- Modal Follow-Up Massal (Terhubung ke MySQL Live - Full Viewport Overlay z-[9999]) -->
-  <div id="fuModal" onclick="if(event.target.id === 'fuModal') closeFollowUpModal()" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10">
+  <div id="fuModal" onclick="if(event.target.id === 'fuModal') closeFollowUpModal()" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-none sm:rounded-3xl max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
       <!-- Modal Header (Sticky) -->
-      <div class="p-6 pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
+      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5">
           <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold">
             <span class="material-symbols-outlined text-xl">forward_to_inbox</span>
@@ -396,7 +399,7 @@
       </div>
 
       <!-- Modal Body (Scrollable) -->
-      <div class="p-6 flex-1 overflow-y-auto space-y-3.5 text-xs bg-white min-h-0">
+      <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-3.5 text-xs bg-white min-h-0">
         <div>
           <label class="font-bold text-slate-700 block mb-1">Target Penerima Follow-Up:</label>
           <select id="fuTarget" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
@@ -431,7 +434,7 @@
       </div>
 
       <!-- Modal Footer (Sticky) -->
-      <div class="p-4 px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
+      <div class="p-3 sm:p-4 px-4 sm:px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
         <button type="button" onclick="closeFollowUpModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
         <button type="button" id="btnSendFuSubmit" onclick="sendFollowUpAction()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 rbac-operational cursor-pointer">
           <span class="material-symbols-outlined text-sm">send</span>
