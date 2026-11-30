@@ -23,7 +23,8 @@
         <!-- Mobile Brand & Heading (Full Immersion Teal) -->
         <div class="lg:hidden flex flex-col items-center text-center mb-6">
           <div class="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/20 flex items-center justify-center p-3 shadow-md mb-3.5">
-            <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+          <img src="SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain">
+          <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
           </div>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white border border-white/25 text-[10px] font-extrabold uppercase tracking-wider mb-2">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
@@ -140,7 +141,7 @@
             <span class="material-symbols-outlined text-sm">verified</span> Standar Kepatuhan Profesi Nasional
           </span>
           <h3 class="text-2xl lg:text-3xl font-extrabold text-white leading-tight">
-            Pemenuhan Mandatori 160 SKP / 5 Tahun Dokter Obgyn
+            Pemenuhan Mandatori 160 SKP / 5 Tahun Dokter Spesialis Obstetri &amp; Ginekologi
           </h3>
           <p class="text-sm text-emerald-100/80 mt-2 leading-relaxed">
             Menyelaraskan data kepatuhan kredit pendidikan berkelanjutan bagi ribuan dokter spesialis obstetri &amp; ginekologi di seluruh faskes dan cabang daerah.
