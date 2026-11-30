@@ -282,19 +282,32 @@
     </div>
 
     <!-- 4 KARTU PEMENUHAN: 3 RANAH WAJIB + 1 AKUMULASI BEBAS (FLEKSIBILITAS) -->
-    <div>
+    <div id="sectionKomposisiRanah">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-base font-black text-slate-900">Pemenuhan Komposisi Ranah &amp; Akumulasi Bebas ({{ (int) $targetTotal }} SKP)</h2>
+            <h2 id="domainSectionTitle" class="text-base font-black text-slate-900">Pemenuhan Komposisi Ranah &amp; Akumulasi Bebas ({{ (int) $targetTotal }} SKP)</h2>
+            <span id="domainSectionYearBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white"></span>
             <span
               class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#16b3ac] border border-emerald-200">{{ $reg->regulation_name ?? 'KMK No. HK.01.07/MENKES/1111/2026' }}</span>
           </div>
-          <p class="text-xs text-slate-500">Standar resmi: Pelayanan {{ $pctPelSetting }}% (min. {{ (int) $targetPel }} SKP), Pengabdian {{ $pctPengSetting }}% (min. {{ (int) $targetPeng }} SKP), Pembelajaran {{ $pctPembSetting }}% (min. {{ (int) $targetPemb }} SKP), &amp; Akumulasi Bebas {{ $pctFleksSetting }}% (min. {{ (int) $targetFleks }} SKP)</p>
+          <p id="domainSectionSubtitle" class="text-xs text-slate-500">Standar resmi: Pelayanan {{ $pctPelSetting }}% (min. {{ (int) $targetPel }} SKP), Pengabdian {{ $pctPengSetting }}% (min. {{ (int) $targetPeng }} SKP), Pembelajaran {{ $pctPembSetting }}% (min. {{ (int) $targetPemb }} SKP), &amp; Akumulasi Bebas {{ $pctFleksSetting }}% (min. {{ (int) $targetFleks }} SKP)</p>
         </div>
-        <div class="text-left sm:text-right shrink-0">
-          <span class="text-xs font-bold text-slate-400">Target Kuartal (Q4):</span>
-          <strong id="doctorQ4TargetText" class="text-xs font-black text-[#16b3ac] ml-1">8.0 SKP / Dokter <span class="text-slate-400 font-normal">| Realisasi:</span> <span class="{{ $isComplete ? 'text-emerald-700' : 'text-rose-600' }} font-black">{{ $totalAchieved }} SKP</span></strong>
+        <div class="flex flex-col sm:items-end gap-1.5 shrink-0">
+          <!-- Toggle Mode (Tahunan vs Kumulatif jika filter tahun aktif) -->
+          <div id="domainScopeToggle" class="hidden inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg text-[10px] font-bold">
+            <button type="button" onclick="setDomainAggregationMode('annual')" id="btnScopeAnnual" class="px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-2xs transition cursor-pointer font-bold">
+              Tahun Terpilih
+            </button>
+            <button type="button" onclick="setDomainAggregationMode('cumulative')" id="btnScopeCumulative" class="px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer font-medium">
+              Kumulatif s/d Tahun Ini
+            </button>
+          </div>
+          <div class="text-left sm:text-right">
+            <strong id="doctorQ4TargetText" class="text-xs font-black text-[#16b3ac]">
+              <span class="text-slate-400 font-normal">Target Periode:</span> {{ (int) $targetTotal }} SKP <span class="text-slate-400 font-normal">| Realisasi:</span> <span class="{{ $isComplete ? 'text-emerald-700' : 'text-rose-600' }} font-black">{{ $totalAchieved }} SKP</span>
+            </strong>
+          </div>
         </div>
       </div>
 
@@ -308,7 +321,7 @@
               </div>
               <div>
                 <h3 class="font-black text-xs text-slate-900 group-hover:text-sky-700 transition">1. Pelayanan</h3>
-                <div class="text-[10px] text-slate-400">Min. {{ $pctPelSetting }}% ({{ (int) $targetPel }} SKP)</div>
+                <div id="targetPelText" class="text-[10px] text-slate-400">Min. {{ $pctPelSetting }}% ({{ (int) $targetPel }} SKP)</div>
               </div>
             </div>
             <span id="badgePelayanan"
@@ -317,7 +330,7 @@
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
             <span class="text-base font-black text-sky-950"><span id="valPelayanan">{{ $pel }}</span> <span
-                class="text-xs font-normal text-slate-400">/ {{ (int) $targetPel }} SKP</span></span>
+                id="denomPelayanan" class="text-xs font-normal text-slate-400">/ {{ (int) $targetPel }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div id="barPelayanan" class="bg-sky-500 h-2 rounded-full transition-all duration-500"
@@ -339,7 +352,7 @@
               </div>
               <div>
                 <h3 class="font-black text-xs text-slate-900 group-hover:text-amber-800 transition">2. Pengabdian</h3>
-                <div class="text-[10px] text-slate-400">Min. {{ $pctPengSetting }}% ({{ (int) $targetPeng }} SKP)</div>
+                <div id="targetPengText" class="text-[10px] text-slate-400">Min. {{ $pctPengSetting }}% ({{ (int) $targetPeng }} SKP)</div>
               </div>
             </div>
             <span id="badgePengabdian"
@@ -348,7 +361,7 @@
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
             <span class="text-base font-black text-amber-950"><span id="valPengabdian">{{ $peng }}</span> <span
-                class="text-xs font-normal text-slate-400">/ {{ (int) $targetPeng }} SKP</span></span>
+                id="denomPengabdian" class="text-xs font-normal text-slate-400">/ {{ (int) $targetPeng }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div id="barPengabdian" class="bg-amber-500 h-2 rounded-full transition-all duration-500"
@@ -371,7 +384,7 @@
               </div>
               <div>
                 <h3 class="font-black text-xs text-slate-900 group-hover:text-emerald-800 transition">3. Pembelajaran</h3>
-                <div class="text-[10px] text-slate-400">Min. {{ $pctPembSetting }}% ({{ (int) $targetPemb }} SKP)</div>
+                <div id="targetPembText" class="text-[10px] text-slate-400">Min. {{ $pctPembSetting }}% ({{ (int) $targetPemb }} SKP)</div>
               </div>
             </div>
             <span id="badgePembelajaran"
@@ -380,7 +393,7 @@
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
             <span class="text-base font-black text-emerald-950"><span id="valPembelajaran">{{ $pemb }}</span> <span
-                class="text-xs font-normal text-slate-400">/ {{ (int) $targetPemb }} SKP</span></span>
+                id="denomPembelajaran" class="text-xs font-normal text-slate-400">/ {{ (int) $targetPemb }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div id="barPembelajaran" class="bg-emerald-500 h-2 rounded-full transition-all duration-500"
@@ -403,7 +416,7 @@
               </div>
               <div>
                 <h3 class="font-black text-xs text-slate-900 group-hover:text-purple-800 transition">4. Akumulasi Bebas</h3>
-                <div class="text-[10px] text-slate-400">Min. {{ $pctFleksSetting }}% ({{ (int) $targetFleks }} SKP)</div>
+                <div id="targetFleksText" class="text-[10px] text-slate-400">Min. {{ $pctFleksSetting }}% ({{ (int) $targetFleks }} SKP)</div>
               </div>
             </div>
             <span id="badgeFleksibilitas"
@@ -412,7 +425,7 @@
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
             <span class="text-base font-black text-purple-950"><span id="valFleksibilitas">{{ $achievedFleks }}</span> <span
-                class="text-xs font-normal text-slate-400">/ {{ (int) $targetFleks }} SKP</span></span>
+                id="denomFleksibilitas" class="text-xs font-normal text-slate-400">/ {{ (int) $targetFleks }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div id="barFleksibilitas" class="bg-purple-500 h-2 rounded-full transition-all duration-500"
@@ -1264,43 +1277,8 @@
 
       // Subbidang Values (KMK No. HK.01.07/MENKES/1111/2026 atau regulasi aktif)
       const reg = window.LIVE_SERVER_REGULATION_SETTINGS || {};
-      const targetPel = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pelayanan_credits) || reg.target_pelayanan_credits || 96);
-      const targetPeng = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pengabdian_credits) || reg.target_pengabdian_credits || 3.2);
-      const targetPemb = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pembelajaran_credits) || reg.target_pembelajaran_credits || 32);
-      const targetFleks = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_flexibility_credits) || reg.target_flexibility_credits || 28.8);
-
-      if (document.getElementById('valPelayanan')) document.getElementById('valPelayanan').innerText = pel;
-      if (document.getElementById('valPengabdian')) document.getElementById('valPengabdian').innerText = peng;
-      if (document.getElementById('valPembelajaran')) document.getElementById('valPembelajaran').innerText = pemb;
-
-      // Realisasi fleksibilitas dihitung dari surplus ranah atau total kumulatif
-      const excessPel = Math.max(0, pel - targetPel);
-      const excessPeng = Math.max(0, peng - targetPeng);
-      const excessPemb = Math.max(0, pemb - targetPemb);
-      const totalExcess = Math.round((excessPel + excessPeng + excessPemb) * 10) / 10;
-      const achievedFleks = Math.min(targetFleks, Math.max(0, totalExcess));
-      if (document.getElementById('valFleksibilitas')) {
-        document.getElementById('valFleksibilitas').innerText = achievedFleks;
-      }
-
-      const pctPel = Math.min(100, Math.round((pel / targetPel) * 100));
-      const pctPeng = Math.min(100, Math.round((peng / targetPeng) * 100));
-      const pctPemb = Math.min(100, Math.round((pemb / targetPemb) * 100));
-      const pctFleks = Math.min(100, Math.round((achievedFleks / targetFleks) * 100));
-
-      if (document.getElementById('badgePelayanan')) document.getElementById('badgePelayanan').innerText = pctPel + '%';
-      if (document.getElementById('badgePengabdian')) document.getElementById('badgePengabdian').innerText = pctPeng + '%';
-      if (document.getElementById('badgePembelajaran')) document.getElementById('badgePembelajaran').innerText = pctPemb + '%';
-      if (document.getElementById('badgeFleksibilitas')) {
-        document.getElementById('badgeFleksibilitas').innerText = pctFleks + '%';
-      }
-
-      if (document.getElementById('barPelayanan')) document.getElementById('barPelayanan').style.width = pctPel + '%';
-      if (document.getElementById('barPengabdian')) document.getElementById('barPengabdian').style.width = pctPeng + '%';
-      if (document.getElementById('barPembelajaran')) document.getElementById('barPembelajaran').style.width = pctPemb + '%';
-      if (document.getElementById('barFleksibilitas')) {
-        document.getElementById('barFleksibilitas').style.width = pctFleks + '%';
-      }
+      // Perbarui Kartu Komposisi Ranah & Akumulasi Bebas
+      updateDomainCards();
 
       // Render Dynamic Logbook Activities
       renderDoctorActivities(doc.id);
@@ -1310,15 +1288,194 @@
     const currentDoctorCycleYear = {{ (int) ($ms['current_year'] ?? 1) }};
     let selectedActivityYear = currentDoctorCycleYear; // DEFAULT: mengikuti tahun berjalan logbook yang tampilnya
     let selectedActivityDomain = null;
+    let domainAggregationMode = 'annual'; // 'annual' (default tahunan) atau 'cumulative'
+
+    function setDomainAggregationMode(mode) {
+      domainAggregationMode = mode;
+      updateDomainCards();
+      
+      const btnAnnual = document.getElementById('btnScopeAnnual');
+      const btnCum = document.getElementById('btnScopeCumulative');
+      if (btnAnnual && btnCum) {
+        if (mode === 'annual') {
+          btnAnnual.className = 'px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-2xs transition cursor-pointer font-bold';
+          btnCum.className = 'px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer font-medium';
+        } else {
+          btnCum.className = 'px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-2xs transition cursor-pointer font-bold';
+          btnAnnual.className = 'px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer font-medium';
+        }
+      }
+    }
+
+    function updateDomainCards() {
+      const reg = window.LIVE_SERVER_REGULATION_SETTINGS || {};
+      const baseTargetTotal = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_total_credits) || reg.target_total_credits || 160);
+      const baseTargetPel = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pelayanan_credits) || reg.target_pelayanan_credits || 96);
+      const baseTargetPeng = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pengabdian_credits) || reg.target_pengabdian_credits || 3.2);
+      const baseTargetPemb = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pembelajaran_credits) || reg.target_pembelajaran_credits || 32);
+      const baseTargetFleks = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_flexibility_credits) || reg.target_flexibility_credits || 28.8);
+
+      const scopeToggle = document.getElementById('domainScopeToggle');
+      const titleEl = document.getElementById('domainSectionTitle');
+      const badgeEl = document.getElementById('domainSectionYearBadge');
+      const subtitleEl = document.getElementById('domainSectionSubtitle');
+      const targetTextEl = document.getElementById('doctorQ4TargetText');
+
+      let targetTotal, targetPel, targetPeng, targetPemb, targetFleks;
+      let pel = 0, peng = 0, pemb = 0;
+
+      if (selectedActivityYear === null) {
+        // Mode: Seluruh Siklus (5 Tahun)
+        if (scopeToggle) scopeToggle.classList.add('hidden');
+        if (badgeEl) badgeEl.classList.add('hidden');
+        if (titleEl) {
+          titleEl.innerHTML = `Pemenuhan Komposisi Ranah &amp; Akumulasi Bebas (${Math.round(baseTargetTotal)} SKP)`;
+        }
+        if (subtitleEl) {
+          subtitleEl.innerText = `Standar resmi 5 tahun: Pelayanan 60% (min. ${Math.round(baseTargetPel)} SKP), Pengabdian 2% (min. ${baseTargetPeng} SKP), Pembelajaran 20% (min. ${Math.round(baseTargetPemb)} SKP), & Akumulasi Bebas 18% (min. ${Math.round(baseTargetFleks)} SKP)`;
+        }
+
+        targetTotal = baseTargetTotal;
+        targetPel = baseTargetPel;
+        targetPeng = baseTargetPeng;
+        targetPemb = baseTargetPemb;
+        targetFleks = baseTargetFleks;
+
+        if (activeDoctor) {
+          pel = activeDoctor.pelayananCredits !== undefined ? activeDoctor.pelayananCredits : (activeDoctor.pelayanan?.achieved || 0);
+          peng = activeDoctor.pengabdianCredits !== undefined ? activeDoctor.pengabdianCredits : (activeDoctor.pengabdian?.achieved || 0);
+          pemb = activeDoctor.pembelajaranCredits !== undefined ? activeDoctor.pembelajaranCredits : (activeDoctor.pembelajaran?.achieved || 0);
+        }
+      } else {
+        // Mode: Berdasarkan Filter Tahun Terpilih
+        if (scopeToggle) scopeToggle.classList.remove('hidden');
+        const isCur = (selectedActivityYear === currentDoctorCycleYear);
+
+        if (badgeEl) {
+          badgeEl.classList.remove('hidden');
+          badgeEl.innerText = `Tahun ke-${selectedActivityYear}${isCur ? ' (Tahun Berjalan)' : ''}`;
+        }
+
+        if (domainAggregationMode === 'cumulative') {
+          const mult = selectedActivityYear;
+          targetTotal = Math.round((baseTargetTotal / 5) * mult * 10) / 10;
+          targetPel = Math.round((baseTargetPel / 5) * mult * 10) / 10;
+          targetPeng = Math.round((baseTargetPeng / 5) * mult * 10) / 10;
+          targetPemb = Math.round((baseTargetPemb / 5) * mult * 10) / 10;
+          targetFleks = Math.round((baseTargetFleks / 5) * mult * 10) / 10;
+
+          if (titleEl) {
+            titleEl.innerHTML = `Pemenuhan Komposisi Ranah &mdash; Kumulatif s/d Tahun ke-${selectedActivityYear} (${targetTotal} SKP)`;
+          }
+          if (subtitleEl) {
+            subtitleEl.innerText = `Target kumulatif tahun 1 s/d ${selectedActivityYear}: Pelayanan (min. ${targetPel} SKP), Pengabdian (min. ${targetPeng} SKP), Pembelajaran (min. ${targetPemb} SKP), & Bebas (min. ${targetFleks} SKP)`;
+          }
+
+          // Hitung kumulatif entri s/d selectedActivityYear
+          (LIVE_SERVER_ENTRIES || []).forEach(e => {
+            if (Number(e.cycle_year) <= Number(selectedActivityYear)) {
+              const stat = (e.status || '').toUpperCase();
+              if (stat === 'DONE' || stat === 'VERIFIED') {
+                const cr = Number(e.credits !== undefined ? e.credits : (e.credit || 0));
+                const cat = (e.category || e.domain || '').toUpperCase();
+                if (cat.includes('PELAYANAN')) pel += cr;
+                else if (cat.includes('PENGABDIAN')) peng += cr;
+                else pemb += cr;
+              }
+            }
+          });
+        } else {
+          // Annual (Tahun terpilih saja)
+          targetTotal = Math.round((baseTargetTotal / 5) * 10) / 10; // 32
+          targetPel = Math.round((baseTargetPel / 5) * 10) / 10; // 19.2
+          targetPeng = Math.round((baseTargetPeng / 5) * 10) / 10; // 0.6
+          targetPemb = Math.round((baseTargetPemb / 5) * 10) / 10; // 6.4
+          targetFleks = Math.round((baseTargetFleks / 5) * 10) / 10; // 5.8
+
+          if (titleEl) {
+            titleEl.innerHTML = `Pemenuhan Komposisi Ranah &amp; Akumulasi Bebas &mdash; Tahun ke-${selectedActivityYear} (${targetTotal} SKP)`;
+          }
+          if (subtitleEl) {
+            subtitleEl.innerText = `Proporsional Tahun ke-${selectedActivityYear}: Pelayanan 60% (min. ${targetPel} SKP), Pengabdian 2% (min. ${targetPeng} SKP), Pembelajaran 20% (min. ${targetPemb} SKP), & Bebas 18% (min. ${targetFleks} SKP)`;
+          }
+
+          // Hitung entri khusus tahun ini saja
+          (LIVE_SERVER_ENTRIES || []).forEach(e => {
+            if (Number(e.cycle_year) === Number(selectedActivityYear)) {
+              const stat = (e.status || '').toUpperCase();
+              if (stat === 'DONE' || stat === 'VERIFIED') {
+                const cr = Number(e.credits !== undefined ? e.credits : (e.credit || 0));
+                const cat = (e.category || e.domain || '').toUpperCase();
+                if (cat.includes('PELAYANAN')) pel += cr;
+                else if (cat.includes('PENGABDIAN')) peng += cr;
+                else pemb += cr;
+              }
+            }
+          });
+        }
+      }
+
+      pel = Math.round(pel * 10) / 10;
+      peng = Math.round(peng * 10) / 10;
+      pemb = Math.round(pemb * 10) / 10;
+      const totalAchieved = Math.round((pel + peng + pemb) * 10) / 10;
+
+      // Realisasi Fleksibilitas (Surplus akumulasi lintas ranah)
+      const excessPel = Math.max(0, pel - targetPel);
+      const excessPeng = Math.max(0, peng - targetPeng);
+      const excessPemb = Math.max(0, pemb - targetPemb);
+      const totalExcess = Math.round((excessPel + excessPeng + excessPemb) * 10) / 10;
+      const achievedFleks = Math.min(targetFleks, Math.max(0, totalExcess));
+
+      // Update target top right
+      if (targetTextEl) {
+        const isComp = totalAchieved >= targetTotal;
+        const targetLabel = selectedActivityYear === null 
+          ? 'Target Siklus (5 Thn):' 
+          : (domainAggregationMode === 'cumulative' ? `Target Kumulatif (s/d Thn ${selectedActivityYear}):` : `Target Tahun ke-${selectedActivityYear}:`);
+        targetTextEl.innerHTML = `<span class="text-slate-400 font-normal">${targetLabel}</span> <span class="font-extrabold text-slate-800">${targetTotal} SKP</span> <span class="text-slate-400 font-normal">| Realisasi:</span> <span class="${isComp ? 'text-emerald-700' : 'text-rose-600'} font-black">${totalAchieved} SKP</span>`;
+      }
+
+      // Update 4 Cards Values & Denominators
+      if (document.getElementById('valPelayanan')) document.getElementById('valPelayanan').innerText = pel;
+      if (document.getElementById('valPengabdian')) document.getElementById('valPengabdian').innerText = peng;
+      if (document.getElementById('valPembelajaran')) document.getElementById('valPembelajaran').innerText = pemb;
+      if (document.getElementById('valFleksibilitas')) document.getElementById('valFleksibilitas').innerText = achievedFleks;
+
+      if (document.getElementById('denomPelayanan')) document.getElementById('denomPelayanan').innerText = `/ ${targetPel} SKP`;
+      if (document.getElementById('denomPengabdian')) document.getElementById('denomPengabdian').innerText = `/ ${targetPeng} SKP`;
+      if (document.getElementById('denomPembelajaran')) document.getElementById('denomPembelajaran').innerText = `/ ${targetPemb} SKP`;
+      if (document.getElementById('denomFleksibilitas')) document.getElementById('denomFleksibilitas').innerText = `/ ${targetFleks} SKP`;
+
+      if (document.getElementById('targetPelText')) document.getElementById('targetPelText').innerText = `Min. 60% (${targetPel} SKP)`;
+      if (document.getElementById('targetPengText')) document.getElementById('targetPengText').innerText = `Min. 2% (${targetPeng} SKP)`;
+      if (document.getElementById('targetPembText')) document.getElementById('targetPembText').innerText = `Min. 20% (${targetPemb} SKP)`;
+      if (document.getElementById('targetFleksText')) document.getElementById('targetFleksText').innerText = `Min. 18% (${targetFleks} SKP)`;
+
+      const pctPel = Math.min(100, Math.round((pel / Math.max(0.1, targetPel)) * 100));
+      const pctPeng = Math.min(100, Math.round((peng / Math.max(0.1, targetPeng)) * 100));
+      const pctPemb = Math.min(100, Math.round((pemb / Math.max(0.1, targetPemb)) * 100));
+      const pctFleks = Math.min(100, Math.round((achievedFleks / Math.max(0.1, targetFleks)) * 100));
+
+      if (document.getElementById('badgePelayanan')) document.getElementById('badgePelayanan').innerText = pctPel + '%';
+      if (document.getElementById('badgePengabdian')) document.getElementById('badgePengabdian').innerText = pctPeng + '%';
+      if (document.getElementById('badgePembelajaran')) document.getElementById('badgePembelajaran').innerText = pctPemb + '%';
+      if (document.getElementById('badgeFleksibilitas')) document.getElementById('badgeFleksibilitas').innerText = pctFleks + '%';
+
+      if (document.getElementById('barPelayanan')) document.getElementById('barPelayanan').style.width = pctPel + '%';
+      if (document.getElementById('barPengabdian')) document.getElementById('barPengabdian').style.width = pctPeng + '%';
+      if (document.getElementById('barPembelajaran')) document.getElementById('barPembelajaran').style.width = pctPemb + '%';
+      if (document.getElementById('barFleksibilitas')) document.getElementById('barFleksibilitas').style.width = pctFleks + '%';
+    }
 
     function filterActivitiesByYear(yearNum) {
       selectedActivityYear = yearNum;
       updateInteractiveFilterUI();
+      updateDomainCards();
       renderDoctorActivities();
-      const logbookPane = document.getElementById('pane-logbook');
-      if (logbookPane) {
-        switchDetailTab('logbook');
-        logbookPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const section = document.getElementById('sectionKomposisiRanah') || document.getElementById('pane-logbook');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
 
@@ -1341,6 +1498,7 @@
       selectedActivityYear = currentDoctorCycleYear; // Kembali ke tahun berjalan
       selectedActivityDomain = null;
       updateInteractiveFilterUI();
+      updateDomainCards();
       renderDoctorActivities();
     }
 
