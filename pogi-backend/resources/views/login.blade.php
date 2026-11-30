@@ -22,7 +22,7 @@
         
         <!-- Mobile Brand & Heading (Full Immersion Teal) -->
         <div class="lg:hidden flex flex-col items-center text-center mb-6">
-          <div class="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/20 flex items-center justify-center p-3 shadow-md mb-3.5">
+          <div class="w-40 h-20 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/20 flex items-center justify-center p-3 shadow-md mb-3.5">
           <img src="SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain">
           <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
           </div>
@@ -125,7 +125,8 @@
 
       <!-- Top Header Brand -->
       <div class="flex items-center gap-4 relative z-10">
-        <div class="w-14 h-14 flex items-center justify-center shrink-0">
+        <div class="w-28 h-14 flex items-center justify-center shrink-0">
+          <img src="SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain">
           <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
         </div>
         <div>
