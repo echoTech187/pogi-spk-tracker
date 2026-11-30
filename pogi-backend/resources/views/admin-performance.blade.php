@@ -183,32 +183,31 @@
         </div>
       </div>
 
-      <!-- Table Wrapper with Touch Scroll -->
-      <div class="space-y-2">
-        <div class="text-[11px] text-slate-400 sm:hidden flex items-center justify-end gap-1">
-          <span class="material-symbols-outlined text-xs text-[#16b3ac]">swipe</span>
-          <span>Geser tabel ke samping</span>
-        </div>
-        <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
-          <table class="w-full text-left text-xs whitespace-nowrap min-w-[760px]">
-            <thead class="bg-slate-50 border-y border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
-              <tr>
-                <th class="py-3 px-3.5 text-center">Peringkat</th>
-                <th class="py-3 px-3">Personil Admin</th>
-                <th class="py-3 px-3 text-center">Dokter Binaan</th>
-                <th class="py-3 px-3 text-center">Berkas Diproses</th>
-                <th class="py-3 px-3 text-center">Rata-Rata SLA</th>
-                <th class="py-3 px-3 text-center">Akurasi Kemenkes</th>
-                <th class="py-3 px-3 text-center">Dokter Complete</th>
-                <th class="py-3 px-3 text-center">Skor Kinerja</th>
-                <th class="py-3 px-3 text-center">Aksi Manajemen</th>
-              </tr>
-            </thead>
-            <tbody id="adminLeaderboardBody" class="divide-y divide-slate-100 font-medium">
-              <!-- Rendered dynamically via JS -->
-            </tbody>
-          </table>
-        </div>
+      <!-- Mobile Card View (md:hidden) -->
+      <div id="adminLeaderboardMobileList" class="md:hidden space-y-3">
+        <!-- Rendered dynamically via JS -->
+      </div>
+
+      <!-- Desktop Table View (hidden md:block) -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left text-xs whitespace-nowrap">
+          <thead class="bg-slate-50 border-y border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
+            <tr>
+              <th class="py-3 px-3.5 text-center">Peringkat</th>
+              <th class="py-3 px-3">Personil Admin</th>
+              <th class="py-3 px-3 text-center">Dokter Binaan</th>
+              <th class="py-3 px-3 text-center">Berkas Diproses</th>
+              <th class="py-3 px-3 text-center">Rata-Rata SLA</th>
+              <th class="py-3 px-3 text-center">Akurasi Kemenkes</th>
+              <th class="py-3 px-3 text-center">Dokter Complete</th>
+              <th class="py-3 px-3 text-center">Skor Kinerja</th>
+              <th class="py-3 px-3 text-center">Aksi Manajemen</th>
+            </tr>
+          </thead>
+          <tbody id="adminLeaderboardBody" class="divide-y divide-slate-100 font-medium">
+            <!-- Rendered dynamically via JS -->
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -608,94 +607,188 @@
 
     function renderLeaderboardTable(admins) {
       const tbody = document.getElementById('adminLeaderboardBody');
-      if (!tbody) return;
+      const mList = document.getElementById('adminLeaderboardMobileList');
+      if (!tbody && !mList) return;
 
       if (!admins || admins.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="9" class="py-14 px-4 text-center">
-              <div class="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">
-                <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
-                  <span class="material-symbols-outlined text-2xl">person_off</span>
-                </div>
-                <div class="font-bold text-sm text-slate-800">Belum Ada Data Personil Admin</div>
-                <p class="text-xs text-slate-500 leading-relaxed">
-                  Tidak ditemukan personil admin yang sesuai dengan kriteria pencarian atau filter tier kinerja yang dipilih.
-                </p>
-                <button type="button" onclick="openRebalanceModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
-                  <span class="material-symbols-outlined text-sm">balance</span>
-                  <span>Buka Tool Seimbangkan Beban</span>
-                </button>
+        const emptyHtml = `
+          <div class="py-12 px-4 text-center">
+            <div class="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">
+              <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
+                <span class="material-symbols-outlined text-2xl">person_off</span>
               </div>
-            </td>
-          </tr>
+              <div class="font-bold text-sm text-slate-800">Belum Ada Data Personil Admin</div>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Tidak ditemukan personil admin yang sesuai dengan kriteria pencarian atau filter tier kinerja yang dipilih.
+              </p>
+            </div>
+          </div>
         `;
+        if (mList) mList.innerHTML = emptyHtml;
+        if (tbody) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="9" class="py-14 px-4 text-center">
+                <div class="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">
+                  <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
+                    <span class="material-symbols-outlined text-2xl">person_off</span>
+                  </div>
+                  <div class="font-bold text-sm text-slate-800">Belum Ada Data Personil Admin</div>
+                  <p class="text-xs text-slate-500 leading-relaxed">
+                    Tidak ditemukan personil admin yang sesuai dengan kriteria pencarian atau filter tier kinerja yang dipilih.
+                  </p>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
         return;
       }
 
-      tbody.innerHTML = admins.map((a, idx) => {
-        const rank = idx + 1;
-        let rankBadge = `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 font-black text-xs inline-flex items-center justify-center">${rank}</span>`;
-        if (rank === 1) rankBadge = `<span class="w-6 h-6 rounded-full bg-amber-400 text-amber-950 font-black text-xs inline-flex items-center justify-center shadow-xs">#1</span>`;
-        else if (rank === 2) rankBadge = `<span class="w-6 h-6 rounded-full bg-slate-300 text-slate-900 font-black text-xs inline-flex items-center justify-center shadow-xs">#2</span>`;
-        else if (rank === 3) rankBadge = `<span class="w-6 h-6 rounded-full bg-amber-700 text-white font-black text-xs inline-flex items-center justify-center shadow-xs">#3</span>`;
+      // Render Mobile Card List View
+      if (mList) {
+        mList.innerHTML = admins.map((a, idx) => {
+          const rank = idx + 1;
+          let rankBadge = `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 font-black text-xs inline-flex items-center justify-center">${rank}</span>`;
+          if (rank === 1) rankBadge = `<span class="w-6 h-6 rounded-full bg-amber-400 text-amber-950 font-black text-xs inline-flex items-center justify-center shadow-xs">#1</span>`;
+          else if (rank === 2) rankBadge = `<span class="w-6 h-6 rounded-full bg-slate-300 text-slate-900 font-black text-xs inline-flex items-center justify-center shadow-xs">#2</span>`;
+          else if (rank === 3) rankBadge = `<span class="w-6 h-6 rounded-full bg-amber-700 text-white font-black text-xs inline-flex items-center justify-center shadow-xs">#3</span>`;
 
-        return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-3.5 text-center">${rankBadge}</td>
-            <td class="py-3 px-3">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl ${a.avatarBg} flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
-                  ${a.avatar}
+          return `
+            <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+              <!-- Top Row: Rank, Admin Info, Score -->
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="shrink-0">
+                    ${rankBadge}
+                  </div>
+                  <div class="w-9 h-9 rounded-xl ${a.avatarBg} flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+                    ${a.avatar}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-slate-900 text-sm truncate">${a.name}</div>
+                    <div class="text-[11px] text-slate-400 font-medium">${a.role}</div>
+                  </div>
                 </div>
-                <div>
-                  <div class="font-bold text-slate-900">${a.displayName}</div>
-                  <div class="text-[10px] text-slate-400">${a.role}</div>
+                <div class="shrink-0 text-right">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-black border font-mono ${a.tierBadgeClass}">${a.overallScore} / 100</span>
+                  <span class="text-[9px] text-slate-500 font-bold block mt-0.5">${a.tier}</span>
                 </div>
               </div>
-            </td>
-            <td class="py-3 px-3 text-center">
-              <div class="font-mono font-black text-slate-900 text-xs">${a.doctorCount} Dokter</div>
-              <div class="text-[10px] text-slate-400 font-medium">Beban ${Math.round((a.doctorCount / 200) * 100)}%</div>
-            </td>
-            <td class="py-3 px-3 text-center font-mono font-bold text-slate-800">
-              ${a.processedDocs} <span class="text-[10px] text-slate-400">Berkas</span>
-            </td>
-            <td class="py-3 px-3 text-center">
-              <span class="font-mono font-black text-[#16b3ac] text-xs">${a.avgSla} Jam</span>
-              <div class="text-[10px] text-emerald-600 font-bold">&check; Target &lt; 24 Jam</div>
-            </td>
-            <td class="py-3 px-3 text-center">
-              <span class="font-mono font-black text-slate-900 text-xs">${a.approvalRate}%</span>
-              <div class="text-[10px] text-slate-400">${a.rejections} Reject</div>
-            </td>
-            <td class="py-3 px-3 text-center">
-              <span class="font-mono font-black text-slate-900 text-xs">${a.completeCount} / ${a.doctorCount}</span>
-              <div class="text-[10px] text-slate-500 font-bold font-mono">(${a.complianceRate}%)</div>
-            </td>
-            <td class="py-3 px-3 text-center">
-              <div class="inline-flex flex-col items-center">
-                <span class="px-2.5 py-1 rounded-full text-xs font-black border font-mono ${a.tierBadgeClass}">${a.overallScore} / 100</span>
-                <span class="text-[9px] text-slate-500 font-bold mt-0.5">${a.tier}</span>
+
+              <!-- 4 Key Metrics Grid -->
+              <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Dokter Binaan</div>
+                  <div class="font-mono font-black text-slate-900 text-xs mt-0.5">${a.doctorCount} Dokter</div>
+                  <div class="text-[10px] text-slate-400 font-medium">Beban ${Math.round((a.doctorCount / 200) * 100)}%</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Kecepatan SLA</div>
+                  <div class="font-mono font-black text-[#16b3ac] text-xs mt-0.5">${a.avgSla} Jam</div>
+                  <div class="text-[10px] text-emerald-600 font-bold">&check; Target &lt; 24 Jam</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Akurasi Kemenkes</div>
+                  <div class="font-mono font-black text-slate-900 text-xs mt-0.5">${a.approvalRate}%</div>
+                  <div class="text-[10px] text-slate-400">${a.rejections} Reject</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Kepatuhan Q4</div>
+                  <div class="font-mono font-black text-slate-900 text-xs mt-0.5">${a.completeCount} / ${a.doctorCount}</div>
+                  <div class="text-[10px] text-slate-500 font-bold font-mono">(${a.complianceRate}%)</div>
+                </div>
               </div>
-            </td>
-            <td class="py-3 px-3 text-center">
-              <div class="inline-flex items-center gap-1.5">
-                <button type="button" onclick="showAdminDetailModal('${a.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
-                  <span class="material-symbols-outlined text-xs">visibility</span>
-                  <span>Rincian</span>
-                </button>
-                ${IS_SUPER_ADMIN ? `
-                <button type="button" onclick="openAdminDoctorTransferModal('${a.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 border border-emerald-200/80 cursor-pointer shadow-2xs">
-                  <span class="material-symbols-outlined text-xs">swap_horiz</span>
-                  <span>Alihkan Tugas</span>
-                </button>
-                ` : ''}
+
+              <!-- Actions & Processed Docs Count -->
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                <div class="text-slate-500 text-[11px]">
+                  Diproses: <strong class="text-slate-800 font-mono">${a.processedDocs}</strong> berkas
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="showAdminDetailModal('${a.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
+                    <span class="material-symbols-outlined text-xs">visibility</span>
+                    <span>Rincian</span>
+                  </button>
+                  ${IS_SUPER_ADMIN ? `
+                  <button type="button" onclick="openAdminDoctorTransferModal('${a.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 border border-emerald-200/80 cursor-pointer shadow-2xs">
+                    <span class="material-symbols-outlined text-xs">swap_horiz</span>
+                    <span>Alihkan</span>
+                  </button>
+                  ` : ''}
+                </div>
               </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Desktop Table View
+      if (tbody) {
+        tbody.innerHTML = admins.map((a, idx) => {
+          const rank = idx + 1;
+          let rankBadge = `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 font-black text-xs inline-flex items-center justify-center">${rank}</span>`;
+          if (rank === 1) rankBadge = `<span class="w-6 h-6 rounded-full bg-amber-400 text-amber-950 font-black text-xs inline-flex items-center justify-center shadow-xs">#1</span>`;
+          else if (rank === 2) rankBadge = `<span class="w-6 h-6 rounded-full bg-slate-300 text-slate-900 font-black text-xs inline-flex items-center justify-center shadow-xs">#2</span>`;
+          else if (rank === 3) rankBadge = `<span class="w-6 h-6 rounded-full bg-amber-700 text-white font-black text-xs inline-flex items-center justify-center shadow-xs">#3</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-3.5 text-center">${rankBadge}</td>
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-xl ${a.avatarBg} flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+                    ${a.avatar}
+                  </div>
+                  <div>
+                    <div class="font-bold text-slate-900">${a.displayName}</div>
+                    <div class="text-[10px] text-slate-400">${a.role}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <div class="font-mono font-black text-slate-900 text-xs">${a.doctorCount} Dokter</div>
+                <div class="text-[10px] text-slate-400 font-medium">Beban ${Math.round((a.doctorCount / 200) * 100)}%</div>
+              </td>
+              <td class="py-3 px-3 text-center font-mono font-bold text-slate-800">
+                ${a.processedDocs} <span class="text-[10px] text-slate-400">Berkas</span>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <span class="font-mono font-black text-[#16b3ac] text-xs">${a.avgSla} Jam</span>
+                <div class="text-[10px] text-emerald-600 font-bold">&check; Target &lt; 24 Jam</div>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <span class="font-mono font-black text-slate-900 text-xs">${a.approvalRate}%</span>
+                <div class="text-[10px] text-slate-400">${a.rejections} Reject</div>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <span class="font-mono font-black text-slate-900 text-xs">${a.completeCount} / ${a.doctorCount}</span>
+                <div class="text-[10px] text-slate-500 font-bold font-mono">(${a.complianceRate}%)</div>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <div class="inline-flex flex-col items-center">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-black border font-mono ${a.tierBadgeClass}">${a.overallScore} / 100</span>
+                  <span class="text-[9px] text-slate-500 font-bold mt-0.5">${a.tier}</span>
+                </div>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" onclick="showAdminDetailModal('${a.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
+                    <span class="material-symbols-outlined text-xs">visibility</span>
+                    <span>Rincian</span>
+                  </button>
+                  ${IS_SUPER_ADMIN ? `
+                  <button type="button" onclick="openAdminDoctorTransferModal('${a.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 border border-emerald-200/80 cursor-pointer shadow-2xs">
+                    <span class="material-symbols-outlined text-xs">swap_horiz</span>
+                    <span>Alihkan Tugas</span>
+                  </button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
     }
 
     function filterAdminTable() {
