@@ -242,7 +242,7 @@ class DoctorController extends Controller
                 'targetPengabdianCredits' => (float) ($d->target_pengabdian_credits ?: $regulationSettings->target_pengabdian_credits),
                 'targetPembelajaranCredits' => (float) ($d->target_pembelajaran_credits ?: $regulationSettings->target_pembelajaran_credits),
                 'targetFlexibilityCredits' => (float) (($d->target_flexibility_credits ?? null) ?: $regulationSettings->target_flexibility_credits),
-                'lastActivity' => $d->dashboard_updated_at ? Carbon::parse($d->dashboard_updated_at)->format('d M Y, H.i') : Carbon::now()->format('d M Y, H.i'),
+                'lastActivity' => $d->kemenkes_updated_at ? Carbon::parse($d->kemenkes_updated_at)->format('d M Y, H.i') : Carbon::now()->format('d M Y, H.i'),
                 'dashboardUpdatedAt' => $d->dashboard_updated_at ? Carbon::parse($d->dashboard_updated_at)->format('d M Y H:i') : Carbon::now()->format('d M Y H:i'),
                 'kemenkesUpdatedAt' => $d->kemenkes_updated_at ? Carbon::parse($d->kemenkes_updated_at)->format('d M Y H:i') : Carbon::now()->format('d M Y H:i'),
             ];

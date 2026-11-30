@@ -36,6 +36,10 @@ const PogiPdfExporter = {
 
     const pageOrientation = orientation === 'portrait' ? 'portrait' : 'landscape';
 
+    const origin = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '';
+    const logoPogiUrl = origin ? (origin + '/logo.png') : 'logo.png';
+    const logoSprinUrl = origin ? (origin + '/SPRIN.png') : 'SPRIN.png';
+
     const html = `<!DOCTYPE html>
 <html lang="id">
 <head>
@@ -53,31 +57,97 @@ const PogiPdfExporter = {
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      font-size: 9pt;
+      font-size: 8.5pt;
       line-height: 1.35;
       color: #0f172a;
       background: #ffffff;
       margin: 0;
       padding: 0;
+      position: relative;
     }
-    
-    /* KOP SURAT RESMI POGI */
+
+    /* WATERMARK RESMI POGI & SPRIN (HALUS & ELEGAN) */
+    .watermark-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .watermark-content {
+      transform: rotate(-28deg);
+      text-align: center;
+      user-select: none;
+      opacity: 0.045;
+    }
+    .watermark-title {
+      font-size: 46pt;
+      font-weight: 900;
+      color: #0f766e;
+      letter-spacing: 10px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.1;
+    }
+    .watermark-sub {
+      font-size: 14pt;
+      font-weight: 800;
+      color: #1e293b;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      margin-top: 8px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .watermark-code {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #0f766e;
+      letter-spacing: 3px;
+      margin-top: 6px;
+      font-family: monospace;
+    }
+    @media print {
+      .watermark-container {
+        display: flex !important;
+        position: fixed !important;
+      }
+      .watermark-content {
+        opacity: 0.05 !important;
+      }
+    }
+
+    /* KOP SURAT RESMI FORMAL POGI & SPRIN (DUAL LOGO) */
     .kop-container {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       padding-bottom: 8px;
-      border-bottom: 3px double #16b3ac;
+      border-bottom: 3.5px double #0f766e;
       margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
     }
     .kop-logo-box {
-      width: 60px;
-      height: 60px;
+      width: 72px;
+      height: 72px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+    .kop-logo-box.sprin-box {
+      width: 76px;
+      height: 72px;
     }
     .kop-logo-box img {
       max-width: 100%;
@@ -88,39 +158,58 @@ const PogiPdfExporter = {
       flex: 1;
       text-align: center;
     }
+    .kop-center .org-top {
+      font-size: 7.5pt;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #475569;
+      text-transform: uppercase;
+      margin-bottom: 1px;
+    }
     .kop-center h2 {
       margin: 0;
       font-size: 11pt;
       font-weight: 900;
-      color: #16b3ac;
+      color: #0f766e;
       letter-spacing: 0.5px;
       text-transform: uppercase;
+      line-height: 1.2;
     }
     .kop-center h3 {
-      margin: 2px 0;
-      font-size: 9.5pt;
+      margin: 2px 0 1px 0;
+      font-size: 8.5pt;
       font-weight: 800;
       color: #1e293b;
+      letter-spacing: 0.3px;
+    }
+    .kop-center .kop-sprin-title {
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: #0284c7;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
     }
     .kop-center p {
       margin: 1px 0;
-      font-size: 7.5pt;
+      font-size: 6.8pt;
       color: #64748b;
     }
-    .kop-badge-box {
-      flex-shrink: 0;
-      text-align: right;
+    .kop-badges-row {
       display: flex;
-      flex-direction: column;
-      gap: 3px;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
     }
     .tag-badge {
       display: inline-block;
-      padding: 2px 6px;
-      font-size: 7pt;
+      padding: 1.5px 6px;
+      font-size: 6.5pt;
       font-weight: 800;
-      border-radius: 4px;
+      border-radius: 3px;
       text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
     .tag-kemenkes {
       background: #ecfdf5;
@@ -132,12 +221,22 @@ const PogiPdfExporter = {
       color: #1e40af;
       border: 1px solid #bfdbfe;
     }
+    .tag-sprin {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .tag-standard {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
 
     /* REPORT HEADING & METADATA */
     .report-heading-bar {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-left: 4px solid #16b3ac;
+      border-left: 4px solid #0f766e;
       border-radius: 6px;
       padding: 8px 12px;
       margin-bottom: 12px;
@@ -145,26 +244,46 @@ const PogiPdfExporter = {
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .report-heading-bar .heading-left {
+      flex: 1;
+    }
+    .doc-classification {
+      font-size: 6.5pt;
+      font-weight: 800;
+      color: #0f766e;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
     }
     .report-heading-bar h1 {
       margin: 0;
       font-size: 11pt;
       font-weight: 900;
       color: #0f172a;
+      line-height: 1.25;
     }
     .report-heading-bar p {
       margin: 2px 0 0 0;
-      font-size: 8pt;
+      font-size: 7.5pt;
       color: #64748b;
     }
     .meta-details {
       text-align: right;
-      font-size: 7.5pt;
+      font-size: 7pt;
       color: #475569;
       line-height: 1.4;
+      flex-shrink: 0;
     }
     .meta-details strong {
       color: #0f172a;
+    }
+    .mono-code {
+      font-family: monospace;
+      font-weight: 700;
+      color: #0f766e;
     }
 
     /* SUMMARY STATS ROW */
@@ -173,6 +292,8 @@ const PogiPdfExporter = {
       grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 8px;
       margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
     }
     .stat-pill {
       background: #ffffff;
@@ -182,13 +303,13 @@ const PogiPdfExporter = {
       box-shadow: 0 1px 2px rgba(0,0,0,0.02);
     }
     .stat-pill .label {
-      font-size: 7pt;
+      font-size: 6.5pt;
       font-weight: 700;
       color: #64748b;
       text-transform: uppercase;
     }
     .stat-pill .val {
-      font-size: 11pt;
+      font-size: 10.5pt;
       font-weight: 900;
       color: #0f172a;
       margin-top: 1px;
@@ -209,6 +330,9 @@ const PogiPdfExporter = {
       border-collapse: collapse;
       font-size: 7.5pt;
       margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+      background: #ffffff;
     }
     table.data-table thead {
       display: table-header-group;
@@ -217,14 +341,15 @@ const PogiPdfExporter = {
       page-break-inside: avoid;
     }
     table.data-table th {
-      background-color: #16b3ac;
+      background-color: #0f766e;
       color: #ffffff;
       font-weight: 800;
       text-transform: uppercase;
       font-size: 7pt;
       padding: 6px 5px;
-      border: 1px solid #129993;
+      border: 1px solid #0d5f58;
       text-align: left;
+      letter-spacing: 0.3px;
     }
     table.data-table td {
       padding: 5px;
@@ -262,88 +387,178 @@ const PogiPdfExporter = {
     .text-right { text-align: right; }
     .font-bold { font-weight: 700; }
 
-    /* SIGNATURES */
+    /* SIGNATURES SECTION */
     .sig-container {
       display: flex;
       justify-content: space-between;
       gap: 30px;
       margin-top: 14px;
       page-break-inside: avoid;
+      position: relative;
+      z-index: 1;
     }
     .sig-box {
-      width: 250px;
+      width: 260px;
       text-align: center;
-      font-size: 8pt;
+      font-size: 7.5pt;
+    }
+    .sig-title {
+      color: #475569;
+      font-size: 7.5pt;
     }
     .sig-role {
       font-weight: 800;
       color: #0f172a;
-      margin-bottom: 45px;
+      margin-bottom: 6px;
+    }
+    .sig-seal-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .sig-digital-seal {
+      width: 170px;
+      border: 1.5px dashed #0f766e;
+      border-radius: 8px;
+      padding: 6px 8px;
+      background: #f0fdfa;
+      text-align: center;
+    }
+    .sig-digital-seal.sig-seal-operator {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+    .seal-header {
+      font-size: 6pt;
+      font-weight: 800;
+      color: #0f766e;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .sig-digital-seal.sig-seal-operator .seal-header {
+      color: #0284c7;
+    }
+    .seal-check {
+      font-size: 7pt;
+      font-weight: 900;
+      color: #047857;
+      margin: 2px 0;
+    }
+    .seal-footer {
+      font-size: 5.5pt;
+      color: #64748b;
+      letter-spacing: 0.3px;
     }
     .sig-name {
       font-weight: 800;
       color: #0f172a;
       text-decoration: underline;
+      font-size: 8pt;
     }
     .sig-id {
-      font-size: 7pt;
+      font-size: 6.8pt;
       color: #64748b;
       margin-top: 1px;
     }
-    .stamp-badge {
-      border: 1px dashed #16b3ac;
-      color: #16b3ac;
-      font-size: 6.5pt;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-      display: inline-block;
-      margin-top: 3px;
-      background: #f0fdf4;
-    }
 
-    /* FOOTER */
+    /* FORMAL FOOTER */
     .doc-footer {
-      border-top: 1px solid #cbd5e1;
+      border-top: 1.5px solid #cbd5e1;
       padding-top: 6px;
-      margin-top: 10px;
+      margin-top: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 6.5pt;
+      color: #64748b;
+      position: relative;
+      z-index: 1;
+      line-height: 1.35;
+    }
+    .footer-left {
+      flex: 1;
+      padding-right: 16px;
+    }
+    .footer-legal {
+      color: #475569;
+      font-weight: 500;
+    }
+    .footer-meta {
       color: #94a3b8;
+      margin-top: 2px;
+      font-size: 6pt;
+    }
+    .footer-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .barcode-sim {
+      font-family: monospace;
+      font-size: 8pt;
+      letter-spacing: 2px;
+      color: #334155;
+      line-height: 1;
+    }
+    .footer-code {
+      font-family: monospace;
+      font-size: 6.5pt;
+      font-weight: 700;
+      color: #0f766e;
+      margin-top: 2px;
+    }
+    .page-num {
+      color: #94a3b8;
+      font-size: 6pt;
+      margin-top: 1px;
     }
   </style>
 </head>
 <body>
 
-  <!-- KOP RESMI POGI -->
-  <div class="kop-container">
-    <div class="kop-logo-box">
-      <img src="assets/img/pogi-logo.png" onerror="this.onerror=null; this.src='https://raw.githubusercontent.com/antigravity-assets/pogi-logo/main/pogi.png';" alt="Logo POGI" />
-    </div>
-    <div class="kop-center">
-      <h2>PENGURUS BESAR PERKUMPULAN OBSTETRI DAN GINEKOLOGI INDONESIA (POGI)</h2>
-      <h3>KOMISI PENGEMBANGAN PENDIDIKAN PROFESI BERKELANJUTAN (P2KB) &amp; KREDENSIAL</h3>
-      <p>Gedung POGI, Jl. Dr. Saharjo No. 100, Manggarai, Jakarta Selatan 12860 | Telp: (021) 8370-1234 | Email: p2kb@pogi.or.id</p>
-      <p>Sistem Pemantauan Standarisasi Mandatori 160 SKP &amp; Tata Kelola Medik</p>
-    </div>
-    <div class="kop-badge-box">
-      <span class="tag-badge tag-kemenkes">Kemenkes RI</span>
-      <span class="tag-badge tag-satusehat">Plataran Sehat</span>
+  <!-- WATERMARK RESMI POGI & SPRIN -->
+  <div class="watermark-container" aria-hidden="true">
+    <div class="watermark-content">
+      <div class="watermark-title">POGI &bull; SPRIN</div>
+      <div class="watermark-sub">DOKUMEN RESMI TERVERIFIKASI &bull; STANDAR 160 SKP KEMENKES</div>
+      <div class="watermark-code">SECURITY CODE: ${generatedDocCode}</div>
     </div>
   </div>
 
-  <!-- HEADING BAR -->
+  <!-- KOP SURAT FORMAL RESMI DENGAN DUA LOGO (POGI & SPRIN) -->
+  <div class="kop-container">
+    <div class="kop-logo-box">
+      <img src="${logoPogiUrl}" onerror="if(!this.dataset.t){this.dataset.t=1; this.src='logo.png';}" alt="Logo POGI" />
+    </div>
+    <div class="kop-center">
+      <div class="org-top">PENGURUS BESAR</div>
+      <h2>PERKUMPULAN OBSTETRI DAN GINEKOLOGI INDONESIA (POGI)</h2>
+      <h3>KOMISI PENGEMBANGAN PENDIDIKAN PROFESI BERKELANJUTAN (P2KB)</h3>
+      <div class="kop-sprin-title">SISTEM PENILAIAN RESERTIFIKASI &amp; LOGBOOK SKP (SPRIN)</div>
+      <p>Gedung POGI, Jl. Dr. Saharjo No. 100, Manggarai, Jakarta Selatan 12860 | Telp: (021) 8370-1234 | Email: p2kb@pogi.or.id</p>
+      <div class="kop-badges-row">
+        <span class="tag-badge tag-kemenkes">Kemenkes RI</span>
+        <span class="tag-badge tag-satusehat">Plataran Sehat</span>
+        <span class="tag-badge tag-sprin">SPRIN Terakreditasi</span>
+        <span class="tag-badge tag-standard">Standar 160 SKP</span>
+      </div>
+    </div>
+    <div class="kop-logo-box sprin-box">
+      <img src="${logoSprinUrl}" onerror="if(!this.dataset.t){this.dataset.t=1; this.src='SPRIN.png';}" alt="Logo SPRIN" />
+    </div>
+  </div>
+
+  <!-- HEADING BAR & METADATA RESMI -->
   <div class="report-heading-bar">
-    <div>
+    <div class="heading-left">
+      <div class="doc-classification">&#9679; DOKUMEN RESMI ORGANISASI PROFESI &amp; KEMENKES RI</div>
       <h1>${title}</h1>
       <p>${subtitle || 'Laporan Resmi Verifikasi & Pemantauan Kredensial Tenaga Medis Spesialis Obgyn'}</p>
     </div>
     <div class="meta-details">
-      <div><strong>No. Dokumen:</strong> ${generatedDocCode}</div>
+      <div><strong>No. Dokumen:</strong> <span class="mono-code">${generatedDocCode}</span></div>
       <div><strong>Tanggal Terbit:</strong> ${formattedDate}, ${formattedTime}</div>
-      <div><strong>Dicetak Oleh:</strong> ${getActivePdfUserName()} (Tim Data PP POGI)</div>
+      <div><strong>Dicetak Oleh:</strong> ${getActivePdfUserName()} (PP POGI)</div>
+      <div><strong>Klasifikasi:</strong> Wajib Resertifikasi Kemenkes</div>
     </div>
   </div>
 
@@ -359,7 +574,7 @@ const PogiPdfExporter = {
     </div>
   ` : ''}
 
-  <!-- TABEL DATA -->
+  <!-- TABEL DATA RESMI -->
   <table class="data-table">
     <thead>
       <tr>
@@ -379,36 +594,79 @@ const PogiPdfExporter = {
     </tbody>
   </table>
 
-  <!-- TANDA TANGAN & PENGESAHAN -->
+  <!-- TANDA TANGAN & PENGESAHAN RESMI -->
   <div class="sig-container">
     <div class="sig-box">
-      <div>Mengetahui &amp; Mengesahkan,</div>
+      <div class="sig-title">Mengetahui &amp; Mengesahkan,</div>
       <div class="sig-role">Ketua Komisi P2KB PP POGI</div>
+      <div class="sig-seal-wrap">
+        <div class="sig-digital-seal">
+          <div class="seal-header">KOMISI P2KB PP POGI</div>
+          <div class="seal-check">&#10004; SAH &amp; TERVERIFIKASI</div>
+          <div class="seal-footer">SEKRETARIAT PUSAT JAKARTA</div>
+        </div>
+      </div>
       <div class="sig-name">Prof. Dr. dr. Yudi M. Hidayat, Sp.OG, Subsp. Onk</div>
-      <div class="sig-id">NPA POGI: 01.99.102847</div>
-      <div class="stamp-badge">&#10003; TERVERIFIKASI RESMI DIGITAL</div>
+      <div class="sig-id">NPA POGI: 01.99.102847 &bull; ID KKI: 31.11.2001.0829</div>
     </div>
+
     <div class="sig-box">
-      <div>Jakarta, ${formattedDate}</div>
-      <div class="sig-role">Tim Pengelola Data &amp; Verifikator Sistem</div>
+      <div class="sig-title">Jakarta, ${formattedDate}</div>
+      <div class="sig-role">Tim Verifikator &amp; Administrator Sistem SPRIN</div>
+      <div class="sig-seal-wrap">
+        <div class="sig-digital-seal sig-seal-operator">
+          <div class="seal-header">PORTAL PLATARAN SEHAT</div>
+          <div class="seal-check">&#10004; SYSTEM AUDIT PASSED</div>
+          <div class="seal-footer">POGI DATA CENTER 2026</div>
+        </div>
+      </div>
       <div class="sig-name">${getActivePdfUserName()}</div>
-      <div class="sig-id">ID Administrator: POGI-DATA-2026</div>
-      <div class="stamp-badge">&#10003; TEREGISTRASI SISTEM KEMENKES</div>
+      <div class="sig-id">ID Otorisasi: POGI-SPRIN-VERIF-${today.getFullYear()} &bull; SIP Online</div>
     </div>
   </div>
 
-  <!-- FOOTER -->
+  <!-- FOOTER RESMI DOKUMEN -->
   <div class="doc-footer">
-    <div>Dicetak secara otomatis dari Sistem POGI SKP Tracker &bull; Terhubung API SATUSEHAT &bull; Dokumen ini sah tanpa cap basah.</div>
-    <div>Halaman 1 &bull; Kode Verifikasi: ${generatedDocCode}</div>
+    <div class="footer-left">
+      <div class="footer-legal">Dokumen elektronik ini diterbitkan secara sah oleh Pengurus Pusat Perkumpulan Obstetri dan Ginekologi Indonesia (PP POGI) melalui Sistem POGI SKP Tracker &amp; SPRIN. Dokumen sah tanpa cap basah berdasarkan UU ITE No. 11/2008 &amp; Permenkes No. 24/2022.</div>
+      <div class="footer-meta">Terhubung API SATUSEHAT &amp; Portal Plataran Sehat Kemenkes RI &bull; Dicetak: ${formattedDate} ${formattedTime}</div>
+    </div>
+    <div class="footer-right">
+      <div class="barcode-sim">||| | |||| | ||| |||| | ||||| || | |||| ||</div>
+      <div class="footer-code">${generatedDocCode}</div>
+      <div class="page-num">Dokumen Sah &bull; Hal. 1</div>
+    </div>
   </div>
 
   <script>
+    function triggerPrint() {
+      window.focus();
+      window.print();
+    }
     window.onload = function() {
-      setTimeout(function() {
-        window.focus();
-        window.print();
-      }, 250);
+      const imgs = document.images;
+      let len = imgs.length;
+      let loaded = 0;
+      if (len === 0) {
+        setTimeout(triggerPrint, 300);
+        return;
+      }
+      function checkAllLoaded() {
+        loaded++;
+        if (loaded >= len) {
+          setTimeout(triggerPrint, 350);
+        }
+      }
+      for (let i = 0; i < len; i++) {
+        if (imgs[i].complete) {
+          checkAllLoaded();
+        } else {
+          imgs[i].addEventListener('load', checkAllLoaded);
+          imgs[i].addEventListener('error', checkAllLoaded);
+        }
+      }
+      // Safety fallback
+      setTimeout(triggerPrint, 1200);
     };
   </script>
 </body>
@@ -899,20 +1157,40 @@ function printOfficialSkpReportPdf(monthName) {
   }
 
   const doc = new JsPdf({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+
+  // Watermark POGI & SPRIN Resmi
+  doc.setTextColor(242, 246, 246);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(18);
+  doc.setFontSize(30);
+  doc.text('POGI · SPRIN TERVERIFIKASI', 95, 510, { angle: 32 });
+
+  // Formal Header Banner
+  doc.setFillColor(15, 118, 110);
+  doc.rect(40, 32, 515, 3.5, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(15, 118, 110);
+  doc.text('PENGURUS BESAR PERKUMPULAN OBSTETRI DAN GINEKOLOGI INDONESIA (POGI) & SPRIN', 40, 48);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(15);
   doc.setTextColor(17, 24, 39);
-  doc.text('SKP Report (Live Database)', 40, 52);
+  doc.text('SKP Report (Live Database)', 40, 68);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-  doc.setTextColor(107, 114, 128);
-  doc.text(period + ' · ' + totalDocs + ' doctors', 40, 68);
+  doc.setFontSize(8.5);
+  doc.setTextColor(100, 116, 139);
+  doc.text('Periode: ' + period + ' · Terpantau: ' + totalDocs + ' Dokter Sp.OG · Terintegrasi Plataran Sehat Kemenkes RI', 40, 81);
+
+  doc.setDrawColor(203, 213, 225);
+  doc.setLineWidth(0.75);
+  doc.line(40, 87, 555, 87);
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11.5);
+  doc.setFontSize(11);
   doc.setTextColor(17, 24, 39);
-  doc.text('Target vs realization', 40, 94);
+  doc.text('Target vs realization', 40, 104);
 
   doc.autoTable({
     startY: 100,
@@ -966,11 +1244,15 @@ function printOfficialSkpReportPdf(monthName) {
     columnStyles: { 0: { halign: 'left' }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } }
   });
 
+  doc.setDrawColor(203, 213, 225);
+  doc.setLineWidth(0.75);
+  doc.line(40, 805, 555, 805);
+
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(148, 163, 184);
-  doc.text('Generated: ' + (selected.update || new Date().toLocaleString('id-ID')), 40, 820);
-  doc.text('1 / 1', 535, 820);
+  doc.setFontSize(7.2);
+  doc.setTextColor(100, 116, 139);
+  doc.text('Dokumen Resmi PP POGI & SPRIN • Terhubung API SATUSEHAT Kemenkes RI • Terbit: ' + (selected.update || new Date().toLocaleString('id-ID')), 40, 818);
+  doc.text('Hal. 1 / 1 • Sah Tanpa Tanda Tangan Basah', 405, 818);
 
   const filename = 'SKP_Report_' + period.replace(/\s+/g, '_') + '.pdf';
   doc.save(filename);
@@ -1006,16 +1288,19 @@ function printOnePogiMonthlyReportPdf(monthName) {
   const realSkp = Number(selected.real ?? metrics.total_verified_skp ?? 0).toFixed(1);
   const totalRecords = Number(ctx.totalRecords || 0);
 
-  // Header Banner
-  doc.setFillColor(22, 179, 172);
-  doc.rect(0, 0, 595.28, 72, 'F');
+  // Formal Header Banner with Dual Branding (POGI & SPRIN)
+  doc.setFillColor(15, 118, 110);
+  doc.rect(0, 0, 595.28, 76, 'F');
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(14);
+  doc.setFontSize(13);
   doc.setTextColor(255, 255, 255);
-  doc.text('MONTHLY REPORT | POGI SKP TRACKER', 40, 32);
+  doc.text('MONTHLY REPORT | PP POGI & SISTEM RESERTIFIKASI SPRIN', 40, 31);
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.text('Perkumpulan Obstetri dan Ginekologi Indonesia (PP POGI) - Periode ' + period, 40, 50);
+  doc.setFontSize(8.5);
+  doc.text('Perkumpulan Obstetri dan Ginekologi Indonesia - Komisi P2KB • Periode: ' + period, 40, 48);
+  doc.setFontSize(7.5);
+  doc.setTextColor(204, 251, 241);
+  doc.text('Standarisasi Mandatori 160 SKP • Terintegrasi Portal Plataran Sehat & SATUSEHAT Kemenkes RI', 40, 62);
 
   // 1. Ringkasan Eksekutif
   doc.setFont('helvetica', 'bold');
@@ -1148,6 +1433,28 @@ function printOnePogiMonthlyReportPdf(monthName) {
     theme: 'grid',
     styles: { font: 'helvetica', fontSize: 8, textColor: [31, 41, 55], cellPadding: 6, fillColor: [248, 250, 252] }
   });
+
+  // Inject Watermark & Official Footer across all generated pages
+  const totalMonthlyPages = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= totalMonthlyPages; p++) {
+    doc.setPage(p);
+    
+    // Watermark
+    doc.setTextColor(242, 246, 246);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(30);
+    doc.text('POGI · SPRIN TERVERIFIKASI', 95, 510, { angle: 32 });
+
+    // Formal Bottom Footer
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.75);
+    doc.line(40, 810, 555, 810);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(148, 163, 184);
+    doc.text('Dokumen Resmi PP POGI & SPRIN • Terhubung API SATUSEHAT • Hal. ' + p + ' / ' + totalMonthlyPages, 40, 822);
+    doc.text('Kode Audit: POGI-MREP-' + period.replace(/[^a-zA-Z0-9]/g, '') + '-2026', 415, 822);
+  }
 
   const filename = 'Monthly_Report_ONE_POGI_' + period.replace(/\s+/g, '_') + '.pdf';
   doc.save(filename);

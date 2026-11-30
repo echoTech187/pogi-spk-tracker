@@ -2995,8 +2995,13 @@
 
           <!-- Certificate Header -->
           <div class="text-center space-y-1 border-b border-amber-300 pb-4">
-            <div class="w-16 h-16 mx-auto p-1 flex items-center justify-center">
-              <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+            <div class="flex items-center justify-center gap-6">
+              <div class="w-14 h-14 p-1 flex items-center justify-center">
+                <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+              </div>
+              <div class="w-14 h-14 p-1 flex items-center justify-center">
+                <img src="SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain">
+              </div>
             </div>
             <div class="text-[11px] font-extrabold tracking-widest text-slate-700 uppercase">PENGURUS BESAR PERKUMPULAN OBSTETRI DAN GINEKOLOGI INDONESIA (PP POGI)</div>
             <div class="text-[10px] font-bold text-[#16b3ac] uppercase tracking-wider">KOLEGIUM OBSTETRI DAN GINEKOLOGI INDONESIA</div>
@@ -3349,8 +3354,8 @@
             <div class="text-[10px] text-slate-600 font-medium">INDONESIAN SOCIETY OF OBSTETRICS AND GYNECOLOGY</div>
             <div class="text-[9px] text-slate-400">Kompleks Perkantoran PP POGI, Jl. Kramat Sentiong No. 49, Jakarta Pusat 10450</div>
           </div>
-          <div class="w-14 h-14 shrink-0 flex items-center justify-center border border-slate-200 rounded-xl bg-slate-50">
-            <span class="material-symbols-outlined text-[#16b3ac] text-3xl">verified_user</span>
+          <div class="w-16 h-16 shrink-0 p-1 flex items-center justify-center">
+            <img src="SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain">
           </div>
         </div>
         <div class="border-t border-slate-900 -mt-2 mb-4"></div>
