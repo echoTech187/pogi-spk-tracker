@@ -64,6 +64,8 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         $targetPengabdian = round((float) ($periodAggregates->target_pengabdian ?? 8.0), 1);
         $targetPembelajaran = round((float) ($periodAggregates->target_pembelajaran ?? 72.0), 1);
         $targetTotal = round((float) ($periodAggregates->target_total ?? 160.0), 1);
+        $targetFleksibilitas = max(0, round($targetTotal - ($targetPelayanan + $targetPengabdian + $targetPembelajaran), 1));
+        $avgFleksibilitasPct = min(100.0, round(($avgProgressPct * 0.15), 1));
 
         // Province Stats for Interactive Map & Ranking
         $provinceRows = DB::table('provinces')
@@ -170,6 +172,8 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             targetPengabdian: $targetPengabdian,
             targetPembelajaran: $targetPembelajaran,
             targetTotal: $targetTotal,
+            targetFleksibilitas: $targetFleksibilitas,
+            avgFleksibilitasPct: $avgFleksibilitasPct,
         );
     }
 

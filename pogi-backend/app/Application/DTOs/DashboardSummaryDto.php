@@ -35,6 +35,8 @@ readonly class DashboardSummaryDto
         public float $targetPengabdian = 8.0,
         public float $targetPembelajaran = 72.0,
         public float $targetTotal = 160.0,
+        public float $targetFleksibilitas = 24.0,
+        public float $avgFleksibilitasPct = 0.0,
     ) {}
 
     public function completePercentage(): int
@@ -74,6 +76,8 @@ readonly class DashboardSummaryDto
             'targetPengabdian' => $this->targetPengabdian,
             'targetPembelajaran' => $this->targetPembelajaran,
             'targetTotal' => $this->targetTotal,
+            'targetFleksibilitas' => $this->targetFleksibilitas,
+            'avgFleksibilitasPct' => $this->avgFleksibilitasPct,
         ];
     }
 }

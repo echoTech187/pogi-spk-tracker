@@ -111,7 +111,7 @@
             </span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <!-- Pelayanan -->
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
               <div class="flex items-center justify-between mb-2">
@@ -158,6 +158,22 @@
                 <div class="progress-bar-pembelajaran h-2 rounded-full" style="width: {{ min(100, $summary->avgPembelajaranPct) }}%"></div>
               </div>
               <div class="text-[10px] text-slate-500 mt-2">PIT POGI, simposium ilmiah, workshop USG terakreditasi</div>
+            </div>
+
+            <!-- Akumulasi Bebas (Fleksibilitas) -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-purple-600 text-lg">extension</span>
+                  <span class="font-extrabold text-xs text-slate-900">4. Akumulasi Bebas</span>
+                </div>
+                <span class="text-[11px] font-bold text-purple-800 bg-purple-100 px-2 py-0.5 rounded">Min {{ (int) ($summary->targetFleksibilitas ?? 24) }} SKP</span>
+              </div>
+              <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgProgressPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata)</span></div>
+              <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
+                <div class="bg-purple-500 h-2 rounded-full transition-all duration-500" style="width: {{ min(100, $summary->avgProgressPct) }}%"></div>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-2">Surplus akumulasi kegiatan lintas ranah menuju {{ (int) $summary->targetTotal }} SKP</div>
             </div>
           </div>
         </div>

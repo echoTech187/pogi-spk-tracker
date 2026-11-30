@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Domain\Entities\SystemRole;
 use App\Infrastructure\Security\NikCipher;
+use App\Models\SkpRegulationSetting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -503,6 +504,72 @@ class DoctorController extends Controller
 
         $adminPogiList = DB::table('users')->where('role', 'ADMIN_POGI')->orderBy('full_name')->get();
 
+        $regulationSettings = SkpRegulationSetting::getActiveSettings();
+
+        // 5-Year Pace & Milestone Tracker
+        $nowCarbon = Carbon::now();
+        $startCarbon = $period && $period->start_date ? Carbon::parse($period->start_date) : $nowCarbon->copy()->subYears(2);
+        $endCarbon = $period && $period->end_date ? Carbon::parse($period->end_date) : $startCarbon->copy()->addYears(5);
+
+        $totalCycleDays = max(1, $startCarbon->diffInDays($endCarbon));
+        $elapsedDays = min($totalCycleDays, max(0, $startCarbon->diffInDays($nowCarbon)));
+        $elapsedMonths = min(60, max(0, $startCarbon->diffInMonths($nowCarbon)));
+        $remainingMonths = max(0, $nowCarbon->diffInMonths($endCarbon));
+        $currentCycleYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
+
+        $targetTotal = (float) ($regulationSettings->target_total_credits ?: 160.0);
+        $achievedTotal = (float) ($period->achieved_total_credits ?? 0);
+        $proratedTarget = round(min($targetTotal, ($elapsedDays / $totalCycleDays) * $targetTotal), 1);
+        $paceDiff = round($achievedTotal - $proratedTarget, 1);
+
+        $paceStatus = match(true) {
+            $achievedTotal >= $targetTotal => 'COMPLETED',
+            $achievedTotal >= $proratedTarget => 'ON_TRACK',
+            $achievedTotal >= ($proratedTarget * 0.70) => 'BEHIND',
+            default => 'CRITICAL',
+        };
+
+        $milestoneYears = [];
+        $annualTarget = round($targetTotal / 5, 1);
+        for ($i = 1; $i <= 5; $i++) {
+            $yearTarget = round($annualTarget * $i, 1);
+            $yStart = $startCarbon->copy()->addYears($i - 1)->format('Y');
+            $yEnd = $startCarbon->copy()->addYears($i)->format('Y');
+            $isCur = ($i === $currentCycleYear);
+            $isComplete = ($achievedTotal >= $yearTarget);
+
+            $statusLabel = match(true) {
+                $isComplete => '✓ Terpenuhi',
+                $isCur => 'Sedang Berjalan',
+                $i < $currentCycleYear => '⚠️ Tertinggal',
+                default => 'Mendatang',
+            };
+
+            $milestoneYears[] = [
+                'year_num' => $i,
+                'label' => "Tahun {$i} ({$yStart}–{$yEnd})",
+                'target_cumulative' => $yearTarget,
+                'is_current' => $isCur,
+                'is_complete' => $isComplete,
+                'status_label' => $statusLabel,
+                'progress_pct' => min(100, round(($achievedTotal / max(1, $yearTarget)) * 100)),
+            ];
+        }
+
+        $milestoneTracker = [
+            'start_date' => $startCarbon->format('d M Y'),
+            'end_date' => $endCarbon->format('d M Y'),
+            'current_year' => $currentCycleYear,
+            'elapsed_months' => $elapsedMonths,
+            'remaining_months' => $remainingMonths,
+            'achieved_total' => $achievedTotal,
+            'target_total' => $targetTotal,
+            'prorated_target' => $proratedTarget,
+            'pace_diff' => $paceDiff,
+            'pace_status' => $paceStatus,
+            'years' => $milestoneYears,
+        ];
+
         return view('doctor-detail', [
             'doctor' => $doctorRow,
             'period' => $period,
@@ -511,6 +578,8 @@ class DoctorController extends Controller
             'missingDocs' => $detector,
             'auditLogs' => $auditLogs,
             'adminPogiList' => $adminPogiList,
+            'regulationSettings' => $regulationSettings,
+            'milestoneTracker' => $milestoneTracker,
         ]);
     }
 

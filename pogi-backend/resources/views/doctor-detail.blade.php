@@ -42,18 +42,27 @@
       $peng = (float) ($period->achieved_pengabdian_credits ?? 0);
       $pemb = (float) ($period->achieved_pembelajaran_credits ?? 0);
       $totalAchieved = (float) ($period->achieved_total_credits ?? ($pel + $peng + $pemb));
-      $targetPel = 56;
-      $targetPeng = 8;
-      $targetPemb = 72;
-      $targetFleks = 24;
+
+      $reg = $regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
+      $targetTotal = (float) ($reg->target_total_credits ?: 160);
+      $targetPel = (float) ($reg->target_pelayanan_credits ?: 56);
+      $targetPeng = (float) ($reg->target_pengabdian_credits ?: 8);
+      $targetPemb = (float) ($reg->target_pembelajaran_credits ?: 72);
+      $targetFleks = max(0, round($targetTotal - ($targetPel + $targetPeng + $targetPemb), 1));
+      $pctPelSetting = (float) ($reg->pct_pelayanan ?: 35);
+      $pctPengSetting = (float) ($reg->pct_pengabdian ?: 5);
+      $pctPembSetting = (float) ($reg->pct_pembelajaran ?: 45);
+      $pctFleksSetting = max(0, round(100 - ($pctPelSetting + $pctPengSetting + $pctPembSetting), 1));
+
       $excessPel = max(0, $pel - $targetPel);
       $excessPeng = max(0, $peng - $targetPeng);
       $excessPemb = max(0, $pemb - $targetPemb);
       $achievedFleks = min($targetFleks, round($excessPel + $excessPeng + $excessPemb, 1));
-      $pctPel = min(100, round(($pel / $targetPel) * 100));
-      $pctPeng = min(100, round(($peng / $targetPeng) * 100));
-      $pctPemb = min(100, round(($pemb / $targetPemb) * 100));
-      $pctFleks = min(100, round(($achievedFleks / $targetFleks) * 100));
+
+      $pctPel = min(100, round(($pel / max(1, $targetPel)) * 100));
+      $pctPeng = min(100, round(($peng / max(1, $targetPeng)) * 100));
+      $pctPemb = min(100, round(($pemb / max(1, $targetPemb)) * 100));
+      $pctFleks = $targetFleks > 0 ? min(100, round(($achievedFleks / $targetFleks) * 100)) : 100;
       $nikFormatted = $doctor?->nik_hash ? '32' . substr($doctor->nik_hash, 0, 14) : ($doctor?->str_number ?? '-');
     @endphp
 
@@ -206,16 +215,89 @@
       </div>
     </div>
 
-    <!-- 3 SUBBIDANG SKP MANDATORI (KMK HK.01.07/MENKES/1561/2024) -->
+    <!-- KOMPONEN BARU: RITME & PROYEKSI PEMENUHAN SKP 5 TAHUN (160 SKP) -->
+    @php
+      $ms = $milestoneTracker ?? [
+          'start_date' => '01 Jan 2024',
+          'end_date' => '31 Des 2028',
+          'current_year' => 3,
+          'elapsed_months' => 35,
+          'remaining_months' => 25,
+          'achieved_total' => $totalAchieved,
+          'target_total' => $targetTotal,
+          'prorated_target' => 96.0,
+          'pace_diff' => $totalAchieved - 96.0,
+          'pace_status' => $totalAchieved >= 96 ? 'ON_TRACK' : 'BEHIND',
+          'years' => [
+              ['year_num' => 1, 'label' => 'Tahun 1', 'target_cumulative' => 32, 'is_current' => false, 'is_complete' => $totalAchieved >= 32, 'status_label' => '✓ Terpenuhi', 'progress_pct' => min(100, round(($totalAchieved / 32) * 100))],
+              ['year_num' => 2, 'label' => 'Tahun 2', 'target_cumulative' => 64, 'is_current' => false, 'is_complete' => $totalAchieved >= 64, 'status_label' => '✓ Terpenuhi', 'progress_pct' => min(100, round(($totalAchieved / 64) * 100))],
+              ['year_num' => 3, 'label' => 'Tahun 3', 'target_cumulative' => 96, 'is_current' => true, 'is_complete' => $totalAchieved >= 96, 'status_label' => 'Sedang Berjalan', 'progress_pct' => min(100, round(($totalAchieved / 96) * 100))],
+              ['year_num' => 4, 'label' => 'Tahun 4', 'target_cumulative' => 128, 'is_current' => false, 'is_complete' => $totalAchieved >= 128, 'status_label' => 'Mendatang', 'progress_pct' => min(100, round(($totalAchieved / 128) * 100))],
+              ['year_num' => 5, 'label' => 'Tahun 5', 'target_cumulative' => 160, 'is_current' => false, 'is_complete' => $totalAchieved >= 160, 'status_label' => 'Mendatang', 'progress_pct' => min(100, round(($totalAchieved / 160) * 100))],
+          ]
+      ];
+    @endphp
+    <div class="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Ritme &amp; Proyeksi Pemenuhan 5 Tahun (Target {{ (int) $targetTotal }} SKP)</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black {{ in_array($ms['pace_status'], ['ON_TRACK', 'COMPLETED']) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($ms['pace_status'] === 'BEHIND' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200') }}">
+              {{ $ms['pace_status'] === 'COMPLETED' ? '★ 160 SKP Terpenuhi' : ($ms['pace_status'] === 'ON_TRACK' ? '● On-Track (Sesuai Ritme)' : ($ms['pace_status'] === 'BEHIND' ? '▲ Tertinggal Ringan' : '✕ Kritis / Butuh Percepatan')) }}
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Siklus Periode: <strong class="text-slate-700">{{ $ms['start_date'] }} s/d {{ $ms['end_date'] }}</strong> &bull; Posisi Saat Ini: <strong class="text-[#16b3ac]">Tahun ke-{{ $ms['current_year'] }}</strong> (Sisa {{ $ms['remaining_months'] }} bulan).
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start md:self-auto bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+          <span class="text-slate-500">Target Prorata Saat Ini:</span>
+          <strong class="text-slate-900 font-extrabold">{{ $ms['prorated_target'] }} SKP</strong>
+          <span class="text-slate-300">|</span>
+          <span class="text-slate-500">Realisasi:</span>
+          <strong class="{{ $totalAchieved >= $ms['prorated_target'] ? 'text-emerald-700' : 'text-rose-600' }} font-black">{{ $totalAchieved }} SKP</strong>
+        </div>
+      </div>
+
+      <!-- 5-Year Milestone Step Cards (Tahun 1 s/d Tahun 5) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        @foreach($ms['years'] as $yr)
+          <div class="p-3.5 rounded-2xl border transition-all duration-300 {{ $yr['is_current'] ? 'bg-teal-50/50 border-[#16b3ac] ring-2 ring-[#16b3ac]/20 shadow-xs' : ($yr['is_complete'] ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50/60 border-slate-200') }} space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black {{ $yr['is_current'] ? 'text-[#16b3ac]' : 'text-slate-800' }}">Tahun {{ $yr['year_num'] }}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold {{ $yr['is_complete'] ? 'bg-emerald-100 text-emerald-800' : ($yr['is_current'] ? 'bg-[#16b3ac] text-white' : 'bg-slate-200 text-slate-600') }}">
+                {{ $yr['status_label'] }}
+              </span>
+            </div>
+            <div class="text-[11px] text-slate-500">Target Kumulatif:</div>
+            <div class="text-base font-black text-slate-900">
+              {{ (int) $yr['target_cumulative'] }} <span class="text-xs font-normal text-slate-400">SKP</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+              <div class="h-1.5 rounded-full {{ $yr['is_complete'] ? 'bg-emerald-500' : ($yr['is_current'] ? 'bg-[#16b3ac]' : 'bg-slate-400') }}" style="width: {{ $yr['progress_pct'] }}%"></div>
+            </div>
+            <div class="text-[10px] text-slate-500 flex items-center justify-between pt-0.5">
+              <span>Progress: {{ $yr['progress_pct'] }}%</span>
+              @if($yr['is_current'])
+                <span class="text-[#16b3ac] font-black">Tahun Berjalan</span>
+              @endif
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+
+    <!-- 4 KARTU PEMENUHAN: 3 RANAH WAJIB + 1 AKUMULASI BEBAS (FLEKSIBILITAS) -->
     <div>
       <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-base font-black text-slate-900">Pemenuhan 3 Poin Penilaian SKP (160 SKP / 5 Tahun)</h2>
+            <h2 class="text-base font-black text-slate-900">Pemenuhan Komposisi Ranah &amp; Akumulasi Bebas ({{ (int) $targetTotal }} SKP)</h2>
             <span
               class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#16b3ac] border border-emerald-200">KMK HK.01.07/MENKES/1561/2024</span>
           </div>
-          <p class="text-xs text-slate-500">Standar resmi Kemenkes RI: Pelayanan 35% (min. 56 SKP), Pengabdian 5% (min. 8 SKP), &amp; Pembelajaran 45% (min. 72 SKP)</p>
+          <p class="text-xs text-slate-500">Standar resmi: Pelayanan {{ $pctPelSetting }}% (min. {{ (int) $targetPel }} SKP), Pengabdian {{ $pctPengSetting }}% (min. {{ (int) $targetPeng }} SKP), Pembelajaran {{ $pctPembSetting }}% (min. {{ (int) $targetPemb }} SKP), &amp; Akumulasi Bebas {{ $pctFleksSetting }}% (min. {{ (int) $targetFleks }} SKP)</p>
         </div>
         <div class="text-left sm:text-right shrink-0">
           <span class="text-xs font-bold text-slate-400">Target Kuartal (Q4):</span>
@@ -223,8 +305,8 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-        <!-- 1. Pelayanan (35% = 56 SKP) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- 1. Pelayanan -->
         <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -233,7 +315,7 @@
               </div>
               <div>
                 <h3 class="font-black text-xs text-slate-900">1. Pelayanan</h3>
-                <div class="text-[10px] text-slate-400">Min. 35% (56 SKP)</div>
+                <div class="text-[10px] text-slate-400">Min. {{ $pctPelSetting }}% ({{ (int) $targetPel }} SKP)</div>
               </div>
             </div>
             <span id="badgePelayanan"
@@ -242,7 +324,7 @@
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
             <span class="text-base font-black text-sky-950"><span id="valPelayanan">{{ $pel }}</span> <span
-                class="text-xs font-normal text-slate-400">/ 56 SKP</span></span>
+                class="text-xs font-normal text-slate-400">/ {{ (int) $targetPel }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div id="barPelayanan" class="bg-sky-500 h-2 rounded-full transition-all duration-500"
@@ -253,7 +335,7 @@
           </div>
         </div>
 
-        <!-- 2. Pengabdian (5% = 8 SKP) -->
+        <!-- 2. Pengabdian -->
         <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -263,7 +345,7 @@
               </div>
               <div>
                 <h3 class="font-black text-xs text-slate-900">2. Pengabdian</h3>
-                <div class="text-[10px] text-slate-400">Min. 5% (8 SKP)</div>
+                <div class="text-[10px] text-slate-400">Min. {{ $pctPengSetting }}% ({{ (int) $targetPeng }} SKP)</div>
               </div>
             </div>
             <span id="badgePengabdian"
@@ -272,7 +354,7 @@
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
             <span class="text-base font-black text-amber-950"><span id="valPengabdian">{{ $peng }}</span> <span
-                class="text-xs font-normal text-slate-400">/ 8 SKP</span></span>
+                class="text-xs font-normal text-slate-400">/ {{ (int) $targetPeng }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div id="barPengabdian" class="bg-amber-500 h-2 rounded-full transition-all duration-500"
@@ -283,7 +365,7 @@
           </div>
         </div>
 
-        <!-- 3. Pembelajaran (45% = 72 SKP) -->
+        <!-- 3. Pembelajaran -->
         <div id="cardSubbidangPembelajaran"
           class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 transition-all duration-500">
           <div class="flex items-center justify-between">
@@ -294,7 +376,7 @@
               </div>
               <div>
                 <h3 class="font-black text-xs text-slate-900">3. Pembelajaran</h3>
-                <div class="text-[10px] text-slate-400">Min. 45% (72 SKP)</div>
+                <div class="text-[10px] text-slate-400">Min. {{ $pctPembSetting }}% ({{ (int) $targetPemb }} SKP)</div>
               </div>
             </div>
             <span id="badgePembelajaran"
@@ -303,7 +385,7 @@
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
             <span class="text-base font-black text-emerald-950"><span id="valPembelajaran">{{ $pemb }}</span> <span
-                class="text-xs font-normal text-slate-400">/ 72 SKP</span></span>
+                class="text-xs font-normal text-slate-400">/ {{ (int) $targetPemb }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div id="barPembelajaran" class="bg-emerald-500 h-2 rounded-full transition-all duration-500"
@@ -311,6 +393,37 @@
           </div>
           <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 truncate">
             Simposium PIT POGI, Workshop USG.
+          </div>
+        </div>
+
+        <!-- 4. Akumulasi Bebas (Fleksibilitas) -->
+        <div id="cardSubbidangFleksibilitas"
+          class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 transition-all duration-500">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div
+                class="w-8 h-8 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-bold">
+                <span class="material-symbols-outlined text-base">extension</span>
+              </div>
+              <div>
+                <h3 class="font-black text-xs text-slate-900">4. Akumulasi Bebas</h3>
+                <div class="text-[10px] text-slate-400">Min. {{ $pctFleksSetting }}% ({{ (int) $targetFleks }} SKP)</div>
+              </div>
+            </div>
+            <span id="badgeFleksibilitas"
+              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-purple-50 text-purple-800 border border-purple-200">{{ $pctFleks }}%</span>
+          </div>
+          <div class="flex items-baseline justify-between text-xs">
+            <span class="text-slate-500 text-[11px]">Realisasi:</span>
+            <span class="text-base font-black text-purple-950"><span id="valFleksibilitas">{{ $achievedFleks }}</span> <span
+                class="text-xs font-normal text-slate-400">/ {{ (int) $targetFleks }} SKP</span></span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+            <div id="barFleksibilitas" class="bg-purple-500 h-2 rounded-full transition-all duration-500"
+              style="width: {{ $pctFleks }}%"></div>
+          </div>
+          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 truncate">
+            Surplus akumulasi kegiatan lintas ranah.
           </div>
         </div>
       </div>

@@ -48,6 +48,7 @@ class DashboardDataTest extends TestCase
         $response->assertSee((string) $summary->avgProgressPct . '%');
         $response->assertSee((string) $summary->completeCount);
         $response->assertSee((string) $summary->incompleteCount);
+        $response->assertSee('4. Akumulasi Bebas');
     }
 
     public function test_admin_cabang_can_access_dashboard_with_branch_scoping(): void

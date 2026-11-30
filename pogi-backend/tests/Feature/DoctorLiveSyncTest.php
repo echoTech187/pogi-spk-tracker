@@ -71,8 +71,12 @@ class DoctorLiveSyncTest extends TestCase
         $response->assertViewHas('documents');
         $response->assertViewHas('skpEntries');
         $response->assertViewHas('missingDocs');
+        $response->assertViewHas('milestoneTracker');
+        $response->assertViewHas('regulationSettings');
         $response->assertSee('LIVE_SERVER_DOCTOR', false);
         $response->assertSee('LIVE_SERVER_MISSING_DOCS', false);
+        $response->assertSee('Ritme &amp; Proyeksi Pemenuhan 5 Tahun', false);
+        $response->assertSee('4. Akumulasi Bebas', false);
     }
 
     public function test_super_admin_can_store_new_doctor_in_database(): void
