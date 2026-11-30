@@ -22,7 +22,7 @@
         
         <!-- Mobile Brand & Heading (Center-Aligned Modern) -->
         <div class="lg:hidden flex flex-col items-center text-center mb-6">
-          <div class="w-24 h-24 flex items-centerajustify-center mb-3.5">
+          <div class="w-24 h-24 flex items-center justify-center mb-3.5">
             <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
           </div>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200/80 text-[10px] font-extrabold uppercase tracking-wider mb-2">
