@@ -22,9 +22,9 @@
         
         <!-- Mobile Brand & Heading (Full Immersion Teal) -->
         <div class="lg:hidden flex flex-col items-center text-center mb-6">
-          <div class="w-40 h-20 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/20 flex items-center justify-center p-3 shadow-md mb-3.5">
-          <img src="SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain">
-          <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+          <div class="px-5 py-2.5 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/20 flex items-center justify-center gap-3 shadow-md mb-3.5">
+            <img src="/SPRIN.png" alt="Logo SPRIN" class="h-11 w-auto object-contain">
+            <img src="/logo.png" alt="Logo POGI" class="h-11 w-auto object-contain">
           </div>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white border border-white/25 text-[10px] font-extrabold uppercase tracking-wider mb-2">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
@@ -125,9 +125,9 @@
 
       <!-- Top Header Brand -->
       <div class="flex items-center gap-4 relative z-10">
-        <div class="w-28 h-14 flex items-center justify-center shrink-0">
-          <img src="SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain">
-          <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+        <div class="flex items-center gap-3 shrink-0">
+          <img src="/SPRIN.png" alt="Logo SPRIN" class="h-12 w-auto object-contain">
+          <img src="/logo.png" alt="Logo POGI" class="h-12 w-auto object-contain">
         </div>
         <div>
           <h1 class="text-xl lg:text-2xl font-black tracking-tight text-white leading-none">POGI</h1>

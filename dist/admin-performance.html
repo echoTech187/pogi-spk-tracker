@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="FEr1vvP1n2tr79WGM2cX8DEhd6RLltFLADbcKoOL">
+  <meta name="csrf-token" content="5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -381,7 +381,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                 <div class="text-[11px] text-slate-500 mt-0.5">158 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                <div class="text-[9px] text-slate-400 mt-1 font-mono">51 menit yang lalu</div>
+                <div class="text-[9px] text-slate-400 mt-1 font-mono">2 jam yang lalu</div>
               </div>
             </div>
           </div>
@@ -1389,7 +1389,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'FEr1vvP1n2tr79WGM2cX8DEhd6RLltFLADbcKoOL';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1543,7 +1543,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'FEr1vvP1n2tr79WGM2cX8DEhd6RLltFLADbcKoOL';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -1724,7 +1724,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'FEr1vvP1n2tr79WGM2cX8DEhd6RLltFLADbcKoOL';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);
