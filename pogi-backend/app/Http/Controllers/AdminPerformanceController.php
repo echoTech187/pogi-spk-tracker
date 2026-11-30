@@ -15,9 +15,11 @@ class AdminPerformanceController extends Controller
      */
     public function index(Request $request): View
     {
-        // Ambil seluruh user dengan peran operasional/admin (ADMIN_POGI, ADMIN_PUSAT, SUPER_ADMIN)
+        // Ambil personil admin operasional yang ber-role ADMIN_POGI saja sesuai permintaan user
         $adminUsers = DB::table('users')
-            ->whereIn('role', ['ADMIN_POGI', 'ADMIN_PUSAT', 'SUPER_ADMIN', 'Admin POGI', 'Admin Pusat', 'Super Admin'])
+            ->whereNull('deleted_at')
+            ->where('is_active', true)
+            ->whereIn('role', ['ADMIN_POGI', 'Admin POGI'])
             ->orderBy('full_name')
             ->get();
 
@@ -40,12 +42,7 @@ class AdminPerformanceController extends Controller
         foreach ($adminUsers as $idx => $admin) {
             // 1. Hitung dokter binaan di bawah admin ini dari tabel doctors
             $docStatsQuery = DB::table('doctors')->whereNull('deleted_at');
-            $docStatsQuery->where(function ($q) use ($admin, $adminUsers) {
-                $q->where('assigned_pic_id', $admin->id);
-                if ($adminUsers->count() === 1 || in_array($admin->role, ['SUPER_ADMIN', 'Super Admin'])) {
-                    $q->orWhereNull('assigned_pic_id');
-                }
-            });
+            $docStatsQuery->where('assigned_pic_id', $admin->id);
 
             $docStats = $docStatsQuery->selectRaw('
                     COUNT(*) as total_docs,
@@ -146,7 +143,7 @@ class AdminPerformanceController extends Controller
                 'avatar' => $avatar,
                 'avatarBg' => $avatarBg,
                 'initials' => $avatar,
-                'role' => in_array($admin->role, ['SUPER_ADMIN', 'Super Admin']) ? 'Super Admin Operasional POGI' : 'Admin POGI Tim Data Pusat',
+                'role' => 'Admin POGI',
                 'doctorCount' => $totalDocs,
                 'completeCount' => $completeDocs,
                 'complianceRate' => $complianceRate,
@@ -171,21 +168,26 @@ class AdminPerformanceController extends Controller
         // Urutkan leaderboard dari overallScore tertinggi ke terendah
         usort($adminsData, fn($a, $b) => $b['overallScore'] <=> $a['overallScore']);
 
-        // Hitung total dokter nasional (200) dari basis data
+        // Hitung total dokter binaan khusus tim Admin POGI
         $totalNationalDocs = DB::table('doctors')->whereNull('deleted_at')->count();
         $totalNationalComplete = DB::table('doctors')->where('status', 'COMPLETE')->whereNull('deleted_at')->count();
 
         $adminCount = max(1, count($adminsData));
+        $effectiveAssignedDocs = $totalAssignedTeam ?: $totalNationalDocs;
+        $effectiveCompleteDocs = $totalCompleteTeam ?: $totalNationalComplete;
+
         $teamSummary = [
             'avgTeamSla' => round($sumSla / $adminCount, 1),
             'avgTeamApproval' => round($sumApproval / $adminCount, 1),
             'totalProcessedDocs' => $totalProcessedTeam,
-            'totalAssignedDocs' => $totalNationalDocs ?: $totalAssignedTeam,
-            'totalCompleteDocs' => $totalNationalComplete ?: $totalCompleteTeam,
-            'teamComplianceRate' => $totalNationalDocs > 0 ? round(($totalNationalComplete / $totalNationalDocs) * 100, 1) : 0,
+            'totalAssignedDocs' => $effectiveAssignedDocs,
+            'totalCompleteDocs' => $effectiveCompleteDocs,
+            'teamComplianceRate' => $effectiveAssignedDocs > 0 ? round(($effectiveCompleteDocs / $effectiveAssignedDocs) * 100, 1) : 0,
         ];
 
-        $doctors = DB::table('doctors')
+        $pogiAdminIds = $adminUsers->pluck('id')->filter()->values()->toArray();
+
+        $doctorsQuery = DB::table('doctors')
             ->leftJoin('pogi_branches', 'doctors.branch_id', '=', 'pogi_branches.id')
             ->leftJoin('institutions', 'doctors.primary_institution_id', '=', 'institutions.id')
             ->leftJoin('users as pic', 'doctors.assigned_pic_id', '=', 'pic.id')
@@ -193,6 +195,7 @@ class AdminPerformanceController extends Controller
                 $join->on('doctors.id', '=', 'period.doctor_id')
                      ->where('period.is_active', true);
             })
+            ->whereNull('doctors.deleted_at')
             ->select(
                 'doctors.id',
                 'doctors.full_name as name',
@@ -202,11 +205,20 @@ class AdminPerformanceController extends Controller
                 'doctors.assigned_pic_id as assignedPicId',
                 'pic.full_name as assignedTo',
                 DB::raw('COALESCE(period.achieved_total_credits, 0) as q4Credits')
-            )
-            ->get();
+            );
+
+        if (!empty($pogiAdminIds)) {
+            $doctorsQuery->whereIn('doctors.assigned_pic_id', $pogiAdminIds);
+        }
+
+        $doctors = $doctorsQuery->get();
 
         $activities = DB::table('audit_logs')
             ->leftJoin('users', 'audit_logs.user_id', '=', 'users.id')
+            ->where(function ($q) {
+                $q->whereIn('users.role', ['ADMIN_POGI', 'Admin POGI'])
+                  ->orWhereNull('audit_logs.user_id');
+            })
             ->select(
                 'audit_logs.id',
                 'audit_logs.action',

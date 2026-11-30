@@ -713,14 +713,6 @@
         if (admin.name && assignedTo.includes(admin.name.toLowerCase())) return true;
         if (admin.displayName && assignedTo.includes(admin.displayName.toLowerCase())) return true;
       }
-      // 3. Fallback for unassigned doctors (assigned_pic_id is null / empty)
-      // Sesuai logika controller AdminPerformanceController baris 45-47:
-      // Dokter tanpa PIC dialokasikan ke Super Admin atau admin tunggal
-      if (!d.assignedPicId && (!d.assignedTo || d.assignedTo === 'Unassigned' || d.assignedTo === 'Belum Ditentukan')) {
-        const isSuper = (admin.role && admin.role.toLowerCase().includes('super'));
-        const isSingleAdmin = (performanceData && performanceData.admins && performanceData.admins.length === 1);
-        if (isSuper || isSingleAdmin) return true;
-      }
       return false;
     }
 
