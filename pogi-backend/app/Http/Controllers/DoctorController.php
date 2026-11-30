@@ -90,7 +90,8 @@ class DoctorController extends Controller
                 'period.achieved_pembelajaran_credits',
                 'period.target_pelayanan_credits',
                 'period.target_pengabdian_credits',
-                'period.target_pembelajaran_credits'
+                'period.target_pembelajaran_credits',
+                'period.target_flexibility_credits'
             )
             ->selectSub(function ($q) {
                 $q->from('skp_entries')
@@ -134,9 +135,11 @@ class DoctorController extends Controller
             return $expiry->diffInMonths($now, false) > -6; // Sisa masa berlaku < 6 bulan
         })->count();
 
+        $regulationSettings = SkpRegulationSetting::getActiveSettings();
+
         // Format data dokter untuk Blade SSR dan sinkronisasi ke JavaScript
-        $formattedDoctors = $rawDoctors->map(function ($d) {
-            $target = (float) ($d->target_total_credits ?: 160.0);
+        $formattedDoctors = $rawDoctors->map(function ($d) use ($regulationSettings) {
+            $target = (float) ($d->target_total_credits ?: $regulationSettings->target_total_credits);
             $achieved = (float) ($d->achieved_total_credits ?: 0.0);
             $pct = $target > 0 ? round(($achieved / $target) * 100, 1) : 0.0;
 
@@ -185,12 +188,13 @@ class DoctorController extends Controller
                 'pelayananCredits' => (float) ($d->achieved_pelayanan_credits ?: 0),
                 'pengabdianCredits' => (float) ($d->achieved_pengabdian_credits ?: 0),
                 'pembelajaranCredits' => (float) ($d->achieved_pembelajaran_credits ?: 0),
-                'targetPelayananCredits' => (float) ($d->target_pelayanan_credits ?: 56.0),
-                'targetPengabdianCredits' => (float) ($d->target_pengabdian_credits ?: 8.0),
-                'targetPembelajaranCredits' => (float) ($d->target_pembelajaran_credits ?: 72.0),
-                'lastActivity' => $d->dashboard_updated_at ? Carbon::parse($d->dashboard_updated_at)->format('d M Y, H.i') : 'Baru saja',
-                'dashboardUpdatedAt' => $d->dashboard_updated_at ? Carbon::parse($d->dashboard_updated_at)->format('d M Y H:i') : 'Baru saja',
-                'kemenkesUpdatedAt' => $d->kemenkes_updated_at ? Carbon::parse($d->kemenkes_updated_at)->format('d M Y H:i') : 'Menunggu Sinkronisasi',
+                'targetPelayananCredits' => (float) ($d->target_pelayanan_credits ?: $regulationSettings->target_pelayanan_credits),
+                'targetPengabdianCredits' => (float) ($d->target_pengabdian_credits ?: $regulationSettings->target_pengabdian_credits),
+                'targetPembelajaranCredits' => (float) ($d->target_pembelajaran_credits ?: $regulationSettings->target_pembelajaran_credits),
+                'targetFlexibilityCredits' => (float) ($d->target_flexibility_credits ?: $regulationSettings->target_flexibility_credits),
+                'lastActivity' => $d->dashboard_updated_at ? Carbon::parse($d->dashboard_updated_at)->format('d M Y, H.i') : Carbon::now()->format('d M Y, H.i'),
+                'dashboardUpdatedAt' => $d->dashboard_updated_at ? Carbon::parse($d->dashboard_updated_at)->format('d M Y H:i') : Carbon::now()->format('d M Y H:i'),
+                'kemenkesUpdatedAt' => $d->kemenkes_updated_at ? Carbon::parse($d->kemenkes_updated_at)->format('d M Y H:i') : Carbon::now()->format('d M Y H:i'),
             ];
         })->values()->all();
 
@@ -217,6 +221,7 @@ class DoctorController extends Controller
             'institutions' => $institutions,
             'adminPogiList' => $adminPogiList,
             'selectedBranch' => $branchId,
+            'regulationSettings' => $regulationSettings,
         ]);
     }
 
@@ -446,6 +451,8 @@ class DoctorController extends Controller
             $doctorRow->pending_credits = (float) $pendingCreditsTotal;
         }
 
+        $regulationSettings = SkpRegulationSetting::getActiveSettings();
+
         // Missing document detection
         $missingItems = [];
         $existingCategories = collect($documents)->pluck('category')->unique()->all();
@@ -456,7 +463,7 @@ class DoctorController extends Controller
                 'domain' => 'Pelayanan',
                 'status' => 'Wajib Segera (Missing)',
                 'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'reason' => 'Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal 96 SKP (KMK 1111/2026)',
+                'reason' => 'Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal ' . (float) $regulationSettings->target_pelayanan_credits . ' SKP (' . $regulationSettings->regulation_name . ')',
             ];
         }
         if (!in_array('Pembelajaran', $existingCategories)) {
@@ -466,7 +473,7 @@ class DoctorController extends Controller
                 'domain' => 'Pembelajaran',
                 'status' => 'Wajib Segera (Missing)',
                 'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'reason' => 'Belum ada bukti sertifikat simposium/workshop terakreditasi untuk memenuhi minimal 32 SKP (KMK 1111/2026)',
+                'reason' => 'Belum ada bukti sertifikat simposium/workshop terakreditasi untuk memenuhi minimal ' . (float) $regulationSettings->target_pembelajaran_credits . ' SKP (' . $regulationSettings->regulation_name . ')',
             ];
         }
         if (!in_array('Pengabdian', $existingCategories)) {
@@ -476,7 +483,7 @@ class DoctorController extends Controller
                 'domain' => 'Pengabdian',
                 'status' => 'Peringatan (Warning)',
                 'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'reason' => 'Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal 3,2 SKP)',
+                'reason' => 'Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal ' . (float) $regulationSettings->target_pengabdian_credits . ' SKP)',
             ];
         }
 
@@ -484,8 +491,8 @@ class DoctorController extends Controller
             'hasMissing' => count($missingItems) > 0,
             'missingCount' => count($missingItems),
             'summary' => count($missingItems) > 0 
-                ? 'Terdeteksi ' . count($missingItems) . ' berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK No. HK.01.07/MENKES/1111/2026.' 
-                : 'Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru KMK No. HK.01.07/MENKES/1111/2026.',
+                ? 'Terdeteksi ' . count($missingItems) . ' berkas bukti wajib yang belum lengkap berdasarkan standar terbaru ' . $regulationSettings->regulation_name . '.' 
+                : 'Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru ' . $regulationSettings->regulation_name . '.',
             'items' => $missingItems,
         ];
 
@@ -503,8 +510,6 @@ class DoctorController extends Controller
         }
 
         $adminPogiList = DB::table('users')->where('role', 'ADMIN_POGI')->orderBy('full_name')->get();
-
-        $regulationSettings = SkpRegulationSetting::getActiveSettings();
 
         // 5-Year Pace & Milestone Tracker
         $nowCarbon = Carbon::now();
@@ -679,6 +684,8 @@ class DoctorController extends Controller
             $endDate = $now->copy()->addYears(5)->endOfYear()->toDateString();
         }
 
+        $regSettings = SkpRegulationSetting::getActiveSettings();
+
         // Create initial SKP period
         DB::table('doctor_skp_periods')->insert([
             'id' => (string) Str::uuid(),
@@ -686,11 +693,11 @@ class DoctorController extends Controller
             'cycle_number' => 1,
             'start_date' => $startDate,
             'end_date' => $endDate,
-            'target_total_credits' => 160.0,
-            'target_pembelajaran_credits' => 72.0,
-            'target_pelayanan_credits' => 56.0,
-            'target_pengabdian_credits' => 8.0,
-            'target_flexibility_credits' => 24.0,
+            'target_total_credits' => (float) $regSettings->target_total_credits,
+            'target_pembelajaran_credits' => (float) $regSettings->target_pembelajaran_credits,
+            'target_pelayanan_credits' => (float) $regSettings->target_pelayanan_credits,
+            'target_pengabdian_credits' => (float) $regSettings->target_pengabdian_credits,
+            'target_flexibility_credits' => (float) $regSettings->target_flexibility_credits,
             'achieved_pembelajaran_credits' => 0.0,
             'achieved_pelayanan_credits' => 0.0,
             'achieved_pengabdian_credits' => 0.0,
@@ -781,10 +788,11 @@ class DoctorController extends Controller
 
         $totalSum = $pelayananSum + $pengabdianSum + $pembelajaranSum;
 
-        $isPeriodComplete = ($totalSum >= 160.0)
-            && ($pembelajaranSum >= 72.0)
-            && ($pelayananSum >= 56.0)
-            && ($pengabdianSum >= 8.0);
+        $regSettings = SkpRegulationSetting::getActiveSettings();
+        $isPeriodComplete = ($totalSum >= (float) $regSettings->target_total_credits)
+            && ($pelayananSum >= (float) $regSettings->target_pelayanan_credits)
+            && ($pembelajaranSum >= (float) $regSettings->target_pembelajaran_credits)
+            && ($pengabdianSum >= (float) $regSettings->target_pengabdian_credits);
 
         // Update period
         DB::table('doctor_skp_periods')
@@ -899,17 +907,18 @@ class DoctorController extends Controller
         }
         if (!$period) {
             $periodId = (string) Str::uuid();
+            $regSettings = SkpRegulationSetting::getActiveSettings();
             DB::table('doctor_skp_periods')->insert([
                 'id' => $periodId,
                 'doctor_id' => $id,
                 'cycle_number' => 1,
                 'start_date' => $now->toDateString(),
                 'end_date' => Carbon::now()->addYears(5)->toDateString(),
-                'target_total_credits' => 160.0,
-                'target_pembelajaran_credits' => 72.0,
-                'target_pelayanan_credits' => 56.0,
-                'target_pengabdian_credits' => 8.0,
-                'target_flexibility_credits' => 24.0,
+                'target_total_credits' => (float) $regSettings->target_total_credits,
+                'target_pembelajaran_credits' => (float) $regSettings->target_pembelajaran_credits,
+                'target_pelayanan_credits' => (float) $regSettings->target_pelayanan_credits,
+                'target_pengabdian_credits' => (float) $regSettings->target_pengabdian_credits,
+                'target_flexibility_credits' => (float) $regSettings->target_flexibility_credits,
                 'achieved_pembelajaran_credits' => 0.0,
                 'achieved_pelayanan_credits' => 0.0,
                 'achieved_pengabdian_credits' => 0.0,

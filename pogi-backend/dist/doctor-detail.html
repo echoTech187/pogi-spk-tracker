@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="zNAaPdj1UAxFtegnpTgNh0Ecr2f3mV8giEs1CsUw">
+  <meta name="csrf-token" content="9BRHN0vhXLezYm2fBuXbepAahMoKP5rniQPVFWxf">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -27,7 +27,7 @@
   </script>
   
   <!-- Core Styles -->
-  <link rel="stylesheet" href="http://localhost:8000/css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
   <style>
     /* =========================================================
        Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
@@ -216,9 +216,9 @@
     <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white border-r border-slate-200/90 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-none">
   <!-- Top Brand Header -->
   <div class="px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
-    <a href="http://localhost:8000/dashboard" class="flex items-center gap-2.5 min-w-0">
+    <a href="/dashboard" class="flex items-center gap-2.5 min-w-0">
       <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-xs shrink-0">
-        <img src="http://localhost:8000/logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+        <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain">
       </div>
       <div class="min-w-0">
         <div class="font-black text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
@@ -238,31 +238,31 @@
         MONITORING NASIONAL
       </div>
       <nav class="space-y-1">
-                <a href="http://localhost:8000/dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition bg-[#16b3ac] text-white shadow-xs">
+                <a href="/dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition bg-[#16b3ac] text-white shadow-xs">
           <span class="material-symbols-outlined text-[19px]">dashboard</span>
           <span>Dashboard</span>
         </a>
-                        <a href="http://localhost:8000/admin-performance" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/admin-performance" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[19px]">speed</span>
           <span>Admin Performance</span>
         </a>
-                        <a href="http://localhost:8000/doctors" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/doctors" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[19px]">stethoscope</span>
           <span>Doctors</span>
         </a>
-                        <a href="http://localhost:8000/provinces" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/provinces" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[19px]">map</span>
           <span>Provinces</span>
         </a>
-        <a href="http://localhost:8000/events" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="/events" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[19px]">event</span>
           <span>Events</span>
         </a>
-                        <a href="http://localhost:8000/activity" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/activity" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[19px]">history</span>
           <span>Activity Log</span>
         </a>
-                        <a href="http://localhost:8000/reports" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/reports" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[19px]">bar_chart</span>
           <span>Report</span>
         </a>
@@ -275,27 +275,27 @@
         PENGATURAN DATA (MANAGE)
       </div>
       <nav class="space-y-1">
-        <a href="http://localhost:8000/manage?tab=doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="/manage?tab=doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">person</span>
           <span>Doctor</span>
         </a>
-        <a href="http://localhost:8000/manage?tab=institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="/manage?tab=institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">domain</span>
           <span>Institution (RS)</span>
         </a>
-        <a href="http://localhost:8000/manage?tab=event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="/manage?tab=event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">calendar_month</span>
           <span>SKP Event</span>
         </a>
-        <a href="http://localhost:8000/manage?tab=category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="/manage?tab=category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">category</span>
           <span>Event Category</span>
         </a>
-                <a href="http://localhost:8000/manage?tab=user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                <a href="/manage?tab=user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
           <span>User &amp; Hak Akses</span>
         </a>
-        <a href="http://localhost:8000/manage?tab=settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="/manage?tab=settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">tune</span>
           <span>Regulasi &amp; Persentase SKP</span>
         </a>
@@ -352,7 +352,7 @@
     <!-- Right: Notifikasi & Profil User -->
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
       <!-- Akses Kemenkes SatuSehat Action Button -->
-      <a href="http://localhost:8000/kemenkes/launch" target="_blank"
+      <a href="/kemenkes/launch" target="_blank"
         onclick="if(typeof showToast === 'function') showToast('Membuka Portal Kemenkes SDMK & mencatat sesi kerja...', 'info');"
         class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200/80 font-bold text-xs transition shadow-2xs"
         title="Buka SatuSehat SDMK Kemenkes (Tercatat otomatis ke riwayat kerja & log kinerja admin)">
@@ -378,7 +378,7 @@
             </button>
           </div>
           <div id="notifListContainer" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
-            <div class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer" onclick="window.location.href='http://localhost:8000/doctors?filter=pending'">
+            <div class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer" onclick="window.location.href='/doctors?filter=pending'">
               <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
                 <span class="material-symbols-outlined text-base">pending_actions</span>
               </div>
@@ -390,7 +390,7 @@
             </div>
           </div>
                     <div class="px-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-            <a href="http://localhost:8000/activity" class="text-slate-600 hover:text-[#16b3ac] font-bold flex items-center gap-1 transition">
+            <a href="/activity" class="text-slate-600 hover:text-[#16b3ac] font-bold flex items-center gap-1 transition">
               <span>Buka Log Aktivitas Lengkap</span>
               <span class="material-symbols-outlined text-xs">arrow_forward</span>
             </a>
@@ -418,15 +418,15 @@
             </div>
           </div>
           <div class="py-1">
-                        <a href="http://localhost:8000/manage" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
+                        <a href="/manage" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
               <span class="material-symbols-outlined text-base text-slate-400">admin_panel_settings</span>
               <span>Pengelolaan Master Data</span>
             </a>
-                                    <a href="http://localhost:8000/activity" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
+                                    <a href="/activity" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
               <span class="material-symbols-outlined text-base text-slate-400">history</span>
               <span>Jejak Audit &amp; Log Aktivitas</span>
             </a>
-                                    <a href="http://localhost:8000/reports" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
+                                    <a href="/reports" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
               <span class="material-symbols-outlined text-base text-slate-400">description</span>
               <span>Laporan Bulanan SKP</span>
             </a>
@@ -1263,7 +1263,7 @@
           </div>
           <div class="flex items-center justify-between pb-2 border-b border-emerald-100">
             <span class="text-slate-600">Realisasi Pembelajaran:</span>
-            <span id="modalVerifPembProg" class="font-bold text-slate-800">28.0 &rarr; 32.5 SKP / 72 SKP</span>
+            <span id="modalVerifPembProg" class="font-bold text-slate-800">28.0 &rarr; 32.5 SKP / 32 SKP</span>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-slate-600">Sinkronisasi Cloud &amp; Audit:</span>
@@ -1299,9 +1299,10 @@
   <script>
     const LIVE_SERVER_DOCTOR = {"id":"012eb9b4-7667-4b47-9e9d-a48738f3385f","user_id":null,"npa_pogi":"#POGI-2026-1050","full_name":"dr. Yohana Suryani, Sp.OG(K)","specialization_title":"Sp.OG","nik_encrypted":"ENC_3273100000039735","nik_hash":"d5327cf335ebfec871f67b91e53c41cb4c26dc09b24809d372e8645f08b10b6e","str_number":"32.73.100.2.21.0050","sip_number":"SIP.01.2024\/0050","sip_expiry_date":"2027-03-01","email":"dr.yohana.suryani.sp.og.k.@pogi.or.id","whatsapp_number":"+62 812-2665-1855","branch_id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","province_id":"33","primary_institution_id":"b6d81434-c857-47bf-a600-35b9bc214e54","assigned_pic_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","plataran_sehat_username":"user_50","plataran_sehat_pass_encrypted":null,"status":"INCOMPLETE","dashboard_updated_at":"2026-11-30 10:10:42","kemenkes_updated_at":null,"created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","deleted_at":null,"branch_name":"POGI Cabang Jawa Tengah","branch_code":"POGI-33","province_name":"Jawa Tengah","institution_name":"RS Panti Wilasa","institution_city":"Jawa Tengah","assigned_pic_name":"Vivi","assigned_pic_email":"vivi@pogi.or.id","assigned_pic_phone":"081200000005","pending_credits":0};
     const LIVE_SERVER_DOCUMENTS = [{"id":"6de31f53-db30-4e6d-8a27-5e179efd137a","filename":"Sertifikat_Workshop_Maternal.pdf","name":"Sertifikat_Workshop_Maternal.pdf","category":"Pembelajaran","domain":"Pembelajaran","skpValue":8,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1BZIJz9X00000050\/view?usp=sharing","size":"2.4 MB","uploadedInternal":"30 Nov 2026, 10.10 WIB","uploadedKemenkes":"30 Nov 2026, 10.10 WIB","createdAt":"30 Nov 2026"}];
-    const LIVE_SERVER_PERIOD = {"id":"72a9c068-bf25-418d-85fb-630a61008d4e","doctor_id":"012eb9b4-7667-4b47-9e9d-a48738f3385f","cycle_number":1,"start_date":"2022-03-01","end_date":"2027-03-01","target_total_credits":"160.00","target_pembelajaran_credits":"32.00","target_pelayanan_credits":"96.00","target_pengabdian_credits":"3.20","target_flexibility_credits":"28.80","achieved_pembelajaran_credits":"8.00","achieved_pelayanan_credits":"32.00","achieved_pengabdian_credits":"10.00","achieved_total_credits":"50.00","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 14:34:25"};
+    const LIVE_SERVER_PERIOD = {"id":"72a9c068-bf25-418d-85fb-630a61008d4e","doctor_id":"012eb9b4-7667-4b47-9e9d-a48738f3385f","cycle_number":1,"start_date":"2022-03-01","end_date":"2027-03-01","target_total_credits":"160.00","target_pembelajaran_credits":"32.00","target_pelayanan_credits":"96.00","target_pengabdian_credits":"3.20","target_flexibility_credits":"28.80","achieved_pembelajaran_credits":"8.00","achieved_pelayanan_credits":"32.00","achieved_pengabdian_credits":"10.00","achieved_total_credits":"50.00","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 14:57:55"};
     const LIVE_SERVER_ENTRIES = [{"id":"d168fca7-3258-4160-8383-3f35953c4451","title":"Pengajuan Verifikasi Bukti Fisik Webinar Obgyn","category":"Pembelajaran","domain":"Pembelajaran","date":"18 Nov 2026","credit":0.5,"credits":0.5,"organizer":"RS Panti Wilasa","status":"NOT_SUBMITTED","statusLabel":"Belum Ada Berkas","statusClass":"bg-slate-100 text-slate-600 border border-slate-200","has_document":false,"eventId":null},{"id":"2d62ded3-5ccd-4a83-938f-3c43a1fb83f0","title":"Bakti Sosial \u0026 Penyuluhan Deteksi Dini Kanker Serviks","category":"Pengabdian","domain":"Pengabdian","date":"10 Nov 2026","credit":10,"credits":10,"organizer":"RS Panti Wilasa","status":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":false,"eventId":null},{"id":"67f75d9e-7c17-4943-8066-635ac6da7bae","title":"Logbook Tindakan \u0026 Pelayanan Klinis Pasien Obgyn","category":"Pelayanan","domain":"Pelayanan","date":"01 Nov 2026","credit":32,"credits":32,"organizer":"RS Panti Wilasa","status":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":false,"eventId":null},{"id":"bcf12639-a845-4c8b-927c-2aa809338629","title":"Partisipasi Simposium \u0026 Workshop Maternal","category":"Pembelajaran","domain":"Pembelajaran","date":"15 Oct 2026","credit":8,"credits":8,"organizer":"RS Panti Wilasa","status":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"02fe4db4"}];
-    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"missingCount":2,"summary":"Terdeteksi 2 berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK No. HK.01.07\/MENKES\/1111\/2026.","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal 96 SKP (KMK 1111\/2026)"},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal 3,2 SKP)"}]};
+    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"missingCount":2,"summary":"Terdeteksi 2 berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK No. HK.01.07\/MENKES\/1111\/2026.","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal 96 SKP (KMK No. HK.01.07\/MENKES\/1111\/2026)"},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal 3.2 SKP)"}]};
+    const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"pct_pelayanan":60,"target_pelayanan_credits":96,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Poin 1: Target \u0026 Komposisi Dokter dan Dokter Spesialis)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":18,"target_flexibility_credits":28.8};
 
     let activeDoctor = null;
     let currentDetailTab = 'logbook';
@@ -1604,11 +1605,12 @@
         }
       }
 
-      // Subbidang Values (KMK HK.01.07/MENKES/1561/2024)
-      const targetPel = 56;
-      const targetPeng = 8;
-      const targetPemb = 72;
-      const targetFleks = 24;
+      // Subbidang Values (KMK No. HK.01.07/MENKES/1111/2026 atau regulasi aktif)
+      const reg = window.LIVE_SERVER_REGULATION_SETTINGS || {};
+      const targetPel = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pelayanan_credits) || reg.target_pelayanan_credits || 96);
+      const targetPeng = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pengabdian_credits) || reg.target_pengabdian_credits || 3.2);
+      const targetPemb = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pembelajaran_credits) || reg.target_pembelajaran_credits || 32);
+      const targetFleks = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_flexibility_credits) || reg.target_flexibility_credits || 28.8);
 
       if (document.getElementById('valPelayanan')) document.getElementById('valPelayanan').innerText = pel;
       if (document.getElementById('valPengabdian')) document.getElementById('valPengabdian').innerText = peng;
@@ -2108,8 +2110,9 @@
       const hasMissing = detector.hasMissing !== undefined 
         ? detector.hasMissing 
         : ((detector.missingCount > 0) || (detector.items && detector.items.length > 0));
+      const activeRegName = (window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.regulation_name) || 'KMK No. HK.01.07/MENKES/1111/2026';
       const summaryText = detector.summary || (hasMissing 
-        ? `Terdeteksi <strong>${detector.missingCount || detector.items.length} berkas bukti wajib</strong> belum lengkap di repositori cloud berdasarkan standar KMK HK.01.07/MENKES/1561/2024.`
+        ? `Terdeteksi <strong>${detector.missingCount || detector.items.length} berkas bukti wajib</strong> belum lengkap di repositori cloud berdasarkan standar ${activeRegName}.`
         : 'Tidak ada kekurangan berkas bukti SKP untuk dokter ini.');
 
       if (alertBox) {
@@ -2120,7 +2123,7 @@
               <div class="flex items-start gap-2.5">
                 <span class="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">warning</span>
                 <div>
-                  <h4 class="font-extrabold text-amber-900 text-sm">Peringatan: Missing Document Detector Aktif (Standar Resmi KMK HK.01.07/MENKES/1561/2024)</h4>
+                  <h4 class="font-extrabold text-amber-900 text-sm">Peringatan: Missing Document Detector Aktif (Standar Resmi ${activeRegName})</h4>
                   <p class="text-amber-800 text-xs mt-1 leading-relaxed">
                     ${summaryText} Berkas bukti fisik yang berstatus <strong>NOT_SUBMITTED</strong> atau <strong>REJECTED</strong> wajib disimpan di cloud internal sebelum batas akhir (*cutoff*) penagihan bulanan.
                   </p>
@@ -2438,7 +2441,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'zNAaPdj1UAxFtegnpTgNh0Ecr2f3mV8giEs1CsUw',
+          'X-CSRF-TOKEN': '9BRHN0vhXLezYm2fBuXbepAahMoKP5rniQPVFWxf',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -2460,9 +2463,10 @@
             });
             LIVE_SERVER_MISSING_DOCS.missingCount = LIVE_SERVER_MISSING_DOCS.items.length;
             LIVE_SERVER_MISSING_DOCS.hasMissing = LIVE_SERVER_MISSING_DOCS.missingCount > 0;
+            const regName = (window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.regulation_name) || 'KMK No. HK.01.07/MENKES/1111/2026';
             LIVE_SERVER_MISSING_DOCS.summary = LIVE_SERVER_MISSING_DOCS.hasMissing
-              ? `Terdeteksi ${LIVE_SERVER_MISSING_DOCS.missingCount} berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK HK.01.07/MENKES/1561/2024.`
-              : 'Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru KMK HK.01.07/MENKES/1561/2024.';
+              ? `Terdeteksi ${LIVE_SERVER_MISSING_DOCS.missingCount} berkas bukti wajib yang belum lengkap berdasarkan standar terbaru ${regName}.`
+              : `Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru ${regName}.`;
             
             const badge = document.getElementById('tabBadgeMissingCount');
             if (badge) badge.innerText = LIVE_SERVER_MISSING_DOCS.missingCount;
@@ -2565,7 +2569,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'zNAaPdj1UAxFtegnpTgNh0Ecr2f3mV8giEs1CsUw',
+          'X-CSRF-TOKEN': '9BRHN0vhXLezYm2fBuXbepAahMoKP5rniQPVFWxf',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -2599,7 +2603,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'zNAaPdj1UAxFtegnpTgNh0Ecr2f3mV8giEs1CsUw',
+          'X-CSRF-TOKEN': '9BRHN0vhXLezYm2fBuXbepAahMoKP5rniQPVFWxf',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -3547,7 +3551,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'zNAaPdj1UAxFtegnpTgNh0Ecr2f3mV8giEs1CsUw',
+          'X-CSRF-TOKEN': '9BRHN0vhXLezYm2fBuXbepAahMoKP5rniQPVFWxf',
           'Accept': 'application/json'
         }
       })
@@ -3621,7 +3625,8 @@
       if (!modal) return;
       document.getElementById('modalVerifDocName').innerText = doc.name;
       document.getElementById('modalVerifAddedCredit').innerText = `+${addedCredit.toFixed(1)} SKP (Pembelajaran)`;
-      document.getElementById('modalVerifPembProg').innerText = `${Number(prevPemb).toFixed(1)} ➔ ${Number(newPemb).toFixed(1)} SKP / 72 SKP`;
+      const targetPembSetting = Number((window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.target_pembelajaran_credits) || 32);
+      document.getElementById('modalVerifPembProg').innerText = `${Number(prevPemb).toFixed(1)} ➔ ${Number(newPemb).toFixed(1)} SKP / ${targetPembSetting} SKP`;
 
       const statusCont = document.getElementById('modalVerifStatusContainer');
       if (statusCont) {
@@ -3659,6 +3664,6 @@
     window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"super@example.com","role":"SUPER_ADMIN","branch":"Pusat"};
   </script>
   <!-- Core Scripts -->
-  <script src="http://localhost:8000/js/navigation.js"></script>
+  <script src="/js/navigation.js"></script>
   </body>
 </html>

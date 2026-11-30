@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use App\Models\SkpRegulationSetting;
 
 class ReportController extends Controller
 {
@@ -57,11 +58,12 @@ class ReportController extends Controller
         $pendingSkp = round((float) ($pendingSkpRow->pending_skp ?? 0), 1);
         $pendingDocsCount = (int) ($pendingSkpRow->pending_docs ?? $pendingDoctors);
 
-        // Targets per domain per month based on Kemenkes 160 SKP / 5-year standard
-        $targetTotalMonth = round($totalDoctors * 2.67, 2);
-        $targetPelMonth = round($totalDoctors * (56.0 / 60.0), 2);
-        $targetPengMonth = round($totalDoctors * (8.0 / 60.0), 2);
-        $targetPembMonth = round($totalDoctors * (72.0 / 60.0), 2);
+        // Targets per domain per month based on active regulation standard
+        $regSettings = SkpRegulationSetting::getActiveSettings();
+        $targetTotalMonth = round($totalDoctors * ((float) $regSettings->target_total_credits / 60.0), 2);
+        $targetPelMonth = round($totalDoctors * ((float) $regSettings->target_pelayanan_credits / 60.0), 2);
+        $targetPengMonth = round($totalDoctors * ((float) $regSettings->target_pengabdian_credits / 60.0), 2);
+        $targetPembMonth = round($totalDoctors * ((float) $regSettings->target_pembelajaran_credits / 60.0), 2);
 
         // Konteks Data Riil Database untuk Ekspor PDF & Chart
         $entryStats = DB::table('skp_entries')

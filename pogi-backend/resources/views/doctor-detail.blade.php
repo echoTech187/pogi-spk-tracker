@@ -871,7 +871,7 @@
           </div>
           <div class="flex items-center justify-between pb-2 border-b border-emerald-100">
             <span class="text-slate-600">Realisasi Pembelajaran:</span>
-            <span id="modalVerifPembProg" class="font-bold text-slate-800">28.0 &rarr; 32.5 SKP / 72 SKP</span>
+            <span id="modalVerifPembProg" class="font-bold text-slate-800">28.0 &rarr; 32.5 SKP / {{ (float)$targetPemb }} SKP</span>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-slate-600">Sinkronisasi Cloud &amp; Audit:</span>
@@ -916,6 +916,7 @@
     const LIVE_SERVER_PERIOD = @json($period ?? null);
     const LIVE_SERVER_ENTRIES = @json($skpEntries ?? []);
     const LIVE_SERVER_MISSING_DOCS = @json($missingDocs ?? null);
+    const LIVE_SERVER_REGULATION_SETTINGS = @json($regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings());
 
     let activeDoctor = null;
     let currentDetailTab = 'logbook';
@@ -1218,11 +1219,12 @@
         }
       }
 
-      // Subbidang Values (KMK HK.01.07/MENKES/1561/2024)
-      const targetPel = 56;
-      const targetPeng = 8;
-      const targetPemb = 72;
-      const targetFleks = 24;
+      // Subbidang Values (KMK No. HK.01.07/MENKES/1111/2026 atau regulasi aktif)
+      const reg = window.LIVE_SERVER_REGULATION_SETTINGS || {};
+      const targetPel = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pelayanan_credits) || reg.target_pelayanan_credits || 96);
+      const targetPeng = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pengabdian_credits) || reg.target_pengabdian_credits || 3.2);
+      const targetPemb = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pembelajaran_credits) || reg.target_pembelajaran_credits || 32);
+      const targetFleks = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_flexibility_credits) || reg.target_flexibility_credits || 28.8);
 
       if (document.getElementById('valPelayanan')) document.getElementById('valPelayanan').innerText = pel;
       if (document.getElementById('valPengabdian')) document.getElementById('valPengabdian').innerText = peng;
@@ -1723,8 +1725,9 @@
       const hasMissing = detector.hasMissing !== undefined 
         ? detector.hasMissing 
         : ((detector.missingCount > 0) || (detector.items && detector.items.length > 0));
+      const activeRegName = (window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.regulation_name) || 'KMK No. HK.01.07/MENKES/1111/2026';
       const summaryText = detector.summary || (hasMissing 
-        ? `Terdeteksi <strong>${detector.missingCount || detector.items.length} berkas bukti wajib</strong> belum lengkap di repositori cloud berdasarkan standar KMK HK.01.07/MENKES/1561/2024.`
+        ? `Terdeteksi <strong>${detector.missingCount || detector.items.length} berkas bukti wajib</strong> belum lengkap di repositori cloud berdasarkan standar ${activeRegName}.`
         : 'Tidak ada kekurangan berkas bukti SKP untuk dokter ini.');
 
       if (alertBox) {
@@ -1735,7 +1738,7 @@
               <div class="flex items-start gap-2.5">
                 <span class="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">warning</span>
                 <div>
-                  <h4 class="font-extrabold text-amber-900 text-sm">Peringatan: Missing Document Detector Aktif (Standar Resmi KMK HK.01.07/MENKES/1561/2024)</h4>
+                  <h4 class="font-extrabold text-amber-900 text-sm">Peringatan: Missing Document Detector Aktif (Standar Resmi ${activeRegName})</h4>
                   <p class="text-amber-800 text-xs mt-1 leading-relaxed">
                     ${summaryText} Berkas bukti fisik yang berstatus <strong>NOT_SUBMITTED</strong> atau <strong>REJECTED</strong> wajib disimpan di cloud internal sebelum batas akhir (*cutoff*) penagihan bulanan.
                   </p>
@@ -2075,9 +2078,10 @@
             });
             LIVE_SERVER_MISSING_DOCS.missingCount = LIVE_SERVER_MISSING_DOCS.items.length;
             LIVE_SERVER_MISSING_DOCS.hasMissing = LIVE_SERVER_MISSING_DOCS.missingCount > 0;
+            const regName = (window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.regulation_name) || 'KMK No. HK.01.07/MENKES/1111/2026';
             LIVE_SERVER_MISSING_DOCS.summary = LIVE_SERVER_MISSING_DOCS.hasMissing
-              ? `Terdeteksi ${LIVE_SERVER_MISSING_DOCS.missingCount} berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK HK.01.07/MENKES/1561/2024.`
-              : 'Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru KMK HK.01.07/MENKES/1561/2024.';
+              ? `Terdeteksi ${LIVE_SERVER_MISSING_DOCS.missingCount} berkas bukti wajib yang belum lengkap berdasarkan standar terbaru ${regName}.`
+              : `Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru ${regName}.`;
             
             const badge = document.getElementById('tabBadgeMissingCount');
             if (badge) badge.innerText = LIVE_SERVER_MISSING_DOCS.missingCount;
@@ -3236,7 +3240,8 @@
       if (!modal) return;
       document.getElementById('modalVerifDocName').innerText = doc.name;
       document.getElementById('modalVerifAddedCredit').innerText = `+${addedCredit.toFixed(1)} SKP (Pembelajaran)`;
-      document.getElementById('modalVerifPembProg').innerText = `${Number(prevPemb).toFixed(1)} ➔ ${Number(newPemb).toFixed(1)} SKP / 72 SKP`;
+      const targetPembSetting = Number((window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.target_pembelajaran_credits) || 32);
+      document.getElementById('modalVerifPembProg').innerText = `${Number(prevPemb).toFixed(1)} ➔ ${Number(newPemb).toFixed(1)} SKP / ${targetPembSetting} SKP`;
 
       const statusCont = document.getElementById('modalVerifStatusContainer');
       if (statusCont) {

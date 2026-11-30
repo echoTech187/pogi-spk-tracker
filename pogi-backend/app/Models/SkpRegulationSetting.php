@@ -33,6 +33,21 @@ class SkpRegulationSetting extends Model
         'target_pengabdian_credits' => 'float',
     ];
 
+    protected $appends = [
+        'pct_flexibility',
+        'target_flexibility_credits',
+    ];
+
+    public function getPctFlexibilityAttribute(): float
+    {
+        return (float) max(0, round(100.0 - ($this->pct_pelayanan + $this->pct_pembelajaran + $this->pct_pengabdian), 1));
+    }
+
+    public function getTargetFlexibilityCreditsAttribute(): float
+    {
+        return (float) max(0, round($this->target_total_credits - ($this->target_pelayanan_credits + $this->target_pembelajaran_credits + $this->target_pengabdian_credits), 1));
+    }
+
     /**
      * Ambil pengaturan regulasi aktif (singleton-like row id=1) dengan fallback aman.
      */
