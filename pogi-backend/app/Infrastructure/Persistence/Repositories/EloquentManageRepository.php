@@ -15,6 +15,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class EloquentManageRepository
@@ -258,14 +259,23 @@ class EloquentManageRepository
         $item = null;
 
         if ($entityType === 'doctor') {
-            $provinceRow = Province::where('id', $v['province'])->orWhere('name', 'like', '%' . $v['province'] . '%')->first()
-                ?? Province::first();
-            $branchRow = !empty($v['branch_id'])
-                ? PogiBranch::find($v['branch_id'])
+            $provQuery = Province::query();
+            if (strlen((string) $v['province']) <= 10) {
+                $provQuery->where('id', $v['province'])->orWhere('name', 'like', '%' . $v['province'] . '%');
+            } else {
+                $provQuery->where('name', 'like', '%' . $v['province'] . '%');
+            }
+            $provinceRow = $provQuery->first() ?? Province::first();
+
+            $branchId = !empty($v['branch_id']) && Str::isUuid((string) $v['branch_id']) ? (string) $v['branch_id'] : null;
+            $branchRow = $branchId
+                ? PogiBranch::find($branchId)
                 : ($provinceRow ? PogiBranch::where('province_id', $provinceRow->id)->first() : null);
             $branchRow = $branchRow ?? PogiBranch::first();
-            $instRow = !empty($v['institution_id'])
-                ? Institution::find($v['institution_id'])
+
+            $instId = !empty($v['institution_id']) && Str::isUuid((string) $v['institution_id']) ? (string) $v['institution_id'] : null;
+            $instRow = $instId
+                ? Institution::find($instId)
                 : (!empty($v['institution']) ? Institution::where('name', 'like', '%' . $v['institution'] . '%')->first() : null);
 
             $npa = !empty($v['npa_pogi']) ? trim($v['npa_pogi']) : ('#POGI-' . $now->year . '-' . rand(2000, 9999));
@@ -293,15 +303,18 @@ class EloquentManageRepository
             $rawPic = !empty($v['assigned_pic_id']) ? $v['assigned_pic_id'] : (!empty($v['assigned_to']) ? $v['assigned_to'] : null);
             $assignedPicId = null;
             if ($rawPic) {
-                $cleanPic = trim(str_ireplace(['(Admin POGI)', 'Admin POGI'], '', (string) $rawPic));
-                $picUser = User::where('id', $rawPic)->first()
-                    ?? User::where('full_name', 'like', '%' . $cleanPic . '%')
-                    ->orWhere('email', 'like', '%' . $cleanPic . '%')
-                    ->first();
+                if (Str::isUuid((string) $rawPic)) {
+                    $picUser = User::find($rawPic);
+                } else {
+                    $cleanPic = trim(str_ireplace(['(Admin POGI)', 'Admin POGI'], '', (string) $rawPic));
+                    $picUser = User::where('full_name', 'like', '%' . $cleanPic . '%')
+                        ->orWhere('email', 'like', '%' . $cleanPic . '%')
+                        ->first();
+                }
                 $assignedPicId = $picUser?->id;
             }
 
-            $doc = Doctor::create([
+            $docData = [
                 'id' => (string) Str::uuid(),
                 'npa_pogi' => $npa,
                 'nik_encrypted' => NikCipher::encrypt($rawNik),
@@ -311,7 +324,6 @@ class EloquentManageRepository
                 'sip_expiry_date' => $sipExpiry,
                 'full_name' => $v['name'],
                 'specialization_title' => $specTitle,
-                'is_active' => $isActive,
                 'email' => $docEmail,
                 'whatsapp_number' => $docPhone,
                 'province_id' => $provinceRow?->id,
@@ -321,7 +333,11 @@ class EloquentManageRepository
                 'plataran_sehat_username' => $plataranUser,
                 'plataran_sehat_pass_encrypted' => $plataranPass,
                 'status' => 'INCOMPLETE',
-            ]);
+            ];
+            if (Schema::hasColumn('doctors', 'is_active')) {
+                $docData['is_active'] = $isActive;
+            }
+            $doc = Doctor::create($docData);
 
             $cleanDate = function($val) {
                 if (!$val) return null;
@@ -560,12 +576,22 @@ class EloquentManageRepository
         $label = $id;
 
         if ($type === 'doctor') {
-            $prov = Province::where('id', $v['province'])->orWhere('name', 'like', '%' . $v['province'] . '%')->first();
-            $branch = !empty($v['branch_id'])
-                ? PogiBranch::find($v['branch_id'])
+            $provQuery = Province::query();
+            if (strlen((string) $v['province']) <= 10) {
+                $provQuery->where('id', $v['province'])->orWhere('name', 'like', '%' . $v['province'] . '%');
+            } else {
+                $provQuery->where('name', 'like', '%' . $v['province'] . '%');
+            }
+            $prov = $provQuery->first();
+
+            $branchId = !empty($v['branch_id']) && Str::isUuid((string) $v['branch_id']) ? (string) $v['branch_id'] : null;
+            $branch = $branchId
+                ? PogiBranch::find($branchId)
                 : ($prov ? PogiBranch::where('province_id', $prov->id)->first() : null);
-            $inst = !empty($v['institution_id'])
-                ? Institution::find($v['institution_id'])
+
+            $instId = !empty($v['institution_id']) && Str::isUuid((string) $v['institution_id']) ? (string) $v['institution_id'] : null;
+            $inst = $instId
+                ? Institution::find($instId)
                 : (!empty($v['institution']) ? Institution::where('name', 'like', '%' . $v['institution'] . '%')->first() : null);
 
             $upd = ['full_name' => $v['name']];
@@ -590,32 +616,50 @@ class EloquentManageRepository
             if (array_key_exists('plataran_sehat_password', $v)) {
                 $upd['plataran_sehat_pass_encrypted'] = !empty($v['plataran_sehat_password']) ? trim($v['plataran_sehat_password']) : null;
             }
-            if (array_key_exists('is_active', $v)) {
-                $upd['is_active'] = (bool) $v['is_active'];
-            } elseif (!empty($v['status'])) {
+
+            if (!empty($v['status'])) {
                 $st = strtoupper(trim($v['status']));
-                if (in_array($st, ['ACTIVE', 'AKTIF'], true)) {
-                    $upd['is_active'] = true;
-                } elseif (in_array($st, ['INACTIVE', 'NON-ACTIVE', 'NONAKTIF'], true)) {
-                    $upd['is_active'] = false;
-                } elseif (in_array($st, ['COMPLETE', 'INCOMPLETE', 'PENDING_REVIEW'], true)) {
+                if (in_array($st, ['COMPLETE', 'INCOMPLETE', 'PENDING_REVIEW'], true)) {
                     $upd['status'] = $st;
                 }
             }
-            $hasPicKey = array_key_exists('assigned_pic_id', $v) || array_key_exists('assigned_to', $v);
-            if ($hasPicKey) {
-                $rawPic = !empty($v['assigned_pic_id']) ? $v['assigned_pic_id'] : (!empty($v['assigned_to']) ? $v['assigned_to'] : null);
-                if (!empty($rawPic)) {
-                    $cleanPic = trim(str_ireplace(['(Admin POGI)', 'Admin POGI'], '', (string) $rawPic));
-                    $picUser = User::where('id', $rawPic)->first()
-                        ?? User::where('full_name', 'like', '%' . $cleanPic . '%')
-                        ->orWhere('email', 'like', '%' . $cleanPic . '%')
-                        ->first();
-                    $upd['assigned_pic_id'] = $picUser?->id;
-                } else {
-                    $upd['assigned_pic_id'] = null;
+
+            if (Schema::hasColumn('doctors', 'is_active')) {
+                if (array_key_exists('is_active', $v)) {
+                    $upd['is_active'] = (bool) $v['is_active'];
+                } elseif (!empty($v['status'])) {
+                    $st = strtoupper(trim($v['status']));
+                    if (in_array($st, ['ACTIVE', 'AKTIF'], true)) {
+                        $upd['is_active'] = true;
+                    } elseif (in_array($st, ['INACTIVE', 'NON-ACTIVE', 'NONAKTIF'], true)) {
+                        $upd['is_active'] = false;
+                    }
                 }
             }
+
+            $hasPicKey = array_key_exists('assigned_pic_id', $v) || array_key_exists('assigned_to', $v);
+            if ($hasPicKey) {
+                $rawPicId = !empty($v['assigned_pic_id']) ? trim((string) $v['assigned_pic_id']) : null;
+                $rawPicName = !empty($v['assigned_to']) ? trim((string) $v['assigned_to']) : null;
+                $picUser = null;
+
+                if (!empty($rawPicId) && Str::isUuid($rawPicId)) {
+                    $picUser = User::find($rawPicId);
+                }
+
+                if (!$picUser && (!empty($rawPicName) || !empty($rawPicId))) {
+                    $searchName = !empty($rawPicName) ? $rawPicName : $rawPicId;
+                    $cleanPic = trim(str_ireplace(['(Admin POGI)', 'Admin POGI'], '', (string) $searchName));
+                    if (!empty($cleanPic)) {
+                        $picUser = User::where('full_name', 'like', '%' . $cleanPic . '%')
+                            ->orWhere('email', 'like', '%' . $cleanPic . '%')
+                            ->first();
+                    }
+                }
+
+                $upd['assigned_pic_id'] = $picUser?->id;
+            }
+
             if ($prov) $upd['province_id'] = $prov->id;
             if ($branch) $upd['branch_id'] = $branch->id;
             if ($inst) $upd['primary_institution_id'] = $inst->id;
@@ -623,10 +667,12 @@ class EloquentManageRepository
                 $upd['nik_encrypted'] = NikCipher::encrypt($v['nik']);
                 $upd['nik_hash'] = NikCipher::hash($v['nik']);
             }
-            $docRecord = Doctor::find($id);
+            $upd['dashboard_updated_at'] = now();
+
+            $docRecord = Str::isUuid($id) ? Doctor::find($id) : null;
             if ($docRecord) {
                 $docRecord->update($upd);
-            } else {
+            } elseif (Str::isUuid($id)) {
                 Doctor::where('id', $id)->update($upd);
             }
 
@@ -643,7 +689,7 @@ class EloquentManageRepository
                 if (!empty($v['period_end'])) {
                     try { $pUpd['end_date'] = Carbon::parse($cleanDate($v['period_end']))->toDateString(); } catch (\Throwable $e) {}
                 }
-                if (!empty($pUpd)) {
+                if (!empty($pUpd) && Str::isUuid($id)) {
                     DoctorSkpPeriod::where('doctor_id', $id)->where('is_active', true)->update($pUpd);
                 }
             }
@@ -722,6 +768,10 @@ class EloquentManageRepository
 
     public function deleteEntity(string $type, string $id, ?string $actorId): void
     {
+        if (!Str::isUuid($id)) {
+            return;
+        }
+
         if ($type === 'doctor') {
             Doctor::where('id', $id)->delete();
         } elseif ($type === 'institution') {

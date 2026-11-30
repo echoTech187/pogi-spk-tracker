@@ -25,7 +25,6 @@ class Doctor extends Model
         'npa_pogi',
         'full_name',
         'specialization_title',
-        'is_active',
         'nik_encrypted',
         'nik_hash',
         'str_number',
@@ -40,11 +39,23 @@ class Doctor extends Model
         'plataran_sehat_username',
         'plataran_sehat_pass_encrypted',
         'status',
+        'dashboard_updated_at',
+        'kemenkes_updated_at',
     ];
 
     protected $casts = [
-        'is_active' => 'boolean',
     ];
+
+    /**
+     * Virtual attribute untuk status aktif (kompatibel skema postgres tanpa kolom is_active).
+     */
+    public function getIsActiveAttribute(): bool
+    {
+        if (array_key_exists('is_active', $this->attributes) && $this->attributes['is_active'] !== null) {
+            return (bool) $this->attributes['is_active'];
+        }
+        return $this->deleted_at === null;
+    }
 
     /**
      * Enkripsi 2-arah (reversible AES-256 via Crypt) untuk Password LMS Plataran Sehat.

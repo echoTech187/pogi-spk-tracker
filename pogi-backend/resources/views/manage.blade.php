@@ -3459,7 +3459,7 @@
 
           let branchId = '';
           const matched = (window.LIVE_MANAGE_BRANCHES || []).find(b => b.branch_name && b.branch_name.toLowerCase().includes(provName.toLowerCase()));
-          if (matched) {
+          if (matched && matched.id) {
             branchId = matched.id;
           } else if (docs[docIdx].branch_id) {
             branchId = docs[docIdx].branch_id;
@@ -3469,7 +3469,11 @@
           const selPicOpt = picEl?.selectedOptions?.[0];
           const picVal = picEl?.value || null;
           const picText = selPicOpt && selPicOpt.value ? (selPicOpt.getAttribute('data-name') || selPicOpt.text.replace(/\(Admin POGI\)/g, '').trim()) : null;
-          const picId = selPicOpt && selPicOpt.value ? (selPicOpt.getAttribute('data-id') || (picVal && picVal.length > 30 ? picVal : null)) : null;
+          const rawPicId = selPicOpt && selPicOpt.value ? (selPicOpt.getAttribute('data-id') || picVal) : null;
+          const isUuid = (val) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val || '');
+          const validBranchId = isUuid(branchId) ? branchId : (isUuid(docs[docIdx]?.branch_id) ? docs[docIdx].branch_id : null);
+          const validPicId = isUuid(rawPicId) ? rawPicId : null;
+          const validInstId = isUuid(instSel?.value) ? instSel.value : null;
 
           const payload = {
             name: name,
@@ -3478,9 +3482,9 @@
             phone: phone,
             email: email,
             province: provName,
-            branch_id: branchId,
-            institution_id: instSel?.value || null,
-            assigned_pic_id: picId,
+            branch_id: validBranchId,
+            institution_id: validInstId,
+            assigned_pic_id: validPicId,
             assigned_to: picText,
             period_start: document.getElementById('editDocPeriodStart')?.value || '',
             period_end: document.getElementById('editDocPeriodEnd')?.value || '',
@@ -3930,15 +3934,20 @@
         const selAddPicOpt = addPicEl?.selectedOptions?.[0];
         const addPicVal = addPicEl?.value || null;
         const addPicText = selAddPicOpt && selAddPicOpt.value ? (selAddPicOpt.getAttribute('data-name') || selAddPicOpt.text.replace(/\(Admin POGI\)/g, '').trim()) : null;
-        const addPicId = selAddPicOpt && selAddPicOpt.value ? (selAddPicOpt.getAttribute('data-id') || (addPicVal && addPicVal.length > 30 ? addPicVal : null)) : null;
+        const rawAddPicId = selAddPicOpt && selAddPicOpt.value ? (selAddPicOpt.getAttribute('data-id') || addPicVal) : null;
+        const isUuidAdd = (val) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val || '');
+        const validAddBranchId = isUuidAdd(branchId) ? branchId : null;
+        const addInstVal = document.getElementById('addDocInstId')?.value;
+        const validAddInstId = isUuidAdd(addInstVal) ? addInstVal : null;
+        const validAddPicId = isUuidAdd(rawAddPicId) ? rawAddPicId : null;
 
         payload.name = name;
         payload.str_number = document.getElementById('addDocStr')?.value || '';
         payload.phone = phone;
         payload.province = provName;
-        payload.branch_id = branchId;
-        payload.institution_id = document.getElementById('addDocInstId')?.value || null;
-        payload.assigned_pic_id = addPicId;
+        payload.branch_id = validAddBranchId;
+        payload.institution_id = validAddInstId;
+        payload.assigned_pic_id = validAddPicId;
         payload.assigned_to = addPicText;
         payload.email = email;
         payload.status = status;

@@ -7,6 +7,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ManageController extends Controller
@@ -28,14 +30,31 @@ class ManageController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        $entityType = (string) $request->input('entity_type');
-        $v = $this->validateStore($request, $entityType);
-        if ($v === null) {
-            return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
-        }
+        try {
+            $entityType = (string) $request->input('entity_type');
+            $v = $this->validateStore($request, $entityType);
+            if ($v === null) {
+                return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
+            }
 
-        $item = $this->manageRepo->createEntity($entityType, $v, Auth::id());
-        return response()->json(['success' => true, 'item' => $item]);
+            $item = $this->manageRepo->createEntity($entityType, $v, Auth::id());
+            return response()->json(['success' => true, 'item' => $item]);
+        } catch (ValidationException $ve) {
+            return response()->json([
+                'success' => false,
+                'message' => $ve->getMessage(),
+                'errors' => $ve->errors(),
+            ], 422);
+        } catch (\Throwable $e) {
+            Log::error("Failed to create master entity: " . $e->getMessage(), [
+                'exception' => $e,
+                'payload' => $request->except(['plataran_sehat_password', 'password', 'password_confirmation']),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menyimpan data: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**
@@ -222,13 +241,30 @@ class ManageController extends Controller
      */
     public function update(Request $request, string $type, string $id): JsonResponse
     {
-        $v = $this->validateUpdate($request, $type, $id);
-        if ($v === null) {
-            return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
-        }
+        try {
+            $v = $this->validateUpdate($request, $type, $id);
+            if ($v === null) {
+                return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
+            }
 
-        $this->manageRepo->updateEntity($type, $id, $v, Auth::id());
-        return response()->json(['success' => true]);
+            $this->manageRepo->updateEntity($type, $id, $v, Auth::id());
+            return response()->json(['success' => true]);
+        } catch (ValidationException $ve) {
+            return response()->json([
+                'success' => false,
+                'message' => $ve->getMessage(),
+                'errors' => $ve->errors(),
+            ], 422);
+        } catch (\Throwable $e) {
+            Log::error("Failed to update entity {$type} {$id}: " . $e->getMessage(), [
+                'exception' => $e,
+                'payload' => $request->except(['plataran_sehat_password', 'password']),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal memperbarui data: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**
@@ -236,16 +272,26 @@ class ManageController extends Controller
      */
     public function destroy(Request $request, string $type, string $id): JsonResponse
     {
-        if (!in_array($type, ['doctor', 'institution', 'event', 'category', 'user'], true)) {
-            return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
-        }
+        try {
+            if (!in_array($type, ['doctor', 'institution', 'event', 'category', 'user'], true)) {
+                return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
+            }
 
-        if ($type === 'user' && (string) Auth::id() === (string) $id) {
-            return response()->json(['success' => false, 'message' => 'Tidak dapat menghapus akun Anda sendiri yang sedang login.'], 422);
-        }
+            if ($type === 'user' && (string) Auth::id() === (string) $id) {
+                return response()->json(['success' => false, 'message' => 'Tidak dapat menghapus akun Anda sendiri yang sedang login.'], 422);
+            }
 
-        $this->manageRepo->deleteEntity($type, $id, Auth::id());
-        return response()->json(['success' => true]);
+            $this->manageRepo->deleteEntity($type, $id, Auth::id());
+            return response()->json(['success' => true]);
+        } catch (\Throwable $e) {
+            Log::error("Failed to delete entity {$type} {$id}: " . $e->getMessage(), [
+                'exception' => $e,
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus data: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     private function validateStore(Request $request, string $entityType): ?array

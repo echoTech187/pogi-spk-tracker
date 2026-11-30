@@ -113,6 +113,39 @@ class DoctorLiveSyncTest extends TestCase
         $this->assertEquals(160.0, (float) $dbPeriod->target_total_credits);
     }
 
+    public function test_super_admin_can_update_doctor_via_manage_modal(): void
+    {
+        $admin = $this->getSuperAdmin();
+        $doctor = DB::table('doctors')->first();
+        $this->assertNotNull($doctor, 'Database should have at least one doctor');
+
+        $updatedName = 'dr. Test Live Sync Updated, Sp.OG';
+        $response = $this->actingAs($admin)->postJson('/manage/doctor/' . $doctor->id . '/update', [
+            'name' => $updatedName,
+            'specialization_title' => 'Sp.OG',
+            'str_number' => '32.73.100.2.21.0077',
+            'phone' => '+6281238492463',
+            'email' => 'updated.doctor@test.com',
+            'province' => 'Jawa Barat',
+            'branch_id' => null,
+            'institution_id' => null,
+            'assigned_pic_id' => null,
+            'assigned_to' => 'Lily (Admin POGI)',
+            'status' => 'ACTIVE',
+            'period_start' => '2026-01-01',
+            'period_end' => '2030-12-31',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+        ]);
+
+        $dbDoctor = DB::table('doctors')->where('id', $doctor->id)->first();
+        $this->assertNotNull($dbDoctor);
+        $this->assertEquals($updatedName, $dbDoctor->full_name);
+    }
+
     public function test_verify_credits_updates_pending_entries_and_period(): void
     {
         $admin = $this->getSuperAdmin();

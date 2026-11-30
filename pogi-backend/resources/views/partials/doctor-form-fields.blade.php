@@ -51,14 +51,14 @@
     <div>
       <label class="block font-bold text-slate-700 mb-1.5">RS / Faskes Utama <span class="text-rose-500 font-extrabold">*</span></label>
       <select id="{{ $prefix }}InstId" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
-        <option value="">Pilih institusi / RS...</option>
+        <option value="">Pilih RS / Faskes Utama...</option>
         @foreach($institutions ?? [] as $inst)
           @php
             $iId = is_object($inst) ? $inst->id : (is_array($inst) ? $inst['id'] : $inst);
             $iName = is_object($inst) ? $inst->name : (is_array($inst) ? $inst['name'] : $inst);
             $iProv = is_object($inst) ? ($inst->province ?? '') : (is_array($inst) ? ($inst['province'] ?? '') : '');
           @endphp
-          <option value="{{ $iId }}">{{ $iName }}{{ $iProv ? " ($iProv)" : '' }}</option>
+          <option value="{{ $iId }}">{{ $iName }}</option>
         @endforeach
       </select>
     </div>
@@ -66,9 +66,9 @@
 
   <!-- Assigned PIC Admin -->
   <div>
-    <label class="block font-bold text-slate-700 mb-1.5">PIC Admin / Dokter Binaan</label>
+    <label class="block font-bold text-slate-700 mb-1.5">PIC</label>
     <select id="{{ $prefix }}AssignedTo" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
-      <option value="">Belum ada Admin POGI</option>
+      <option value="">Pilih PIC</option>
       @foreach($adminPogiList ?? [] as $adm)
         @php
           $admId = is_object($adm) ? ($adm->id ?? '') : (is_array($adm) ? ($adm['id'] ?? '') : '');
