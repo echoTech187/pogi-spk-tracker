@@ -94,7 +94,13 @@ class DoctorController extends Controller
             ->selectSub(function ($q) {
                 $q->from('skp_entries')
                     ->whereColumn('skp_entries.doctor_id', 'doctors.id')
-                    ->whereIn('skp_entries.status', ['PENDING', 'NOT_SUBMITTED'])
+                    ->whereIn('skp_entries.status', ['PENDING', 'SUBMITTED'])
+                    ->whereExists(function ($sub) {
+                        $sub->select(DB::raw(1))
+                            ->from('doctor_documents')
+                            ->whereColumn('doctor_documents.skp_entry_id', 'skp_entries.id')
+                            ->whereNull('doctor_documents.deleted_at');
+                    })
                     ->selectRaw('COALESCE(SUM(credit_amount), 0)');
             }, 'pending_credits')
             ->whereNull('doctors.deleted_at')
@@ -368,19 +374,20 @@ class DoctorController extends Controller
         // Formatted SKP Entries
         $formattedEntries = [];
         if ($doctorRow) {
-            $pendingCreditsTotal = (float) DB::table('skp_entries')
-                ->where('doctor_id', $doctorRow->id)
-                ->whereIn('status', ['SUBMITTED', 'NOT_SUBMITTED', 'PENDING'])
-                ->sum('credit_amount');
-
-            $doctorRow->pending_credits = $pendingCreditsTotal;
-
             $rawEntries = DB::table('skp_entries')
                 ->where('doctor_id', $doctorRow->id)
                 ->orderBy('activity_date', 'desc')
                 ->get();
 
-            $formattedEntries = $rawEntries->map(function ($e) use ($doctorRow) {
+            // Peta dokumen bukti yang telah diunggah untuk masing-masing entri SKP
+            $entryDocMap = DB::table('doctor_documents')
+                ->where('doctor_id', $doctorRow->id)
+                ->whereNull('deleted_at')
+                ->whereNotNull('skp_entry_id')
+                ->pluck('id', 'skp_entry_id')
+                ->all();
+
+            $formattedEntries = $rawEntries->map(function ($e) use ($doctorRow, $entryDocMap) {
                 $rawDomain = strtoupper((string) ($e->domain ?: 'PEMBELAJARAN'));
                 $category = match(true) {
                     str_contains($rawDomain, 'PELAYANAN') => 'Pelayanan',
@@ -388,16 +395,29 @@ class DoctorController extends Controller
                     default => 'Pembelajaran',
                 };
 
-                $statusLabel = match(strtoupper($e->status ?: '')) {
-                    'DONE', 'VERIFIED' => '✓ Terverifikasi Kemenkes',
-                    'REJECTED' => '✕ Ditolak',
-                    default => 'Menunggu Verifikasi',
+                $rawStat = strtoupper($e->status ?: '');
+                $isDone = in_array($rawStat, ['DONE', 'VERIFIED']);
+                $isRejected = ($rawStat === 'REJECTED');
+                $hasDoc = !empty($entryDocMap[$e->id]);
+
+                // Kombinasi Pilihan A & B: Hanya berstatus Menunggu Verifikasi jika dokumen buktinya sudah diunggah
+                $isPending = !$isDone && !$isRejected && ($hasDoc || $rawStat === 'SUBMITTED' || $rawStat === 'PENDING');
+                if ($rawStat === 'NOT_SUBMITTED' && !$hasDoc) {
+                    $isPending = false;
+                }
+
+                $statusLabel = match(true) {
+                    $isDone => '✓ Terverifikasi Kemenkes',
+                    $isRejected => '✕ Ditolak',
+                    $isPending => 'Menunggu Verifikasi',
+                    default => 'Belum Ada Berkas',
                 };
 
-                $statusClass = match(strtoupper($e->status ?: '')) {
-                    'DONE', 'VERIFIED' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-                    'REJECTED' => 'bg-rose-50 text-rose-700 border border-rose-200',
-                    default => 'bg-amber-50 text-amber-700 border border-amber-200',
+                $statusClass = match(true) {
+                    $isDone => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                    $isRejected => 'bg-rose-50 text-rose-700 border border-rose-200',
+                    $isPending => 'bg-amber-50 text-amber-700 border border-amber-200',
+                    default => 'bg-slate-100 text-slate-600 border border-slate-200',
                 };
 
                 return [
@@ -409,12 +429,20 @@ class DoctorController extends Controller
                     'credit' => (float) ($e->credit_amount ?: 0),
                     'credits' => (float) ($e->credit_amount ?: 0),
                     'organizer' => $doctorRow->institution_name ?: 'PP POGI / RS Jejaring',
-                    'status' => $e->status,
+                    'status' => $isPending ? 'PENDING' : ($isDone ? 'DONE' : ($isRejected ? 'REJECTED' : 'NOT_SUBMITTED')),
                     'statusLabel' => $statusLabel,
                     'statusClass' => $statusClass,
+                    'has_document' => $hasDoc,
                     'eventId' => $e->event_id ? substr($e->event_id, 0, 8) : null,
                 ];
             })->all();
+
+            // Total kredit pending hanya dihitung dari entri yang berkas buktinya sudah diunggah
+            $pendingCreditsTotal = collect($formattedEntries)
+                ->where('status', 'PENDING')
+                ->sum('credit');
+
+            $doctorRow->pending_credits = (float) $pendingCreditsTotal;
         }
 
         // Missing document detection
@@ -642,10 +670,10 @@ class DoctorController extends Controller
 
         $now = Carbon::now();
 
-        // 1. Update pending SKP entries to DONE
+        // 1. Update pending SKP entries to DONE (hanya entri yang diajukan dengan berkas bukti)
         DB::table('skp_entries')
             ->where('doctor_id', $id)
-            ->whereIn('status', ['SUBMITTED', 'NOT_SUBMITTED', 'PENDING'])
+            ->whereIn('status', ['SUBMITTED', 'PENDING'])
             ->update([
                 'status' => 'DONE',
                 'verified_by_user_id' => $user->id,

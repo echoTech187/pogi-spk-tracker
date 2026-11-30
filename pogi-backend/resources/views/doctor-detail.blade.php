@@ -94,33 +94,34 @@
         <!-- Action Buttons -->
         <div id="doctorActionButtonsContainer" class="flex items-center gap-2.5 flex-wrap shrink-0 w-full md:w-auto">
           @php
+            $hasMissingDocs = !empty($missingDocs['hasMissing']);
             $pendingCredits = floatval($doctor->pending_credits ?? 0);
             if ($pendingCredits <= 0) {
               if (isset($skpEntries) && is_iterable($skpEntries)) {
                 foreach ($skpEntries as $e) {
                   $eStat = is_array($e) ? ($e['status'] ?? '') : ($e->status ?? '');
-                  if (in_array(strtoupper($eStat), ['SUBMITTED', 'NOT_SUBMITTED', 'PENDING'])) {
+                  $eHasDoc = is_array($e) ? ($e['has_document'] ?? false) : ($e->has_document ?? false);
+                  if (in_array(strtoupper($eStat), ['SUBMITTED', 'PENDING']) && $eHasDoc) {
                     $pendingCredits += floatval(is_array($e) ? ($e['credit'] ?? $e['credits'] ?? 0) : ($e->credit ?? $e->credits ?? 0));
-                  }
-                }
-              }
-              if ($pendingCredits <= 0 && isset($documents) && is_iterable($documents)) {
-                foreach ($documents as $d) {
-                  $dStat = is_array($d) ? ($d['status'] ?? '') : ($d->status ?? '');
-                  if (in_array(strtoupper($dStat), ['SUBMITTED', 'NOT_SUBMITTED', 'PENDING'])) {
-                    $pendingCredits += floatval(is_array($d) ? ($d['skpValue'] ?? $d['credit_amount'] ?? 0) : ($d->skpValue ?? $d->credit_amount ?? 0));
                   }
                 }
               }
             }
             $isDocComp = ($doctor->status ?? '') === 'COMPLETE' || ($doctor->status ?? '') === 'Complete';
           @endphp
-          @if($pendingCredits > 0)
+          @if($pendingCredits > 0 && !$hasMissingDocs)
             <button type="button" onclick="approveDoctorCredits()"
               class="w-full md:w-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational cursor-pointer"
               title="Validasi kesesuaian dokumen & verifikasi kredit SKP dokter">
               <span class="material-symbols-outlined text-base">verified</span>
               <span>Verifikasi Kredit (+{{ number_format($pendingCredits, 1) }} SKP)</span>
+            </button>
+          @elseif($pendingCredits > 0 && $hasMissingDocs)
+            <button type="button" onclick="showMissingDocsAlert()"
+              class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
+              title="Dokumen wajib KMK belum lengkap ({{ $missingDocs['missingCount'] ?? 1 }} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.">
+              <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
+              <span>Berkas Belum Lengkap (+{{ number_format($pendingCredits, 1) }} SKP)</span>
             </button>
           @elseif($isDocComp)
             <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16b3ac] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
@@ -1029,26 +1030,27 @@
       if (actionContainer) {
         const rawRole = (currentUser && currentUser.role) ? currentUser.role.toUpperCase() : 'SUPER_ADMIN';
 
-        // Hitung skor pending sebenarnya dari entri kegiatan yang menunggu verifikasi
+        // Hitung skor pending sebenarnya dari entri kegiatan yang sudah ada berkas buktinya
         let docPending = 0;
         (LIVE_SERVER_ENTRIES || []).forEach(e => {
           const stat = (e.status || '').toUpperCase();
-          if (stat === 'SUBMITTED' || stat === 'NOT_SUBMITTED' || stat === 'PENDING' || e.statusLabel === 'Menunggu Verifikasi') {
+          const hasDoc = e.has_document === true || e.hasDocument === true;
+          if ((stat === 'SUBMITTED' || stat === 'PENDING' || e.statusLabel === 'Menunggu Verifikasi') && hasDoc) {
             docPending += Number(e.credits !== undefined ? e.credits : (e.credit || 0));
           }
         });
         if (docPending <= 0) {
           (LIVE_SERVER_DOCUMENTS || []).forEach(d => {
             const stat = (d.status || '').toUpperCase();
-            if (stat === 'SUBMITTED' || stat === 'NOT_SUBMITTED' || stat === 'PENDING' || d.is_verified === false) {
+            if ((stat === 'SUBMITTED' || stat === 'PENDING') && d.is_verified === false) {
               docPending += Number(d.skpValue !== undefined ? d.skpValue : (d.credit_amount || 0));
             }
           });
         }
-        if (docPending <= 0 && doc.pendingCredits) {
-          docPending = Number(doc.pendingCredits);
-        }
         if (activeDoctor) activeDoctor.pendingCredits = docPending;
+
+        const hasMissing = !!(LIVE_SERVER_MISSING_DOCS && LIVE_SERVER_MISSING_DOCS.hasMissing);
+        const missingCount = LIVE_SERVER_MISSING_DOCS?.missingCount || 1;
 
         if (rawRole === 'DOKTER' || rawRole === 'USER/DOKTER' || rawRole === 'USER') {
           // 5. User/Dokter: Mode Mandiri — Unggah Berkas Bukti Mandiri
@@ -1079,11 +1081,18 @@
                 <span>Dokter Cabang ${doc.province} (Hanya Lihat)</span>
               </span>
             `;
-          } else if (docPending > 0) {
+          } else if (docPending > 0 && !hasMissing) {
             actionContainer.innerHTML = `
               <button type="button" onclick="approveDoctorCredits()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer rbac-operational" title="Verifikasi dan setujui pemenuhan kredit SKP dokter cabang ${doc.province}">
                 <span class="material-symbols-outlined text-base">verified</span>
                 <span>Verifikasi Kredit (+${docPending.toFixed(1)} SKP)</span>
+              </button>
+            `;
+          } else if (docPending > 0 && hasMissing) {
+            actionContainer.innerHTML = `
+              <button type="button" onclick="showMissingDocsAlert()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer" title="Dokumen wajib KMK belum lengkap (${missingCount} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.">
+                <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
+                <span>Berkas Wajib Belum Lengkap (+${docPending.toFixed(1)} SKP)</span>
               </button>
             `;
           } else if (isComplete) {
@@ -1103,11 +1112,18 @@
           }
         } else {
           // 1. Super Admin & 3. Admin POGI: Melakukan kesesuaian dokumen & verifikasi kredit dokter PJ / nasional
-          if (docPending > 0) {
+          if (docPending > 0 && !hasMissing) {
             actionContainer.innerHTML = `
               <button type="button" onclick="approveDoctorCredits()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer rbac-operational" title="Validasi kesesuaian dokumen & verifikasi kredit SKP dokter">
                 <span class="material-symbols-outlined text-base">verified</span>
                 <span>Verifikasi Kredit (+${docPending.toFixed(1)} SKP)</span>
+              </button>
+            `;
+          } else if (docPending > 0 && hasMissing) {
+            actionContainer.innerHTML = `
+              <button type="button" onclick="showMissingDocsAlert()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer" title="Dokumen wajib KMK belum lengkap (${missingCount} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.">
+                <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
+                <span>Berkas Wajib Belum Lengkap (+${docPending.toFixed(1)} SKP)</span>
               </button>
             `;
           } else if (isComplete) {
@@ -1253,17 +1269,26 @@
             valColor = 'text-purple-900';
           }
 
-          const isPending = (act.status === 'PENDING' || act.status === 'NOT_SUBMITTED' || act.statusLabel === 'Menunggu Verifikasi');
+          const hasDoc = act.has_document === true || act.hasDocument === true;
+          const isPending = (act.status === 'PENDING' || act.status === 'SUBMITTED' || act.statusLabel === 'Menunggu Verifikasi') && hasDoc;
           const statusBtn = isPending ? `
             <button type="button" onclick="approveDoctorCredits()" title="Klik untuk memverifikasi kredit kegiatan ini" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 hover:bg-emerald-50 text-amber-800 hover:text-emerald-800 border border-amber-300 hover:border-emerald-300 transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
               <span>Menunggu Verifikasi</span>
             </button>
-          ` : `
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${act.statusClass || 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+          ` : (act.status === 'DONE' ? `
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
               ${act.statusLabel || '✓ Terverifikasi Kemenkes'}
             </span>
-          `;
+          ` : (act.status === 'REJECTED' ? `
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+              ${act.statusLabel || '✕ Ditolak'}
+            </span>
+          ` : `
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+              Belum Ada Berkas
+            </span>
+          `));
 
           return `
             <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2">
@@ -1322,16 +1347,37 @@
             <td class="py-3 px-3 text-center font-bold ${valColor}">${act.credits !== undefined ? act.credits : (act.credit || 0)}</td>
             <td class="py-3 px-3 text-slate-600">${act.organizer || '-'}</td>
             <td class="py-3 px-3 text-center">
-              ${(act.status === 'PENDING' || act.status === 'NOT_SUBMITTED' || act.statusLabel === 'Menunggu Verifikasi') ? `
-                <button type="button" onclick="approveDoctorCredits()" title="Klik untuk memverifikasi kredit kegiatan ini" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 hover:bg-emerald-50 text-amber-800 hover:text-emerald-800 border border-amber-300 hover:border-emerald-300 transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                  <span>Menunggu Verifikasi</span>
-                </button>
-              ` : `
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${act.statusClass || 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
-                  ${act.statusLabel || '✓ Terverifikasi Kemenkes'}
-                </span>
-              `}
+              @php /* di JavaScript rendering */ @endphp
+              ${(() => {
+                const hasDoc = act.has_document === true || act.hasDocument === true;
+                const isPending = (act.status === 'PENDING' || act.status === 'SUBMITTED' || act.statusLabel === 'Menunggu Verifikasi') && hasDoc;
+                if (isPending) {
+                  return `
+                    <button type="button" onclick="approveDoctorCredits()" title="Klik untuk memverifikasi kredit kegiatan ini" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 hover:bg-emerald-50 text-amber-800 hover:text-emerald-800 border border-amber-300 hover:border-emerald-300 transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational">
+                      <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                      <span>Menunggu Verifikasi</span>
+                    </button>
+                  `;
+                } else if (act.status === 'DONE') {
+                  return `
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      ${act.statusLabel || '✓ Terverifikasi Kemenkes'}
+                    </span>
+                  `;
+                } else if (act.status === 'REJECTED') {
+                  return `
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      ${act.statusLabel || '✕ Ditolak'}
+                    </span>
+                  `;
+                } else {
+                  return `
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                      Belum Ada Berkas
+                    </span>
+                  `;
+                }
+              })()}
             </td>
           </tr>
         `;
@@ -3010,10 +3056,30 @@
       }
     }
 
+    function showMissingDocsAlert() {
+      const missingCount = LIVE_SERVER_MISSING_DOCS?.missingCount || 1;
+      showToast(`Dokumen bukti wajib belum lengkap (terdeteksi ${missingCount} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.`, 'warning');
+      const repTab = document.getElementById('tab-doc-repository');
+      if (repTab) {
+        switchDocTab('repository');
+        document.getElementById('doctorMissingDocsBanner')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
     function approveDoctorCredits() {
       if (!activeDoctor) return;
 
-      const addedCredit = (activeDoctor.pendingCredits && activeDoctor.pendingCredits > 0) ? activeDoctor.pendingCredits : 4.5;
+      if (LIVE_SERVER_MISSING_DOCS && LIVE_SERVER_MISSING_DOCS.hasMissing) {
+        showMissingDocsAlert();
+        return;
+      }
+
+      if (!activeDoctor.pendingCredits || activeDoctor.pendingCredits <= 0) {
+        showToast('Tidak ada kredit pending yang dapat diverifikasi (berkas bukti belum diunggah).', 'info');
+        return;
+      }
+
+      const addedCredit = Number(activeDoctor.pendingCredits);
       const prevPemb = activeDoctor.pembelajaranCredits !== undefined ? activeDoctor.pembelajaranCredits : 28;
       const prevStatus = activeDoctor.status || 'Incomplete';
 
