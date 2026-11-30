@@ -127,6 +127,22 @@ class RulesComplianceTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('settings.description', 'Diperbarui via test');
 
+        // Test updating to Dokter Spesialis preset (60% Pelayanan, 20% Pembelajaran, 2% Pengabdian)
+        $postResSpesialis = $this->actingAs($superAdmin)->postJson('/manage/settings', [
+            'regulation_name' => 'KMK HK.01.07/MENKES/1561/2024',
+            'target_total_credits' => 160.0,
+            'pct_pelayanan' => 60.0,
+            'target_pelayanan_credits' => 96.0,
+            'pct_pembelajaran' => 20.0,
+            'target_pembelajaran_credits' => 32.0,
+            'pct_pengabdian' => 2.0,
+            'target_pengabdian_credits' => 3.2,
+            'description' => 'Preset Dokter Spesialis Obgyn POGI (Poin 1 KMK 1561/2024)',
+        ]);
+        $postResSpesialis->assertStatus(200)
+            ->assertJsonPath('settings.pct_pelayanan', fn($val) => (float) $val === 60.0)
+            ->assertJsonPath('settings.target_pelayanan_credits', fn($val) => (float) $val === 96.0);
+
         // Non-super admin is forbidden
         $adminPogi = User::where('role', 'ADMIN_POGI')->first();
         if ($adminPogi) {

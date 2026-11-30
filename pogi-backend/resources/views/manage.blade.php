@@ -591,6 +591,100 @@
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
           @csrf
+
+          <!-- PRESET REGULASI RESMI KMK 1561/2024: DOKTER SPESIALIS VS NAKES / DOKTER GIGI -->
+          <div class="space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <label class="block text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm text-[#16b3ac]">tune</span>
+                <span>Pilih Kategori Profesi (Preset KMK 1561/2024)</span>
+              </label>
+              <span class="text-[11px] text-slate-500 font-medium">Klik salah satu kartu di bawah untuk mengisi otomatis sesuai ketentuan Kemenkes:</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <!-- PRESET 1: Target & Komposisi Dokter dan Dokter Spesialis (POGI) -->
+              <div id="cardPresetSpesialis" onclick="applySkpPreset('spesialis')"
+                class="p-4 rounded-2xl border-2 transition-all duration-200 cursor-pointer relative bg-white hover:border-[#16b3ac]/80 shadow-2xs space-y-2.5 border-slate-200">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-teal-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
+                      <span class="material-symbols-outlined text-base">stethoscope</span>
+                    </div>
+                    <div>
+                      <h4 class="font-black text-xs text-slate-900">Target &amp; Komposisi Dokter dan Dokter Spesialis</h4>
+                      <span class="text-[10px] text-slate-500 font-medium">Dokter Spesialis Obgyn (POGI), Spesialis Lainnya, &amp; Dokter</span>
+                    </div>
+                  </div>
+                  <span id="badgeActiveSpesialis" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-500 border border-slate-200 shrink-0">
+                    Poin 1 KMK
+                  </span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+                  <div class="p-1.5 rounded-lg bg-sky-50 border border-sky-100">
+                    <div class="text-[10px] text-sky-700 font-bold">Pelayanan</div>
+                    <div class="text-xs font-black text-sky-950">60% – 80%</div>
+                    <div class="text-[9px] text-sky-600 font-semibold">Min. 96 SKP</div>
+                  </div>
+                  <div class="p-1.5 rounded-lg bg-emerald-50 border border-emerald-100">
+                    <div class="text-[10px] text-emerald-700 font-bold">Pembelajaran</div>
+                    <div class="text-xs font-black text-emerald-950">20% – 40%</div>
+                    <div class="text-[9px] text-emerald-600 font-semibold">Min. 32 SKP</div>
+                  </div>
+                  <div class="p-1.5 rounded-lg bg-amber-50 border border-amber-100">
+                    <div class="text-[10px] text-amber-700 font-bold">Pengabdian</div>
+                    <div class="text-xs font-black text-amber-950">2% – 10%</div>
+                    <div class="text-[9px] text-amber-600 font-semibold">Min. 3,2 SKP</div>
+                  </div>
+                </div>
+                <div class="text-[10px] text-slate-500 flex items-center justify-between pt-0.5">
+                  <span>Target: <strong>160 SKP / 5 Tahun</strong></span>
+                  <span class="text-[#16b3ac] font-bold">Akumulasi Bebas: 18% (28,8 SKP)</span>
+                </div>
+              </div>
+
+              <!-- PRESET 2: Dokter Gigi, Dokter Gigi Spesialis, dan Nakes Lainnya -->
+              <div id="cardPresetNakes" onclick="applySkpPreset('nakes')"
+                class="p-4 rounded-2xl border-2 transition-all duration-200 cursor-pointer relative bg-white hover:border-indigo-400 shadow-2xs space-y-2.5 border-slate-200">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0">
+                      <span class="material-symbols-outlined text-base">dentistry</span>
+                    </div>
+                    <div>
+                      <h4 class="font-black text-xs text-slate-900">Dokter Gigi, Spesialis Gigi &amp; Nakes Lainnya</h4>
+                      <span class="text-[10px] text-slate-500 font-medium">Dokter Gigi, Bidan, Perawat, dan Tenaga Kesehatan Lain</span>
+                    </div>
+                  </div>
+                  <span id="badgeActiveNakes" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-500 border border-slate-200 shrink-0">
+                    Poin 2 KMK
+                  </span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+                  <div class="p-1.5 rounded-lg bg-emerald-50 border border-emerald-100">
+                    <div class="text-[10px] text-emerald-700 font-bold">Pembelajaran</div>
+                    <div class="text-xs font-black text-emerald-950">Min. 45%</div>
+                    <div class="text-[9px] text-emerald-600 font-semibold">72 SKP</div>
+                  </div>
+                  <div class="p-1.5 rounded-lg bg-sky-50 border border-sky-100">
+                    <div class="text-[10px] text-sky-700 font-bold">Pelayanan</div>
+                    <div class="text-xs font-black text-sky-950">Min. 35%</div>
+                    <div class="text-[9px] text-sky-600 font-semibold">56 SKP</div>
+                  </div>
+                  <div class="p-1.5 rounded-lg bg-amber-50 border border-amber-100">
+                    <div class="text-[10px] text-amber-700 font-bold">Pengabdian</div>
+                    <div class="text-xs font-black text-amber-950">Min. 5%</div>
+                    <div class="text-[9px] text-amber-600 font-semibold">8 SKP</div>
+                  </div>
+                </div>
+                <div class="text-[10px] text-slate-500 flex items-center justify-between pt-0.5">
+                  <span>Target: <strong>160 SKP / 5 Tahun</strong></span>
+                  <span class="text-indigo-600 font-bold">Akumulasi Bebas: 15% (24 SKP)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Row 1: Nama Regulasi & Target Total SKP -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="sm:col-span-2 space-y-1.5">
@@ -1817,18 +1911,89 @@
       if (barPemb) barPemb.style.width = Math.min(100, pctPemb) + '%';
       if (barPeng) barPeng.style.width = Math.min(100, pctPeng) + '%';
       if (barSisa) barSisa.style.width = Math.min(100, residualPct) + '%';
+
+      updatePresetUiHighlight();
+    }
+
+    // Terapkan Preset Regulasi Resmi KMK 1561/2024 (Spesialis vs Nakes/Dokter Gigi)
+    function applySkpPreset(preset) {
+      const regName = document.getElementById('settingRegulationName');
+      const targetTotal = document.getElementById('settingTargetTotal');
+      const pctPel = document.getElementById('settingPctPelayanan');
+      const pctPemb = document.getElementById('settingPctPembelajaran');
+      const pctPeng = document.getElementById('settingPctPengabdian');
+      const desc = document.getElementById('settingDescription');
+
+      if (preset === 'spesialis') {
+        if (regName) regName.value = 'KMK HK.01.07/MENKES/1561/2024';
+        if (targetTotal) targetTotal.value = 160;
+        if (pctPel) pctPel.value = 60;
+        if (pctPemb) pctPemb.value = 20;
+        if (pctPeng) pctPeng.value = 2;
+        if (desc) desc.value = 'Standar resmi Kemenkes RI KMK 1561/2024 (Poin 1: Target & Komposisi Dokter dan Dokter Spesialis — Pelayanan 60-80%, Pembelajaran 20-40%, Pengabdian 2-10%, Total 160 SKP / 5 Tahun)';
+      } else if (preset === 'nakes') {
+        if (regName) regName.value = 'KMK HK.01.07/MENKES/1561/2024';
+        if (targetTotal) targetTotal.value = 160;
+        if (pctPel) pctPel.value = 35;
+        if (pctPemb) pctPemb.value = 45;
+        if (pctPeng) pctPeng.value = 5;
+        if (desc) desc.value = 'Standar resmi Kemenkes RI KMK 1561/2024 (Poin 2: Dokter Gigi, Dokter Gigi Spesialis, dan Tenaga Kesehatan Lainnya — Pembelajaran min 45%, Pelayanan min 35%, Pengabdian min 5%, Total 160 SKP / 5 Tahun)';
+      }
+
+      calcSkpSettings();
+    }
+
+    // Update Highlight Visual Kartu Preset
+    function updatePresetUiHighlight() {
+      const pctPel = parseFloat(document.getElementById('settingPctPelayanan')?.value) || 0;
+      const pctPemb = parseFloat(document.getElementById('settingPctPembelajaran')?.value) || 0;
+      const pctPeng = parseFloat(document.getElementById('settingPctPengabdian')?.value) || 0;
+
+      const cardSpesialis = document.getElementById('cardPresetSpesialis');
+      const cardNakes = document.getElementById('cardPresetNakes');
+      const badgeSpesialis = document.getElementById('badgeActiveSpesialis');
+      const badgeNakes = document.getElementById('badgeActiveNakes');
+
+      const isSpesialis = (pctPel >= 60 && pctPemb <= 40 && pctPeng <= 10);
+      const isNakes = (pctPel === 35 && pctPemb === 45 && pctPeng === 5);
+
+      if (cardSpesialis) {
+        if (isSpesialis) {
+          cardSpesialis.className = 'p-4 rounded-2xl border-2 border-[#16b3ac] ring-2 ring-[#16b3ac]/20 bg-teal-50/40 transition-all duration-200 cursor-pointer relative shadow-xs space-y-2.5';
+          if (badgeSpesialis) {
+            badgeSpesialis.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white shrink-0';
+            badgeSpesialis.innerText = '✓ Aktif Digunakan';
+          }
+        } else {
+          cardSpesialis.className = 'p-4 rounded-2xl border-2 border-slate-200 hover:border-[#16b3ac]/70 bg-white transition-all duration-200 cursor-pointer relative shadow-2xs space-y-2.5';
+          if (badgeSpesialis) {
+            badgeSpesialis.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-500 border border-slate-200 shrink-0';
+            badgeSpesialis.innerText = 'Poin 1 KMK';
+          }
+        }
+      }
+
+      if (cardNakes) {
+        if (isNakes) {
+          cardNakes.className = 'p-4 rounded-2xl border-2 border-indigo-600 ring-2 ring-indigo-600/20 bg-indigo-50/40 transition-all duration-200 cursor-pointer relative shadow-xs space-y-2.5';
+          if (badgeNakes) {
+            badgeNakes.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-600 text-white shrink-0';
+            badgeNakes.innerText = '✓ Aktif Digunakan';
+          }
+        } else {
+          cardNakes.className = 'p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 bg-white transition-all duration-200 cursor-pointer relative shadow-2xs space-y-2.5';
+          if (badgeNakes) {
+            badgeNakes.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-500 border border-slate-200 shrink-0';
+            badgeNakes.innerText = 'Poin 2 KMK';
+          }
+        }
+      }
     }
 
     // Reset formulir ke standar KMK 1561/2024
     function resetSkpSettingsToDefault() {
-      if (confirm('Kembalikan konfigurasi ke standar resmi KMK 1561/2024 (Pelayanan 35%, Pembelajaran 45%, Pengabdian 5%, Total 160 SKP)?')) {
-        document.getElementById('settingRegulationName').value = 'KMK HK.01.07/MENKES/1561/2024';
-        document.getElementById('settingTargetTotal').value = 160;
-        document.getElementById('settingPctPelayanan').value = 35;
-        document.getElementById('settingPctPembelajaran').value = 45;
-        document.getElementById('settingPctPengabdian').value = 5;
-        document.getElementById('settingDescription').value = 'Standar resmi Kemenkes RI KMK 1561/2024 (3 Poin Penilaian: Pelayanan, Pembelajaran, Pengabdian)';
-        calcSkpSettings();
+      if (confirm('Kembalikan konfigurasi ke standar Dokter Spesialis POGI (Pelayanan 60%, Pembelajaran 20%, Pengabdian 2%, Total 160 SKP)?')) {
+        applySkpPreset('spesialis');
       }
     }
 
