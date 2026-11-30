@@ -4,7 +4,7 @@
 
 @section('content')
         <!-- Welcome Banner -->
-        <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#0a4c49] via-[#0e6864] to-[#052625] text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#16b3ac] via-[#16b3ac] to-[#16b3ac] text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div class="space-y-1">
             <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[11px] font-bold border border-white/10">
               <span class="material-symbols-outlined text-xs">verified</span> Standardisasi Mandatori 160 SKP / 5 Tahun
