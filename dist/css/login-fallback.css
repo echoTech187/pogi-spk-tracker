@@ -7,6 +7,16 @@
 @media (min-width: 1024px) {
   .lg\:flex { display: flex !important; }
   .lg\:block { display: block !important; }
+  .lg\:bg-white { background-color: #ffffff !important; }
+  .lg\:text-slate-700 { color: #334155 !important; }
+  .lg\:text-slate-600 { color: #475569 !important; }
+  .lg\:text-slate-500 { color: #64748b !important; }
+  .lg\:text-slate-400 { color: #94a3b8 !important; }
+  .lg\:text-\[\#16b3ac\] { color: #16b3ac !important; }
+  .lg\:bg-\[\#16b3ac\] { background-color: #16b3ac !important; }
+  .lg\:border-slate-100 { border-color: #f1f5f9 !important; }
+  .lg\:border-slate-200 { border-color: #e2e8f0 !important; }
+  .lg\:border-slate-300 { border-color: #cbd5e1 !important; }
 }
 .shadow-xs, .shadow-2xs, .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
 body, input, button, select, textarea { font-family: "Public Sans", "Segoe UI", Roboto, -apple-system, sans-serif; }
