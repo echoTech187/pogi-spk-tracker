@@ -119,11 +119,15 @@ class DoctorLiveSyncTest extends TestCase
         $doctor = DB::table('doctors')->first();
         $this->assertNotNull($doctor, 'Database should have at least one doctor');
 
+        $origName = $doctor->full_name;
+        $origStr = $doctor->str_number;
+
         $updatedName = 'dr. Test Live Sync Updated, Sp.OG';
+        $uniqueStr = '99.73.100.2.21.' . rand(1000, 9999);
         $response = $this->actingAs($admin)->postJson('/manage/doctor/' . $doctor->id . '/update', [
             'name' => $updatedName,
             'specialization_title' => 'Sp.OG',
-            'str_number' => '32.73.100.2.21.0077',
+            'str_number' => $uniqueStr,
             'phone' => '+6281238492463',
             'email' => 'updated.doctor@test.com',
             'province' => 'Jawa Barat',
@@ -144,6 +148,12 @@ class DoctorLiveSyncTest extends TestCase
         $dbDoctor = DB::table('doctors')->where('id', $doctor->id)->first();
         $this->assertNotNull($dbDoctor);
         $this->assertEquals($updatedName, $dbDoctor->full_name);
+
+        // Restore original doctor data so tearDown does not delete the seeded doctor
+        DB::table('doctors')->where('id', $doctor->id)->update([
+            'full_name' => $origName,
+            'str_number' => $origStr,
+        ]);
     }
 
     public function test_verify_credits_updates_pending_entries_and_period(): void
