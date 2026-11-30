@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="nqPUijtuTaR07axMSlkWs6HWydAURZoDlSHhwUFl">
+  <meta name="csrf-token" content="z73xkabJ8oxtonYtfFsrjuxKPzpTdyfiq1LDzXNO">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -385,7 +385,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                 <div class="text-[11px] text-slate-500 mt-0.5">174 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                <div class="text-[9px] text-slate-400 mt-1 font-mono">5 jam yang lalu</div>
+                <div class="text-[9px] text-slate-400 mt-1 font-mono">21 detik yang lalu</div>
               </div>
             </div>
           </div>
@@ -565,12 +565,12 @@
             </span>
           </div>
           <p class="text-xs text-slate-500">
-            Siklus Periode: <strong class="text-slate-700">04 Oct 2026 s/d 04 Oct 2031</strong> &bull; Posisi Saat Ini: <strong class="text-[#16b3ac]">Tahun ke-1</strong> (Sisa 58.112256492442 bulan).
+            Siklus Periode: <strong class="text-slate-700">04 Oct 2026 s/d 04 Oct 2031</strong> &bull; Posisi Saat Ini: <strong class="text-[#16b3ac]">Tahun ke-1</strong> (Sisa 58.112121016679 bulan).
           </p>
         </div>
         <div class="flex items-center gap-2 self-start md:self-auto bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
           <span class="text-slate-500">Target Prorata Saat Ini:</span>
-          <strong class="text-slate-900 font-extrabold">5 SKP</strong>
+          <strong class="text-slate-900 font-extrabold">5.1 SKP</strong>
           <span class="text-slate-300">|</span>
           <span class="text-slate-500">Realisasi:</span>
           <strong class="text-emerald-700 font-black">19 SKP</strong>
@@ -1190,12 +1190,7 @@
           <label class="block font-bold text-slate-700">Pilih PIC Admin Baru</label>
           <select id="modalChangePicSelect" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
                                       <option value="03bbce59-7dc4-4dc2-bce7-11e893ef4068">Anna (ADMIN_POGI)</option>
-                          <option value="776040f8-1026-451c-a3e5-f55f149b6c30">Bp. Ade (SUPER_ADMIN)</option>
-                          <option value="fef3ade8-b9fe-44de-ac1a-3bb9f299ee55">Bp. Ircham (SUPER_ADMIN)</option>
-                          <option value="4719de4b-b591-4424-b20a-3f87f02b1c2b">Bu Ratna (ADMIN_PUSAT)</option>
                           <option value="622b9c53-db7f-44b1-939d-2b1721bee869">Dewi Lestari (ADMIN_POGI)</option>
-                          <option value="14eac2f0-bb8c-4771-8c8d-8de6355003af">Dian Imas (SUPER_ADMIN)</option>
-                          <option value="03cee728-c25a-4dc1-a564-217647b130d2">dr. Ulul (ADMIN_PUSAT)</option>
                           <option value="66340565-af3f-43d4-bdcf-79a84de7c99b">Fikri Ramadhan (ADMIN_POGI)</option>
                           <option value="32b2b767-5289-4957-8fb1-3647ab88d42d">Lily (ADMIN_POGI)</option>
                           <option value="eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f">Vivi (ADMIN_POGI)</option>
@@ -2441,7 +2436,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'nqPUijtuTaR07axMSlkWs6HWydAURZoDlSHhwUFl',
+          'X-CSRF-TOKEN': 'z73xkabJ8oxtonYtfFsrjuxKPzpTdyfiq1LDzXNO',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -2569,7 +2564,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'nqPUijtuTaR07axMSlkWs6HWydAURZoDlSHhwUFl',
+          'X-CSRF-TOKEN': 'z73xkabJ8oxtonYtfFsrjuxKPzpTdyfiq1LDzXNO',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -2603,7 +2598,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'nqPUijtuTaR07axMSlkWs6HWydAURZoDlSHhwUFl',
+          'X-CSRF-TOKEN': 'z73xkabJ8oxtonYtfFsrjuxKPzpTdyfiq1LDzXNO',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -3551,7 +3546,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'nqPUijtuTaR07axMSlkWs6HWydAURZoDlSHhwUFl',
+          'X-CSRF-TOKEN': 'z73xkabJ8oxtonYtfFsrjuxKPzpTdyfiq1LDzXNO',
           'Accept': 'application/json'
         }
       })

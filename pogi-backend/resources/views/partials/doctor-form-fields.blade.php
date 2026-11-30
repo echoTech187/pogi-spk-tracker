@@ -71,6 +71,8 @@
       <option value="">Pilih PIC</option>
       @foreach($adminPogiList ?? [] as $adm)
         @php
+          $admRole = is_object($adm) ? ($adm->role ?? '') : (is_array($adm) ? ($adm['role'] ?? '') : '');
+          if ($admRole && strtoupper($admRole) !== 'ADMIN_POGI') continue;
           $admId = is_object($adm) ? ($adm->id ?? '') : (is_array($adm) ? ($adm['id'] ?? '') : '');
           $admName = is_object($adm) ? ($adm->full_name ?? $adm->name) : (is_array($adm) ? ($adm['full_name'] ?? $adm['name']) : $adm);
           $optVal = $admId ?: $admName;

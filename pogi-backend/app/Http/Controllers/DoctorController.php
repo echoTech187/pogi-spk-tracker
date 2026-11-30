@@ -219,7 +219,7 @@ class DoctorController extends Controller
         $branches = DB::table('pogi_branches')->orderBy('branch_name')->get();
         $provinces = DB::table('provinces')->orderBy('name')->get();
         $institutions = DB::table('institutions')->orderBy('name')->get();
-        $adminPogiList = DB::table('users')->where('role', 'ADMIN_POGI')->orderBy('full_name')->get();
+        $adminPogiList = DB::table('users')->where('role', 'ADMIN_POGI')->where('is_active', true)->orderBy('full_name')->get();
 
         $metrics = [
             'total' => $total,
@@ -526,7 +526,7 @@ class DoctorController extends Controller
                 ->get();
         }
 
-        $adminPogiList = DB::table('users')->where('role', 'ADMIN_POGI')->orderBy('full_name')->get();
+        $adminPogiList = DB::table('users')->where('role', 'ADMIN_POGI')->where('is_active', true)->orderBy('full_name')->get();
 
         // 5-Year Pace & Milestone Tracker
         $nowCarbon = Carbon::now();
@@ -642,9 +642,13 @@ class DoctorController extends Controller
         // Resolve institution
         $institution = DB::table('institutions')->where('name', 'like', '%' . $request->input('institution') . '%')->first();
 
-        // Resolve PIC
-        $pic = DB::table('users')->where('full_name', 'like', '%' . $request->input('assigned_to') . '%')->first()
-            ?? DB::table('users')->where('role', 'ADMIN_POGI')->first();
+        // Resolve PIC: hanya boleh ADMIN_POGI
+        $pic = DB::table('users')
+            ->where('role', 'ADMIN_POGI')
+            ->where('is_active', true)
+            ->where('full_name', 'like', '%' . $request->input('assigned_to') . '%')
+            ->first()
+            ?? DB::table('users')->where('role', 'ADMIN_POGI')->where('is_active', true)->first();
 
         $randomNpa = '#POGI-2026-' . rand(2000, 9999);
 
@@ -1113,12 +1117,12 @@ class DoctorController extends Controller
         }
 
         $targetPic = DB::table('users')->where('id', $request->input('assigned_pic_id'))->first();
-        if (!$targetPic) {
+        if (!$targetPic || strtoupper($targetPic->role) !== 'ADMIN_POGI') {
             return response()->json([
                 'success' => false,
                 'status' => 'error',
-                'message' => 'Admin PIC tujuan tidak ditemukan.',
-            ], 404);
+                'message' => 'Admin PIC tujuan harus ber-role ADMIN_POGI.',
+            ], 422);
         }
 
         $oldPicId = $doctor->assigned_pic_id;
@@ -1183,12 +1187,12 @@ class DoctorController extends Controller
         ]);
 
         $targetPic = DB::table('users')->where('id', $request->input('assigned_pic_id'))->first();
-        if (!$targetPic) {
+        if (!$targetPic || strtoupper($targetPic->role) !== 'ADMIN_POGI') {
             return response()->json([
                 'success' => false,
                 'status' => 'error',
-                'message' => 'Admin PIC tujuan tidak ditemukan.',
-            ], 404);
+                'message' => 'Admin PIC tujuan harus ber-role ADMIN_POGI.',
+            ], 422);
         }
 
         $doctorIds = $request->input('doctor_ids');
