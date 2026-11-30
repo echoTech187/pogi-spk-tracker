@@ -258,7 +258,7 @@
       <!-- 5-Year Milestone Step Cards (Tahun 1 s/d Tahun 5) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         @foreach($ms['years'] as $yr)
-          <div class="p-3.5 rounded-2xl border transition-all duration-300 {{ $yr['is_current'] ? 'bg-teal-50/50 border-[#16b3ac] ring-2 ring-[#16b3ac]/20 shadow-xs' : ($yr['is_complete'] ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50/60 border-slate-200') }} space-y-2">
+          <div id="milestoneYearCard-{{ $yr['year_num'] }}" onclick="filterActivitiesByYear({{ $yr['year_num'] }})" class="p-3.5 rounded-2xl border transition-all duration-300 cursor-pointer group hover:shadow-sm hover:scale-[1.01] {{ $yr['is_current'] ? 'bg-teal-50/50 border-[#16b3ac] ring-2 ring-[#16b3ac]/20 shadow-xs' : ($yr['is_complete'] ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50/60 border-slate-200') }} space-y-2" title="Klik untuk memfilter logbook kegiatan Tahun {{ $yr['year_num'] }}">
             <div class="flex items-center justify-between">
               <span class="text-xs font-black {{ $yr['is_current'] ? 'text-[#16b3ac]' : 'text-slate-800' }}">Tahun {{ $yr['year_num'] }}</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold {{ $yr['is_complete'] ? 'bg-emerald-100 text-emerald-800' : ($yr['is_current'] ? 'bg-[#16b3ac] text-white' : 'bg-slate-200 text-slate-600') }}">
@@ -274,9 +274,7 @@
             </div>
             <div class="text-[10px] text-slate-500 flex items-center justify-between pt-0.5">
               <span>Progress: {{ $yr['progress_pct'] }}%</span>
-              @if($yr['is_current'])
-                <span class="text-[#16b3ac] font-black">Tahun Berjalan</span>
-              @endif
+              <span class="text-[9px] font-bold text-[#16b3ac] opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5">Filter Logbook &darr;</span>
             </div>
           </div>
         @endforeach
@@ -302,14 +300,14 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <!-- 1. Pelayanan -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
+        <div id="cardRanahPelayanan" onclick="filterActivitiesByDomain('Pelayanan')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-sky-400 hover:shadow-xs transition-all duration-200" title="Klik untuk memfilter logbook kegiatan Pelayanan">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center font-bold">
                 <span class="material-symbols-outlined text-base">medical_services</span>
               </div>
               <div>
-                <h3 class="font-black text-xs text-slate-900">1. Pelayanan</h3>
+                <h3 class="font-black text-xs text-slate-900 group-hover:text-sky-700 transition">1. Pelayanan</h3>
                 <div class="text-[10px] text-slate-400">Min. {{ $pctPelSetting }}% ({{ (int) $targetPel }} SKP)</div>
               </div>
             </div>
@@ -325,13 +323,14 @@
             <div id="barPelayanan" class="bg-sky-500 h-2 rounded-full transition-all duration-500"
               style="width: {{ $pctPel }}%"></div>
           </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 truncate">
-            IGD PONEK, Bedah SC, Rawat Jalan Poli.
+          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
+            <span class="truncate">IGD PONEK, Bedah SC, Rawat Jalan Poli.</span>
+            <span class="text-[9px] font-bold text-sky-600 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
 
         <!-- 2. Pengabdian -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
+        <div id="cardRanahPengabdian" onclick="filterActivitiesByDomain('Pengabdian')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-amber-400 hover:shadow-xs transition-all duration-200" title="Klik untuk memfilter logbook kegiatan Pengabdian">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div
@@ -339,7 +338,7 @@
                 <span class="material-symbols-outlined text-base">volunteer_activism</span>
               </div>
               <div>
-                <h3 class="font-black text-xs text-slate-900">2. Pengabdian</h3>
+                <h3 class="font-black text-xs text-slate-900 group-hover:text-amber-800 transition">2. Pengabdian</h3>
                 <div class="text-[10px] text-slate-400">Min. {{ $pctPengSetting }}% ({{ (int) $targetPeng }} SKP)</div>
               </div>
             </div>
@@ -355,14 +354,15 @@
             <div id="barPengabdian" class="bg-amber-500 h-2 rounded-full transition-all duration-500"
               style="width: {{ $pctPeng }}%"></div>
           </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 truncate">
-            Baksos Kanker Serviks, KIA, Edukasi KB.
+          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
+            <span class="truncate">Baksos Kanker Serviks, KIA, Edukasi KB.</span>
+            <span class="text-[9px] font-bold text-amber-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
 
         <!-- 3. Pembelajaran -->
-        <div id="cardSubbidangPembelajaran"
-          class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 transition-all duration-500">
+        <div id="cardRanahPembelajaran" onclick="filterActivitiesByDomain('Pembelajaran')"
+          class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 transition-all duration-200 cursor-pointer group hover:border-emerald-400 hover:shadow-xs" title="Klik untuk memfilter logbook kegiatan Pembelajaran">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div
@@ -370,7 +370,7 @@
                 <span class="material-symbols-outlined text-base">school</span>
               </div>
               <div>
-                <h3 class="font-black text-xs text-slate-900">3. Pembelajaran</h3>
+                <h3 class="font-black text-xs text-slate-900 group-hover:text-emerald-800 transition">3. Pembelajaran</h3>
                 <div class="text-[10px] text-slate-400">Min. {{ $pctPembSetting }}% ({{ (int) $targetPemb }} SKP)</div>
               </div>
             </div>
@@ -386,14 +386,15 @@
             <div id="barPembelajaran" class="bg-emerald-500 h-2 rounded-full transition-all duration-500"
               style="width: {{ $pctPemb }}%"></div>
           </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 truncate">
-            Simposium PIT POGI, Workshop USG.
+          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
+            <span class="truncate">Simposium PIT POGI, Workshop USG.</span>
+            <span class="text-[9px] font-bold text-emerald-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
 
         <!-- 4. Akumulasi Bebas (Fleksibilitas) -->
-        <div id="cardSubbidangFleksibilitas"
-          class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 transition-all duration-500">
+        <div id="cardSubbidangFleksibilitas" onclick="filterActivitiesByDomain('Akumulasi Bebas')"
+          class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 transition-all duration-200 cursor-pointer group hover:border-purple-400 hover:shadow-xs" title="Klik untuk memfilter surplus kegiatan lintas ranah">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div
@@ -401,7 +402,7 @@
                 <span class="material-symbols-outlined text-base">extension</span>
               </div>
               <div>
-                <h3 class="font-black text-xs text-slate-900">4. Akumulasi Bebas</h3>
+                <h3 class="font-black text-xs text-slate-900 group-hover:text-purple-800 transition">4. Akumulasi Bebas</h3>
                 <div class="text-[10px] text-slate-400">Min. {{ $pctFleksSetting }}% ({{ (int) $targetFleks }} SKP)</div>
               </div>
             </div>
@@ -417,8 +418,9 @@
             <div id="barFleksibilitas" class="bg-purple-500 h-2 rounded-full transition-all duration-500"
               style="width: {{ $pctFleks }}%"></div>
           </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 truncate">
-            Surplus akumulasi kegiatan lintas ranah.
+          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
+            <span class="truncate">Surplus akumulasi kegiatan lintas ranah.</span>
+            <span class="text-[9px] font-bold text-purple-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
       </div>
@@ -458,6 +460,20 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
           <span>Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</span>
           <span class="text-[11px] text-slate-400 shrink-0" id="totalActivitiesCount">Total: 4 Entri Kegiatan</span>
+        </div>
+
+        <!-- Filter Aktif Banner (Interaktif dari Klik Kartu Tahun / Ranah) -->
+        <div id="activityFilterBanner" class="hidden flex items-center justify-between bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3.5 py-2 rounded-xl text-xs shadow-2xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="material-symbols-outlined text-sm text-[#16b3ac]">filter_alt</span>
+            <span class="text-slate-600 font-medium text-[11px]">Filter Aktif:</span>
+            <span id="activityFilterBadgeYear" class="hidden px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px]"></span>
+            <span id="activityFilterBadgeDomain" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[10px]"></span>
+          </div>
+          <button type="button" onclick="resetActivityFilters()" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline cursor-pointer inline-flex items-center gap-0.5">
+            <span class="material-symbols-outlined text-[12px]">restart_alt</span>
+            <span>Tampilkan Semua</span>
+          </button>
         </div>
 
         <!-- Mobile Card View (sm:hidden) -->
@@ -1268,6 +1284,103 @@
       renderDoctorActivities(doc.id);
     }
 
+    // Interaktivitas Cross-Filtering antara Ritme 5 Tahun, Komposisi Ranah, dan Logbook
+    let selectedActivityYear = null;
+    let selectedActivityDomain = null;
+
+    function filterActivitiesByYear(yearNum) {
+      if (selectedActivityYear === yearNum) {
+        selectedActivityYear = null;
+      } else {
+        selectedActivityYear = yearNum;
+      }
+      updateInteractiveFilterUI();
+      renderDoctorActivities();
+      const logbookPane = document.getElementById('pane-logbook');
+      if (logbookPane) {
+        switchDetailTab('logbook');
+        logbookPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function filterActivitiesByDomain(domainName) {
+      if (selectedActivityDomain === domainName) {
+        selectedActivityDomain = null;
+      } else {
+        selectedActivityDomain = domainName;
+      }
+      updateInteractiveFilterUI();
+      renderDoctorActivities();
+      const logbookPane = document.getElementById('pane-logbook');
+      if (logbookPane) {
+        switchDetailTab('logbook');
+        logbookPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function resetActivityFilters() {
+      selectedActivityYear = null;
+      selectedActivityDomain = null;
+      updateInteractiveFilterUI();
+      renderDoctorActivities();
+    }
+
+    function updateInteractiveFilterUI() {
+      // Highlight / unhighlight year cards
+      for (let y = 1; y <= 5; y++) {
+        const card = document.getElementById(`milestoneYearCard-${y}`);
+        if (card) {
+          if (selectedActivityYear === y) {
+            card.classList.add('ring-4', 'ring-[#16b3ac]', 'border-[#16b3ac]', 'bg-teal-50');
+          } else {
+            card.classList.remove('ring-4', 'ring-[#16b3ac]', 'border-[#16b3ac]', 'bg-teal-50');
+          }
+        }
+      }
+
+      // Highlight / unhighlight domain cards
+      const ranahMap = {
+        'Pelayanan': 'cardRanahPelayanan',
+        'Pengabdian': 'cardRanahPengabdian',
+        'Pembelajaran': 'cardRanahPembelajaran',
+        'Akumulasi Bebas': 'cardSubbidangFleksibilitas'
+      };
+      Object.keys(ranahMap).forEach(key => {
+        const el = document.getElementById(ranahMap[key]);
+        if (el) {
+          if (selectedActivityDomain === key) {
+            el.classList.add('ring-4', 'ring-[#16b3ac]', 'border-[#16b3ac]');
+          } else {
+            el.classList.remove('ring-4', 'ring-[#16b3ac]', 'border-[#16b3ac]');
+          }
+        }
+      });
+
+      // Filter Banner in Logbook
+      const banner = document.getElementById('activityFilterBanner');
+      const badgeYear = document.getElementById('activityFilterBadgeYear');
+      const badgeDomain = document.getElementById('activityFilterBadgeDomain');
+      if (banner && badgeYear && badgeDomain) {
+        if (selectedActivityYear !== null || selectedActivityDomain !== null) {
+          banner.classList.remove('hidden');
+          if (selectedActivityYear !== null) {
+            badgeYear.innerText = `Tahun ke-${selectedActivityYear}`;
+            badgeYear.classList.remove('hidden');
+          } else {
+            badgeYear.classList.add('hidden');
+          }
+          if (selectedActivityDomain !== null) {
+            badgeDomain.innerText = `Ranah: ${selectedActivityDomain}`;
+            badgeDomain.classList.remove('hidden');
+          } else {
+            badgeDomain.classList.add('hidden');
+          }
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+    }
+
     function renderDoctorActivities(docId) {
       let activities = [];
       if (LIVE_SERVER_ENTRIES && LIVE_SERVER_ENTRIES.length > 0) {
@@ -1276,19 +1389,41 @@
           title: e.title,
           category: e.category || e.domain || 'Pembelajaran',
           date: e.date || (e.activity_date ? new Date(e.activity_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'),
+          rawDate: e.raw_date || e.activity_date || '',
+          cycleYear: Number(e.cycle_year || e.cycleYear || 1),
           credit: Number(e.credit !== undefined ? e.credit : (e.credit_amount || 0)),
           credits: Number(e.credits !== undefined ? e.credits : (e.credit_amount || 0)),
           organizer: e.organizer || (activeDoctor ? activeDoctor.hospital : 'PP POGI / RS Jejaring'),
           statusLabel: e.statusLabel || (e.status === 'DONE' ? '✓ Terverifikasi Kemenkes' : (e.status === 'REJECTED' ? '✕ Ditolak' : 'Menunggu Verifikasi')),
           statusClass: e.statusClass || (e.status === 'DONE' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : (e.status === 'REJECTED' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-700 border border-amber-200')),
           eventId: e.eventId || (e.event_id ? String(e.event_id).substring(0, 8) : null),
-          status: e.status === 'DONE' ? 'Terverifikasi' : (e.status === 'REJECTED' ? 'Ditolak' : 'Pending'),
-          evidence: 'Tersedia'
+          status: e.status || (e.rawStatus === 'DONE' ? 'DONE' : 'PENDING'),
+          evidence: 'Tersedia',
+          has_document: e.has_document === true || e.hasDocument === true,
         }));
       }
 
+      const totalRawCount = activities.length;
+
+      // Filter by Year
+      if (selectedActivityYear !== null) {
+        activities = activities.filter(a => a.cycleYear === selectedActivityYear);
+      }
+
+      // Filter by Domain
+      if (selectedActivityDomain !== null) {
+        if (selectedActivityDomain === 'Akumulasi Bebas') {
+          activities = activities.filter(a => a.category.toLowerCase().includes('pengabdian') || a.credit > 3.2);
+        } else {
+          activities = activities.filter(a => a.category.toLowerCase().includes(selectedActivityDomain.toLowerCase()));
+        }
+      }
+
       const countEl = document.getElementById('totalActivitiesCount');
-      if (countEl) countEl.innerText = `Total: ${activities.length} Entri Kegiatan`;
+      if (countEl) {
+        const isFiltered = (selectedActivityYear !== null || selectedActivityDomain !== null);
+        countEl.innerText = `Total: ${activities.length} Entri Kegiatan` + (isFiltered ? ` (difilter dari ${totalRawCount})` : '');
+      }
 
       const tbody = document.getElementById('doctorActivitiesTable');
       const mList = document.getElementById('doctorActivitiesMobileList');
@@ -1301,10 +1436,13 @@
               <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
                 <span class="material-symbols-outlined text-xl">history_edu</span>
               </div>
-              <div class="font-bold text-xs text-slate-800">Belum Ada Riwayat Kegiatan SKP</div>
+              <div class="font-bold text-xs text-slate-800">Tidak Ada Kegiatan yang Cocok dengan Filter</div>
               <p class="text-[11px] text-slate-500 leading-relaxed">
-                Belum ada rekaman entri logbook kegiatan klinis, pembelajaran, atau pengabdian masyarakat untuk dokter ini.
+                Tidak ada entri logbook untuk filter ${selectedActivityYear ? 'Tahun ke-' + selectedActivityYear : ''} ${selectedActivityDomain ? 'Ranah ' + selectedActivityDomain : ''}.
               </p>
+              <button type="button" onclick="resetActivityFilters()" class="mt-1 px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                Reset Filter
+              </button>
             </div>
           </div>
         `;
@@ -1316,13 +1454,12 @@
                 <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
                   <span class="material-symbols-outlined text-2xl">history_edu</span>
                 </div>
-                <div class="font-bold text-sm text-slate-800">Belum Ada Riwayat Kegiatan SKP</div>
+                <div class="font-bold text-sm text-slate-800">Tidak Ada Kegiatan yang Cocok dengan Filter</div>
                 <p class="text-xs text-slate-500 leading-relaxed">
-                  Belum ada rekaman entri logbook kegiatan klinis, pembelajaran, atau pengabdian masyarakat untuk dokter ini.
+                  Tidak ada entri logbook untuk filter ${selectedActivityYear ? 'Tahun ke-' + selectedActivityYear : ''} ${selectedActivityDomain ? 'Ranah ' + selectedActivityDomain : ''}.
                 </p>
-                <button type="button" onclick="openUploadDoctorDocModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
-                  <span class="material-symbols-outlined text-sm">upload_file</span>
-                  <span>Unggah Bukti Kegiatan</span>
+                <button type="button" onclick="resetActivityFilters()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                  Reset Filter
                 </button>
               </div>
             </td>
@@ -1351,17 +1488,19 @@
           }
 
           const hasDoc = act.has_document === true || act.hasDocument === true;
-          const isPending = (act.status === 'PENDING' || act.status === 'SUBMITTED' || act.statusLabel === 'Menunggu Verifikasi') && hasDoc;
+          const isDone = (act.status === 'DONE' || act.status === 'VERIFIED' || act.status === 'Terverifikasi' || act.statusLabel?.includes('Terverifikasi'));
+          const isPending = !isDone && (act.status === 'PENDING' || act.status === 'SUBMITTED' || act.statusLabel?.includes('Menunggu'));
+          const isRejected = (act.status === 'REJECTED' || act.statusLabel?.includes('Ditolak'));
           const statusBtn = isPending ? `
             <button type="button" onclick="approveDoctorCredits()" title="Klik untuk memverifikasi kredit kegiatan ini" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 hover:bg-emerald-50 text-amber-800 hover:text-emerald-800 border border-amber-300 hover:border-emerald-300 transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
               <span>Menunggu Verifikasi</span>
             </button>
-          ` : (act.status === 'DONE' ? `
+          ` : (isDone ? `
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
               ${act.statusLabel || '✓ Terverifikasi Kemenkes'}
             </span>
-          ` : (act.status === 'REJECTED' ? `
+          ` : (isRejected ? `
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
               ${act.statusLabel || '✕ Ditolak'}
             </span>
@@ -1417,6 +1556,11 @@
           valColor = 'text-purple-900';
         }
 
+        const hasDoc = act.has_document === true || act.hasDocument === true;
+        const isDone = (act.status === 'DONE' || act.status === 'VERIFIED' || act.status === 'Terverifikasi' || act.statusLabel?.includes('Terverifikasi'));
+        const isPending = !isDone && (act.status === 'PENDING' || act.status === 'SUBMITTED' || act.statusLabel?.includes('Menunggu'));
+        const isRejected = (act.status === 'REJECTED' || act.statusLabel?.includes('Ditolak'));
+
         return `
           <tr>
             <td class="py-3 px-3 font-mono text-slate-500 text-[11px]">${act.date}</td>
@@ -1428,10 +1572,7 @@
             <td class="py-3 px-3 text-center font-bold ${valColor}">${act.credits !== undefined ? act.credits : (act.credit || 0)}</td>
             <td class="py-3 px-3 text-slate-600">${act.organizer || '-'}</td>
             <td class="py-3 px-3 text-center">
-              @php /* di JavaScript rendering */ @endphp
               ${(() => {
-                const hasDoc = act.has_document === true || act.hasDocument === true;
-                const isPending = (act.status === 'PENDING' || act.status === 'SUBMITTED' || act.statusLabel === 'Menunggu Verifikasi') && hasDoc;
                 if (isPending) {
                   return `
                     <button type="button" onclick="approveDoctorCredits()" title="Klik untuk memverifikasi kredit kegiatan ini" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 hover:bg-emerald-50 text-amber-800 hover:text-emerald-800 border border-amber-300 hover:border-emerald-300 transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational">
@@ -1439,13 +1580,13 @@
                       <span>Menunggu Verifikasi</span>
                     </button>
                   `;
-                } else if (act.status === 'DONE') {
+                } else if (isDone) {
                   return `
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                       ${act.statusLabel || '✓ Terverifikasi Kemenkes'}
                     </span>
                   `;
-                } else if (act.status === 'REJECTED') {
+                } else if (isRejected) {
                   return `
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                       ${act.statusLabel || '✕ Ditolak'}

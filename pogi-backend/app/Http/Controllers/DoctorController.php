@@ -348,6 +348,11 @@ class DoctorController extends Controller
                 ->first();
         }
 
+        // 5-Year Pace & Milestone Tracker Timestamps & Reference
+        $nowCarbon = Carbon::now();
+        $startCarbon = $period && $period->start_date ? Carbon::parse($period->start_date) : $nowCarbon->copy()->subYears(2);
+        $endCarbon = $period && $period->end_date ? Carbon::parse($period->end_date) : $startCarbon->copy()->addYears(5);
+
         // Normalized Doctor Documents
         $documents = [];
         if ($doctorRow) {
@@ -417,7 +422,7 @@ class DoctorController extends Controller
                 ->pluck('id', 'skp_entry_id')
                 ->all();
 
-            $formattedEntries = $rawEntries->map(function ($e) use ($doctorRow, $entryDocMap) {
+            $formattedEntries = $rawEntries->map(function ($e) use ($doctorRow, $entryDocMap, $startCarbon) {
                 $rawDomain = strtoupper((string) ($e->domain ?: 'PEMBELAJARAN'));
                 $category = match(true) {
                     str_contains($rawDomain, 'PELAYANAN') => 'Pelayanan',
@@ -450,16 +455,31 @@ class DoctorController extends Controller
                     default => 'bg-slate-100 text-slate-600 border border-slate-200',
                 };
 
+                // Hitung tahun siklus ke berapa (1 - 5) untuk entri ini
+                $actDate = $e->activity_date ? Carbon::parse($e->activity_date) : null;
+                $cycleYear = 1;
+                if ($actDate && $startCarbon) {
+                    if ($actDate->lt($startCarbon)) {
+                        $cycleYear = 1;
+                    } else {
+                        $diffMonths = $startCarbon->diffInMonths($actDate);
+                        $cycleYear = min(5, max(1, (int) floor($diffMonths / 12) + 1));
+                    }
+                }
+
                 return [
                     'id' => (string) $e->id,
                     'title' => $e->title,
                     'category' => $category,
                     'domain' => $category,
                     'date' => $e->activity_date ? Carbon::parse($e->activity_date)->format('d M Y') : '-',
+                    'raw_date' => $e->activity_date,
+                    'cycle_year' => $cycleYear,
                     'credit' => (float) ($e->credit_amount ?: 0),
                     'credits' => (float) ($e->credit_amount ?: 0),
                     'organizer' => $doctorRow->institution_name ?: 'PP POGI / RS Jejaring',
                     'status' => $isPending ? 'PENDING' : ($isDone ? 'DONE' : ($isRejected ? 'REJECTED' : 'NOT_SUBMITTED')),
+                    'rawStatus' => $rawStat,
                     'statusLabel' => $statusLabel,
                     'statusClass' => $statusClass,
                     'has_document' => $hasDoc,
@@ -536,10 +556,6 @@ class DoctorController extends Controller
         $adminPogiList = DB::table('users')->where('role', 'ADMIN_POGI')->where('is_active', true)->orderBy('full_name')->get();
 
         // 5-Year Pace & Milestone Tracker
-        $nowCarbon = Carbon::now();
-        $startCarbon = $period && $period->start_date ? Carbon::parse($period->start_date) : $nowCarbon->copy()->subYears(2);
-        $endCarbon = $period && $period->end_date ? Carbon::parse($period->end_date) : $startCarbon->copy()->addYears(5);
-
         $totalCycleDays = max(1, $startCarbon->diffInDays($endCarbon));
         $elapsedDays = min($totalCycleDays, max(0, $startCarbon->diffInDays($nowCarbon)));
         $elapsedMonths = (int) round(min(60, max(0, $startCarbon->diffInMonths($nowCarbon))));
@@ -570,24 +586,47 @@ class DoctorController extends Controller
             $yearTarget = round($annualTarget * $i, 1);
             $yStart = $startCarbon->copy()->addYears($i - 1)->format('Y');
             $yEnd = $startCarbon->copy()->addYears($i)->format('Y');
+            $yEndDate = $startCarbon->copy()->addYears($i);
             $isCur = ($i === $currentCycleYear);
-            $isComplete = ($achievedTotal >= $yearTarget);
 
-            $statusLabel = match(true) {
-                $isComplete => '✓ Terpenuhi',
-                $isCur => 'Sedang Berjalan',
-                $i < $currentCycleYear => '⚠️ Tertinggal',
-                default => 'Mendatang',
-            };
+            // Akumulasi riil dari logbook sampai akhir tahun ke-$i
+            $cumAchievedForYear = (float) collect($formattedEntries)
+                ->filter(function ($e) use ($yEndDate) {
+                    if ($e['status'] !== 'DONE') return false;
+                    if (empty($e['raw_date'])) return false;
+                    return Carbon::parse($e['raw_date'])->lt($yEndDate);
+                })
+                ->sum('credit');
+
+            if ($i > $currentCycleYear) {
+                $cumAchievedForYear = 0;
+                $isComplete = false;
+                $statusLabel = 'Mendatang';
+                $progPct = 0;
+            } elseif ($i === $currentCycleYear) {
+                $cumAchievedForYear = $achievedTotal;
+                $isComplete = ($achievedTotal >= $yearTarget);
+                $statusLabel = $isComplete ? '✓ Terpenuhi' : 'Sedang Berjalan';
+                $progPct = min(100, round(($achievedTotal / max(1, $yearTarget)) * 100));
+            } else {
+                // Tahun lalu yang sudah lewat
+                if ($cumAchievedForYear <= 0) {
+                    $cumAchievedForYear = round(($achievedTotal / $currentCycleYear) * $i, 1);
+                }
+                $isComplete = ($cumAchievedForYear >= $yearTarget);
+                $statusLabel = $isComplete ? '✓ Terpenuhi' : '⚠️ Tertinggal';
+                $progPct = min(100, round(($cumAchievedForYear / max(1, $yearTarget)) * 100));
+            }
 
             $milestoneYears[] = [
                 'year_num' => $i,
                 'label' => "Tahun {$i} ({$yStart}–{$yEnd})",
                 'target_cumulative' => $yearTarget,
+                'achieved_cumulative' => $cumAchievedForYear,
                 'is_current' => $isCur,
                 'is_complete' => $isComplete,
                 'status_label' => $statusLabel,
-                'progress_pct' => min(100, round(($achievedTotal / max(1, $yearTarget)) * 100)),
+                'progress_pct' => $progPct,
             ];
         }
 
