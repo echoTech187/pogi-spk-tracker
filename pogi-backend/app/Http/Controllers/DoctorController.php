@@ -151,7 +151,13 @@ class DoctorController extends Controller
             $endDate = !empty($d->end_date) ? Carbon::parse($d->end_date) : $startDate->copy()->addYears(5);
             $elapsedMonths = (int) round(min(60, max(0, $startDate->diffInMonths($now))));
             $currentYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
-            $rawRemainingMonths = max(0, $now->diffInMonths($endDate));
+
+            // Sisa bulan di tahun berjalan saat ini (maksimal 12 bulan)
+            $currentYearEndDate = $startDate->copy()->addYears($currentYear);
+            if ($currentYearEndDate->gt($endDate)) {
+                $currentYearEndDate = $endDate->copy();
+            }
+            $rawRemainingMonths = max(0, $now->diffInMonths($currentYearEndDate));
             $remainingMonths = (int) ceil($rawRemainingMonths);
             $remainingMonthsLabel = $rawRemainingMonths <= 0 
                 ? '0 Bulan' 
@@ -559,14 +565,20 @@ class DoctorController extends Controller
         $totalCycleDays = max(1, $startCarbon->diffInDays($endCarbon));
         $elapsedDays = min($totalCycleDays, max(0, $startCarbon->diffInDays($nowCarbon)));
         $elapsedMonths = (int) round(min(60, max(0, $startCarbon->diffInMonths($nowCarbon))));
-        $rawRemainingMonths = max(0, $nowCarbon->diffInMonths($endCarbon));
+        $currentCycleYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
+
+        // Sisa bulan di tahun berjalan saat ini (maksimal 12 bulan)
+        $currentYearEndCarbon = $startCarbon->copy()->addYears($currentCycleYear);
+        if ($currentYearEndCarbon->gt($endCarbon)) {
+            $currentYearEndCarbon = $endCarbon->copy();
+        }
+        $rawRemainingMonths = max(0, $nowCarbon->diffInMonths($currentYearEndCarbon));
         $remainingMonths = (int) ceil($rawRemainingMonths);
         $remainingMonthsLabel = $rawRemainingMonths <= 0 
             ? '0 Bulan' 
             : ((abs($rawRemainingMonths - round($rawRemainingMonths)) < 0.001) 
                 ? ((int) round($rawRemainingMonths)) . ' Bulan' 
                 : '< ' . ((int) ceil($rawRemainingMonths)) . ' Bulan');
-        $currentCycleYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
 
         $targetTotal = (float) ($regulationSettings->target_total_credits ?: 160.0);
         $achievedTotal = (float) ($period->achieved_total_credits ?? 0);
