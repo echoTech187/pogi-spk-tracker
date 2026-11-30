@@ -20,21 +20,23 @@
       <!-- Top / Center Content Wrapper -->
       <div class="w-full max-w-md mx-auto my-auto py-2 sm:py-4">
         
-        <!-- Mobile Clean Brand Header (Logo POGI + Title langsung di atas form) -->
-        <div class="lg:hidden flex items-center gap-3.5 mb-6">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-50/80 border border-emerald-100 flex items-center justify-center p-1.5 shadow-2xs shrink-0">
+        <!-- Mobile Brand & Heading (Center-Aligned Modern) -->
+        <div class="lg:hidden flex flex-col items-center text-center mb-6">
+          <div class="w-24 h-24 flex items-centerajustify-center mb-3.5">
             <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
           </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-extrabold text-sm text-slate-900 tracking-tight leading-none">POGI SKP TRACKER</span>
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-100 text-emerald-800 uppercase tracking-wide">B2B</span>
-            </div>
-            <p class="text-[11px] text-slate-500 font-medium truncate mt-1">Standarisasi 160 SKP Dokter Obgyn</p>
-          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200/80 text-[10px] font-extrabold uppercase tracking-wider mb-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
+            POGI SKP TRACKER
+          </span>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight">Masuk Sistem SKP POGI</h1>
+          <p class="text-xs text-slate-500 mt-1 max-w-xs leading-relaxed">
+            Portal resmi pemantauan 160 SKP dokter spesialis obstetri &amp; ginekologi
+          </p>
         </div>
 
-        <div>
+        <!-- Desktop Header (Clean Left-Aligned) -->
+        <div class="hidden lg:block">
           <div class="text-[11px] font-bold text-[#16b3ac] uppercase tracking-wider flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-[#16b3ac] inline-block animate-pulse"></span>
             PORTAL MONITORING PUSAT &amp; CABANG POGI
