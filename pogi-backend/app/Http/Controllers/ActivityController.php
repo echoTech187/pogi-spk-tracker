@@ -111,29 +111,83 @@ class ActivityController extends Controller
 
         $logs = $rawLogs->map(function ($l) {
             $actionUpper = strtoupper($l->action ?? '');
+            $entityUpper = strtoupper($l->entity_name ?? '');
 
-            // Kategori Standar
-            $cat = 'General';
-            if (str_contains($actionUpper, 'KEMENKES') || str_contains($actionUpper, 'SYNC') || str_contains($actionUpper, 'SATUSEHAT')) {
-                $cat = 'Sync';
-            } elseif (str_contains($actionUpper, 'VERIF') || str_contains($actionUpper, 'APPROVE') || str_contains($actionUpper, 'REJECT') || str_contains($actionUpper, 'CREDIT')) {
-                $cat = 'Verification';
-            } elseif (str_contains($actionUpper, 'FOLLOW') || str_contains($actionUpper, 'NOTIF') || str_contains($actionUpper, 'REMINDER') || str_contains($actionUpper, 'BLAST') || str_contains($actionUpper, 'PIC')) {
-                $cat = 'FollowUp';
-            } elseif (str_contains($actionUpper, 'CRON') || str_contains($actionUpper, 'AUTO') || str_contains($actionUpper, 'SCHEDULER') || str_contains($actionUpper, 'TRIGGER')) {
+            // Kategori Opsi 3 (Audit Trail & Operasional):
+            // 1. Operasional SKP (SKP): Verifikasi, Approval, Penolakan, Upload/Status Dokumen
+            // 2. Perubahan Master Data (MasterData): Tambah, Ubah, Hapus Dokter/User/Institusi/Event/Kategori
+            // 3. Akses & Keamanan (Security): Login, Akses SATUSEHAT/Kemenkes, Penugasan PIC, Status Akun
+            // 4. Otomasi Latar Belakang (Automation): Scheduler Cron, Trigger H-7/H-2, Health Check, Broadcast WA
+            if (
+                str_contains($actionUpper, 'CRON') ||
+                str_contains($actionUpper, 'SCHEDULER') ||
+                str_contains($actionUpper, 'WORKER') ||
+                str_contains($actionUpper, 'TRIGGER') ||
+                str_contains($actionUpper, 'BLAST') ||
+                str_contains($actionUpper, 'AUTO') ||
+                str_contains($actionUpper, 'FOLLOW_UP') ||
+                $entityUpper === 'CRON_SCHEDULER' ||
+                $entityUpper === 'WA_BLAST_CAMPAIGNS'
+            ) {
                 $cat = 'Automation';
+            } elseif (
+                str_contains($actionUpper, 'LOGIN') ||
+                str_contains($actionUpper, 'LOGOUT') ||
+                str_contains($actionUpper, 'AUTH') ||
+                str_contains($actionUpper, 'KEMENKES') ||
+                str_contains($actionUpper, 'SATUSEHAT') ||
+                str_contains($actionUpper, 'SECURITY') ||
+                str_contains($actionUpper, 'PASSWORD') ||
+                str_contains($actionUpper, 'ROLE') ||
+                str_contains($actionUpper, 'PIC') ||
+                str_contains($actionUpper, 'USER_STATUS')
+            ) {
+                $cat = 'Security';
+            } elseif (
+                str_contains($actionUpper, 'CREATE') ||
+                str_contains($actionUpper, 'UPDATE') ||
+                str_contains($actionUpper, 'DELETE') ||
+                str_contains($actionUpper, 'DESTROY') ||
+                str_contains($actionUpper, 'STORE') ||
+                str_contains($actionUpper, 'MASTER') ||
+                in_array($entityUpper, ['DOCTORS', 'USERS', 'INSTITUTIONS', 'SKP_EVENTS', 'EVENT_CATEGORIES', 'POGI_BRANCHES'], true)
+            ) {
+                $cat = 'MasterData';
+            } else {
+                $cat = 'SKP';
             }
 
-            // Nama Aksi Friendly
+            // Nama Aksi Friendly Human-Readable
             $actionName = $l->action;
             if ($actionUpper === 'KEMENKES_PORTAL_ACCESS') $actionName = 'Akses Portal SATUSEHAT';
             elseif ($actionUpper === 'VERIFY_DOCTOR_CREDITS') $actionName = 'Verifikasi Kredit SKP';
             elseif ($actionUpper === 'APPROVE_CREDITS') $actionName = 'Persetujuan Kredit SKP';
+            elseif ($actionUpper === 'REJECT_CREDITS') $actionName = 'Penolakan Kredit SKP';
+            elseif ($actionUpper === 'UPLOAD_DOCUMENT') $actionName = 'Unggah Dokumen Bukti';
+            elseif ($actionUpper === 'UPDATE_DOC_STATUS') $actionName = 'Pembaruan Status Dokumen';
             elseif ($actionUpper === 'SEND_FOLLOW_UP_NOTIFICATION') $actionName = 'Kirim Notifikasi Follow-Up';
             elseif ($actionUpper === 'REASSIGN_DOCTOR_PIC') $actionName = 'Penugasan PIC Dokter';
+            elseif (str_contains($actionUpper, 'CREATE_DOCTOR')) $actionName = 'Tambah Data Dokter';
+            elseif (str_contains($actionUpper, 'UPDATE_DOCTOR')) $actionName = 'Pembaruan Data Dokter';
+            elseif (str_contains($actionUpper, 'DELETE_DOCTOR')) $actionName = 'Hapus Data Dokter';
+            elseif (str_contains($actionUpper, 'CREATE_USER')) $actionName = 'Tambah User Sistem';
+            elseif (str_contains($actionUpper, 'UPDATE_USER')) $actionName = 'Pembaruan Akun User';
+            elseif (str_contains($actionUpper, 'DELETE_USER')) $actionName = 'Hapus Akun User';
+            elseif (str_contains($actionUpper, 'CREATE_INSTITUTION')) $actionName = 'Tambah RS / Faskes';
+            elseif (str_contains($actionUpper, 'UPDATE_INSTITUTION')) $actionName = 'Pembaruan RS / Faskes';
+            elseif (str_contains($actionUpper, 'DELETE_INSTITUTION')) $actionName = 'Hapus RS / Faskes';
+            elseif (str_contains($actionUpper, 'CREATE_EVENT')) $actionName = 'Tambah Event SKP';
+            elseif (str_contains($actionUpper, 'UPDATE_EVENT')) $actionName = 'Pembaruan Event SKP';
+            elseif (str_contains($actionUpper, 'DELETE_EVENT')) $actionName = 'Hapus Event SKP';
+            elseif (str_contains($actionUpper, 'CREATE_CATEGORY')) $actionName = 'Tambah Kategori Event';
+            elseif (str_contains($actionUpper, 'UPDATE_CATEGORY')) $actionName = 'Pembaruan Kategori Event';
+            elseif (str_contains($actionUpper, 'DELETE_CATEGORY')) $actionName = 'Hapus Kategori Event';
             elseif (str_contains($actionUpper, 'CRON_TRIGGER_H7')) $actionName = 'Trigger Rutin H-7 Pengingat';
             elseif (str_contains($actionUpper, 'CRON_TRIGGER_H2')) $actionName = 'Trigger Deadline Kritis H-2';
-            elseif (str_contains($actionUpper, 'CRON')) $actionName = 'Eksekusi Otomasi Cron';
+            elseif (str_contains($actionUpper, 'CRON_PRE_DEADLINE_SYNC')) $actionName = 'Sinkronisasi Otomatis Pra-Cutoff';
+            elseif (str_contains($actionUpper, 'CRON_RECAP_BRANCH_ESCALATION')) $actionName = 'Eskalasi Otomatis ke Cabang';
+            elseif (str_contains($actionUpper, 'CRON_HEALTH_CHECK_WORKER')) $actionName = 'Health Check Worker Sistem';
+            elseif (str_contains($actionUpper, 'CRON')) $actionName = 'Eksekusi Otomasi Latar Belakang';
 
             // Ekstrak Rincian Data Human-Readable
             $details = '-';

@@ -66,8 +66,7 @@ class LiveDatabaseSsrTest extends TestCase
         $logs = $response->viewData('logs');
         $this->assertNotEmpty($logs);
         $categories = collect($logs)->pluck('category')->unique();
-        $this->assertTrue($categories->contains('Sync'));
-        $this->assertTrue($categories->contains('Verification'));
+        $this->assertTrue($categories->contains('SKP'));
         $this->assertTrue($categories->contains('Automation'));
     }
 

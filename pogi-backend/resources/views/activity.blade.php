@@ -142,24 +142,24 @@
                 <span>Semua Log</span>
                 <span id="badge-count-all" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 font-bold">0</span>
               </button>
-              <button type="button" onclick="filterActivityCategory('Sync')" id="tab-act-sync" class="px-3.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-                <span>Sync SATUSEHAT</span>
-                <span id="badge-count-sync" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
-              </button>
-              <button type="button" onclick="filterActivityCategory('Verification')" id="tab-act-verif" class="px-3.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+              <button type="button" onclick="filterActivityCategory('SKP')" id="tab-act-skp" class="px-3.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>Verifikasi Kredit</span>
-                <span id="badge-count-verif" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
+                <span>Operasional SKP</span>
+                <span id="badge-count-skp" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
               </button>
-              <button type="button" onclick="filterActivityCategory('FollowUp')" id="tab-act-fu" class="px-3.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+              <button type="button" onclick="filterActivityCategory('MasterData')" id="tab-act-master" class="px-3.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                <span>Perubahan Master Data</span>
+                <span id="badge-count-master" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
+              </button>
+              <button type="button" onclick="filterActivityCategory('Security')" id="tab-act-security" class="px-3.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                <span>Follow-Up Cabang</span>
-                <span id="badge-count-fu" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
+                <span>Akses &amp; Keamanan</span>
+                <span id="badge-count-security" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
               </button>
               <button type="button" onclick="filterActivityCategory('Automation')" id="tab-act-auto" class="px-3.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-                <span>Otomasi Cron</span>
+                <span>Otomasi Latar Belakang</span>
                 <span id="badge-count-auto" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
               </button>
             </div>
@@ -439,31 +439,43 @@
     function updateCategoryCountBadges() {
       if (!LIVE_SERVER_LOGS) return;
 
-      const counts = { ALL: LIVE_SERVER_LOGS.length, Sync: 0, Verification: 0, FollowUp: 0, Automation: 0 };
+      const counts = { ALL: LIVE_SERVER_LOGS.length, SKP: 0, MasterData: 0, Security: 0, Automation: 0 };
 
       LIVE_SERVER_LOGS.forEach(l => {
-        const actionUpper = (l.action || l.rawAction || '').toUpperCase();
-        if (actionUpper.includes('KEMENKES') || actionUpper.includes('SYNC') || actionUpper.includes('SATUSEHAT')) {
-          counts.Sync++;
-        } else if (actionUpper.includes('VERIF') || actionUpper.includes('APPROVE') || actionUpper.includes('REJECT') || actionUpper.includes('CREDIT')) {
-          counts.Verification++;
-        } else if (actionUpper.includes('FOLLOW') || actionUpper.includes('NOTIF') || actionUpper.includes('REMINDER') || actionUpper.includes('BLAST') || actionUpper.includes('PIC')) {
-          counts.FollowUp++;
-        } else if (actionUpper.includes('CRON') || actionUpper.includes('AUTO') || actionUpper.includes('SCHEDULER') || actionUpper.includes('TRIGGER')) {
+        const cat = l.category;
+        if (cat === 'SKP' || cat === 'Verification') {
+          counts.SKP++;
+        } else if (cat === 'MasterData') {
+          counts.MasterData++;
+        } else if (cat === 'Security') {
+          counts.Security++;
+        } else if (cat === 'Automation') {
           counts.Automation++;
+        } else {
+          // Fallback based on action text if legacy
+          const actionUpper = (l.action || l.rawAction || '').toUpperCase();
+          if (actionUpper.includes('CRON') || actionUpper.includes('AUTO') || actionUpper.includes('TRIGGER')) {
+            counts.Automation++;
+          } else if (actionUpper.includes('KEMENKES') || actionUpper.includes('PIC') || actionUpper.includes('LOGIN')) {
+            counts.Security++;
+          } else if (actionUpper.includes('CREATE') || actionUpper.includes('UPDATE') || actionUpper.includes('DELETE')) {
+            counts.MasterData++;
+          } else {
+            counts.SKP++;
+          }
         }
       });
 
       const bAll = document.getElementById('badge-count-all');
-      const bSync = document.getElementById('badge-count-sync');
-      const bVerif = document.getElementById('badge-count-verif');
-      const bFu = document.getElementById('badge-count-fu');
+      const bSkp = document.getElementById('badge-count-skp');
+      const bMaster = document.getElementById('badge-count-master');
+      const bSec = document.getElementById('badge-count-security');
       const bAuto = document.getElementById('badge-count-auto');
 
       if (bAll) bAll.innerText = counts.ALL;
-      if (bSync) bSync.innerText = counts.Sync;
-      if (bVerif) bVerif.innerText = counts.Verification;
-      if (bFu) bFu.innerText = counts.FollowUp;
+      if (bSkp) bSkp.innerText = counts.SKP;
+      if (bMaster) bMaster.innerText = counts.MasterData;
+      if (bSec) bSec.innerText = counts.Security;
       if (bAuto) bAuto.innerText = counts.Automation;
     }
 
@@ -634,22 +646,22 @@
             let badgeStyle = 'bg-slate-50 text-slate-700 border-slate-200/90';
             let dotColor = 'bg-slate-400';
             let catLabel = a.category;
-            if (a.category === 'Sync') {
-              badgeStyle = 'bg-sky-50 text-sky-700 border-sky-200/80';
-              dotColor = 'bg-sky-500';
-              catLabel = 'Sync SATUSEHAT';
-            } else if (a.category === 'Verification') {
+            if (a.category === 'SKP' || a.category === 'Verification') {
               badgeStyle = 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
               dotColor = 'bg-emerald-500';
-              catLabel = 'Verifikasi Kredit';
-            } else if (a.category === 'FollowUp') {
+              catLabel = 'Operasional SKP';
+            } else if (a.category === 'MasterData') {
+              badgeStyle = 'bg-sky-50 text-sky-700 border-sky-200/80';
+              dotColor = 'bg-sky-500';
+              catLabel = 'Perubahan Master Data';
+            } else if (a.category === 'Security' || a.category === 'Sync') {
               badgeStyle = 'bg-amber-50 text-amber-700 border-amber-200/80';
               dotColor = 'bg-amber-500';
-              catLabel = 'Follow-Up Cabang';
+              catLabel = 'Akses & Keamanan';
             } else if (a.category === 'Automation') {
               badgeStyle = 'bg-purple-50 text-purple-700 border-purple-200/80';
               dotColor = 'bg-purple-500';
-              catLabel = 'Otomasi Cron';
+              catLabel = 'Otomasi Latar Belakang';
             }
 
             const initial = (a.actor || 'S').charAt(0).toUpperCase();
@@ -712,22 +724,22 @@
             let badgeStyle = 'bg-slate-50 text-slate-700 border-slate-200';
             let dotColor = 'bg-slate-400';
             let catLabel = a.category;
-            if (a.category === 'Sync') {
-              badgeStyle = 'bg-sky-50 text-sky-700 border-sky-200/80';
-              dotColor = 'bg-sky-500';
-              catLabel = 'Sync SATUSEHAT';
-            } else if (a.category === 'Verification') {
+            if (a.category === 'SKP' || a.category === 'Verification') {
               badgeStyle = 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
               dotColor = 'bg-emerald-500';
-              catLabel = 'Verifikasi Kredit';
-            } else if (a.category === 'FollowUp') {
+              catLabel = 'Operasional SKP';
+            } else if (a.category === 'MasterData') {
+              badgeStyle = 'bg-sky-50 text-sky-700 border-sky-200/80';
+              dotColor = 'bg-sky-500';
+              catLabel = 'Perubahan Master Data';
+            } else if (a.category === 'Security' || a.category === 'Sync') {
               badgeStyle = 'bg-amber-50 text-amber-700 border-amber-200/80';
               dotColor = 'bg-amber-500';
-              catLabel = 'Follow-Up Cabang';
+              catLabel = 'Akses & Keamanan';
             } else if (a.category === 'Automation') {
               badgeStyle = 'bg-purple-50 text-purple-700 border-purple-200/80';
               dotColor = 'bg-purple-500';
-              catLabel = 'Otomasi Cron';
+              catLabel = 'Otomasi Latar Belakang';
             }
 
             const initial = (a.actor || 'S').charAt(0).toUpperCase();
@@ -780,9 +792,9 @@
       activeCategory = cat;
       const tabIds = {
         ALL: 'tab-act-all',
-        Sync: 'tab-act-sync',
-        Verification: 'tab-act-verif',
-        FollowUp: 'tab-act-fu',
+        SKP: 'tab-act-skp',
+        MasterData: 'tab-act-master',
+        Security: 'tab-act-security',
         Automation: 'tab-act-auto'
       };
 
@@ -839,10 +851,10 @@
 
       // Badge
       let badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">${item.category}</span>`;
-      if (item.category === 'Sync') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Sync SATUSEHAT</span>`;
-      else if (item.category === 'Verification') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Verifikasi Kredit</span>`;
-      else if (item.category === 'FollowUp') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Follow-Up Cabang</span>`;
-      else if (item.category === 'Automation') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">Otomasi Cron</span>`;
+      if (item.category === 'SKP' || item.category === 'Verification') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Operasional SKP</span>`;
+      else if (item.category === 'MasterData') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Perubahan Master Data</span>`;
+      else if (item.category === 'Security' || item.category === 'Sync') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Akses &amp; Keamanan</span>`;
+      else if (item.category === 'Automation') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">Otomasi Latar Belakang</span>`;
       document.getElementById('modalCategoryBadge').innerHTML = badgeHtml;
 
       // JSON Payload
