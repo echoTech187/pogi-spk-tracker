@@ -719,16 +719,7 @@
                   </div>
                 </td>
                 <!-- 2. SKP -->
-                <td class="py-3 px-4 w-44">
-                  <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden flex mb-1.5">
-                    ${stats.isComplete
-                      ? `<div class="bg-emerald-600 h-1.5 rounded-full w-full"></div>`
-                      : (redWidth > 0 || yellowWidth > 0)
-                        ? `<div class="bg-red-500 h-1.5 rounded-l-full" style="width: ${redWidth}%"></div>
-                           <div class="bg-amber-400 h-1.5 ${redWidth === 0 ? 'rounded-l-full' : ''} rounded-r-full" style="width: ${yellowWidth}%"></div>`
-                        : `<div class="h-1.5 w-full"></div>`
-                    }
-                  </div>
+                <td class="py-3 px-4">
                   <div class="text-xs font-semibold text-slate-800">
                     ${formatNumberID(stats.achieved)} <span class="text-slate-400 font-normal">/</span> ${formatNumberID(stats.target)}
                   </div>
