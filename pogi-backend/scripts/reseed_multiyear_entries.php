@@ -239,44 +239,71 @@ foreach ($doctors as $idx => $doc) {
         }
     }
 
-    // 4. Tambahkan 1 entri PENDING di tahun berjalan (misal 3.5 SKP Pembelajaran) untuk demo verifikasi
-    $pendingCredit = 3.5;
-    $pendingDate = $now->copy()->subDays(rand(1, 8));
-    $pendingEntryId = Str::uuid()->toString();
-    $catId = $catPembelajaran[array_rand($catPembelajaran)];
+    // Cek apakah dokter memenuhi syarat COMPLETE:
+    // 1. Total SKP >= 160 SKP
+    // 2. Tiga ranah wajib sudah 100% semua (Pelayanan, Pengabdian, Pembelajaran)
+    $targetTotal = (float) ($period->target_total_credits ?: 160.0);
+    $achievedTotal = (float) ($period->achieved_total_credits ?: ($totalPel + $totalPemb + $totalPeng));
+    $isCompleteDoc = ($achievedTotal >= $targetTotal)
+        && ($period->achieved_pelayanan_credits >= ($period->target_pelayanan_credits ?: 96))
+        && ($period->achieved_pengabdian_credits >= ($period->target_pengabdian_credits ?: 3.2))
+        && ($period->achieved_pembelajaran_credits >= ($period->target_pembelajaran_credits ?: 32));
 
-    DB::table('skp_entries')->insert([
-        'id' => $pendingEntryId,
-        'doctor_id' => $doc->id,
-        'period_id' => $period->id,
-        'event_id' => null,
-        'category_id' => $catId,
-        'domain' => 'PEMBELAJARAN',
-        'title' => "Pengajuan Verifikasi Bukti Fisik Webinar Obgyn (Tahun Berjalan)",
-        'activity_date' => $pendingDate->toDateString(),
-        'credit_amount' => $pendingCredit,
-        'status' => 'SUBMITTED',
-        'verified_at' => null,
-        'created_at' => $pendingDate,
-        'updated_at' => $pendingDate,
-    ]);
-    $totalEntriesCreated++;
+    if ($isCompleteDoc) {
+        // Dokter COMPLETE: Seluruh dokumen dan kredit sudah terverifikasi 100%, tidak ada kredit tertinggal/pending
+        DB::table('doctors')->where('id', $doc->id)->update([
+            'status' => 'COMPLETE',
+            'dashboard_updated_at' => $now,
+            'kemenkes_updated_at' => $now,
+        ]);
+        DB::table('doctor_skp_periods')->where('id', $period->id)->update(['is_completed' => 1]);
+    } else {
+        DB::table('doctors')->where('id', $doc->id)->update([
+            'status' => 'INCOMPLETE',
+            'dashboard_updated_at' => $now,
+            'kemenkes_updated_at' => $now,
+        ]);
+        DB::table('doctor_skp_periods')->where('id', $period->id)->update(['is_completed' => 0]);
 
-    // Tambahkan berkas Google Drive untuk entri pending ini agar statusnya "Menunggu Verifikasi"
-    $docId = Str::uuid()->toString();
-    DB::table('doctor_documents')->insert([
-        'id' => $docId,
-        'doctor_id' => $doc->id,
-        'skp_entry_id' => $pendingEntryId,
-        'document_type' => 'SERTIFIKAT_PEMBELAJARAN',
-        'file_name' => "Sertifikat_Webinar_Pending_{$doc->id}.pdf",
-        'google_drive_url' => "https://drive.google.com/file/d/1pend{$idx}xyz/view?usp=sharing",
-        'file_size_bytes' => rand(1200000, 2500000),
-        'mime_type' => 'application/pdf',
-        'is_verified' => 0,
-        'created_at' => $pendingDate,
-    ]);
-    $totalDocsCreated++;
+        // 4. Tambahkan 1 entri PENDING di tahun berjalan HANYA untuk dokter INCOMPLETE untuk simulasi verifikasi
+        $pendingCredit = 3.5;
+        $pendingDate = $now->copy()->subDays(rand(1, 8));
+        $pendingEntryId = Str::uuid()->toString();
+        $catId = $catPembelajaran[array_rand($catPembelajaran)];
+
+        DB::table('skp_entries')->insert([
+            'id' => $pendingEntryId,
+            'doctor_id' => $doc->id,
+            'period_id' => $period->id,
+            'event_id' => null,
+            'category_id' => $catId,
+            'domain' => 'PEMBELAJARAN',
+            'title' => "Pengajuan Verifikasi Bukti Fisik Webinar Obgyn (Tahun Berjalan)",
+            'activity_date' => $pendingDate->toDateString(),
+            'credit_amount' => $pendingCredit,
+            'status' => 'SUBMITTED',
+            'verified_at' => null,
+            'created_at' => $pendingDate,
+            'updated_at' => $pendingDate,
+        ]);
+        $totalEntriesCreated++;
+
+        // Tambahkan berkas Google Drive untuk entri pending ini agar statusnya "Menunggu Verifikasi"
+        $docId = Str::uuid()->toString();
+        DB::table('doctor_documents')->insert([
+            'id' => $docId,
+            'doctor_id' => $doc->id,
+            'skp_entry_id' => $pendingEntryId,
+            'document_type' => 'SERTIFIKAT_PEMBELAJARAN',
+            'file_name' => "Sertifikat_Webinar_Pending_{$doc->id}.pdf",
+            'google_drive_url' => "https://drive.google.com/file/d/1pend{$idx}xyz/view?usp=sharing",
+            'file_size_bytes' => rand(1200000, 2500000),
+            'mime_type' => 'application/pdf',
+            'is_verified' => 0,
+            'created_at' => $pendingDate,
+        ]);
+        $totalDocsCreated++;
+    }
 }
 
 echo "\n================ HASIL SINKRONISASI LOGBOOK ================\n";

@@ -37,7 +37,6 @@
       } elseif (count($parts) === 1) {
         $initials = strtoupper(substr($parts[0], 0, 2));
       }
-      $isComplete = in_array(strtoupper($doctor->status ?? ''), ['COMPLETE']);
       $pel = (float) ($period->achieved_pelayanan_credits ?? 0);
       $peng = (float) ($period->achieved_pengabdian_credits ?? 0);
       $pemb = (float) ($period->achieved_pembelajaran_credits ?? 0);
@@ -48,6 +47,19 @@
       $targetPel = (float) ($reg->target_pelayanan_credits ?: 96);
       $targetPeng = (float) ($reg->target_pengabdian_credits ?: 3.2);
       $targetPemb = (float) ($reg->target_pembelajaran_credits ?: 32);
+
+      $isPel100 = ($pel >= $targetPel);
+      $isPeng100 = ($peng >= $targetPeng);
+      $isPemb100 = ($pemb >= $targetPemb);
+      $is3Ranah100 = $isPel100 && $isPeng100 && $isPemb100;
+      $hasPending = (($doctor->pending_credits ?? 0) > 0.001);
+      $hasMissing = !empty($missingDocs['hasMissing']);
+
+      // Status Complete HANYA TERJADI jika:
+      // 1. Dokumen sudah terverifikasi semua (tidak ada pending & tidak missing)
+      // 2. Total SKP memenuhi minimal 160 SKP
+      // 3. Tiga ranah kategori wajib sudah 100% semua
+      $isComplete = ($totalAchieved >= $targetTotal) && $is3Ranah100 && !$hasPending && !$hasMissing;
       $targetFleks = max(0, round($targetTotal - ($targetPel + $targetPeng + $targetPemb), 1));
       $pctPelSetting = (float) ($reg->pct_pelayanan ?: 60);
       $pctPengSetting = (float) ($reg->pct_pengabdian ?: 2);
@@ -117,7 +129,12 @@
             }
             $isDocComp = ($doctor->status ?? '') === 'COMPLETE' || ($doctor->status ?? '') === 'Complete';
           @endphp
-          @if($pendingCredits > 0 && !$hasMissingDocs)
+          @if($isComplete)
+            <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16b3ac] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
+              <span class="material-symbols-outlined text-base text-emerald-600">check_circle</span>
+              <span>Seluruh Kredit Terverifikasi</span>
+            </div>
+          @elseif($pendingCredits > 0 && !$hasMissingDocs)
             <button type="button" onclick="approveDoctorCredits()"
               class="w-full md:w-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational cursor-pointer"
               title="Validasi kesesuaian dokumen & verifikasi kredit SKP dokter">
@@ -131,11 +148,6 @@
               <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
               <span>Berkas Belum Lengkap (+{{ number_format($pendingCredits, 1) }} SKP)</span>
             </button>
-          @elseif($isDocComp)
-            <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16b3ac] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
-              <span class="material-symbols-outlined text-base text-emerald-600">check_circle</span>
-              <span>Seluruh Kredit Terverifikasi</span>
-            </div>
           @else
             <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
               <span class="material-symbols-outlined text-base text-slate-400">task_alt</span>
@@ -1104,7 +1116,47 @@
       const pel = doc.pelayananCredits !== undefined ? doc.pelayananCredits : (doc.pelayanan?.achieved || 0);
       const peng = doc.pengabdianCredits !== undefined ? doc.pengabdianCredits : (doc.pengabdian?.achieved || 0);
       const pemb = doc.pembelajaranCredits !== undefined ? doc.pembelajaranCredits : (doc.pembelajaran?.achieved || 0);
-      const isComplete = (doc.status === 'Complete');
+
+      // Hitung skor pending sebenarnya dari entri kegiatan yang sudah ada berkas buktinya
+      let docPending = 0;
+      (LIVE_SERVER_ENTRIES || []).forEach(e => {
+        const stat = (e.status || '').toUpperCase();
+        const hasDoc = e.has_document === true || e.hasDocument === true;
+        if ((stat === 'SUBMITTED' || stat === 'PENDING' || e.statusLabel === 'Menunggu Verifikasi') && hasDoc) {
+          docPending += Number(e.credits !== undefined ? e.credits : (e.credit || 0));
+        }
+      });
+      if (docPending <= 0) {
+        (LIVE_SERVER_DOCUMENTS || []).forEach(d => {
+          const stat = (d.status || '').toUpperCase();
+          if ((stat === 'SUBMITTED' || stat === 'PENDING') && d.is_verified === false) {
+            docPending += Number(d.skpValue !== undefined ? d.skpValue : (d.credit_amount || 0));
+          }
+        });
+      }
+      if (activeDoctor) activeDoctor.pendingCredits = docPending;
+
+      const reg = window.LIVE_SERVER_REGULATION_SETTINGS || {};
+      const targetTotal = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_total_credits) || reg.target_total_credits || 160);
+      const targetPel = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pelayanan_credits) || reg.target_pelayanan_credits || 96);
+      const targetPeng = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pengabdian_credits) || reg.target_pengabdian_credits || 3.2);
+      const targetPemb = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pembelajaran_credits) || reg.target_pembelajaran_credits || 32);
+
+      const isPel100 = (pel >= targetPel);
+      const isPeng100 = (peng >= targetPeng);
+      const isPemb100 = (pemb >= targetPemb);
+      const is3Ranah100 = isPel100 && isPeng100 && isPemb100;
+      const hasMissing = !!(LIVE_SERVER_MISSING_DOCS && LIVE_SERVER_MISSING_DOCS.hasMissing);
+      const missingCount = LIVE_SERVER_MISSING_DOCS?.missingCount || 1;
+
+      // Aturan POGI: Status Complete HANYA TERJADI jika:
+      // 1. Dokumen sudah terverifikasi semua (docPending <= 0 dan tidak ada missing)
+      // 2. SKP memenuhi minimal 160 SKP (total >= 160)
+      // 3. Tiga ranah kategori (Pelayanan, Pengabdian, Pembelajaran) sudah 100% semua
+      const isComplete = (Number(doc.achievedCredits || doc.achieved_total_credits || 0) >= targetTotal)
+        && is3Ranah100
+        && (docPending <= 0.001)
+        && !hasMissing;
 
       if (document.getElementById('breadcrumbDoctorName')) {
         document.getElementById('breadcrumbDoctorName').innerText = doc.name;
@@ -1161,29 +1213,15 @@
       if (actionContainer) {
         const rawRole = (currentUser && currentUser.role) ? currentUser.role.toUpperCase() : 'SUPER_ADMIN';
 
-        // Hitung skor pending sebenarnya dari entri kegiatan yang sudah ada berkas buktinya
-        let docPending = 0;
-        (LIVE_SERVER_ENTRIES || []).forEach(e => {
-          const stat = (e.status || '').toUpperCase();
-          const hasDoc = e.has_document === true || e.hasDocument === true;
-          if ((stat === 'SUBMITTED' || stat === 'PENDING' || e.statusLabel === 'Menunggu Verifikasi') && hasDoc) {
-            docPending += Number(e.credits !== undefined ? e.credits : (e.credit || 0));
-          }
-        });
-        if (docPending <= 0) {
-          (LIVE_SERVER_DOCUMENTS || []).forEach(d => {
-            const stat = (d.status || '').toUpperCase();
-            if ((stat === 'SUBMITTED' || stat === 'PENDING') && d.is_verified === false) {
-              docPending += Number(d.skpValue !== undefined ? d.skpValue : (d.credit_amount || 0));
-            }
-          });
-        }
-        if (activeDoctor) activeDoctor.pendingCredits = docPending;
-
-        const hasMissing = !!(LIVE_SERVER_MISSING_DOCS && LIVE_SERVER_MISSING_DOCS.hasMissing);
-        const missingCount = LIVE_SERVER_MISSING_DOCS?.missingCount || 1;
-
-        if (rawRole === 'DOKTER' || rawRole === 'USER/DOKTER' || rawRole === 'USER') {
+        if (isComplete) {
+          // Status Complete: Seluruh berkas dan 160 SKP sudah terverifikasi
+          actionContainer.innerHTML = `
+            <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16b3ac] font-extrabold text-xs flex items-center gap-1.5 shadow-2xs">
+              <span class="material-symbols-outlined text-base text-emerald-600">check_circle</span>
+              <span>Seluruh Kredit Terverifikasi</span>
+            </div>
+          `;
+        } else if (rawRole === 'DOKTER' || rawRole === 'USER/DOKTER' || rawRole === 'USER') {
           // 5. User/Dokter: Mode Mandiri — Unggah Berkas Bukti Mandiri
           actionContainer.innerHTML = `
             <button type="button" onclick="openUploadDoctorDocModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer" title="Unggah berkas bukti pemenuhan SKP untuk diverifikasi">
@@ -1226,13 +1264,6 @@
                 <span>Berkas Wajib Belum Lengkap (+${docPending.toFixed(1)} SKP)</span>
               </button>
             `;
-          } else if (isComplete) {
-            actionContainer.innerHTML = `
-              <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16b3ac] font-extrabold text-xs flex items-center gap-1.5 shadow-2xs">
-                <span class="material-symbols-outlined text-base text-emerald-600">check_circle</span>
-                <span>Seluruh Kredit Terverifikasi</span>
-              </div>
-            `;
           } else {
             actionContainer.innerHTML = `
               <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center gap-1.5 shadow-2xs">
@@ -1256,13 +1287,6 @@
                 <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
                 <span>Berkas Wajib Belum Lengkap (+${docPending.toFixed(1)} SKP)</span>
               </button>
-            `;
-          } else if (isComplete) {
-            actionContainer.innerHTML = `
-              <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16b3ac] font-extrabold text-xs flex items-center gap-1.5 shadow-2xs">
-                <span class="material-symbols-outlined text-base text-emerald-600">check_circle</span>
-                <span>Seluruh Kredit Terverifikasi</span>
-              </div>
             `;
           } else {
             actionContainer.innerHTML = `

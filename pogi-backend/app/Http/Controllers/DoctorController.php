@@ -178,7 +178,27 @@ class DoctorController extends Controller
             }
             if ($initials === '') $initials = 'DR';
 
-            $cleanStatus = strtoupper($d->status ?? 'INCOMPLETE') === 'COMPLETE' ? 'Complete' : 'Incomplete';
+            $targetTot = (float) ($target ?: 160.0);
+            $targetPel = (float) ($d->target_pelayanan_credits ?: $regulationSettings->target_pelayanan_credits);
+            $targetPeng = (float) ($d->target_pengabdian_credits ?: $regulationSettings->target_pengabdian_credits);
+            $targetPemb = (float) ($d->target_pembelajaran_credits ?: $regulationSettings->target_pembelajaran_credits);
+
+            $achPel = (float) ($d->achieved_pelayanan_credits ?: 0);
+            $achPeng = (float) ($d->achieved_pengabdian_credits ?: 0);
+            $achPemb = (float) ($d->achieved_pembelajaran_credits ?: 0);
+            $pendingCredits = (float) ($d->pending_credits ?? 0);
+
+            $isPel100 = ($achPel >= $targetPel);
+            $isPeng100 = ($achPeng >= $targetPeng);
+            $isPemb100 = ($achPemb >= $targetPemb);
+            $is3Ranah100 = $isPel100 && $isPeng100 && $isPemb100;
+
+            // Aturan POGI: Status Complete HANYA TERJADI jika:
+            // 1. Dokumen sudah terverifikasi semua (tidak ada kredit tertinggal/pending, pending <= 0)
+            // 2. SKP memenuhi minimal 160 SKP (achieved >= 160)
+            // 3. Tiga ranah wajib (Pelayanan, Pengabdian, Pembelajaran) sudah 100% semua
+            $isDocComplete = ($achieved >= $targetTot) && ($pendingCredits <= 0.001) && $is3Ranah100;
+            $cleanStatus = $isDocComplete ? 'Complete' : 'Incomplete';
 
             return [
                 'id' => (string) $d->id,
@@ -581,7 +601,31 @@ class DoctorController extends Controller
                 : '< ' . ((int) ceil($rawRemainingMonths)) . ' Bulan');
 
         $targetTotal = (float) ($regulationSettings->target_total_credits ?: 160.0);
+        $targetPel = (float) ($regulationSettings->target_pelayanan_credits ?: 96.0);
+        $targetPeng = (float) ($regulationSettings->target_pengabdian_credits ?: 3.2);
+        $targetPemb = (float) ($regulationSettings->target_pembelajaran_credits ?: 32.0);
+
         $achievedTotal = (float) ($period->achieved_total_credits ?? 0);
+        $achPel = (float) ($period->achieved_pelayanan_credits ?? 0);
+        $achPeng = (float) ($period->achieved_pengabdian_credits ?? 0);
+        $achPemb = (float) ($period->achieved_pembelajaran_credits ?? 0);
+
+        $isPel100 = ($achPel >= $targetPel);
+        $isPeng100 = ($achPeng >= $targetPeng);
+        $isPemb100 = ($achPemb >= $targetPemb);
+        $is3Ranah100 = $isPel100 && $isPeng100 && $isPemb100;
+
+        $hasMissing = count($missingItems) > 0;
+        $pendingCreditsVal = (float) ($doctorRow->pending_credits ?? 0);
+
+        // Aturan POGI: Status Complete HANYA TERJADI jika:
+        // 1. Dokumen sudah terverifikasi semua (tidak ada pending/tertinggal dan tidak ada missing)
+        // 2. SKP memenuhi minimal 160 SKP (achievedTotal >= 160)
+        // 3. Tiga ranah wajib sudah 100% semua (Pelayanan, Pengabdian, Pembelajaran)
+        $isDocComplete = ($achievedTotal >= $targetTotal) && $is3Ranah100 && ($pendingCreditsVal <= 0.001) && !$hasMissing;
+        if ($doctorRow) {
+            $doctorRow->status = $isDocComplete ? 'COMPLETE' : 'INCOMPLETE';
+        }
         $proratedTarget = round(min($targetTotal, ($elapsedDays / $totalCycleDays) * $targetTotal), 1);
         $paceDiff = round($achievedTotal - $proratedTarget, 1);
 
