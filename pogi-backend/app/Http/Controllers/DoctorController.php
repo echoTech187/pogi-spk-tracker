@@ -456,7 +456,7 @@ class DoctorController extends Controller
                 'domain' => 'Pelayanan',
                 'status' => 'Wajib Segera (Missing)',
                 'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'reason' => 'Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal 56 SKP (KMK 1561/2024)',
+                'reason' => 'Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal 96 SKP (KMK 1111/2026)',
             ];
         }
         if (!in_array('Pembelajaran', $existingCategories)) {
@@ -466,7 +466,7 @@ class DoctorController extends Controller
                 'domain' => 'Pembelajaran',
                 'status' => 'Wajib Segera (Missing)',
                 'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'reason' => 'Belum ada bukti sertifikat simposium/workshop terakreditasi untuk memenuhi minimal 72 SKP',
+                'reason' => 'Belum ada bukti sertifikat simposium/workshop terakreditasi untuk memenuhi minimal 32 SKP (KMK 1111/2026)',
             ];
         }
         if (!in_array('Pengabdian', $existingCategories)) {
@@ -476,7 +476,7 @@ class DoctorController extends Controller
                 'domain' => 'Pengabdian',
                 'status' => 'Peringatan (Warning)',
                 'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'reason' => 'Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal 8 SKP)',
+                'reason' => 'Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal 3,2 SKP)',
             ];
         }
 
@@ -484,8 +484,8 @@ class DoctorController extends Controller
             'hasMissing' => count($missingItems) > 0,
             'missingCount' => count($missingItems),
             'summary' => count($missingItems) > 0 
-                ? 'Terdeteksi ' . count($missingItems) . ' berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK HK.01.07/MENKES/1561/2024.' 
-                : 'Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru KMK HK.01.07/MENKES/1561/2024.',
+                ? 'Terdeteksi ' . count($missingItems) . ' berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK No. HK.01.07/MENKES/1111/2026.' 
+                : 'Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru KMK No. HK.01.07/MENKES/1111/2026.',
             'items' => $missingItems,
         ];
 

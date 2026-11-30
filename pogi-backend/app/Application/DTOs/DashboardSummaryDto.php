@@ -29,13 +29,13 @@ readonly class DashboardSummaryDto
         public array $scopeOptions,
         public array $recentActivities,
         public string $activeScope = 'all',
-        public string $activeScopeLabel = 'Semua Wilayah Nasional (38 Provinsi)',
+        public string $activeScopeLabel = 'Semua Wilayah Nasional',
         public bool $isFromLiveDatabase = true,
-        public float $targetPelayanan = 56.0,
-        public float $targetPengabdian = 8.0,
-        public float $targetPembelajaran = 72.0,
+        public float $targetPelayanan = 96.0,
+        public float $targetPengabdian = 3.2,
+        public float $targetPembelajaran = 32.0,
         public float $targetTotal = 160.0,
-        public float $targetFleksibilitas = 24.0,
+        public float $targetFleksibilitas = 28.8,
         public float $avgFleksibilitasPct = 0.0,
     ) {}
 

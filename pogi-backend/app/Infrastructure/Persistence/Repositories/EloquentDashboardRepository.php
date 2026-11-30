@@ -60,12 +60,13 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         $avgPengabdianPct = round((float) ($periodAggregates->avg_pengabdian ?? 0), 1);
         $avgPembelajaranPct = round((float) ($periodAggregates->avg_pembelajaran ?? 0), 1);
         $avgAccumulationPct = round(($avgPelayananPct + $avgPengabdianPct + $avgPembelajaranPct) / 3, 1);
-        $targetPelayanan = round((float) ($periodAggregates->target_pelayanan ?? 56.0), 1);
-        $targetPengabdian = round((float) ($periodAggregates->target_pengabdian ?? 8.0), 1);
-        $targetPembelajaran = round((float) ($periodAggregates->target_pembelajaran ?? 72.0), 1);
-        $targetTotal = round((float) ($periodAggregates->target_total ?? 160.0), 1);
+        $settings = \App\Models\SkpRegulationSetting::getActiveSettings();
+        $targetPelayanan = round((float) ($periodAggregates->target_pelayanan ?? $settings->target_pelayanan_credits ?? 96.0), 1);
+        $targetPengabdian = round((float) ($periodAggregates->target_pengabdian ?? $settings->target_pengabdian_credits ?? 3.2), 1);
+        $targetPembelajaran = round((float) ($periodAggregates->target_pembelajaran ?? $settings->target_pembelajaran_credits ?? 32.0), 1);
+        $targetTotal = round((float) ($periodAggregates->target_total ?? $settings->target_total_credits ?? 160.0), 1);
         $targetFleksibilitas = max(0, round($targetTotal - ($targetPelayanan + $targetPengabdian + $targetPembelajaran), 1));
-        $avgFleksibilitasPct = min(100.0, round(($avgProgressPct * 0.15), 1));
+        $avgFleksibilitasPct = min(100.0, round(($avgProgressPct * 0.18), 1));
 
         // Province Stats for Interactive Map & Ranking
         $provinceRows = DB::table('provinces')

@@ -45,13 +45,13 @@
 
       $reg = $regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
       $targetTotal = (float) ($reg->target_total_credits ?: 160);
-      $targetPel = (float) ($reg->target_pelayanan_credits ?: 56);
-      $targetPeng = (float) ($reg->target_pengabdian_credits ?: 8);
-      $targetPemb = (float) ($reg->target_pembelajaran_credits ?: 72);
+      $targetPel = (float) ($reg->target_pelayanan_credits ?: 96);
+      $targetPeng = (float) ($reg->target_pengabdian_credits ?: 3.2);
+      $targetPemb = (float) ($reg->target_pembelajaran_credits ?: 32);
       $targetFleks = max(0, round($targetTotal - ($targetPel + $targetPeng + $targetPemb), 1));
-      $pctPelSetting = (float) ($reg->pct_pelayanan ?: 35);
-      $pctPengSetting = (float) ($reg->pct_pengabdian ?: 5);
-      $pctPembSetting = (float) ($reg->pct_pembelajaran ?: 45);
+      $pctPelSetting = (float) ($reg->pct_pelayanan ?: 60);
+      $pctPengSetting = (float) ($reg->pct_pengabdian ?: 2);
+      $pctPembSetting = (float) ($reg->pct_pembelajaran ?: 20);
       $pctFleksSetting = max(0, round(100 - ($pctPelSetting + $pctPengSetting + $pctPembSetting), 1));
 
       $excessPel = max(0, $pel - $targetPel);
@@ -289,7 +289,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-base font-black text-slate-900">Pemenuhan Komposisi Ranah &amp; Akumulasi Bebas ({{ (int) $targetTotal }} SKP)</h2>
             <span
-              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#16b3ac] border border-emerald-200">KMK HK.01.07/MENKES/1561/2024</span>
+              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#16b3ac] border border-emerald-200">{{ $reg->regulation_name ?? 'KMK No. HK.01.07/MENKES/1111/2026' }}</span>
           </div>
           <p class="text-xs text-slate-500">Standar resmi: Pelayanan {{ $pctPelSetting }}% (min. {{ (int) $targetPel }} SKP), Pengabdian {{ $pctPengSetting }}% (min. {{ (int) $targetPeng }} SKP), Pembelajaran {{ $pctPembSetting }}% (min. {{ (int) $targetPemb }} SKP), &amp; Akumulasi Bebas {{ $pctFleksSetting }}% (min. {{ (int) $targetFleks }} SKP)</p>
         </div>

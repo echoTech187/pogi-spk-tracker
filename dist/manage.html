@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="djJMv3S10iQ0IXcxVxLPobNWKMQh0GN8O8vwmDCl">
+  <meta name="csrf-token" content="zNAaPdj1UAxFtegnpTgNh0Ecr2f3mV8giEs1CsUw">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -1021,27 +1021,27 @@
               <h3 class="text-base font-black text-slate-900">Konfigurasi Standar Regulasi &amp; Persentase SKP</h3>
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold uppercase tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
-                Regulasi Aktif: KMK 1561/2024
+                Regulasi Aktif: KMK 1111/2026
               </span>
             </div>
             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-              Atur persentase bobot minimal dan target SKP 3 ranah penilaian utama (Pelayanan, Pembelajaran, Pengabdian) sesuai Keputusan Menteri Kesehatan RI Nomor HK.01.07/MENKES/1561/2024.
+              Atur persentase bobot minimal dan target SKP 3 ranah penilaian utama (Pelayanan, Pembelajaran, Pengabdian) sesuai Keputusan Menteri Kesehatan RI Nomor HK.01.07/MENKES/1111/2026.
             </p>
           </div>
           <button type="button" onclick="resetSkpSettingsToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer shrink-0">
             <span class="material-symbols-outlined text-sm">restart_alt</span>
-            <span>Reset Standar KMK 1561/2024</span>
+            <span>Reset Standar KMK 1111/2026</span>
           </button>
         </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="djJMv3S10iQ0IXcxVxLPobNWKMQh0GN8O8vwmDCl" autocomplete="off">
-          <!-- PRESET REGULASI RESMI KMK 1561/2024: DOKTER SPESIALIS VS NAKES / DOKTER GIGI -->
+          <input type="hidden" name="_token" value="zNAaPdj1UAxFtegnpTgNh0Ecr2f3mV8giEs1CsUw" autocomplete="off">
+          <!-- PRESET REGULASI RESMI KMK 1111/2026: DOKTER SPESIALIS VS NAKES / DOKTER GIGI -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <label class="block text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-sm text-[#16b3ac]">tune</span>
-                <span>Pilih Kategori Profesi (Preset KMK 1561/2024)</span>
+                <span>Pilih Kategori Profesi (Preset KMK 1111/2026)</span>
               </label>
               <span class="text-[11px] text-slate-500 font-medium">Klik salah satu kartu di bawah untuk mengisi otomatis sesuai ketentuan Kemenkes:</span>
             </div>
@@ -1133,7 +1133,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="sm:col-span-2 space-y-1.5">
               <label class="block text-xs font-extrabold text-slate-700">Nama Acuan Regulasi Resmi Kemenkes</label>
-              <input type="text" id="settingRegulationName" name="regulation_name" required value="KMK HK.01.07/MENKES/1561/2024" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+              <input type="text" id="settingRegulationName" name="regulation_name" required value="KMK No. HK.01.07/MENKES/1111/2026" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
               <p class="text-[10px] text-slate-400">Dicantumkan pada sertifikat, laporan penagihan, dan missing document detector.</p>
             </div>
             <div class="space-y-1.5">
@@ -1170,14 +1170,14 @@
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%)</label>
                     <div class="relative">
-                      <input type="number" step="1" min="0" max="100" id="settingPctPelayanan" name="pct_pelayanan" required value="35" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                      <input type="number" step="1" min="0" max="100" id="settingPctPelayanan" name="pct_pelayanan" required value="60" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
                       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
                     </div>
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal</label>
                     <div class="relative">
-                      <input type="number" step="0.5" min="0" id="settingTargetPelayanan" name="target_pelayanan_credits" required value="56" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                      <input type="number" step="0.5" min="0" id="settingTargetPelayanan" name="target_pelayanan_credits" required value="96" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
                       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SKP</span>
                     </div>
                   </div>
@@ -1200,14 +1200,14 @@
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%)</label>
                     <div class="relative">
-                      <input type="number" step="1" min="0" max="100" id="settingPctPembelajaran" name="pct_pembelajaran" required value="45" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                      <input type="number" step="1" min="0" max="100" id="settingPctPembelajaran" name="pct_pembelajaran" required value="20" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
                     </div>
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal</label>
                     <div class="relative">
-                      <input type="number" step="0.5" min="0" id="settingTargetPembelajaran" name="target_pembelajaran_credits" required value="72" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                      <input type="number" step="0.5" min="0" id="settingTargetPembelajaran" name="target_pembelajaran_credits" required value="32" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SKP</span>
                     </div>
                   </div>
@@ -1230,14 +1230,14 @@
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%)</label>
                     <div class="relative">
-                      <input type="number" step="1" min="0" max="100" id="settingPctPengabdian" name="pct_pengabdian" required value="5" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                      <input type="number" step="1" min="0" max="100" id="settingPctPengabdian" name="pct_pengabdian" required value="2" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
                       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
                     </div>
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal</label>
                     <div class="relative">
-                      <input type="number" step="0.5" min="0" id="settingTargetPengabdian" name="target_pengabdian_credits" required value="8" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                      <input type="number" step="0.5" min="0" id="settingTargetPengabdian" name="target_pengabdian_credits" required value="3.2" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
                       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SKP</span>
                     </div>
                   </div>
@@ -1270,7 +1270,7 @@
           <!-- Description / Catatan Kebijakan -->
           <div class="space-y-1.5">
             <label class="block text-xs font-extrabold text-slate-700">Catatan / Keterangan Regulasi</label>
-            <textarea id="settingDescription" name="description" rows="2" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">Standar resmi Kemenkes RI KMK 1561/2024 (3 Poin Penilaian: Pelayanan, Pembelajaran, Pengabdian)</textarea>
+            <textarea id="settingDescription" name="description" rows="2" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">Standar resmi Kemenkes RI KMK No. HK.01.07/MENKES/1111/2026 (Poin 1: Target &amp; Komposisi Dokter dan Dokter Spesialis)</textarea>
           </div>
 
           <!-- Feedback message box -->
@@ -2880,19 +2880,19 @@
       const desc = document.getElementById('settingDescription');
 
       if (preset === 'spesialis') {
-        if (regName) regName.value = 'KMK HK.01.07/MENKES/1561/2024';
+        if (regName) regName.value = 'KMK No. HK.01.07/MENKES/1111/2026';
         if (targetTotal) targetTotal.value = 160;
         if (pctPel) pctPel.value = 60;
         if (pctPemb) pctPemb.value = 20;
         if (pctPeng) pctPeng.value = 2;
-        if (desc) desc.value = 'Standar resmi Kemenkes RI KMK 1561/2024 (Poin 1: Target & Komposisi Dokter dan Dokter Spesialis — Pelayanan 60-80%, Pembelajaran 20-40%, Pengabdian 2-10%, Total 160 SKP / 5 Tahun)';
+        if (desc) desc.value = 'Standar resmi Kemenkes RI KMK No. HK.01.07/MENKES/1111/2026 (Poin 1: Target & Komposisi Dokter dan Dokter Spesialis — Pelayanan 60-80%, Pembelajaran 20-40%, Pengabdian 2-10%, Total 160 SKP / 5 Tahun)';
       } else if (preset === 'nakes') {
-        if (regName) regName.value = 'KMK HK.01.07/MENKES/1561/2024';
+        if (regName) regName.value = 'KMK No. HK.01.07/MENKES/1111/2026';
         if (targetTotal) targetTotal.value = 160;
         if (pctPel) pctPel.value = 35;
         if (pctPemb) pctPemb.value = 45;
         if (pctPeng) pctPeng.value = 5;
-        if (desc) desc.value = 'Standar resmi Kemenkes RI KMK 1561/2024 (Poin 2: Dokter Gigi, Dokter Gigi Spesialis, dan Tenaga Kesehatan Lainnya — Pembelajaran min 45%, Pelayanan min 35%, Pengabdian min 5%, Total 160 SKP / 5 Tahun)';
+        if (desc) desc.value = 'Standar resmi Kemenkes RI KMK No. HK.01.07/MENKES/1111/2026 (Poin 2: Dokter Gigi, Dokter Gigi Spesialis, dan Tenaga Kesehatan Lainnya — Pembelajaran min 45%, Pelayanan min 35%, Pengabdian min 5%, Total 160 SKP / 5 Tahun)';
       }
 
       calcSkpSettings();
@@ -2957,7 +2957,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'djJMv3S10iQ0IXcxVxLPobNWKMQh0GN8O8vwmDCl';
+      const token = document.querySelector('input[name="_token"]')?.value || 'zNAaPdj1UAxFtegnpTgNh0Ecr2f3mV8giEs1CsUw';
 
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,

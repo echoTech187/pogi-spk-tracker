@@ -51,15 +51,15 @@ class SkpRegulationSetting extends Model
 
         $fallback = new self();
         $fallback->id = 1;
-        $fallback->regulation_name = 'KMK HK.01.07/MENKES/1561/2024';
+        $fallback->regulation_name = 'KMK No. HK.01.07/MENKES/1111/2026';
         $fallback->target_total_credits = 160.00;
-        $fallback->pct_pelayanan = 35.00;
-        $fallback->target_pelayanan_credits = 56.00;
-        $fallback->pct_pembelajaran = 45.00;
-        $fallback->target_pembelajaran_credits = 72.00;
-        $fallback->pct_pengabdian = 5.00;
-        $fallback->target_pengabdian_credits = 8.00;
-        $fallback->description = 'Standar resmi Kemenkes RI KMK 1561/2024 (3 Poin Penilaian: Pelayanan, Pembelajaran, Pengabdian)';
+        $fallback->pct_pelayanan = 60.00;
+        $fallback->target_pelayanan_credits = 96.00;
+        $fallback->pct_pembelajaran = 20.00;
+        $fallback->target_pembelajaran_credits = 32.00;
+        $fallback->pct_pengabdian = 2.00;
+        $fallback->target_pengabdian_credits = 3.20;
+        $fallback->description = 'Standar resmi Kemenkes RI KMK No. HK.01.07/MENKES/1111/2026 (Poin 1: Target & Komposisi Dokter dan Dokter Spesialis)';
         $fallback->updated_by = 'SYSTEM';
         return $fallback;
     }

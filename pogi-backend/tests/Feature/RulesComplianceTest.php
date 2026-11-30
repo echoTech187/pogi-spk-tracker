@@ -109,10 +109,10 @@ class RulesComplianceTest extends TestCase
         $getRes = $this->actingAs($superAdmin)->getJson('/manage/settings');
         $getRes->assertStatus(200)
             ->assertJsonPath('success', true)
-            ->assertJsonPath('settings.regulation_name', 'KMK HK.01.07/MENKES/1561/2024');
+            ->assertJsonPath('settings.regulation_name', 'KMK No. HK.01.07/MENKES/1111/2026');
 
         $postRes = $this->actingAs($superAdmin)->postJson('/manage/settings', [
-            'regulation_name' => 'KMK HK.01.07/MENKES/1561/2024',
+            'regulation_name' => 'KMK No. HK.01.07/MENKES/1111/2026',
             'target_total_credits' => 160.0,
             'pct_pelayanan' => 35.0,
             'target_pelayanan_credits' => 56.0,
@@ -129,7 +129,7 @@ class RulesComplianceTest extends TestCase
 
         // Test updating to Dokter Spesialis preset (60% Pelayanan, 20% Pembelajaran, 2% Pengabdian)
         $postResSpesialis = $this->actingAs($superAdmin)->postJson('/manage/settings', [
-            'regulation_name' => 'KMK HK.01.07/MENKES/1561/2024',
+            'regulation_name' => 'KMK No. HK.01.07/MENKES/1111/2026',
             'target_total_credits' => 160.0,
             'pct_pelayanan' => 60.0,
             'target_pelayanan_credits' => 96.0,
@@ -137,7 +137,7 @@ class RulesComplianceTest extends TestCase
             'target_pembelajaran_credits' => 32.0,
             'pct_pengabdian' => 2.0,
             'target_pengabdian_credits' => 3.2,
-            'description' => 'Preset Dokter Spesialis Obgyn POGI (Poin 1 KMK 1561/2024)',
+            'description' => 'Preset Dokter Spesialis Obgyn POGI (Poin 1 KMK 1111/2026)',
         ]);
         $postResSpesialis->assertStatus(200)
             ->assertJsonPath('settings.pct_pelayanan', fn($val) => (float) $val === 60.0)

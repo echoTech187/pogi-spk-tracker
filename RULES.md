@@ -24,7 +24,7 @@
 
 ### 2.1 Landasan Hukum
 Penilaian kredit Satuan Kredit Profesi (SKP) mengacu secara ketat pada:
-1. **Keputusan Menteri Kesehatan RI No. HK.01.07/MENKES/1561/2024** tentang Petunjuk Teknis Pengelolaan Satuan Kredit Profesi Tenaga Medis dan Tenaga Kesehatan (3 Poin Penilaian: Pelayanan, Pembelajaran, Pengabdian).
+1. **Keputusan Menteri Kesehatan RI No. HK.01.07/MENKES/1111/2026** tentang Pedoman Pengelolaan Pemenuhan Satuan Kredit Profesi (Halaman 10 Huruf B).
 
 ### 2.2 Target Wajib Siklus 5 Tahun
 Setiap dokter Sp.OG memiliki siklus pemenuhan SKP selama **5 tahun** (mengikuti masa berlaku STR/SIP):
@@ -32,18 +32,22 @@ Setiap dokter Sp.OG memiliki siklus pemenuhan SKP selama **5 tahun** (mengikuti 
 * **Target Pemantauan Tahunan**: Rata-rata **32 SKP / tahun**.
 * **Target Pemantauan Kuartalan**: Rata-rata **8 SKP / kuartal**.
 
-### 2.3 Formula Pembagian 3 Poin Penilaian (KMK 1561/2024)
-Total 160 SKP dievaluasi berdasarkan 3 ranah penilaian utama:
+### 2.3 Formula Pembagian Ranah (KMK 1111/2026 Halaman 10)
+Berdasarkan KMK 1111/2026, pemenuhan SKP dibagi ke dalam 2 standar preset:
 
-$$\text{Total Target} = 160 \text{ SKP} \ge \text{Pembelajaran (min. 72)} + \text{Pelayanan (min. 56)} + \text{Pengabdian (min. 8)}$$
+#### A. Poin 1: Dokter dan Dokter Spesialis (Acuan Utama POGI)
+* **Ranah Pelayanan**: Komposisi **60% s/d 80%** (Min. **96 s/d 128 SKP**)
+* **Ranah Pembelajaran**: Komposisi **20% s/d 40%** (Min. **32 s/d 64 SKP**)
+* **Ranah Pengabdian**: Komposisi **2% s/d 10%** (Min. **3,2 s/d 16 SKP**)
+* **Akumulasi Bebas (Fleksibilitas)**: **18%** (**28,8 SKP**)
 
-| Ranah Kompetensi | Persentase Minimal | Beban SKP Minimal | Cakupan Kegiatan yang Diakui |
-|:---|:---:|:---:|:---|
-| **Ranah Pembelajaran** | **$\ge 45\%$** | **$72\text{ SKP}$** | Simposium ilmiah, workshop USG fetomaternal, seminar, webinar terakreditasi, kursus Plataran Sehat. |
-| **Ranah Pelayanan** | **$\ge 35\%$** | **$56\text{ SKP}$** | Praktik klinis rawat jalan, tindakan operasi sectio caesarea, penanganan persalinan patologis, tindakan ginekologi. |
-| **Ranah Pengabdian Masyarakat** | **$\ge 5\%$** | **$8\text{ SKP}$** | Bakti sosial penanganan stunting, penyuluhan kanker serviks, penugasan bencana, kepengurusan aktif organisasi profesi. |
+#### B. Poin 2: Dokter Gigi, Dokter Gigi Spesialis, dan Tenaga Kesehatan Lainnya
+* **Ranah Pembelajaran**: Komposisi minimum **45%** (Min. **72 SKP**)
+* **Ranah Pelayanan**: Komposisi minimum **35%** (Min. **56 SKP**)
+* **Ranah Pengabdian**: Komposisi minimum **5%** (Min. **8 SKP**)
+* **Akumulasi Bebas (Fleksibilitas)**: **15%** (**24 SKP**)
 
-*Catatan: Sisa kredit pemenuhan menuju 160 SKP dapat dicapai secara akumulatif dari kombinasi ketiga ranah di atas. Ambang batas persentase dan target minimal dapat dikonfigurasi secara dinamis oleh Super Admin melalui menu Pengaturan Regulasi SKP (`/manage?tab=settings`).*
+*Catatan: Sisa kredit pemenuhan menuju 160 SKP dicapai dari akumulasi bebas surplus ranah manapun. Ambang batas persentase dan target minimal dapat dikonfigurasi secara dinamis oleh Super Admin melalui menu Pengaturan Regulasi SKP (`/manage?tab=settings`).*
 
 ### 2.4 Formula Evaluasi Status Kepatuhan Dokter
 Sistem mengevaluasi status kepatuhan dokter secara otomatis melalui aturan berjenjang:
