@@ -151,7 +151,13 @@ class DoctorController extends Controller
             $endDate = !empty($d->end_date) ? Carbon::parse($d->end_date) : $startDate->copy()->addYears(5);
             $elapsedMonths = (int) round(min(60, max(0, $startDate->diffInMonths($now))));
             $currentYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
-            $remainingMonths = (int) round(max(0, $now->diffInMonths($endDate)));
+            $rawRemainingMonths = max(0, $now->diffInMonths($endDate));
+            $remainingMonths = (int) ceil($rawRemainingMonths);
+            $remainingMonthsLabel = $rawRemainingMonths <= 0 
+                ? '0 Bulan' 
+                : ((abs($rawRemainingMonths - round($rawRemainingMonths)) < 0.001) 
+                    ? ((int) round($rawRemainingMonths)) . ' Bulan' 
+                    : '< ' . ((int) ceil($rawRemainingMonths)) . ' Bulan');
             $yearPeriodLabel = $startDate->format('Y') . '–' . $endDate->format('Y');
 
             // Inisial nama dokter
@@ -196,6 +202,7 @@ class DoctorController extends Controller
                 'currentYear' => $currentYear,
                 'currentYearLabel' => "Tahun ke-{$currentYear}",
                 'remainingMonths' => $remainingMonths,
+                'remainingMonthsLabel' => $remainingMonthsLabel,
                 'cyclePeriodLabel' => $yearPeriodLabel,
                 'achievedCredits' => $achieved,
                 'targetCredits' => $target,
@@ -536,7 +543,13 @@ class DoctorController extends Controller
         $totalCycleDays = max(1, $startCarbon->diffInDays($endCarbon));
         $elapsedDays = min($totalCycleDays, max(0, $startCarbon->diffInDays($nowCarbon)));
         $elapsedMonths = (int) round(min(60, max(0, $startCarbon->diffInMonths($nowCarbon))));
-        $remainingMonths = (int) round(max(0, $nowCarbon->diffInMonths($endCarbon)));
+        $rawRemainingMonths = max(0, $nowCarbon->diffInMonths($endCarbon));
+        $remainingMonths = (int) ceil($rawRemainingMonths);
+        $remainingMonthsLabel = $rawRemainingMonths <= 0 
+            ? '0 Bulan' 
+            : ((abs($rawRemainingMonths - round($rawRemainingMonths)) < 0.001) 
+                ? ((int) round($rawRemainingMonths)) . ' Bulan' 
+                : '< ' . ((int) ceil($rawRemainingMonths)) . ' Bulan');
         $currentCycleYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
 
         $targetTotal = (float) ($regulationSettings->target_total_credits ?: 160.0);
@@ -584,6 +597,7 @@ class DoctorController extends Controller
             'current_year' => $currentCycleYear,
             'elapsed_months' => $elapsedMonths,
             'remaining_months' => $remainingMonths,
+            'remaining_months_label' => $remainingMonthsLabel,
             'achieved_total' => $achievedTotal,
             'target_total' => $targetTotal,
             'prorated_target' => $proratedTarget,
