@@ -457,22 +457,43 @@
 
       <!-- PANE 1: LOGBOOK KEGIATAN SKP -->
       <div id="pane-logbook" class="space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
-          <span>Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</span>
-          <span class="text-[11px] text-slate-400 shrink-0" id="totalActivitiesCount">Total: 4 Entri Kegiatan</span>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div>
+            <div class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
+          </div>
+          <!-- Quick Filter Tabs per Tahun -->
+          <div class="inline-flex items-center gap-1 p-1 bg-slate-100/90 rounded-xl text-xs font-bold text-slate-600 shrink-0 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="filterActivitiesByYear(null)" id="btnFilterYear-all"
+              class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900">
+              Semua ({{ count($skpEntries ?? []) }})
+            </button>
+            @for($yrNum = 1; $yrNum <= 5; $yrNum++)
+              @php
+                $yrCount = collect($skpEntries ?? [])->where('cycle_year', $yrNum)->count();
+                $isCurYr = ($yrNum === (int) ($ms['current_year'] ?? 1));
+              @endphp
+              <button type="button" onclick="filterActivitiesByYear({{ $yrNum }})" id="btnFilterYear-{{ $yrNum }}"
+                class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap {{ $isCurYr ? 'bg-[#16b3ac] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
+                Tahun {{ $yrNum }}{{ $isCurYr ? ' (Berjalan)' : '' }}
+                @if($yrCount > 0)
+                  <span class="text-[10px] opacity-80 font-normal">({{ $yrCount }})</span>
+                @endif
+              </button>
+            @endfor
+          </div>
         </div>
 
         <!-- Filter Aktif Banner (Interaktif dari Klik Kartu Tahun / Ranah) -->
-        <div id="activityFilterBanner" class="hidden flex items-center justify-between bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3.5 py-2 rounded-xl text-xs shadow-2xs">
+        <div id="activityFilterBanner" class="flex items-center justify-between bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3.5 py-2 rounded-xl text-xs shadow-2xs">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="material-symbols-outlined text-sm text-[#16b3ac]">filter_alt</span>
             <span class="text-slate-600 font-medium text-[11px]">Filter Aktif:</span>
-            <span id="activityFilterBadgeYear" class="hidden px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px]"></span>
+            <span id="activityFilterBadgeYear" class="px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px]">Tahun ke-{{ $ms['current_year'] ?? 1 }} (Tahun Berjalan)</span>
             <span id="activityFilterBadgeDomain" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[10px]"></span>
           </div>
-          <button type="button" onclick="resetActivityFilters()" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline cursor-pointer inline-flex items-center gap-0.5">
-            <span class="material-symbols-outlined text-[12px]">restart_alt</span>
-            <span>Tampilkan Semua</span>
+          <button type="button" onclick="filterActivitiesByYear(null)" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline cursor-pointer inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[13px]">visibility</span>
+            <span>Lihat Riwayat Semua Tahun</span>
           </button>
         </div>
 
@@ -1002,6 +1023,7 @@
 
       if (activeDoctor) {
         renderDoctorDetails(activeDoctor);
+        updateInteractiveFilterUI();
         renderDoctorRepositoryAndDetector(activeDoctor.id);
       }
 
@@ -1285,15 +1307,12 @@
     }
 
     // Interaktivitas Cross-Filtering antara Ritme 5 Tahun, Komposisi Ranah, dan Logbook
-    let selectedActivityYear = null;
+    const currentDoctorCycleYear = {{ (int) ($ms['current_year'] ?? 1) }};
+    let selectedActivityYear = currentDoctorCycleYear; // DEFAULT: mengikuti tahun berjalan logbook yang tampilnya
     let selectedActivityDomain = null;
 
     function filterActivitiesByYear(yearNum) {
-      if (selectedActivityYear === yearNum) {
-        selectedActivityYear = null;
-      } else {
-        selectedActivityYear = yearNum;
-      }
+      selectedActivityYear = yearNum;
       updateInteractiveFilterUI();
       renderDoctorActivities();
       const logbookPane = document.getElementById('pane-logbook');
@@ -1319,14 +1338,14 @@
     }
 
     function resetActivityFilters() {
-      selectedActivityYear = null;
+      selectedActivityYear = currentDoctorCycleYear; // Kembali ke tahun berjalan
       selectedActivityDomain = null;
       updateInteractiveFilterUI();
       renderDoctorActivities();
     }
 
     function updateInteractiveFilterUI() {
-      // Highlight / unhighlight year cards
+      // Highlight / unhighlight year cards in Component 1
       for (let y = 1; y <= 5; y++) {
         const card = document.getElementById(`milestoneYearCard-${y}`);
         if (card) {
@@ -1335,6 +1354,26 @@
           } else {
             card.classList.remove('ring-4', 'ring-[#16b3ac]', 'border-[#16b3ac]', 'bg-teal-50');
           }
+        }
+
+        // Highlight / unhighlight quick filter year buttons
+        const btn = document.getElementById(`btnFilterYear-${y}`);
+        if (btn) {
+          if (selectedActivityYear === y) {
+            btn.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap bg-[#16b3ac] text-white shadow-2xs';
+          } else {
+            btn.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900';
+          }
+        }
+      }
+
+      // "Semua" button
+      const btnAll = document.getElementById('btnFilterYear-all');
+      if (btnAll) {
+        if (selectedActivityYear === null) {
+          btnAll.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap bg-white text-slate-900 shadow-2xs';
+        } else {
+          btnAll.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900';
         }
       }
 
@@ -1364,7 +1403,8 @@
         if (selectedActivityYear !== null || selectedActivityDomain !== null) {
           banner.classList.remove('hidden');
           if (selectedActivityYear !== null) {
-            badgeYear.innerText = `Tahun ke-${selectedActivityYear}`;
+            const isCur = (selectedActivityYear === currentDoctorCycleYear);
+            badgeYear.innerText = `Tahun ke-${selectedActivityYear}${isCur ? ' (Tahun Berjalan)' : ''}`;
             badgeYear.classList.remove('hidden');
           } else {
             badgeYear.classList.add('hidden');
