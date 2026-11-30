@@ -284,11 +284,34 @@ $tables = [
         turnaround_time_seconds INT NULL,
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_perf_verifier (verifier_user_id)
+    ) ENGINE=InnoDB;",
+
+    "CREATE TABLE IF NOT EXISTS skp_regulation_settings (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        regulation_name VARCHAR(150) NOT NULL DEFAULT 'KMK HK.01.07/MENKES/1561/2024',
+        target_total_credits DECIMAL(5,2) NOT NULL DEFAULT 160.00,
+        pct_pelayanan DECIMAL(5,2) NOT NULL DEFAULT 35.00,
+        target_pelayanan_credits DECIMAL(5,2) NOT NULL DEFAULT 56.00,
+        pct_pembelajaran DECIMAL(5,2) NOT NULL DEFAULT 45.00,
+        target_pembelajaran_credits DECIMAL(5,2) NOT NULL DEFAULT 72.00,
+        pct_pengabdian DECIMAL(5,2) NOT NULL DEFAULT 5.00,
+        target_pengabdian_credits DECIMAL(5,2) NOT NULL DEFAULT 8.00,
+        description TEXT NULL,
+        updated_by VARCHAR(100) NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB;"
 ];
 
 foreach ($tables as $sql) {
     $pdo->exec($sql);
+}
+
+// Seed SKP Regulation Settings default row if empty
+$chkSettings = $pdo->query("SELECT COUNT(*) FROM skp_regulation_settings")->fetchColumn();
+if ($chkSettings == 0) {
+    $pdo->exec("INSERT INTO skp_regulation_settings (id, regulation_name, target_total_credits, pct_pelayanan, target_pelayanan_credits, pct_pembelajaran, target_pembelajaran_credits, pct_pengabdian, target_pengabdian_credits, description, updated_by)
+        VALUES (1, 'KMK HK.01.07/MENKES/1561/2024', 160.00, 35.00, 56.00, 45.00, 72.00, 5.00, 8.00, 'Standar resmi Kemenkes RI KMK 1561/2024 (3 Poin Penilaian: Pelayanan, Pembelajaran, Pengabdian)', 'SYSTEM')");
 }
 
 echo "3. Tables created successfully. Transforming seeds.sql for MySQL...\n";

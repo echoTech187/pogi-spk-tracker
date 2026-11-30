@@ -53,6 +53,10 @@
         <span class="material-symbols-outlined text-sm">manage_accounts</span>
         <span><span class="sm:hidden">User &amp; Akses</span><span class="hidden sm:inline">5. User &amp; Hak Akses</span></span>
       </button>
+      <button type="button" onclick="switchManageTab('settings')" id="tab-btn-settings" class="py-2 px-3.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-sm">tune</span>
+        <span><span class="sm:hidden">Regulasi SKP</span><span class="hidden sm:inline">6. Regulasi &amp; Persentase SKP</span></span>
+      </button>
     </div>
 
     <!-- ========================================== -->
@@ -559,6 +563,193 @@
       </div>
     </div>
 
+    <!-- ========================================== -->
+    <!-- PANE 6: SKP REGULATION & PERCENTAGE SETTINGS -->
+    <!-- ========================================== -->
+    <div id="pane-settings" class="hidden space-y-4">
+      <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-5">
+        
+        <!-- Header Info -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-base font-black text-slate-900">Konfigurasi Standar Regulasi &amp; Persentase SKP</h3>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold uppercase tracking-wider">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
+                Regulasi Aktif: KMK 1561/2024
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Atur persentase bobot minimal dan target SKP 3 ranah penilaian utama (Pelayanan, Pembelajaran, Pengabdian) sesuai Keputusan Menteri Kesehatan RI Nomor HK.01.07/MENKES/1561/2024.
+            </p>
+          </div>
+          <button type="button" onclick="resetSkpSettingsToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-sm">restart_alt</span>
+            <span>Reset Standar KMK 1561/2024</span>
+          </button>
+        </div>
+
+        <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
+          @csrf
+          <!-- Row 1: Nama Regulasi & Target Total SKP -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2 space-y-1.5">
+              <label class="block text-xs font-extrabold text-slate-700">Nama Acuan Regulasi Resmi Kemenkes</label>
+              <input type="text" id="settingRegulationName" name="regulation_name" required value="{{ $skpSettings->regulation_name ?? 'KMK HK.01.07/MENKES/1561/2024' }}" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+              <p class="text-[10px] text-slate-400">Dicantumkan pada sertifikat, laporan penagihan, dan missing document detector.</p>
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-xs font-extrabold text-slate-700">Target Total SKP (5 Tahun)</label>
+              <div class="relative">
+                <input type="number" step="0.5" id="settingTargetTotal" name="target_total_credits" required value="{{ $skpSettings->target_total_credits ?? 160 }}" oninput="calcSkpSettings()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SKP</span>
+              </div>
+              <p class="text-[10px] text-slate-400">Standar POGI: 160 SKP (Rata-rata 32 SKP/tahun, 8 SKP/triwulan).</p>
+            </div>
+          </div>
+
+          <!-- 3 RANAH PENILAIAN CARDS GRID -->
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#16b3ac]"></span>
+              <span>Ambang Batas 3 Poin Penilaian Utama</span>
+            </h4>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Ranah 1: Pelayanan -->
+              <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-100 space-y-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center font-bold shrink-0">
+                    <span class="material-symbols-outlined text-lg">medical_services</span>
+                  </div>
+                  <div>
+                    <h5 class="font-black text-xs text-sky-950">1. Ranah Pelayanan</h5>
+                    <div class="text-[10px] text-sky-700 font-semibold">Praktik klinis, IGD PONEK, bedah SC</div>
+                  </div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-sky-100">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%)</label>
+                    <div class="relative">
+                      <input type="number" step="1" min="0" max="100" id="settingPctPelayanan" name="pct_pelayanan" required value="{{ $skpSettings->pct_pelayanan ?? 35 }}" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal</label>
+                    <div class="relative">
+                      <input type="number" step="0.5" min="0" id="settingTargetPelayanan" name="target_pelayanan_credits" required value="{{ $skpSettings->target_pelayanan_credits ?? 56 }}" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SKP</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ranah 2: Pembelajaran -->
+              <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 space-y-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold shrink-0">
+                    <span class="material-symbols-outlined text-lg">school</span>
+                  </div>
+                  <div>
+                    <h5 class="font-black text-xs text-emerald-950">2. Ranah Pembelajaran</h5>
+                    <div class="text-[10px] text-emerald-700 font-semibold">Simposium PIT, workshop USG, webinar</div>
+                  </div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-emerald-100">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%)</label>
+                    <div class="relative">
+                      <input type="number" step="1" min="0" max="100" id="settingPctPembelajaran" name="pct_pembelajaran" required value="{{ $skpSettings->pct_pembelajaran ?? 45 }}" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal</label>
+                    <div class="relative">
+                      <input type="number" step="0.5" min="0" id="settingTargetPembelajaran" name="target_pembelajaran_credits" required value="{{ $skpSettings->target_pembelajaran_credits ?? 72 }}" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SKP</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ranah 3: Pengabdian -->
+              <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-100 space-y-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold shrink-0">
+                    <span class="material-symbols-outlined text-lg">volunteer_activism</span>
+                  </div>
+                  <div>
+                    <h5 class="font-black text-xs text-amber-950">3. Ranah Pengabdian</h5>
+                    <div class="text-[10px] text-amber-700 font-semibold">Baksos serviks, KIA, edukasi KB stunting</div>
+                  </div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-amber-100">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%)</label>
+                    <div class="relative">
+                      <input type="number" step="1" min="0" max="100" id="settingPctPengabdian" name="pct_pengabdian" required value="{{ $skpSettings->pct_pengabdian ?? 5 }}" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal</label>
+                    <div class="relative">
+                      <input type="number" step="0.5" min="0" id="settingTargetPengabdian" name="target_pengabdian_credits" required value="{{ $skpSettings->target_pengabdian_credits ?? 8 }}" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SKP</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Visual Breakdown Progress -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+            <div class="flex items-center justify-between font-bold text-slate-700">
+              <span class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm text-[#16b3ac]">pie_chart</span>
+                <span>Distribusi Bobot SKP Terhitung:</span>
+              </span>
+              <span id="settingsSummaryLabel" class="font-extrabold text-[#16b3ac]">Pelayanan 35% + Pembelajaran 45% + Pengabdian 5% = 85% (136 SKP)</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden flex">
+              <div id="barVisualPelayanan" class="bg-sky-500 h-full transition-all duration-300" style="width: 35%" title="Pelayanan (35%)"></div>
+              <div id="barVisualPembelajaran" class="bg-emerald-500 h-full transition-all duration-300" style="width: 45%" title="Pembelajaran (45%)"></div>
+              <div id="barVisualPengabdian" class="bg-amber-500 h-full transition-all duration-300" style="width: 5%" title="Pengabdian (5%)"></div>
+              <div id="barVisualSisa" class="bg-slate-300 h-full transition-all duration-300" style="width: 15%" title="Akumulasi Bebas Tambahan (15%)"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+              <span>Sisa kredit untuk memenuhi target 160 SKP dapat dicapai secara akumulatif dari kombinasi ketiga ranah.</span>
+              <span id="settingsResidualLabel" class="font-bold text-slate-600">Sisa Akumulasi: 24 SKP (15%)</span>
+            </div>
+          </div>
+
+          <!-- Description / Catatan Kebijakan -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-extrabold text-slate-700">Catatan / Keterangan Regulasi</label>
+            <textarea id="settingDescription" name="description" rows="2" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">{{ $skpSettings->description ?? 'Standar resmi Kemenkes RI KMK 1561/2024 (3 Poin Penilaian: Pelayanan, Pembelajaran, Pengabdian)' }}</textarea>
+          </div>
+
+          <!-- Feedback message box -->
+          <div id="settingsFeedbackBox" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+
+          <!-- Submit Buttons -->
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
+            <button type="submit" id="btnSaveSkpSettings" class="px-5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-black transition flex items-center gap-2 shadow-md hover:shadow-lg cursor-pointer">
+              <span class="material-symbols-outlined text-base">save</span>
+              <span>Simpan Perubahan Regulasi</span>
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
   <!-- Reusable Action Dropdown Menu -->
   <div id="rowActionMenu" class="hidden fixed z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl py-1.5 text-xs w-40">
     <button onclick="handleRowAction('edit')" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
@@ -1003,7 +1194,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       const urlParams = new URLSearchParams(window.location.search);
       const tabParam = urlParams.get('tab');
-      if (tabParam && ['doctor', 'institution', 'event', 'category', 'user'].includes(tabParam)) {
+      if (tabParam && ['doctor', 'institution', 'event', 'category', 'user', 'settings'].includes(tabParam)) {
         switchManageTab(tabParam);
       } else {
         switchManageTab('doctor');
@@ -1531,7 +1722,7 @@
 
     function switchManageTab(tab) {
       currentTab = tab;
-      const allTabs = ['doctor', 'institution', 'event', 'category', 'user'];
+      const allTabs = ['doctor', 'institution', 'event', 'category', 'user', 'settings'];
 
       allTabs.forEach(t => {
         const pane = document.getElementById('pane-' + t);
@@ -1562,21 +1753,145 @@
         institution: { bc: 'Master RS & Institusi Faskes', btn: 'Tambah RS / Faskes' },
         event: { bc: 'Master Kegiatan SKP Terakreditasi', btn: 'Tambah Kegiatan SKP' },
         category: { bc: 'Master Kategori Kegiatan SKP', btn: 'Tambah Kategori' },
-        user: { bc: 'Master Pengguna & Hak Akses', btn: 'Tambah Admin / User' }
+        user: { bc: 'Master Pengguna & Hak Akses', btn: 'Tambah Admin / User' },
+        settings: { bc: 'Konfigurasi Standar Regulasi & Persentase SKP (KMK 1561/2024)', btn: 'Pengaturan SKP' }
       };
 
       const bcEl = document.getElementById('breadcrumbCurrent');
       const addBtnTextEl = document.getElementById('topAddButtonText');
-      if (bcEl) bcEl.innerText = titles[tab].bc;
-      if (addBtnTextEl) addBtnTextEl.innerText = titles[tab].btn;
+      const topAddBtn = document.getElementById('topAddButton') || document.querySelector('button[onclick*="openManageAddModal"]');
+      if (bcEl && titles[tab]) bcEl.innerText = titles[tab].bc;
+      if (addBtnTextEl && titles[tab]) addBtnTextEl.innerText = titles[tab].btn;
+      if (topAddBtn) {
+        topAddBtn.style.display = tab === 'settings' ? 'none' : '';
+      }
 
       if (tab === 'doctor') renderManageDoctorTable(null, true);
       if (tab === 'institution') renderManageInstTable(null, true);
       if (tab === 'event') renderManageEventTable(null, true);
       if (tab === 'category') renderManageCatTable(null, true);
       if (tab === 'user') renderManageUserTable(null, true);
+      if (tab === 'settings') calcSkpSettings();
 
       setTimeout(initManageFilterSelect2, 20);
+    }
+
+    // Perhitungan kalkulator persentase SKP KMK 1561/2024
+    function calcSkpSettings() {
+      const total = parseFloat(document.getElementById('settingTargetTotal')?.value) || 160;
+      const pctPel = parseFloat(document.getElementById('settingPctPelayanan')?.value) || 0;
+      const pctPemb = parseFloat(document.getElementById('settingPctPembelajaran')?.value) || 0;
+      const pctPeng = parseFloat(document.getElementById('settingPctPengabdian')?.value) || 0;
+
+      const targetPel = Math.round((total * pctPel / 100) * 10) / 10;
+      const targetPemb = Math.round((total * pctPemb / 100) * 10) / 10;
+      const targetPeng = Math.round((total * pctPeng / 100) * 10) / 10;
+
+      const pelInput = document.getElementById('settingTargetPelayanan');
+      const pembInput = document.getElementById('settingTargetPembelajaran');
+      const pengInput = document.getElementById('settingTargetPengabdian');
+      if (pelInput) pelInput.value = targetPel;
+      if (pembInput) pembInput.value = targetPemb;
+      if (pengInput) pengInput.value = targetPeng;
+
+      const totalPct = Math.round((pctPel + pctPemb + pctPeng) * 10) / 10;
+      const totalMinSkp = Math.round((targetPel + targetPemb + targetPeng) * 10) / 10;
+      const residualPct = Math.max(0, Math.round((100 - totalPct) * 10) / 10);
+      const residualSkp = Math.max(0, Math.round((total - totalMinSkp) * 10) / 10);
+
+      const summaryLabel = document.getElementById('settingsSummaryLabel');
+      if (summaryLabel) {
+        summaryLabel.innerText = `Pelayanan ${pctPel}% + Pembelajaran ${pctPemb}% + Pengabdian ${pctPeng}% = ${totalPct}% (${totalMinSkp} SKP)`;
+      }
+
+      const residualLabel = document.getElementById('settingsResidualLabel');
+      if (residualLabel) {
+        residualLabel.innerText = `Sisa Akumulasi Bebas: ${residualSkp} SKP (${residualPct}%)`;
+      }
+
+      const barPel = document.getElementById('barVisualPelayanan');
+      const barPemb = document.getElementById('barVisualPembelajaran');
+      const barPeng = document.getElementById('barVisualPengabdian');
+      const barSisa = document.getElementById('barVisualSisa');
+      if (barPel) barPel.style.width = Math.min(100, pctPel) + '%';
+      if (barPemb) barPemb.style.width = Math.min(100, pctPemb) + '%';
+      if (barPeng) barPeng.style.width = Math.min(100, pctPeng) + '%';
+      if (barSisa) barSisa.style.width = Math.min(100, residualPct) + '%';
+    }
+
+    // Reset formulir ke standar KMK 1561/2024
+    function resetSkpSettingsToDefault() {
+      if (confirm('Kembalikan konfigurasi ke standar resmi KMK 1561/2024 (Pelayanan 35%, Pembelajaran 45%, Pengabdian 5%, Total 160 SKP)?')) {
+        document.getElementById('settingRegulationName').value = 'KMK HK.01.07/MENKES/1561/2024';
+        document.getElementById('settingTargetTotal').value = 160;
+        document.getElementById('settingPctPelayanan').value = 35;
+        document.getElementById('settingPctPembelajaran').value = 45;
+        document.getElementById('settingPctPengabdian').value = 5;
+        document.getElementById('settingDescription').value = 'Standar resmi Kemenkes RI KMK 1561/2024 (3 Poin Penilaian: Pelayanan, Pembelajaran, Pengabdian)';
+        calcSkpSettings();
+      }
+    }
+
+    // Simpan Pengaturan Regulasi SKP via AJAX
+    async function saveSkpRegulationSettings(e) {
+      if (e) e.preventDefault();
+      const btn = document.getElementById('btnSaveSkpSettings');
+      const feedback = document.getElementById('settingsFeedbackBox');
+      const token = document.querySelector('input[name="_token"]')?.value || '{{ csrf_token() }}';
+
+      const payload = {
+        regulation_name: document.getElementById('settingRegulationName').value,
+        target_total_credits: parseFloat(document.getElementById('settingTargetTotal').value) || 160,
+        pct_pelayanan: parseFloat(document.getElementById('settingPctPelayanan').value) || 35,
+        target_pelayanan_credits: parseFloat(document.getElementById('settingTargetPelayanan').value) || 56,
+        pct_pembelajaran: parseFloat(document.getElementById('settingPctPembelajaran').value) || 45,
+        target_pembelajaran_credits: parseFloat(document.getElementById('settingTargetPembelajaran').value) || 72,
+        pct_pengabdian: parseFloat(document.getElementById('settingPctPengabdian').value) || 5,
+        target_pengabdian_credits: parseFloat(document.getElementById('settingTargetPengabdian').value) || 8,
+        description: document.getElementById('settingDescription').value,
+        _token: token
+      };
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="material-symbols-outlined text-base animate-spin">refresh</span><span>Menyimpan...</span>';
+      }
+
+      try {
+        const res = await fetch('/manage/settings', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': token
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          if (feedback) {
+            feedback.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center gap-2';
+            feedback.innerHTML = '<span class="material-symbols-outlined text-base">check_circle</span><span>' + (data.message || 'Konfigurasi persentase SKP KMK 1561/2024 berhasil disimpan!') + '</span>';
+            feedback.classList.remove('hidden');
+          }
+          alert('Berhasil: ' + (data.message || 'Konfigurasi persentase SKP KMK 1561/2024 berhasil disimpan!'));
+        } else {
+          throw new Error(data.message || 'Gagal menyimpan pengaturan regulasi');
+        }
+      } catch (err) {
+        if (feedback) {
+          feedback.className = 'p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold flex items-center gap-2';
+          feedback.innerHTML = '<span class="material-symbols-outlined text-base">error</span><span>' + err.message + '</span>';
+          feedback.classList.remove('hidden');
+        }
+        alert('Gagal: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span class="material-symbols-outlined text-base">save</span><span>Simpan Perubahan Regulasi</span>';
+        }
+      }
     }
 
     function changeManagePageTab(tab, p) {

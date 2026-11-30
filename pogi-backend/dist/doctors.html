@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1">
+  <meta name="csrf-token" content="D2cQhVuPySAQZvlElwYrSFzzyx380IwuN135tc9K">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -295,6 +295,10 @@
           <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
           <span>User &amp; Hak Akses</span>
         </a>
+        <a href="/manage?tab=settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">tune</span>
+          <span>Regulasi &amp; Persentase SKP</span>
+        </a>
               </nav>
     </div>
       </div>
@@ -381,7 +385,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                 <div class="text-[11px] text-slate-500 mt-0.5">158 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                <div class="text-[9px] text-slate-400 mt-1 font-mono">2 jam yang lalu</div>
+                <div class="text-[9px] text-slate-400 mt-1 font-mono">3 jam yang lalu</div>
               </div>
             </div>
           </div>
@@ -726,7 +730,7 @@
 
           <!-- Modal Body (Single Scrollable Container) -->
       <div id="doctorDetailModalBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white min-h-0">
-        <!-- 3 Subbidang Progress Cards in Modal (KMK 1561/2024 & KMK 1111/2026) -->
+        <!-- 3 Subbidang Progress Cards in Modal (KMK HK.01.07/MENKES/1561/2024) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
       <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100/90 shadow-2xs">
         <div class="text-[10px] text-sky-800 font-bold uppercase tracking-wider">1. Pelayanan (35%)</div>
@@ -1836,7 +1840,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1',
+          'X-CSRF-TOKEN': 'D2cQhVuPySAQZvlElwYrSFzzyx380IwuN135tc9K',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -1966,7 +1970,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1',
+          'X-CSRF-TOKEN': 'D2cQhVuPySAQZvlElwYrSFzzyx380IwuN135tc9K',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -2084,7 +2088,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1'
+            'X-CSRF-TOKEN': 'D2cQhVuPySAQZvlElwYrSFzzyx380IwuN135tc9K'
           },
           body: JSON.stringify({ target, channels, message })
         });

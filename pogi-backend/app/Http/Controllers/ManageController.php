@@ -436,4 +436,86 @@ class ManageController extends Controller
             default => null,
         };
     }
+
+    /**
+     * Dapatkan konfigurasi regulasi & persentase SKP (KMK 1561/2024).
+     */
+    public function getSettings(): JsonResponse
+    {
+        $settings = \App\Models\SkpRegulationSetting::getActiveSettings();
+        return response()->json([
+            'success' => true,
+            'settings' => $settings,
+        ]);
+    }
+
+    /**
+     * Perbarui konfigurasi regulasi & persentase SKP (KMK 1561/2024).
+     */
+    public function updateSettings(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'regulation_name' => 'required|string|max:150',
+            'target_total_credits' => 'required|numeric|min:1',
+            'pct_pelayanan' => 'required|numeric|min:0|max:100',
+            'target_pelayanan_credits' => 'required|numeric|min:0',
+            'pct_pembelajaran' => 'required|numeric|min:0|max:100',
+            'target_pembelajaran_credits' => 'required|numeric|min:0',
+            'pct_pengabdian' => 'required|numeric|min:0|max:100',
+            'target_pengabdian_credits' => 'required|numeric|min:0',
+            'description' => 'nullable|string',
+        ]);
+
+        $settings = \App\Models\SkpRegulationSetting::getActiveSettings();
+        $oldValues = $settings->toArray();
+
+        $settings->regulation_name = $validated['regulation_name'];
+        $settings->target_total_credits = (float) $validated['target_total_credits'];
+        $settings->pct_pelayanan = (float) $validated['pct_pelayanan'];
+        $settings->target_pelayanan_credits = (float) $validated['target_pelayanan_credits'];
+        $settings->pct_pembelajaran = (float) $validated['pct_pembelajaran'];
+        $settings->target_pembelajaran_credits = (float) $validated['target_pembelajaran_credits'];
+        $settings->pct_pengabdian = (float) $validated['pct_pengabdian'];
+        $settings->target_pengabdian_credits = (float) $validated['target_pengabdian_credits'];
+        if ($request->filled('description')) {
+            $settings->description = $validated['description'];
+        }
+        $settings->updated_by = Auth::user()?->full_name ?? Auth::user()?->name ?? 'SUPER_ADMIN';
+        $settings->save();
+
+        // Audit log
+        try {
+            DB::table('audit_logs')->insert([
+                'id' => (string) \Illuminate\Support\Str::uuid(),
+                'user_id' => Auth::id(),
+                'action' => 'UPDATE_SKP_REGULATION_SETTINGS',
+                'entity_name' => 'skp_regulation_settings',
+                'entity_id' => (string) $settings->id,
+                'old_values' => json_encode($oldValues),
+                'new_values' => json_encode($settings->toArray()),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            // non-fatal
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pengaturan persentase SKP KMK 1561/2024 berhasil diperbarui.',
+            'settings' => $settings,
+        ]);
+    }
+
+    /**
+     * Endpoint API fleksibel untuk integrasi front-end.
+     */
+    public function handleRegulationSettingsApi(Request $request): JsonResponse
+    {
+        if ($request->isMethod('post')) {
+            return $this->updateSettings($request);
+        }
+        return $this->getSettings();
+    }
 }

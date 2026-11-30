@@ -113,6 +113,15 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/manage', [ManageController::class, 'index'])
         ->name('manage')
         ->middleware('role:SUPER_ADMIN');
+    Route::get('/manage/settings', [ManageController::class, 'getSettings'])
+        ->name('manage.settings.get')
+        ->middleware('role:SUPER_ADMIN');
+    Route::post('/manage/settings', [ManageController::class, 'updateSettings'])
+        ->name('manage.settings.update')
+        ->middleware('role:SUPER_ADMIN');
+    Route::match(['get', 'post'], '/api/settings/skp-regulation', [ManageController::class, 'handleRegulationSettingsApi'])
+        ->name('api.settings.skp-regulation')
+        ->middleware('role:SUPER_ADMIN');
     Route::post('/manage/store', [ManageController::class, 'store'])
         ->name('manage.store')
         ->middleware('role:SUPER_ADMIN');

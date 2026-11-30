@@ -24,8 +24,7 @@
 
 ### 2.1 Landasan Hukum
 Penilaian kredit Satuan Kredit Profesi (SKP) mengacu secara ketat pada:
-1. **Keputusan Menteri Kesehatan RI No. HK.01.07/MENKES/1561/2024** tentang Petunjuk Teknis Pengelolaan Satuan Kredit Profesi Tenaga Medis dan Tenaga Kesehatan.
-2. Pedoman teknis penyempurna **KMK HK.01.07/MENKES/1111/2026**.
+1. **Keputusan Menteri Kesehatan RI No. HK.01.07/MENKES/1561/2024** tentang Petunjuk Teknis Pengelolaan Satuan Kredit Profesi Tenaga Medis dan Tenaga Kesehatan (3 Poin Penilaian: Pelayanan, Pembelajaran, Pengabdian).
 
 ### 2.2 Target Wajib Siklus 5 Tahun
 Setiap dokter Sp.OG memiliki siklus pemenuhan SKP selama **5 tahun** (mengikuti masa berlaku STR/SIP):
@@ -33,17 +32,18 @@ Setiap dokter Sp.OG memiliki siklus pemenuhan SKP selama **5 tahun** (mengikuti 
 * **Target Pemantauan Tahunan**: Rata-rata **32 SKP / tahun**.
 * **Target Pemantauan Kuartalan**: Rata-rata **8 SKP / kuartal**.
 
-### 2.3 Formula Pembagian 3 Ranah Wajib + Ranah Fleksibilitas
-Total 160 SKP dibagi ke dalam ambang batas persentase mutlak:
+### 2.3 Formula Pembagian 3 Poin Penilaian (KMK 1561/2024)
+Total 160 SKP dievaluasi berdasarkan 3 ranah penilaian utama:
 
-$$\text{Total Target} = 160 \text{ SKP} = \text{Pembelajaran (72)} + \text{Pelayanan (56)} + \text{Pengabdian (8)} + \text{Fleksibilitas (24)}$$
+$$\text{Total Target} = 160 \text{ SKP} \ge \text{Pembelajaran (min. 72)} + \text{Pelayanan (min. 56)} + \text{Pengabdian (min. 8)}$$
 
 | Ranah Kompetensi | Persentase Minimal | Beban SKP Minimal | Cakupan Kegiatan yang Diakui |
 |:---|:---:|:---:|:---|
 | **Ranah Pembelajaran** | **$\ge 45\%$** | **$72\text{ SKP}$** | Simposium ilmiah, workshop USG fetomaternal, seminar, webinar terakreditasi, kursus Plataran Sehat. |
 | **Ranah Pelayanan** | **$\ge 35\%$** | **$56\text{ SKP}$** | Praktik klinis rawat jalan, tindakan operasi sectio caesarea, penanganan persalinan patologis, tindakan ginekologi. |
 | **Ranah Pengabdian Masyarakat** | **$\ge 5\%$** | **$8\text{ SKP}$** | Bakti sosial penanganan stunting, penyuluhan kanker serviks, penugasan bencana, kepengurusan aktif organisasi profesi. |
-| **Ranah Fleksibilitas** | **$\le 15\%$** | **$24\text{ SKP}$** | Bebas dipenuhi dari kelebihan kredit di salah satu atau kombinasi ketiga ranah di atas untuk menggenapkan total 160 SKP. |
+
+*Catatan: Sisa kredit pemenuhan menuju 160 SKP dapat dicapai secara akumulatif dari kombinasi ketiga ranah di atas. Ambang batas persentase dan target minimal dapat dikonfigurasi secara dinamis oleh Super Admin melalui menu Pengaturan Regulasi SKP (`/manage?tab=settings`).*
 
 ### 2.4 Formula Evaluasi Status Kepatuhan Dokter
 Sistem mengevaluasi status kepatuhan dokter secara otomatis melalui aturan berjenjang:

@@ -100,4 +100,46 @@ class RulesComplianceTest extends TestCase
         $fresh->save();
         $this->assertNull(DB::table('doctors')->where('id', $doctor->id)->value('plataran_sehat_pass_encrypted'));
     }
+
+    public function test_super_admin_can_update_skp_regulation_settings(): void
+    {
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->first();
+        $this->assertNotNull($superAdmin);
+
+        $getRes = $this->actingAs($superAdmin)->getJson('/manage/settings');
+        $getRes->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('settings.regulation_name', 'KMK HK.01.07/MENKES/1561/2024');
+
+        $postRes = $this->actingAs($superAdmin)->postJson('/manage/settings', [
+            'regulation_name' => 'KMK HK.01.07/MENKES/1561/2024',
+            'target_total_credits' => 160.0,
+            'pct_pelayanan' => 35.0,
+            'target_pelayanan_credits' => 56.0,
+            'pct_pembelajaran' => 45.0,
+            'target_pembelajaran_credits' => 72.0,
+            'pct_pengabdian' => 5.0,
+            'target_pengabdian_credits' => 8.0,
+            'description' => 'Diperbarui via test',
+        ]);
+
+        $postRes->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('settings.description', 'Diperbarui via test');
+
+        // Non-super admin is forbidden
+        $adminPogi = User::where('role', 'ADMIN_POGI')->first();
+        if ($adminPogi) {
+            $this->actingAs($adminPogi)->postJson('/manage/settings', [
+                'regulation_name' => 'Hacked',
+                'target_total_credits' => 100,
+                'pct_pelayanan' => 30,
+                'target_pelayanan_credits' => 30,
+                'pct_pembelajaran' => 40,
+                'target_pembelajaran_credits' => 40,
+                'pct_pengabdian' => 10,
+                'target_pengabdian_credits' => 10,
+            ])->assertStatus(403);
+        }
+    }
 }

@@ -250,7 +250,9 @@ class EloquentManageRepository
             ->orderBy('full_name')
             ->get();
 
-        return compact('users', 'branches', 'doctors', 'provinces', 'institutions', 'categories', 'events', 'institutionTypes', 'adminPogiList');
+        $skpSettings = \App\Models\SkpRegulationSetting::getActiveSettings();
+
+        return compact('users', 'branches', 'doctors', 'provinces', 'institutions', 'categories', 'events', 'institutionTypes', 'adminPogiList', 'skpSettings');
     }
 
     public function createEntity(string $entityType, array $v, ?string $actorId): array

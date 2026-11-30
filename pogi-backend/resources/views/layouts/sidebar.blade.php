@@ -97,6 +97,10 @@
           <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
           <span>User &amp; Hak Akses</span>
         </a>
+        <a href="{{ url('/manage?tab=settings') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">tune</span>
+          <span>Regulasi &amp; Persentase SKP</span>
+        </a>
         @endif
       </nav>
     </div>

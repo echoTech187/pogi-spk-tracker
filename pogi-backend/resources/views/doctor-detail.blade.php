@@ -206,19 +206,16 @@
       </div>
     </div>
 
-    <!-- 3 SUBBIDANG SKP MANDATORI & FLEKSIBILITAS (KMK 1561/2024 & KMK 1111/2026) -->
+    <!-- 3 SUBBIDANG SKP MANDATORI (KMK HK.01.07/MENKES/1561/2024) -->
     <div>
       <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-base font-black text-slate-900">Pemenuhan Subbidang SKP Mandatori (160 SKP / 5 Tahun)
-            </h2>
+            <h2 class="text-base font-black text-slate-900">Pemenuhan 3 Poin Penilaian SKP (160 SKP / 5 Tahun)</h2>
             <span
-              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#16b3ac] border border-emerald-200">KMK
-              1561/2024 &amp; 1111/2026</span>
+              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#16b3ac] border border-emerald-200">KMK HK.01.07/MENKES/1561/2024</span>
           </div>
-          <p class="text-xs text-slate-500">Standar resmi Kemenkes: Pelayanan 35% (56 SKP), Pengabdian 5% (8 SKP),
-            Pembelajaran 45% (72 SKP), &amp; Fleksibilitas 15% (24 SKP)</p>
+          <p class="text-xs text-slate-500">Standar resmi Kemenkes RI: Pelayanan 35% (min. 56 SKP), Pengabdian 5% (min. 8 SKP), &amp; Pembelajaran 45% (min. 72 SKP)</p>
         </div>
         <div class="text-left sm:text-right shrink-0">
           <span class="text-xs font-bold text-slate-400">Target Kuartal (Q4):</span>
@@ -226,7 +223,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3.5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         <!-- 1. Pelayanan (35% = 56 SKP) -->
         <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
           <div class="flex items-center justify-between">
@@ -314,36 +311,6 @@
           </div>
           <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 truncate">
             Simposium PIT POGI, Workshop USG.
-          </div>
-        </div>
-
-        <!-- 4. Fleksibilitas (15% = 24 SKP) -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div
-                class="w-8 h-8 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-bold">
-                <span class="material-symbols-outlined text-base">auto_awesome</span>
-              </div>
-              <div>
-                <h3 class="font-black text-xs text-slate-900">4. Fleksibilitas</h3>
-                <div class="text-[10px] text-slate-400">15% (24 SKP Bebas)</div>
-              </div>
-            </div>
-            <span id="badgeFleksibilitas"
-              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-purple-50 text-purple-700 border border-purple-200">{{ $pctFleks }}%</span>
-          </div>
-          <div class="flex items-baseline justify-between text-xs">
-            <span class="text-slate-500 text-[11px]">Realisasi:</span>
-            <span class="text-base font-black text-purple-950"><span id="valFleksibilitas">{{ $achievedFleks }}</span> <span
-                class="text-xs font-normal text-slate-400">/ 24 SKP</span></span>
-          </div>
-          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="barFleksibilitas" class="bg-purple-500 h-2 rounded-full transition-all duration-500"
-              style="width: {{ $pctFleks }}%"></div>
-          </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 truncate">
-            Kombinasi bebas 3 ranah pelengkap 160 SKP.
           </div>
         </div>
       </div>
@@ -462,7 +429,7 @@
             <span>Daftar Kewajiban Dokumen &amp; Status Pelacakan Sistem:</span>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black shrink-0" title="Berdasarkan Keputusan Menteri Kesehatan RI terbaru">
               <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
-              Standar Regulasi Baru: KMK 1561/2024 &amp; KMK 1111/2026
+              Standar Regulasi: KMK HK.01.07/MENKES/1561/2024
             </span>
           </div>
 
@@ -1144,7 +1111,7 @@
         }
       }
 
-      // Subbidang Values (KMK HK.01.07/MENKES/1561/2024 & KMK HK.01.07/MENKES/1111/2026)
+      // Subbidang Values (KMK HK.01.07/MENKES/1561/2024)
       const targetPel = 56;
       const targetPeng = 8;
       const targetPemb = 72;
@@ -1650,7 +1617,7 @@
         ? detector.hasMissing 
         : ((detector.missingCount > 0) || (detector.items && detector.items.length > 0));
       const summaryText = detector.summary || (hasMissing 
-        ? `Terdeteksi <strong>${detector.missingCount || detector.items.length} berkas bukti wajib</strong> belum lengkap di repositori cloud berdasarkan standar KMK 1561/2024 &amp; KMK 1111/2026.`
+        ? `Terdeteksi <strong>${detector.missingCount || detector.items.length} berkas bukti wajib</strong> belum lengkap di repositori cloud berdasarkan standar KMK HK.01.07/MENKES/1561/2024.`
         : 'Tidak ada kekurangan berkas bukti SKP untuk dokter ini.');
 
       if (alertBox) {
@@ -1661,7 +1628,7 @@
               <div class="flex items-start gap-2.5">
                 <span class="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">warning</span>
                 <div>
-                  <h4 class="font-extrabold text-amber-900 text-sm">Peringatan: Missing Document Detector Aktif (Standar Baru KMK 1561/2024 &amp; KMK 1111/2026)</h4>
+                  <h4 class="font-extrabold text-amber-900 text-sm">Peringatan: Missing Document Detector Aktif (Standar Resmi KMK HK.01.07/MENKES/1561/2024)</h4>
                   <p class="text-amber-800 text-xs mt-1 leading-relaxed">
                     ${summaryText} Berkas bukti fisik yang berstatus <strong>NOT_SUBMITTED</strong> atau <strong>REJECTED</strong> wajib disimpan di cloud internal sebelum batas akhir (*cutoff*) penagihan bulanan.
                   </p>
@@ -2002,8 +1969,8 @@
             LIVE_SERVER_MISSING_DOCS.missingCount = LIVE_SERVER_MISSING_DOCS.items.length;
             LIVE_SERVER_MISSING_DOCS.hasMissing = LIVE_SERVER_MISSING_DOCS.missingCount > 0;
             LIVE_SERVER_MISSING_DOCS.summary = LIVE_SERVER_MISSING_DOCS.hasMissing
-              ? `Terdeteksi ${LIVE_SERVER_MISSING_DOCS.missingCount} berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK 1561/2024 & KMK 1111/2026.`
-              : 'Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru KMK 1561/2024 & KMK 1111/2026.';
+              ? `Terdeteksi ${LIVE_SERVER_MISSING_DOCS.missingCount} berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK HK.01.07/MENKES/1561/2024.`
+              : 'Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru KMK HK.01.07/MENKES/1561/2024.';
             
             const badge = document.getElementById('tabBadgeMissingCount');
             if (badge) badge.innerText = LIVE_SERVER_MISSING_DOCS.missingCount;
@@ -2589,7 +2556,7 @@
           <div class="max-w-md mx-auto p-3 rounded-xl bg-emerald-50/80 border border-emerald-300 text-center space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-900">Pembobotan Satuan Kredit Profesi (SKP) Kemenkes RI:</div>
             <div class="text-lg font-black text-emerald-950 font-mono">+4.5 SKP PEMBELAJARAN</div>
-            <div class="text-[9px] text-emerald-800">Sesuai KMK HK.01.07/MENKES/1561/2024 &amp; KMK HK.01.07/MENKES/1111/2026</div>
+            <div class="text-[9px] text-emerald-800">Sesuai KMK HK.01.07/MENKES/1561/2024</div>
           </div>
 
           <!-- Dual Signatures & QR -->
@@ -2916,7 +2883,7 @@
             SURAT KETERANGAN LEGALISASI DOKUMEN BUKTI RESMI
           </h1>
           <div class="text-xs font-mono font-bold text-slate-700">Berkas: ${cleanFile.toUpperCase()}</div>
-          <div class="text-[10px] text-slate-500 italic">Arsip Bukti Kredensial &amp; Capaian SKP Sesuai KMK 1561/2024 &amp; 1111/2026</div>
+          <div class="text-[10px] text-slate-500 italic">Arsip Bukti Kredensial &amp; Capaian SKP Sesuai KMK HK.01.07/MENKES/1561/2024</div>
         </div>
 
         <div class="space-y-4 font-sans text-xs leading-relaxed text-slate-800 mt-4">

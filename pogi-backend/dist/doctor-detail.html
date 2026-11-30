@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1">
+  <meta name="csrf-token" content="D2cQhVuPySAQZvlElwYrSFzzyx380IwuN135tc9K">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -295,6 +295,10 @@
           <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
           <span>User &amp; Hak Akses</span>
         </a>
+        <a href="/manage?tab=settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">tune</span>
+          <span>Regulasi &amp; Persentase SKP</span>
+        </a>
               </nav>
     </div>
       </div>
@@ -381,7 +385,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                 <div class="text-[11px] text-slate-500 mt-0.5">158 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                <div class="text-[9px] text-slate-400 mt-1 font-mono">2 jam yang lalu</div>
+                <div class="text-[9px] text-slate-400 mt-1 font-mono">3 jam yang lalu</div>
               </div>
             </div>
           </div>
@@ -554,19 +558,16 @@
       </div>
     </div>
 
-    <!-- 3 SUBBIDANG SKP MANDATORI & FLEKSIBILITAS (KMK 1561/2024 & KMK 1111/2026) -->
+    <!-- 3 SUBBIDANG SKP MANDATORI (KMK HK.01.07/MENKES/1561/2024) -->
     <div>
       <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-base font-black text-slate-900">Pemenuhan Subbidang SKP Mandatori (160 SKP / 5 Tahun)
-            </h2>
+            <h2 class="text-base font-black text-slate-900">Pemenuhan 3 Poin Penilaian SKP (160 SKP / 5 Tahun)</h2>
             <span
-              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#16b3ac] border border-emerald-200">KMK
-              1561/2024 &amp; 1111/2026</span>
+              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#16b3ac] border border-emerald-200">KMK HK.01.07/MENKES/1561/2024</span>
           </div>
-          <p class="text-xs text-slate-500">Standar resmi Kemenkes: Pelayanan 35% (56 SKP), Pengabdian 5% (8 SKP),
-            Pembelajaran 45% (72 SKP), &amp; Fleksibilitas 15% (24 SKP)</p>
+          <p class="text-xs text-slate-500">Standar resmi Kemenkes RI: Pelayanan 35% (min. 56 SKP), Pengabdian 5% (min. 8 SKP), &amp; Pembelajaran 45% (min. 72 SKP)</p>
         </div>
         <div class="text-left sm:text-right shrink-0">
           <span class="text-xs font-bold text-slate-400">Target Kuartal (Q4):</span>
@@ -574,7 +575,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3.5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         <!-- 1. Pelayanan (35% = 56 SKP) -->
         <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
           <div class="flex items-center justify-between">
@@ -662,36 +663,6 @@
           </div>
           <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 truncate">
             Simposium PIT POGI, Workshop USG.
-          </div>
-        </div>
-
-        <!-- 4. Fleksibilitas (15% = 24 SKP) -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div
-                class="w-8 h-8 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-bold">
-                <span class="material-symbols-outlined text-base">auto_awesome</span>
-              </div>
-              <div>
-                <h3 class="font-black text-xs text-slate-900">4. Fleksibilitas</h3>
-                <div class="text-[10px] text-slate-400">15% (24 SKP Bebas)</div>
-              </div>
-            </div>
-            <span id="badgeFleksibilitas"
-              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-purple-50 text-purple-700 border border-purple-200">8%</span>
-          </div>
-          <div class="flex items-baseline justify-between text-xs">
-            <span class="text-slate-500 text-[11px]">Realisasi:</span>
-            <span class="text-base font-black text-purple-950"><span id="valFleksibilitas">2</span> <span
-                class="text-xs font-normal text-slate-400">/ 24 SKP</span></span>
-          </div>
-          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="barFleksibilitas" class="bg-purple-500 h-2 rounded-full transition-all duration-500"
-              style="width: 8%"></div>
-          </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 truncate">
-            Kombinasi bebas 3 ranah pelengkap 160 SKP.
           </div>
         </div>
       </div>
@@ -808,7 +779,7 @@
             <span>Daftar Kewajiban Dokumen &amp; Status Pelacakan Sistem:</span>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black shrink-0" title="Berdasarkan Keputusan Menteri Kesehatan RI terbaru">
               <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
-              Standar Regulasi Baru: KMK 1561/2024 &amp; KMK 1111/2026
+              Standar Regulasi: KMK HK.01.07/MENKES/1561/2024
             </span>
           </div>
 
@@ -1184,7 +1155,7 @@
     const LIVE_SERVER_DOCUMENTS = [{"id":"6de31f53-db30-4e6d-8a27-5e179efd137a","filename":"Sertifikat_Workshop_Maternal.pdf","name":"Sertifikat_Workshop_Maternal.pdf","category":"Pembelajaran","domain":"Pembelajaran","skpValue":8,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1BZIJz9X00000050\/view?usp=sharing","size":"2.4 MB","uploadedInternal":"30 Nov 2026, 10.10 WIB","uploadedKemenkes":"30 Nov 2026, 10.10 WIB","createdAt":"30 Nov 2026"}];
     const LIVE_SERVER_PERIOD = {"id":"72a9c068-bf25-418d-85fb-630a61008d4e","doctor_id":"012eb9b4-7667-4b47-9e9d-a48738f3385f","cycle_number":1,"start_date":"2022-03-01","end_date":"2027-03-01","target_total_credits":"160.00","target_pembelajaran_credits":"72.00","target_pelayanan_credits":"56.00","target_pengabdian_credits":"8.00","target_flexibility_credits":"24.00","achieved_pembelajaran_credits":"8.00","achieved_pelayanan_credits":"32.00","achieved_pengabdian_credits":"10.00","achieved_total_credits":"50.00","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42"};
     const LIVE_SERVER_ENTRIES = [{"id":"d168fca7-3258-4160-8383-3f35953c4451","title":"Pengajuan Verifikasi Bukti Fisik Webinar Obgyn","category":"Pembelajaran","domain":"Pembelajaran","date":"18 Nov 2026","credit":0.5,"credits":0.5,"organizer":"RS Panti Wilasa","status":"NOT_SUBMITTED","statusLabel":"Belum Ada Berkas","statusClass":"bg-slate-100 text-slate-600 border border-slate-200","has_document":false,"eventId":null},{"id":"2d62ded3-5ccd-4a83-938f-3c43a1fb83f0","title":"Bakti Sosial \u0026 Penyuluhan Deteksi Dini Kanker Serviks","category":"Pengabdian","domain":"Pengabdian","date":"10 Nov 2026","credit":10,"credits":10,"organizer":"RS Panti Wilasa","status":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":false,"eventId":null},{"id":"67f75d9e-7c17-4943-8066-635ac6da7bae","title":"Logbook Tindakan \u0026 Pelayanan Klinis Pasien Obgyn","category":"Pelayanan","domain":"Pelayanan","date":"01 Nov 2026","credit":32,"credits":32,"organizer":"RS Panti Wilasa","status":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":false,"eventId":null},{"id":"bcf12639-a845-4c8b-927c-2aa809338629","title":"Partisipasi Simposium \u0026 Workshop Maternal","category":"Pembelajaran","domain":"Pembelajaran","date":"15 Oct 2026","credit":8,"credits":8,"organizer":"RS Panti Wilasa","status":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"02fe4db4"}];
-    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"missingCount":2,"summary":"Terdeteksi 2 berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK 1561\/2024 \u0026 KMK 1111\/2026.","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal 56 SKP (KMK 1561\/2024)"},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal 8 SKP)"}]};
+    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"missingCount":2,"summary":"Terdeteksi 2 berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK HK.01.07\/MENKES\/1561\/2024.","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal 56 SKP (KMK 1561\/2024)"},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal 8 SKP)"}]};
 
     let activeDoctor = null;
     let currentDetailTab = 'logbook';
@@ -1487,7 +1458,7 @@
         }
       }
 
-      // Subbidang Values (KMK HK.01.07/MENKES/1561/2024 & KMK HK.01.07/MENKES/1111/2026)
+      // Subbidang Values (KMK HK.01.07/MENKES/1561/2024)
       const targetPel = 56;
       const targetPeng = 8;
       const targetPemb = 72;
@@ -1992,7 +1963,7 @@
         ? detector.hasMissing 
         : ((detector.missingCount > 0) || (detector.items && detector.items.length > 0));
       const summaryText = detector.summary || (hasMissing 
-        ? `Terdeteksi <strong>${detector.missingCount || detector.items.length} berkas bukti wajib</strong> belum lengkap di repositori cloud berdasarkan standar KMK 1561/2024 &amp; KMK 1111/2026.`
+        ? `Terdeteksi <strong>${detector.missingCount || detector.items.length} berkas bukti wajib</strong> belum lengkap di repositori cloud berdasarkan standar KMK HK.01.07/MENKES/1561/2024.`
         : 'Tidak ada kekurangan berkas bukti SKP untuk dokter ini.');
 
       if (alertBox) {
@@ -2003,7 +1974,7 @@
               <div class="flex items-start gap-2.5">
                 <span class="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">warning</span>
                 <div>
-                  <h4 class="font-extrabold text-amber-900 text-sm">Peringatan: Missing Document Detector Aktif (Standar Baru KMK 1561/2024 &amp; KMK 1111/2026)</h4>
+                  <h4 class="font-extrabold text-amber-900 text-sm">Peringatan: Missing Document Detector Aktif (Standar Resmi KMK HK.01.07/MENKES/1561/2024)</h4>
                   <p class="text-amber-800 text-xs mt-1 leading-relaxed">
                     ${summaryText} Berkas bukti fisik yang berstatus <strong>NOT_SUBMITTED</strong> atau <strong>REJECTED</strong> wajib disimpan di cloud internal sebelum batas akhir (*cutoff*) penagihan bulanan.
                   </p>
@@ -2321,7 +2292,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1',
+          'X-CSRF-TOKEN': 'D2cQhVuPySAQZvlElwYrSFzzyx380IwuN135tc9K',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -2344,8 +2315,8 @@
             LIVE_SERVER_MISSING_DOCS.missingCount = LIVE_SERVER_MISSING_DOCS.items.length;
             LIVE_SERVER_MISSING_DOCS.hasMissing = LIVE_SERVER_MISSING_DOCS.missingCount > 0;
             LIVE_SERVER_MISSING_DOCS.summary = LIVE_SERVER_MISSING_DOCS.hasMissing
-              ? `Terdeteksi ${LIVE_SERVER_MISSING_DOCS.missingCount} berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK 1561/2024 & KMK 1111/2026.`
-              : 'Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru KMK 1561/2024 & KMK 1111/2026.';
+              ? `Terdeteksi ${LIVE_SERVER_MISSING_DOCS.missingCount} berkas bukti wajib yang belum lengkap berdasarkan standar terbaru KMK HK.01.07/MENKES/1561/2024.`
+              : 'Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru KMK HK.01.07/MENKES/1561/2024.';
             
             const badge = document.getElementById('tabBadgeMissingCount');
             if (badge) badge.innerText = LIVE_SERVER_MISSING_DOCS.missingCount;
@@ -2448,7 +2419,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1',
+          'X-CSRF-TOKEN': 'D2cQhVuPySAQZvlElwYrSFzzyx380IwuN135tc9K',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -2482,7 +2453,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1',
+          'X-CSRF-TOKEN': 'D2cQhVuPySAQZvlElwYrSFzzyx380IwuN135tc9K',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -2931,7 +2902,7 @@
           <div class="max-w-md mx-auto p-3 rounded-xl bg-emerald-50/80 border border-emerald-300 text-center space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-900">Pembobotan Satuan Kredit Profesi (SKP) Kemenkes RI:</div>
             <div class="text-lg font-black text-emerald-950 font-mono">+4.5 SKP PEMBELAJARAN</div>
-            <div class="text-[9px] text-emerald-800">Sesuai KMK HK.01.07/MENKES/1561/2024 &amp; KMK HK.01.07/MENKES/1111/2026</div>
+            <div class="text-[9px] text-emerald-800">Sesuai KMK HK.01.07/MENKES/1561/2024</div>
           </div>
 
           <!-- Dual Signatures & QR -->
@@ -3258,7 +3229,7 @@
             SURAT KETERANGAN LEGALISASI DOKUMEN BUKTI RESMI
           </h1>
           <div class="text-xs font-mono font-bold text-slate-700">Berkas: ${cleanFile.toUpperCase()}</div>
-          <div class="text-[10px] text-slate-500 italic">Arsip Bukti Kredensial &amp; Capaian SKP Sesuai KMK 1561/2024 &amp; 1111/2026</div>
+          <div class="text-[10px] text-slate-500 italic">Arsip Bukti Kredensial &amp; Capaian SKP Sesuai KMK HK.01.07/MENKES/1561/2024</div>
         </div>
 
         <div class="space-y-4 font-sans text-xs leading-relaxed text-slate-800 mt-4">
@@ -3430,7 +3401,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '5LZd0z4FTjQ3Nw8T3JQWj0bLLG0MuD3Wn2Onaoj1',
+          'X-CSRF-TOKEN': 'D2cQhVuPySAQZvlElwYrSFzzyx380IwuN135tc9K',
           'Accept': 'application/json'
         }
       })

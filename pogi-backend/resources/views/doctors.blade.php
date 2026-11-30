@@ -168,7 +168,7 @@
     avatarText="DR"
     closeAction="closeDoctorModal()"
   >
-    <!-- 3 Subbidang Progress Cards in Modal (KMK 1561/2024 & KMK 1111/2026) -->
+    <!-- 3 Subbidang Progress Cards in Modal (KMK HK.01.07/MENKES/1561/2024) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
       <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100/90 shadow-2xs">
         <div class="text-[10px] text-sky-800 font-bold uppercase tracking-wider">1. Pelayanan (35%)</div>

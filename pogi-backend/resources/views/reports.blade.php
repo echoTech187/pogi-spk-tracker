@@ -21,7 +21,7 @@
           <span>Laporan Bulanan &amp; Kepatuhan SKP</span>
         </h1>
         <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
-          Pengelolaan dan Penginputan Data Satuan Kredit Profesi (SKP) Dokter Spesialis Obstetri &amp; Ginekologi mengacu pada KMK HK.01.07/MENKES/1561/2024 &amp; KMK HK.01.07/MENKES/1111/2026. Laporan resmi berkas &amp; lampiran penagihan invoice.
+          Pengelolaan dan Penginputan Data Satuan Kredit Profesi (SKP) Dokter Spesialis Obstetri &amp; Ginekologi mengacu pada KMK HK.01.07/MENKES/1561/2024 (3 Poin Penilaian: Pelayanan, Pembelajaran, Pengabdian). Laporan resmi berkas &amp; lampiran penagihan invoice.
         </p>
       </div>
 
