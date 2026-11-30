@@ -699,7 +699,7 @@
                 <td class="py-3 px-4">
                   <div class="font-bold text-slate-900 text-xs">${d.name}</div>
                   <div class="text-[10px] text-slate-400 font-mono mt-0.5 flex items-center gap-1.5">
-                    <span>${d.nik || '-'}</span>
+                    <span>STR: ${d.strNumber || '-'}</span>
                     <span class="text-slate-300">&bull;</span>
                     <span class="text-indigo-600 font-semibold font-sans" title="PIC Admin Binaan">PIC: ${d.assignedTo || 'Belum Ditentukan'}</span>
                   </div>
@@ -771,7 +771,7 @@
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <div class="font-bold text-slate-900 text-xs leading-snug">${d.name}</div>
-                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">${d.nik || '-'}</div>
+                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">STR: ${d.strNumber || '-'}</div>
                   </div>
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${stats.isComplete ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'} shrink-0">
                     ${stats.isComplete ? 'Complete' : 'Incomplete'}

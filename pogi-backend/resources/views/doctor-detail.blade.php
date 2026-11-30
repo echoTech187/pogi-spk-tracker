@@ -63,7 +63,6 @@
       $pctPeng = min(100, round(($peng / max(1, $targetPeng)) * 100));
       $pctPemb = min(100, round(($pemb / max(1, $targetPemb)) * 100));
       $pctFleks = $targetFleks > 0 ? min(100, round(($achievedFleks / $targetFleks) * 100)) : 100;
-      $nikFormatted = $doctor?->nik_hash ? '32' . substr($doctor->nik_hash, 0, 14) : ($doctor?->str_number ?? '-');
     @endphp
 
     <!-- DOCTOR PROFILE HERO CARD -->
@@ -147,16 +146,11 @@
       </div>
 
       <!-- Doctor Metadata Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
         <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
           <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Nomor STR (Kemenkes)</div>
           <div id="doctorStr" class="font-extrabold text-slate-900 mt-1 font-mono break-all text-xs sm:text-sm">{{ $doctor->str_number ?? '-' }}</div>
           <div class="text-[10px] text-emerald-600 font-semibold mt-0.5">&bull; Habis: {{ $doctor?->sip_expiry_date ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->format('d M Y') : '-' }}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-          <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">NIK / Kependudukan</div>
-          <div id="doctorNik" class="font-extrabold text-slate-900 mt-1 font-mono break-all text-xs sm:text-sm">{{ $nikFormatted }}</div>
-          <div class="text-[10px] text-slate-500 font-semibold mt-0.5">Dukcapil Valid</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
           <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Cabang POGI</div>
@@ -168,7 +162,7 @@
           <div id="doctorHospital" class="font-extrabold text-slate-900 mt-1 text-xs sm:text-sm break-words leading-tight">{{ $doctor->institution_name ?? 'RS Jejaring POGI' }}</div>
           <div class="text-[10px] text-[#16b3ac] font-semibold mt-0.5">SIP Terbit Aktif</div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100 flex flex-col justify-between col-span-1 sm:col-span-2 lg:col-span-1">
+        <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100 flex flex-col justify-between">
           <div>
             <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">PIC Admin Binaan</div>
             <div id="doctorPicCardName" class="font-extrabold text-slate-900 mt-1 text-xs sm:text-sm break-words">{{ $doctor->assigned_pic_name ?? 'Belum Ditentukan' }}</div>
