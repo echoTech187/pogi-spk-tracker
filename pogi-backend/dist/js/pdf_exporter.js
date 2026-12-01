@@ -642,13 +642,21 @@ const PogiPdfExporter = {
   </div>
 
   <script>
+    let hasPrinted = false;
+    let fallbackTimer = null;
     function triggerPrint() {
+      if (hasPrinted) return;
+      hasPrinted = true;
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
       window.focus();
       window.print();
     }
     window.onload = function() {
       const imgs = document.images;
-      let len = imgs.length;
+      const len = imgs.length;
       let loaded = 0;
       if (len === 0) {
         setTimeout(triggerPrint, 300);
@@ -668,8 +676,8 @@ const PogiPdfExporter = {
           imgs[i].addEventListener('error', checkAllLoaded);
         }
       }
-      // Safety fallback
-      setTimeout(triggerPrint, 1200);
+      // Safety fallback hanya dijalankan jika load gambar melewati 1200ms
+      fallbackTimer = setTimeout(triggerPrint, 1200);
     };
   </script>
 </body>
