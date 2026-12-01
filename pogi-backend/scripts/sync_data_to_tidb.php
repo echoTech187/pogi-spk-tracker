@@ -46,15 +46,21 @@ $localPdo = new PDO("mysql:host={$localHost};port={$localPort};dbname={$localDb}
 ]);
 
 // Koneksi TiDB Cloud
-$tidbPdo = new PDO("mysql:host={$tidbHost};port={$tidbPort};dbname={$tidbDb};charset=utf8mb4", $tidbUser, $tidbPass, [
-    PDO::MYSQL_ATTR_SSL_CA               => true,
-    PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
-    PDO::ATTR_ERRMODE                    => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE         => PDO::FETCH_ASSOC,
-    PDO::ATTR_TIMEOUT                    => 120,
-]);
-$tidbPdo->exec("SET wait_timeout=300");
-$tidbPdo->exec("SET interactive_timeout=300");
+$connectTidb = function () use ($tidbHost, $tidbPort, $tidbDb, $tidbUser, $tidbPass): PDO {
+    $pdo = new PDO("mysql:host={$tidbHost};port={$tidbPort};dbname={$tidbDb};charset=utf8mb4", $tidbUser, $tidbPass, [
+        PDO::MYSQL_ATTR_SSL_CA               => true,
+        PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
+        PDO::ATTR_ERRMODE                    => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE         => PDO::FETCH_ASSOC,
+        PDO::ATTR_TIMEOUT                    => 120,
+    ]);
+    $pdo->exec("SET wait_timeout=300");
+    $pdo->exec("SET interactive_timeout=300");
+    $pdo->exec("SET FOREIGN_KEY_CHECKS = 0;");
+    return $pdo;
+};
+
+$tidbPdo = $connectTidb();
 
 echo "1. Terhubung ke Local MySQL dan TiDB Cloud.\n";
 
@@ -108,7 +114,7 @@ $tables = [
     'wa_message_queue',
 ];
 
-$CHUNK = 100; // commit per 100 rows agar tidak timeout TiDB
+$CHUNK = 100; // batch multi-row insert per 100 rows agar super cepat dan tidak timeout TiDB
 
 $tidbPdo->exec("SET FOREIGN_KEY_CHECKS = 0;");
 
@@ -129,12 +135,11 @@ foreach ($tables as $table) {
     }
 
     // Ambil kolom dari local (pakai LIMIT 1 agar ringan)
-    $sampleRow = $localPdo->query("SELECT * FROM `{$table}` LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    $sampleRow    = $localPdo->query("SELECT * FROM `{$table}` LIMIT 1")->fetch(PDO::FETCH_ASSOC);
     $columns      = array_keys($sampleRow);
     $colList      = implode('`, `', $columns);
-    $placeholders = implode(', ', array_fill(0, count($columns), '?'));
-    $sql          = "INSERT INTO `{$table}` (`{$colList}`) VALUES ({$placeholders})";
-    $insertStmt   = $tidbPdo->prepare($sql);
+    $rowHolder    = '(' . implode(', ', array_fill(0, count($columns), '?')) . ')';
+    $orderClause  = in_array('id', $columns, true) ? ' ORDER BY `id`' : '';
 
     $offset    = 0;
     $inserted  = 0;
@@ -142,19 +147,38 @@ foreach ($tables as $table) {
     while ($offset < $total) {
         // Ambil chunk dari local MySQL
         $chunkRows = $localPdo
-            ->query("SELECT * FROM `{$table}` LIMIT {$CHUNK} OFFSET {$offset}")
+            ->query("SELECT * FROM `{$table}`{$orderClause} LIMIT {$CHUNK} OFFSET {$offset}")
             ->fetchAll(PDO::FETCH_ASSOC);
 
         if (empty($chunkRows)) break;
 
-        // Insert chunk ke TiDB dalam 1 transaksi
-        $tidbPdo->beginTransaction();
+        $placeholders = implode(', ', array_fill(0, count($chunkRows), $rowHolder));
+        $sql          = "INSERT INTO `{$table}` (`{$colList}`) VALUES {$placeholders}";
+        $params       = [];
         foreach ($chunkRows as $row) {
-            $insertStmt->execute(array_values($row));
-            $inserted++;
+            foreach ($row as $val) {
+                $params[] = $val;
+            }
         }
-        $tidbPdo->commit();
 
+        // Insert batch ke TiDB (dengan retry 1x jika koneksi SSL terputus)
+        $attempts = 0;
+        while (true) {
+            try {
+                $stmt = $tidbPdo->prepare($sql);
+                $stmt->execute($params);
+                break;
+            } catch (PDOException $e) {
+                $attempts++;
+                if ($attempts >= 2) {
+                    throw $e;
+                }
+                echo "[reconnect]";
+                $tidbPdo = $connectTidb();
+            }
+        }
+
+        $inserted += count($chunkRows);
         $offset += count($chunkRows);
         echo "."; // progress dot per chunk
         flush();
