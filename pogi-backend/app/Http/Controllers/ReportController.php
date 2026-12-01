@@ -276,6 +276,7 @@ class ReportController extends Controller
 
         $pdfContext = [
             'metrics' => $metrics,
+            'regulation' => $regSettings->toArray(),
             'totalRecords' => $totalRecords,
             'domainBreakdown' => $domainBreakdown,
             'topDoctors' => $topDoctors,

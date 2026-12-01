@@ -1257,6 +1257,7 @@ function printOfficialSkpReportPdf(monthName) {
   const monthlyList = (typeof window !== 'undefined' && Array.isArray(window.LIVE_MONTHLY_DATA)) ? window.LIVE_MONTHLY_DATA : [];
   const ctx = (typeof window !== 'undefined' && window.LIVE_REPORT_PDF_CONTEXT) ? window.LIVE_REPORT_PDF_CONTEXT : {};
   const metrics = ctx.metrics || {};
+  const reg = ctx.regulation || {};
   const breakdown = ctx.domainBreakdown || {};
 
   const selected = findMonthlyReportEntry(monthlyList, monthName) || {
@@ -1272,10 +1273,15 @@ function printOfficialSkpReportPdf(monthName) {
   };
 
   const period = selected.name || monthName || 'Periode Berjalan';
-  const totalDocs = Number(metrics.total_doctors || 0);
-  const tPeng = (totalDocs * 8 / 60).toFixed(1);
-  const tPel = (totalDocs * 56 / 60).toFixed(1);
-  const tPemb = (totalDocs * 72 / 60).toFixed(1);
+  const totalDocs = Number(selected.total_doctors ?? metrics.total_doctors ?? 0);
+  const regTotal = Number(reg.target_total_credits || 160);
+  const regPel = Number(reg.target_pelayanan_credits || 96);
+  const regPeng = Number(reg.target_pengabdian_credits || 3.2);
+  const regPemb = Number(reg.target_pembelajaran_credits || 32);
+
+  const tPeng = Number(selected.target_peng ?? (totalDocs * regPeng / 60)).toFixed(1);
+  const tPel = Number(selected.target_pel ?? (totalDocs * regPel / 60)).toFixed(1);
+  const tPemb = Number(selected.target_pemb ?? (totalDocs * regPemb / 60)).toFixed(1);
   const tTot = Number(selected.target || 0).toFixed(1);
 
   const rPeng = Number(selected.peng || 0).toFixed(1);
@@ -1300,7 +1306,7 @@ function printOfficialSkpReportPdf(monthName) {
   }
 
   const doc = new JsPdf({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-  const docCode = 'POGI-SKP-REP-' + period.replace(/[^a-zA-Z0-9]/g, '') + '-2026';
+  const docCode = 'POGI-SKP-REP-' + period.replace(/[^a-zA-Z0-9]/g, '');
 
   // 1. DRAW WATERMARK FIRST SO IT LIES UNDER THE TEXT & TABLES
   drawJsPdfWatermarkUnderlay(doc);
@@ -1308,7 +1314,7 @@ function printOfficialSkpReportPdf(monthName) {
   // 2. FORMAL KOP SURAT WITH DUAL LOGOS (POGI & SPRIN)
   drawJsPdfFormalKop(
     doc,
-    'OFFICIAL SKP REPORT (STANDAR 160 SKP)',
+    'OFFICIAL SKP REPORT (STANDAR ' + regTotal + ' SKP)',
     'Rekapitulasi Kinerja & Realisasi Pemenuhan Ranah SKP Dokter Spesialis Obgyn',
     period,
     docCode
@@ -1325,9 +1331,9 @@ function printOfficialSkpReportPdf(monthName) {
     margin: { left: 40, right: 40 },
     head: [['Ranah Kredensial SKP', 'Target Wajib', 'Realisasi Saat Ini', 'Persentase Capaian']],
     body: [
-      ['Pengabdian Masyarakat (Min. 8 SKP / 5 Thn)', tPeng + ' SKP', rPeng + ' SKP', pct(rPeng, tPeng)],
-      ['Pelayanan Pasien & Klinis (Min. 56 SKP / 5 Thn)', tPel + ' SKP', rPel + ' SKP', pct(rPel, tPel)],
-      ['Pembelajaran Ilmiah & Seminar (Min. 72 SKP / 5 Thn)', tPemb + ' SKP', rPemb + ' SKP', pct(rPemb, tPemb)],
+      ['Pengabdian Masyarakat (Min. ' + regPeng + ' SKP / 5 Thn)', tPeng + ' SKP', rPeng + ' SKP', pct(rPeng, tPeng)],
+      ['Pelayanan Pasien & Klinis (Min. ' + regPel + ' SKP / 5 Thn)', tPel + ' SKP', rPel + ' SKP', pct(rPel, tPel)],
+      ['Pembelajaran Ilmiah & Seminar (Min. ' + regPemb + ' SKP / 5 Thn)', tPemb + ' SKP', rPemb + ' SKP', pct(rPemb, tPemb)],
       ['Total Akumulasi SKP Wajib Resertifikasi', tTot + ' SKP', rTot + ' SKP', pct(rTot, tTot)]
     ],
     theme: 'grid',
@@ -1405,6 +1411,7 @@ function printOnePogiMonthlyReportPdf(monthName) {
   const monthlyList = (typeof window !== 'undefined' && Array.isArray(window.LIVE_MONTHLY_DATA)) ? window.LIVE_MONTHLY_DATA : [];
   const ctx = (typeof window !== 'undefined' && window.LIVE_REPORT_PDF_CONTEXT) ? window.LIVE_REPORT_PDF_CONTEXT : {};
   const metrics = ctx.metrics || {};
+  const reg = ctx.regulation || {};
   const breakdown = ctx.domainBreakdown || {};
   const topDoctors = Array.isArray(ctx.topDoctors) ? ctx.topDoctors : [];
   const topEvents = Array.isArray(ctx.topEvents) ? ctx.topEvents : [];
@@ -1420,13 +1427,17 @@ function printOnePogiMonthlyReportPdf(monthName) {
   }
 
   const doc = new JsPdf({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-  const docCode = 'POGI-MREP-' + period.replace(/[^a-zA-Z0-9]/g, '') + '-2026';
-  const totalDocs = Number(metrics.total_doctors || 0);
-  const compDocs = Number(metrics.complete_doctors || 0);
-  const incompDocs = Number(metrics.incomplete_doctors || Math.max(0, totalDocs - compDocs));
-  const compRate = Number(metrics.compliance_rate || 0);
+  const docCode = 'POGI-MREP-' + period.replace(/[^a-zA-Z0-9]/g, '');
+  const totalDocs = Number(selected.total_doctors ?? metrics.total_doctors ?? 0);
+  const compDocs = Number(selected.complete ?? metrics.complete_doctors ?? 0);
+  const incompDocs = Number(selected.incomplete ?? metrics.incomplete_doctors ?? Math.max(0, totalDocs - compDocs));
+  const compRate = totalDocs > 0 ? Number(((compDocs / totalDocs) * 100).toFixed(1)) : Number(metrics.compliance_rate || 0);
   const realSkp = Number(selected.real ?? metrics.total_verified_skp ?? 0).toFixed(1);
   const totalRecords = Number(ctx.totalRecords || 0);
+  const regTotal = Number(reg.target_total_credits || 160);
+  const regPel = Number(reg.target_pelayanan_credits || 96);
+  const regPeng = Number(reg.target_pengabdian_credits || 3.2);
+  const regPemb = Number(reg.target_pembelajaran_credits || 32);
 
   // === PAGE 1 ===
   // 1. Watermark FIRST on Page 1 (under the text)
@@ -1453,9 +1464,9 @@ function printOnePogiMonthlyReportPdf(monthName) {
     head: [['Indikator Utama Kredensial', 'Capaian Aktual', 'Keterangan Sistem Plataran Sehat']],
     body: [
       ['Total Dokter Sp.OG Terpantau', totalDocs + ' Dokter', 'Data aktif pada basis data nasional POGI'],
-      ['Dokter Status Complete (160 SKP)', compDocs + ' Dokter (' + compRate + '%)', 'Memenuhi seluruh 3 ranah wajib Kemenkes RI'],
+      ['Dokter Status Complete (' + regTotal + ' SKP)', compDocs + ' Dokter (' + compRate + '%)', 'Memenuhi seluruh 3 ranah wajib Kemenkes RI'],
       ['Dokter Status Incomplete', incompDocs + ' Dokter', 'Dalam pemantauan & tindak lanjut verifikator'],
-      ['Total Kredit SKP Terverifikasi', realSkp + ' SKP', 'Akumulasi periode berjalan ' + period],
+      ['Total Kredit SKP Terverifikasi', realSkp + ' SKP', 'Akumulasi periode ' + period],
       ['Total Entri Logbook SKP Terdaftar', totalRecords + ' Record', 'Tercatat sah pada logbook kredensial']
     ],
     theme: 'grid',
@@ -1478,9 +1489,9 @@ function printOnePogiMonthlyReportPdf(monthName) {
     margin: { left: 40, right: 40 },
     head: [['Ranah Kompetensi', 'Done (SKP)', 'Submitted (SKP)', 'Rejected (SKP)', 'Not Submitted (SKP)']],
     body: [
-      ['Pelayanan Klinis (Min. 56 SKP)', String(stPel.DONE || 0), String(stPel.SUBMITTED || 0), String(stPel.REJECTED || 0), String(stPel.NOT_SUBMITTED || 0)],
-      ['Pengabdian Masyarakat (Min. 8 SKP)', String(stPeng.DONE || 0), String(stPeng.SUBMITTED || 0), String(stPeng.REJECTED || 0), String(stPeng.NOT_SUBMITTED || 0)],
-      ['Pembelajaran Ilmiah (Min. 72 SKP)', String(stPemb.DONE || 0), String(stPemb.SUBMITTED || 0), String(stPemb.REJECTED || 0), String(stPemb.NOT_SUBMITTED || 0)]
+      ['Pelayanan Klinis (Min. ' + regPel + ' SKP)', String(stPel.DONE || 0), String(stPel.SUBMITTED || 0), String(stPel.REJECTED || 0), String(stPel.NOT_SUBMITTED || 0)],
+      ['Pengabdian Masyarakat (Min. ' + regPeng + ' SKP)', String(stPeng.DONE || 0), String(stPeng.SUBMITTED || 0), String(stPeng.REJECTED || 0), String(stPeng.NOT_SUBMITTED || 0)],
+      ['Pembelajaran Ilmiah (Min. ' + regPemb + ' SKP)', String(stPemb.DONE || 0), String(stPemb.SUBMITTED || 0), String(stPemb.REJECTED || 0), String(stPemb.NOT_SUBMITTED || 0)]
     ],
     theme: 'grid',
     styles: { font: 'helvetica', fontSize: 8, cellPadding: 4, fillColor: [255, 255, 255] },
