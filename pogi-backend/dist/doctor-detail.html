@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="qEGbFKgbBkEbiNLNbk7wXoIBnpyPpHQO2eO7BHdu">
+  <meta name="csrf-token" content="PMCqFgDXBsjP2IypXYzGrb9FXzRvCLsBbDZiFlLR">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -928,7 +928,7 @@
 
       <!-- PANE 2: REPOSITORI BERKAS CLOUD (OBJECT STORAGE PER ANGGOTA) -->
       <div id="pane-repository" class="space-y-4 hidden">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
           <div id="repoFilterSummaryCount" class="text-xs font-semibold text-slate-600"></div>
                     <button type="button" onclick="openUploadDoctorDocModal()"
             class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs rbac-write cursor-pointer active:scale-95">
@@ -1349,7 +1349,7 @@
     const LIVE_SERVER_DOCUMENTS = [{"id":"436870ff-74c5-4b0c-acfc-01340471d3fc","filename":"Sertifikat_Webinar_Pending_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Sertifikat_Webinar_Pending_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pembelajaran","domain":"Pembelajaran","cycle_year":1,"skpValue":3.5,"status":"SUBMITTED","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pend0xyz\/view?usp=sharing","size":"1.8 MB","uploadedInternal":"28 Nov 2026, 10.10 WIB","uploadedKemenkes":"Menunggu Sinkronisasi","createdAt":"28 Nov 2026"},{"id":"8adf314e-3cec-417f-ae55-328874aa7853","filename":"SuratTugas_Baksos_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"SuratTugas_Baksos_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pengabdian","domain":"Pengabdian","cycle_year":1,"skpValue":1,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1peng0yr1qwe\/view?usp=sharing","size":"1 MB","uploadedInternal":"21 Nov 2026, 00.00 WIB","uploadedKemenkes":"21 Nov 2026, 00.00 WIB","createdAt":"21 Nov 2026"},{"id":"13996a9b-248a-4e35-858c-b414e7f1c9f1","filename":"Sertifikat_Simposium_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Sertifikat_Simposium_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pembelajaran","domain":"Pembelajaran","cycle_year":1,"skpValue":6,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pemb0yr1xyz\/view?usp=sharing","size":"2.2 MB","uploadedInternal":"30 Oct 2026, 00.00 WIB","uploadedKemenkes":"30 Oct 2026, 00.00 WIB","createdAt":"30 Oct 2026"},{"id":"62ad4d17-42ec-43a0-aca0-2d09b877911b","filename":"Logbook_Klinis_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Logbook_Klinis_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pelayanan","domain":"Pelayanan","cycle_year":1,"skpValue":12,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pel0yr1abc\/view?usp=sharing","size":"2.8 MB","uploadedInternal":"24 Oct 2026, 00.00 WIB","uploadedKemenkes":"24 Oct 2026, 00.00 WIB","createdAt":"24 Oct 2026"}];
     const LIVE_SERVER_PERIOD = {"id":"72a9c068-bf25-418d-85fb-630a61008d4e","doctor_id":"012eb9b4-7667-4b47-9e9d-a48738f3385f","cycle_number":1,"start_date":"2026-10-04","end_date":"2031-10-04","target_total_credits":"160.00","target_pembelajaran_credits":"32.00","target_pelayanan_credits":"96.00","target_pengabdian_credits":"3.20","target_flexibility_credits":"0.00","achieved_pembelajaran_credits":"6.00","achieved_pelayanan_credits":"12.00","achieved_pengabdian_credits":"1.00","achieved_total_credits":"19.00","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-11-30 10:10:42","updated_at":"2026-12-01 16:20:02"};
     const LIVE_SERVER_ENTRIES = [{"id":"41e567b2-d044-402b-8e74-ea11dcfd7175","title":"Pengajuan Verifikasi Bukti Fisik Webinar Obgyn (Tahun Berjalan)","category":"Pembelajaran","domain":"Pembelajaran","date":"28 Nov 2026","raw_date":"2026-11-28","cycle_year":1,"credit":3.5,"credits":3.5,"organizer":"RS Panti Wilasa","status":"PENDING","rawStatus":"SUBMITTED","statusLabel":"Menunggu Verifikasi","statusClass":"bg-amber-50 text-amber-700 border border-amber-200","has_document":true,"eventId":"5dd05a54"},{"id":"0ffd0ce2-f504-4d3d-ac05-9ab3110732bd","title":"Penyuluhan Program KB \u0026 Deteksi Dini Kanker Serviks (Thn-1)","category":"Pengabdian","domain":"Pengabdian","date":"21 Nov 2026","raw_date":"2026-11-21","cycle_year":1,"credit":1,"credits":1,"organizer":"RS Panti Wilasa","status":"DONE","rawStatus":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"6d88a936"},{"id":"d8f1c273-73b8-424a-9e8d-5d86340748fb","title":"Workshop USG Fetomaternal \u0026 Deteksi Dini Anomali Janin (Thn-1)","category":"Pembelajaran","domain":"Pembelajaran","date":"30 Oct 2026","raw_date":"2026-10-30","cycle_year":1,"credit":6,"credits":6,"organizer":"RS Panti Wilasa","status":"DONE","rawStatus":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"02fe4db4"},{"id":"cc213c98-0d72-4cb3-a4b8-2ce506741ed8","title":"Pelayanan Rawat Jalan \u0026 Poli Kebidanan (Thn-1)","category":"Pelayanan","domain":"Pelayanan","date":"24 Oct 2026","raw_date":"2026-10-24","cycle_year":1,"credit":12,"credits":12,"organizer":"RS Panti Wilasa","status":"DONE","rawStatus":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"a1259655"}];
-    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":false,"missingCount":0,"summary":"Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru KMK No. HK.01.07\/MENKES\/1111\/2026.","items":[]};
+    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":false,"hasShortfall":true,"missingCount":3,"summary":"Terdeteksi 3 kekurangan kredit SKP ranah wajib terhadap standar KMK No. HK.01.07\/MENKES\/1111\/2026. Silakan unggah berkas bukti tambahan.","items":[{"code":"DOC-SKP-01","name":"Tambahan Bukti Pelayanan Klinis (Kurang 84 SKP)","domain":"Pelayanan","isHardMissing":false,"shortfall":84,"status":"Kurang SKP (12\/96)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pelayanan terverifikasi baru 12 dari minimal 96\u2013128 SKP."},{"code":"DOC-SKP-02","name":"Tambahan Sertifikat Pembelajaran Ilmiah (Kurang 26 SKP)","domain":"Pembelajaran","isHardMissing":false,"shortfall":26,"status":"Kurang SKP (6\/32)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru 6 dari minimal 32\u201364 SKP."},{"code":"DOC-SKP-03","name":"Tambahan Bukti Pengabdian Masyarakat (Kurang 2.2 SKP)","domain":"Pengabdian","isHardMissing":false,"shortfall":2.2,"status":"Kurang SKP (1\/3.2)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pengabdian terverifikasi baru 1 dari minimal 3.2\u201316 SKP."}]};
     const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"pct_pelayanan":60,"target_pelayanan_credits":96,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pct_pelayanan":80,"max_pelayanan_credits":128,"max_pct_pembelajaran":40,"max_pembelajaran_credits":64,"max_pct_pengabdian":10,"max_pengabdian_credits":16};
 
     let activeDoctor = null;
@@ -2545,45 +2545,58 @@
 
       // Render Missing Document Detector Box
       const alertBox = document.getElementById('missingDetectorAlertBox');
-      const hasMissing = detector.hasMissing !== undefined 
-        ? detector.hasMissing 
-        : ((detector.missingCount > 0) || (detector.items && detector.items.length > 0));
+      const detectorItems = Array.isArray(detector.items) ? detector.items : [];
+      const hasMissing = !!detector.hasMissing;
+      const hasAnyIssue = hasMissing || detectorItems.length > 0;
+      const CAN_UPLOAD_DOC = true;
       const activeRegName = (window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.regulation_name) || 'KMK No. HK.01.07/MENKES/1111/2026';
-      const summaryText = detector.summary || (hasMissing 
-        ? `Terdeteksi <strong>${detector.missingCount || detector.items.length} berkas bukti wajib</strong> belum lengkap di repositori cloud berdasarkan standar ${activeRegName}.`
-        : 'Tidak ada kekurangan berkas bukti SKP untuk dokter ini.');
+      const summaryText = detector.summary || (hasAnyIssue
+        ? `Terdeteksi <strong>${detector.missingCount || detectorItems.length} item kekurangan berkas / kredit SKP</strong> berdasarkan standar ${activeRegName}.`
+        : `Semua dokumen dan target kredit SKP telah lengkap serta terverifikasi sesuai standar ${activeRegName}.`);
 
       if (alertBox) {
-        if (hasMissing) {
+        if (hasAnyIssue) {
+          const alertTitle = hasMissing
+            ? `Peringatan: Missing Document Detector Aktif (Standar Resmi ${activeRegName})`
+            : `Perhatian: Kekurangan Kredit SKP Terdeteksi — Perlu Tambahan Berkas (${activeRegName})`;
+          const firstItem = detectorItems[0];
           alertBox.className = 'p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs space-y-2';
           alertBox.innerHTML = `
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="flex items-start gap-2.5">
                 <span class="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">warning</span>
                 <div>
-                  <h4 class="font-extrabold text-amber-900 text-sm">Peringatan: Missing Document Detector Aktif (Standar Resmi ${activeRegName})</h4>
+                  <h4 class="font-extrabold text-amber-900 text-sm">${alertTitle}</h4>
                   <p class="text-amber-800 text-xs mt-1 leading-relaxed">
-                    ${summaryText} Berkas bukti fisik yang berstatus <strong>NOT_SUBMITTED</strong> atau <strong>REJECTED</strong> wajib disimpan di cloud internal sebelum batas akhir (*cutoff*) penagihan bulanan.
+                    ${summaryText} Unggah berkas bukti baru agar seluruh ranah SKP terpenuhi sesuai target ${activeRegName}.
                   </p>
                 </div>
               </div>
-              <button type="button" onclick="${detector.items && detector.items[0] ? `openUploadDoctorDocModal('${detector.items[0].domain}', '${(detector.items[0].name || '').replace(/'/g, "\\'")}', '${detector.items[0].code}')` : `openUploadDoctorDocModal()`}" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shrink-0 transition flex items-center gap-1.5 shadow-xs rbac-write cursor-pointer">
+              ${CAN_UPLOAD_DOC ? `
+              <button type="button" onclick="${firstItem ? `openUploadDoctorDocModal('${firstItem.domain}', '${(firstItem.name || '').replace(/'/g, "\\'")}', '${firstItem.code}')` : `openUploadDoctorDocModal()`}" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shrink-0 transition flex items-center gap-1.5 shadow-xs rbac-write cursor-pointer">
                 <span class="material-symbols-outlined text-sm">add_circle</span>
                 <span>Unggah Berkas Susulan</span>
-              </button>
+              </button>` : ''}
             </div>
           `;
         } else {
           alertBox.className = 'p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs space-y-1';
           alertBox.innerHTML = `
-            <div class="flex items-start sm:items-center gap-2.5">
-              <span class="material-symbols-outlined text-[#16b3ac] text-xl shrink-0 mt-0.5 sm:mt-0">verified_user</span>
-              <div>
-                <h4 class="font-extrabold text-emerald-950 text-sm">Seluruh Dokumen Lengkap &amp; Terverifikasi</h4>
-                <p class="text-emerald-800 text-xs mt-0.5">
-                  ${summaryText} Seluruh berkas bukti fisik telah lengkap tersimpan di repositori cloud dan sinkron dengan standar terbaru Kemenkes RI.
-                </p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-2.5">
+                <span class="material-symbols-outlined text-[#16b3ac] text-xl shrink-0 mt-0.5 sm:mt-0">verified_user</span>
+                <div>
+                  <h4 class="font-extrabold text-emerald-950 text-sm">Seluruh Dokumen Lengkap &amp; Terverifikasi</h4>
+                  <p class="text-emerald-800 text-xs mt-0.5">
+                    ${summaryText}
+                  </p>
+                </div>
               </div>
+              ${CAN_UPLOAD_DOC ? `
+              <button type="button" onclick="openUploadDoctorDocModal()" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs shrink-0 transition flex items-center gap-1.5 shadow-xs rbac-write cursor-pointer">
+                <span class="material-symbols-outlined text-sm">upload_file</span>
+                <span>Unggah Berkas Tambahan</span>
+              </button>` : ''}
             </div>
           `;
         }
@@ -2594,22 +2607,27 @@
       const missingMobileList = document.getElementById('missingDocumentsMobileList');
 
       if (missingMobileList) {
-        if (detector.items.length === 0) {
+        if (detectorItems.length === 0) {
           missingMobileList.innerHTML = `
             <div class="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs text-center">
               <div class="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[#16b3ac] flex items-center justify-center shadow-2xs">
                   <span class="material-symbols-outlined text-xl">verified</span>
                 </div>
-                <div class="font-bold text-xs text-emerald-950">Semua Dokumen Lengkap</div>
+                <div class="font-bold text-xs text-emerald-950">Semua Dokumen &amp; Kredit Ranah Lengkap</div>
                 <p class="text-[11px] text-slate-500 leading-relaxed">
-                  Semua dokumen bukti fisik SKP wajib telah lengkap tersimpan di repositori cloud dan terverifikasi Kemenkes.
+                  Seluruh kebutuhan dokumen bukti dan target SKP wajib telah terpenuhi. Anda tetap dapat mengunggah berkas tambahan bila diperlukan.
                 </p>
+                ${CAN_UPLOAD_DOC ? `
+                <button type="button" onclick="openUploadDoctorDocModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
+                  <span class="material-symbols-outlined text-sm">upload_file</span>
+                  <span>Unggah Berkas Tambahan</span>
+                </button>` : ''}
               </div>
             </div>
           `;
         } else {
-          missingMobileList.innerHTML = detector.items.map(m => `
+          missingMobileList.innerHTML = detectorItems.map(m => `
             <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
@@ -2623,10 +2641,11 @@
               </div>
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${m.domain}</span>
+                ${CAN_UPLOAD_DOC ? `
                 <button type="button" onclick="openUploadDoctorDocModal('${m.domain}', '${(m.name || '').replace(/'/g, "\\'")}', '${m.code}')" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
                   <span class="material-symbols-outlined text-xs">upload</span>
                   <span>Unggah Berkas</span>
-                </button>
+                </button>` : ''}
               </div>
             </div>
           `).join('');
@@ -2634,7 +2653,7 @@
       }
 
       if (missingTbody) {
-        if (detector.items.length === 0) {
+        if (detectorItems.length === 0) {
           missingTbody.innerHTML = `
             <tr>
               <td colspan="6" class="py-12 px-4 text-center">
@@ -2642,26 +2661,32 @@
                   <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-[#16b3ac] flex items-center justify-center shadow-2xs">
                     <span class="material-symbols-outlined text-2xl">verified</span>
                   </div>
-                  <div class="font-bold text-sm text-emerald-950">Semua Dokumen Lengkap</div>
+                  <div class="font-bold text-sm text-emerald-950">Semua Dokumen &amp; Kredit Ranah Lengkap</div>
                   <p class="text-xs text-slate-500 leading-relaxed">
-                    Semua dokumen bukti fisik SKP wajib telah lengkap tersimpan di repositori cloud dan terverifikasi Kemenkes.
+                    Seluruh kebutuhan dokumen bukti dan target SKP wajib telah terpenuhi. Anda tetap dapat mengunggah berkas tambahan bila diperlukan.
                   </p>
+                  ${CAN_UPLOAD_DOC ? `
+                  <button type="button" onclick="openUploadDoctorDocModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
+                    <span class="material-symbols-outlined text-sm">upload_file</span>
+                    <span>Unggah Berkas Tambahan</span>
+                  </button>` : ''}
                 </div>
               </td>
             </tr>
           `;
         } else {
-          missingTbody.innerHTML = detector.items.map(m => `
+          missingTbody.innerHTML = detectorItems.map(m => `
             <tr class="hover:bg-slate-50 transition">
               <td class="py-3 px-3 font-mono font-bold text-slate-700 text-[11px]">${m.code}</td>
               <td class="py-3 px-3 font-bold text-slate-900">${m.name}</td>
               <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${m.domain}</span></td>
               <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${m.statusBadgeClass}">${m.status}</span></td>
-              <td class="py-3 px-3 text-slate-600 max-w-xs truncate">${m.reason}</td>
+              <td class="py-3 px-3 text-slate-600 max-w-xs truncate" title="${(m.reason || '').replace(/"/g, '&quot;')}">${m.reason}</td>
               <td class="py-3 px-3 text-center">
-                <button type="button" onclick="openUploadDoctorDocModal('${m.domain}', '${(m.name || '').replace(/'/g, "\\'")}', '${m.code}')" class="px-2.5 py-1 rounded bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-[11px] transition inline-flex items-center gap-1 shadow-2xs rbac-write cursor-pointer" title="Unggah berkas untuk melengkapi persyaratan ${m.code}">
+                ${CAN_UPLOAD_DOC ? `
+                <button type="button" onclick="openUploadDoctorDocModal('${m.domain}', '${(m.name || '').replace(/'/g, "\\'")}', '${m.code}')" class="px-2.5 py-1 rounded bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-[11px] transition inline-flex items-center gap-1 shadow-2xs rbac-write cursor-pointer" title="Unggah berkas untuk melengkapi ${m.code}">
                   <span class="material-symbols-outlined text-xs">upload</span> Unggah Berkas
-                </button>
+                </button>` : '<span class="text-[11px] text-slate-400">Hanya Lihat</span>'}
               </td>
             </tr>
           `).join('');
@@ -2879,7 +2904,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'qEGbFKgbBkEbiNLNbk7wXoIBnpyPpHQO2eO7BHdu',
+          'X-CSRF-TOKEN': 'PMCqFgDXBsjP2IypXYzGrb9FXzRvCLsBbDZiFlLR',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -2890,21 +2915,23 @@
           // 1. Simpan dokumen ke Repositori Cloud
           LIVE_SERVER_DOCUMENTS.unshift(data.document);
 
-          // 2. Tandai/hilangkan persyaratan dari Missing Document Detector realtime
+          // 2. Tandai/perbarui status Missing Document Detector realtime
           const fulfilledCode = currentFulfillingDocReq ? currentFulfillingDocReq.code : null;
           const fulfilledTitle = currentFulfillingDocReq ? currentFulfillingDocReq.title : null;
           if (typeof LIVE_SERVER_MISSING_DOCS !== 'undefined' && LIVE_SERVER_MISSING_DOCS && LIVE_SERVER_MISSING_DOCS.items) {
             LIVE_SERVER_MISSING_DOCS.items = LIVE_SERVER_MISSING_DOCS.items.filter(item => {
-              if (fulfilledCode && item.code === fulfilledCode) return false;
-              if (item.domain.toLowerCase() === category.toLowerCase()) return false;
+              if (item.isHardMissing && item.domain.toLowerCase() === category.toLowerCase()) return false;
+              if (fulfilledCode && item.isHardMissing && item.code === fulfilledCode) return false;
               return true;
             });
+            LIVE_SERVER_MISSING_DOCS.hasMissing = LIVE_SERVER_MISSING_DOCS.items.some(i => i.isHardMissing);
             LIVE_SERVER_MISSING_DOCS.missingCount = LIVE_SERVER_MISSING_DOCS.items.length;
-            LIVE_SERVER_MISSING_DOCS.hasMissing = LIVE_SERVER_MISSING_DOCS.missingCount > 0;
             const regName = (window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.regulation_name) || 'KMK No. HK.01.07/MENKES/1111/2026';
             LIVE_SERVER_MISSING_DOCS.summary = LIVE_SERVER_MISSING_DOCS.hasMissing
-              ? `Terdeteksi ${LIVE_SERVER_MISSING_DOCS.missingCount} berkas bukti wajib yang belum lengkap berdasarkan standar terbaru ${regName}.`
-              : `Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru ${regName}.`;
+              ? `Terdeteksi kategori berkas wajib yang belum memiliki dokumen bukti (${regName}).`
+              : (LIVE_SERVER_MISSING_DOCS.missingCount > 0
+                ? `Berkas baru telah masuk antrean verifikasi. Masih terdapat ${LIVE_SERVER_MISSING_DOCS.missingCount} ranah dengan kredit di bawah target minimal ${regName}.`
+                : `Semua dokumen dan target kredit SKP telah lengkap serta terverifikasi sesuai standar ${regName}.`);
             
             const badge = document.getElementById('tabBadgeMissingCount');
             if (badge) badge.innerText = LIVE_SERVER_MISSING_DOCS.missingCount;
@@ -2921,6 +2948,7 @@
               title: entryTitle,
               category: category,
               domain: category,
+              cycle_year: (data.entry && data.entry.cycle_year) || currentDoctorCycleYear,
               date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
               credit: skpValue,
               credits: skpValue,
@@ -3007,7 +3035,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'qEGbFKgbBkEbiNLNbk7wXoIBnpyPpHQO2eO7BHdu',
+          'X-CSRF-TOKEN': 'PMCqFgDXBsjP2IypXYzGrb9FXzRvCLsBbDZiFlLR',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3041,7 +3069,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'qEGbFKgbBkEbiNLNbk7wXoIBnpyPpHQO2eO7BHdu',
+          'X-CSRF-TOKEN': 'PMCqFgDXBsjP2IypXYzGrb9FXzRvCLsBbDZiFlLR',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -3994,7 +4022,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'qEGbFKgbBkEbiNLNbk7wXoIBnpyPpHQO2eO7BHdu',
+          'X-CSRF-TOKEN': 'PMCqFgDXBsjP2IypXYzGrb9FXzRvCLsBbDZiFlLR',
           'Accept': 'application/json'
         }
       })

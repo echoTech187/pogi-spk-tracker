@@ -75,7 +75,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
     Route::post('/doctors/{id}/documents', [DoctorController::class, 'uploadDocument'])
         ->name('doctors.upload-doc')
-        ->middleware('role:SUPER_ADMIN,ADMIN_POGI,USER_DOKTER,DOKTER');
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,USER_DOKTER,DOKTER');
     Route::post('/doctors/{id}/documents/{docId}/status', [DoctorController::class, 'updateDocumentStatus'])
         ->name('doctors.update-doc-status')
         ->middleware('role:SUPER_ADMIN,ADMIN_POGI');

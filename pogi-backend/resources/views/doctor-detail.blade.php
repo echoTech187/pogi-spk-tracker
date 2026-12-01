@@ -531,9 +531,14 @@
 
       <!-- PANE 2: REPOSITORI BERKAS CLOUD (OBJECT STORAGE PER ANGGOTA) -->
       <div id="pane-repository" class="space-y-4 hidden">
+        @php
+          $uRoleRaw = Auth::user()?->role;
+          $uRoleStr = $uRoleRaw instanceof \App\Domain\Entities\SystemRole ? $uRoleRaw->value : strtoupper((string) ($uRoleRaw ?? ''));
+          $canUploadDocs = in_array($uRoleStr, ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_POGI', 'USER_DOKTER', 'DOKTER']);
+        @endphp
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
           <div id="repoFilterSummaryCount" class="text-xs font-semibold text-slate-600"></div>
-          @if(in_array(Auth::user()?->role, ['SUPER_ADMIN', 'ADMIN_POGI']))
+          @if($canUploadDocs)
           <button type="button" onclick="openUploadDoctorDocModal()"
             class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs rbac-write cursor-pointer active:scale-95">
             <span class="material-symbols-outlined text-base">upload_file</span>
@@ -2162,45 +2167,58 @@
 
       // Render Missing Document Detector Box
       const alertBox = document.getElementById('missingDetectorAlertBox');
-      const hasMissing = detector.hasMissing !== undefined 
-        ? detector.hasMissing 
-        : ((detector.missingCount > 0) || (detector.items && detector.items.length > 0));
+      const detectorItems = Array.isArray(detector.items) ? detector.items : [];
+      const hasMissing = !!detector.hasMissing;
+      const hasAnyIssue = hasMissing || detectorItems.length > 0;
+      const CAN_UPLOAD_DOC = @json($canUploadDocs ?? false);
       const activeRegName = (window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.regulation_name) || 'KMK No. HK.01.07/MENKES/1111/2026';
-      const summaryText = detector.summary || (hasMissing 
-        ? `Terdeteksi <strong>${detector.missingCount || detector.items.length} berkas bukti wajib</strong> belum lengkap di repositori cloud berdasarkan standar ${activeRegName}.`
-        : 'Tidak ada kekurangan berkas bukti SKP untuk dokter ini.');
+      const summaryText = detector.summary || (hasAnyIssue
+        ? `Terdeteksi <strong>${detector.missingCount || detectorItems.length} item kekurangan berkas / kredit SKP</strong> berdasarkan standar ${activeRegName}.`
+        : `Semua dokumen dan target kredit SKP telah lengkap serta terverifikasi sesuai standar ${activeRegName}.`);
 
       if (alertBox) {
-        if (hasMissing) {
+        if (hasAnyIssue) {
+          const alertTitle = hasMissing
+            ? `Peringatan: Missing Document Detector Aktif (Standar Resmi ${activeRegName})`
+            : `Perhatian: Kekurangan Kredit SKP Terdeteksi — Perlu Tambahan Berkas (${activeRegName})`;
+          const firstItem = detectorItems[0];
           alertBox.className = 'p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs space-y-2';
           alertBox.innerHTML = `
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="flex items-start gap-2.5">
                 <span class="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">warning</span>
                 <div>
-                  <h4 class="font-extrabold text-amber-900 text-sm">Peringatan: Missing Document Detector Aktif (Standar Resmi ${activeRegName})</h4>
+                  <h4 class="font-extrabold text-amber-900 text-sm">${alertTitle}</h4>
                   <p class="text-amber-800 text-xs mt-1 leading-relaxed">
-                    ${summaryText} Berkas bukti fisik yang berstatus <strong>NOT_SUBMITTED</strong> atau <strong>REJECTED</strong> wajib disimpan di cloud internal sebelum batas akhir (*cutoff*) penagihan bulanan.
+                    ${summaryText} Unggah berkas bukti baru agar seluruh ranah SKP terpenuhi sesuai target ${activeRegName}.
                   </p>
                 </div>
               </div>
-              <button type="button" onclick="${detector.items && detector.items[0] ? `openUploadDoctorDocModal('${detector.items[0].domain}', '${(detector.items[0].name || '').replace(/'/g, "\\'")}', '${detector.items[0].code}')` : `openUploadDoctorDocModal()`}" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shrink-0 transition flex items-center gap-1.5 shadow-xs rbac-write cursor-pointer">
+              ${CAN_UPLOAD_DOC ? `
+              <button type="button" onclick="${firstItem ? `openUploadDoctorDocModal('${firstItem.domain}', '${(firstItem.name || '').replace(/'/g, "\\'")}', '${firstItem.code}')` : `openUploadDoctorDocModal()`}" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shrink-0 transition flex items-center gap-1.5 shadow-xs rbac-write cursor-pointer">
                 <span class="material-symbols-outlined text-sm">add_circle</span>
                 <span>Unggah Berkas Susulan</span>
-              </button>
+              </button>` : ''}
             </div>
           `;
         } else {
           alertBox.className = 'p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs space-y-1';
           alertBox.innerHTML = `
-            <div class="flex items-start sm:items-center gap-2.5">
-              <span class="material-symbols-outlined text-[#16b3ac] text-xl shrink-0 mt-0.5 sm:mt-0">verified_user</span>
-              <div>
-                <h4 class="font-extrabold text-emerald-950 text-sm">Seluruh Dokumen Lengkap &amp; Terverifikasi</h4>
-                <p class="text-emerald-800 text-xs mt-0.5">
-                  ${summaryText} Seluruh berkas bukti fisik telah lengkap tersimpan di repositori cloud dan sinkron dengan standar terbaru Kemenkes RI.
-                </p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-2.5">
+                <span class="material-symbols-outlined text-[#16b3ac] text-xl shrink-0 mt-0.5 sm:mt-0">verified_user</span>
+                <div>
+                  <h4 class="font-extrabold text-emerald-950 text-sm">Seluruh Dokumen Lengkap &amp; Terverifikasi</h4>
+                  <p class="text-emerald-800 text-xs mt-0.5">
+                    ${summaryText}
+                  </p>
+                </div>
               </div>
+              ${CAN_UPLOAD_DOC ? `
+              <button type="button" onclick="openUploadDoctorDocModal()" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs shrink-0 transition flex items-center gap-1.5 shadow-xs rbac-write cursor-pointer">
+                <span class="material-symbols-outlined text-sm">upload_file</span>
+                <span>Unggah Berkas Tambahan</span>
+              </button>` : ''}
             </div>
           `;
         }
@@ -2211,22 +2229,27 @@
       const missingMobileList = document.getElementById('missingDocumentsMobileList');
 
       if (missingMobileList) {
-        if (detector.items.length === 0) {
+        if (detectorItems.length === 0) {
           missingMobileList.innerHTML = `
             <div class="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs text-center">
               <div class="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[#16b3ac] flex items-center justify-center shadow-2xs">
                   <span class="material-symbols-outlined text-xl">verified</span>
                 </div>
-                <div class="font-bold text-xs text-emerald-950">Semua Dokumen Lengkap</div>
+                <div class="font-bold text-xs text-emerald-950">Semua Dokumen &amp; Kredit Ranah Lengkap</div>
                 <p class="text-[11px] text-slate-500 leading-relaxed">
-                  Semua dokumen bukti fisik SKP wajib telah lengkap tersimpan di repositori cloud dan terverifikasi Kemenkes.
+                  Seluruh kebutuhan dokumen bukti dan target SKP wajib telah terpenuhi. Anda tetap dapat mengunggah berkas tambahan bila diperlukan.
                 </p>
+                ${CAN_UPLOAD_DOC ? `
+                <button type="button" onclick="openUploadDoctorDocModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
+                  <span class="material-symbols-outlined text-sm">upload_file</span>
+                  <span>Unggah Berkas Tambahan</span>
+                </button>` : ''}
               </div>
             </div>
           `;
         } else {
-          missingMobileList.innerHTML = detector.items.map(m => `
+          missingMobileList.innerHTML = detectorItems.map(m => `
             <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
@@ -2240,10 +2263,11 @@
               </div>
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${m.domain}</span>
+                ${CAN_UPLOAD_DOC ? `
                 <button type="button" onclick="openUploadDoctorDocModal('${m.domain}', '${(m.name || '').replace(/'/g, "\\'")}', '${m.code}')" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
                   <span class="material-symbols-outlined text-xs">upload</span>
                   <span>Unggah Berkas</span>
-                </button>
+                </button>` : ''}
               </div>
             </div>
           `).join('');
@@ -2251,7 +2275,7 @@
       }
 
       if (missingTbody) {
-        if (detector.items.length === 0) {
+        if (detectorItems.length === 0) {
           missingTbody.innerHTML = `
             <tr>
               <td colspan="6" class="py-12 px-4 text-center">
@@ -2259,26 +2283,32 @@
                   <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-[#16b3ac] flex items-center justify-center shadow-2xs">
                     <span class="material-symbols-outlined text-2xl">verified</span>
                   </div>
-                  <div class="font-bold text-sm text-emerald-950">Semua Dokumen Lengkap</div>
+                  <div class="font-bold text-sm text-emerald-950">Semua Dokumen &amp; Kredit Ranah Lengkap</div>
                   <p class="text-xs text-slate-500 leading-relaxed">
-                    Semua dokumen bukti fisik SKP wajib telah lengkap tersimpan di repositori cloud dan terverifikasi Kemenkes.
+                    Seluruh kebutuhan dokumen bukti dan target SKP wajib telah terpenuhi. Anda tetap dapat mengunggah berkas tambahan bila diperlukan.
                   </p>
+                  ${CAN_UPLOAD_DOC ? `
+                  <button type="button" onclick="openUploadDoctorDocModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
+                    <span class="material-symbols-outlined text-sm">upload_file</span>
+                    <span>Unggah Berkas Tambahan</span>
+                  </button>` : ''}
                 </div>
               </td>
             </tr>
           `;
         } else {
-          missingTbody.innerHTML = detector.items.map(m => `
+          missingTbody.innerHTML = detectorItems.map(m => `
             <tr class="hover:bg-slate-50 transition">
               <td class="py-3 px-3 font-mono font-bold text-slate-700 text-[11px]">${m.code}</td>
               <td class="py-3 px-3 font-bold text-slate-900">${m.name}</td>
               <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${m.domain}</span></td>
               <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${m.statusBadgeClass}">${m.status}</span></td>
-              <td class="py-3 px-3 text-slate-600 max-w-xs truncate">${m.reason}</td>
+              <td class="py-3 px-3 text-slate-600 max-w-xs truncate" title="${(m.reason || '').replace(/"/g, '&quot;')}">${m.reason}</td>
               <td class="py-3 px-3 text-center">
-                <button type="button" onclick="openUploadDoctorDocModal('${m.domain}', '${(m.name || '').replace(/'/g, "\\'")}', '${m.code}')" class="px-2.5 py-1 rounded bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-[11px] transition inline-flex items-center gap-1 shadow-2xs rbac-write cursor-pointer" title="Unggah berkas untuk melengkapi persyaratan ${m.code}">
+                ${CAN_UPLOAD_DOC ? `
+                <button type="button" onclick="openUploadDoctorDocModal('${m.domain}', '${(m.name || '').replace(/'/g, "\\'")}', '${m.code}')" class="px-2.5 py-1 rounded bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-[11px] transition inline-flex items-center gap-1 shadow-2xs rbac-write cursor-pointer" title="Unggah berkas untuk melengkapi ${m.code}">
                   <span class="material-symbols-outlined text-xs">upload</span> Unggah Berkas
-                </button>
+                </button>` : '<span class="text-[11px] text-slate-400">Hanya Lihat</span>'}
               </td>
             </tr>
           `).join('');
@@ -2507,21 +2537,23 @@
           // 1. Simpan dokumen ke Repositori Cloud
           LIVE_SERVER_DOCUMENTS.unshift(data.document);
 
-          // 2. Tandai/hilangkan persyaratan dari Missing Document Detector realtime
+          // 2. Tandai/perbarui status Missing Document Detector realtime
           const fulfilledCode = currentFulfillingDocReq ? currentFulfillingDocReq.code : null;
           const fulfilledTitle = currentFulfillingDocReq ? currentFulfillingDocReq.title : null;
           if (typeof LIVE_SERVER_MISSING_DOCS !== 'undefined' && LIVE_SERVER_MISSING_DOCS && LIVE_SERVER_MISSING_DOCS.items) {
             LIVE_SERVER_MISSING_DOCS.items = LIVE_SERVER_MISSING_DOCS.items.filter(item => {
-              if (fulfilledCode && item.code === fulfilledCode) return false;
-              if (item.domain.toLowerCase() === category.toLowerCase()) return false;
+              if (item.isHardMissing && item.domain.toLowerCase() === category.toLowerCase()) return false;
+              if (fulfilledCode && item.isHardMissing && item.code === fulfilledCode) return false;
               return true;
             });
+            LIVE_SERVER_MISSING_DOCS.hasMissing = LIVE_SERVER_MISSING_DOCS.items.some(i => i.isHardMissing);
             LIVE_SERVER_MISSING_DOCS.missingCount = LIVE_SERVER_MISSING_DOCS.items.length;
-            LIVE_SERVER_MISSING_DOCS.hasMissing = LIVE_SERVER_MISSING_DOCS.missingCount > 0;
             const regName = (window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.regulation_name) || 'KMK No. HK.01.07/MENKES/1111/2026';
             LIVE_SERVER_MISSING_DOCS.summary = LIVE_SERVER_MISSING_DOCS.hasMissing
-              ? `Terdeteksi ${LIVE_SERVER_MISSING_DOCS.missingCount} berkas bukti wajib yang belum lengkap berdasarkan standar terbaru ${regName}.`
-              : `Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru ${regName}.`;
+              ? `Terdeteksi kategori berkas wajib yang belum memiliki dokumen bukti (${regName}).`
+              : (LIVE_SERVER_MISSING_DOCS.missingCount > 0
+                ? `Berkas baru telah masuk antrean verifikasi. Masih terdapat ${LIVE_SERVER_MISSING_DOCS.missingCount} ranah dengan kredit di bawah target minimal ${regName}.`
+                : `Semua dokumen dan target kredit SKP telah lengkap serta terverifikasi sesuai standar ${regName}.`);
             
             const badge = document.getElementById('tabBadgeMissingCount');
             if (badge) badge.innerText = LIVE_SERVER_MISSING_DOCS.missingCount;
@@ -2538,6 +2570,7 @@
               title: entryTitle,
               category: category,
               domain: category,
+              cycle_year: (data.entry && data.entry.cycle_year) || currentDoctorCycleYear,
               date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
               credit: skpValue,
               credits: skpValue,

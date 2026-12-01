@@ -534,47 +534,132 @@ class DoctorController extends Controller
 
         $regulationSettings = SkpRegulationSetting::getActiveSettings();
 
-        // Missing document detection
-        $missingItems = [];
-        $existingCategories = collect($documents)->pluck('category')->unique()->all();
-        if (!in_array('Pelayanan', $existingCategories)) {
-            $missingItems[] = [
+        $targetTotal = (float) ($regulationSettings->target_total_credits ?: 160.0);
+        $targetPel = (float) ($regulationSettings->target_pelayanan_credits ?: 96.0);
+        $targetPeng = (float) ($regulationSettings->target_pengabdian_credits ?: 3.2);
+        $targetPemb = (float) ($regulationSettings->target_pembelajaran_credits ?: 32.0);
+
+        $achievedTotal = (float) ($period->achieved_total_credits ?? 0);
+        $achPel = (float) ($period->achieved_pelayanan_credits ?? 0);
+        $achPeng = (float) ($period->achieved_pengabdian_credits ?? 0);
+        $achPemb = (float) ($period->achieved_pembelajaran_credits ?? 0);
+
+        // Missing document & SKP shortfall detection (KMK 1111/2026 Dokter & Dokter Spesialis)
+        $missingFileItems = [];
+        $shortfallItems = [];
+        $validDocCategories = collect($documents)
+            ->filter(fn($d) => strtoupper((string) ($d['status'] ?? '')) !== 'REJECTED')
+            ->pluck('category')
+            ->unique()
+            ->all();
+
+        $fmtShort = fn(float $v): string => rtrim(rtrim(number_format($v, 1, '.', ''), '0'), '.');
+
+        if (!in_array('Pelayanan', $validDocCategories)) {
+            $missingFileItems[] = [
                 'code' => 'DOC-REQ-01',
                 'name' => 'Logbook Pelayanan Klinis / Bedah Maternal',
                 'domain' => 'Pelayanan',
+                'isHardMissing' => true,
                 'status' => 'Wajib Segera (Missing)',
                 'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'reason' => 'Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal ' . (float) $regulationSettings->target_pelayanan_credits . ' SKP (' . $regulationSettings->regulation_name . ')',
+                'reason' => 'Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal ' . $fmtShort($targetPel) . ' SKP (' . $regulationSettings->regulation_name . ').',
             ];
-        }
-        if (!in_array('Pembelajaran', $existingCategories)) {
-            $missingItems[] = [
-                'code' => 'DOC-REQ-02',
-                'name' => 'Sertifikat PIT POGI / Simposium Terakreditasi',
-                'domain' => 'Pembelajaran',
-                'status' => 'Wajib Segera (Missing)',
-                'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'reason' => 'Belum ada bukti sertifikat simposium/workshop terakreditasi untuk memenuhi minimal ' . (float) $regulationSettings->target_pembelajaran_credits . ' SKP (' . $regulationSettings->regulation_name . ')',
-            ];
-        }
-        if (!in_array('Pengabdian', $existingCategories)) {
-            $missingItems[] = [
-                'code' => 'DOC-REQ-03',
-                'name' => 'Surat Tugas / Bukti Pengabdian Masyarakat',
-                'domain' => 'Pengabdian',
-                'status' => 'Peringatan (Warning)',
+        } elseif ($achPel < $targetPel) {
+            $diffPel = round($targetPel - $achPel, 1);
+            $shortfallItems[] = [
+                'code' => 'DOC-SKP-01',
+                'name' => 'Tambahan Bukti Pelayanan Klinis (Kurang ' . $fmtShort($diffPel) . ' SKP)',
+                'domain' => 'Pelayanan',
+                'isHardMissing' => false,
+                'shortfall' => $diffPel,
+                'status' => 'Kurang SKP (' . $fmtShort($achPel) . '/' . $fmtShort($targetPel) . ')',
                 'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'reason' => 'Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal ' . (float) $regulationSettings->target_pengabdian_credits . ' SKP)',
+                'reason' => 'Berkas sudah ada, namun kredit Pelayanan terverifikasi baru ' . $fmtShort($achPel) . ' dari minimal ' . $fmtShort($targetPel) . '–' . $fmtShort($regulationSettings->max_pelayanan_credits) . ' SKP.',
             ];
         }
 
+        if (!in_array('Pembelajaran', $validDocCategories)) {
+            $missingFileItems[] = [
+                'code' => 'DOC-REQ-02',
+                'name' => 'Sertifikat PIT POGI / Simposium Terakreditasi',
+                'domain' => 'Pembelajaran',
+                'isHardMissing' => true,
+                'status' => 'Wajib Segera (Missing)',
+                'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
+                'reason' => 'Belum ada bukti sertifikat simposium/workshop terakreditasi untuk memenuhi minimal ' . $fmtShort($targetPemb) . ' SKP (' . $regulationSettings->regulation_name . ').',
+            ];
+        } elseif ($achPemb < $targetPemb) {
+            $diffPemb = round($targetPemb - $achPemb, 1);
+            $shortfallItems[] = [
+                'code' => 'DOC-SKP-02',
+                'name' => 'Tambahan Sertifikat Pembelajaran Ilmiah (Kurang ' . $fmtShort($diffPemb) . ' SKP)',
+                'domain' => 'Pembelajaran',
+                'isHardMissing' => false,
+                'shortfall' => $diffPemb,
+                'status' => 'Kurang SKP (' . $fmtShort($achPemb) . '/' . $fmtShort($targetPemb) . ')',
+                'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'reason' => 'Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru ' . $fmtShort($achPemb) . ' dari minimal ' . $fmtShort($targetPemb) . '–' . $fmtShort($regulationSettings->max_pembelajaran_credits) . ' SKP.',
+            ];
+        }
+
+        if (!in_array('Pengabdian', $validDocCategories)) {
+            $missingFileItems[] = [
+                'code' => 'DOC-REQ-03',
+                'name' => 'Surat Tugas / Bukti Pengabdian Masyarakat',
+                'domain' => 'Pengabdian',
+                'isHardMissing' => true,
+                'status' => 'Peringatan (Warning)',
+                'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'reason' => 'Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal ' . $fmtShort($targetPeng) . ' SKP).',
+            ];
+        } elseif ($achPeng < $targetPeng) {
+            $diffPeng = round($targetPeng - $achPeng, 1);
+            $shortfallItems[] = [
+                'code' => 'DOC-SKP-03',
+                'name' => 'Tambahan Bukti Pengabdian Masyarakat (Kurang ' . $fmtShort($diffPeng) . ' SKP)',
+                'domain' => 'Pengabdian',
+                'isHardMissing' => false,
+                'shortfall' => $diffPeng,
+                'status' => 'Kurang SKP (' . $fmtShort($achPeng) . '/' . $fmtShort($targetPeng) . ')',
+                'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'reason' => 'Berkas sudah ada, namun kredit Pengabdian terverifikasi baru ' . $fmtShort($achPeng) . ' dari minimal ' . $fmtShort($targetPeng) . '–' . $fmtShort($regulationSettings->max_pengabdian_credits) . ' SKP.',
+            ];
+        }
+
+        if (empty($missingFileItems) && empty($shortfallItems) && !$regulationSettings->isDoctorCompositionComplete($achPel, $achPemb, $achPeng)) {
+            $countedSum = min($achPel, $regulationSettings->max_pelayanan_credits)
+                + min($achPemb, $regulationSettings->max_pembelajaran_credits)
+                + min($achPeng, $regulationSettings->max_pengabdian_credits);
+            $remTotal = round(max(0, $targetTotal - $countedSum), 1);
+            if ($remTotal > 0) {
+                $shortfallItems[] = [
+                    'code' => 'DOC-SKP-04',
+                    'name' => 'Tambahan Berkas Lintas 3 Ranah Menuju ' . $fmtShort($targetTotal) . ' SKP (Kurang ' . $fmtShort($remTotal) . ' SKP)',
+                    'domain' => 'Pelayanan',
+                    'isHardMissing' => false,
+                    'shortfall' => $remTotal,
+                    'status' => 'Kurang Total (' . $fmtShort($countedSum) . '/' . $fmtShort($targetTotal) . ')',
+                    'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
+                    'reason' => 'Minimal tiap ranah terpenuhi, namun total SKP terakui baru ' . $fmtShort($countedSum) . ' dari target ' . $fmtShort($targetTotal) . ' SKP. Unggah berkas tambahan pada ranah yang belum mencapai plafon maksimal.',
+                ];
+            }
+        }
+
+        $allDetectorItems = array_merge($missingFileItems, $shortfallItems);
+        $hasHardMissing = count($missingFileItems) > 0;
+        $detectorSummary = match (true) {
+            $hasHardMissing => 'Terdeteksi ' . count($missingFileItems) . ' kategori berkas wajib belum memiliki dokumen bukti di repositori cloud (' . $regulationSettings->regulation_name . ').',
+            count($shortfallItems) > 0 => 'Terdeteksi ' . count($shortfallItems) . ' kekurangan kredit SKP ranah wajib terhadap standar ' . $regulationSettings->regulation_name . '. Silakan unggah berkas bukti tambahan.',
+            default => 'Semua dokumen dan target kredit SKP telah lengkap serta terverifikasi sesuai standar ' . $regulationSettings->regulation_name . '.',
+        };
+
         $detector = [
-            'hasMissing' => count($missingItems) > 0,
-            'missingCount' => count($missingItems),
-            'summary' => count($missingItems) > 0 
-                ? 'Terdeteksi ' . count($missingItems) . ' berkas bukti wajib yang belum lengkap berdasarkan standar terbaru ' . $regulationSettings->regulation_name . '.' 
-                : 'Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru ' . $regulationSettings->regulation_name . '.',
-            'items' => $missingItems,
+            'hasMissing' => $hasHardMissing,
+            'hasShortfall' => count($shortfallItems) > 0,
+            'missingCount' => count($allDetectorItems),
+            'summary' => $detectorSummary,
+            'items' => $allDetectorItems,
         ];
 
         // Audit logs untuk dokter ini
@@ -611,29 +696,18 @@ class DoctorController extends Controller
                 ? ((int) round($rawRemainingMonths)) . ' Bulan' 
                 : '< ' . ((int) ceil($rawRemainingMonths)) . ' Bulan');
 
-        $targetTotal = (float) ($regulationSettings->target_total_credits ?: 160.0);
-        $targetPel = (float) ($regulationSettings->target_pelayanan_credits ?: 96.0);
-        $targetPeng = (float) ($regulationSettings->target_pengabdian_credits ?: 3.2);
-        $targetPemb = (float) ($regulationSettings->target_pembelajaran_credits ?: 32.0);
-
-        $achievedTotal = (float) ($period->achieved_total_credits ?? 0);
-        $achPel = (float) ($period->achieved_pelayanan_credits ?? 0);
-        $achPeng = (float) ($period->achieved_pengabdian_credits ?? 0);
-        $achPemb = (float) ($period->achieved_pembelajaran_credits ?? 0);
-
         $isPel100 = ($achPel >= $targetPel);
         $isPeng100 = ($achPeng >= $targetPeng);
         $isPemb100 = ($achPemb >= $targetPemb);
         $is3Ranah100 = $isPel100 && $isPeng100 && $isPemb100;
 
-        $hasMissing = count($missingItems) > 0;
+        $hasMissing = $hasHardMissing;
         $pendingCreditsVal = (float) ($doctorRow->pending_credits ?? 0);
 
         // Aturan POGI: Status Complete HANYA TERJADI jika:
-        // 1. Dokumen sudah terverifikasi semua (tidak ada pending/tertinggal dan tidak ada missing)
-        // 2. SKP memenuhi minimal 160 SKP (achievedTotal >= 160)
-        // 3. Tiga ranah wajib sudah 100% semua (Pelayanan, Pengabdian, Pembelajaran)
-        $isDocComplete = ($achievedTotal >= $targetTotal) && $is3Ranah100 && ($pendingCreditsVal <= 0.001) && !$hasMissing;
+        // 1. Dokumen sudah terverifikasi semua (tidak ada pending/tertinggal dan tidak ada missing kategori wajib)
+        // 2. Memenuhi komposisi 3 ranah wajib + plafon maksimal KMK 1111/2026 terhadap 160 SKP
+        $isDocComplete = $regulationSettings->isDoctorCompositionComplete($achPel, $achPemb, $achPeng) && ($pendingCreditsVal <= 0.001) && !$hasMissing;
         if ($doctorRow) {
             $doctorRow->status = $isDocComplete ? 'COMPLETE' : 'INCOMPLETE';
         }
@@ -1008,7 +1082,8 @@ class DoctorController extends Controller
     public function uploadDocument(Request $request, string $id): JsonResponse
     {
         $user = Auth::user();
-        if (!$user || !in_array(strtoupper($user->role), ['SUPER_ADMIN', 'ADMIN_POGI', 'USER_DOKTER', 'DOKTER'])) {
+        $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+        if (!$user || !in_array($roleVal, ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_POGI', 'USER_DOKTER', 'DOKTER'])) {
             return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak.'], 403);
         }
 

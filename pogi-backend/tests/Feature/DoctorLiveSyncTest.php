@@ -87,6 +87,23 @@ class DoctorLiveSyncTest extends TestCase
         if (!empty($docs)) {
             $this->assertArrayHasKey('cycle_year', $docs[0]);
         }
+
+        // Dokter INCOMPLETE meskipun punya berkas di 3 kategori harus memunculkan shortfall di Missing Document Detector
+        $incompleteDoc = DB::table('doctors')->where('status', 'INCOMPLETE')->first();
+        if ($incompleteDoc) {
+            $incRes = $this->actingAs($admin)->get('/doctor-detail?id=' . $incompleteDoc->id);
+            $incRes->assertStatus(200);
+            $incMissing = $incRes->viewData('missingDocs');
+            $this->assertGreaterThan(0, $incMissing['missingCount']);
+            $this->assertNotEmpty($incMissing['items']);
+        }
+
+        // ADMIN_PUSAT juga berhak melihat tombol Unggah Berkas Baru
+        $adminPusat = User::where('role', 'ADMIN_PUSAT')->first();
+        if ($adminPusat) {
+            $pusatRes = $this->actingAs($adminPusat)->get('/doctor-detail?id=' . $doctor->id);
+            $pusatRes->assertStatus(200)->assertSee('Unggah Berkas Baru');
+        }
     }
 
     public function test_super_admin_can_store_new_doctor_in_database(): void
@@ -235,6 +252,18 @@ class DoctorLiveSyncTest extends TestCase
         $this->assertNotNull($dbDoc);
         $this->assertEquals($filename, $dbDoc->file_name);
         $this->assertEquals('https://drive.google.com/file/d/test-doc/view', $dbDoc->google_drive_url);
+
+        // ADMIN_PUSAT juga dapat mengunggah berkas bukti dokter
+        $adminPusat = User::where('role', 'ADMIN_PUSAT')->first();
+        if ($adminPusat) {
+            $pusatUpload = $this->actingAs($adminPusat)->postJson("/doctors/{$doctor->id}/documents", [
+                'filename' => 'Sertifikat_Pusat_Live_Test.pdf',
+                'category' => 'Pembelajaran',
+                'skp_value' => 2.5,
+                'google_drive_url' => 'https://drive.google.com/file/d/test-pusat/view',
+            ]);
+            $pusatUpload->assertStatus(200)->assertJson(['success' => true]);
+        }
     }
 
     public function test_update_document_status_persists_in_database(): void
