@@ -68,6 +68,17 @@ class LiveDatabaseSsrTest extends TestCase
         $categories = collect($logs)->pluck('category')->unique();
         $this->assertTrue($categories->contains('SKP'));
         $this->assertTrue($categories->contains('Automation'));
+
+        foreach ($logs as $log) {
+            $this->assertContains($log['category'], ['SKP', 'MasterData', 'Security', 'Automation']);
+            if (strtoupper($log['action'] ?? '') === 'VERIFY_DOCTOR_CREDITS') {
+                $this->assertEquals('SKP', $log['category']);
+            }
+        }
+
+        $response->assertSee('resolveActivityCategory', false)
+            ->assertDontSee("cat = 'FollowUp'", false)
+            ->assertDontSee("cat = 'Verification'", false);
     }
 
     public function test_activity_cron_simulation_records_audit_log(): void

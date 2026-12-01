@@ -144,6 +144,15 @@ class ActivityController extends Controller
             ) {
                 $cat = 'Security';
             } elseif (
+                str_contains($actionUpper, 'VERIFY') ||
+                str_contains($actionUpper, 'APPROVE') ||
+                str_contains($actionUpper, 'REJECT') ||
+                str_contains($actionUpper, 'CREDIT') ||
+                str_contains($actionUpper, 'DOCUMENT') ||
+                str_contains($actionUpper, 'DOC_STATUS')
+            ) {
+                $cat = 'SKP';
+            } elseif (
                 str_contains($actionUpper, 'CREATE') ||
                 str_contains($actionUpper, 'UPDATE') ||
                 str_contains($actionUpper, 'DELETE') ||

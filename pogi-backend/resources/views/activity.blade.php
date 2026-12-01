@@ -436,33 +436,118 @@
       renderActivityTable();
     });
 
+    const VALID_ACTIVITY_CATEGORIES = ['SKP', 'MasterData', 'Security', 'Automation'];
+
+    function resolveActivityCategory(l) {
+      if (l && VALID_ACTIVITY_CATEGORIES.includes(l.category)) {
+        return l.category;
+      }
+
+      const actionUpper = ((l && (l.action || l.rawAction)) || '').toUpperCase();
+      const entityUpper = ((l && l.entity_name) || '').toUpperCase();
+
+      if (
+        actionUpper.includes('CRON') ||
+        actionUpper.includes('SCHEDULER') ||
+        actionUpper.includes('WORKER') ||
+        actionUpper.includes('TRIGGER') ||
+        actionUpper.includes('BLAST') ||
+        actionUpper.includes('AUTO') ||
+        actionUpper.includes('FOLLOW_UP') ||
+        entityUpper === 'CRON_SCHEDULER' ||
+        entityUpper === 'WA_BLAST_CAMPAIGNS'
+      ) {
+        return 'Automation';
+      }
+
+      if (
+        actionUpper.includes('LOGIN') ||
+        actionUpper.includes('LOGOUT') ||
+        actionUpper.includes('AUTH') ||
+        actionUpper.includes('KEMENKES') ||
+        actionUpper.includes('SATUSEHAT') ||
+        actionUpper.includes('SECURITY') ||
+        actionUpper.includes('PASSWORD') ||
+        actionUpper.includes('ROLE') ||
+        actionUpper.includes('PIC') ||
+        actionUpper.includes('USER_STATUS')
+      ) {
+        return 'Security';
+      }
+
+      if (
+        actionUpper.includes('CREATE') ||
+        actionUpper.includes('UPDATE') ||
+        actionUpper.includes('DELETE') ||
+        actionUpper.includes('DESTROY') ||
+        actionUpper.includes('STORE') ||
+        actionUpper.includes('MASTER') ||
+        ['DOCTORS', 'USERS', 'INSTITUTIONS', 'SKP_EVENTS', 'EVENT_CATEGORIES', 'POGI_BRANCHES'].includes(entityUpper)
+      ) {
+        return 'MasterData';
+      }
+
+      return 'SKP';
+    }
+
+    function getActivityCategoryMeta(category) {
+      if (category === 'SKP') {
+        return {
+          label: 'Operasional SKP',
+          badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+          dotColor: 'bg-emerald-500',
+          pdfClass: 'badge-complete'
+        };
+      }
+      if (category === 'MasterData') {
+        return {
+          label: 'Perubahan Master Data',
+          badgeStyle: 'bg-sky-50 text-sky-700 border-sky-200/80',
+          dotColor: 'bg-sky-500',
+          pdfClass: 'badge-complete'
+        };
+      }
+      if (category === 'Security') {
+        return {
+          label: 'Akses & Keamanan',
+          badgeStyle: 'bg-amber-50 text-amber-700 border-amber-200/80',
+          dotColor: 'bg-amber-500',
+          pdfClass: 'badge-pending'
+        };
+      }
+      if (category === 'Automation') {
+        return {
+          label: 'Otomasi Latar Belakang',
+          badgeStyle: 'bg-purple-50 text-purple-700 border-purple-200/80',
+          dotColor: 'bg-purple-500',
+          pdfClass: 'badge-pending'
+        };
+      }
+      return {
+        label: category || 'Umum',
+        badgeStyle: 'bg-slate-50 text-slate-700 border-slate-200/90',
+        dotColor: 'bg-slate-400',
+        pdfClass: 'badge-complete'
+      };
+    }
+
+    function resetAllActivityFilters() {
+      const input = document.getElementById('searchActivityInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      filterActivityCategory('ALL');
+    }
+
     function updateCategoryCountBadges() {
       if (!LIVE_SERVER_LOGS) return;
 
       const counts = { ALL: LIVE_SERVER_LOGS.length, SKP: 0, MasterData: 0, Security: 0, Automation: 0 };
 
       LIVE_SERVER_LOGS.forEach(l => {
-        const cat = l.category;
-        if (cat === 'SKP' || cat === 'Verification') {
-          counts.SKP++;
-        } else if (cat === 'MasterData') {
-          counts.MasterData++;
-        } else if (cat === 'Security') {
-          counts.Security++;
-        } else if (cat === 'Automation') {
-          counts.Automation++;
-        } else {
-          // Fallback based on action text if legacy
-          const actionUpper = (l.action || l.rawAction || '').toUpperCase();
-          if (actionUpper.includes('CRON') || actionUpper.includes('AUTO') || actionUpper.includes('TRIGGER')) {
-            counts.Automation++;
-          } else if (actionUpper.includes('KEMENKES') || actionUpper.includes('PIC') || actionUpper.includes('LOGIN')) {
-            counts.Security++;
-          } else if (actionUpper.includes('CREATE') || actionUpper.includes('UPDATE') || actionUpper.includes('DELETE')) {
-            counts.MasterData++;
-          } else {
-            counts.SKP++;
-          }
+        const cat = resolveActivityCategory(l);
+        if (counts[cat] !== undefined) {
+          counts[cat]++;
         }
       });
 
@@ -499,30 +584,22 @@
 
       const activities = (LIVE_SERVER_LOGS && LIVE_SERVER_LOGS.length > 0)
         ? LIVE_SERVER_LOGS.map(l => {
-            // 1. Tentukan kategori tab (Sync, Verification, FollowUp, Automation)
-            let cat = l.category || 'General';
+            // 1. Gunakan kategori kanonik yang konsisten dengan badge tab (SKP, MasterData, Security, Automation)
+            const cat = resolveActivityCategory(l);
             const actionUpper = (l.action || l.rawAction || '').toUpperCase();
 
-            if (actionUpper.includes('KEMENKES') || actionUpper.includes('SYNC') || actionUpper.includes('SATUSEHAT')) {
-              cat = 'Sync';
-            } else if (actionUpper.includes('VERIF') || actionUpper.includes('APPROVE') || actionUpper.includes('REJECT') || actionUpper.includes('CREDIT')) {
-              cat = 'Verification';
-            } else if (actionUpper.includes('FOLLOW') || actionUpper.includes('NOTIF') || actionUpper.includes('REMINDER') || actionUpper.includes('BLAST') || actionUpper.includes('PIC')) {
-              cat = 'FollowUp';
-            } else if (actionUpper.includes('CRON') || actionUpper.includes('AUTO') || actionUpper.includes('SCHEDULER') || actionUpper.includes('TRIGGER')) {
-              cat = 'Automation';
-            }
-
-            // 2. Nama Aksi Human-Readable
+            // 2. Nama Aksi Human-Readable (pertahankan l.action_name dari server jika tersedia)
             let actionName = l.action_name || l.action || 'Aktivitas Sistem';
-            if (actionUpper === 'KEMENKES_PORTAL_ACCESS') actionName = 'Akses Portal SATUSEHAT';
-            else if (actionUpper === 'VERIFY_DOCTOR_CREDITS') actionName = 'Verifikasi Kredit SKP';
-            else if (actionUpper === 'APPROVE_CREDITS') actionName = 'Persetujuan Kredit SKP';
-            else if (actionUpper === 'SEND_FOLLOW_UP_NOTIFICATION') actionName = 'Kirim Notifikasi Follow-Up';
-            else if (actionUpper === 'REASSIGN_DOCTOR_PIC') actionName = 'Penugasan PIC Dokter';
-            else if (actionUpper.includes('CRON_TRIGGER_H7')) actionName = 'Trigger Rutin H-7 Pengingat';
-            else if (actionUpper.includes('CRON_TRIGGER_H2')) actionName = 'Trigger Deadline Kritis H-2';
-            else if (actionUpper.includes('CRON')) actionName = 'Eksekusi Otomasi Cron';
+            if (!l.action_name) {
+              if (actionUpper === 'KEMENKES_PORTAL_ACCESS') actionName = 'Akses Portal SATUSEHAT';
+              else if (actionUpper === 'VERIFY_DOCTOR_CREDITS') actionName = 'Verifikasi Kredit SKP';
+              else if (actionUpper === 'APPROVE_CREDITS') actionName = 'Persetujuan Kredit SKP';
+              else if (actionUpper === 'SEND_FOLLOW_UP_NOTIFICATION') actionName = 'Kirim Notifikasi Follow-Up';
+              else if (actionUpper === 'REASSIGN_DOCTOR_PIC') actionName = 'Penugasan PIC Dokter';
+              else if (actionUpper.includes('CRON_TRIGGER_H7')) actionName = 'Trigger Rutin H-7 Pengingat';
+              else if (actionUpper.includes('CRON_TRIGGER_H2')) actionName = 'Trigger Deadline Kritis H-2';
+              else if (actionUpper.includes('CRON')) actionName = 'Eksekusi Otomasi Latar Belakang';
+            }
 
             // 3. Rincian Data Human-Readable
             let details = l.details_text || l.details || '-';
@@ -633,7 +710,7 @@
                   <p class="text-xs text-slate-500 leading-relaxed">
                     Tidak ditemukan riwayat log aktivitas yang sesuai dengan kriteria pencarian atau filter kategori saat ini.
                   </p>
-                  <button type="button" onclick="const s = document.getElementById('activitySearch'); if (s) { s.value = ''; filterActivities(); }" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
+                  <button type="button" onclick="resetAllActivityFilters()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
                     <span class="material-symbols-outlined text-sm">filter_alt_off</span>
                     <span>Reset Filter Log</span>
                   </button>
@@ -643,26 +720,7 @@
           `;
         } else {
           tbody.innerHTML = pageActivities.map(a => {
-            let badgeStyle = 'bg-slate-50 text-slate-700 border-slate-200/90';
-            let dotColor = 'bg-slate-400';
-            let catLabel = a.category;
-            if (a.category === 'SKP' || a.category === 'Verification') {
-              badgeStyle = 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
-              dotColor = 'bg-emerald-500';
-              catLabel = 'Operasional SKP';
-            } else if (a.category === 'MasterData') {
-              badgeStyle = 'bg-sky-50 text-sky-700 border-sky-200/80';
-              dotColor = 'bg-sky-500';
-              catLabel = 'Perubahan Master Data';
-            } else if (a.category === 'Security' || a.category === 'Sync') {
-              badgeStyle = 'bg-amber-50 text-amber-700 border-amber-200/80';
-              dotColor = 'bg-amber-500';
-              catLabel = 'Akses & Keamanan';
-            } else if (a.category === 'Automation') {
-              badgeStyle = 'bg-purple-50 text-purple-700 border-purple-200/80';
-              dotColor = 'bg-purple-500';
-              catLabel = 'Otomasi Latar Belakang';
-            }
+            const { badgeStyle, dotColor, label: catLabel } = getActivityCategoryMeta(a.category);
 
             const initial = (a.actor || 'S').charAt(0).toUpperCase();
 
@@ -712,7 +770,7 @@
                 </div>
                 <div class="font-bold text-xs text-slate-800">Tidak Ada Log Aktivitas</div>
                 <p class="text-[11px] text-slate-500">Tidak ada log aktivitas yang cocok dengan filter saat ini.</p>
-                <button type="button" onclick="const s = document.getElementById('activitySearch'); if (s) { s.value = ''; filterActivities(); }" class="mt-1 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1 shadow-2xs cursor-pointer">
+                <button type="button" onclick="resetAllActivityFilters()" class="mt-1 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1 shadow-2xs cursor-pointer">
                   <span class="material-symbols-outlined text-xs">filter_alt_off</span>
                   <span>Reset Filter</span>
                 </button>
@@ -721,26 +779,7 @@
           `;
         } else {
           mobileContainer.innerHTML = pageActivities.map(a => {
-            let badgeStyle = 'bg-slate-50 text-slate-700 border-slate-200';
-            let dotColor = 'bg-slate-400';
-            let catLabel = a.category;
-            if (a.category === 'SKP' || a.category === 'Verification') {
-              badgeStyle = 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
-              dotColor = 'bg-emerald-500';
-              catLabel = 'Operasional SKP';
-            } else if (a.category === 'MasterData') {
-              badgeStyle = 'bg-sky-50 text-sky-700 border-sky-200/80';
-              dotColor = 'bg-sky-500';
-              catLabel = 'Perubahan Master Data';
-            } else if (a.category === 'Security' || a.category === 'Sync') {
-              badgeStyle = 'bg-amber-50 text-amber-700 border-amber-200/80';
-              dotColor = 'bg-amber-500';
-              catLabel = 'Akses & Keamanan';
-            } else if (a.category === 'Automation') {
-              badgeStyle = 'bg-purple-50 text-purple-700 border-purple-200/80';
-              dotColor = 'bg-purple-500';
-              catLabel = 'Otomasi Latar Belakang';
-            }
+            const { badgeStyle, dotColor, label: catLabel } = getActivityCategoryMeta(a.category);
 
             const initial = (a.actor || 'S').charAt(0).toUpperCase();
 
@@ -850,12 +889,8 @@
       document.getElementById('modalDetailsText').innerText = item.details || '-';
 
       // Badge
-      let badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">${item.category}</span>`;
-      if (item.category === 'SKP' || item.category === 'Verification') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Operasional SKP</span>`;
-      else if (item.category === 'MasterData') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Perubahan Master Data</span>`;
-      else if (item.category === 'Security' || item.category === 'Sync') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Akses &amp; Keamanan</span>`;
-      else if (item.category === 'Automation') badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">Otomasi Latar Belakang</span>`;
-      document.getElementById('modalCategoryBadge').innerHTML = badgeHtml;
+      const catMeta = getActivityCategoryMeta(resolveActivityCategory(item));
+      document.getElementById('modalCategoryBadge').innerHTML = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${catMeta.badgeStyle}">${catMeta.label}</span>`;
 
       // JSON Payload
       const payload = item.raw_payload || { details: item.details, action: item.rawAction || item.action };
@@ -960,11 +995,7 @@
       ];
 
       const rows = list.map((a, idx) => {
-        let catClass = 'badge-complete';
-        if (a.category === 'Automation') catClass = 'badge-pending';
-        else if (a.category === 'Sync') catClass = 'badge-pending';
-        else if (a.category === 'FollowUp') catClass = 'badge-pending';
-        else if (a.category === 'Verification') catClass = 'badge-complete';
+        const catMeta = getActivityCategoryMeta(resolveActivityCategory(a));
 
         return [
           idx + 1,
@@ -972,7 +1003,7 @@
           `<strong>${a.actor || a.user_name || 'System'}</strong>`,
           `<span style="font-size:7pt; color:#64748b; font-family:monospace;">${a.role || a.user_role || 'USER'}</span>`,
           `<strong>${a.action || a.action_name || '-'}</strong>`,
-          `<span class="badge ${catClass}">${a.category || 'General'}</span>`,
+          `<span class="badge ${catMeta.pdfClass}">${catMeta.label}</span>`,
           `<span style="font-size:7.5pt; color:#334155;">${(a.details || a.details_text || '-').replace(/"/g, '&quot;')}</span>`
         ];
       });
