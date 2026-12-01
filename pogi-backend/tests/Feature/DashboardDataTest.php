@@ -97,6 +97,9 @@ class DashboardDataTest extends TestCase
         $this->assertInstanceOf(DashboardSummaryDto::class, $summary);
         $this->assertEquals('POGI Cabang DKI Jakarta', $summary->activeScopeLabel);
         $this->assertGreaterThanOrEqual(1, $summary->totalDoctors);
+        $this->assertNotEmpty($summary->topInstitutionsPreview);
+        $this->assertEquals($summary->totalDoctors, collect($summary->topInstitutionsPreview)->sum('total'));
+        $response->assertSee('topInstitutionsPreview', false);
     }
 
     public function test_repository_interface_is_properly_bound_in_container(): void

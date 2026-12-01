@@ -478,19 +478,30 @@
         populateInstitutionFilter(allDoctors);
       }
 
-      // Sinkronkan filter awal dari parameter URL (?province=, ?status=, ?filter=pending)
+      // Sinkronkan filter awal dari parameter URL (?province=, ?branch=, ?institution=, ?status=, ?filter=pending)
       try {
         const params = new URLSearchParams(window.location.search);
-        const provParam = params.get('province');
+        const provParam = params.get('province') || params.get('branch');
         if (provParam) {
           const provSelect = document.getElementById('provinceFilter');
           if (provSelect && !provSelect.disabled) {
+            const cleanProv = provParam.trim().replace(/^POGI\s+Cabang\s+/i, '').toLowerCase();
             const matchedOpt = Array.from(provSelect.options).find(
-              opt => opt.value.toLowerCase() === provParam.trim().toLowerCase()
+              opt => opt.value.toLowerCase() === cleanProv || opt.value.toLowerCase() === provParam.trim().toLowerCase()
             );
             if (matchedOpt) {
               provSelect.value = matchedOpt.value;
             }
+          }
+        }
+        const instParam = params.get('institution');
+        if (instParam) {
+          const instSel = document.getElementById('institutionFilter');
+          if (instSel) {
+            const matchedInst = Array.from(instSel.options).find(
+              opt => opt.value.toLowerCase() === instParam.trim().toLowerCase()
+            );
+            if (matchedInst) instSel.value = matchedInst.value;
           }
         }
         const statusParam = params.get('status');

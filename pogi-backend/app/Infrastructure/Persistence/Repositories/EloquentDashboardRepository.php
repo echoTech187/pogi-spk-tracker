@@ -107,6 +107,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             })
             ->leftJoin('pogi_branches', 'doctors.branch_id', '=', 'pogi_branches.id')
             ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
+            ->leftJoin('institutions', 'doctors.primary_institution_id', '=', 'institutions.id')
             ->whereNull('doctors.deleted_at')
             ->when($resolvedBranchId, fn($q) => $q->where('doctors.branch_id', $resolvedBranchId))
             ->when($picUserId, fn($q) => $q->where('doctors.assigned_pic_id', $picUserId))
@@ -119,6 +120,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
                 'doctors.primary_institution_id',
                 'pogi_branches.branch_name',
                 'provinces.name as province_name',
+                'institutions.name as institution_name',
                 'doctor_skp_periods.start_date',
                 'doctor_skp_periods.target_total_credits',
                 'doctor_skp_periods.target_pelayanan_credits',
@@ -136,6 +138,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         $cycleYearCounts = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
         $progressDistribution = ['0-24' => 0, '25-49' => 0, '50-74' => 0, '75-99' => 0, '100' => 0];
         $branchSummaryMap = [];
+        $instSummaryMap = [];
         $completeDoctorsList = [];
         $incompleteDoctorsList = [];
         $incompleteTriage = [
@@ -176,11 +179,31 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
 
             $bKey = (string) ($row->branch_name ?: $row->province_name ?: 'Pusat');
             if (!isset($branchSummaryMap[$bKey])) {
-                $branchSummaryMap[$bKey] = ['name' => $bKey, 'total' => 0, 'complete' => 0];
+                $branchSummaryMap[$bKey] = [
+                    'id' => (string) ($row->branch_id ?: ''),
+                    'name' => $bKey,
+                    'total' => 0,
+                    'complete' => 0,
+                ];
             }
             $branchSummaryMap[$bKey]['total']++;
             if ($row->status === 'COMPLETE') {
                 $branchSummaryMap[$bKey]['complete']++;
+            }
+
+            $iName = (string) ($row->institution_name ?: 'RS Jejaring / Belum Ditentukan');
+            $iKey = (string) ($row->primary_institution_id ?: $iName);
+            if (!isset($instSummaryMap[$iKey])) {
+                $instSummaryMap[$iKey] = [
+                    'id' => (string) ($row->primary_institution_id ?: ''),
+                    'name' => $iName,
+                    'total' => 0,
+                    'complete' => 0,
+                ];
+            }
+            $instSummaryMap[$iKey]['total']++;
+            if ($row->status === 'COMPLETE') {
+                $instSummaryMap[$iKey]['complete']++;
             }
 
             $pendObj = $pendingEntryMap->get($row->id);
@@ -239,6 +262,12 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         $topBranchesPreview = array_values($branchSummaryMap);
         usort($topBranchesPreview, fn($a, $b) => $b['total'] <=> $a['total']);
         $topBranchesPreview = array_slice($topBranchesPreview, 0, 6);
+
+        $topInstitutionsPreview = array_values($instSummaryMap);
+        usort($topInstitutionsPreview, fn($a, $b) => $b['total'] <=> $a['total']);
+        if (!$resolvedBranchId) {
+            $topInstitutionsPreview = array_slice($topInstitutionsPreview, 0, 8);
+        }
 
         usort($completeDoctorsList, fn($a, $b) => $b['total'] <=> $a['total']);
         $completeDoctorsList = array_slice($completeDoctorsList, 0, 50);
@@ -374,6 +403,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             cycleYearCounts: $cycleYearCounts,
             progressDistribution: $progressDistribution,
             topBranchesPreview: $topBranchesPreview,
+            topInstitutionsPreview: $topInstitutionsPreview,
             incompleteTriage: $incompleteTriage,
             completeDoctorsList: $completeDoctorsList,
             incompleteDoctorsList: $incompleteDoctorsList,

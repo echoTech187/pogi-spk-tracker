@@ -946,6 +946,8 @@
 
         const cy = d.cycleYearCounts || {};
         const branches = Array.isArray(d.topBranchesPreview) ? d.topBranchesPreview : [];
+        const insts = Array.isArray(d.topInstitutionsPreview) ? d.topInstitutionsPreview : [];
+        const isBranchFiltered = Boolean(d.activeScope && d.activeScope !== 'all');
         const yearBars = [1, 2, 3, 4, 5].map(y => {
           const cnt = Number(cy[y] || 0);
           const w = totalDocs > 0 ? Math.round((cnt / totalDocs) * 100) : 0;
@@ -961,6 +963,44 @@
             </div>
           `;
         }).join('');
+
+        const hierarchySection = isBranchFiltered ? (
+          insts.length > 0 ? `
+            <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Institusi / RS Jejaring di ${escKpiHtml(d.activeScopeLabel || 'Wilayah Ini')}</h4>
+                <span class="text-[10px] font-bold text-slate-500">${insts.length} RS</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${insts.map(rs => `
+                  <div onclick="window.location.href='/doctors?institution=' + encodeURIComponent(${JSON.stringify(rs.name)}) + ${JSON.stringify(branchSuffix)}"
+                    class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
+                    <span class="font-bold text-slate-800 truncate">${escKpiHtml(rs.name)}</span>
+                    <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${rs.total} Dr (${rs.complete} Complete)</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''
+        ) : (
+          branches.length > 0 ? `
+            <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Cabang POGI Terbanyak dalam Scope</h4>
+                <span class="text-[10px] font-medium text-slate-400">Klik cabang untuk filter wilayah</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${branches.map(b => `
+                  <div onclick="${b.id ? `selectOrgScope(${JSON.stringify(b.id)})` : `window.location.href='/doctors'`}"
+                    class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
+                    <span class="font-bold text-slate-800 truncate">${escKpiHtml(b.name)}</span>
+                    <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${b.total} Dr (${b.complete} Complete)</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''
+        );
 
         bodyEl.innerHTML = `
           <div class="grid grid-cols-3 gap-2.5">
@@ -981,20 +1021,10 @@
             <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Sebaran Posisi Siklus 5 Tahun</h4>
             ${yearBars}
           </div>
-          ${branches.length > 0 ? `
-          <div class="p-4 rounded-2xl border border-slate-200 space-y-2">
-            <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Cabang POGI Terbanyak dalam Scope</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              ${branches.map(b => `
-                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
-                  <span class="font-bold text-slate-800 truncate">${escKpiHtml(b.name)}</span>
-                  <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${b.total} Dr (${b.complete} Complete)</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>` : ''}
+          ${hierarchySection}
         `;
-        footerHtml += `<a href="/doctors" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5"><span>Buka Direktori Dokter</span><span class="material-symbols-outlined text-sm">arrow_forward</span></a>`;
+        const doctorsAllHref = branchSuffix ? '/doctors?' + branchSuffix.slice(1) : '/doctors';
+        footerHtml += `<a href="${doctorsAllHref}" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5"><span>Buka Direktori Dokter</span><span class="material-symbols-outlined text-sm">arrow_forward</span></a>`;
       } else if (type === 'progress') {
         const avgPct = Number(d.avgProgressPct || 0);
         const avgSkp = Number(d.avgTotalSkp || 0);
