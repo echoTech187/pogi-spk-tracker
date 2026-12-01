@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="s4JbkTWCHPgj8c9o2hGUOBR497wYDAAKvM2ZTLrH">
+  <meta name="csrf-token" content="iDEMiwTYskeBygUGuX5IVMYMhLLDvLA3uqVQ3WAH">
   <title>POGI SKP Tracker - Laporan &amp; Analisis Realisasi SKP</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -254,7 +254,7 @@
           <span class="material-symbols-outlined text-[19px]">map</span>
           <span>Provinces</span>
         </a>
-        <a href="/events" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/events" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[19px]">event</span>
           <span>Events</span>
         </a>
@@ -418,19 +418,15 @@
             </div>
           </div>
           <div class="py-1">
-                        <a href="/manage" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
-              <span class="material-symbols-outlined text-base text-slate-400">admin_panel_settings</span>
-              <span>Pengelolaan Master Data</span>
+            <a href="/profile" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">person</span>
+              <span>Profil Saya</span>
             </a>
-                                    <a href="/activity" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
-              <span class="material-symbols-outlined text-base text-slate-400">history</span>
-              <span>Jejak Audit &amp; Log Aktivitas</span>
+            <a href="/profile?tab=password" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">lock_reset</span>
+              <span>Ubah Password</span>
             </a>
-                                    <a href="/reports" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
-              <span class="material-symbols-outlined text-base text-slate-400">description</span>
-              <span>Laporan Bulanan SKP</span>
-            </a>
-                      </div>
+          </div>
           <div class="pt-1 border-t border-slate-100 px-2">
             <button type="button" onclick="performLogout()" class="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 rounded-xl font-bold flex items-center gap-2 transition cursor-pointer">
               <span class="material-symbols-outlined text-base">logout</span>

@@ -35,7 +35,7 @@
 
     <!-- Filter & Search Toolbar (Sesuai Screenshot Klien) -->
     <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 {{ !Auth::user()?->isAdminCabang() ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }} gap-3 text-xs">
         <!-- Search -->
         <div>
           <label class="block font-bold text-slate-700 mb-1">Cari Dokter / No POGI / STR</label>
@@ -92,7 +92,7 @@
             @endif
           </select>
         </div>
-
+        @if(!Auth::user()?->isAdminCabang())  
         <!-- Provinsi Filter (38 Cabang POGI) -->
         <div>
           <label class="block font-bold text-slate-700 mb-1">Cabang POGI / Provinsi</label>
@@ -115,6 +115,7 @@
             </select>
           @endif
         </div>
+        @endif
       </div>
 
       <div class="flex items-center justify-end text-xs pt-1 border-t border-slate-100 text-slate-500">

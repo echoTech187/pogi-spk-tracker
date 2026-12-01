@@ -63,6 +63,7 @@ $pages = [
     'reports' => [App\Http\Controllers\ReportController::class, 'index'],
     'admin-performance' => [App\Http\Controllers\AdminPerformanceController::class, 'index'],
     'manage' => [App\Http\Controllers\ManageController::class, 'index'],
+    'profile' => [App\Http\Controllers\ProfileController::class, 'index'],
 ];
 
 // 4. Render Login view specifically (logout temporarily, then re-login)

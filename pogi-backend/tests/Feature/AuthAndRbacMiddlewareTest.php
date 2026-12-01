@@ -202,6 +202,7 @@ class AuthAndRbacMiddlewareTest extends TestCase
     public function test_guest_is_redirected_to_login_for_all_protected_modules(): void
     {
         $protectedUrls = [
+            '/profile',
             '/dashboard',
             '/doctors',
             '/doctor-detail',

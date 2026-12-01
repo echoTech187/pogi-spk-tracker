@@ -8,6 +8,7 @@ use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\KemenkesController;
 use App\Http\Controllers\ManageController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProvinceController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,11 @@ Route::get('/', function () {
 // 2. RUTE TERPROTEKSI (AUTH + ACTIVE USER + RBAC MIDDLEWARE)
 // =========================================================================
 Route::middleware(['auth', 'active'])->group(function () {
+
+    // 2.0 Profil Saya & Ubah Password (Seluruh Pengguna Terautentikasi)
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
+    Route::post('/profile', [ProfileController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
     // 2.1 Dashboard Nasional (Dapat diakses oleh Super Admin, Pusat, Verifikator, & Cabang)
     Route::get('/dashboard', [DashboardController::class, 'index'])

@@ -114,24 +114,14 @@
             </div>
           </div>
           <div class="py-1">
-            @if(in_array($headerRole, ['SUPER_ADMIN', 'ADMIN_PUSAT']))
-            <a href="{{ url('/manage') }}" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
-              <span class="material-symbols-outlined text-base text-slate-400">admin_panel_settings</span>
-              <span>Pengelolaan Master Data</span>
+            <a href="{{ url('/profile') }}" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">person</span>
+              <span>Profil Saya</span>
             </a>
-            @endif
-            @if(in_array($headerRole, ['SUPER_ADMIN', 'ADMIN_PUSAT']))
-            <a href="{{ url('/activity') }}" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
-              <span class="material-symbols-outlined text-base text-slate-400">history</span>
-              <span>Jejak Audit &amp; Log Aktivitas</span>
+            <a href="{{ url('/profile?tab=password') }}" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">lock_reset</span>
+              <span>Ubah Password</span>
             </a>
-            @endif
-            @if(in_array($headerRole, ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_CABANG']))
-            <a href="{{ url('/reports') }}" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
-              <span class="material-symbols-outlined text-base text-slate-400">description</span>
-              <span>Laporan Bulanan SKP</span>
-            </a>
-            @endif
           </div>
           <div class="pt-1 border-t border-slate-100 px-2">
             <button type="button" onclick="performLogout()" class="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 rounded-xl font-bold flex items-center gap-2 transition cursor-pointer">
