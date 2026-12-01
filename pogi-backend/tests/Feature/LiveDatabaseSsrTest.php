@@ -116,7 +116,16 @@ class LiveDatabaseSsrTest extends TestCase
 
         $response->assertStatus(200)
             ->assertViewHas('admins')
-            ->assertViewHas('summary');
+            ->assertViewHas('summary')
+            ->assertViewHas('activities')
+            ->assertSee('Riwayat Aktivitas Admin POGI')
+            ->assertDontSee('allActs.slice(0, 3)', false);
+
+        $adminIds = collect($response->viewData('admins'))->pluck('id')->all();
+        foreach ($response->viewData('activities') as $act) {
+            $this->assertContains($act->actorId, $adminIds, 'Aktivitas pada Admin Performance hanya boleh milik personil ADMIN_POGI.');
+            $this->assertNotEquals('CRON_MONTHLY_CUTOFF', $act->action);
+        }
     }
 
     public function test_manage_page_renders_all_master_entities(): void

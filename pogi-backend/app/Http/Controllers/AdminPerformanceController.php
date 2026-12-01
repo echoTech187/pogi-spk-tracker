@@ -213,27 +213,117 @@ class AdminPerformanceController extends Controller
 
         $doctors = $doctorsQuery->get();
 
-        $activities = DB::table('audit_logs')
-            ->leftJoin('users', 'audit_logs.user_id', '=', 'users.id')
-            ->where(function ($q) {
-                $q->whereIn('users.role', ['ADMIN_POGI', 'Admin POGI'])
-                  ->orWhereNull('audit_logs.user_id');
-            })
-            ->select(
-                'audit_logs.id',
-                'audit_logs.action',
-                DB::raw("COALESCE(audit_logs.entity_name, 'Aktivitas Kredensial') as details"),
-                'audit_logs.created_at as timestamp',
-                'users.full_name as actor'
-            )
-            ->orderBy('audit_logs.created_at', 'desc')
-            ->take(30)
-            ->get()
-            ->map(function ($act) {
-                $act->actor = $act->actor ?: 'Admin POGI';
-                $act->timestamp = $act->timestamp ? Carbon::parse($act->timestamp)->format('d M Y, H.i') : 'Baru saja';
-                return $act;
-            });
+        $activities = collect();
+
+        if (!empty($pogiAdminIds)) {
+            $auditRows = DB::table('audit_logs')
+                ->join('users', 'audit_logs.user_id', '=', 'users.id')
+                ->whereIn('audit_logs.user_id', $pogiAdminIds)
+                ->select(
+                    'audit_logs.id',
+                    'audit_logs.user_id as actor_id',
+                    'audit_logs.action',
+                    'audit_logs.entity_name',
+                    'audit_logs.new_values',
+                    'audit_logs.created_at',
+                    'users.full_name as actor'
+                )
+                ->orderBy('audit_logs.created_at', 'desc')
+                ->limit(100)
+                ->get();
+
+            foreach ($auditRows as $act) {
+                $parsed = null;
+                if ($act->new_values) {
+                    $decoded = json_decode((string) $act->new_values, true);
+                    if (is_array($decoded)) {
+                        $parsed = $decoded;
+                    }
+                }
+
+                $actionUpper = strtoupper((string) ($act->action ?? ''));
+                $actionLabel = match ($actionUpper) {
+                    'VERIFY_DOCTOR_CREDITS' => 'Verifikasi Kredit SKP',
+                    'APPROVE_CREDITS' => 'Persetujuan Kredit SKP',
+                    'REJECT_CREDITS' => 'Penolakan Kredit SKP',
+                    'UPLOAD_DOCUMENT' => 'Unggah Dokumen Bukti',
+                    'UPDATE_DOC_STATUS' => 'Pembaruan Status Dokumen',
+                    'KEMENKES_PORTAL_ACCESS' => 'Akses Portal SATUSEHAT',
+                    'SEND_FOLLOW_UP_NOTIFICATION' => 'Kirim Notifikasi Follow-Up',
+                    default => $act->action,
+                };
+
+                $detailsText = (string) ($act->entity_name ?: 'Aktivitas Kredensial');
+                if ($parsed) {
+                    if (!empty($parsed['message'])) {
+                        $detailsText = (string) $parsed['message'];
+                    } elseif (!empty($parsed['doctor_name']) && isset($parsed['total_credits'])) {
+                        $detailsText = "{$parsed['doctor_name']} — Total: {$parsed['total_credits']} SKP";
+                    } elseif (!empty($parsed['filename'])) {
+                        $detailsText = "Berkas: {$parsed['filename']}" . (!empty($parsed['status']) ? " ({$parsed['status']})" : '');
+                    } elseif (!empty($parsed['event'])) {
+                        $detailsText = (string) $parsed['event'];
+                    }
+                }
+
+                $activities->push((object) [
+                    'id' => (string) $act->id,
+                    'actorId' => (string) $act->actor_id,
+                    'actor' => $act->actor,
+                    'action' => $actionLabel,
+                    'details' => $detailsText,
+                    'timestamp' => $act->created_at ? Carbon::parse($act->created_at)->format('d M Y, H.i') : 'Baru saja',
+                    'sortTs' => $act->created_at ? Carbon::parse($act->created_at)->timestamp : 0,
+                ]);
+            }
+
+            $perfRows = DB::table('verifier_performance_logs as v')
+                ->join('users', 'v.verifier_user_id', '=', 'users.id')
+                ->leftJoin('doctors', 'v.doctor_id', '=', 'doctors.id')
+                ->whereIn('v.verifier_user_id', $pogiAdminIds)
+                ->select(
+                    'v.id',
+                    'v.verifier_user_id as actor_id',
+                    'v.action_type',
+                    'v.turnaround_time_seconds',
+                    'v.created_at',
+                    'users.full_name as actor',
+                    'doctors.full_name as doctor_name'
+                )
+                ->orderBy('v.created_at', 'desc')
+                ->limit(100)
+                ->get();
+
+            foreach ($perfRows as $pLog) {
+                $actionUpper = strtoupper((string) ($pLog->action_type ?? ''));
+                $actionLabel = match ($actionUpper) {
+                    'DOCUMENT_VERIFIED' => 'Verifikasi Dokumen Dokter',
+                    'VERIFIED', 'APPROVED' => 'Verifikasi Kredit SKP',
+                    'REJECTED' => 'Penolakan Berkas SKP',
+                    'KEMENKES_ACCESS' => 'Akses Portal SATUSEHAT',
+                    default => $pLog->action_type ?: 'Aktivitas Verifikator',
+                };
+
+                $slaMins = $pLog->turnaround_time_seconds > 0
+                    ? ' (SLA: ' . max(1, (int) round($pLog->turnaround_time_seconds / 60)) . ' mnt)'
+                    : '';
+                $detailsText = ($pLog->doctor_name ? "Dokter: {$pLog->doctor_name}" : 'Portofolio Dokter') . $slaMins;
+
+                $activities->push((object) [
+                    'id' => 'perf-' . $pLog->id,
+                    'actorId' => (string) $pLog->actor_id,
+                    'actor' => $pLog->actor,
+                    'action' => $actionLabel,
+                    'details' => $detailsText,
+                    'timestamp' => $pLog->created_at ? Carbon::parse($pLog->created_at)->format('d M Y, H.i') : 'Baru saja',
+                    'sortTs' => $pLog->created_at ? Carbon::parse($pLog->created_at)->timestamp : 0,
+                ]);
+            }
+
+            $activities = $activities
+                ->sortByDesc('sortTs')
+                ->values();
+        }
 
         return view('admin-performance', [
             'admins' => $adminsData,

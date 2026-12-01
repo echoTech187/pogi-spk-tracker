@@ -266,10 +266,11 @@
 
         <!-- Section: Riwayat Aksi Log Aktivitas -->
         <div class="space-y-2">
-          <h4 class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>Riwayat Tindakan Terbaru di Sistem
+          <h4 class="font-extrabold text-slate-800 text-xs flex items-center justify-between">
+            <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>Riwayat Aktivitas Admin POGI</span>
+            <span id="modalActivityBadgeCount" class="text-[10px] bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-bold shadow-2xs">0 Aktivitas</span>
           </h4>
-          <div id="modalActivityLogContainer" class="space-y-2 border border-slate-200/80 rounded-2xl p-3.5 bg-white shadow-2xs">
+          <div id="modalActivityLogContainer" class="max-h-52 overflow-y-auto space-y-2 border border-slate-200/80 rounded-2xl p-3.5 bg-white shadow-2xs">
             <!-- Rendered via JS -->
           </div>
         </div>
@@ -866,22 +867,46 @@
         }).join('');
       }
 
-      // Render recent activities
+      // Render recent activities strictly for this specific Admin POGI
       const allActs = LIVE_SERVER_ACTIVITIES || [];
-      const adminActs = allActs.filter(act => act.actor && (act.actor.toLowerCase().includes(admin.name.toLowerCase()) || (admin.displayName && act.actor.toLowerCase().includes(admin.displayName.toLowerCase()))));
-      const actCont = document.getElementById('modalActivityLogContainer');
-      const sampleActs = adminActs.length > 0 ? adminActs.slice(0, 4) : allActs.slice(0, 3);
+      const adminActs = allActs.filter(act => {
+        if (act.actorId && admin.id) {
+          return String(act.actorId) === String(admin.id);
+        }
+        return act.actor && (
+          act.actor.toLowerCase().includes(admin.name.toLowerCase()) ||
+          (admin.displayName && act.actor.toLowerCase().includes(admin.displayName.toLowerCase()))
+        );
+      });
 
-      actCont.innerHTML = sampleActs.map(act => `
-        <div class="flex items-start gap-2 text-xs py-1">
-          <span class="material-symbols-outlined text-xs text-[#16b3ac] mt-0.5">check_circle</span>
-          <div class="min-w-0 flex-1">
-            <div class="font-bold text-slate-800">${act.action}</div>
-            <div class="text-[11px] text-slate-600">${act.details}</div>
-            <div class="text-[10px] text-slate-400 font-mono mt-0.5">${act.timestamp}</div>
+      const actBadge = document.getElementById('modalActivityBadgeCount');
+      if (actBadge) actBadge.innerText = `${adminActs.length} Aktivitas`;
+
+      const actCont = document.getElementById('modalActivityLogContainer');
+      if (adminActs.length === 0) {
+        actCont.innerHTML = `
+          <div class="py-6 px-4 text-center">
+            <div class="flex flex-col items-center justify-center gap-2 max-w-xs mx-auto">
+              <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 flex items-center justify-center shadow-2xs">
+                <span class="material-symbols-outlined text-xl">history_toggle_off</span>
+              </div>
+              <div class="font-extrabold text-xs text-slate-800">Belum Ada Riwayat Aktivitas</div>
+              <p class="text-[11px] text-slate-500">Admin POGI ini belum memiliki catatan verifikasi dokumen, kredit SKP, atau log aktivitas pada sistem.</p>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      } else {
+        actCont.innerHTML = adminActs.slice(0, 10).map(act => `
+          <div class="flex items-start gap-2 text-xs py-1">
+            <span class="material-symbols-outlined text-xs text-[#16b3ac] mt-0.5">check_circle</span>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-slate-800">${act.action}</div>
+              <div class="text-[11px] text-slate-600">${act.details}</div>
+              <div class="text-[10px] text-slate-400 font-mono mt-0.5">${act.timestamp}</div>
+            </div>
+          </div>
+        `).join('');
+      }
 
       document.getElementById('adminDetailModal').classList.remove('hidden');
     }
