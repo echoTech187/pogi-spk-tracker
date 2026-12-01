@@ -1,0 +1,204 @@
+<?php
+
+echo "=== MEMULAI SINKRONISASI DATA DARI LOCAL MYSQL KE TIDB CLOUD ===\n";
+
+function loadEnvFile(string $path): array {
+    $vars = [];
+    if (!is_file($path)) {
+        return $vars;
+    }
+    foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
+            continue;
+        }
+        [$k, $v] = explode('=', $line, 2);
+        $vars[trim($k)] = trim($v, " \t\n\r\0\x0B\"'");
+    }
+    return $vars;
+}
+
+$localEnv = loadEnvFile(__DIR__ . '/../.env');
+$tidbEnv  = loadEnvFile(__DIR__ . '/../.env.production');
+
+$localHost = getenv('LOCAL_DB_HOST') ?: ($localEnv['DB_HOST'] ?? '127.0.0.1');
+$localPort = getenv('LOCAL_DB_PORT') ?: ($localEnv['DB_PORT'] ?? '3306');
+$localDb   = getenv('LOCAL_DB_NAME') ?: ($localEnv['DB_DATABASE'] ?? 'pogi_skp_tracker');
+$localUser = getenv('LOCAL_DB_USER') ?: ($localEnv['DB_USERNAME'] ?? 'root');
+$localPass = getenv('LOCAL_DB_PASS') ?: ($localEnv['DB_PASSWORD'] ?? 'root');
+
+$tidbHost = getenv('TIDB_HOST') ?: ($tidbEnv['DB_HOST'] ?? '');
+$tidbPort = getenv('TIDB_PORT') ?: ($tidbEnv['DB_PORT'] ?? '4000');
+$tidbDb   = getenv('TIDB_DATABASE') ?: ($tidbEnv['DB_DATABASE'] ?? 'pogi_skp_tracker');
+$tidbUser = getenv('TIDB_USERNAME') ?: ($tidbEnv['DB_USERNAME'] ?? '');
+$tidbPass = getenv('TIDB_PASSWORD') ?: ($tidbEnv['DB_PASSWORD'] ?? '');
+
+if (!$tidbHost || !$tidbUser || !$tidbPass) {
+    fwrite(STDERR, "Error: TiDB credentials not found. Set TIDB_HOST/TIDB_USERNAME/TIDB_PASSWORD or configure pogi-backend/.env.production.\n");
+    exit(1);
+}
+
+// Koneksi local MySQL
+$localPdo = new PDO("mysql:host={$localHost};port={$localPort};dbname={$localDb};charset=utf8mb4", $localUser, $localPass, [
+    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::MYSQL_ATTR_USE_BUFFERED_QUERY => false, // streaming (unbuffered)
+]);
+
+// Koneksi TiDB Cloud
+$tidbPdo = new PDO("mysql:host={$tidbHost};port={$tidbPort};dbname={$tidbDb};charset=utf8mb4", $tidbUser, $tidbPass, [
+    PDO::MYSQL_ATTR_SSL_CA               => true,
+    PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
+    PDO::ATTR_ERRMODE                    => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE         => PDO::FETCH_ASSOC,
+    PDO::ATTR_TIMEOUT                    => 120,
+]);
+$tidbPdo->exec("SET wait_timeout=300");
+$tidbPdo->exec("SET interactive_timeout=300");
+
+echo "1. Terhubung ke Local MySQL dan TiDB Cloud.\n";
+
+// 1. Pastikan skp_regulation_settings ada di TiDB
+$tidbPdo->exec("
+    CREATE TABLE IF NOT EXISTS `skp_regulation_settings` (
+      `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+      `regulation_name` varchar(150) NOT NULL DEFAULT 'KMK HK.01.07/MENKES/1561/2024',
+      `target_total_credits` decimal(5,2) NOT NULL DEFAULT '160.00',
+      `pct_pelayanan` decimal(5,2) NOT NULL DEFAULT '35.00',
+      `target_pelayanan_credits` decimal(5,2) NOT NULL DEFAULT '56.00',
+      `pct_pembelajaran` decimal(5,2) NOT NULL DEFAULT '45.00',
+      `target_pembelajaran_credits` decimal(5,2) NOT NULL DEFAULT '72.00',
+      `pct_pengabdian` decimal(5,2) NOT NULL DEFAULT '5.00',
+      `target_pengabdian_credits` decimal(5,2) NOT NULL DEFAULT '8.00',
+      `description` text,
+      `updated_by` varchar(100) DEFAULT NULL,
+      `created_at` timestamp NULL DEFAULT NULL,
+      `updated_at` timestamp NULL DEFAULT NULL,
+      PRIMARY KEY (`id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+");
+echo "2. Skema skp_regulation_settings di TiDB terverifikasi.\n";
+
+// 2. Pastikan kolom account_status ada di doctor_skp_periods di TiDB
+$cols = $tidbPdo->query("SHOW COLUMNS FROM `doctor_skp_periods` LIKE 'account_status'")->fetchAll();
+if (empty($cols)) {
+    $tidbPdo->exec("ALTER TABLE `doctor_skp_periods` ADD COLUMN `account_status` ENUM('ACTIVE','INACTIVE','BLOCK') NOT NULL DEFAULT 'ACTIVE'");
+    echo "3. Menambahkan kolom account_status ke doctor_skp_periods di TiDB.\n";
+} else {
+    echo "3. Kolom account_status di doctor_skp_periods TiDB sudah ada.\n";
+}
+
+$tables = [
+    'provinces',
+    'pogi_branches',
+    'institutions',
+    'users',
+    'doctors',
+    'event_categories',
+    'skp_events',
+    'doctor_skp_periods',
+    'skp_entries',
+    'doctor_documents',
+    'skp_regulation_settings',
+    'monthly_cutoff_snapshots',
+    'monthly_doctor_cutoff_details',
+    'audit_logs',
+    'verifier_performance_logs',
+    'wa_blast_campaigns',
+    'wa_message_queue',
+];
+
+$CHUNK = 100; // commit per 100 rows agar tidak timeout TiDB
+
+$tidbPdo->exec("SET FOREIGN_KEY_CHECKS = 0;");
+
+foreach ($tables as $table) {
+    echo "Menyinkronkan tabel: `{$table}`... ";
+    flush();
+
+    // Hitung total di local
+    $total = (int) $localPdo->query("SELECT COUNT(*) FROM `{$table}`")->fetchColumn();
+
+    // Hapus data lama di TiDB
+    $tidbPdo->exec("DELETE FROM `{$table}`");
+
+    if ($total === 0) {
+        echo "0 baris (tabel kosong).\n";
+        flush();
+        continue;
+    }
+
+    // Ambil kolom dari local (pakai LIMIT 1 agar ringan)
+    $sampleRow = $localPdo->query("SELECT * FROM `{$table}` LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    $columns      = array_keys($sampleRow);
+    $colList      = implode('`, `', $columns);
+    $placeholders = implode(', ', array_fill(0, count($columns), '?'));
+    $sql          = "INSERT INTO `{$table}` (`{$colList}`) VALUES ({$placeholders})";
+    $insertStmt   = $tidbPdo->prepare($sql);
+
+    $offset    = 0;
+    $inserted  = 0;
+
+    while ($offset < $total) {
+        // Ambil chunk dari local MySQL
+        $chunkRows = $localPdo
+            ->query("SELECT * FROM `{$table}` LIMIT {$CHUNK} OFFSET {$offset}")
+            ->fetchAll(PDO::FETCH_ASSOC);
+
+        if (empty($chunkRows)) break;
+
+        // Insert chunk ke TiDB dalam 1 transaksi
+        $tidbPdo->beginTransaction();
+        foreach ($chunkRows as $row) {
+            $insertStmt->execute(array_values($row));
+            $inserted++;
+        }
+        $tidbPdo->commit();
+
+        $offset += count($chunkRows);
+        echo "."; // progress dot per chunk
+        flush();
+    }
+
+    echo " {$inserted}/{$total} baris berhasil disalin ke TiDB.\n";
+    flush();
+}
+
+$tidbPdo->exec("SET FOREIGN_KEY_CHECKS = 1;");
+
+echo "\n================ HASIL SINKRONISASI TIDB CLOUD ================\n";
+$cntComplete    = $tidbPdo->query("SELECT COUNT(*) FROM doctors WHERE status = 'COMPLETE'")->fetchColumn();
+$cntIncomplete  = $tidbPdo->query("SELECT COUNT(*) FROM doctors WHERE status = 'INCOMPLETE'")->fetchColumn();
+$totalDoctors   = $tidbPdo->query("SELECT COUNT(*) FROM doctors")->fetchColumn();
+$totalEntries   = $tidbPdo->query("SELECT COUNT(*) FROM skp_entries")->fetchColumn();
+$totalDocs      = $tidbPdo->query("SELECT COUNT(*) FROM doctor_documents")->fetchColumn();
+$totalRegul     = $tidbPdo->query("SELECT COUNT(*) FROM skp_regulation_settings")->fetchColumn();
+$totalSnapshots = $tidbPdo->query("SELECT COUNT(*) FROM monthly_cutoff_snapshots")->fetchColumn();
+
+echo "Total Dokter di TiDB          : {$totalDoctors}\n";
+echo "Dokter Status COMPLETE        : {$cntComplete}\n";
+echo "Dokter Status INCOMPLETE      : {$cntIncomplete}\n";
+echo "Total Entri SKP di TiDB       : {$totalEntries}\n";
+echo "Total Berkas Dokumen di TiDB  : {$totalDocs}\n";
+echo "skp_regulation_settings       : {$totalRegul}\n";
+echo "monthly_cutoff_snapshots      : {$totalSnapshots}\n";
+
+// Spot-check dr. Asep Wijaya
+$asep = $tidbPdo->query(
+    "SELECT d.id, d.full_name, d.status, p.achieved_total_credits,
+        (SELECT COUNT(*) FROM skp_entries WHERE doctor_id = d.id AND status = 'SUBMITTED') AS pending_count
+     FROM doctors d
+     JOIN doctor_skp_periods p ON d.id = p.doctor_id
+     WHERE d.full_name LIKE '%Asep Wijaya%'
+     LIMIT 1"
+)->fetch(PDO::FETCH_ASSOC);
+
+if ($asep) {
+    echo "\nVerifikasi dr. Asep Wijaya di TiDB:\n";
+    echo "  Nama             : {$asep['full_name']}\n";
+    echo "  Status           : {$asep['status']}\n";
+    echo "  Capaian Total SKP: {$asep['achieved_total_credits']} SKP\n";
+    echo "  Entri Pending    : {$asep['pending_count']}\n";
+}
+echo "===============================================================\n";
+echo "SINKRONISASI SELESAI!\n";
