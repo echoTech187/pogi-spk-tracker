@@ -70,7 +70,7 @@
             <div class="flex items-center justify-between gap-3 mb-2">
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Doctors</span>
-                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="COUNT(doctors) aktif dalam scope wilayah">info</span>
+                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Total dokter aktif dalam wilayah pemantauan">info</span>
               </div>
               <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-emerald-50 group-hover:text-[#16b3ac] transition-all">
                 <span class="material-symbols-outlined text-[18px]">group</span>
@@ -963,9 +963,6 @@
         }).join('');
 
         bodyEl.innerHTML = `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
-            <strong>Rumus:</strong> <code class="font-mono text-[#16b3ac]">COUNT(doctors WHERE deleted_at IS NULL)</code> = <strong>${totalDocs} dokter</strong> tersebar di <strong>${d.branchesCount || 0} cabang POGI</strong> dan <strong>${d.institutionsCount || 0} RS jejaring</strong>.
-          </div>
           <div class="grid grid-cols-3 gap-2.5">
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/80 text-center">
               <div class="text-[10px] font-bold text-emerald-700 uppercase">Akun Aktif</div>
