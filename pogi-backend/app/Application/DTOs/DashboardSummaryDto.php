@@ -35,7 +35,7 @@ readonly class DashboardSummaryDto
         public float $targetPengabdian = 3.2,
         public float $targetPembelajaran = 32.0,
         public float $targetTotal = 160.0,
-        public float $targetFleksibilitas = 28.8,
+        public float $targetFleksibilitas = 0.0,
         public float $avgFleksibilitasPct = 0.0,
     ) {}
 

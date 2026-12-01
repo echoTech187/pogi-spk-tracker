@@ -1017,7 +1017,7 @@
           summaryStats: [
             { label: 'Total Log Audit', value: `${list.length} Catatan`, type: 'info' },
             { label: 'Integritas Log', value: 'Terenkripsi SHA-256', type: 'success' },
-            { label: 'Standar Kepatuhan', value: 'KMK HK.01.07/MENKES/1561/2024', type: 'success' }
+            { label: 'Standar Kepatuhan', value: 'KMK No. HK.01.07/MENKES/1111/2026', type: 'success' }
           ],
           columns,
           rows
@@ -1031,7 +1031,7 @@
           summaryStats: [
             { label: 'Total Log Audit', value: `${list.length} Catatan`, type: 'info' },
             { label: 'Integritas Log', value: 'Terenkripsi SHA-256', type: 'success' },
-            { label: 'Standar Kepatuhan', value: 'KMK HK.01.07/MENKES/1561/2024', type: 'success' }
+            { label: 'Standar Kepatuhan', value: 'KMK No. HK.01.07/MENKES/1111/2026', type: 'success' }
           ],
           columns,
           rows

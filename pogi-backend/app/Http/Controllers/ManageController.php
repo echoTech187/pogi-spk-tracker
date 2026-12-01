@@ -438,7 +438,7 @@ class ManageController extends Controller
     }
 
     /**
-     * Dapatkan konfigurasi regulasi & persentase SKP (KMK 1561/2024).
+     * Dapatkan konfigurasi regulasi & komposisi SKP Dokter dan Dokter Spesialis (KMK 1111/2026).
      */
     public function getSettings(): JsonResponse
     {
@@ -450,7 +450,7 @@ class ManageController extends Controller
     }
 
     /**
-     * Perbarui konfigurasi regulasi & persentase SKP (KMK 1561/2024).
+     * Perbarui konfigurasi regulasi & komposisi SKP Dokter dan Dokter Spesialis (KMK 1111/2026).
      */
     public function updateSettings(Request $request): JsonResponse
     {
@@ -503,7 +503,7 @@ class ManageController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Pengaturan persentase SKP KMK 1561/2024 berhasil diperbarui.',
+            'message' => 'Pengaturan komposisi SKP Dokter & Dokter Spesialis (KMK No. HK.01.07/MENKES/1111/2026) berhasil diperbarui.',
             'settings' => $settings,
         ]);
     }

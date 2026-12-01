@@ -65,8 +65,8 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         $targetPengabdian = round((float) ($periodAggregates->target_pengabdian ?? $settings->target_pengabdian_credits ?? 3.2), 1);
         $targetPembelajaran = round((float) ($periodAggregates->target_pembelajaran ?? $settings->target_pembelajaran_credits ?? 32.0), 1);
         $targetTotal = round((float) ($periodAggregates->target_total ?? $settings->target_total_credits ?? 160.0), 1);
-        $targetFleksibilitas = max(0, round($targetTotal - ($targetPelayanan + $targetPengabdian + $targetPembelajaran), 1));
-        $avgFleksibilitasPct = min(100.0, round(($avgProgressPct * 0.18), 1));
+        $targetFleksibilitas = 0.0;
+        $avgFleksibilitasPct = 0.0;
 
         // Province Stats for Interactive Map & Ranking
         $provinceRows = DB::table('provinces')

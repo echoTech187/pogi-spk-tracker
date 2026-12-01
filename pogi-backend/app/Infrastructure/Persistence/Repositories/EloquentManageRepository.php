@@ -92,17 +92,21 @@ class EloquentManageRepository
             ->orderBy('branch_name')
             ->get();
 
+        $regSettings = \App\Models\SkpRegulationSetting::getActiveSettings();
         $doctors = Doctor::query()
             ->with(['province', 'branch', 'institution', 'activeSkpPeriod', 'assignedPic'])
             ->orderBy('full_name')
             ->get()
-            ->map(function (Doctor $doc) {
+            ->map(function (Doctor $doc) use ($regSettings) {
                 $period = $doc->activeSkpPeriod;
-                $targetTotal = (float) ($period->target_total_credits ?? 160);
+                $targetTotal = (float) ($period->target_total_credits ?? $regSettings->target_total_credits ?? 160);
                 $achievedTotal = (float) ($period->achieved_total_credits ?? 0);
                 $achievedPel = (float) ($period->achieved_pelayanan_credits ?? 0);
                 $achievedPeng = (float) ($period->achieved_pengabdian_credits ?? 0);
                 $achievedPemb = (float) ($period->achieved_pembelajaran_credits ?? 0);
+                $targetPel = (float) ($period->target_pelayanan_credits ?? $regSettings->target_pelayanan_credits ?? 96);
+                $targetPeng = (float) ($period->target_pengabdian_credits ?? $regSettings->target_pengabdian_credits ?? 3.2);
+                $targetPemb = (float) ($period->target_pembelajaran_credits ?? $regSettings->target_pembelajaran_credits ?? 32);
                 $nameParts = explode(' ', trim($doc->full_name));
                 $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
 
@@ -141,10 +145,10 @@ class EloquentManageRepository
                     'qAchieved' => $achievedTotal,
                     'qTarget' => 8.0,
                     'skpDisplay' => "{$achievedTotal} / {$targetTotal}",
-                    'pelayanan' => ['achieved' => $achievedPel, 'target' => 56],
-                    'pengabdian' => ['achieved' => $achievedPeng, 'target' => 8],
-                    'pembelajaran' => ['achieved' => $achievedPemb, 'target' => 72],
-                    'fleksibilitas' => ['achieved' => 0, 'target' => 24],
+                    'pelayanan' => ['achieved' => $achievedPel, 'target' => $targetPel],
+                    'pengabdian' => ['achieved' => $achievedPeng, 'target' => $targetPeng],
+                    'pembelajaran' => ['achieved' => $achievedPemb, 'target' => $targetPemb],
+                    'fleksibilitas' => ['achieved' => 0, 'target' => 0],
                     'pelayananCredits' => $achievedPel,
                     'pengabdianCredits' => $achievedPeng,
                     'pembelajaranCredits' => $achievedPemb,
@@ -357,17 +361,18 @@ class EloquentManageRepository
                 $pEnd = $now->copy()->addYears(5)->endOfYear()->toDateString();
             }
 
+            $reg = \App\Models\SkpRegulationSetting::getActiveSettings();
             DoctorSkpPeriod::create([
                 'id' => (string) Str::uuid(),
                 'doctor_id' => $doc->id,
                 'cycle_number' => 1,
                 'start_date' => $pStart,
                 'end_date' => $pEnd,
-                'target_total_credits' => 160.00,
-                'target_pembelajaran_credits' => 72.00,
-                'target_pelayanan_credits' => 56.00,
-                'target_pengabdian_credits' => 8.00,
-                'target_flexibility_credits' => 24.00,
+                'target_total_credits' => (float) $reg->target_total_credits,
+                'target_pembelajaran_credits' => (float) $reg->target_pembelajaran_credits,
+                'target_pelayanan_credits' => (float) $reg->target_pelayanan_credits,
+                'target_pengabdian_credits' => (float) $reg->target_pengabdian_credits,
+                'target_flexibility_credits' => 0.00,
                 'achieved_total_credits' => 0,
                 'achieved_pelayanan_credits' => 0,
                 'achieved_pengabdian_credits' => 0,

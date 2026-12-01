@@ -241,7 +241,7 @@ class DoctorController extends Controller
                 'targetPelayananCredits' => (float) ($d->target_pelayanan_credits ?: $regulationSettings->target_pelayanan_credits),
                 'targetPengabdianCredits' => (float) ($d->target_pengabdian_credits ?: $regulationSettings->target_pengabdian_credits),
                 'targetPembelajaranCredits' => (float) ($d->target_pembelajaran_credits ?: $regulationSettings->target_pembelajaran_credits),
-                'targetFlexibilityCredits' => (float) (($d->target_flexibility_credits ?? null) ?: $regulationSettings->target_flexibility_credits),
+                'targetFlexibilityCredits' => 0.0,
                 'lastActivity' => $d->kemenkes_updated_at ? Carbon::parse($d->kemenkes_updated_at)->format('d M Y, H.i') : Carbon::now()->format('d M Y, H.i'),
                 'dashboardUpdatedAt' => $d->dashboard_updated_at ? Carbon::parse($d->dashboard_updated_at)->format('d M Y H:i') : Carbon::now()->format('d M Y H:i'),
                 'kemenkesUpdatedAt' => $d->kemenkes_updated_at ? Carbon::parse($d->kemenkes_updated_at)->format('d M Y H:i') : Carbon::now()->format('d M Y H:i'),
@@ -919,10 +919,7 @@ class DoctorController extends Controller
         $totalSum = $pelayananSum + $pengabdianSum + $pembelajaranSum;
 
         $regSettings = SkpRegulationSetting::getActiveSettings();
-        $isPeriodComplete = ($totalSum >= (float) $regSettings->target_total_credits)
-            && ($pelayananSum >= (float) $regSettings->target_pelayanan_credits)
-            && ($pembelajaranSum >= (float) $regSettings->target_pembelajaran_credits)
-            && ($pengabdianSum >= (float) $regSettings->target_pengabdian_credits);
+        $isPeriodComplete = $regSettings->isDoctorCompositionComplete($pelayananSum, $pembelajaranSum, $pengabdianSum);
 
         // Update period
         DB::table('doctor_skp_periods')

@@ -109,25 +109,41 @@ class RulesComplianceTest extends TestCase
         $getRes = $this->actingAs($superAdmin)->getJson('/manage/settings');
         $getRes->assertStatus(200)
             ->assertJsonPath('success', true)
-            ->assertJsonPath('settings.regulation_name', 'KMK No. HK.01.07/MENKES/1111/2026');
+            ->assertJsonPath('settings.regulation_name', 'KMK No. HK.01.07/MENKES/1111/2026')
+            ->assertJsonPath('settings.pct_flexibility', fn($val) => (float) $val === 0.0);
 
-        $postRes = $this->actingAs($superAdmin)->postJson('/manage/settings', [
-            'regulation_name' => 'KMK No. HK.01.07/MENKES/1111/2026',
-            'target_total_credits' => 160.0,
-            'pct_pelayanan' => 35.0,
-            'target_pelayanan_credits' => 56.0,
-            'pct_pembelajaran' => 45.0,
-            'target_pembelajaran_credits' => 72.0,
-            'pct_pengabdian' => 5.0,
-            'target_pengabdian_credits' => 8.0,
-            'description' => 'Diperbarui via test',
-        ]);
+        // Pastikan tampilan /manage, /dashboard, dan /doctor-detail hanya memakai komposisi Dokter & Dokter Spesialis tanpa komposisi bebas / Dokter Gigi
+        $manageRes = $this->actingAs($superAdmin)->get('/manage?tab=settings');
+        $manageRes->assertStatus(200)
+            ->assertSee('20% – 40%')
+            ->assertSee('60% – 80%')
+            ->assertSee('2% – 10%')
+            ->assertSee('Tidak Ada')
+            ->assertDontSee('Dokter Gigi, Spesialis Gigi');
 
-        $postRes->assertStatus(200)
-            ->assertJsonPath('success', true)
-            ->assertJsonPath('settings.description', 'Diperbarui via test');
+        $dashRes = $this->actingAs($superAdmin)->get('/dashboard');
+        $dashRes->assertStatus(200)
+            ->assertSee('20%–40%')
+            ->assertSee('60%–80%')
+            ->assertSee('2%–10%')
+            ->assertDontSee('4. Akumulasi Bebas');
 
-        // Test updating to Dokter Spesialis preset (60% Pelayanan, 20% Pembelajaran, 2% Pengabdian)
+        // Verifikasi logika komposisi & plafon maksimal Dokter dan Dokter Spesialis (Pel 60-80%, Pemb 20-40%, Peng 2-10%)
+        $reg = \App\Models\SkpRegulationSetting::getActiveSettings();
+        $this->assertTrue($reg->isDoctorCompositionComplete(107.0, 45.0, 11.0));
+        // Overloading Pembelajaran >64 (40%) tidak bisa menutupi kekurangan Pelayanan (<96)
+        $this->assertFalse($reg->isDoctorCompositionComplete(85.0, 72.0, 5.0));
+        // Overloading Pembelajaran = 90 (capped 64) + Pel 96 + Peng 3.2 => 64+96+3.2 = 163.2 >= 160 (tetap memenuhi)
+        $this->assertTrue($reg->isDoctorCompositionComplete(96.0, 90.0, 3.2));
+        // Raw 160 (Pel 96 + Pemb 61? No, Pel 96 + Pemb 60? 96+60+3.2 = 159.2 < 160; sedangkan Pemb 68 capped 64 + Pel 90? sudah gagal min Pel; tes Pemb 70 capped 64 + Pel 96 + Peng 0 -> gagal min Peng)
+        $this->assertFalse($reg->isDoctorCompositionComplete(96.0, 70.0, 0.0));
+        // Raw = 160 (Pemb 80 capped 64, Pel 92 < 96 min) -> false
+        $this->assertFalse($reg->isDoctorCompositionComplete(92.0, 80.0, 4.0));
+        // Raw = 162 (Pemb 80 capped 64, Pel 92, Peng 10 => counted 64+92+10) -> tetap false karena Pel < 96
+        // Raw = 165 (Pel 96, Pemb 30 < 32, Peng 39 capped 16 => counted 96+30+16 = 142) -> false
+        $this->assertFalse($reg->isDoctorCompositionComplete(96.0, 30.0, 39.0));
+
+        // Update ke standar baku Dokter Spesialis Obgyn POGI (Pel 60%, Pemb 20%, Peng 2%)
         $postResSpesialis = $this->actingAs($superAdmin)->postJson('/manage/settings', [
             'regulation_name' => 'KMK No. HK.01.07/MENKES/1111/2026',
             'target_total_credits' => 160.0,
@@ -137,11 +153,12 @@ class RulesComplianceTest extends TestCase
             'target_pembelajaran_credits' => 32.0,
             'pct_pengabdian' => 2.0,
             'target_pengabdian_credits' => 3.2,
-            'description' => 'Preset Dokter Spesialis Obgyn POGI (Poin 1 KMK 1111/2026)',
+            'description' => 'Standar resmi Kemenkes RI KMK No. HK.01.07/MENKES/1111/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)',
         ]);
         $postResSpesialis->assertStatus(200)
             ->assertJsonPath('settings.pct_pelayanan', fn($val) => (float) $val === 60.0)
-            ->assertJsonPath('settings.target_pelayanan_credits', fn($val) => (float) $val === 96.0);
+            ->assertJsonPath('settings.target_pelayanan_credits', fn($val) => (float) $val === 96.0)
+            ->assertJsonPath('settings.pct_flexibility', fn($val) => (float) $val === 0.0);
 
         // Non-super admin is forbidden
         $adminPogi = User::where('role', 'ADMIN_POGI')->first();

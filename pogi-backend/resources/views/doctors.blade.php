@@ -173,27 +173,22 @@
     @php
       $reg = $regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
     @endphp
-    <!-- 4 Subbidang Progress Cards in Modal (KMK 1111/2026) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-      <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100/90 shadow-2xs">
-        <div class="text-[10px] text-sky-800 font-bold uppercase tracking-wider">1. Pelayanan ({{ (int)$reg->pct_pelayanan }}%)</div>
-        <div id="modalPelayananScore" class="text-lg font-black text-sky-950 mt-1">0 / {{ (float)$reg->target_pelayanan_credits }} SKP</div>
-        <div class="text-[10px] text-sky-700/80 font-medium mt-1">Standar Min. {{ (float)$reg->target_pelayanan_credits }} SKP</div>
-      </div>
+    <!-- 3 Ranah Komposisi Dokter & Dokter Spesialis in Modal (KMK 1111/2026) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
       <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100/90 shadow-2xs">
-        <div class="text-[10px] text-emerald-800 font-bold uppercase tracking-wider">2. Pembelajaran ({{ (int)$reg->pct_pembelajaran }}%)</div>
+        <div class="text-[10px] text-emerald-800 font-bold uppercase tracking-wider">1. Pembelajaran ({{ (int)$reg->pct_pembelajaran }}%–{{ (int)$reg->max_pct_pembelajaran }}%)</div>
         <div id="modalPembelajaranScore" class="text-lg font-black text-emerald-950 mt-1">0 / {{ (float)$reg->target_pembelajaran_credits }} SKP</div>
-        <div class="text-[10px] text-emerald-700/80 font-medium mt-1">Standar Min. {{ (float)$reg->target_pembelajaran_credits }} SKP</div>
+        <div class="text-[10px] text-emerald-700/80 font-medium mt-1">Rentang {{ (float)$reg->target_pembelajaran_credits }}–{{ (float)$reg->max_pembelajaran_credits }} SKP</div>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100/90 shadow-2xs">
+        <div class="text-[10px] text-sky-800 font-bold uppercase tracking-wider">2. Pelayanan ({{ (int)$reg->pct_pelayanan }}%–{{ (int)$reg->max_pct_pelayanan }}%)</div>
+        <div id="modalPelayananScore" class="text-lg font-black text-sky-950 mt-1">0 / {{ (float)$reg->target_pelayanan_credits }} SKP</div>
+        <div class="text-[10px] text-sky-700/80 font-medium mt-1">Rentang {{ (float)$reg->target_pelayanan_credits }}–{{ (float)$reg->max_pelayanan_credits }} SKP</div>
       </div>
       <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100/90 shadow-2xs">
-        <div class="text-[10px] text-amber-800 font-bold uppercase tracking-wider">3. Pengabdian ({{ (float)$reg->pct_pengabdian }}%)</div>
+        <div class="text-[10px] text-amber-800 font-bold uppercase tracking-wider">3. Pengabdian ({{ (float)$reg->pct_pengabdian }}%–{{ (int)$reg->max_pct_pengabdian }}%)</div>
         <div id="modalPengabdianScore" class="text-lg font-black text-amber-950 mt-1">0 / {{ (float)$reg->target_pengabdian_credits }} SKP</div>
-        <div class="text-[10px] text-amber-700/80 font-medium mt-1">Standar Min. {{ (float)$reg->target_pengabdian_credits }} SKP</div>
-      </div>
-      <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-100/90 shadow-2xs">
-        <div class="text-[10px] text-purple-800 font-bold uppercase tracking-wider">4. Bebas ({{ (int)$reg->pct_flexibility }}%)</div>
-        <div id="modalFleksibilitasScore" class="text-lg font-black text-purple-950 mt-1">0 / {{ (float)$reg->target_flexibility_credits }} SKP</div>
-        <div class="text-[10px] text-purple-700/80 font-medium mt-1">Fleksibilitas Bebas</div>
+        <div class="text-[10px] text-amber-700/80 font-medium mt-1">Rentang {{ (float)$reg->target_pengabdian_credits }}–{{ (float)$reg->max_pengabdian_credits }} SKP</div>
       </div>
     </div>
 
@@ -624,7 +619,6 @@
       const tgtPeng = Number(d.targetPengabdianCredits || reg.target_pengabdian_credits || 3.2);
       const pemb = Number(d.pembelajaranCredits || 0);
       const tgtPemb = Number(d.targetPembelajaranCredits || reg.target_pembelajaran_credits || 32.0);
-      const tgtFleks = Number(d.targetFlexibilityCredits || reg.target_flexibility_credits || 28.8);
 
       let redWidth = 0;
       let yellowWidth = 0;
@@ -1019,9 +1013,6 @@
       const tgtPel = Number(d.targetPelayananCredits || reg.target_pelayanan_credits || 96.0);
       const tgtPeng = Number(d.targetPengabdianCredits || reg.target_pengabdian_credits || 3.2);
       const tgtPemb = Number(d.targetPembelajaranCredits || reg.target_pembelajaran_credits || 32.0);
-      const tgtFleks = Number(d.targetFlexibilityCredits || reg.target_flexibility_credits || 28.8);
-      const totalAch = Number(d.achievedCredits !== undefined ? d.achievedCredits : (pel + peng + pemb));
-      const achievedFleks = Math.max(0, Math.round((totalAch - (pel + peng + pemb)) * 10) / 10);
 
       if (document.getElementById('modalAvatar')) document.getElementById('modalAvatar').innerText = initials;
       if (document.getElementById('modalDoctorName')) document.getElementById('modalDoctorName').innerText = d.name;
@@ -1029,7 +1020,6 @@
       if (document.getElementById('modalPelayananScore')) document.getElementById('modalPelayananScore').innerText = `${pel} / ${tgtPel} SKP`;
       if (document.getElementById('modalPengabdianScore')) document.getElementById('modalPengabdianScore').innerText = `${peng} / ${tgtPeng} SKP`;
       if (document.getElementById('modalPembelajaranScore')) document.getElementById('modalPembelajaranScore').innerText = `${pemb} / ${tgtPemb} SKP`;
-      if (document.getElementById('modalFleksibilitasScore')) document.getElementById('modalFleksibilitasScore').innerText = `${achievedFleks} / ${tgtFleks} SKP`;
 
       const modal = document.getElementById('doctorDetailModal');
       if (modal) modal.classList.remove('hidden');
@@ -1232,7 +1222,7 @@
             targetPelayananCredits: Number((window.ACTIVE_REGULATION_SETTINGS && window.ACTIVE_REGULATION_SETTINGS.target_pelayanan_credits) || 96),
             targetPengabdianCredits: Number((window.ACTIVE_REGULATION_SETTINGS && window.ACTIVE_REGULATION_SETTINGS.target_pengabdian_credits) || 3.2),
             targetPembelajaranCredits: Number((window.ACTIVE_REGULATION_SETTINGS && window.ACTIVE_REGULATION_SETTINGS.target_pembelajaran_credits) || 32),
-            targetFlexibilityCredits: Number((window.ACTIVE_REGULATION_SETTINGS && window.ACTIVE_REGULATION_SETTINGS.target_flexibility_credits) || 28.8)
+            targetFlexibilityCredits: 0
           };
 
           if (typeof LIVE_DATABASE_DOCTORS !== 'undefined') {

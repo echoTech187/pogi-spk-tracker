@@ -1278,6 +1278,15 @@ function printOfficialSkpReportPdf(monthName) {
   const regPel = Number(reg.target_pelayanan_credits || 96);
   const regPeng = Number(reg.target_pengabdian_credits || 3.2);
   const regPemb = Number(reg.target_pembelajaran_credits || 32);
+  const maxRegPel = Number(reg.max_pelayanan_credits || Math.round(regTotal * 0.8 * 10) / 10);
+  const maxRegPemb = Number(reg.max_pembelajaran_credits || Math.round(regTotal * 0.4 * 10) / 10);
+  const maxRegPeng = Number(reg.max_pengabdian_credits || Math.round(regTotal * 0.1 * 10) / 10);
+  const minPctPel = Number(reg.pct_pelayanan || 60);
+  const maxPctPel = Number(reg.max_pct_pelayanan || 80);
+  const minPctPemb = Number(reg.pct_pembelajaran || 20);
+  const maxPctPemb = Number(reg.max_pct_pembelajaran || 40);
+  const minPctPeng = Number(reg.pct_pengabdian || 2);
+  const maxPctPeng = Number(reg.max_pct_pengabdian || 10);
 
   const tPeng = Number(selected.target_peng ?? (totalDocs * regPeng / 60)).toFixed(1);
   const tPel = Number(selected.target_pel ?? (totalDocs * regPel / 60)).toFixed(1);
@@ -1331,10 +1340,10 @@ function printOfficialSkpReportPdf(monthName) {
     margin: { left: 40, right: 40 },
     head: [['Ranah Kredensial SKP', 'Target Wajib', 'Realisasi Saat Ini', 'Persentase Capaian']],
     body: [
-      ['Pengabdian Masyarakat (Min. ' + regPeng + ' SKP / 5 Thn)', tPeng + ' SKP', rPeng + ' SKP', pct(rPeng, tPeng)],
-      ['Pelayanan Pasien & Klinis (Min. ' + regPel + ' SKP / 5 Thn)', tPel + ' SKP', rPel + ' SKP', pct(rPel, tPel)],
-      ['Pembelajaran Ilmiah & Seminar (Min. ' + regPemb + ' SKP / 5 Thn)', tPemb + ' SKP', rPemb + ' SKP', pct(rPemb, tPemb)],
-      ['Total Akumulasi SKP Wajib Resertifikasi', tTot + ' SKP', rTot + ' SKP', pct(rTot, tTot)]
+      ['Pembelajaran Ilmiah (' + minPctPemb + '%-' + maxPctPemb + '% | ' + regPemb + '-' + maxRegPemb + ' SKP)', tPemb + ' SKP', rPemb + ' SKP', pct(rPemb, tPemb)],
+      ['Pelayanan Pasien & Klinis (' + minPctPel + '%-' + maxPctPel + '% | ' + regPel + '-' + maxRegPel + ' SKP)', tPel + ' SKP', rPel + ' SKP', pct(rPel, tPel)],
+      ['Pengabdian Masyarakat (' + minPctPeng + '%-' + maxPctPeng + '% | ' + regPeng + '-' + maxRegPeng + ' SKP)', tPeng + ' SKP', rPeng + ' SKP', pct(rPeng, tPeng)],
+      ['Total Akumulasi SKP Wajib (Tanpa Komposisi Bebas)', tTot + ' SKP', rTot + ' SKP', pct(rTot, tTot)]
     ],
     theme: 'grid',
     styles: { font: 'helvetica', fontSize: 8.5, textColor: [31, 41, 55], cellPadding: 4.5, fillColor: [255, 255, 255] },
@@ -1438,6 +1447,15 @@ function printOnePogiMonthlyReportPdf(monthName) {
   const regPel = Number(reg.target_pelayanan_credits || 96);
   const regPeng = Number(reg.target_pengabdian_credits || 3.2);
   const regPemb = Number(reg.target_pembelajaran_credits || 32);
+  const mMaxRegPel = Number(reg.max_pelayanan_credits || Math.round(regTotal * 0.8 * 10) / 10);
+  const mMaxRegPemb = Number(reg.max_pembelajaran_credits || Math.round(regTotal * 0.4 * 10) / 10);
+  const mMaxRegPeng = Number(reg.max_pengabdian_credits || Math.round(regTotal * 0.1 * 10) / 10);
+  const mMinPctPel = Number(reg.pct_pelayanan || 60);
+  const mMaxPctPel = Number(reg.max_pct_pelayanan || 80);
+  const mMinPctPemb = Number(reg.pct_pembelajaran || 20);
+  const mMaxPctPemb = Number(reg.max_pct_pembelajaran || 40);
+  const mMinPctPeng = Number(reg.pct_pengabdian || 2);
+  const mMaxPctPeng = Number(reg.max_pct_pengabdian || 10);
 
   // === PAGE 1 ===
   // 1. Watermark FIRST on Page 1 (under the text)
@@ -1489,9 +1507,9 @@ function printOnePogiMonthlyReportPdf(monthName) {
     margin: { left: 40, right: 40 },
     head: [['Ranah Kompetensi', 'Done (SKP)', 'Submitted (SKP)', 'Rejected (SKP)', 'Not Submitted (SKP)']],
     body: [
-      ['Pelayanan Klinis (Min. ' + regPel + ' SKP)', String(stPel.DONE || 0), String(stPel.SUBMITTED || 0), String(stPel.REJECTED || 0), String(stPel.NOT_SUBMITTED || 0)],
-      ['Pengabdian Masyarakat (Min. ' + regPeng + ' SKP)', String(stPeng.DONE || 0), String(stPeng.SUBMITTED || 0), String(stPeng.REJECTED || 0), String(stPeng.NOT_SUBMITTED || 0)],
-      ['Pembelajaran Ilmiah (Min. ' + regPemb + ' SKP)', String(stPemb.DONE || 0), String(stPemb.SUBMITTED || 0), String(stPemb.REJECTED || 0), String(stPemb.NOT_SUBMITTED || 0)]
+      ['Pembelajaran Ilmiah (' + mMinPctPemb + '%-' + mMaxPctPemb + '% | ' + regPemb + '-' + mMaxRegPemb + ' SKP)', String(stPemb.DONE || 0), String(stPemb.SUBMITTED || 0), String(stPemb.REJECTED || 0), String(stPemb.NOT_SUBMITTED || 0)],
+      ['Pelayanan Klinis (' + mMinPctPel + '%-' + mMaxPctPel + '% | ' + regPel + '-' + mMaxRegPel + ' SKP)', String(stPel.DONE || 0), String(stPel.SUBMITTED || 0), String(stPel.REJECTED || 0), String(stPel.NOT_SUBMITTED || 0)],
+      ['Pengabdian Masyarakat (' + mMinPctPeng + '%-' + mMaxPctPeng + '% | ' + regPeng + '-' + mMaxRegPeng + ' SKP)', String(stPeng.DONE || 0), String(stPeng.SUBMITTED || 0), String(stPeng.REJECTED || 0), String(stPeng.NOT_SUBMITTED || 0)]
     ],
     theme: 'grid',
     styles: { font: 'helvetica', fontSize: 8, cellPadding: 4, fillColor: [255, 255, 255] },

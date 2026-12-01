@@ -48,6 +48,17 @@
       $targetPeng = (float) ($reg->target_pengabdian_credits ?: 3.2);
       $targetPemb = (float) ($reg->target_pembelajaran_credits ?: 32);
 
+      $pctPelSetting = (float) ($reg->pct_pelayanan ?: 60);
+      $pctPengSetting = (float) ($reg->pct_pengabdian ?: 2);
+      $pctPembSetting = (float) ($reg->pct_pembelajaran ?: 20);
+      $maxPctPelSetting = (float) ($reg->max_pct_pelayanan ?? 80);
+      $maxPctPembSetting = (float) ($reg->max_pct_pembelajaran ?? 40);
+      $maxPctPengSetting = (float) ($reg->max_pct_pengabdian ?? 10);
+      $maxPel = (float) ($reg->max_pelayanan_credits ?? round($targetTotal * ($maxPctPelSetting / 100), 1));
+      $maxPemb = (float) ($reg->max_pembelajaran_credits ?? round($targetTotal * ($maxPctPembSetting / 100), 1));
+      $maxPeng = (float) ($reg->max_pengabdian_credits ?? round($targetTotal * ($maxPctPengSetting / 100), 1));
+      $fmtSkp = fn($v) => rtrim(rtrim(number_format((float) $v, 1, '.', ''), '0'), '.');
+
       $isPel100 = ($pel >= $targetPel);
       $isPeng100 = ($peng >= $targetPeng);
       $isPemb100 = ($pemb >= $targetPemb);
@@ -55,26 +66,16 @@
       $hasPending = (($doctor->pending_credits ?? 0) > 0.001);
       $hasMissing = !empty($missingDocs['hasMissing']);
 
-      // Status Complete HANYA TERJADI jika:
+      // Status Complete KMK 1111/2026 (Dokter dan Dokter Spesialis):
       // 1. Dokumen sudah terverifikasi semua (tidak ada pending & tidak missing)
-      // 2. Total SKP memenuhi minimal 160 SKP
-      // 3. Tiga ranah kategori wajib sudah 100% semua
-      $isComplete = ($totalAchieved >= $targetTotal) && $is3Ranah100 && !$hasPending && !$hasMissing;
-      $targetFleks = max(0, round($targetTotal - ($targetPel + $targetPeng + $targetPemb), 1));
-      $pctPelSetting = (float) ($reg->pct_pelayanan ?: 60);
-      $pctPengSetting = (float) ($reg->pct_pengabdian ?: 2);
-      $pctPembSetting = (float) ($reg->pct_pembelajaran ?: 20);
-      $pctFleksSetting = max(0, round(100 - ($pctPelSetting + $pctPengSetting + $pctPembSetting), 1));
+      // 2. Setiap ranah memenuhi batas minimal (Pel >=60%, Pemb >=20%, Peng >=2%)
+      // 3. Total SKP yang diakui (dibatasi plafon max Pel 80%, Pemb 40%, Peng 10%) >= target 160 SKP
+      $countedTotal = min($pel, $maxPel) + min($pemb, $maxPemb) + min($peng, $maxPeng);
+      $isComplete = ($countedTotal >= $targetTotal) && $is3Ranah100 && !$hasPending && !$hasMissing;
 
-      $excessPel = max(0, $pel - $targetPel);
-      $excessPeng = max(0, $peng - $targetPeng);
-      $excessPemb = max(0, $pemb - $targetPemb);
-      $achievedFleks = min($targetFleks, round($excessPel + $excessPeng + $excessPemb, 1));
-
-      $pctPel = min(100, round(($pel / max(1, $targetPel)) * 100));
-      $pctPeng = min(100, round(($peng / max(1, $targetPeng)) * 100));
-      $pctPemb = min(100, round(($pemb / max(1, $targetPemb)) * 100));
-      $pctFleks = $targetFleks > 0 ? min(100, round(($achievedFleks / $targetFleks) * 100)) : 100;
+      $pctPel = min(100, round(($pel / max(0.1, $targetPel)) * 100));
+      $pctPeng = min(100, round(($peng / max(0.1, $targetPeng)) * 100));
+      $pctPemb = min(100, round(($pemb / max(0.1, $targetPemb)) * 100));
     @endphp
 
     <!-- DOCTOR PROFILE HERO CARD -->
@@ -293,12 +294,12 @@
       </div>
     </div>
 
-    <!-- 4 KARTU PEMENUHAN: 3 RANAH WAJIB + 1 AKUMULASI BEBAS (FLEKSIBILITAS) -->
+    <!-- 3 KARTU PEMENUHAN KOMPOSISI SKP DOKTER & DOKTER SPESIALIS (KMK 1111/2026) -->
     <div id="sectionKomposisiRanah">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 id="domainSectionTitle" class="text-base font-black text-slate-900">Pemenuhan Komposisi Ranah &amp; Akumulasi Bebas ({{ (int) $targetTotal }} SKP)</h2>
+            <h2 id="domainSectionTitle" class="text-base font-black text-slate-900">Komposisi Kecukupan 3 Ranah SKP Dokter Spesialis ({{ (int) $targetTotal }} SKP)</h2>
             <span id="domainSectionYearBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white"></span>
             <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
               title="Buka dokumen resmi KMK 2026 (PDF) di tab baru"
@@ -307,7 +308,7 @@
               <span class="material-symbols-outlined text-[11px]">open_in_new</span>
             </a>
           </div>
-          <p id="domainSectionSubtitle" class="text-xs text-slate-500">Standar resmi: Pelayanan {{ $pctPelSetting }}% (min. {{ (int) $targetPel }} SKP), Pengabdian {{ $pctPengSetting }}% (min. {{ (int) $targetPeng }} SKP), Pembelajaran {{ $pctPembSetting }}% (min. {{ (int) $targetPemb }} SKP), &amp; Akumulasi Bebas {{ $pctFleksSetting }}% (min. {{ (int) $targetFleks }} SKP)</p>
+          <p id="domainSectionSubtitle" class="text-xs text-slate-500">Pembelajaran {{ $pctPembSetting }}%–{{ $maxPctPembSetting }}% ({{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP), Pelayanan {{ $pctPelSetting }}%–{{ $maxPctPelSetting }}% ({{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP), Pengabdian {{ $pctPengSetting }}%–{{ $maxPctPengSetting }}% ({{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong></p>
         </div>
         <div class="flex flex-col sm:items-end gap-1.5 shrink-0">
           <!-- Toggle Mode (Tahunan vs Kumulatif jika filter tahun aktif) -->
@@ -327,69 +328,8 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <!-- 1. Pelayanan -->
-        <div id="cardRanahPelayanan" onclick="filterActivitiesByDomain('Pelayanan')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-sky-400 hover:shadow-xs transition-all duration-200" title="Klik untuk memfilter logbook kegiatan Pelayanan">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center font-bold">
-                <span class="material-symbols-outlined text-base">medical_services</span>
-              </div>
-              <div>
-                <h3 class="font-black text-xs text-slate-900 group-hover:text-sky-700 transition">1. Pelayanan</h3>
-                <div id="targetPelText" class="text-[10px] text-slate-400">Min. {{ $pctPelSetting }}% ({{ (int) $targetPel }} SKP)</div>
-              </div>
-            </div>
-            <span id="badgePelayanan"
-              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200">{{ $pctPel }}%</span>
-          </div>
-          <div class="flex items-baseline justify-between text-xs">
-            <span class="text-slate-500 text-[11px]">Realisasi:</span>
-            <span class="text-base font-black text-sky-950"><span id="valPelayanan">{{ $pel }}</span> <span
-                id="denomPelayanan" class="text-xs font-normal text-slate-400">/ {{ (int) $targetPel }} SKP</span></span>
-          </div>
-          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="barPelayanan" class="bg-sky-500 h-2 rounded-full transition-all duration-500"
-              style="width: {{ $pctPel }}%"></div>
-          </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
-            <span class="truncate">IGD PONEK, Bedah SC, Rawat Jalan Poli.</span>
-            <span class="text-[9px] font-bold text-sky-600 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
-          </div>
-        </div>
-
-        <!-- 2. Pengabdian -->
-        <div id="cardRanahPengabdian" onclick="filterActivitiesByDomain('Pengabdian')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-amber-400 hover:shadow-xs transition-all duration-200" title="Klik untuk memfilter logbook kegiatan Pengabdian">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div
-                class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
-                <span class="material-symbols-outlined text-base">volunteer_activism</span>
-              </div>
-              <div>
-                <h3 class="font-black text-xs text-slate-900 group-hover:text-amber-800 transition">2. Pengabdian</h3>
-                <div id="targetPengText" class="text-[10px] text-slate-400">Min. {{ $pctPengSetting }}% ({{ (int) $targetPeng }} SKP)</div>
-              </div>
-            </div>
-            <span id="badgePengabdian"
-              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">{{ $pctPeng }}%</span>
-          </div>
-          <div class="flex items-baseline justify-between text-xs">
-            <span class="text-slate-500 text-[11px]">Realisasi:</span>
-            <span class="text-base font-black text-amber-950"><span id="valPengabdian">{{ $peng }}</span> <span
-                id="denomPengabdian" class="text-xs font-normal text-slate-400">/ {{ (int) $targetPeng }} SKP</span></span>
-          </div>
-          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="barPengabdian" class="bg-amber-500 h-2 rounded-full transition-all duration-500"
-              style="width: {{ $pctPeng }}%"></div>
-          </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
-            <span class="truncate">Baksos Kanker Serviks, KIA, Edukasi KB.</span>
-            <span class="text-[9px] font-bold text-amber-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
-          </div>
-        </div>
-
-        <!-- 3. Pembelajaran -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <!-- 1. Pembelajaran -->
         <div id="cardRanahPembelajaran" onclick="filterActivitiesByDomain('Pembelajaran')"
           class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 transition-all duration-200 cursor-pointer group hover:border-emerald-400 hover:shadow-xs" title="Klik untuk memfilter logbook kegiatan Pembelajaran">
           <div class="flex items-center justify-between">
@@ -399,8 +339,8 @@
                 <span class="material-symbols-outlined text-base">school</span>
               </div>
               <div>
-                <h3 class="font-black text-xs text-slate-900 group-hover:text-emerald-800 transition">3. Pembelajaran</h3>
-                <div id="targetPembText" class="text-[10px] text-slate-400">Min. {{ $pctPembSetting }}% ({{ (int) $targetPemb }} SKP)</div>
+                <h3 class="font-black text-xs text-slate-900 group-hover:text-emerald-800 transition">1. Pembelajaran</h3>
+                <div id="targetPembText" class="text-[10px] text-slate-400">{{ $pctPembSetting }}%–{{ $maxPctPembSetting }}% ({{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP)</div>
               </div>
             </div>
             <span id="badgePembelajaran"
@@ -409,7 +349,7 @@
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
             <span class="text-base font-black text-emerald-950"><span id="valPembelajaran">{{ $pemb }}</span> <span
-                id="denomPembelajaran" class="text-xs font-normal text-slate-400">/ {{ (int) $targetPemb }} SKP</span></span>
+                id="denomPembelajaran" class="text-xs font-normal text-slate-400">/ {{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div id="barPembelajaran" class="bg-emerald-500 h-2 rounded-full transition-all duration-500"
@@ -421,35 +361,64 @@
           </div>
         </div>
 
-        <!-- 4. Akumulasi Bebas (Fleksibilitas) -->
-        <div id="cardSubbidangFleksibilitas" onclick="filterActivitiesByDomain('Akumulasi Bebas')"
-          class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 transition-all duration-200 cursor-pointer group hover:border-purple-400 hover:shadow-xs" title="Klik untuk memfilter surplus kegiatan lintas ranah">
+        <!-- 2. Pelayanan -->
+        <div id="cardRanahPelayanan" onclick="filterActivitiesByDomain('Pelayanan')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-sky-400 hover:shadow-xs transition-all duration-200" title="Klik untuk memfilter logbook kegiatan Pelayanan">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <div
-                class="w-8 h-8 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-bold">
-                <span class="material-symbols-outlined text-base">extension</span>
+              <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center font-bold">
+                <span class="material-symbols-outlined text-base">medical_services</span>
               </div>
               <div>
-                <h3 class="font-black text-xs text-slate-900 group-hover:text-purple-800 transition">4. Akumulasi Bebas</h3>
-                <div id="targetFleksText" class="text-[10px] text-slate-400">Min. {{ $pctFleksSetting }}% ({{ (int) $targetFleks }} SKP)</div>
+                <h3 class="font-black text-xs text-slate-900 group-hover:text-sky-700 transition">2. Pelayanan</h3>
+                <div id="targetPelText" class="text-[10px] text-slate-400">{{ $pctPelSetting }}%–{{ $maxPctPelSetting }}% ({{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP)</div>
               </div>
             </div>
-            <span id="badgeFleksibilitas"
-              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-purple-50 text-purple-800 border border-purple-200">{{ $pctFleks }}%</span>
+            <span id="badgePelayanan"
+              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200">{{ $pctPel }}%</span>
           </div>
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
-            <span class="text-base font-black text-purple-950"><span id="valFleksibilitas">{{ $achievedFleks }}</span> <span
-                id="denomFleksibilitas" class="text-xs font-normal text-slate-400">/ {{ (int) $targetFleks }} SKP</span></span>
+            <span class="text-base font-black text-sky-950"><span id="valPelayanan">{{ $pel }}</span> <span
+                id="denomPelayanan" class="text-xs font-normal text-slate-400">/ {{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="barFleksibilitas" class="bg-purple-500 h-2 rounded-full transition-all duration-500"
-              style="width: {{ $pctFleks }}%"></div>
+            <div id="barPelayanan" class="bg-sky-500 h-2 rounded-full transition-all duration-500"
+              style="width: {{ $pctPel }}%"></div>
           </div>
           <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
-            <span class="truncate">Surplus akumulasi kegiatan lintas ranah.</span>
-            <span class="text-[9px] font-bold text-purple-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
+            <span class="truncate">IGD PONEK, Bedah SC, Rawat Jalan Poli.</span>
+            <span class="text-[9px] font-bold text-sky-600 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
+          </div>
+        </div>
+
+        <!-- 3. Pengabdian -->
+        <div id="cardRanahPengabdian" onclick="filterActivitiesByDomain('Pengabdian')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-amber-400 hover:shadow-xs transition-all duration-200" title="Klik untuk memfilter logbook kegiatan Pengabdian">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div
+                class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
+                <span class="material-symbols-outlined text-base">volunteer_activism</span>
+              </div>
+              <div>
+                <h3 class="font-black text-xs text-slate-900 group-hover:text-amber-800 transition">3. Pengabdian</h3>
+                <div id="targetPengText" class="text-[10px] text-slate-400">{{ $pctPengSetting }}%–{{ $maxPctPengSetting }}% ({{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP)</div>
+              </div>
+            </div>
+            <span id="badgePengabdian"
+              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">{{ $pctPeng }}%</span>
+          </div>
+          <div class="flex items-baseline justify-between text-xs">
+            <span class="text-slate-500 text-[11px]">Realisasi:</span>
+            <span class="text-base font-black text-amber-950"><span id="valPengabdian">{{ $peng }}</span> <span
+                id="denomPengabdian" class="text-xs font-normal text-slate-400">/ {{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP</span></span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+            <div id="barPengabdian" class="bg-amber-500 h-2 rounded-full transition-all duration-500"
+              style="width: {{ $pctPeng }}%"></div>
+          </div>
+          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
+            <span class="truncate">Baksos Kanker Serviks, KIA, Edukasi KB.</span>
+            <span class="text-[9px] font-bold text-amber-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
       </div>
@@ -603,7 +572,7 @@
             <span>Daftar Kewajiban Dokumen &amp; Status Pelacakan Sistem:</span>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black shrink-0" title="Berdasarkan Keputusan Menteri Kesehatan RI terbaru">
               <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
-              Standar Regulasi: KMK HK.01.07/MENKES/1561/2024
+              Standar Regulasi: KMK No. HK.01.07/MENKES/1111/2026
             </span>
           </div>
 
@@ -1339,7 +1308,17 @@
       const baseTargetPel = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pelayanan_credits) || reg.target_pelayanan_credits || 96);
       const baseTargetPeng = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pengabdian_credits) || reg.target_pengabdian_credits || 3.2);
       const baseTargetPemb = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_pembelajaran_credits) || reg.target_pembelajaran_credits || 32);
-      const baseTargetFleks = Number((LIVE_SERVER_PERIOD && LIVE_SERVER_PERIOD.target_flexibility_credits) || reg.target_flexibility_credits || 28.8);
+
+      const minPctPel = Number(reg.pct_pelayanan || 60);
+      const maxPctPel = Number(reg.max_pct_pelayanan || 80);
+      const minPctPemb = Number(reg.pct_pembelajaran || 20);
+      const maxPctPemb = Number(reg.max_pct_pembelajaran || 40);
+      const minPctPeng = Number(reg.pct_pengabdian || 2);
+      const maxPctPeng = Number(reg.max_pct_pengabdian || 10);
+
+      const baseMaxPel = Math.round((baseTargetTotal * maxPctPel / 100) * 10) / 10;
+      const baseMaxPemb = Math.round((baseTargetTotal * maxPctPemb / 100) * 10) / 10;
+      const baseMaxPeng = Math.round((baseTargetTotal * maxPctPeng / 100) * 10) / 10;
 
       const scopeToggle = document.getElementById('domainScopeToggle');
       const titleEl = document.getElementById('domainSectionTitle');
@@ -1347,25 +1326,28 @@
       const subtitleEl = document.getElementById('domainSectionSubtitle');
       const targetTextEl = document.getElementById('doctorQ4TargetText');
 
-      let targetTotal, targetPel, targetPeng, targetPemb, targetFleks;
+      let targetTotal, targetPel, targetPeng, targetPemb, maxPel, maxPeng, maxPemb;
       let pel = 0, peng = 0, pemb = 0;
 
       if (selectedActivityYear === null) {
         // Mode: Seluruh Siklus (5 Tahun)
         if (scopeToggle) scopeToggle.classList.add('hidden');
         if (badgeEl) badgeEl.classList.add('hidden');
-        if (titleEl) {
-          titleEl.innerHTML = `Pemenuhan Komposisi Ranah &amp; Akumulasi Bebas (${Math.round(baseTargetTotal)} SKP)`;
-        }
-        if (subtitleEl) {
-          subtitleEl.innerText = `Standar resmi 5 tahun: Pelayanan 60% (min. ${Math.round(baseTargetPel)} SKP), Pengabdian 2% (min. ${baseTargetPeng} SKP), Pembelajaran 20% (min. ${Math.round(baseTargetPemb)} SKP), & Akumulasi Bebas 18% (min. ${Math.round(baseTargetFleks)} SKP)`;
-        }
 
         targetTotal = baseTargetTotal;
         targetPel = baseTargetPel;
         targetPeng = baseTargetPeng;
         targetPemb = baseTargetPemb;
-        targetFleks = baseTargetFleks;
+        maxPel = baseMaxPel;
+        maxPeng = baseMaxPeng;
+        maxPemb = baseMaxPemb;
+
+        if (titleEl) {
+          titleEl.innerHTML = `Komposisi Kecukupan 3 Ranah SKP Dokter Spesialis (${Math.round(baseTargetTotal)} SKP)`;
+        }
+        if (subtitleEl) {
+          subtitleEl.innerHTML = `Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>`;
+        }
 
         if (activeDoctor) {
           pel = activeDoctor.pelayananCredits !== undefined ? activeDoctor.pelayananCredits : (activeDoctor.pelayanan?.achieved || 0);
@@ -1388,13 +1370,15 @@
           targetPel = Math.round((baseTargetPel / 5) * mult * 10) / 10;
           targetPeng = Math.round((baseTargetPeng / 5) * mult * 10) / 10;
           targetPemb = Math.round((baseTargetPemb / 5) * mult * 10) / 10;
-          targetFleks = Math.round((baseTargetFleks / 5) * mult * 10) / 10;
+          maxPel = Math.round((baseMaxPel / 5) * mult * 10) / 10;
+          maxPeng = Math.round((baseMaxPeng / 5) * mult * 10) / 10;
+          maxPemb = Math.round((baseMaxPemb / 5) * mult * 10) / 10;
 
           if (titleEl) {
-            titleEl.innerHTML = `Pemenuhan Komposisi Ranah &mdash; Kumulatif s/d Tahun ke-${selectedActivityYear} (${targetTotal} SKP)`;
+            titleEl.innerHTML = `Komposisi 3 Ranah SKP &mdash; Kumulatif s/d Tahun ke-${selectedActivityYear} (${targetTotal} SKP)`;
           }
           if (subtitleEl) {
-            subtitleEl.innerText = `Target kumulatif tahun 1 s/d ${selectedActivityYear}: Pelayanan (min. ${targetPel} SKP), Pengabdian (min. ${targetPeng} SKP), Pembelajaran (min. ${targetPemb} SKP), & Bebas (min. ${targetFleks} SKP)`;
+            subtitleEl.innerHTML = `Target kumulatif tahun 1 s/d ${selectedActivityYear}: Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>`;
           }
 
           // Hitung kumulatif entri s/d selectedActivityYear
@@ -1412,17 +1396,19 @@
           });
         } else {
           // Annual (Tahun terpilih saja)
-          targetTotal = Math.round((baseTargetTotal / 5) * 10) / 10; // 32
-          targetPel = Math.round((baseTargetPel / 5) * 10) / 10; // 19.2
-          targetPeng = Math.round((baseTargetPeng / 5) * 10) / 10; // 0.6
-          targetPemb = Math.round((baseTargetPemb / 5) * 10) / 10; // 6.4
-          targetFleks = Math.round((baseTargetFleks / 5) * 10) / 10; // 5.8
+          targetTotal = Math.round((baseTargetTotal / 5) * 10) / 10;
+          targetPel = Math.round((baseTargetPel / 5) * 10) / 10;
+          targetPeng = Math.round((baseTargetPeng / 5) * 10) / 10;
+          targetPemb = Math.round((baseTargetPemb / 5) * 10) / 10;
+          maxPel = Math.round((baseMaxPel / 5) * 10) / 10;
+          maxPeng = Math.round((baseMaxPeng / 5) * 10) / 10;
+          maxPemb = Math.round((baseMaxPemb / 5) * 10) / 10;
 
           if (titleEl) {
-            titleEl.innerHTML = `Pemenuhan Komposisi Ranah &amp; Akumulasi Bebas &mdash; Tahun ke-${selectedActivityYear} (${targetTotal} SKP)`;
+            titleEl.innerHTML = `Komposisi 3 Ranah SKP &mdash; Tahun ke-${selectedActivityYear} (${targetTotal} SKP)`;
           }
           if (subtitleEl) {
-            subtitleEl.innerText = `Proporsional Tahun ke-${selectedActivityYear}: Pelayanan 60% (min. ${targetPel} SKP), Pengabdian 2% (min. ${targetPeng} SKP), Pembelajaran 20% (min. ${targetPemb} SKP), & Bebas 18% (min. ${targetFleks} SKP)`;
+            subtitleEl.innerHTML = `Proporsional Tahun ke-${selectedActivityYear}: Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>`;
           }
 
           // Hitung entri khusus tahun ini saja
@@ -1445,53 +1431,41 @@
       peng = Math.round(peng * 10) / 10;
       pemb = Math.round(pemb * 10) / 10;
       const totalAchieved = Math.round((pel + peng + pemb) * 10) / 10;
-
-      // Realisasi Fleksibilitas (Surplus akumulasi lintas ranah)
-      const excessPel = Math.max(0, pel - targetPel);
-      const excessPeng = Math.max(0, peng - targetPeng);
-      const excessPemb = Math.max(0, pemb - targetPemb);
-      const totalExcess = Math.round((excessPel + excessPeng + excessPemb) * 10) / 10;
-      const achievedFleks = Math.min(targetFleks, Math.max(0, totalExcess));
+      const countedTotal = Math.round((Math.min(pel, maxPel) + Math.min(peng, maxPeng) + Math.min(pemb, maxPemb)) * 10) / 10;
 
       // Update target top right
       if (targetTextEl) {
-        const isComp = totalAchieved >= targetTotal;
+        const isComp = countedTotal >= targetTotal && pel >= targetPel && peng >= targetPeng && pemb >= targetPemb;
         const targetLabel = selectedActivityYear === null 
           ? 'Target Siklus (5 Thn):' 
           : (domainAggregationMode === 'cumulative' ? `Target Kumulatif (s/d Thn ${selectedActivityYear}):` : `Target Tahun ke-${selectedActivityYear}:`);
         targetTextEl.innerHTML = `<span class="text-slate-400 font-normal">${targetLabel}</span> <span class="font-extrabold text-slate-800">${targetTotal} SKP</span> <span class="text-slate-400 font-normal">| Realisasi:</span> <span class="${isComp ? 'text-emerald-700' : 'text-rose-600'} font-black">${totalAchieved} SKP</span>`;
       }
 
-      // Update 4 Cards Values & Denominators
+      // Update 3 Cards Values & Ranges
       if (document.getElementById('valPelayanan')) document.getElementById('valPelayanan').innerText = pel;
       if (document.getElementById('valPengabdian')) document.getElementById('valPengabdian').innerText = peng;
       if (document.getElementById('valPembelajaran')) document.getElementById('valPembelajaran').innerText = pemb;
-      if (document.getElementById('valFleksibilitas')) document.getElementById('valFleksibilitas').innerText = achievedFleks;
 
-      if (document.getElementById('denomPelayanan')) document.getElementById('denomPelayanan').innerText = `/ ${targetPel} SKP`;
-      if (document.getElementById('denomPengabdian')) document.getElementById('denomPengabdian').innerText = `/ ${targetPeng} SKP`;
-      if (document.getElementById('denomPembelajaran')) document.getElementById('denomPembelajaran').innerText = `/ ${targetPemb} SKP`;
-      if (document.getElementById('denomFleksibilitas')) document.getElementById('denomFleksibilitas').innerText = `/ ${targetFleks} SKP`;
+      if (document.getElementById('denomPelayanan')) document.getElementById('denomPelayanan').innerText = `/ ${targetPel}–${maxPel} SKP`;
+      if (document.getElementById('denomPengabdian')) document.getElementById('denomPengabdian').innerText = `/ ${targetPeng}–${maxPeng} SKP`;
+      if (document.getElementById('denomPembelajaran')) document.getElementById('denomPembelajaran').innerText = `/ ${targetPemb}–${maxPemb} SKP`;
 
-      if (document.getElementById('targetPelText')) document.getElementById('targetPelText').innerText = `Min. 60% (${targetPel} SKP)`;
-      if (document.getElementById('targetPengText')) document.getElementById('targetPengText').innerText = `Min. 2% (${targetPeng} SKP)`;
-      if (document.getElementById('targetPembText')) document.getElementById('targetPembText').innerText = `Min. 20% (${targetPemb} SKP)`;
-      if (document.getElementById('targetFleksText')) document.getElementById('targetFleksText').innerText = `Min. 18% (${targetFleks} SKP)`;
+      if (document.getElementById('targetPelText')) document.getElementById('targetPelText').innerText = `${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP)`;
+      if (document.getElementById('targetPengText')) document.getElementById('targetPengText').innerText = `${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP)`;
+      if (document.getElementById('targetPembText')) document.getElementById('targetPembText').innerText = `${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP)`;
 
       const pctPel = Math.min(100, Math.round((pel / Math.max(0.1, targetPel)) * 100));
       const pctPeng = Math.min(100, Math.round((peng / Math.max(0.1, targetPeng)) * 100));
       const pctPemb = Math.min(100, Math.round((pemb / Math.max(0.1, targetPemb)) * 100));
-      const pctFleks = Math.min(100, Math.round((achievedFleks / Math.max(0.1, targetFleks)) * 100));
 
       if (document.getElementById('badgePelayanan')) document.getElementById('badgePelayanan').innerText = pctPel + '%';
       if (document.getElementById('badgePengabdian')) document.getElementById('badgePengabdian').innerText = pctPeng + '%';
       if (document.getElementById('badgePembelajaran')) document.getElementById('badgePembelajaran').innerText = pctPemb + '%';
-      if (document.getElementById('badgeFleksibilitas')) document.getElementById('badgeFleksibilitas').innerText = pctFleks + '%';
 
       if (document.getElementById('barPelayanan')) document.getElementById('barPelayanan').style.width = pctPel + '%';
       if (document.getElementById('barPengabdian')) document.getElementById('barPengabdian').style.width = pctPeng + '%';
       if (document.getElementById('barPembelajaran')) document.getElementById('barPembelajaran').style.width = pctPemb + '%';
-      if (document.getElementById('barFleksibilitas')) document.getElementById('barFleksibilitas').style.width = pctFleks + '%';
     }
 
     function filterActivitiesByYear(yearNum) {
@@ -1565,8 +1539,7 @@
       const ranahMap = {
         'Pelayanan': 'cardRanahPelayanan',
         'Pengabdian': 'cardRanahPengabdian',
-        'Pembelajaran': 'cardRanahPembelajaran',
-        'Akumulasi Bebas': 'cardSubbidangFleksibilitas'
+        'Pembelajaran': 'cardRanahPembelajaran'
       };
       Object.keys(ranahMap).forEach(key => {
         const el = document.getElementById(ranahMap[key]);
@@ -2852,7 +2825,7 @@
             REKAPITULASI BUKU LOG (LOGBOOK) TINDAKAN KLINIS SPESIALISTIK OBGYN
           </h1>
           <p class="text-xs text-[#16b3ac] font-bold">
-            Portofolio Pelayanan Mandatori Triwulan IV (Q4) Tahun 2026 &bull; Standar KMK HK.01.07/MENKES/1561/2024
+            Portofolio Pelayanan Mandatori Triwulan IV (Q4) Tahun 2026 &bull; Standar KMK No. HK.01.07/MENKES/1111/2026
           </p>
         </div>
 
@@ -2942,7 +2915,7 @@
         </div>
 
         <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[10px] text-slate-600 font-sans mt-3">
-          <strong>Pernyataan Kepatuhan Komite Medis:</strong> Seluruh tindakan kedokteran di atas telah diverifikasi dan diaudit silang dengan sistem <em>Electronic Medical Records</em> (RME) Rumah Sakit serta dinyatakan memenuhi ketentuan kredit ranah Pelayanan Medis KMK 1561/2024.
+          <strong>Pernyataan Kepatuhan Komite Medis:</strong> Seluruh tindakan kedokteran di atas telah diverifikasi dan diaudit silang dengan sistem <em>Electronic Medical Records</em> (RME) Rumah Sakit serta dinyatakan memenuhi ketentuan kredit ranah Pelayanan Medis KMK 1111/2026.
         </div>
 
         <!-- Dual Verification Signatures -->
@@ -3042,7 +3015,7 @@
           <div class="max-w-md mx-auto p-3 rounded-xl bg-emerald-50/80 border border-emerald-300 text-center space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-900">Pembobotan Satuan Kredit Profesi (SKP) Kemenkes RI:</div>
             <div class="text-lg font-black text-emerald-950 font-mono">+4.5 SKP PEMBELAJARAN</div>
-            <div class="text-[9px] text-emerald-800">Sesuai KMK HK.01.07/MENKES/1561/2024</div>
+            <div class="text-[9px] text-emerald-800">Sesuai KMK No. HK.01.07/MENKES/1111/2026</div>
           </div>
 
           <!-- Dual Signatures & QR -->
@@ -3302,7 +3275,7 @@
             <span class="col-span-2 font-mono text-slate-700">Triwulan IV (Oktober – Desember 2026) &bull; On-Call 24 Jam</span>
 
             <span class="text-slate-500">Kredit SKP Diakui</span>
-            <span class="col-span-2 font-black text-emerald-800">+4.5 SKP Pelayanan Medis (KMK 1561/2024)</span>
+            <span class="col-span-2 font-black text-emerald-800">+4.5 SKP Pelayanan Medis (KMK 1111/2026)</span>
           </div>
 
           <p class="text-justify text-xs">
@@ -3369,7 +3342,7 @@
             SURAT KETERANGAN LEGALISASI DOKUMEN BUKTI RESMI
           </h1>
           <div class="text-xs font-mono font-bold text-slate-700">Berkas: ${cleanFile.toUpperCase()}</div>
-          <div class="text-[10px] text-slate-500 italic">Arsip Bukti Kredensial &amp; Capaian SKP Sesuai KMK HK.01.07/MENKES/1561/2024</div>
+          <div class="text-[10px] text-slate-500 italic">Arsip Bukti Kredensial &amp; Capaian SKP Sesuai KMK No. HK.01.07/MENKES/1111/2026</div>
         </div>
 
         <div class="space-y-4 font-sans text-xs leading-relaxed text-slate-800 mt-4">

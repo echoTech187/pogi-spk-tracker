@@ -99,27 +99,50 @@
           </div>
         </div>
 
-        <!-- 3 Subbidang Mandatory Progress Breakdown -->
+        @php
+          $dashTotalTgt = (float) ($summary->targetTotal ?? 160);
+          $fmtDashNum = fn($v) => rtrim(rtrim(number_format((float) $v, 1, '.', ''), '0'), '.');
+          $dashPelMax = round($dashTotalTgt * 0.80, 1);
+          $dashPembMax = round($dashTotalTgt * 0.40, 1);
+          $dashPengMax = round($dashTotalTgt * 0.10, 1);
+        @endphp
+        <!-- 3 Subbidang Mandatory Progress Breakdown (KMK 1111/2026: Dokter & Dokter Spesialis) -->
         <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900">Standarisasi 3 Subbidang SKP POGI (Total {{ (int) $summary->targetTotal }} SKP / 5 Tahun)</h2>
-              <p class="text-xs text-slate-500">Kewajiban pemenuhan kredit dokter Obgyn harus proporsional di seluruh 3 subbidang wajib.</p>
+              <h2 class="text-base font-extrabold text-slate-900">Komposisi Kecukupan SKP Dokter Spesialis (Total {{ (int) $dashTotalTgt }} SKP / 5 Tahun)</h2>
+              <p class="text-xs text-slate-500">KMK 1111/2026: Pembelajaran 20%–40%, Pelayanan 60%–80%, Pengabdian 2%–10% &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>.</p>
             </div>
             <span class="text-xs font-bold text-[#16b3ac] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
               Rata-rata Akumulasi: {{ number_format($summary->avgAccumulationPct, 1) }}%
             </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Pembelajaran -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-2 gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-emerald-600 text-lg">school</span>
+                  <span class="font-extrabold text-xs text-slate-900">1. Pembelajaran (20%–40%)</span>
+                </div>
+                <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded whitespace-nowrap">{{ $fmtDashNum($summary->targetPembelajaran) }}–{{ $fmtDashNum($dashPembMax) }} SKP</span>
+              </div>
+              <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgPembelajaranPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata)</span></div>
+              <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
+                <div class="progress-bar-pembelajaran h-2 rounded-full" style="width: {{ min(100, $summary->avgPembelajaranPct) }}%"></div>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-2">PIT POGI, simposium ilmiah, workshop USG terakreditasi</div>
+            </div>
+
             <!-- Pelayanan -->
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center justify-between mb-2 gap-2">
                 <div class="flex items-center gap-2">
                   <span class="material-symbols-outlined text-sky-600 text-lg">medical_services</span>
-                  <span class="font-extrabold text-xs text-slate-900">1. Pelayanan</span>
+                  <span class="font-extrabold text-xs text-slate-900">2. Pelayanan (60%–80%)</span>
                 </div>
-                <span class="text-[11px] font-bold text-sky-800 bg-sky-100 px-2 py-0.5 rounded">Min {{ (int) $summary->targetPelayanan }} SKP</span>
+                <span class="text-[11px] font-bold text-sky-800 bg-sky-100 px-2 py-0.5 rounded whitespace-nowrap">{{ $fmtDashNum($summary->targetPelayanan) }}–{{ $fmtDashNum($dashPelMax) }} SKP</span>
               </div>
               <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgPelayananPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata)</span></div>
               <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
@@ -130,50 +153,18 @@
 
             <!-- Pengabdian -->
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center justify-between mb-2 gap-2">
                 <div class="flex items-center gap-2">
                   <span class="material-symbols-outlined text-amber-600 text-lg">volunteer_activism</span>
-                  <span class="font-extrabold text-xs text-slate-900">2. Pengabdian</span>
+                  <span class="font-extrabold text-xs text-slate-900">3. Pengabdian (2%–10%)</span>
                 </div>
-                <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">Min {{ (int) $summary->targetPengabdian }} SKP</span>
+                <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded whitespace-nowrap">{{ $fmtDashNum($summary->targetPengabdian) }}–{{ $fmtDashNum($dashPengMax) }} SKP</span>
               </div>
               <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgPengabdianPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata)</span></div>
               <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
                 <div class="progress-bar-pengabdian h-2 rounded-full" style="width: {{ min(100, $summary->avgPengabdianPct) }}%"></div>
               </div>
               <div class="text-[10px] text-slate-500 mt-2">Bakti sosial IVA, skrining ca serviks masal, edukasi reproduksi</div>
-            </div>
-
-            <!-- Pembelajaran -->
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-emerald-600 text-lg">school</span>
-                  <span class="font-extrabold text-xs text-slate-900">3. Pembelajaran</span>
-                </div>
-                <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">Min {{ (int) $summary->targetPembelajaran }} SKP</span>
-              </div>
-              <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgPembelajaranPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata)</span></div>
-              <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
-                <div class="progress-bar-pembelajaran h-2 rounded-full" style="width: {{ min(100, $summary->avgPembelajaranPct) }}%"></div>
-              </div>
-              <div class="text-[10px] text-slate-500 mt-2">PIT POGI, simposium ilmiah, workshop USG terakreditasi</div>
-            </div>
-
-            <!-- Akumulasi Bebas (Fleksibilitas) -->
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-purple-600 text-lg">extension</span>
-                  <span class="font-extrabold text-xs text-slate-900">4. Akumulasi Bebas</span>
-                </div>
-                <span class="text-[11px] font-bold text-purple-800 bg-purple-100 px-2 py-0.5 rounded">Min {{ (int) ($summary->targetFleksibilitas ?? 24) }} SKP</span>
-              </div>
-              <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgProgressPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata)</span></div>
-              <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
-                <div class="bg-purple-500 h-2 rounded-full transition-all duration-500" style="width: {{ min(100, $summary->avgProgressPct) }}%"></div>
-              </div>
-              <div class="text-[10px] text-slate-500 mt-2">Surplus akumulasi kegiatan lintas ranah menuju {{ (int) $summary->targetTotal }} SKP</div>
             </div>
           </div>
         </div>
