@@ -114,7 +114,7 @@
             </div>
           </div>
           <div class="py-1">
-            @if($headerRole === 'SUPER_ADMIN')
+            @if(in_array($headerRole, ['SUPER_ADMIN', 'ADMIN_PUSAT']))
             <a href="{{ url('/manage') }}" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
               <span class="material-symbols-outlined text-base text-slate-400">admin_panel_settings</span>
               <span>Pengelolaan Master Data</span>

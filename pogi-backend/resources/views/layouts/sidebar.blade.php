@@ -26,13 +26,13 @@
         MONITORING NASIONAL
       </div>
       <nav class="space-y-1">
-        @if(in_array($currentRole, ['SUPER_ADMIN', 'ADMIN_POGI']))
+        @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT', 'ADMIN_POGI']))
         <a href="{{ url('/dashboard') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ Request::is('dashboard') || Request::is('/') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">dashboard</span>
           <span>Dashboard</span>
         </a>
         @endif
-        @if(in_array($currentRole, ['SUPER_ADMIN']))
+        @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT']))
         <a href="{{ url('/admin-performance') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('admin-performance*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">speed</span>
           <span>Admin Performance</span>
@@ -44,7 +44,7 @@
           <span>Doctors</span>
         </a>
         @endif
-        @if(in_array($currentRole, ['SUPER_ADMIN', 'ADMIN_POGI']))
+        @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT','ADMIN_POGI']))
         <a href="{{ url('/provinces') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('provinces*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">map</span>
           <span>Provinces</span>
@@ -54,13 +54,13 @@
           <span>Events</span>
         </a>
         @endif
-        @if(in_array($currentRole, ['SUPER_ADMIN']))
+        @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT']))
         <a href="{{ url('/activity') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('activity*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">history</span>
           <span>Activity Log</span>
         </a>
         @endif
-        @if(in_array($currentRole, ['SUPER_ADMIN']))
+        @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT']))
         <a href="{{ url('/reports') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('reports*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">bar_chart</span>
           <span>Report</span>
@@ -70,7 +70,7 @@
       </nav>
     </div>
 
-    @if($currentRole === 'SUPER_ADMIN')
+    @if(in_array($currentRole, ['SUPER_ADMIN', 'ADMIN_PUSAT']))
     <div>
       <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
         PENGATURAN DATA (MANAGE)
@@ -92,7 +92,6 @@
           <span class="material-symbols-outlined text-[18px]">category</span>
           <span>Event Category</span>
         </a>
-        @if($currentRole === 'SUPER_ADMIN')
         <a href="{{ url('/manage?tab=user') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
           <span>User &amp; Hak Akses</span>
@@ -101,7 +100,6 @@
           <span class="material-symbols-outlined text-[18px]">tune</span>
           <span>Regulasi &amp; Persentase SKP</span>
         </a>
-        @endif
       </nav>
     </div>
     @endif

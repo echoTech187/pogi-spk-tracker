@@ -585,8 +585,8 @@ function applyRbacEnforcement() {
     return;
   }
 
-  // Guard: manage.html Tab User — EKSKLUSIF Super Admin (Sembunyikan untuk selain Super Admin)
-  if (currentPath.includes('manage') && roleKey !== 'SUPER_ADMIN') {
+  // Guard: manage.html Tab User — Super Admin & Admin Pusat (Sembunyikan untuk peran lain)
+  if (currentPath.includes('manage') && !(roleKey === 'SUPER_ADMIN' || roleKey === 'ADMIN_PUSAT')) {
     const tabUserBtn = document.getElementById('tab-btn-user');
     const sideUserBtn = document.getElementById('side-nav-user');
     if (tabUserBtn) tabUserBtn.style.display = 'none';
@@ -594,7 +594,7 @@ function applyRbacEnforcement() {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('tab') === 'user' && typeof switchManageTab === 'function') {
       switchManageTab('doctor');
-      showToast('Tab Kelola Pengguna hanya dapat diakses oleh Super Admin.', 'warning');
+      showToast('Tab Kelola Pengguna hanya dapat diakses oleh Super Admin & Admin Pusat.', 'warning');
     }
   }
 }

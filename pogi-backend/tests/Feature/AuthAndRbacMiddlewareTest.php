@@ -50,6 +50,39 @@ class AuthAndRbacMiddlewareTest extends TestCase
             ->assertStatus(200);
     }
 
+    public function test_admin_pusat_can_access_all_menu_modules_including_manage(): void
+    {
+        $adminPusat = $this->makeUser('ADMIN_PUSAT');
+
+        $menuUrls = [
+            '/dashboard',
+            '/admin-performance',
+            '/doctors',
+            '/doctor-detail',
+            '/provinces',
+            '/events',
+            '/activity',
+            '/reports',
+            '/manage',
+            '/manage/settings',
+        ];
+
+        foreach ($menuUrls as $url) {
+            $this->actingAs($adminPusat)
+                ->get($url)
+                ->assertStatus(200);
+        }
+
+        // Pastikan seluruh menu PENGATURAN DATA (MANAGE) tampil di sidebar untuk ADMIN_PUSAT
+        $manageHtml = $this->actingAs($adminPusat)->get('/manage');
+        $manageHtml->assertSee('/manage?tab=doctor')
+            ->assertSee('/manage?tab=institution')
+            ->assertSee('/manage?tab=event')
+            ->assertSee('/manage?tab=category')
+            ->assertSee('/manage?tab=user')
+            ->assertSee('/manage?tab=settings');
+    }
+
     public function test_admin_cabang_is_forbidden_from_manage_module(): void
     {
         $adminCabang = $this->makeUser('ADMIN_CABANG', (string) Str::uuid());

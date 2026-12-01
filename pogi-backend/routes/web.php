@@ -109,32 +109,32 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->name('activity.cron-simulation')
         ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
 
-    // 2.10 Pengaturan Master Data (Eksklusif SUPER_ADMIN - RULES.md Bab 7)
+    // 2.10 Pengaturan Master Data (Super Admin & Admin Pusat)
     Route::get('/manage', [ManageController::class, 'index'])
         ->name('manage')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
     Route::get('/manage/settings', [ManageController::class, 'getSettings'])
         ->name('manage.settings.get')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
     Route::post('/manage/settings', [ManageController::class, 'updateSettings'])
         ->name('manage.settings.update')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
     Route::match(['get', 'post'], '/api/settings/skp-regulation', [ManageController::class, 'handleRegulationSettingsApi'])
         ->name('api.settings.skp-regulation')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
     Route::post('/manage/store', [ManageController::class, 'store'])
         ->name('manage.store')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
     Route::post('/manage/import', [ManageController::class, 'import'])
         ->name('manage.import')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
     Route::post('/manage/users/{id}/status', [ManageController::class, 'updateUserStatus'])
         ->name('manage.users.status')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
     Route::post('/manage/{type}/{id}/update', [ManageController::class, 'update'])
         ->name('manage.update')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
     Route::delete('/manage/{type}/{id}', [ManageController::class, 'destroy'])
         ->name('manage.destroy')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
 });
