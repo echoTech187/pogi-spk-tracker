@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="iDEMiwTYskeBygUGuX5IVMYMhLLDvLA3uqVQ3WAH">
+  <meta name="csrf-token" content="c9mK13av0GxoL9bvno5W5whdZSWBXrzfE1inWJLo">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -266,7 +266,15 @@
           <span class="material-symbols-outlined text-[19px]">bar_chart</span>
           <span>Report</span>
         </a>
-                
+                <a href="https://skp.kemkes.go.id/skpplatform/doc/temp/KMK%20No.%20HK.01.07-MENKES-1111-2026%20ttg%20Pedoman%20Pengelolaan%20Pemenuhan%20Kecukupan%20Satuan%20Kredit%20Profesi%20Bagi%20Tenaga%20Medis%20dan%20Tenaga%20Kesehatan-signed.pdf" target="_blank" rel="noopener noreferrer"
+          title="Buka dokumen resmi KMK No. HK.01.07/MENKES/1111/2026 (Tab Baru)"
+          class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-[#16b3ac] hover:bg-emerald-50/60">
+          <span class="flex items-center gap-3 min-w-0">
+            <span class="material-symbols-outlined text-[19px]">menu_book</span>
+            <span class="truncate">KMK 2026</span>
+          </span>
+          <span class="material-symbols-outlined text-[14px] text-slate-400 shrink-0">open_in_new</span>
+        </a>
       </nav>
     </div>
 
@@ -682,8 +690,12 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h2 id="domainSectionTitle" class="text-base font-black text-slate-900">Pemenuhan Komposisi Ranah &amp; Akumulasi Bebas (160 SKP)</h2>
             <span id="domainSectionYearBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white"></span>
-            <span
-              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#16b3ac] border border-emerald-200">KMK No. HK.01.07/MENKES/1111/2026</span>
+            <a href="https://skp.kemkes.go.id/skpplatform/doc/temp/KMK%20No.%20HK.01.07-MENKES-1111-2026%20ttg%20Pedoman%20Pengelolaan%20Pemenuhan%20Kecukupan%20Satuan%20Kredit%20Profesi%20Bagi%20Tenaga%20Medis%20dan%20Tenaga%20Kesehatan-signed.pdf" target="_blank" rel="noopener noreferrer"
+              title="Buka dokumen resmi KMK 2026 (PDF) di tab baru"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 transition">
+              <span>KMK No. HK.01.07/MENKES/1111/2026</span>
+              <span class="material-symbols-outlined text-[11px]">open_in_new</span>
+            </a>
           </div>
           <p id="domainSectionSubtitle" class="text-xs text-slate-500">Standar resmi: Pelayanan 60% (min. 96 SKP), Pengabdian 2% (min. 3 SKP), Pembelajaran 20% (min. 32 SKP), &amp; Akumulasi Bebas 18% (min. 28 SKP)</p>
         </div>
@@ -2798,7 +2810,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'iDEMiwTYskeBygUGuX5IVMYMhLLDvLA3uqVQ3WAH',
+          'X-CSRF-TOKEN': 'c9mK13av0GxoL9bvno5W5whdZSWBXrzfE1inWJLo',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -2926,7 +2938,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'iDEMiwTYskeBygUGuX5IVMYMhLLDvLA3uqVQ3WAH',
+          'X-CSRF-TOKEN': 'c9mK13av0GxoL9bvno5W5whdZSWBXrzfE1inWJLo',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -2960,7 +2972,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'iDEMiwTYskeBygUGuX5IVMYMhLLDvLA3uqVQ3WAH',
+          'X-CSRF-TOKEN': 'c9mK13av0GxoL9bvno5W5whdZSWBXrzfE1inWJLo',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -3913,7 +3925,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'iDEMiwTYskeBygUGuX5IVMYMhLLDvLA3uqVQ3WAH',
+          'X-CSRF-TOKEN': 'c9mK13av0GxoL9bvno5W5whdZSWBXrzfE1inWJLo',
           'Accept': 'application/json'
         }
       })

@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 
 class SkpRegulationSetting extends Model
 {
+    public const KMK_2026_PDF_URL = 'https://skp.kemkes.go.id/skpplatform/doc/temp/KMK%20No.%20HK.01.07-MENKES-1111-2026%20ttg%20Pedoman%20Pengelolaan%20Pemenuhan%20Kecukupan%20Satuan%20Kredit%20Profesi%20Bagi%20Tenaga%20Medis%20dan%20Tenaga%20Kesehatan-signed.pdf';
+
     protected $table = 'skp_regulation_settings';
 
     protected $fillable = [

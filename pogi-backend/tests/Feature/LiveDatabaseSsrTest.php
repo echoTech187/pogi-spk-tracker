@@ -141,7 +141,9 @@ class LiveDatabaseSsrTest extends TestCase
             ->assertViewHas('provinces')
             ->assertViewHas('institutions')
             ->assertViewHas('categories')
-            ->assertViewHas('events');
+            ->assertViewHas('events')
+            ->assertSee(\App\Models\SkpRegulationSetting::KMK_2026_PDF_URL, false)
+            ->assertSee('KMK 2026');
     }
 
     public function test_doctors_page_renders_live_directory(): void

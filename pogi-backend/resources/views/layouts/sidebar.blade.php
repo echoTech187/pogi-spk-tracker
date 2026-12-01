@@ -68,7 +68,15 @@
           <span>Report</span>
         </a>
         @endif
-        
+        <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
+          title="Buka dokumen resmi KMK No. HK.01.07/MENKES/1111/2026 (Tab Baru)"
+          class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-[#16b3ac] hover:bg-emerald-50/60">
+          <span class="flex items-center gap-3 min-w-0">
+            <span class="material-symbols-outlined text-[19px]">menu_book</span>
+            <span class="truncate">KMK 2026</span>
+          </span>
+          <span class="material-symbols-outlined text-[14px] text-slate-400 shrink-0">open_in_new</span>
+        </a>
       </nav>
     </div>
 

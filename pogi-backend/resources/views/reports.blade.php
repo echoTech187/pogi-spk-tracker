@@ -21,7 +21,7 @@
           <span>Laporan Bulanan &amp; Kepatuhan SKP</span>
         </h1>
         <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
-          Pengelolaan dan Penginputan Data Satuan Kredit Profesi (SKP) Dokter Spesialis Obstetri &amp; Ginekologi mengacu pada KMK No. HK.01.07/MENKES/1111/2026 (Komposisi Dokter Spesialis: Pelayanan 60–80%, Pembelajaran 20–40%, Pengabdian 2–10%). Laporan resmi berkas &amp; lampiran penagihan invoice.
+          Pengelolaan dan Penginputan Data Satuan Kredit Profesi (SKP) Dokter Spesialis Obstetri &amp; Ginekologi mengacu pada <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#16b3ac] hover:underline">KMK No. HK.01.07/MENKES/1111/2026</a> (Komposisi Dokter Spesialis: Pelayanan 60–80%, Pembelajaran 20–40%, Pengabdian 2–10%). Laporan resmi berkas &amp; lampiran penagihan invoice.
         </p>
       </div>
 

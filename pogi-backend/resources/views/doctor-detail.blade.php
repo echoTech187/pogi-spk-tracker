@@ -300,8 +300,12 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h2 id="domainSectionTitle" class="text-base font-black text-slate-900">Pemenuhan Komposisi Ranah &amp; Akumulasi Bebas ({{ (int) $targetTotal }} SKP)</h2>
             <span id="domainSectionYearBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white"></span>
-            <span
-              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#16b3ac] border border-emerald-200">{{ $reg->regulation_name ?? 'KMK No. HK.01.07/MENKES/1111/2026' }}</span>
+            <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
+              title="Buka dokumen resmi KMK 2026 (PDF) di tab baru"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 transition">
+              <span>{{ $reg->regulation_name ?? 'KMK No. HK.01.07/MENKES/1111/2026' }}</span>
+              <span class="material-symbols-outlined text-[11px]">open_in_new</span>
+            </a>
           </div>
           <p id="domainSectionSubtitle" class="text-xs text-slate-500">Standar resmi: Pelayanan {{ $pctPelSetting }}% (min. {{ (int) $targetPel }} SKP), Pengabdian {{ $pctPengSetting }}% (min. {{ (int) $targetPeng }} SKP), Pembelajaran {{ $pctPembSetting }}% (min. {{ (int) $targetPemb }} SKP), &amp; Akumulasi Bebas {{ $pctFleksSetting }}% (min. {{ (int) $targetFleks }} SKP)</p>
         </div>

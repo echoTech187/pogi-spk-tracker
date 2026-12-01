@@ -574,13 +574,16 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h3 class="text-base font-black text-slate-900">Konfigurasi Standar Regulasi &amp; Persentase SKP</h3>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold uppercase tracking-wider">
+              <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
+                title="Buka dokumen resmi KMK 2026 (PDF) di tab baru"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold uppercase tracking-wider transition">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
-                Regulasi Aktif: KMK 1111/2026
-              </span>
+                <span>Regulasi Aktif: KMK 1111/2026</span>
+                <span class="material-symbols-outlined text-[12px] text-[#16b3ac]">open_in_new</span>
+              </a>
             </div>
             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-              Atur persentase bobot minimal dan target SKP 3 ranah penilaian utama (Pelayanan, Pembelajaran, Pengabdian) sesuai Keputusan Menteri Kesehatan RI Nomor HK.01.07/MENKES/1111/2026.
+              Atur persentase bobot minimal dan target SKP 3 ranah penilaian utama (Pelayanan, Pembelajaran, Pengabdian) sesuai <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#16b3ac] hover:underline">Keputusan Menteri Kesehatan RI Nomor HK.01.07/MENKES/1111/2026</a>.
             </p>
           </div>
           <button type="button" onclick="resetSkpSettingsToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer shrink-0">
