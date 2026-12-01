@@ -62,6 +62,13 @@ class LiveDatabaseSsrTest extends TestCase
             ->assertViewHas('events')
             ->assertViewHas('categories')
             ->assertViewHas('metrics');
+
+        $events = collect($response->viewData('events'));
+        $this->assertNotEmpty($events);
+        $this->assertTrue(
+            $events->every(fn($ev) => ($ev['doneCount'] ?? 0) > 0 && count($ev['participants'] ?? []) === (int) $ev['doneCount']),
+            'Setiap event terakreditasi harus menampilkan jumlah peserta tuntas (> 0) sesuai skp_entries DONE.'
+        );
     }
 
     public function test_activity_page_renders_live_audit_logs(): void

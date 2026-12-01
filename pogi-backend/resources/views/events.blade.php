@@ -493,10 +493,13 @@
       const mobileList = document.getElementById('partMobileList');
       if (!modal) return;
 
-      if (titleEl) titleEl.innerText = 'Peserta: ' + title;
-      if (metaEl) metaEl.innerText = 'Nilai Kredit: +' + credits + ' SKP • Terverifikasi Plataran Sehat Kemenkes';
+      const matchedEvent = (LIVE_SERVER_EVENTS || []).find(ev => String(ev.id) === String(eventId));
+      const doctors = (matchedEvent && Array.isArray(matchedEvent.participants))
+        ? matchedEvent.participants
+        : [];
 
-      const doctors = (LIVE_SERVER_DOCTORS && LIVE_SERVER_DOCTORS.length > 0) ? LIVE_SERVER_DOCTORS : [];
+      if (titleEl) titleEl.innerText = 'Peserta: ' + title;
+      if (metaEl) metaEl.innerText = `Total ${doctors.length} Dokter Tuntas • Nilai Kredit: +${credits} SKP • Terverifikasi Plataran Sehat Kemenkes`;
       if (doctors.length === 0) {
         const emptyHtml = `
           <div class="py-12 px-4 text-center">
