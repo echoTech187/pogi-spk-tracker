@@ -42,17 +42,26 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             ->join('doctors', 'doctor_skp_periods.doctor_id', '=', 'doctors.id')
             ->when($resolvedBranchId, fn($q) => $q->where('doctors.branch_id', $resolvedBranchId))
             ->when($picUserId, fn($q) => $q->where('doctors.assigned_pic_id', $picUserId))
+            ->whereNull('doctors.deleted_at')
             ->where('doctor_skp_periods.is_active', true)
-            ->selectRaw('
+            ->selectRaw("
                 AVG(CASE WHEN target_total_credits > 0 THEN (achieved_total_credits / target_total_credits) * 100 ELSE 0 END) as avg_progress,
                 AVG(CASE WHEN target_pelayanan_credits > 0 THEN (achieved_pelayanan_credits / target_pelayanan_credits) * 100 ELSE 0 END) as avg_pelayanan,
                 AVG(CASE WHEN target_pengabdian_credits > 0 THEN (achieved_pengabdian_credits / target_pengabdian_credits) * 100 ELSE 0 END) as avg_pengabdian,
                 AVG(CASE WHEN target_pembelajaran_credits > 0 THEN (achieved_pembelajaran_credits / target_pembelajaran_credits) * 100 ELSE 0 END) as avg_pembelajaran,
+                COALESCE(AVG(achieved_total_credits), 0) as avg_total_skp,
+                COALESCE(SUM(achieved_total_credits), 0) as sum_total_skp,
+                COALESCE(AVG(achieved_pelayanan_credits), 0) as avg_pelayanan_skp,
+                COALESCE(AVG(achieved_pengabdian_credits), 0) as avg_pengabdian_skp,
+                COALESCE(AVG(achieved_pembelajaran_credits), 0) as avg_pembelajaran_skp,
+                SUM(CASE WHEN COALESCE(doctor_skp_periods.account_status, 'ACTIVE') = 'ACTIVE' THEN 1 ELSE 0 END) as active_accounts,
+                SUM(CASE WHEN doctor_skp_periods.account_status = 'INACTIVE' THEN 1 ELSE 0 END) as inactive_accounts,
+                SUM(CASE WHEN doctor_skp_periods.account_status = 'BLOCK' THEN 1 ELSE 0 END) as block_accounts,
                 AVG(target_pelayanan_credits) as target_pelayanan,
                 AVG(target_pengabdian_credits) as target_pengabdian,
                 AVG(target_pembelajaran_credits) as target_pembelajaran,
                 AVG(target_total_credits) as target_total
-            ')
+            ")
             ->first();
 
         $avgProgressPct = (int) round($periodAggregates->avg_progress ?? 0);
@@ -60,6 +69,15 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         $avgPengabdianPct = round((float) ($periodAggregates->avg_pengabdian ?? 0), 1);
         $avgPembelajaranPct = round((float) ($periodAggregates->avg_pembelajaran ?? 0), 1);
         $avgAccumulationPct = round(($avgPelayananPct + $avgPengabdianPct + $avgPembelajaranPct) / 3, 1);
+        $avgTotalSkp = round((float) ($periodAggregates->avg_total_skp ?? 0), 1);
+        $sumTotalSkp = round((float) ($periodAggregates->sum_total_skp ?? 0), 1);
+        $avgPelayananSkp = round((float) ($periodAggregates->avg_pelayanan_skp ?? 0), 1);
+        $avgPengabdianSkp = round((float) ($periodAggregates->avg_pengabdian_skp ?? 0), 1);
+        $avgPembelajaranSkp = round((float) ($periodAggregates->avg_pembelajaran_skp ?? 0), 1);
+        $activeAccountsCount = (int) ($periodAggregates->active_accounts ?? $totalDoctors);
+        $inactiveAccountsCount = (int) ($periodAggregates->inactive_accounts ?? 0);
+        $blockAccountsCount = (int) ($periodAggregates->block_accounts ?? 0);
+
         $settings = \App\Models\SkpRegulationSetting::getActiveSettings();
         $targetPelayanan = round((float) ($periodAggregates->target_pelayanan ?? $settings->target_pelayanan_credits ?? 96.0), 1);
         $targetPengabdian = round((float) ($periodAggregates->target_pengabdian ?? $settings->target_pengabdian_credits ?? 3.2), 1);
@@ -67,6 +85,174 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         $targetTotal = round((float) ($periodAggregates->target_total ?? $settings->target_total_credits ?? 160.0), 1);
         $targetFleksibilitas = 0.0;
         $avgFleksibilitasPct = 0.0;
+
+        // Audit Breakdown & Drill-down Data (1 query ringan untuk seluruh dokter dalam scope)
+        $pendingEntryMap = DB::table('skp_entries')
+            ->whereIn('status', ['SUBMITTED', 'PENDING'])
+            ->whereExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('doctor_documents')
+                    ->whereColumn('doctor_documents.skp_entry_id', 'skp_entries.id')
+                    ->whereNull('doctor_documents.deleted_at');
+            })
+            ->selectRaw('doctor_id, COUNT(*) as pending_items, COALESCE(SUM(credit_amount), 0) as pending_skp')
+            ->groupBy('doctor_id')
+            ->get()
+            ->keyBy('doctor_id');
+
+        $detailRows = DB::table('doctors')
+            ->leftJoin('doctor_skp_periods', function ($join) {
+                $join->on('doctors.id', '=', 'doctor_skp_periods.doctor_id')
+                     ->where('doctor_skp_periods.is_active', '=', true);
+            })
+            ->leftJoin('pogi_branches', 'doctors.branch_id', '=', 'pogi_branches.id')
+            ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
+            ->whereNull('doctors.deleted_at')
+            ->when($resolvedBranchId, fn($q) => $q->where('doctors.branch_id', $resolvedBranchId))
+            ->when($picUserId, fn($q) => $q->where('doctors.assigned_pic_id', $picUserId))
+            ->select(
+                'doctors.id',
+                'doctors.full_name',
+                'doctors.npa_pogi',
+                'doctors.status',
+                'doctors.branch_id',
+                'doctors.primary_institution_id',
+                'pogi_branches.branch_name',
+                'provinces.name as province_name',
+                'doctor_skp_periods.start_date',
+                'doctor_skp_periods.target_total_credits',
+                'doctor_skp_periods.target_pelayanan_credits',
+                'doctor_skp_periods.target_pembelajaran_credits',
+                'doctor_skp_periods.target_pengabdian_credits',
+                'doctor_skp_periods.achieved_total_credits',
+                'doctor_skp_periods.achieved_pelayanan_credits',
+                'doctor_skp_periods.achieved_pembelajaran_credits',
+                'doctor_skp_periods.achieved_pengabdian_credits'
+            )
+            ->get();
+
+        $distinctBranches = [];
+        $distinctInstitutions = [];
+        $cycleYearCounts = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
+        $progressDistribution = ['0-24' => 0, '25-49' => 0, '50-74' => 0, '75-99' => 0, '100' => 0];
+        $branchSummaryMap = [];
+        $completeDoctorsList = [];
+        $incompleteDoctorsList = [];
+        $incompleteTriage = [
+            'waitingVerification' => 0,
+            'criticalYear45' => 0,
+            'deficitPelayanan' => 0,
+            'deficitPembelajaran' => 0,
+            'deficitPengabdian' => 0,
+        ];
+        $nowCarbon = Carbon::now();
+
+        foreach ($detailRows as $row) {
+            if ($row->branch_id) $distinctBranches[$row->branch_id] = true;
+            if ($row->primary_institution_id) $distinctInstitutions[$row->primary_institution_id] = true;
+
+            $startDate = $row->start_date ? Carbon::parse($row->start_date) : $nowCarbon->copy()->startOfYear();
+            $cycleYear = $startDate->gt($nowCarbon)
+                ? 1
+                : min(5, max(1, (int) floor($startDate->diffInMonths($nowCarbon) / 12) + 1));
+            $cycleYearCounts[$cycleYear] = ($cycleYearCounts[$cycleYear] ?? 0) + 1;
+
+            $docTgtTot = (float) ($row->target_total_credits ?: $targetTotal);
+            $docTgtPel = (float) ($row->target_pelayanan_credits ?: $targetPelayanan);
+            $docTgtPemb = (float) ($row->target_pembelajaran_credits ?: $targetPembelajaran);
+            $docTgtPeng = (float) ($row->target_pengabdian_credits ?: $targetPengabdian);
+
+            $achTot = round((float) ($row->achieved_total_credits ?? 0), 1);
+            $achPel = round((float) ($row->achieved_pelayanan_credits ?? 0), 1);
+            $achPemb = round((float) ($row->achieved_pembelajaran_credits ?? 0), 1);
+            $achPeng = round((float) ($row->achieved_pengabdian_credits ?? 0), 1);
+            $pct = $docTgtTot > 0 ? round(($achTot / $docTgtTot) * 100, 1) : 0.0;
+
+            if ($pct >= 100) $progressDistribution['100']++;
+            elseif ($pct >= 75) $progressDistribution['75-99']++;
+            elseif ($pct >= 50) $progressDistribution['50-74']++;
+            elseif ($pct >= 25) $progressDistribution['25-49']++;
+            else $progressDistribution['0-24']++;
+
+            $bKey = (string) ($row->branch_name ?: $row->province_name ?: 'Pusat');
+            if (!isset($branchSummaryMap[$bKey])) {
+                $branchSummaryMap[$bKey] = ['name' => $bKey, 'total' => 0, 'complete' => 0];
+            }
+            $branchSummaryMap[$bKey]['total']++;
+            if ($row->status === 'COMPLETE') {
+                $branchSummaryMap[$bKey]['complete']++;
+            }
+
+            $pendObj = $pendingEntryMap->get($row->id);
+            $pendingItems = (int) ($pendObj->pending_items ?? 0);
+            $pendingSkp = round((float) ($pendObj->pending_skp ?? 0), 1);
+
+            if ($row->status === 'COMPLETE') {
+                $completeDoctorsList[] = [
+                    'id' => (string) $row->id,
+                    'name' => (string) $row->full_name,
+                    'branch' => $bKey,
+                    'province' => (string) ($row->province_name ?: '-'),
+                    'pemb' => $achPemb,
+                    'pel' => $achPel,
+                    'peng' => $achPeng,
+                    'total' => $achTot,
+                    'cycleYear' => $cycleYear,
+                ];
+            } else {
+                $shortages = [];
+                if ($achPel < $docTgtPel) {
+                    $incompleteTriage['deficitPelayanan']++;
+                    $shortages[] = 'Pelayanan -' . round($docTgtPel - $achPel, 1);
+                }
+                if ($achPemb < $docTgtPemb) {
+                    $incompleteTriage['deficitPembelajaran']++;
+                    $shortages[] = 'Pembelajaran -' . round($docTgtPemb - $achPemb, 1);
+                }
+                if ($achPeng < $docTgtPeng) {
+                    $incompleteTriage['deficitPengabdian']++;
+                    $shortages[] = 'Pengabdian -' . round($docTgtPeng - $achPeng, 1);
+                }
+                if ($pendingItems > 0) {
+                    $incompleteTriage['waitingVerification']++;
+                }
+                if ($cycleYear >= 4) {
+                    $incompleteTriage['criticalYear45']++;
+                }
+
+                $incompleteDoctorsList[] = [
+                    'id' => (string) $row->id,
+                    'name' => (string) $row->full_name,
+                    'branch' => $bKey,
+                    'province' => (string) ($row->province_name ?: '-'),
+                    'total' => $achTot,
+                    'targetTotal' => $docTgtTot,
+                    'pct' => $pct,
+                    'cycleYear' => $cycleYear,
+                    'pendingItems' => $pendingItems,
+                    'pendingSkp' => $pendingSkp,
+                    'shortages' => $shortages,
+                ];
+            }
+        }
+
+        $topBranchesPreview = array_values($branchSummaryMap);
+        usort($topBranchesPreview, fn($a, $b) => $b['total'] <=> $a['total']);
+        $topBranchesPreview = array_slice($topBranchesPreview, 0, 6);
+
+        usort($completeDoctorsList, fn($a, $b) => $b['total'] <=> $a['total']);
+        $completeDoctorsList = array_slice($completeDoctorsList, 0, 50);
+
+        usort($incompleteDoctorsList, function ($a, $b) {
+            // Prioritaskan yang siap verifikasi dulu, lalu Tahun 4-5 terendah capaiannya
+            $pA = ($a['pendingItems'] > 0 ? 2 : 0) + ($a['cycleYear'] >= 4 ? 1 : 0);
+            $pB = ($b['pendingItems'] > 0 ? 2 : 0) + ($b['cycleYear'] >= 4 ? 1 : 0);
+            return $pB <=> $pA ?: $a['pct'] <=> $b['pct'];
+        });
+        $incompleteDoctorsList = array_slice($incompleteDoctorsList, 0, 50);
+
+        $branchesCount = count($distinctBranches);
+        $institutionsCount = count($distinctInstitutions);
 
         // Province Stats for Interactive Map & Ranking
         $provinceRows = DB::table('provinces')
@@ -175,6 +361,23 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             targetTotal: $targetTotal,
             targetFleksibilitas: $targetFleksibilitas,
             avgFleksibilitasPct: $avgFleksibilitasPct,
+            avgTotalSkp: $avgTotalSkp,
+            sumTotalSkp: $sumTotalSkp,
+            avgPelayananSkp: $avgPelayananSkp,
+            avgPengabdianSkp: $avgPengabdianSkp,
+            avgPembelajaranSkp: $avgPembelajaranSkp,
+            activeAccountsCount: $activeAccountsCount,
+            inactiveAccountsCount: $inactiveAccountsCount,
+            blockAccountsCount: $blockAccountsCount,
+            branchesCount: $branchesCount,
+            institutionsCount: $institutionsCount,
+            cycleYearCounts: $cycleYearCounts,
+            progressDistribution: $progressDistribution,
+            topBranchesPreview: $topBranchesPreview,
+            incompleteTriage: $incompleteTriage,
+            completeDoctorsList: $completeDoctorsList,
+            incompleteDoctorsList: $incompleteDoctorsList,
+            syncedAt: Carbon::now()->format('d M Y, H.i') . ' WIB',
         );
     }
 

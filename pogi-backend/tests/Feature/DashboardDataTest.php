@@ -42,17 +42,21 @@ class DashboardDataTest extends TestCase
         $this->assertNotEmpty($summary->highestProvinces);
         $this->assertCount(38, $summary->provincesData);
 
-        // Verify HTML contains dynamic numbers
+        // Verify HTML contains dynamic numbers and interactive drill-down / scope filter
         $response->assertSee('Total Doctors');
         $response->assertSee((string) $summary->totalDoctors);
         $response->assertSee((string) $summary->avgProgressPct . '%');
         $response->assertSee((string) $summary->completeCount);
         $response->assertSee((string) $summary->incompleteCount);
+        $response->assertSee('Average Progress (5 Thn)');
+        $response->assertSee('kpiDrilldownModal', false);
+        $response->assertSee('dashboardBranchScopeSelect', false);
         $response->assertSee('20%–40%');
         $response->assertSee('60%–80%');
         $response->assertSee('2%–10%');
         $response->assertSee('Tidak ada');
         $response->assertDontSee('4. Akumulasi Bebas');
+        $response->assertDontSee('100% Sp.OG Aktif');
     }
 
     public function test_admin_cabang_can_access_dashboard_with_branch_scoping(): void

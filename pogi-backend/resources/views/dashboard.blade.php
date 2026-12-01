@@ -22,31 +22,84 @@
           </div>
         </div>
 
-        <!-- 4 Primary Metric Cards (Sesuai Dashboard Asli Klien) -->
+        @php
+          $dashRoleRaw = $user?->role ?? Auth::user()?->role ?? '';
+          $dashRoleStr = $dashRoleRaw instanceof \App\Domain\Entities\SystemRole ? $dashRoleRaw->value : strtoupper((string) $dashRoleRaw);
+          $canSwitchScope = in_array($dashRoleStr, ['SUPER_ADMIN', 'ADMIN_PUSAT', '']);
+          $waitingVerifCount = (int) ($summary->incompleteTriage['waitingVerification'] ?? 0);
+        @endphp
+
+        <!-- Filter Wilayah Cabang POGI & Indikator Data Live -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1">
+          <div class="flex items-center gap-2 flex-wrap text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-[11px] font-bold">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
+              <span>Database Live &bull; Per {{ $summary->syncedAt ?: now()->format('d M Y, H.i') . ' WIB' }}</span>
+            </span>
+            <span class="text-[11px] text-slate-500 font-medium hidden md:inline">Klik salah satu dari 4 kartu metrik di bawah untuk membuka rincian audit &amp; rumus data.</span>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm text-[#16b3ac]">location_on</span>
+              <span>Wilayah:</span>
+            </span>
+            @if($canSwitchScope && count($summary->scopeOptions) > 1)
+              <select id="dashboardBranchScopeSelect" onchange="selectOrgScope(this.value)"
+                class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#16b3ac] cursor-pointer max-w-[260px]">
+                @foreach($summary->scopeOptions as $opt)
+                  <option value="{{ $opt['id'] }}" {{ (string) $summary->activeScope === (string) $opt['id'] ? 'selected' : '' }}>
+                    {{ $opt['name'] }} ({{ $opt['count'] }} Dokter)
+                  </option>
+                @endforeach
+              </select>
+            @else
+              <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs">
+                {{ $summary->activeScopeLabel }}
+              </span>
+            @endif
+          </div>
+        </div>
+
+        <!-- 4 Primary Metric Cards (Interaktif dengan Drill-Down & Transparansi Rumus) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
           <!-- Total Doctors -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+          <div role="button" tabindex="0" onclick="openKpiDrilldown('total')" onkeydown="if(event.key==='Enter')openKpiDrilldown('total')"
+            title="Klik untuk melihat rincian status akun, sebaran tahun siklus, dan cabang POGI"
+            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#16b3ac]/60 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
-              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Doctors</span>
-              <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Doctors</span>
+                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="COUNT(doctors) aktif dalam scope wilayah">info</span>
+              </div>
+              <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-emerald-50 group-hover:text-[#16b3ac] transition-all">
                 <span class="material-symbols-outlined text-[18px]">group</span>
               </div>
             </div>
             <div>
               <div id="metricTotalDoctors" class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $summary->totalDoctors }}</div>
-              <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+              <div class="mt-2 flex items-center justify-between gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                  <span>100% Sp.OG Aktif</span>
+                  <span>{{ $summary->activeAccountsCount }}/{{ $summary->totalDoctors }} Aktif &bull; {{ $summary->branchesCount }} Cabang</span>
                 </span>
+              </div>
+              <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400 group-hover:text-[#16b3ac] transition">
+                <span>{{ $summary->institutionsCount }} RS Jejaring Terdata</span>
+                <span class="inline-flex items-center gap-0.5">Rincian <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
               </div>
             </div>
           </div>
 
-          <!-- Average Progress Q4 2026 -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+          <!-- Average Progress (5 Tahun / 160 SKP) -->
+          <div role="button" tabindex="0" onclick="openKpiDrilldown('progress')" onkeydown="if(event.key==='Enter')openKpiDrilldown('progress')"
+            title="Rumus: Rata-rata (achieved_total_credits / target_total_credits x 100%) seluruh periode aktif"
+            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#16b3ac]/60 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
-              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Average Progress Q4</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Average Progress (5 Thn)</span>
+                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Rata-rata capaian SKP dokter terhadap target 160 SKP">info</span>
+              </div>
               <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-[18px]">trending_up</span>
               </div>
@@ -56,14 +109,22 @@
               <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
                 <div id="metricAvgProgressBar" class="bg-[#16b3ac] h-1.5 rounded-full transition-all duration-500" style="width: {{ min(100, $summary->avgProgressPct) }}%"></div>
               </div>
-              <div class="text-[10px] text-slate-400 font-medium mt-1.5">Target: {{ number_format($summary->targetTotal / 20, 1) }} SKP / dokter</div>
+              <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-500 group-hover:text-[#16b3ac] transition gap-1">
+                <span>Rata-rata {{ number_format($summary->avgTotalSkp, 1, ',', '.') }} / {{ (int) $summary->targetTotal }} SKP</span>
+                <span class="inline-flex items-center gap-0.5 shrink-0">Rumus <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
+              </div>
             </div>
           </div>
 
           <!-- Complete -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+          <div role="button" tabindex="0" onclick="openKpiDrilldown('complete')" onkeydown="if(event.key==='Enter')openKpiDrilldown('complete')"
+            title="Klik untuk melihat daftar dokter yang telah memenuhi 160 SKP dan 3 ranah wajib KMK 1111/2026"
+            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-emerald-400 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
-              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Complete</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Complete</span>
+                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-emerald-600 transition" title="Memenuhi >=160 SKP, minimal 3 ranah, 0 pending & 0 missing">info</span>
+              </div>
               <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-[18px]">check_circle</span>
               </div>
@@ -73,16 +134,25 @@
               <div class="mt-2 flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-[11px] font-bold">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                  <span>{{ $summary->completePercentage() }}% Penuhi Target</span>
+                  <span>{{ $summary->completePercentage() }}% Penuhi 3 Ranah KMK</span>
                 </span>
+              </div>
+              <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400 group-hover:text-emerald-700 transition">
+                <span>Pemb, Pel, Peng &amp; Total &ge; 160 SKP</span>
+                <span class="inline-flex items-center gap-0.5">Daftar <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
               </div>
             </div>
           </div>
 
           <!-- Incomplete (Needs Follow-Up) -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+          <div role="button" tabindex="0" onclick="openKpiDrilldown('incomplete')" onkeydown="if(event.key==='Enter')openKpiDrilldown('incomplete')"
+            title="Klik untuk melihat triase kekurangan ranah, berkas siap verifikasi, dan prioritas follow-up"
+            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-amber-400 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
-              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Incomplete</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Incomplete</span>
+                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-amber-600 transition" title="Belum memenuhi minimal 3 ranah / 160 SKP / masih ada pending">info</span>
+              </div>
               <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-[18px]">warning</span>
               </div>
@@ -94,6 +164,10 @@
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                   <span>{{ $summary->incompletePercentage() }}% Butuh Follow-Up</span>
                 </span>
+              </div>
+              <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400 group-hover:text-amber-700 transition">
+                <span>{{ $waitingVerifCount > 0 ? $waitingVerifCount . ' dokter siap verifikasi' : ($summary->incompleteTriage['criticalYear45'] ?? 0) . ' dokter di Tahun 4–5' }}</span>
+                <span class="inline-flex items-center gap-0.5">Triase <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
               </div>
             </div>
           </div>
@@ -128,7 +202,7 @@
                 </div>
                 <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded whitespace-nowrap">{{ $fmtDashNum($summary->targetPembelajaran) }}–{{ $fmtDashNum($dashPembMax) }} SKP</span>
               </div>
-              <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgPembelajaranPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata)</span></div>
+              <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgPembelajaranPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata {{ $fmtDashNum($summary->avgPembelajaranSkp) }} SKP)</span></div>
               <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
                 <div class="progress-bar-pembelajaran h-2 rounded-full" style="width: {{ min(100, $summary->avgPembelajaranPct) }}%"></div>
               </div>
@@ -144,7 +218,7 @@
                 </div>
                 <span class="text-[11px] font-bold text-sky-800 bg-sky-100 px-2 py-0.5 rounded whitespace-nowrap">{{ $fmtDashNum($summary->targetPelayanan) }}–{{ $fmtDashNum($dashPelMax) }} SKP</span>
               </div>
-              <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgPelayananPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata)</span></div>
+              <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgPelayananPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata {{ $fmtDashNum($summary->avgPelayananSkp) }} SKP)</span></div>
               <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
                 <div class="progress-bar-pelayanan h-2 rounded-full" style="width: {{ min(100, $summary->avgPelayananPct) }}%"></div>
               </div>
@@ -160,7 +234,7 @@
                 </div>
                 <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded whitespace-nowrap">{{ $fmtDashNum($summary->targetPengabdian) }}–{{ $fmtDashNum($dashPengMax) }} SKP</span>
               </div>
-              <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgPengabdianPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata)</span></div>
+              <div class="text-xl font-black text-slate-900">{{ number_format($summary->avgPengabdianPct, 1) }}% <span class="text-xs font-normal text-slate-500">(rata-rata {{ $fmtDashNum($summary->avgPengabdianSkp) }} dari min. {{ $fmtDashNum($summary->targetPengabdian) }} SKP)</span></div>
               <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
                 <div class="progress-bar-pengabdian h-2 rounded-full" style="width: {{ min(100, $summary->avgPengabdianPct) }}%"></div>
               </div>
@@ -447,6 +521,39 @@
           <span class="material-symbols-outlined text-sm">send</span>
           <span>Kirimkan Notifikasi FU Sekarang</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DRILL-DOWN AKUNTABILITAS 4 KARTU METRIK UTAMA -->
+  <div id="kpiDrilldownModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="w-full sm:max-w-3xl bg-white sm:rounded-3xl rounded-t-3xl border border-slate-200/90 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Sticky Header -->
+      <div class="p-4 sm:p-5 px-5 sm:px-6 border-b border-slate-100 flex items-start justify-between gap-3 bg-white shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="kpiModalIconBox" class="w-10 h-10 rounded-xl bg-emerald-50 text-[#16b3ac] flex items-center justify-center shrink-0">
+            <span id="kpiModalIcon" class="material-symbols-outlined text-xl">analytics</span>
+          </div>
+          <div class="min-w-0">
+            <h3 id="kpiModalTitle" class="text-sm sm:text-base font-black text-slate-900 truncate">Rincian Audit Data</h3>
+            <p id="kpiModalSubtitle" class="text-[11px] text-slate-500 mt-0.5">Pembuktian metrik langsung dari database live</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeKpiDrilldownModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div id="kpiModalBody" class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-4 text-xs bg-white min-h-0">
+      </div>
+
+      <!-- Sticky Footer -->
+      <div class="p-3.5 sm:p-4 px-5 sm:px-6 border-t border-slate-100 bg-slate-50/90 flex items-center justify-between gap-2 flex-wrap shrink-0">
+        <span class="text-[10px] text-slate-400 font-semibold">Sumber: Database Live ({{ $summary->activeScopeLabel }}) &bull; Per {{ $summary->syncedAt ?: now()->format('d M Y, H.i') . ' WIB' }}</span>
+        <div id="kpiModalFooterActions" class="flex items-center gap-2">
+          <button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
+        </div>
       </div>
     </div>
   </div>
@@ -790,6 +897,285 @@
           el.classList.add('font-extrabold', 'text-slate-900');
         });
       }
+    }
+
+    function escKpiHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function filterKpiDrilldownRows(q) {
+      const term = (q || '').toLowerCase().trim();
+      document.querySelectorAll('#kpiDrilldownModal .kpi-drill-row').forEach(row => {
+        const text = (row.getAttribute('data-search') || '').toLowerCase();
+        row.classList.toggle('hidden', term !== '' && !text.includes(term));
+      });
+    }
+
+    function closeKpiDrilldownModal() {
+      const m = document.getElementById('kpiDrilldownModal');
+      if (m) m.classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeKpiDrilldownModal();
+    });
+
+    function openKpiDrilldown(type) {
+      const modal = document.getElementById('kpiDrilldownModal');
+      const titleEl = document.getElementById('kpiModalTitle');
+      const subEl = document.getElementById('kpiModalSubtitle');
+      const iconBox = document.getElementById('kpiModalIconBox');
+      const iconEl = document.getElementById('kpiModalIcon');
+      const bodyEl = document.getElementById('kpiModalBody');
+      const footerEl = document.getElementById('kpiModalFooterActions');
+      if (!modal || !bodyEl) return;
+
+      const d = POGI_SERVER_DATA || {};
+      const totalDocs = Number(d.totalDoctors || 0);
+      const targetTot = Number(d.targetTotal || 160);
+      const branchSuffix = (d.activeScope && d.activeScope !== 'all') ? '&branch=' + encodeURIComponent(d.activeScopeLabel || '') : '';
+      let footerHtml = '<button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>';
+
+      if (type === 'total') {
+        titleEl.innerText = `Rincian Total Dokter Sp.OG (${totalDocs} Dokter)`;
+        subEl.innerText = `Audit status akun, tahun siklus berjalan, dan cakupan cabang/RS (${d.activeScopeLabel || 'Nasional'})`;
+        iconBox.className = 'w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0';
+        iconEl.innerText = 'group';
+
+        const cy = d.cycleYearCounts || {};
+        const branches = Array.isArray(d.topBranchesPreview) ? d.topBranchesPreview : [];
+        const yearBars = [1, 2, 3, 4, 5].map(y => {
+          const cnt = Number(cy[y] || 0);
+          const w = totalDocs > 0 ? Math.round((cnt / totalDocs) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span class="text-slate-700">Tahun Siklus ke-${y}</span>
+                <span class="text-slate-900">${cnt} Dokter (${w}%)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-2 rounded-full ${y >= 4 ? 'bg-amber-500' : 'bg-[#16b3ac]'}" style="width: ${w}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        bodyEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
+            <strong>Rumus:</strong> <code class="font-mono text-[#16b3ac]">COUNT(doctors WHERE deleted_at IS NULL)</code> = <strong>${totalDocs} dokter</strong> tersebar di <strong>${d.branchesCount || 0} cabang POGI</strong> dan <strong>${d.institutionsCount || 0} RS jejaring</strong>.
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/80 text-center">
+              <div class="text-[10px] font-bold text-emerald-700 uppercase">Akun Aktif</div>
+              <div class="text-xl font-black text-emerald-900 mt-0.5">${d.activeAccountsCount || 0}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-center">
+              <div class="text-[10px] font-bold text-amber-700 uppercase">Nonaktif</div>
+              <div class="text-xl font-black text-amber-900 mt-0.5">${d.inactiveAccountsCount || 0}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200/80 text-center">
+              <div class="text-[10px] font-bold text-rose-700 uppercase">Diblokir</div>
+              <div class="text-xl font-black text-rose-900 mt-0.5">${d.blockAccountsCount || 0}</div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
+            <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Sebaran Posisi Siklus 5 Tahun</h4>
+            ${yearBars}
+          </div>
+          ${branches.length > 0 ? `
+          <div class="p-4 rounded-2xl border border-slate-200 space-y-2">
+            <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Cabang POGI Terbanyak dalam Scope</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${branches.map(b => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="font-bold text-slate-800 truncate">${escKpiHtml(b.name)}</span>
+                  <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${b.total} Dr (${b.complete} Complete)</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>` : ''}
+        `;
+        footerHtml += `<a href="/doctors" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5"><span>Buka Direktori Dokter</span><span class="material-symbols-outlined text-sm">arrow_forward</span></a>`;
+      } else if (type === 'progress') {
+        const avgPct = Number(d.avgProgressPct || 0);
+        const avgSkp = Number(d.avgTotalSkp || 0);
+        const sumSkp = Number(d.sumTotalSkp || 0);
+        titleEl.innerText = `Audit Rata-Rata Progres Siklus 5 Tahun (${avgPct}%)`;
+        subEl.innerText = `Transparansi rumus perhitungan & distribusi capaian SKP terhadap target ${targetTot} SKP`;
+        iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-50 text-[#16b3ac] flex items-center justify-center shrink-0';
+        iconEl.innerText = 'trending_up';
+
+        const dist = d.progressDistribution || {};
+        const buckets = [
+          { key: '0-24', label: '0% – 24% (< 40 SKP)', color: 'bg-rose-500' },
+          { key: '25-49', label: '25% – 49% (40 – 79 SKP)', color: 'bg-amber-500' },
+          { key: '50-74', label: '50% – 74% (80 – 119 SKP)', color: 'bg-sky-500' },
+          { key: '75-99', label: '75% – 99% (120 – 159 SKP)', color: 'bg-teal-500' },
+          { key: '100', label: '100%+ (≥ 160 SKP)', color: 'bg-emerald-600' },
+        ];
+        const bucketHtml = buckets.map(b => {
+          const cnt = Number(dist[b.key] || 0);
+          const w = totalDocs > 0 ? Math.round((cnt / totalDocs) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span class="text-slate-700">${b.label}</span>
+                <span class="text-slate-900">${cnt} Dokter (${w}%)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-2 rounded-full ${b.color}" style="width: ${w}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        bodyEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950 space-y-1">
+            <div class="font-extrabold">Pembuktian Matematis:</div>
+            <div>&bull; Total SKP Terakumulasi: <strong>${sumSkp.toLocaleString('id-ID')} SKP</strong> &divide; <strong>${totalDocs} Dokter</strong> = <strong>${avgSkp.toLocaleString('id-ID')} SKP / dokter</strong></div>
+            <div>&bull; Persentase Rata-rata: <strong>(${avgSkp.toLocaleString('id-ID')} &divide; ${targetTot} SKP) &times; 100% &approx; ${avgPct}%</strong></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200">
+              <div class="text-[10px] font-bold text-emerald-700">1. Pembelajaran (20%–40%)</div>
+              <div class="text-base font-black text-emerald-950 mt-0.5">${Number(d.avgPembelajaranSkp || 0)} <span class="text-[11px] font-normal text-slate-500">SKP (${Number(d.avgPembelajaranPct || 0)}%)</span></div>
+            </div>
+            <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200">
+              <div class="text-[10px] font-bold text-sky-700">2. Pelayanan (60%–80%)</div>
+              <div class="text-base font-black text-sky-950 mt-0.5">${Number(d.avgPelayananSkp || 0)} <span class="text-[11px] font-normal text-slate-500">SKP (${Number(d.avgPelayananPct || 0)}%)</span></div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200">
+              <div class="text-[10px] font-bold text-amber-700">3. Pengabdian (2%–10%)</div>
+              <div class="text-base font-black text-amber-950 mt-0.5">${Number(d.avgPengabdianSkp || 0)} <span class="text-[11px] font-normal text-slate-500">SKP (${Number(d.avgPengabdianPct || 0)}%)</span></div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
+            <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Distribusi Progres Dokter (Total ${totalDocs} Dokter)</h4>
+            ${bucketHtml}
+          </div>
+        `;
+        footerHtml += `<a href="/reports" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5"><span>Buka Laporan &amp; Ekspor PDF</span><span class="material-symbols-outlined text-sm">assessment</span></a>`;
+      } else if (type === 'complete') {
+        const compCount = Number(d.completeCount || 0);
+        const list = Array.isArray(d.completeDoctorsList) ? d.completeDoctorsList : [];
+        titleEl.innerText = `Daftar Dokter Status Complete (${compCount} Dokter)`;
+        subEl.innerText = `Memenuhi KMK 1111/2026: Pemb 20–40% (≥32), Pel 60–80% (≥96), Peng 2–10% (≥3,2), Total ≥${targetTot} SKP`;
+        iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0';
+        iconEl.innerText = 'check_circle';
+
+        const rowsHtml = list.length > 0 ? list.map(doc => `
+          <tr class="kpi-drill-row hover:bg-slate-50 cursor-pointer" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-slate-900">${escKpiHtml(doc.name)}</div>
+              <div class="text-[10px] text-slate-400">${escKpiHtml(doc.branch)} &bull; Thn ke-${doc.cycleYear}</div>
+            </td>
+            <td class="py-2.5 px-2 text-right font-mono">${doc.pemb}</td>
+            <td class="py-2.5 px-2 text-right font-mono">${doc.pel}</td>
+            <td class="py-2.5 px-2 text-right font-mono">${doc.peng}</td>
+            <td class="py-2.5 px-3 text-right font-black text-emerald-700 font-mono">${doc.total} SKP</td>
+          </tr>
+        `).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada dokter berstatus Complete pada scope ini.</td></tr>`;
+
+        bodyEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
+            <strong>Kriteria Audit Complete:</strong> Status berubah menjadi <strong>COMPLETE</strong> hanya jika dokumen terverifikasi seluruhnya (<em>0 pending &amp; 0 missing</em>) dan ketiga ranah memenuhi komposisi baku Dokter Spesialis tanpa komposisi bebas.
+          </div>
+          <input type="text" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama dokter atau cabang pada daftar Complete..."
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          <div class="rounded-xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
+                <tr>
+                  <th class="py-2 px-3">Dokter Sp.OG &amp; Cabang</th>
+                  <th class="py-2 px-2 text-right">Pemb.</th>
+                  <th class="py-2 px-2 text-right">Pel.</th>
+                  <th class="py-2 px-2 text-right">Peng.</th>
+                  <th class="py-2 px-3 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+        footerHtml += `<a href="/doctors?status=Complete${branchSuffix}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5"><span>Lihat Semua di Direktori</span><span class="material-symbols-outlined text-sm">arrow_forward</span></a>`;
+      } else if (type === 'incomplete') {
+        const incCount = Number(d.incompleteCount || 0);
+        const tri = d.incompleteTriage || {};
+        const list = Array.isArray(d.incompleteDoctorsList) ? d.incompleteDoctorsList : [];
+        titleEl.innerText = `Triase & Tindak Lanjut Dokter Incomplete (${incCount} Dokter)`;
+        subEl.innerText = `Pemetaan akar penyebab belum Complete & prioritas follow-up segera`;
+        iconBox.className = 'w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0';
+        iconEl.innerText = 'warning';
+
+        const rowsHtml = list.length > 0 ? list.map(doc => {
+          const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
+          const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
+          return `
+            <tr class="kpi-drill-row hover:bg-slate-50 cursor-pointer" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+              <td class="py-2.5 px-3">
+                <div class="font-bold text-slate-900">${escKpiHtml(doc.name)}</div>
+                <div class="text-[10px] text-slate-400">${escKpiHtml(doc.branch)} &bull; <span class="${doc.cycleYear >= 4 ? 'text-amber-700 font-bold' : ''}">Thn ke-${doc.cycleYear}</span></div>
+              </td>
+              <td class="py-2.5 px-2 text-right font-mono font-bold ${doc.pct >= 75 ? 'text-emerald-700' : 'text-amber-700'}">${doc.total} / ${doc.targetTotal} (${doc.pct}%)</td>
+              <td class="py-2.5 px-3">
+                <div class="flex flex-wrap gap-1">${pendBadge} ${shortBadges || '<span class="text-[10px] text-slate-400">Menunggu verifikasi/kelengkapan</span>'}</div>
+              </td>
+            </tr>
+          `;
+        }).join('') : `<tr><td colspan="3" class="py-8 text-center text-slate-400">Seluruh dokter pada scope ini sudah berstatus Complete!</td></tr>`;
+
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-center">
+              <div class="text-[10px] font-bold text-sky-700">Siap Verifikasi</div>
+              <div class="text-lg font-black text-sky-950">${tri.waitingVerification || 0}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
+              <div class="text-[10px] font-bold text-amber-800">Kritis Thn 4–5</div>
+              <div class="text-lg font-black text-amber-950">${tri.criticalYear45 || 0}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-center">
+              <div class="text-[10px] font-bold text-rose-700">Kurang Pel.</div>
+              <div class="text-lg font-black text-rose-950">${tri.deficitPelayanan || 0}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+              <div class="text-[10px] font-bold text-emerald-700">Kurang Pemb.</div>
+              <div class="text-lg font-black text-emerald-950">${tri.deficitPembelajaran || 0}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center col-span-2 sm:col-span-1">
+              <div class="text-[10px] font-bold text-slate-600">Kurang Peng.</div>
+              <div class="text-lg font-black text-slate-900">${tri.deficitPengabdian || 0}</div>
+            </div>
+          </div>
+          <input type="text" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama dokter atau cabang pada daftar prioritas Incomplete..."
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          <div class="rounded-xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
+                <tr>
+                  <th class="py-2 px-3">Dokter (Urut Prioritas)</th>
+                  <th class="py-2 px-2 text-right">Capaian</th>
+                  <th class="py-2 px-3">Kekurangan / Status Verifikasi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+        footerHtml += `
+          <button type="button" onclick="closeKpiDrilldownModal(); openFollowUpModal('lowest');" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 rbac-operational cursor-pointer">
+            <span class="material-symbols-outlined text-sm">notifications_active</span><span>Kirim Reminder WA</span>
+          </button>
+          <a href="/doctors?status=Incomplete${branchSuffix}" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5">
+            <span>Filter Incomplete</span><span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </a>
+        `;
+      }
+
+      if (footerEl) footerEl.innerHTML = footerHtml;
+      modal.classList.remove('hidden');
     }
   </script>
 @endsection
