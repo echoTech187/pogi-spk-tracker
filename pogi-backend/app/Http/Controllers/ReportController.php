@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use App\Models\SkpRegulationSetting;
@@ -15,6 +16,27 @@ class ReportController extends Controller
      */
     public function index(Request $request): View
     {
+        $now = Carbon::now('Asia/Jakarta');
+        $currentYear = (int) $now->year;
+        $currentMonth = (int) $now->month;
+
+        // Pastikan snapshot cutoff tanggal 1 bulan berjalan otomatis tersedia meski scheduler cron tidak aktif
+        $hasCurrentSnapshot = DB::table('monthly_cutoff_snapshots')
+            ->where('period_year', $currentYear)
+            ->where('period_month', $currentMonth)
+            ->exists();
+
+        if (!$hasCurrentSnapshot) {
+            try {
+                Artisan::call('pogi:monthly-cutoff', [
+                    '--year' => $currentYear,
+                    '--month' => $currentMonth,
+                ]);
+            } catch (\Throwable $e) {
+                // Non-fatal fallback
+            }
+        }
+
         $snapshots = DB::table('monthly_cutoff_snapshots')
             ->leftJoin('users', 'monthly_cutoff_snapshots.generated_by_user_id', '=', 'users.id')
             ->select(
@@ -103,10 +125,6 @@ class ReportController extends Controller
             9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
         ];
 
-        $now = Carbon::now();
-        $currentYear = (int) $now->year;
-        $currentMonth = (int) $now->month;
-
         $snapshotByMonth = $snapshots
             ->where('period_year', $currentYear)
             ->keyBy('period_month');
@@ -117,24 +135,28 @@ class ReportController extends Controller
             $isCurrent = $m === $currentMonth;
 
             if ($snap) {
-                $snapComplete = (int) ($snap->complete_doctors ?? 0);
-                $snapIncomplete = (int) ($snap->incomplete_doctors ?? max(0, (int) ($snap->total_doctors ?? $totalDoctors) - $snapComplete));
+                $snapTotalDoctors = (int) ($snap->total_doctors_monitored ?? $snap->total_doctors ?? $totalDoctors);
+                $snapComplete = (int) ($snap->total_complete_doctors ?? $snap->complete_doctors ?? 0);
+                $snapIncomplete = (int) ($snap->total_incomplete_doctors ?? $snap->incomplete_doctors ?? max(0, $snapTotalDoctors - $snapComplete));
+                $snapVerifiedSkp = (float) ($snap->total_skp_verified ?? $snap->total_verified_skp ?? 0);
                 $snapUpdate = $snap->created_at
                     ? Carbon::parse($snap->created_at)->format('d M Y, H:i') . ' WIB'
                     : "Snapshot {$monthShorts[$m]} {$currentYear}";
 
                 $monthlyData[] = [
+                    'period_month' => $m,
+                    'period_year' => $currentYear,
                     'name' => "{$monthNames[$m]} {$currentYear}",
                     'short' => $monthShorts[$m],
                     'target' => $targetTotalMonth,
                     'target_pel' => $targetPelMonth,
                     'target_peng' => $targetPengMonth,
                     'target_pemb' => $targetPembMonth,
-                    'real' => $isCurrent ? $totalSkp : (float) ($snap->total_verified_skp ?? 0),
-                    'total_doctors' => $totalDoctors,
+                    'real' => $isCurrent ? $totalSkp : $snapVerifiedSkp,
+                    'total_doctors' => $snapTotalDoctors,
                     'complete' => $snapComplete,
                     'incomplete' => $snapIncomplete,
-                    'pending_skp' => $pendingSkp,
+                    'pending_skp' => $isCurrent ? $pendingSkp : (float) ($snap->total_skp_pending ?? 0),
                     'pending_doctors' => $pendingDocsCount,
                     'pel' => $isCurrent ? $pelSkp : 0,
                     'peng' => $isCurrent ? $pengSkp : 0,
@@ -144,6 +166,8 @@ class ReportController extends Controller
                 ];
             } elseif ($isCurrent) {
                 $monthlyData[] = [
+                    'period_month' => $m,
+                    'period_year' => $currentYear,
                     'name' => "{$monthNames[$m]} {$currentYear}",
                     'short' => $monthShorts[$m],
                     'target' => $targetTotalMonth,
@@ -164,6 +188,8 @@ class ReportController extends Controller
                 ];
             } else {
                 $monthlyData[] = [
+                    'period_month' => $m,
+                    'period_year' => $currentYear,
                     'name' => "{$monthNames[$m]} {$currentYear}",
                     'short' => $monthShorts[$m],
                     'target' => $targetTotalMonth,
@@ -262,6 +288,10 @@ class ReportController extends Controller
             'monthlyData' => $monthlyData,
             'metrics' => $metrics,
             'pdfContext' => $pdfContext,
+            'currentMonthIndex' => $currentMonth - 1,
+            'currentMonthName' => "{$monthNames[$currentMonth]} {$currentYear}",
+            'currentMonthShort' => $monthShorts[$currentMonth],
+            'currentYear' => $currentYear,
         ]);
     }
 }

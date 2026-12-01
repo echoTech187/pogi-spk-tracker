@@ -27,14 +27,14 @@
 
       <!-- Action Toolbar Header -->
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap">
-        <!-- Month Navigator (< November 2026 >) -->
+        <!-- Month Navigator -->
         <div class="flex items-center bg-white border border-slate-200/90 rounded-xl shadow-2xs overflow-hidden text-xs">
           <button type="button" onclick="changeMonthStep(-1)" title="Bulan Sebelumnya" class="p-2 hover:bg-slate-50 text-slate-600 border-r border-slate-100 transition flex items-center justify-center cursor-pointer">
             <span class="material-symbols-outlined text-base">chevron_left</span>
           </button>
           <button type="button" onclick="toggleMonthPickerModal(true)" class="px-3.5 py-2 font-bold text-slate-800 hover:text-[#16b3ac] hover:bg-emerald-50/50 transition flex items-center gap-1.5 select-none whitespace-nowrap cursor-pointer">
             <span class="material-symbols-outlined text-sm text-[#16b3ac]">calendar_month</span>
-            <span id="currentMonthLabel">November 2026</span>
+            <span id="currentMonthLabel">{{ $currentMonthName ?? 'Desember 2026' }}</span>
             <span class="material-symbols-outlined text-xs text-slate-400">expand_more</span>
           </button>
           <button type="button" onclick="changeMonthStep(1)" title="Bulan Berikutnya" class="p-2 hover:bg-slate-50 text-slate-600 border-l border-slate-100 transition flex items-center justify-center cursor-pointer">
@@ -146,10 +146,10 @@
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
                 <div class="min-w-0">
                   <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs realization</h2>
-                  <p class="text-xs text-slate-400 font-normal mt-0.5">Total credits per month, January to November 2026.</p>
+                  <p class="text-xs text-slate-400 font-normal mt-0.5">Total credits per month, Jan - {{ $currentMonthShort ?? 'Des' }} {{ $currentYear ?? 2026 }}.</p>
                 </div>
                 <span class="self-start sm:self-auto text-[10px] text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full font-bold border border-emerald-200 whitespace-nowrap shrink-0">
-                  Jan - Nov 2026
+                  Jan - {{ $currentMonthShort ?? 'Des' }} {{ $currentYear ?? 2026 }}
                 </span>
               </div>
               <div class="h-72 relative">
@@ -275,9 +275,9 @@
           <button type="button" onclick="selectMonth(9)" id="mbtn-9"
             class="py-3 rounded-2xl bg-white border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50 hover:text-[#16b3ac] shadow-2xs transition cursor-pointer text-center">Okt</button>
           <button type="button" onclick="selectMonth(10)" id="mbtn-10"
-            class="py-3 rounded-2xl bg-[#16b3ac] text-white font-black shadow-xs transition cursor-pointer text-center">Nov</button>
+            class="py-3 rounded-2xl bg-white border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50 hover:text-[#16b3ac] shadow-2xs transition cursor-pointer text-center">Nov</button>
           <button type="button" onclick="selectMonth(11)" id="mbtn-11"
-            class="py-3 rounded-2xl bg-white border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50 hover:text-[#16b3ac] shadow-2xs transition cursor-pointer text-center">Des</button>
+            class="py-3 rounded-2xl bg-[#16b3ac] text-white font-black shadow-xs transition cursor-pointer text-center">Des</button>
         </div>
 
         <div class="pt-2 text-[11px] text-slate-500 border-t border-slate-100 flex items-center justify-between">
@@ -372,7 +372,7 @@
                       <p class="text-xs text-slate-500 leading-relaxed">
                         Arsip dokumen resmi dibuat otomatis secara permanen pada tanggal 1 setiap bulan saat masa cutoff sistem.
                       </p>
-                      <button type="button" onclick="printOnePogiMonthlyReportPdf('11/2026')" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
+                      <button type="button" onclick="printOnePogiMonthlyReportPdf('{{ ($currentMonthIndex ?? 11) + 1 }}/{{ $currentYear ?? 2026 }}')" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
                         <span class="material-symbols-outlined text-sm">print</span>
                         <span>Cetak Pratinjau Rekap Bulan Berjalan</span>
                       </button>
@@ -435,11 +435,11 @@
     window.LIVE_REPORT_PDF_CONTEXT = LIVE_REPORT_PDF_CONTEXT;
     const monthlyData = Array.isArray(LIVE_MONTHLY_DATA) ? LIVE_MONTHLY_DATA : [];
 
-    let currentSelectedMonthIndex = 10; // November
+    let currentSelectedMonthIndex = {{ (int) ($currentMonthIndex ?? 11) }};
 
     document.addEventListener('DOMContentLoaded', () => {
       initReportCharts();
-      renderMonthView(10);
+      renderMonthView(currentSelectedMonthIndex);
     });
 
     function toggleMonthPickerModal(show) {
@@ -588,7 +588,7 @@
     }
 
     function initReportCharts() {
-      const activeData = monthlyData[currentSelectedMonthIndex] || monthlyData[10] || {};
+      const activeData = monthlyData[currentSelectedMonthIndex] || monthlyData[monthlyData.length - 1] || {};
       const curPeng = Number(activeData.peng || 0);
       const curPel = Number(activeData.pel || 0);
       const curPemb = Number(activeData.pemb || 0);
@@ -720,7 +720,7 @@
     function downloadCurrentMonthSkpReport() {
       const currentMonth = (monthlyData && monthlyData[currentSelectedMonthIndex])
         ? monthlyData[currentSelectedMonthIndex].name
-        : 'November 2026';
+        : '{{ $currentMonthName ?? 'Desember 2026' }}';
       if (typeof printOfficialSkpReportPdf === 'function') {
         printOfficialSkpReportPdf(currentMonth);
       }

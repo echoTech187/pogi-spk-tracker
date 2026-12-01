@@ -1229,13 +1229,29 @@ function drawJsPdfPageFooter(doc, currentPage, totalPages, docCode) {
 /**
  * 8. CETAK & UNDUH SKP REPORT RESMI (100% DATA REAL DATABASE)
  */
+function findMonthlyReportEntry(monthlyList, monthName) {
+  if (!Array.isArray(monthlyList) || monthlyList.length === 0) return null;
+  const query = String(monthName || '').trim();
+  if (!query) return monthlyList[monthlyList.length - 1];
+
+  const slashMatch = query.match(/^(\d{1,2})\/(\d{4})$/);
+  if (slashMatch) {
+    const mNum = parseInt(slashMatch[1], 10);
+    const yNum = parseInt(slashMatch[2], 10);
+    const byPeriod = monthlyList.find(m => Number(m.period_month) === mNum && Number(m.period_year) === yNum);
+    if (byPeriod) return byPeriod;
+  }
+
+  return monthlyList.find(m => m.name === query) || monthlyList[monthlyList.length - 1];
+}
+
 function printOfficialSkpReportPdf(monthName) {
   const monthlyList = (typeof window !== 'undefined' && Array.isArray(window.LIVE_MONTHLY_DATA)) ? window.LIVE_MONTHLY_DATA : [];
   const ctx = (typeof window !== 'undefined' && window.LIVE_REPORT_PDF_CONTEXT) ? window.LIVE_REPORT_PDF_CONTEXT : {};
   const metrics = ctx.metrics || {};
   const breakdown = ctx.domainBreakdown || {};
 
-  const selected = monthlyList.find(m => m.name === monthName) || monthlyList[monthlyList.length - 1] || {
+  const selected = findMonthlyReportEntry(monthlyList, monthName) || {
     name: monthName || 'Periode Berjalan',
     target: 0,
     real: metrics.total_verified_skp || 0,
@@ -1386,7 +1402,7 @@ function printOnePogiMonthlyReportPdf(monthName) {
   const topEvents = Array.isArray(ctx.topEvents) ? ctx.topEvents : [];
   const topProvinces = Array.isArray(ctx.topProvinces) ? ctx.topProvinces : [];
 
-  const selected = monthlyList.find(m => m.name === monthName) || monthlyList[monthlyList.length - 1] || {};
+  const selected = findMonthlyReportEntry(monthlyList, monthName) || {};
   const period = selected.name || monthName || 'Periode Berjalan';
   const JsPdf = getJsPdfInstance();
 

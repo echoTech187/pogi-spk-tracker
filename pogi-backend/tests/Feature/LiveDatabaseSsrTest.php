@@ -16,6 +16,7 @@ class LiveDatabaseSsrTest extends TestCase
     public function test_reports_page_renders_live_database_data(): void
     {
         $superAdmin = $this->getSuperAdmin();
+        $now = now('Asia/Jakarta');
 
         $response = $this->actingAs($superAdmin)->get('/reports');
 
@@ -25,6 +26,13 @@ class LiveDatabaseSsrTest extends TestCase
             ->assertViewHas('metrics');
 
         $this->assertNotEmpty($response->viewData('monthlyData'));
+
+        $snapshots = collect($response->viewData('snapshots'));
+        $hasCurrentMonthSnapshot = $snapshots->contains(function ($s) use ($now) {
+            return (int) $s->period_year === (int) $now->year && (int) $s->period_month === (int) $now->month;
+        });
+        $this->assertTrue($hasCurrentMonthSnapshot, 'Snapshot cutoff tanggal 1 bulan berjalan harus otomatis tersedia di arsip laporan.');
+        $response->assertSee("Bulan {$now->month}/{$now->year} (Aktif)");
     }
 
     public function test_provinces_page_renders_38_provinces_live(): void

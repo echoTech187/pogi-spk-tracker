@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="PwDNHTvdRpD4pTnR9n8w9kmlbN4z7Qg1sxj08ulU">
+  <meta name="csrf-token" content="uTdpCZrELOUbqYhZHMbNk99UNqX6RaxG5EcE6r6u">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -1035,7 +1035,7 @@
         </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="PwDNHTvdRpD4pTnR9n8w9kmlbN4z7Qg1sxj08ulU" autocomplete="off">
+          <input type="hidden" name="_token" value="uTdpCZrELOUbqYhZHMbNk99UNqX6RaxG5EcE6r6u" autocomplete="off">
           <!-- PRESET REGULASI RESMI KMK 1111/2026: DOKTER SPESIALIS VS NAKES / DOKTER GIGI -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -2957,7 +2957,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'PwDNHTvdRpD4pTnR9n8w9kmlbN4z7Qg1sxj08ulU';
+      const token = document.querySelector('input[name="_token"]')?.value || 'uTdpCZrELOUbqYhZHMbNk99UNqX6RaxG5EcE6r6u';
 
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,
