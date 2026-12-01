@@ -79,7 +79,14 @@ class DoctorLiveSyncTest extends TestCase
         $response->assertSee('20%–40%');
         $response->assertSee('60%–80%');
         $response->assertSee('2%–10%');
+        $response->assertSee('sharedDetailFilterBar', false);
+        $response->assertSee('repoFilterSummaryCount', false);
         $response->assertDontSee('4. Akumulasi Bebas', false);
+
+        $docs = $response->viewData('documents');
+        if (!empty($docs)) {
+            $this->assertArrayHasKey('cycle_year', $docs[0]);
+        }
     }
 
     public function test_super_admin_can_store_new_doctor_in_database(): void

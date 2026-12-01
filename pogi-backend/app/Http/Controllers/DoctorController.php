@@ -380,6 +380,14 @@ class DoctorController extends Controller
         $endCarbon = $period && $period->end_date ? Carbon::parse($period->end_date) : $startCarbon->copy()->addYears(5);
 
         // Normalized Doctor Documents
+        $computeCycleYear = function ($rawDate) use ($startCarbon): int {
+            $parsed = $rawDate ? Carbon::parse($rawDate) : null;
+            if (!$parsed || !$startCarbon || $parsed->lt($startCarbon)) {
+                return 1;
+            }
+            return min(5, max(1, (int) floor($startCarbon->diffInMonths($parsed) / 12) + 1));
+        };
+
         $documents = [];
         if ($doctorRow) {
             $documents = DB::table('doctor_documents')
@@ -391,11 +399,12 @@ class DoctorController extends Controller
                     'skp_entries.domain',
                     'skp_entries.title as entry_title',
                     'skp_entries.credit_amount',
-                    'skp_entries.status as entry_status'
+                    'skp_entries.status as entry_status',
+                    'skp_entries.activity_date as entry_activity_date'
                 )
                 ->orderBy('doctor_documents.created_at', 'desc')
                 ->get()
-                ->map(function ($doc) {
+                ->map(function ($doc) use ($computeCycleYear) {
                     $status = 'NOT_SUBMITTED';
                     if ($doc->is_verified) {
                         $status = 'DONE';
@@ -413,6 +422,7 @@ class DoctorController extends Controller
 
                     $internalDate = $doc->created_at ? Carbon::parse($doc->created_at)->format('d M Y, H.i') . ' WIB' : '17 Nov 2026, 09.15 WIB';
                     $kemenkesDate = $doc->verified_at ? Carbon::parse($doc->verified_at)->format('d M Y, H.i') . ' WIB' : ($doc->is_verified ? Carbon::parse($doc->created_at)->format('d M Y, H.i') . ' WIB' : 'Menunggu Sinkronisasi');
+                    $cycleYear = $computeCycleYear($doc->entry_activity_date ?: $doc->created_at);
 
                     return [
                         'id' => (string) $doc->id,
@@ -420,6 +430,7 @@ class DoctorController extends Controller
                         'name' => $doc->file_name,
                         'category' => $category,
                         'domain' => $category,
+                        'cycle_year' => $cycleYear,
                         'skpValue' => (float) ($doc->credit_amount ?: 0),
                         'status' => $status,
                         'driveUrl' => $doc->google_drive_url,
@@ -1111,6 +1122,14 @@ class DoctorController extends Controller
             'updated_at' => $now,
         ]);
 
+        $cycleYearNow = 1;
+        if (!empty($period->start_date)) {
+            $periodStart = Carbon::parse($period->start_date);
+            if ($now->gte($periodStart)) {
+                $cycleYearNow = min(5, max(1, (int) floor($periodStart->diffInMonths($now) / 12) + 1));
+            }
+        }
+
         return response()->json([
             'success' => true,
             'status' => 'success',
@@ -1120,6 +1139,7 @@ class DoctorController extends Controller
                 'title' => $entryTitle,
                 'category' => $request->input('category'),
                 'domain' => $request->input('category'),
+                'cycle_year' => $cycleYearNow,
                 'credit' => $skpValue,
                 'credits' => $skpValue,
                 'status' => 'PENDING',
@@ -1130,6 +1150,7 @@ class DoctorController extends Controller
                 'name' => $request->input('filename'),
                 'category' => $request->input('category'),
                 'domain' => $request->input('category'),
+                'cycle_year' => $cycleYearNow,
                 'skpValue' => $skpValue,
                 'driveUrl' => $driveUrl,
                 'size' => '1.8 MB',

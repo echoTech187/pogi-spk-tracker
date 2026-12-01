@@ -453,11 +453,11 @@
         </div>
       </div>
 
-      <!-- PANE 1: LOGBOOK KEGIATAN SKP -->
-      <div id="pane-logbook" class="space-y-3">
+      <!-- SHARED FILTER CONTROLS FOR LOGBOOK & REPOSITORI -->
+      <div id="sharedDetailFilterBar" class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
           <div>
-            <div class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
+            <div id="sharedTabSubtitle" class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
           </div>
           <!-- Quick Filter Tabs per Tahun -->
           <div class="inline-flex items-center gap-1 p-1 bg-slate-100/90 rounded-xl text-xs font-bold text-slate-600 shrink-0 overflow-x-auto no-scrollbar">
@@ -481,19 +481,29 @@
           </div>
         </div>
 
-        <!-- Filter Aktif Banner (Interaktif dari Klik Kartu Tahun / Ranah) -->
-        <div id="activityFilterBanner" class="flex items-center justify-between bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3.5 py-2 rounded-xl text-xs shadow-2xs">
+        <!-- Filter Aktif Banner (Sinkron untuk Logbook & Repositori Cloud) -->
+        <div id="activityFilterBanner" class="flex flex-wrap items-center justify-between gap-2 bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3.5 py-2 rounded-xl text-xs shadow-2xs">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="material-symbols-outlined text-sm text-[#16b3ac]">filter_alt</span>
             <span class="text-slate-600 font-medium text-[11px]">Filter Aktif:</span>
             <span id="activityFilterBadgeYear" class="px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px]">Tahun ke-{{ $ms['current_year'] ?? 1 }} (Tahun Berjalan)</span>
             <span id="activityFilterBadgeDomain" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[10px]"></span>
           </div>
-          <button type="button" onclick="filterActivitiesByYear(null)" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline cursor-pointer inline-flex items-center gap-1">
-            <span class="material-symbols-outlined text-[13px]">visibility</span>
-            <span>Lihat Riwayat Semua Tahun</span>
-          </button>
+          <div class="flex items-center gap-3">
+            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)" class="hidden text-[11px] font-bold text-slate-700 hover:text-slate-950 hover:underline cursor-pointer inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[13px]">close</span>
+              <span>Hapus Filter Ranah</span>
+            </button>
+            <button type="button" onclick="resetActivityFilters()" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline cursor-pointer inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[13px]">visibility</span>
+              <span>Lihat Semua Tahun &amp; Ranah</span>
+            </button>
+          </div>
         </div>
+      </div>
+
+      <!-- PANE 1: LOGBOOK KEGIATAN SKP -->
+      <div id="pane-logbook" class="space-y-3">
 
         <!-- Mobile Card View (sm:hidden) -->
         <div id="doctorActivitiesMobileList" class="sm:hidden space-y-2.5">
@@ -521,15 +531,16 @@
 
       <!-- PANE 2: REPOSITORI BERKAS CLOUD (OBJECT STORAGE PER ANGGOTA) -->
       <div id="pane-repository" class="space-y-4 hidden">
-        @if(in_array(Auth::user()?->role, ['SUPER_ADMIN', 'ADMIN_POGI']))
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 pb-1">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
+          <div id="repoFilterSummaryCount" class="text-xs font-semibold text-slate-600"></div>
+          @if(in_array(Auth::user()?->role, ['SUPER_ADMIN', 'ADMIN_POGI']))
           <button type="button" onclick="openUploadDoctorDocModal()"
             class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs rbac-write cursor-pointer active:scale-95">
             <span class="material-symbols-outlined text-base">upload_file</span>
             <span>Unggah Berkas Baru</span>
           </button>
+          @endif
         </div>
-        @endif
 
         <!-- Mobile Card View (sm:hidden) -->
         <div id="doctorDocumentsMobileList" class="sm:hidden space-y-2.5">
@@ -1070,6 +1081,21 @@
           }
         }
       });
+
+      const sharedFilterBar = document.getElementById('sharedDetailFilterBar');
+      const sharedTabSubtitle = document.getElementById('sharedTabSubtitle');
+      if (sharedFilterBar) {
+        if (tab === 'detector') {
+          sharedFilterBar.classList.add('hidden');
+        } else {
+          sharedFilterBar.classList.remove('hidden');
+          if (sharedTabSubtitle) {
+            sharedTabSubtitle.innerText = tab === 'repository'
+              ? 'Arsip berkas bukti PDF dan tautan Google Drive di Repositori Cloud (terfilter otomatis mengikuti Tahun & Ranah).'
+              : 'Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.';
+          }
+        }
+      }
     }
 
     function renderDoctorDetails(doc) {
@@ -1288,7 +1314,9 @@
     function setDomainAggregationMode(mode) {
       domainAggregationMode = mode;
       updateDomainCards();
-      
+      renderDoctorActivities();
+      if (activeDetailTabOrDocId()) renderDoctorRepositoryAndDetector(activeDetailTabOrDocId());
+
       const btnAnnual = document.getElementById('btnScopeAnnual');
       const btnCum = document.getElementById('btnScopeCumulative');
       if (btnAnnual && btnCum) {
@@ -1300,6 +1328,12 @@
           btnAnnual.className = 'px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer font-medium';
         }
       }
+    }
+
+    function activeDetailTabOrDocId() {
+      return (typeof activeDoctor !== 'undefined' && activeDoctor && activeDoctor.id)
+        ? activeDoctor.id
+        : (typeof LIVE_SERVER_DOCTOR !== 'undefined' && LIVE_SERVER_DOCTOR && LIVE_SERVER_DOCTOR.id ? LIVE_SERVER_DOCTOR.id : null);
     }
 
     function updateDomainCards() {
@@ -1473,33 +1507,38 @@
       updateInteractiveFilterUI();
       updateDomainCards();
       renderDoctorActivities();
-      const section = document.getElementById('sectionKomposisiRanah') || document.getElementById('pane-logbook');
+      renderDoctorRepositoryAndDetector(activeDetailTabOrDocId());
+      const section = document.getElementById('sectionKomposisiRanah') || document.getElementById('sharedDetailFilterBar');
       if (section) {
         section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
 
     function filterActivitiesByDomain(domainName) {
-      if (selectedActivityDomain === domainName) {
+      if (!domainName || selectedActivityDomain === domainName) {
         selectedActivityDomain = null;
       } else {
         selectedActivityDomain = domainName;
       }
       updateInteractiveFilterUI();
       renderDoctorActivities();
-      const logbookPane = document.getElementById('pane-logbook');
-      if (logbookPane) {
+      renderDoctorRepositoryAndDetector(activeDetailTabOrDocId());
+      if (currentDetailTab === 'detector') {
         switchDetailTab('logbook');
-        logbookPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      const targetPane = document.getElementById(currentDetailTab === 'repository' ? 'pane-repository' : 'pane-logbook');
+      if (targetPane) {
+        targetPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
 
     function resetActivityFilters() {
-      selectedActivityYear = currentDoctorCycleYear; // Kembali ke tahun berjalan
+      selectedActivityYear = null;
       selectedActivityDomain = null;
       updateInteractiveFilterUI();
       updateDomainCards();
       renderDoctorActivities();
+      renderDoctorRepositoryAndDetector(activeDetailTabOrDocId());
     }
 
     function updateInteractiveFilterUI() {
@@ -1552,16 +1591,19 @@
         }
       });
 
-      // Filter Banner in Logbook
+      // Filter Banner in Logbook & Repository
       const banner = document.getElementById('activityFilterBanner');
       const badgeYear = document.getElementById('activityFilterBadgeYear');
       const badgeDomain = document.getElementById('activityFilterBadgeDomain');
+      const btnClearDomain = document.getElementById('btnClearDomainFilter');
       if (banner && badgeYear && badgeDomain) {
         if (selectedActivityYear !== null || selectedActivityDomain !== null) {
           banner.classList.remove('hidden');
           if (selectedActivityYear !== null) {
             const isCur = (selectedActivityYear === currentDoctorCycleYear);
-            badgeYear.innerText = `Tahun ke-${selectedActivityYear}${isCur ? ' (Tahun Berjalan)' : ''}`;
+            badgeYear.innerText = domainAggregationMode === 'cumulative'
+              ? `Kumulatif Tahun 1 s/d ${selectedActivityYear}`
+              : `Tahun ke-${selectedActivityYear}${isCur ? ' (Tahun Berjalan)' : ''}`;
             badgeYear.classList.remove('hidden');
           } else {
             badgeYear.classList.add('hidden');
@@ -1569,11 +1611,14 @@
           if (selectedActivityDomain !== null) {
             badgeDomain.innerText = `Ranah: ${selectedActivityDomain}`;
             badgeDomain.classList.remove('hidden');
+            if (btnClearDomain) btnClearDomain.classList.remove('hidden');
           } else {
             badgeDomain.classList.add('hidden');
+            if (btnClearDomain) btnClearDomain.classList.add('hidden');
           }
         } else {
           banner.classList.add('hidden');
+          if (btnClearDomain) btnClearDomain.classList.add('hidden');
         }
       }
     }
@@ -1604,16 +1649,14 @@
 
       // Filter by Year
       if (selectedActivityYear !== null) {
-        activities = activities.filter(a => a.cycleYear === selectedActivityYear);
+        activities = activities.filter(a => domainAggregationMode === 'cumulative'
+          ? a.cycleYear <= Number(selectedActivityYear)
+          : a.cycleYear === Number(selectedActivityYear));
       }
 
       // Filter by Domain
       if (selectedActivityDomain !== null) {
-        if (selectedActivityDomain === 'Akumulasi Bebas') {
-          activities = activities.filter(a => a.category.toLowerCase().includes('pengabdian') || a.credit > 3.2);
-        } else {
-          activities = activities.filter(a => a.category.toLowerCase().includes(selectedActivityDomain.toLowerCase()));
-        }
+        activities = activities.filter(a => a.category.toLowerCase().includes(selectedActivityDomain.toLowerCase()));
       }
 
       const countEl = document.getElementById('totalActivitiesCount');
@@ -1804,12 +1847,32 @@
     }
 
     function renderDoctorRepositoryAndDetector(docId) {
-      let docs = LIVE_SERVER_DOCUMENTS || [];
+      const allDocs = LIVE_SERVER_DOCUMENTS || [];
+      let docs = allDocs;
+      if (selectedActivityYear !== null) {
+        docs = docs.filter(f => {
+          const yr = Number(f.cycle_year || f.cycleYear || 1);
+          return domainAggregationMode === 'cumulative'
+            ? yr <= Number(selectedActivityYear)
+            : yr === Number(selectedActivityYear);
+        });
+      }
+      if (selectedActivityDomain !== null) {
+        docs = docs.filter(f => (f.category || f.domain || '').toLowerCase().includes(selectedActivityDomain.toLowerCase()));
+      }
       const detector = LIVE_SERVER_MISSING_DOCS || { missingCount: 0, items: [] };
+      const isRepoFiltered = (selectedActivityYear !== null || selectedActivityDomain !== null);
 
-      // Update Tab Badges
+      // Update Tab Badges & Counter
       const docCountBadge = document.getElementById('tabBadgeDocCount');
       if (docCountBadge) docCountBadge.innerText = docs.length;
+
+      const repoSummaryEl = document.getElementById('repoFilterSummaryCount');
+      if (repoSummaryEl) {
+        repoSummaryEl.innerText = isRepoFiltered
+          ? `Menampilkan ${docs.length} berkas (difilter dari ${allDocs.length} total berkas)`
+          : `Total: ${allDocs.length} berkas bukti terarsip di Repositori Cloud`;
+      }
 
       const missingCountBadge = document.getElementById('tabBadgeMissingCount');
       if (missingCountBadge) {
@@ -1828,7 +1891,23 @@
 
       if (repoMobileList) {
         if (!docs || docs.length === 0) {
-          repoMobileList.innerHTML = `
+          const filterDesc = `${selectedActivityYear ? 'Tahun ke-' + selectedActivityYear : ''} ${selectedActivityDomain ? 'Ranah ' + selectedActivityDomain : ''}`.trim();
+          repoMobileList.innerHTML = allDocs.length > 0 && isRepoFiltered ? `
+            <div class="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs text-center">
+              <div class="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
+                <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
+                  <span class="material-symbols-outlined text-xl">filter_list_off</span>
+                </div>
+                <div class="font-bold text-xs text-slate-800">Tidak Ada Berkas yang Cocok dengan Filter</div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                  Tidak ada berkas bukti untuk filter ${filterDesc}.
+                </p>
+                <button type="button" onclick="resetActivityFilters()" class="mt-1 px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+                  Reset Filter
+                </button>
+              </div>
+            </div>
+          ` : `
             <div class="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs text-center">
               <div class="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
                 <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
@@ -1941,7 +2020,25 @@
 
       if (repoTbody) {
         if (!docs || docs.length === 0) {
-          repoTbody.innerHTML = `
+          const filterDesc = `${selectedActivityYear ? 'Tahun ke-' + selectedActivityYear : ''} ${selectedActivityDomain ? 'Ranah ' + selectedActivityDomain : ''}`.trim();
+          repoTbody.innerHTML = allDocs.length > 0 && isRepoFiltered ? `
+            <tr>
+              <td colspan="9" class="py-14 px-4 text-center">
+                <div class="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">
+                  <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
+                    <span class="material-symbols-outlined text-2xl">filter_list_off</span>
+                  </div>
+                  <div class="font-bold text-sm text-slate-800">Tidak Ada Berkas yang Cocok dengan Filter</div>
+                  <p class="text-xs text-slate-500 leading-relaxed">
+                    Tidak ada dokumen repositori untuk filter ${filterDesc}.
+                  </p>
+                  <button type="button" onclick="resetActivityFilters()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+                    Reset Filter
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ` : `
             <tr>
               <td colspan="9" class="py-14 px-4 text-center">
                 <div class="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">

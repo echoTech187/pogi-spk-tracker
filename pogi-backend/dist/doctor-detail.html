@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="cpEMwJUEC8FWmLPKrBgzspDilZ2NQIoxthEEcvpu">
+  <meta name="csrf-token" content="SsF3o3ji15RDVRw72MhkCOQ4wNYf11sHZghRzVUD">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -842,11 +842,11 @@
         </div>
       </div>
 
-      <!-- PANE 1: LOGBOOK KEGIATAN SKP -->
-      <div id="pane-logbook" class="space-y-3">
+      <!-- SHARED FILTER CONTROLS FOR LOGBOOK & REPOSITORI -->
+      <div id="sharedDetailFilterBar" class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
           <div>
-            <div class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
+            <div id="sharedTabSubtitle" class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
           </div>
           <!-- Quick Filter Tabs per Tahun -->
           <div class="inline-flex items-center gap-1 p-1 bg-slate-100/90 rounded-xl text-xs font-bold text-slate-600 shrink-0 overflow-x-auto no-scrollbar">
@@ -878,19 +878,29 @@
                       </div>
         </div>
 
-        <!-- Filter Aktif Banner (Interaktif dari Klik Kartu Tahun / Ranah) -->
-        <div id="activityFilterBanner" class="flex items-center justify-between bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3.5 py-2 rounded-xl text-xs shadow-2xs">
+        <!-- Filter Aktif Banner (Sinkron untuk Logbook & Repositori Cloud) -->
+        <div id="activityFilterBanner" class="flex flex-wrap items-center justify-between gap-2 bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3.5 py-2 rounded-xl text-xs shadow-2xs">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="material-symbols-outlined text-sm text-[#16b3ac]">filter_alt</span>
             <span class="text-slate-600 font-medium text-[11px]">Filter Aktif:</span>
             <span id="activityFilterBadgeYear" class="px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px]">Tahun ke-1 (Tahun Berjalan)</span>
             <span id="activityFilterBadgeDomain" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[10px]"></span>
           </div>
-          <button type="button" onclick="filterActivitiesByYear(null)" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline cursor-pointer inline-flex items-center gap-1">
-            <span class="material-symbols-outlined text-[13px]">visibility</span>
-            <span>Lihat Riwayat Semua Tahun</span>
-          </button>
+          <div class="flex items-center gap-3">
+            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)" class="hidden text-[11px] font-bold text-slate-700 hover:text-slate-950 hover:underline cursor-pointer inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[13px]">close</span>
+              <span>Hapus Filter Ranah</span>
+            </button>
+            <button type="button" onclick="resetActivityFilters()" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline cursor-pointer inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[13px]">visibility</span>
+              <span>Lihat Semua Tahun &amp; Ranah</span>
+            </button>
+          </div>
         </div>
+      </div>
+
+      <!-- PANE 1: LOGBOOK KEGIATAN SKP -->
+      <div id="pane-logbook" class="space-y-3">
 
         <!-- Mobile Card View (sm:hidden) -->
         <div id="doctorActivitiesMobileList" class="sm:hidden space-y-2.5">
@@ -918,14 +928,15 @@
 
       <!-- PANE 2: REPOSITORI BERKAS CLOUD (OBJECT STORAGE PER ANGGOTA) -->
       <div id="pane-repository" class="space-y-4 hidden">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 pb-1">
-          <button type="button" onclick="openUploadDoctorDocModal()"
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
+          <div id="repoFilterSummaryCount" class="text-xs font-semibold text-slate-600"></div>
+                    <button type="button" onclick="openUploadDoctorDocModal()"
             class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs rbac-write cursor-pointer active:scale-95">
             <span class="material-symbols-outlined text-base">upload_file</span>
             <span>Unggah Berkas Baru</span>
           </button>
-        </div>
-        
+                  </div>
+
         <!-- Mobile Card View (sm:hidden) -->
         <div id="doctorDocumentsMobileList" class="sm:hidden space-y-2.5">
           <!-- Rendered dynamically by JS -->
@@ -1335,11 +1346,11 @@
   <script src="/js/pdf_exporter.js"></script>
   <script>
     const LIVE_SERVER_DOCTOR = {"id":"012eb9b4-7667-4b47-9e9d-a48738f3385f","user_id":null,"npa_pogi":"#POGI-2026-1050","full_name":"dr. Yohana Suryani, Sp.OG(K)","specialization_title":"Sp.OG","nik_encrypted":"ENC_3273100000039735","nik_hash":"d5327cf335ebfec871f67b91e53c41cb4c26dc09b24809d372e8645f08b10b6e","str_number":"32.73.100.2.21.0050","sip_number":"SIP.01.2024\/0050","sip_expiry_date":"2031-10-04","email":"dr.yohana.suryani.sp.og.k.@pogi.or.id","whatsapp_number":"+62 812-2665-1855","branch_id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","province_id":"33","primary_institution_id":"b6d81434-c857-47bf-a600-35b9bc214e54","assigned_pic_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","plataran_sehat_username":"user_50","plataran_sehat_pass_encrypted":null,"status":"INCOMPLETE","dashboard_updated_at":"2026-11-30 10:10:42","kemenkes_updated_at":"2026-11-30 10:10:42","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 16:20:08","deleted_at":null,"branch_name":"POGI Cabang Jawa Tengah","branch_code":"POGI-33","province_name":"Jawa Tengah","institution_name":"RS Panti Wilasa","institution_city":"Jawa Tengah","assigned_pic_name":"Vivi","assigned_pic_email":"vivi@pogi.or.id","assigned_pic_phone":"081200000005","pending_credits":3.5};
-    const LIVE_SERVER_DOCUMENTS = [{"id":"436870ff-74c5-4b0c-acfc-01340471d3fc","filename":"Sertifikat_Webinar_Pending_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Sertifikat_Webinar_Pending_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pembelajaran","domain":"Pembelajaran","skpValue":3.5,"status":"SUBMITTED","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pend0xyz\/view?usp=sharing","size":"1.8 MB","uploadedInternal":"28 Nov 2026, 10.10 WIB","uploadedKemenkes":"Menunggu Sinkronisasi","createdAt":"28 Nov 2026"},{"id":"8adf314e-3cec-417f-ae55-328874aa7853","filename":"SuratTugas_Baksos_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"SuratTugas_Baksos_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pengabdian","domain":"Pengabdian","skpValue":1,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1peng0yr1qwe\/view?usp=sharing","size":"1 MB","uploadedInternal":"21 Nov 2026, 00.00 WIB","uploadedKemenkes":"21 Nov 2026, 00.00 WIB","createdAt":"21 Nov 2026"},{"id":"13996a9b-248a-4e35-858c-b414e7f1c9f1","filename":"Sertifikat_Simposium_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Sertifikat_Simposium_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pembelajaran","domain":"Pembelajaran","skpValue":6,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pemb0yr1xyz\/view?usp=sharing","size":"2.2 MB","uploadedInternal":"30 Oct 2026, 00.00 WIB","uploadedKemenkes":"30 Oct 2026, 00.00 WIB","createdAt":"30 Oct 2026"},{"id":"62ad4d17-42ec-43a0-aca0-2d09b877911b","filename":"Logbook_Klinis_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Logbook_Klinis_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pelayanan","domain":"Pelayanan","skpValue":12,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pel0yr1abc\/view?usp=sharing","size":"2.8 MB","uploadedInternal":"24 Oct 2026, 00.00 WIB","uploadedKemenkes":"24 Oct 2026, 00.00 WIB","createdAt":"24 Oct 2026"}];
-    const LIVE_SERVER_PERIOD = {"id":"72a9c068-bf25-418d-85fb-630a61008d4e","doctor_id":"012eb9b4-7667-4b47-9e9d-a48738f3385f","cycle_number":1,"start_date":"2026-10-04","end_date":"2031-10-04","target_total_credits":"160.00","target_pembelajaran_credits":"32.00","target_pelayanan_credits":"96.00","target_pengabdian_credits":"3.20","target_flexibility_credits":"28.80","achieved_pembelajaran_credits":"6.00","achieved_pelayanan_credits":"12.00","achieved_pengabdian_credits":"1.00","achieved_total_credits":"19.00","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:00:00"};
+    const LIVE_SERVER_DOCUMENTS = [{"id":"436870ff-74c5-4b0c-acfc-01340471d3fc","filename":"Sertifikat_Webinar_Pending_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Sertifikat_Webinar_Pending_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pembelajaran","domain":"Pembelajaran","cycle_year":1,"skpValue":3.5,"status":"SUBMITTED","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pend0xyz\/view?usp=sharing","size":"1.8 MB","uploadedInternal":"28 Nov 2026, 10.10 WIB","uploadedKemenkes":"Menunggu Sinkronisasi","createdAt":"28 Nov 2026"},{"id":"8adf314e-3cec-417f-ae55-328874aa7853","filename":"SuratTugas_Baksos_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"SuratTugas_Baksos_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pengabdian","domain":"Pengabdian","cycle_year":1,"skpValue":1,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1peng0yr1qwe\/view?usp=sharing","size":"1 MB","uploadedInternal":"21 Nov 2026, 00.00 WIB","uploadedKemenkes":"21 Nov 2026, 00.00 WIB","createdAt":"21 Nov 2026"},{"id":"13996a9b-248a-4e35-858c-b414e7f1c9f1","filename":"Sertifikat_Simposium_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Sertifikat_Simposium_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pembelajaran","domain":"Pembelajaran","cycle_year":1,"skpValue":6,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pemb0yr1xyz\/view?usp=sharing","size":"2.2 MB","uploadedInternal":"30 Oct 2026, 00.00 WIB","uploadedKemenkes":"30 Oct 2026, 00.00 WIB","createdAt":"30 Oct 2026"},{"id":"62ad4d17-42ec-43a0-aca0-2d09b877911b","filename":"Logbook_Klinis_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Logbook_Klinis_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pelayanan","domain":"Pelayanan","cycle_year":1,"skpValue":12,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pel0yr1abc\/view?usp=sharing","size":"2.8 MB","uploadedInternal":"24 Oct 2026, 00.00 WIB","uploadedKemenkes":"24 Oct 2026, 00.00 WIB","createdAt":"24 Oct 2026"}];
+    const LIVE_SERVER_PERIOD = {"id":"72a9c068-bf25-418d-85fb-630a61008d4e","doctor_id":"012eb9b4-7667-4b47-9e9d-a48738f3385f","cycle_number":1,"start_date":"2026-10-04","end_date":"2031-10-04","target_total_credits":"160.00","target_pembelajaran_credits":"32.00","target_pelayanan_credits":"96.00","target_pengabdian_credits":"3.20","target_flexibility_credits":"0.00","achieved_pembelajaran_credits":"6.00","achieved_pelayanan_credits":"12.00","achieved_pengabdian_credits":"1.00","achieved_total_credits":"19.00","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-11-30 10:10:42","updated_at":"2026-12-01 16:20:02"};
     const LIVE_SERVER_ENTRIES = [{"id":"41e567b2-d044-402b-8e74-ea11dcfd7175","title":"Pengajuan Verifikasi Bukti Fisik Webinar Obgyn (Tahun Berjalan)","category":"Pembelajaran","domain":"Pembelajaran","date":"28 Nov 2026","raw_date":"2026-11-28","cycle_year":1,"credit":3.5,"credits":3.5,"organizer":"RS Panti Wilasa","status":"PENDING","rawStatus":"SUBMITTED","statusLabel":"Menunggu Verifikasi","statusClass":"bg-amber-50 text-amber-700 border border-amber-200","has_document":true,"eventId":"5dd05a54"},{"id":"0ffd0ce2-f504-4d3d-ac05-9ab3110732bd","title":"Penyuluhan Program KB \u0026 Deteksi Dini Kanker Serviks (Thn-1)","category":"Pengabdian","domain":"Pengabdian","date":"21 Nov 2026","raw_date":"2026-11-21","cycle_year":1,"credit":1,"credits":1,"organizer":"RS Panti Wilasa","status":"DONE","rawStatus":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"6d88a936"},{"id":"d8f1c273-73b8-424a-9e8d-5d86340748fb","title":"Workshop USG Fetomaternal \u0026 Deteksi Dini Anomali Janin (Thn-1)","category":"Pembelajaran","domain":"Pembelajaran","date":"30 Oct 2026","raw_date":"2026-10-30","cycle_year":1,"credit":6,"credits":6,"organizer":"RS Panti Wilasa","status":"DONE","rawStatus":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"02fe4db4"},{"id":"cc213c98-0d72-4cb3-a4b8-2ce506741ed8","title":"Pelayanan Rawat Jalan \u0026 Poli Kebidanan (Thn-1)","category":"Pelayanan","domain":"Pelayanan","date":"24 Oct 2026","raw_date":"2026-10-24","cycle_year":1,"credit":12,"credits":12,"organizer":"RS Panti Wilasa","status":"DONE","rawStatus":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"a1259655"}];
     const LIVE_SERVER_MISSING_DOCS = {"hasMissing":false,"missingCount":0,"summary":"Semua dokumen wajib telah lengkap dan terverifikasi sesuai standar terbaru KMK No. HK.01.07\/MENKES\/1111\/2026.","items":[]};
-    const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"pct_pelayanan":60,"target_pelayanan_credits":96,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Poin 1: Target \u0026 Komposisi Dokter dan Dokter Spesialis)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pct_pelayanan":80,"max_pelayanan_credits":128,"max_pct_pembelajaran":40,"max_pembelajaran_credits":64,"max_pct_pengabdian":10,"max_pengabdian_credits":16};
+    const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"pct_pelayanan":60,"target_pelayanan_credits":96,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pct_pelayanan":80,"max_pelayanan_credits":128,"max_pct_pembelajaran":40,"max_pembelajaran_credits":64,"max_pct_pengabdian":10,"max_pengabdian_credits":16};
 
     let activeDoctor = null;
     let currentDetailTab = 'logbook';
@@ -1453,6 +1464,21 @@
           }
         }
       });
+
+      const sharedFilterBar = document.getElementById('sharedDetailFilterBar');
+      const sharedTabSubtitle = document.getElementById('sharedTabSubtitle');
+      if (sharedFilterBar) {
+        if (tab === 'detector') {
+          sharedFilterBar.classList.add('hidden');
+        } else {
+          sharedFilterBar.classList.remove('hidden');
+          if (sharedTabSubtitle) {
+            sharedTabSubtitle.innerText = tab === 'repository'
+              ? 'Arsip berkas bukti PDF dan tautan Google Drive di Repositori Cloud (terfilter otomatis mengikuti Tahun & Ranah).'
+              : 'Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.';
+          }
+        }
+      }
     }
 
     function renderDoctorDetails(doc) {
@@ -1671,7 +1697,9 @@
     function setDomainAggregationMode(mode) {
       domainAggregationMode = mode;
       updateDomainCards();
-      
+      renderDoctorActivities();
+      if (activeDetailTabOrDocId()) renderDoctorRepositoryAndDetector(activeDetailTabOrDocId());
+
       const btnAnnual = document.getElementById('btnScopeAnnual');
       const btnCum = document.getElementById('btnScopeCumulative');
       if (btnAnnual && btnCum) {
@@ -1683,6 +1711,12 @@
           btnAnnual.className = 'px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer font-medium';
         }
       }
+    }
+
+    function activeDetailTabOrDocId() {
+      return (typeof activeDoctor !== 'undefined' && activeDoctor && activeDoctor.id)
+        ? activeDoctor.id
+        : (typeof LIVE_SERVER_DOCTOR !== 'undefined' && LIVE_SERVER_DOCTOR && LIVE_SERVER_DOCTOR.id ? LIVE_SERVER_DOCTOR.id : null);
     }
 
     function updateDomainCards() {
@@ -1856,33 +1890,38 @@
       updateInteractiveFilterUI();
       updateDomainCards();
       renderDoctorActivities();
-      const section = document.getElementById('sectionKomposisiRanah') || document.getElementById('pane-logbook');
+      renderDoctorRepositoryAndDetector(activeDetailTabOrDocId());
+      const section = document.getElementById('sectionKomposisiRanah') || document.getElementById('sharedDetailFilterBar');
       if (section) {
         section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
 
     function filterActivitiesByDomain(domainName) {
-      if (selectedActivityDomain === domainName) {
+      if (!domainName || selectedActivityDomain === domainName) {
         selectedActivityDomain = null;
       } else {
         selectedActivityDomain = domainName;
       }
       updateInteractiveFilterUI();
       renderDoctorActivities();
-      const logbookPane = document.getElementById('pane-logbook');
-      if (logbookPane) {
+      renderDoctorRepositoryAndDetector(activeDetailTabOrDocId());
+      if (currentDetailTab === 'detector') {
         switchDetailTab('logbook');
-        logbookPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      const targetPane = document.getElementById(currentDetailTab === 'repository' ? 'pane-repository' : 'pane-logbook');
+      if (targetPane) {
+        targetPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
 
     function resetActivityFilters() {
-      selectedActivityYear = currentDoctorCycleYear; // Kembali ke tahun berjalan
+      selectedActivityYear = null;
       selectedActivityDomain = null;
       updateInteractiveFilterUI();
       updateDomainCards();
       renderDoctorActivities();
+      renderDoctorRepositoryAndDetector(activeDetailTabOrDocId());
     }
 
     function updateInteractiveFilterUI() {
@@ -1935,16 +1974,19 @@
         }
       });
 
-      // Filter Banner in Logbook
+      // Filter Banner in Logbook & Repository
       const banner = document.getElementById('activityFilterBanner');
       const badgeYear = document.getElementById('activityFilterBadgeYear');
       const badgeDomain = document.getElementById('activityFilterBadgeDomain');
+      const btnClearDomain = document.getElementById('btnClearDomainFilter');
       if (banner && badgeYear && badgeDomain) {
         if (selectedActivityYear !== null || selectedActivityDomain !== null) {
           banner.classList.remove('hidden');
           if (selectedActivityYear !== null) {
             const isCur = (selectedActivityYear === currentDoctorCycleYear);
-            badgeYear.innerText = `Tahun ke-${selectedActivityYear}${isCur ? ' (Tahun Berjalan)' : ''}`;
+            badgeYear.innerText = domainAggregationMode === 'cumulative'
+              ? `Kumulatif Tahun 1 s/d ${selectedActivityYear}`
+              : `Tahun ke-${selectedActivityYear}${isCur ? ' (Tahun Berjalan)' : ''}`;
             badgeYear.classList.remove('hidden');
           } else {
             badgeYear.classList.add('hidden');
@@ -1952,11 +1994,14 @@
           if (selectedActivityDomain !== null) {
             badgeDomain.innerText = `Ranah: ${selectedActivityDomain}`;
             badgeDomain.classList.remove('hidden');
+            if (btnClearDomain) btnClearDomain.classList.remove('hidden');
           } else {
             badgeDomain.classList.add('hidden');
+            if (btnClearDomain) btnClearDomain.classList.add('hidden');
           }
         } else {
           banner.classList.add('hidden');
+          if (btnClearDomain) btnClearDomain.classList.add('hidden');
         }
       }
     }
@@ -1987,16 +2032,14 @@
 
       // Filter by Year
       if (selectedActivityYear !== null) {
-        activities = activities.filter(a => a.cycleYear === selectedActivityYear);
+        activities = activities.filter(a => domainAggregationMode === 'cumulative'
+          ? a.cycleYear <= Number(selectedActivityYear)
+          : a.cycleYear === Number(selectedActivityYear));
       }
 
       // Filter by Domain
       if (selectedActivityDomain !== null) {
-        if (selectedActivityDomain === 'Akumulasi Bebas') {
-          activities = activities.filter(a => a.category.toLowerCase().includes('pengabdian') || a.credit > 3.2);
-        } else {
-          activities = activities.filter(a => a.category.toLowerCase().includes(selectedActivityDomain.toLowerCase()));
-        }
+        activities = activities.filter(a => a.category.toLowerCase().includes(selectedActivityDomain.toLowerCase()));
       }
 
       const countEl = document.getElementById('totalActivitiesCount');
@@ -2187,12 +2230,32 @@
     }
 
     function renderDoctorRepositoryAndDetector(docId) {
-      let docs = LIVE_SERVER_DOCUMENTS || [];
+      const allDocs = LIVE_SERVER_DOCUMENTS || [];
+      let docs = allDocs;
+      if (selectedActivityYear !== null) {
+        docs = docs.filter(f => {
+          const yr = Number(f.cycle_year || f.cycleYear || 1);
+          return domainAggregationMode === 'cumulative'
+            ? yr <= Number(selectedActivityYear)
+            : yr === Number(selectedActivityYear);
+        });
+      }
+      if (selectedActivityDomain !== null) {
+        docs = docs.filter(f => (f.category || f.domain || '').toLowerCase().includes(selectedActivityDomain.toLowerCase()));
+      }
       const detector = LIVE_SERVER_MISSING_DOCS || { missingCount: 0, items: [] };
+      const isRepoFiltered = (selectedActivityYear !== null || selectedActivityDomain !== null);
 
-      // Update Tab Badges
+      // Update Tab Badges & Counter
       const docCountBadge = document.getElementById('tabBadgeDocCount');
       if (docCountBadge) docCountBadge.innerText = docs.length;
+
+      const repoSummaryEl = document.getElementById('repoFilterSummaryCount');
+      if (repoSummaryEl) {
+        repoSummaryEl.innerText = isRepoFiltered
+          ? `Menampilkan ${docs.length} berkas (difilter dari ${allDocs.length} total berkas)`
+          : `Total: ${allDocs.length} berkas bukti terarsip di Repositori Cloud`;
+      }
 
       const missingCountBadge = document.getElementById('tabBadgeMissingCount');
       if (missingCountBadge) {
@@ -2211,7 +2274,23 @@
 
       if (repoMobileList) {
         if (!docs || docs.length === 0) {
-          repoMobileList.innerHTML = `
+          const filterDesc = `${selectedActivityYear ? 'Tahun ke-' + selectedActivityYear : ''} ${selectedActivityDomain ? 'Ranah ' + selectedActivityDomain : ''}`.trim();
+          repoMobileList.innerHTML = allDocs.length > 0 && isRepoFiltered ? `
+            <div class="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs text-center">
+              <div class="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
+                <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
+                  <span class="material-symbols-outlined text-xl">filter_list_off</span>
+                </div>
+                <div class="font-bold text-xs text-slate-800">Tidak Ada Berkas yang Cocok dengan Filter</div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                  Tidak ada berkas bukti untuk filter ${filterDesc}.
+                </p>
+                <button type="button" onclick="resetActivityFilters()" class="mt-1 px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+                  Reset Filter
+                </button>
+              </div>
+            </div>
+          ` : `
             <div class="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs text-center">
               <div class="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
                 <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
@@ -2324,7 +2403,25 @@
 
       if (repoTbody) {
         if (!docs || docs.length === 0) {
-          repoTbody.innerHTML = `
+          const filterDesc = `${selectedActivityYear ? 'Tahun ke-' + selectedActivityYear : ''} ${selectedActivityDomain ? 'Ranah ' + selectedActivityDomain : ''}`.trim();
+          repoTbody.innerHTML = allDocs.length > 0 && isRepoFiltered ? `
+            <tr>
+              <td colspan="9" class="py-14 px-4 text-center">
+                <div class="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">
+                  <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
+                    <span class="material-symbols-outlined text-2xl">filter_list_off</span>
+                  </div>
+                  <div class="font-bold text-sm text-slate-800">Tidak Ada Berkas yang Cocok dengan Filter</div>
+                  <p class="text-xs text-slate-500 leading-relaxed">
+                    Tidak ada dokumen repositori untuk filter ${filterDesc}.
+                  </p>
+                  <button type="button" onclick="resetActivityFilters()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+                    Reset Filter
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ` : `
             <tr>
               <td colspan="9" class="py-14 px-4 text-center">
                 <div class="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">
@@ -2782,7 +2879,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'cpEMwJUEC8FWmLPKrBgzspDilZ2NQIoxthEEcvpu',
+          'X-CSRF-TOKEN': 'SsF3o3ji15RDVRw72MhkCOQ4wNYf11sHZghRzVUD',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -2910,7 +3007,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'cpEMwJUEC8FWmLPKrBgzspDilZ2NQIoxthEEcvpu',
+          'X-CSRF-TOKEN': 'SsF3o3ji15RDVRw72MhkCOQ4wNYf11sHZghRzVUD',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -2944,7 +3041,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'cpEMwJUEC8FWmLPKrBgzspDilZ2NQIoxthEEcvpu',
+          'X-CSRF-TOKEN': 'SsF3o3ji15RDVRw72MhkCOQ4wNYf11sHZghRzVUD',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -3897,7 +3994,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'cpEMwJUEC8FWmLPKrBgzspDilZ2NQIoxthEEcvpu',
+          'X-CSRF-TOKEN': 'SsF3o3ji15RDVRw72MhkCOQ4wNYf11sHZghRzVUD',
           'Accept': 'application/json'
         }
       })

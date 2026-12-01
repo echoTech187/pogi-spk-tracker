@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="cpEMwJUEC8FWmLPKrBgzspDilZ2NQIoxthEEcvpu">
+  <meta name="csrf-token" content="SsF3o3ji15RDVRw72MhkCOQ4wNYf11sHZghRzVUD">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -1042,7 +1042,7 @@
         </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="cpEMwJUEC8FWmLPKrBgzspDilZ2NQIoxthEEcvpu" autocomplete="off">
+          <input type="hidden" name="_token" value="SsF3o3ji15RDVRw72MhkCOQ4wNYf11sHZghRzVUD" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -1235,7 +1235,7 @@
           <!-- Description / Catatan Kebijakan -->
           <div class="space-y-1.5">
             <label class="block text-xs font-extrabold text-slate-700">Catatan / Keterangan Regulasi</label>
-            <textarea id="settingDescription" name="description" rows="2" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">Standar resmi Kemenkes RI KMK No. HK.01.07/MENKES/1111/2026 (Poin 1: Target &amp; Komposisi Dokter dan Dokter Spesialis)</textarea>
+            <textarea id="settingDescription" name="description" rows="2" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">Standar resmi Kemenkes RI KMK No. HK.01.07/MENKES/1111/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)</textarea>
           </div>
 
           <!-- Feedback message box -->
@@ -2893,7 +2893,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'cpEMwJUEC8FWmLPKrBgzspDilZ2NQIoxthEEcvpu';
+      const token = document.querySelector('input[name="_token"]')?.value || 'SsF3o3ji15RDVRw72MhkCOQ4wNYf11sHZghRzVUD';
 
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,
