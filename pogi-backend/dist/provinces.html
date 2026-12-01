@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="c9mK13av0GxoL9bvno5W5whdZSWBXrzfE1inWJLo">
+  <meta name="csrf-token" content="SuiietsBhR3VWu8AsuqJk9cGwLt5w2pqf3Kn5PwU">
   <title>POGI SKP Tracker - Monitoring Kepatuhan 38 Provinsi</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -393,7 +393,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                 <div class="text-[11px] text-slate-500 mt-0.5">174 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                <div class="text-[9px] text-slate-400 mt-1 font-mono">16 jam yang lalu</div>
+                <div class="text-[9px] text-slate-400 mt-1 font-mono">17 jam yang lalu</div>
               </div>
             </div>
           </div>
@@ -747,7 +747,7 @@
                 </td>
                 <td class="py-3 px-4 text-center">${statusBadge}</td>
                 <td class="py-3 px-4 text-center">
-                  <a href="/doctors?search=${encodeURIComponent(p.name)}" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1">
+                  <a href="/doctors?province=${encodeURIComponent(p.name)}" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1">
                     <span class="material-symbols-outlined text-xs">group</span>
                     <span>Lihat Dokter (${p.doctors})</span>
                   </a>
@@ -816,7 +816,7 @@
                 </div>
 
                 <!-- Action Link -->
-                <a href="/doctors?search=${encodeURIComponent(p.name)}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center justify-center gap-1.5 shadow-2xs border border-emerald-200/80 cursor-pointer">
+                <a href="/doctors?province=${encodeURIComponent(p.name)}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center justify-center gap-1.5 shadow-2xs border border-emerald-200/80 cursor-pointer">
                   <span class="material-symbols-outlined text-sm">group</span>
                   <span>Lihat Dokter (${p.doctors})</span>
                 </a>

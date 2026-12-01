@@ -482,6 +482,37 @@
       if (instSelect && instSelect.options.length <= 1) {
         populateInstitutionFilter(allDoctors);
       }
+
+      // Sinkronkan filter awal dari parameter URL (?province=, ?status=, ?filter=pending)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const provParam = params.get('province');
+        if (provParam) {
+          const provSelect = document.getElementById('provinceFilter');
+          if (provSelect && !provSelect.disabled) {
+            const matchedOpt = Array.from(provSelect.options).find(
+              opt => opt.value.toLowerCase() === provParam.trim().toLowerCase()
+            );
+            if (matchedOpt) {
+              provSelect.value = matchedOpt.value;
+            }
+          }
+        }
+        const statusParam = params.get('status');
+        if (statusParam) {
+          const statusSelect = document.getElementById('statusFilter');
+          if (statusSelect) {
+            const matchedStatus = Array.from(statusSelect.options).find(
+              opt => opt.value.toLowerCase() === statusParam.trim().toLowerCase()
+            );
+            if (matchedStatus) statusSelect.value = matchedStatus.value;
+          }
+        }
+        if (params.get('filter') === 'pending') {
+          currentPipelineFilter = 'pending';
+        }
+      } catch (e) { }
+
       initDoctorSelect2();
       applyDoctorFilters();
     });
@@ -917,13 +948,18 @@
         list = list.filter(d =>
           d.name.toLowerCase().includes(q) ||
           (d.pogiId && d.pogiId.toLowerCase().includes(q)) ||
+          (d.strNumber && d.strNumber.toLowerCase().includes(q)) ||
           (d.nik && d.nik.includes(q)) ||
-          (d.hospital && d.hospital.toLowerCase().includes(q))
+          (d.hospital && d.hospital.toLowerCase().includes(q)) ||
+          (d.province && d.province.toLowerCase().includes(q)) ||
+          (d.branch && d.branch.toLowerCase().includes(q)) ||
+          (d.assignedTo && d.assignedTo.toLowerCase().includes(q))
         );
       }
 
       if (prov && prov !== 'ALL') {
-        list = list.filter(d => d.province && (d.province.toLowerCase() === prov.toLowerCase() || d.province.toLowerCase().includes(prov.toLowerCase())));
+        const provNorm = prov.trim().toLowerCase();
+        list = list.filter(d => d.province && d.province.trim().toLowerCase() === provNorm);
       }
 
       if (inst && inst !== 'ALL') {
@@ -942,11 +978,17 @@
 
     function resetDoctorFilters() {
       if (document.getElementById('searchDoctorInput')) document.getElementById('searchDoctorInput').value = '';
+      if (document.getElementById('topGlobalSearchInput')) document.getElementById('topGlobalSearchInput').value = '';
       if (document.getElementById('quarterFilter')) document.getElementById('quarterFilter').value = 'ALL';
       if (document.getElementById('yearFilter')) document.getElementById('yearFilter').value = 'ALL';
       if (document.getElementById('institutionFilter')) document.getElementById('institutionFilter').value = 'ALL';
-      if (document.getElementById('provinceFilter')) document.getElementById('provinceFilter').value = 'ALL';
+      if (document.getElementById('provinceFilter') && !document.getElementById('provinceFilter').disabled) {
+        document.getElementById('provinceFilter').value = 'ALL';
+      }
       if (document.getElementById('statusFilter')) document.getElementById('statusFilter').value = 'ALL';
+      if (window.jQuery && $.fn.select2) {
+        $('#quarterFilter, #yearFilter, #statusFilter, #institutionFilter, #provinceFilter').trigger('change.select2');
+      }
       currentPipelineFilter = 'all';
       setDoctorStatusPipeline('all');
     }

@@ -47,6 +47,9 @@ class LiveDatabaseSsrTest extends TestCase
 
         $provinces = $response->viewData('provinces');
         $this->assertCount(38, $provinces);
+
+        $response->assertSee('/doctors?province=', false)
+            ->assertDontSee('/doctors?search=${encodeURIComponent(p.name)}', false);
     }
 
     public function test_events_page_renders_live_events_and_categories(): void
@@ -156,6 +159,8 @@ class LiveDatabaseSsrTest extends TestCase
             ->assertViewHas('doctors')
             ->assertViewHas('metrics')
             ->assertViewHas('provinces')
-            ->assertViewHas('institutions');
+            ->assertViewHas('institutions')
+            ->assertSee("params.get('province')", false)
+            ->assertSee('d.province.trim().toLowerCase() === provNorm', false);
     }
 }

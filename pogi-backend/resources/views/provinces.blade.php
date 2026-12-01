@@ -292,7 +292,7 @@
                 </td>
                 <td class="py-3 px-4 text-center">${statusBadge}</td>
                 <td class="py-3 px-4 text-center">
-                  <a href="/doctors?search=${encodeURIComponent(p.name)}" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1">
+                  <a href="/doctors?province=${encodeURIComponent(p.name)}" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1">
                     <span class="material-symbols-outlined text-xs">group</span>
                     <span>Lihat Dokter (${p.doctors})</span>
                   </a>
@@ -361,7 +361,7 @@
                 </div>
 
                 <!-- Action Link -->
-                <a href="/doctors?search=${encodeURIComponent(p.name)}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center justify-center gap-1.5 shadow-2xs border border-emerald-200/80 cursor-pointer">
+                <a href="/doctors?province=${encodeURIComponent(p.name)}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center justify-center gap-1.5 shadow-2xs border border-emerald-200/80 cursor-pointer">
                   <span class="material-symbols-outlined text-sm">group</span>
                   <span>Lihat Dokter (${p.doctors})</span>
                 </a>

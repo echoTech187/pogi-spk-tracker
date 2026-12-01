@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="c9mK13av0GxoL9bvno5W5whdZSWBXrzfE1inWJLo">
+  <meta name="csrf-token" content="SuiietsBhR3VWu8AsuqJk9cGwLt5w2pqf3Kn5PwU">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -393,7 +393,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                 <div class="text-[11px] text-slate-500 mt-0.5">174 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                <div class="text-[9px] text-slate-400 mt-1 font-mono">16 jam yang lalu</div>
+                <div class="text-[9px] text-slate-400 mt-1 font-mono">17 jam yang lalu</div>
               </div>
             </div>
           </div>
@@ -1338,6 +1338,37 @@
       if (instSelect && instSelect.options.length <= 1) {
         populateInstitutionFilter(allDoctors);
       }
+
+      // Sinkronkan filter awal dari parameter URL (?province=, ?status=, ?filter=pending)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const provParam = params.get('province');
+        if (provParam) {
+          const provSelect = document.getElementById('provinceFilter');
+          if (provSelect && !provSelect.disabled) {
+            const matchedOpt = Array.from(provSelect.options).find(
+              opt => opt.value.toLowerCase() === provParam.trim().toLowerCase()
+            );
+            if (matchedOpt) {
+              provSelect.value = matchedOpt.value;
+            }
+          }
+        }
+        const statusParam = params.get('status');
+        if (statusParam) {
+          const statusSelect = document.getElementById('statusFilter');
+          if (statusSelect) {
+            const matchedStatus = Array.from(statusSelect.options).find(
+              opt => opt.value.toLowerCase() === statusParam.trim().toLowerCase()
+            );
+            if (matchedStatus) statusSelect.value = matchedStatus.value;
+          }
+        }
+        if (params.get('filter') === 'pending') {
+          currentPipelineFilter = 'pending';
+        }
+      } catch (e) { }
+
       initDoctorSelect2();
       applyDoctorFilters();
     });
@@ -1773,13 +1804,18 @@
         list = list.filter(d =>
           d.name.toLowerCase().includes(q) ||
           (d.pogiId && d.pogiId.toLowerCase().includes(q)) ||
+          (d.strNumber && d.strNumber.toLowerCase().includes(q)) ||
           (d.nik && d.nik.includes(q)) ||
-          (d.hospital && d.hospital.toLowerCase().includes(q))
+          (d.hospital && d.hospital.toLowerCase().includes(q)) ||
+          (d.province && d.province.toLowerCase().includes(q)) ||
+          (d.branch && d.branch.toLowerCase().includes(q)) ||
+          (d.assignedTo && d.assignedTo.toLowerCase().includes(q))
         );
       }
 
       if (prov && prov !== 'ALL') {
-        list = list.filter(d => d.province && (d.province.toLowerCase() === prov.toLowerCase() || d.province.toLowerCase().includes(prov.toLowerCase())));
+        const provNorm = prov.trim().toLowerCase();
+        list = list.filter(d => d.province && d.province.trim().toLowerCase() === provNorm);
       }
 
       if (inst && inst !== 'ALL') {
@@ -1798,11 +1834,17 @@
 
     function resetDoctorFilters() {
       if (document.getElementById('searchDoctorInput')) document.getElementById('searchDoctorInput').value = '';
+      if (document.getElementById('topGlobalSearchInput')) document.getElementById('topGlobalSearchInput').value = '';
       if (document.getElementById('quarterFilter')) document.getElementById('quarterFilter').value = 'ALL';
       if (document.getElementById('yearFilter')) document.getElementById('yearFilter').value = 'ALL';
       if (document.getElementById('institutionFilter')) document.getElementById('institutionFilter').value = 'ALL';
-      if (document.getElementById('provinceFilter')) document.getElementById('provinceFilter').value = 'ALL';
+      if (document.getElementById('provinceFilter') && !document.getElementById('provinceFilter').disabled) {
+        document.getElementById('provinceFilter').value = 'ALL';
+      }
       if (document.getElementById('statusFilter')) document.getElementById('statusFilter').value = 'ALL';
+      if (window.jQuery && $.fn.select2) {
+        $('#quarterFilter, #yearFilter, #statusFilter, #institutionFilter, #provinceFilter').trigger('change.select2');
+      }
       currentPipelineFilter = 'all';
       setDoctorStatusPipeline('all');
     }
@@ -1875,7 +1917,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'c9mK13av0GxoL9bvno5W5whdZSWBXrzfE1inWJLo',
+          'X-CSRF-TOKEN': 'SuiietsBhR3VWu8AsuqJk9cGwLt5w2pqf3Kn5PwU',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -2005,7 +2047,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'c9mK13av0GxoL9bvno5W5whdZSWBXrzfE1inWJLo',
+          'X-CSRF-TOKEN': 'SuiietsBhR3VWu8AsuqJk9cGwLt5w2pqf3Kn5PwU',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -2127,7 +2169,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'c9mK13av0GxoL9bvno5W5whdZSWBXrzfE1inWJLo'
+            'X-CSRF-TOKEN': 'SuiietsBhR3VWu8AsuqJk9cGwLt5w2pqf3Kn5PwU'
           },
           body: JSON.stringify({ target, channels, message })
         });
