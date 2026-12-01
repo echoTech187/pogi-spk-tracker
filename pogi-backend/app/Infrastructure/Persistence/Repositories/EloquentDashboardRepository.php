@@ -260,8 +260,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         }
 
         $topBranchesPreview = array_values($branchSummaryMap);
-        usort($topBranchesPreview, fn($a, $b) => $b['total'] <=> $a['total']);
-        $topBranchesPreview = array_slice($topBranchesPreview, 0, 6);
+        usort($topBranchesPreview, fn($a, $b) => $b['total'] <=> $a['total'] ?: strcmp($a['name'], $b['name']));
 
         $topInstitutionsPreview = array_values($instSummaryMap);
         usort($topInstitutionsPreview, fn($a, $b) => $b['total'] <=> $a['total']);
@@ -353,13 +352,28 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             ['id' => 'all', 'name' => 'Semua Wilayah Nasional (38 Provinsi)', 'count' => $totalDoctors],
         ];
         $branches = PogiBranch::withCount('doctors')->orderBy('branch_name')->get();
+        $branchPreviewById = [];
+        foreach ($topBranchesPreview as $bp) {
+            if (!empty($bp['id'])) {
+                $branchPreviewById[$bp['id']] = $bp;
+            }
+        }
         foreach ($branches as $branch) {
             $scopeOptions[] = [
                 'id' => (string) $branch->id,
                 'name' => $branch->branch_name,
                 'count' => $branch->doctors_count,
             ];
+            if (!$resolvedBranchId && !$picUserId && !isset($branchPreviewById[(string) $branch->id])) {
+                $topBranchesPreview[] = [
+                    'id' => (string) $branch->id,
+                    'name' => (string) $branch->branch_name,
+                    'total' => 0,
+                    'complete' => 0,
+                ];
+            }
         }
+        usort($topBranchesPreview, fn($a, $b) => $b['total'] <=> $a['total'] ?: strcmp($a['name'], $b['name']));
 
         $activeScope = $targetBranch ? $targetBranch->id : ($branchId ?: 'all');
         $activeScopeLabel = $targetBranch ? $targetBranch->branch_name : ($picUserId ? 'Dokter Binaan PIC Saya' : 'Semua Wilayah Nasional (38 Provinsi)');

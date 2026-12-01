@@ -985,16 +985,18 @@
         ) : (
           branches.length > 0 ? `
             <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Cabang POGI Terbanyak dalam Scope</h4>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Sebaran Semua Cabang POGI / Provinsi (${branches.length} Wilayah)</h4>
                 <span class="text-[10px] font-medium text-slate-400">Klik cabang untuk filter wilayah</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama provinsi atau cabang POGI..."
+                class="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
                 ${branches.map(b => `
-                  <div onclick="${b.id ? `selectOrgScope(${JSON.stringify(b.id)})` : `window.location.href='/doctors'`}"
-                    class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
+                  <div data-search="${escKpiHtml(b.name)}" onclick="${b.id ? `selectOrgScope(${JSON.stringify(b.id)})` : `window.location.href='/doctors'`}"
+                    class="kpi-drill-row flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
                     <span class="font-bold text-slate-800 truncate">${escKpiHtml(b.name)}</span>
-                    <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${b.total} Dr (${b.complete} Complete)</span>
+                    <span class="text-[11px] font-bold ${b.total > 0 ? 'text-[#16b3ac]' : 'text-slate-400'} shrink-0">${b.total} Dr (${b.complete} Complete)</span>
                   </div>
                 `).join('')}
               </div>

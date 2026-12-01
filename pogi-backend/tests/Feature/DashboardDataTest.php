@@ -41,6 +41,7 @@ class DashboardDataTest extends TestCase
         $this->assertNotEmpty($summary->lowestProvinces);
         $this->assertNotEmpty($summary->highestProvinces);
         $this->assertCount(38, $summary->provincesData);
+        $this->assertCount(38, $summary->topBranchesPreview);
 
         // Verify HTML contains dynamic numbers and interactive drill-down / scope filter
         $response->assertSee('Total Doctors');
