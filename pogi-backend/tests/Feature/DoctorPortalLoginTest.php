@@ -505,4 +505,127 @@ class DoctorPortalLoginTest extends TestCase
             }
         }
     }
+
+    public function test_portal_documents_does_not_mark_unverified_sibling_document_as_verified(): void
+    {
+        $docId = (string) Str::uuid();
+        $periodId = (string) Str::uuid();
+        $entryId = (string) Str::uuid();
+        $oldDocId = (string) Str::uuid();
+        $verifiedDocId = (string) Str::uuid();
+        $branch = DB::table('pogi_branches')->first();
+
+        $doctorUser = User::create([
+            'id' => (string) Str::uuid(),
+            'full_name' => 'dr. Portal Sibling Status Test, Sp.OG',
+            'email' => 'portal.sibling.' . substr($docId, 0, 8) . '@pogi.or.id',
+            'password_hash' => bcrypt('TestPass123!'),
+            'role' => 'DOKTER',
+            'is_active' => true,
+        ]);
+
+        Doctor::create([
+            'id' => $docId,
+            'user_id' => $doctorUser->id,
+            'full_name' => 'dr. Portal Sibling Status Test, Sp.OG',
+            'specialization_title' => 'Sp.OG',
+            'npa_pogi' => 'POGI-SIB-' . rand(100, 999),
+            'str_number' => '32.73.777.2.26.' . rand(1000, 9999),
+            'email' => $doctorUser->email,
+            'branch_id' => $branch?->id,
+            'province_id' => $branch?->province_id ?? '31',
+            'status' => 'INCOMPLETE',
+        ]);
+
+        DB::table('doctor_skp_periods')->insert([
+            'id' => $periodId,
+            'doctor_id' => $docId,
+            'cycle_number' => 1,
+            'start_date' => now()->subYear()->toDateString(),
+            'end_date' => now()->addYears(4)->toDateString(),
+            'target_total_credits' => 160.0,
+            'target_pembelajaran_credits' => 32.0,
+            'target_pelayanan_credits' => 96.0,
+            'target_pengabdian_credits' => 3.2,
+            'target_flexibility_credits' => 0.0,
+            'achieved_pembelajaran_credits' => 1.5,
+            'achieved_pelayanan_credits' => 0.0,
+            'achieved_pengabdian_credits' => 0.0,
+            'achieved_total_credits' => 1.5,
+            'is_active' => true,
+            'is_completed' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $categoryId = DB::table('event_categories')->value('id');
+
+        DB::table('skp_entries')->insert([
+            'id' => $entryId,
+            'doctor_id' => $docId,
+            'period_id' => $periodId,
+            'category_id' => $categoryId,
+            'domain' => 'PEMBELAJARAN',
+            'title' => 'Simposium Sibling Status Test',
+            'activity_date' => now()->toDateString(),
+            'credit_amount' => 1.5,
+            'status' => 'DONE',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('doctor_documents')->insert([
+            [
+                'id' => $oldDocId,
+                'doctor_id' => $docId,
+                'skp_entry_id' => $entryId,
+                'document_type' => 'SERTIFIKAT_PEMBELAJARAN',
+                'file_name' => 'Berkas_Lama_Tidak_Disahkan.pdf',
+                'google_drive_url' => 'https://drive.google.com/file/d/old/view',
+                'storage_bucket' => 'google-drive',
+                'is_verified' => false,
+                'verified_by_user_id' => null,
+                'verified_at' => null,
+                'uploaded_by_user_id' => $doctorUser->id,
+                'created_at' => now()->subHour(),
+            ],
+            [
+                'id' => $verifiedDocId,
+                'doctor_id' => $docId,
+                'skp_entry_id' => $entryId,
+                'document_type' => 'SERTIFIKAT_PEMBELAJARAN',
+                'file_name' => 'Berkas_Baru_Disahkan.pdf',
+                'google_drive_url' => 'https://drive.google.com/file/d/new/view',
+                'storage_bucket' => 'google-drive',
+                'is_verified' => true,
+                'verified_by_user_id' => User::where('role', 'SUPER_ADMIN')->value('id'),
+                'verified_at' => now(),
+                'uploaded_by_user_id' => $doctorUser->id,
+                'created_at' => now(),
+            ],
+        ]);
+
+        try {
+            $res = $this->actingAs($doctorUser)->get('/portal/documents');
+            $res->assertStatus(200)
+                ->assertViewHas('metrics', fn($m) => $m['total_docs'] === 2 && $m['verified_docs'] === 1)
+                ->assertSee('Tidak Disahkan (Diganti)')
+                ->assertSee('Berkas_Baru_Disahkan.pdf')
+                ->assertSee('Berkas_Lama_Tidak_Disahkan.pdf');
+
+            $docs = $res->viewData('documents');
+            $oldRow = $docs->firstWhere('id', $oldDocId);
+            $newRow = $docs->firstWhere('id', $verifiedDocId);
+            $this->assertEquals('NOT_SUBMITTED', $oldRow->computed_status);
+            $this->assertTrue($oldRow->is_superseded_unverified);
+            $this->assertEquals('DONE', $newRow->computed_status);
+            $this->assertFalse($newRow->is_superseded_unverified);
+        } finally {
+            DB::table('doctor_documents')->where('doctor_id', $docId)->delete();
+            DB::table('skp_entries')->where('doctor_id', $docId)->delete();
+            DB::table('doctor_skp_periods')->where('doctor_id', $docId)->delete();
+            DB::table('doctors')->where('id', $docId)->delete();
+            DB::table('users')->where('id', $doctorUser->id)->delete();
+        }
+    }
 }

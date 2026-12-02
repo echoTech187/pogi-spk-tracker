@@ -58,7 +58,7 @@
           <option value="DONE">Disahkan</option>
           <option value="SUBMITTED">Menunggu Verifikasi</option>
           <option value="REJECTED">Ditolak</option>
-          <option value="NOT_SUBMITTED">Draf</option>
+          <option value="NOT_SUBMITTED">Draf / Tidak Disahkan</option>
         </select>
       </div>
       <div class="relative w-full md:w-72">
@@ -89,7 +89,8 @@
             @foreach($documents as $doc)
               @php
                 $domain = strtoupper((string) ($doc->entry_domain ?? $doc->document_type ?? 'PEMBELAJARAN'));
-                $st = strtoupper((string) ($doc->entry_status ?? ($doc->is_verified ? 'DONE' : 'SUBMITTED')));
+                $st = strtoupper((string) ($doc->computed_status ?? ($doc->is_verified ? 'DONE' : ($doc->entry_status ?? 'SUBMITTED'))));
+                $isSuperseded = !empty($doc->is_superseded_unverified);
                 $stBadge = match ($st) {
                     'DONE' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                     'SUBMITTED', 'PENDING' => 'bg-amber-50 text-amber-800 border-amber-200',
@@ -100,7 +101,7 @@
                     'DONE' => 'Disahkan',
                     'SUBMITTED', 'PENDING' => 'Menunggu Verifikasi',
                     'REJECTED' => 'Ditolak',
-                    default => 'Draf',
+                    default => $isSuperseded ? 'Tidak Disahkan (Diganti)' : 'Draf',
                 };
               @endphp
               <tr class="hover:bg-slate-50/80 transition portal-doc-row"
@@ -110,14 +111,22 @@
                 <td class="py-3 px-4">
                   <p class="font-bold text-slate-900">{{ $doc->file_name }}</p>
                   <p class="text-[11px] text-slate-500 mt-0.5">{{ $doc->entry_title ?: 'Berkas Bukti SKP' }}</p>
-                  @if($st === 'REJECTED' && !empty($doc->entry_rejection_reason))
+                  @if($isSuperseded)
+                    <p class="text-[11px] text-slate-500 mt-1">Kredit SKP kegiatan ini sudah disahkan melalui berkas pengganti yang terverifikasi.</p>
+                  @elseif($st === 'REJECTED' && !empty($doc->entry_rejection_reason))
                     <p class="text-[11px] text-rose-600 font-semibold mt-1">Catatan penolakan: {{ $doc->entry_rejection_reason }}</p>
                   @endif
                 </td>
                 <td class="py-3 px-3">
                   <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">{{ ucfirst(strtolower($domain)) }}</span>
                 </td>
-                <td class="py-3 px-3 text-right font-black text-[#16b3ac]">+{{ (float) ($doc->entry_credit ?? 0) }} SKP</td>
+                @if($st === 'DONE')
+                  <td class="py-3 px-3 text-right font-black text-[#16b3ac]">+{{ (float) ($doc->entry_credit ?? 0) }} SKP</td>
+                @elseif($isSuperseded || $st === 'REJECTED')
+                  <td class="py-3 px-3 text-right font-bold text-slate-400 line-through">+{{ (float) ($doc->entry_credit ?? 0) }} SKP</td>
+                @else
+                  <td class="py-3 px-3 text-right font-bold text-amber-600">+{{ (float) ($doc->entry_credit ?? 0) }} SKP</td>
+                @endif
                 <td class="py-3 px-3 text-center">
                   <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border {{ $stBadge }}">{{ $stLabel }}</span>
                 </td>

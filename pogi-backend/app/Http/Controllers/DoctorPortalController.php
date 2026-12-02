@@ -109,6 +109,32 @@ class DoctorPortalController extends Controller
             ->orderByDesc('dd.created_at')
             ->get();
 
+        $verifiedEntryMap = $documents
+            ->filter(fn ($d) => !empty($d->is_verified) && !empty($d->skp_entry_id))
+            ->pluck('id', 'skp_entry_id')
+            ->all();
+
+        $documents = $documents->map(function ($doc) use ($verifiedEntryMap) {
+            $status = 'NOT_SUBMITTED';
+            $isSuperseded = false;
+
+            if (!empty($doc->is_verified)) {
+                $status = 'DONE';
+            } elseif (!empty($doc->entry_status)) {
+                $entryStatusUpper = strtoupper((string) $doc->entry_status);
+                $hasDifferentVerifiedSibling = $entryStatusUpper === 'DONE'
+                    && !empty($doc->skp_entry_id)
+                    && !empty($verifiedEntryMap[$doc->skp_entry_id])
+                    && (string) $verifiedEntryMap[$doc->skp_entry_id] !== (string) $doc->id;
+                $isSuperseded = $hasDifferentVerifiedSibling;
+                $status = $hasDifferentVerifiedSibling ? 'NOT_SUBMITTED' : $entryStatusUpper;
+            }
+
+            $doc->computed_status = $status;
+            $doc->is_superseded_unverified = $isSuperseded;
+            return $doc;
+        });
+
         $latestSip = DB::table('sip_applications')
             ->where('doctor_id', $doctor->id)
             ->orderByDesc('updated_at')
@@ -139,7 +165,7 @@ class DoctorPortalController extends Controller
         $shortPeng = max(0.0, round($minPeng - $peng, 1));
         $shortTotal = max(0.0, round($targetTotal - $countedTotal, 1));
 
-        $hasPendingDocs = $documents->whereIn('entry_status', ['SUBMITTED', 'PENDING'])->count() > 0;
+        $hasPendingDocs = $documents->whereIn('computed_status', ['SUBMITTED', 'PENDING'])->count() > 0;
         $isComplete = ($countedTotal >= $targetTotal)
             && ($shortPemb <= 0 && $shortPel <= 0 && $shortPeng <= 0)
             && !$hasPendingDocs;
@@ -217,9 +243,9 @@ class DoctorPortalController extends Controller
                 'current_year' => $currentYear,
                 'years' => $years,
                 'total_docs' => $documents->count(),
-                'verified_docs' => $documents->where('is_verified', true)->count(),
-                'pending_docs' => $documents->whereIn('entry_status', ['SUBMITTED', 'PENDING'])->count(),
-                'rejected_docs' => $documents->where('entry_status', 'REJECTED')->count(),
+                'verified_docs' => $documents->where('computed_status', 'DONE')->count(),
+                'pending_docs' => $documents->whereIn('computed_status', ['SUBMITTED', 'PENDING'])->count(),
+                'rejected_docs' => $documents->where('computed_status', 'REJECTED')->count(),
             ],
             'deficits' => $deficits,
         ];
