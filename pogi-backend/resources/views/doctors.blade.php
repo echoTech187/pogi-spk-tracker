@@ -184,13 +184,13 @@
           </div>
         </div>
 
-        <!-- Scrollable Worklist -->
+        <!-- Scrollable Worklist (Lazy-Loaded on Scroll) -->
         <div id="workspaceDoctorList" class="p-3 space-y-2.5 flex-1 max-h-[820px] overflow-y-auto">
           <!-- Rendered by JS -->
         </div>
 
-        <!-- Compact Queue Pagination -->
-        <div id="workspacePagination" class="px-3.5 py-3 bg-white border-t border-slate-200/80 text-xs shrink-0"></div>
+        <!-- Compact Lazy-Load Footer Status -->
+        <div id="workspacePagination" class="px-3.5 py-2.5 bg-white border-t border-slate-200/80 text-xs shrink-0"></div>
       </div>
 
       <!-- RIGHT COLUMN: ACTIVE DOCTOR MASTER-DETAIL CANVAS -->
@@ -923,26 +923,40 @@
         if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
 
         const allDoctors = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
-        const start = (doctorPagination.page - 1) * doctorPagination.limit;
-        const end = Math.min(start + doctorPagination.limit, doctorPagination.total);
-        const pageDoctors = allDoctors.slice(start, end);
-        if (pageDoctors.length === 0) return;
+        if (allDoctors.length === 0) return;
 
         e.preventDefault();
-        const curIdx = pageDoctors.findIndex(d => d.id === selectedDoctorId);
+        const curIdx = allDoctors.findIndex(d => d.id === selectedDoctorId);
         let nextIdx = curIdx;
         if (e.key === 'ArrowDown') {
-          nextIdx = curIdx < pageDoctors.length - 1 ? curIdx + 1 : 0;
+          if (curIdx < allDoctors.length - 1) {
+            nextIdx = curIdx + 1;
+            if (nextIdx >= workspaceVisibleCount) {
+              workspaceVisibleCount = Math.min(allDoctors.length, workspaceVisibleCount + WORKSPACE_BATCH_SIZE);
+            }
+          } else {
+            nextIdx = 0;
+          }
         } else {
-          nextIdx = curIdx > 0 ? curIdx - 1 : pageDoctors.length - 1;
+          nextIdx = curIdx > 0 ? curIdx - 1 : Math.min(allDoctors.length - 1, workspaceVisibleCount - 1);
         }
-        const targetDoc = pageDoctors[nextIdx];
+        const targetDoc = allDoctors[nextIdx];
         if (targetDoc) {
           selectWorkspaceDoctor(targetDoc.id);
           const cardEl = document.querySelector(`[data-doc-card="${targetDoc.id}"]`);
           if (cardEl) cardEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
       });
+
+      // Listener scroll fallback untuk lazy-loading daftar Antrean Dokter
+      const wsContainer = document.getElementById('workspaceDoctorList');
+      if (wsContainer) {
+        wsContainer.addEventListener('scroll', () => {
+          if (wsContainer.scrollHeight - wsContainer.scrollTop - wsContainer.clientHeight < 140) {
+            loadMoreWorkspaceDoctors();
+          }
+        }, { passive: true });
+      }
     });
 
     const IS_OPERATIONAL_ADMIN = @json($isOperationalAdmin);
@@ -1096,34 +1110,65 @@
       };
     }
 
+    const WORKSPACE_BATCH_SIZE = 15;
+    let workspaceVisibleCount = WORKSPACE_BATCH_SIZE;
+    let workspaceScrollObserver = null;
+
+    function loadMoreWorkspaceDoctors() {
+      const allDoctors = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
+      if (workspaceVisibleCount >= allDoctors.length) return false;
+      workspaceVisibleCount = Math.min(allDoctors.length, workspaceVisibleCount + WORKSPACE_BATCH_SIZE);
+      renderWorkspaceListOnly();
+      return true;
+    }
+
+    function scrollWorkspaceToTop() {
+      const container = document.getElementById('workspaceDoctorList');
+      if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function selectWorkspaceDoctor(docId) {
       selectedDoctorId = docId;
+      const allDoctors = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
+      const foundIdx = allDoctors.findIndex(d => d.id === docId);
+      if (foundIdx >= 0 && foundIdx >= workspaceVisibleCount) {
+        workspaceVisibleCount = foundIdx + 1;
+      }
       renderWorkspaceListOnly();
       renderSelectedDoctorCanvas();
+      const cardEl = document.querySelector(`[data-doc-card="${docId}"]`);
+      if (cardEl) cardEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
     function renderWorkspaceListOnly() {
       const container = document.getElementById('workspaceDoctorList');
       if (!container) return;
 
+      const prevScrollTop = container.scrollTop;
       const allDoctors = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
-      const start = (doctorPagination.page - 1) * doctorPagination.limit;
-      const end = Math.min(start + doctorPagination.limit, doctorPagination.total);
-      const pageDoctors = allDoctors.slice(start, end);
+      const total = allDoctors.length;
+      const visibleCount = Math.min(workspaceVisibleCount, total);
+      const visibleDoctors = allDoctors.slice(0, visibleCount);
+      const remaining = Math.max(0, total - visibleCount);
 
       const wsRangeEl = document.getElementById('workspaceRangeLabel');
       const wsTotalEl = document.getElementById('workspaceTotalLabel');
-      if (wsRangeEl) wsRangeEl.innerText = doctorPagination.total === 0 ? '0' : `${start + 1}–${end}`;
-      if (wsTotalEl) wsTotalEl.innerText = doctorPagination.total;
+      if (wsRangeEl) wsRangeEl.innerText = total === 0 ? '0' : `1–${visibleCount}`;
+      if (wsTotalEl) wsTotalEl.innerText = total;
 
-      if (pageDoctors.length === 0) {
+      if (workspaceScrollObserver) {
+        workspaceScrollObserver.disconnect();
+        workspaceScrollObserver = null;
+      }
+
+      if (visibleDoctors.length === 0) {
         container.innerHTML = `
           <div class="py-10 px-4 text-center text-slate-400 text-xs">
             Tidak ada dokter pada hasil filter saat ini.
           </div>
         `;
       } else {
-        container.innerHTML = pageDoctors.map(d => {
+        const cardsHtml = visibleDoctors.map(d => {
           const stats = calculateDoctorStats(d);
           const isSelected = d.id === selectedDoctorId;
           const ringColor = stats.isComplete
@@ -1164,21 +1209,52 @@
             </div>
           `;
         }).join('');
+
+        const sentinelHtml = remaining > 0
+          ? `
+            <div id="workspaceLoadMoreSentinel" class="py-3 text-center">
+              <button type="button" onclick="loadMoreWorkspaceDoctors()" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-sm animate-bounce">expand_more</span>
+                <span>Memuat ${Math.min(WORKSPACE_BATCH_SIZE, remaining)} dari ${remaining} sisa...</span>
+              </button>
+            </div>
+          `
+          : `
+            <div class="py-2.5 text-center text-[10px] font-semibold text-slate-400">
+              Seluruh ${total} anggota telah ditampilkan
+            </div>
+          `;
+
+        container.innerHTML = cardsHtml + sentinelHtml;
+        container.scrollTop = prevScrollTop;
+
+        const sentinelEl = document.getElementById('workspaceLoadMoreSentinel');
+        if (sentinelEl && typeof IntersectionObserver !== 'undefined') {
+          workspaceScrollObserver = new IntersectionObserver((entries) => {
+            if (entries.some(entry => entry.isIntersecting)) {
+              loadMoreWorkspaceDoctors();
+            }
+          }, { root: container, threshold: 0.1 });
+          workspaceScrollObserver.observe(sentinelEl);
+        }
       }
 
-      renderMedCredPaginationControls({
-        containerId: 'workspacePagination',
-        currentPage: doctorPagination.page,
-        totalPages: Math.max(1, Math.ceil(doctorPagination.total / doctorPagination.limit)),
-        totalItems: doctorPagination.total,
-        startIdx: doctorPagination.total === 0 ? 0 : start + 1,
-        endIdx: end,
-        itemLabel: 'dokter',
-        onPageChangeFn: 'changeDoctorPage',
-        onLimitChangeFn: 'setDoctorPageLimit',
-        currentLimit: doctorPagination.limit,
-        limits: [10, 25, 50]
-      });
+      const footerEl = document.getElementById('workspacePagination');
+      if (footerEl) {
+        footerEl.innerHTML = total === 0
+          ? '<div class="text-center text-[11px] text-slate-400">Tidak ada data</div>'
+          : `
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-500 font-medium">
+                Termuat <strong class="text-slate-900">${visibleCount}</strong> / <strong class="text-slate-900">${total}</strong>
+                ${remaining > 0 ? '&bull; Scroll ke bawah' : '&bull; Lengkap'}
+              </span>
+              ${visibleCount > WORKSPACE_BATCH_SIZE
+                ? '<button type="button" onclick="scrollWorkspaceToTop()" class="text-[#16b3ac] font-bold hover:underline cursor-pointer">Ke Atas &uarr;</button>'
+                : ''}
+            </div>
+          `;
+      }
     }
 
     function renderSelectedDoctorCanvas() {
@@ -1484,7 +1560,12 @@
     }
 
     function renderDoctorTable(customList, resetPage = true) {
-      if (resetPage) doctorPagination.page = 1;
+      if (resetPage) {
+        doctorPagination.page = 1;
+        workspaceVisibleCount = WORKSPACE_BATCH_SIZE;
+        const wsContainer = document.getElementById('workspaceDoctorList');
+        if (wsContainer) wsContainer.scrollTop = 0;
+      }
       const allDoctors = customList || LIVE_DATABASE_DOCTORS || [];
       currentFilteredDoctors = allDoctors;
       doctorPagination.total = allDoctors.length;
@@ -1501,8 +1582,8 @@
       if (headingTotalCount) headingTotalCount.innerText = `${doctorPagination.total} Terdaftar`;
 
       // Pastikan selectedDoctorId selalu valid dalam daftar terfilter
-      if (pageDoctors.length > 0 && !pageDoctors.some(d => d.id === selectedDoctorId)) {
-        selectedDoctorId = pageDoctors[0].id;
+      if (allDoctors.length > 0 && !allDoctors.some(d => d.id === selectedDoctorId)) {
+        selectedDoctorId = allDoctors[0].id;
       }
 
       // Render Master-Detail Workspace View

@@ -170,6 +170,8 @@ class LiveDatabaseSsrTest extends TestCase
             ->assertSee('doctorsWorkspaceMode', false)
             ->assertSee('workspaceDetailPane', false)
             ->assertSee('wsProcessSteps', false)
+            ->assertSee('loadMoreWorkspaceDoctors', false)
+            ->assertSee('workspaceLoadMoreSentinel', false)
             ->assertSee('picFilter', false)
             ->assertSee('sipStatusFilter', false)
             ->assertDontSee('quarterFilter', false)
