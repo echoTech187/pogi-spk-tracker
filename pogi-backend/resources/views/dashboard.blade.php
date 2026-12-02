@@ -332,9 +332,9 @@
             <div>
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-[#16b3ac] text-xl shrink-0">map</span>
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Doctors by province</h2>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Sebaran Dokter per Provinsi</h2>
               </div>
-              <p id="mapSubTitle" class="text-xs text-slate-500 mt-0.5">{{ $summary->totalDoctors }} doctors in 38 provinces.</p>
+              <p id="mapSubTitle" class="text-xs text-slate-500 mt-0.5">{{ $summary->totalDoctors }} dokter di 38 provinsi.</p>
             </div>
             <a href="/provinces" class="text-xs font-bold text-[#16b3ac] hover:underline inline-flex items-center gap-1 self-start sm:self-auto shrink-0">
               <span>Monitoring 38 Cabang</span>
@@ -380,10 +380,10 @@
               </div>
             </div>
 
-            <!-- Right Ranked List: Top provinces -->
+            <!-- Right Ranked List: Kepatuhan Provinsi Tertinggi -->
             <div class="lg:col-span-4 space-y-2 border-t lg:border-t-0 lg:border-l border-slate-100 lg:pl-6">
               <div class="text-xs font-black uppercase tracking-wider text-slate-700 pb-1">
-                Top provinces
+                Kepatuhan Provinsi Tertinggi
               </div>
               <div id="topProvincesList" class="space-y-1.5 text-xs font-medium">
                 @forelse($summary->topProvinces as $item)

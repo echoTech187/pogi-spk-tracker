@@ -338,14 +338,28 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             'pct' => (int) round($p['completionRate']),
         ], $withDoctors), 0, 5);
 
-        // Top Provinces ranked by doctor count
-        $byDoctors = $provincesData;
-        usort($byDoctors, fn($a, $b) => $b['doctors'] <=> $a['doctors']);
+        // Provinsi dengan kepatuhan SKP tertinggi (prioritaskan provinsi yang memiliki dokter)
+        $byCompliance = $provincesData;
+        usort($byCompliance, static function (array $a, array $b): int {
+            $hasCmp = ($b['doctors'] > 0 ? 1 : 0) <=> ($a['doctors'] > 0 ? 1 : 0);
+            if ($hasCmp !== 0) {
+                return $hasCmp;
+            }
+            $rateCmp = $b['completionRate'] <=> $a['completionRate'];
+            if ($rateCmp !== 0) {
+                return $rateCmp;
+            }
+            $docCmp = $b['doctors'] <=> $a['doctors'];
+            if ($docCmp !== 0) {
+                return $docCmp;
+            }
+            return strcasecmp((string) $a['name'], (string) $b['name']);
+        });
         $topProvinces = array_slice(array_map(fn($p) => [
             'name' => $p['name'],
             'doctors' => $p['doctors'],
             'completionRate' => $p['completionRate'],
-        ], $byDoctors), 0, 8);
+        ], $byCompliance), 0, 8);
 
         // Scope options for branch selector
         $scopeOptions = [
