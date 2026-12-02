@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="PXBO5SRjXda3oDvR6GJJGBC45F2hYhqohpHbrbrA">
+  <meta name="csrf-token" content="LX8EvUB4ClA2mKjhV7CqJbweKZVLpAhi6IUjjryt">
   <title>POGI SKP Tracker - Laporan &amp; Analisis Realisasi SKP</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -222,7 +222,9 @@
       </div>
       <div class="min-w-0">
         <div class="font-black text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
-        <div class="text-[9px] text-slate-500 font-bold leading-tight mt-1 truncate">PP POGI &bull; Standar 160 SKP</div>
+        <div class="text-[9px] text-slate-500 font-bold leading-tight mt-1 truncate">
+          PP POGI • Standar 160 SKP
+        </div>
       </div>
     </a>
     <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" aria-label="Tutup Menu">
@@ -232,8 +234,8 @@
 
   <!-- Navigation Menu -->
   <div class="px-3 py-4 flex-1 overflow-y-auto space-y-6">
-    
-    <div>
+
+        <div>
       <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
         PEMANTAUAN NASIONAL
       </div>
@@ -313,7 +315,7 @@
         </a>
       </nav>
     </div>
-      </div>
+          </div>
 
   
   <!-- Bottom Profile Card -->
@@ -347,69 +349,69 @@
       </button>
     </div>
 
-    <!-- Center: Global Search Input -->
-    <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-2 sm:mx-4">
-      <div class="relative flex items-center">
-        <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg pointer-events-none">search</span>
-        <input type="text" id="topGlobalSearchInput" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, cabang POGI, STR, atau SIP..." class="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-[#16b3ac] rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none transition shadow-2xs">
-        <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer">
-          <span class="material-symbols-outlined text-sm">close</span>
-        </button>
+    <!-- Center: Global Search Input (B2B) atau Identitas Portal B2C Dokter -->
+          <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-2 sm:mx-4">
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg pointer-events-none">search</span>
+          <input type="text" id="topGlobalSearchInput" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, cabang POGI, STR, atau SIP..." class="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-[#16b3ac] rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none transition shadow-2xs">
+          <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer">
+            <span class="material-symbols-outlined text-sm">close</span>
+          </button>
+        </div>
+        <!-- Dropdown Live Search Results -->
+        <div id="topSearchResultsDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-96 overflow-y-auto">
+        </div>
       </div>
-      <!-- Dropdown Live Search Results -->
-      <div id="topSearchResultsDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-96 overflow-y-auto">
-      </div>
-    </div>
-
-    <!-- Right: Notifikasi & Profil User -->
+    
+    <!-- Right: Portal Aksi, Notifikasi & Profil User -->
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-      <!-- Akses Kemenkes SatuSehat Action Button -->
-      <a href="/kemenkes/launch" target="_blank"
-        onclick="if(typeof showToast === 'function') showToast('Membuka Portal Kemenkes SDMK & mencatat sesi kerja...', 'info');"
-        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200/80 font-bold text-xs transition shadow-2xs"
-        title="Buka SatuSehat SDMK Kemenkes (Tercatat otomatis ke riwayat kerja & log kinerja admin)">
-        <span class="material-symbols-outlined text-base text-emerald-700">health_and_safety</span>
-        <span class="hidden md:inline">Portal Kemenkes</span>
-      </a>
+              <!-- Akses Kemenkes SatuSehat Action Button -->
+        <a href="/kemenkes/launch" target="_blank"
+          onclick="if(typeof showToast === 'function') showToast('Membuka Portal Kemenkes SDMK & mencatat sesi kerja...', 'info');"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200/80 font-bold text-xs transition shadow-2xs"
+          title="Buka SatuSehat SDMK Kemenkes (Tercatat otomatis ke riwayat kerja & log kinerja admin)">
+          <span class="material-symbols-outlined text-base text-emerald-700">health_and_safety</span>
+          <span class="hidden md:inline">Portal Kemenkes</span>
+        </a>
 
-      <!-- Notification Bell with Red Dot Indicator -->
-      <div class="relative">
-        <button type="button" id="topNotifBtn" onclick="toggleTopNotifDropdown()" class="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" aria-label="Notifikasi">
-          <span class="material-symbols-outlined text-xl">notifications</span>
-          <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
-        </button>
-        <!-- Notification Dropdown Menu -->
-        <div id="topNotifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
-          <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-            <div class="font-bold text-slate-900 flex items-center gap-1.5">
-              <span>Pemberitahuan Sistem</span>
-              <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#16b3ac] text-[10px] font-extrabold">1 Perlu FU</span>
-            </div>
-            <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer">
-              Tandai Dibaca
-            </button>
-          </div>
-          <div id="notifListContainer" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
-            <div class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer" onclick="window.location.href='/doctors?filter=pending'">
-              <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
-                <span class="material-symbols-outlined text-base">pending_actions</span>
+        <!-- Notification Bell with Red Dot Indicator -->
+        <div class="relative">
+          <button type="button" id="topNotifBtn" onclick="toggleTopNotifDropdown()" class="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" aria-label="Notifikasi">
+            <span class="material-symbols-outlined text-xl">notifications</span>
+            <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
+          </button>
+          <!-- Notification Dropdown Menu -->
+          <div id="topNotifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
+            <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span>Pemberitahuan Sistem</span>
+                <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#16b3ac] text-[10px] font-extrabold">1 Perlu FU</span>
               </div>
-              <div class="min-w-0 flex-1">
-                <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                <div class="text-[9px] text-slate-400 mt-1 font-mono">1 jam yang lalu</div>
+              <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer">
+                Tandai Dibaca
+              </button>
+            </div>
+            <div id="notifListContainer" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+              <div class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer" onclick="window.location.href='/doctors?filter=pending'">
+                <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-base">pending_actions</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
+                  <div class="text-[9px] text-slate-400 mt-1 font-mono">5 menit yang lalu</div>
+                </div>
               </div>
             </div>
-          </div>
-                    <div class="px-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-            <a href="/activity" class="text-slate-600 hover:text-[#16b3ac] font-bold flex items-center gap-1 transition">
-              <span>Buka Log Aktivitas Lengkap</span>
-              <span class="material-symbols-outlined text-xs">arrow_forward</span>
-            </a>
-          </div>
-                  </div>
-      </div>
-
+                        <div class="px-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <a href="/activity" class="text-slate-600 hover:text-[#16b3ac] font-bold flex items-center gap-1 transition">
+                <span>Buka Log Aktivitas Lengkap</span>
+                <span class="material-symbols-outlined text-xs">arrow_forward</span>
+              </a>
+            </div>
+                      </div>
+        </div>
+      
       <!-- User Avatar Profile Circle -->
       <div class="relative">
         <button type="button" id="topUserBtn" onclick="toggleTopUserDropdown()" class="w-9 h-9 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white font-black text-xs flex items-center justify-center shadow-xs transition cursor-pointer ring-2 ring-emerald-600/20" title="Profil Pengguna">

@@ -1,13 +1,20 @@
+@php
+  $currentUser = Auth::user();
+  $currentRole = $currentUser?->role ?? 'SUPER_ADMIN';
+  $isDoctorRole = $currentUser?->isDoctor() ?? in_array(strtoupper((string) $currentRole), ['DOKTER', 'USER_DOKTER'], true);
+@endphp
 <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white border-r border-slate-200/90 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-none">
   <!-- Top Brand Header -->
   <div class="px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
-    <a href="{{ url('/dashboard') }}" class="flex items-center gap-2.5 min-w-0">
+    <a href="{{ $isDoctorRole ? url('/doctor-detail') : url('/dashboard') }}" class="flex items-center gap-2.5 min-w-0">
       <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-xs shrink-0">
         <img src="{{ asset('logo.png') }}" alt="Logo POGI" class="w-full h-full object-contain">
       </div>
       <div class="min-w-0">
         <div class="font-black text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
-        <div class="text-[9px] text-slate-500 font-bold leading-tight mt-1 truncate">PP POGI &bull; Standar 160 SKP</div>
+        <div class="text-[9px] text-slate-500 font-bold leading-tight mt-1 truncate">
+          {{ $isDoctorRole ? 'Portal Mandiri Dokter Sp.OG' : 'PP POGI • Standar 160 SKP' }}
+        </div>
       </div>
     </a>
     <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" aria-label="Tutup Menu">
@@ -17,10 +24,62 @@
 
   <!-- Navigation Menu -->
   <div class="px-3 py-4 flex-1 overflow-y-auto space-y-6">
-    @php
-      $currentRole = Auth::user()?->role ?? 'SUPER_ADMIN';
-    @endphp
 
+    @if($isDoctorRole)
+    <!-- MENU KHUSUS PORTAL DOKTER (B2C) -->
+    <div>
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+        PORTAL MANDIRI DOKTER
+      </div>
+      <nav class="space-y-1">
+        <a href="{{ url('/doctor-detail') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('doctor-detail*') && !in_array(request('tab'), ['repository', 'detector']) ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+          <span class="material-symbols-outlined text-[19px]">assignment</span>
+          <span>Ringkasan SKP Saya</span>
+        </a>
+        <a href="{{ url('/doctor-detail?tab=repository') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('doctor-detail*') && request('tab') === 'repository' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+          <span class="material-symbols-outlined text-[19px]">folder_open</span>
+          <span>Berkas &amp; Bukti SKP</span>
+        </a>
+        <a href="{{ url('/doctor-detail?tab=detector') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('doctor-detail*') && request('tab') === 'detector' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+          <span class="material-symbols-outlined text-[19px]">fact_check</span>
+          <span>Detektor Kekurangan</span>
+        </a>
+        <a href="{{ url('/events') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('events*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+          <span class="material-symbols-outlined text-[19px]">event</span>
+          <span>Kegiatan Ilmiah (SKP)</span>
+        </a>
+        <a href="{{ url('/profile') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('profile*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+          <span class="material-symbols-outlined text-[19px]">manage_accounts</span>
+          <span>Profil &amp; Akun Saya</span>
+        </a>
+      </nav>
+    </div>
+
+    <div>
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+        INTEGRASI &amp; REGULASI
+      </div>
+      <nav class="space-y-1">
+        <a href="https://lms.kemkes.go.id/" target="_blank" rel="noopener noreferrer"
+          class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-[#16b3ac] hover:bg-emerald-50/60">
+          <span class="flex items-center gap-3 min-w-0">
+            <span class="material-symbols-outlined text-[19px]">school</span>
+            <span class="truncate">LMS Plataran Sehat</span>
+          </span>
+          <span class="material-symbols-outlined text-[14px] text-slate-400 shrink-0">open_in_new</span>
+        </a>
+        <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
+          title="Buka dokumen resmi KMK No. HK.01.07/MENKES/1111/2026 (Tab Baru)"
+          class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-[#16b3ac] hover:bg-emerald-50/60">
+          <span class="flex items-center gap-3 min-w-0">
+            <span class="material-symbols-outlined text-[19px]">menu_book</span>
+            <span class="truncate">Panduan KMK 2026</span>
+          </span>
+          <span class="material-symbols-outlined text-[14px] text-slate-400 shrink-0">open_in_new</span>
+        </a>
+      </nav>
+    </div>
+    @else
     <div>
       <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
         PEMANTAUAN NASIONAL
@@ -116,6 +175,7 @@
         </a>
       </nav>
     </div>
+    @endif
     @endif
   </div>
 

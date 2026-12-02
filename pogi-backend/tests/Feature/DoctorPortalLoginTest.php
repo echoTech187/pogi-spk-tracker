@@ -72,8 +72,19 @@ class DoctorPortalLoginTest extends TestCase
             $this->assertNotNull($portalUser);
             $this->assertTrue($portalUser->isDoctor());
 
-            // Doctor can view own portfolio, forbidden from viewing another doctor's portfolio
-            $this->get('/doctor-detail?id=' . $docId)->assertStatus(200);
+            // Doctor can view own portfolio with dedicated B2C sidebar & header, can view /events, blocked from /dashboard
+            $portfolioRes = $this->get('/doctor-detail?id=' . $docId);
+            $portfolioRes->assertStatus(200)
+                ->assertSee('Ringkasan SKP Saya')
+                ->assertSee('Berkas &amp; Bukti SKP', false)
+                ->assertSee('Detektor Kekurangan')
+                ->assertSee('Kegiatan Ilmiah (SKP)')
+                ->assertSee('LMS Plataran Sehat')
+                ->assertDontSee('Cari nama dokter, cabang POGI');
+
+            $this->get('/events')->assertStatus(200);
+            $this->get('/dashboard')->assertStatus(403);
+
             $otherDoc = DB::table('doctors')->where('id', '!=', $docId)->whereNull('deleted_at')->first();
             if ($otherDoc) {
                 $this->get('/doctor-detail?id=' . $otherDoc->id)->assertStatus(403);

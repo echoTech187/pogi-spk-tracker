@@ -114,7 +114,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('/events', [EventController::class, 'index'])
         ->name('events')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG,DOKTER,USER_DOKTER');
 
     // 2.7 Laporan Bulanan (Super Admin, POGI Pusat, Admin Cabang)
     Route::get('/reports', [ReportController::class, 'index'])

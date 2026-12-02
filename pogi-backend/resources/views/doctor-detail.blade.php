@@ -89,11 +89,11 @@
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
               <span id="doctorPogiId"
-                class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-xs font-black">#{{ $doctor->npa_pogi ?? ('POGI-' . substr($doctor->id ?? 'DOC', 0, 8)) }}</span>
+                class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-xs font-black">#{{ ltrim((string) ($doctor->npa_pogi ?? ('POGI-' . substr($doctor->id ?? 'DOC', 0, 8))), '#') }}</span>
               <span id="doctorStatusBadge"
                 class="px-2.5 py-0.5 rounded-full text-xs font-extrabold {{ $isComplete ? 'bg-emerald-50 text-[#16b3ac] border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }} flex items-center gap-1">
                 <span class="w-2 h-2 rounded-full {{ $isComplete ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
-                <span>{{ $isComplete ? 'Complete' : 'Incomplete' }}</span>
+                <span>{{ $isComplete ? 'Terpenuhi' : 'Belum Terpenuhi' }}</span>
               </span>
               <!-- PIC Admin Binaan Badge -->
               <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-xs font-semibold">
@@ -977,7 +977,7 @@
 
       return {
         id: String(rawDoc.id),
-        pogiId: rawDoc.npa_pogi ? `#${rawDoc.npa_pogi}` : `#POGI-${String(rawDoc.id).substring(0, 8)}`,
+        pogiId: rawDoc.npa_pogi ? ('#' + String(rawDoc.npa_pogi).replace(/^#+/, '')) : `#POGI-${String(rawDoc.id).substring(0, 8)}`,
         name: rawDoc.full_name,
         specialization: rawDoc.specialization_title || 'Spesialis Obstetri & Ginekologi',
         initials: initials,
@@ -1167,10 +1167,10 @@
       if (statusBadge) {
         if (isComplete) {
           statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-50 text-[#16b3ac] border border-emerald-200 flex items-center gap-1';
-          statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Complete</span>';
+          statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Terpenuhi</span>';
         } else {
           statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1';
-          statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Incomplete</span>';
+          statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Belum Terpenuhi</span>';
         }
       }
 
