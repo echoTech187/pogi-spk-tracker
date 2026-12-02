@@ -71,7 +71,7 @@ class EventController extends Controller
             ->leftJoin('institutions', 'doctors.primary_institution_id', '=', 'institutions.id')
             ->whereNull('doctors.deleted_at')
             ->whereNotNull('skp_entries.event_id')
-            ->where('skp_entries.status', 'DONE')
+            ->whereIn('skp_entries.status', ['NOT_SUBMITTED', 'SUBMITTED', 'PENDING', 'DONE'])
             ->when($branchId, fn($q) => $q->where('doctors.branch_id', $branchId))
             ->when($picUserId, fn($q) => $q->where('doctors.assigned_pic_id', $picUserId))
             ->select(
@@ -81,6 +81,7 @@ class EventController extends Controller
                 'doctors.npa_pogi as pogiId',
                 'provinces.name as province',
                 'institutions.name as institution',
+                DB::raw("CASE MAX(CASE skp_entries.status WHEN 'DONE' THEN 3 WHEN 'SUBMITTED' THEN 2 WHEN 'PENDING' THEN 2 ELSE 1 END) WHEN 3 THEN 'DONE' WHEN 2 THEN 'SUBMITTED' ELSE 'NOT_SUBMITTED' END as entry_status"),
                 DB::raw('MAX(skp_entries.credit_amount) as earned_credits')
             )
             ->groupBy(
@@ -99,7 +100,11 @@ class EventController extends Controller
         $events = $rawEvents->map(function ($e) use ($participantsByEvent, $registeredMap) {
             $domain = ucfirst(strtolower($e->category_domain ?: 'Pembelajaran'));
             $evParticipants = $participantsByEvent->get($e->id, collect());
-            $doneCount = $evParticipants->count();
+            $registeredCount = $evParticipants->count();
+            $doneCount = $evParticipants->where('entry_status', 'DONE')->count();
+            $summaryLabel = $registeredCount > 0
+                ? "{$registeredCount} terdaftar ({$doneCount} tuntas)"
+                : '0 peserta';
             return [
                 'id' => (string) $e->id,
                 'title' => $e->title,
@@ -112,14 +117,16 @@ class EventController extends Controller
                 'accreditation' => $e->kemenkes_accreditation_number ?: null,
                 'course_id' => $e->plataran_sehat_course_id ?: null,
                 'registrationStatus' => $registeredMap[$e->id] ?? null,
+                'registeredCount' => $registeredCount,
                 'doneCount' => $doneCount,
-                'doctors' => "{$doneCount} selesai",
+                'doctors' => $summaryLabel,
                 'participants' => $evParticipants->map(fn($p) => [
                     'id' => (string) $p->doctor_id,
                     'name' => $p->name,
                     'pogiId' => $p->pogiId ? (str_starts_with($p->pogiId, '#') ? $p->pogiId : "#{$p->pogiId}") : ('#POGI-' . substr((string) $p->doctor_id, 0, 8)),
                     'province' => $p->province ?: '-',
                     'institution' => $p->institution ?: '-',
+                    'status' => (string) ($p->entry_status ?? 'NOT_SUBMITTED'),
                     'credits' => (float) $p->earned_credits,
                 ])->values()->all(),
             ];

@@ -128,6 +128,15 @@ class DoctorPortalLoginTest extends TestCase
             $logoutRes->assertRedirect(route('doctor.login'));
             $this->assertGuest();
 
+            // Admin (B2B) viewing /events must see the registered doctor in participants
+            if ($sampleEvent) {
+                $superAdmin = User::where('role', 'SUPER_ADMIN')->first();
+                $adminEventsRes = $this->actingAs($superAdmin)->get('/events');
+                $adminEventsRes->assertStatus(200)
+                    ->assertSee('dr. B2C Portal Uji, Sp.OG');
+                $this->post('/logout');
+            }
+
             // 3. Login via Nomor STR + LMS password
             $strRes = $this->post('/doctor/login', [
                 'identifier' => $uniqueStr,

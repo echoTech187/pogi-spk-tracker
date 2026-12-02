@@ -70,7 +70,7 @@
                     <th class="py-3.5 px-4">Subbidang</th>
                     <th class="py-3.5 px-4">Penyelenggara / Lokasi</th>
                     <th class="py-3.5 px-4 text-center">Nilai SKP</th>
-                    <th class="py-3.5 px-4 text-center">Peserta Tuntas</th>
+                    <th class="py-3.5 px-4 text-center">Peserta / Terdaftar</th>
                     <th class="py-3.5 px-4 text-center">Status</th>
                     <th class="py-3.5 px-4 text-center">Aksi</th>
                   </tr>
@@ -694,9 +694,10 @@
       const doctors = (matchedEvent && Array.isArray(matchedEvent.participants))
         ? matchedEvent.participants
         : [];
+      const doneCnt = doctors.filter(d => String(d.status || '').toUpperCase() === 'DONE').length;
 
       if (titleEl) titleEl.innerText = 'Peserta: ' + title;
-      if (metaEl) metaEl.innerText = `Total ${doctors.length} Dokter Tuntas • Nilai Kredit: +${credits} SKP • Terverifikasi Plataran Sehat Kemenkes`;
+      if (metaEl) metaEl.innerText = `Total ${doctors.length} Peserta (${doneCnt} Tuntas) • Nilai Kredit: +${credits} SKP • Terakreditasi Plataran Sehat Kemenkes`;
       if (doctors.length === 0) {
         const emptyHtml = `
           <div class="py-12 px-4 text-center">
@@ -706,7 +707,7 @@
               </div>
               <div class="font-extrabold text-sm text-slate-800">Belum Ada Peserta Terdaftar</div>
               <p class="text-xs text-slate-500 leading-relaxed">
-                Belum ada dokter anggota POGI yang tercatat hadir atau berpartisipasi pada kegiatan ilmiah ini.
+                Belum ada dokter anggota POGI yang tercatat mendaftar atau berpartisipasi pada kegiatan ilmiah ini.
               </p>
             </div>
           </div>
@@ -718,19 +719,30 @@
           mobileList.innerHTML = emptyHtml;
         }
       } else {
+        const getParticipantBadge = (stRaw) => {
+          const st = String(stRaw || '').toUpperCase();
+          if (st === 'DONE') {
+            return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 shrink-0">Tuntas &amp; Disahkan</span>';
+          }
+          if (st === 'SUBMITTED' || st === 'PENDING') {
+            return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 shrink-0">Menunggu Verifikasi</span>';
+          }
+          return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-[#0f8b85] border border-teal-200 shrink-0">Terdaftar</span>';
+        };
+
         if (tbody) {
           tbody.innerHTML = doctors.map(d => `
             <tr class="hover:bg-slate-50 transition">
               <td class="py-2.5 px-3">
-                <div class="font-bold text-slate-900">${d.name}</div>
-                <div class="text-[10px] text-slate-400 font-mono">${d.pogiId || '-'}</div>
+                <div class="font-bold text-slate-900">${escapeEvHtml(d.name)}</div>
+                <div class="text-[10px] text-slate-400 font-mono">${escapeEvHtml(d.pogiId || '-')}</div>
               </td>
-              <td class="py-2.5 px-3 text-slate-600">${d.province || '-'}</td>
-              <td class="py-2.5 px-3 text-slate-600">${d.institution || d.hospital || '-'}</td>
+              <td class="py-2.5 px-3 text-slate-600">${escapeEvHtml(d.province || '-')}</td>
+              <td class="py-2.5 px-3 text-slate-600">${escapeEvHtml(d.institution || d.hospital || '-')}</td>
               <td class="py-2.5 px-3 text-center">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">Tuntas Hadir</span>
+                ${getParticipantBadge(d.status)}
               </td>
-              <td class="py-2.5 px-3 text-center font-black text-[#16b3ac]">+${credits} SKP</td>
+              <td class="py-2.5 px-3 text-center font-black text-[#16b3ac]">+${escapeEvHtml(credits)} SKP</td>
             </tr>
           `).join('');
         }
@@ -743,28 +755,28 @@
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-xl bg-emerald-50 text-[#16b3ac] font-black text-xs flex items-center justify-center shrink-0 border border-emerald-100">
-                      ${initial}
+                      ${escapeEvHtml(initial)}
                     </div>
                     <div class="min-w-0">
-                      <div class="font-bold text-slate-900 text-xs leading-snug">${d.name}</div>
-                      <div class="text-[10px] font-mono text-slate-400 mt-0.5">${d.pogiId || '-'}</div>
+                      <div class="font-bold text-slate-900 text-xs leading-snug">${escapeEvHtml(d.name)}</div>
+                      <div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeEvHtml(d.pogiId || '-')}</div>
                     </div>
                   </div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 shrink-0">Tuntas Hadir</span>
+                  ${getParticipantBadge(d.status)}
                 </div>
                 <div class="grid grid-cols-2 gap-2 text-[11px] pt-1.5 border-t border-slate-100">
                   <div>
                     <span class="text-slate-400 text-[10px] block">Provinsi Cabang</span>
-                    <span class="font-semibold text-slate-700 truncate block">${d.province || '-'}</span>
+                    <span class="font-semibold text-slate-700 truncate block">${escapeEvHtml(d.province || '-')}</span>
                   </div>
                   <div>
                     <span class="text-slate-400 text-[10px] block">Rumah Sakit / Faskes</span>
-                    <span class="font-semibold text-slate-700 truncate block">${d.institution || d.hospital || '-'}</span>
+                    <span class="font-semibold text-slate-700 truncate block">${escapeEvHtml(d.institution || d.hospital || '-')}</span>
                   </div>
                 </div>
                 <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
                   <span class="text-slate-400 text-[10px]">Perolehan Kredit</span>
-                  <span class="font-black text-[#16b3ac] text-xs">+${credits} SKP</span>
+                  <span class="font-black text-[#16b3ac] text-xs">+${escapeEvHtml(credits)} SKP</span>
                 </div>
               </div>
             `;

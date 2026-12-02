@@ -66,8 +66,8 @@ class LiveDatabaseSsrTest extends TestCase
         $events = collect($response->viewData('events'));
         $this->assertNotEmpty($events);
         $this->assertTrue(
-            $events->every(fn($ev) => ($ev['doneCount'] ?? 0) > 0 && count($ev['participants'] ?? []) === (int) $ev['doneCount']),
-            'Setiap event terakreditasi harus menampilkan jumlah peserta tuntas (> 0) sesuai skp_entries DONE.'
+            $events->every(fn($ev) => ($ev['doneCount'] ?? 0) > 0 && count($ev['participants'] ?? []) === (int) ($ev['registeredCount'] ?? $ev['doneCount'])),
+            'Setiap event terakreditasi harus menampilkan daftar peserta sesuai skp_entries terdaftar maupun tuntas.'
         );
     }
 
