@@ -295,7 +295,7 @@ class SipController extends Controller
         $appId = (string) Str::uuid();
         $code = sprintf('SIP-%s-%s', $now->format('Ym'), strtoupper(Str::random(4)));
         $skpVerified = strtoupper((string) $doctor->status) === 'COMPLETE';
-        $facility = trim((string) ($validated['facility_name'] ?? '')) ?: ($doctor->institution_name ?: 'RS Jejaring Obgyn');
+        $facility = trim((string) ($validated['facility_name'] ?? '')) ?: ($doctor->institution_name ?: '-');
 
         DB::table('sip_applications')->insert([
             'id' => $appId,
@@ -373,6 +373,26 @@ class SipController extends Controller
 
         $now = Carbon::now('Asia/Jakarta');
         $targetStage = $validated['stage'];
+        $currentStage = strtoupper((string) ($app->stage ?? 'PENGAJUAN'));
+
+        $currentStep = (int) (self::STAGES[$currentStage]['step'] ?? 1);
+        $targetStep = (int) (self::STAGES[$targetStage]['step'] ?? 1);
+
+        if ($targetStep !== $currentStep && $targetStep !== $currentStep + 1) {
+            return response()->json([
+                'success' => false,
+                'message' => "Transisi tahap SIP tidak valid: {$currentStage} tidak dapat langsung ke {$targetStage}. Harus berurutan sesuai alur kepatuhan.",
+            ], 422);
+        }
+
+        if (in_array($targetStage, ['REKOMENDASI_POGI', 'PROSES_DINKES_PTSP', 'SIP_TERBIT'], true)) {
+            if (strtoupper((string) ($doctor->status ?? 'INCOMPLETE')) !== 'COMPLETE') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Rekomendasi dan penerbitan SIP hanya dapat diproses jika kecukupan 160 SKP (3 ranah) dokter berstatus Memenuhi Syarat (COMPLETE).',
+                ], 422);
+            }
+        }
 
         $recNumber = trim((string) ($validated['recommendation_letter_number'] ?? $app->recommendation_letter_number ?? ''));
         $recIssuedAt = $app->recommendation_issued_at;

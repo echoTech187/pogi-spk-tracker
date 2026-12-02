@@ -81,7 +81,7 @@ class EventController extends Controller
                     'name' => $p->name,
                     'pogiId' => $p->pogiId ? (str_starts_with($p->pogiId, '#') ? $p->pogiId : "#{$p->pogiId}") : ('#POGI-' . substr((string) $p->doctor_id, 0, 8)),
                     'province' => $p->province ?: '-',
-                    'institution' => $p->institution ?: 'RS Jejaring POGI',
+                    'institution' => $p->institution ?: '-',
                     'credits' => (float) $p->earned_credits,
                 ])->values()->all(),
             ];

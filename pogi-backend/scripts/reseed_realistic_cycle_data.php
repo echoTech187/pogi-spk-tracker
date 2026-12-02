@@ -7,6 +7,10 @@
  */
 
 require __DIR__ . '/../vendor/autoload.php';
+if (!in_array('--allow-demo-seed', $argv ?? [], true)) {
+    fwrite(STDERR, "DIBATALKAN: Skrip demo dinonaktifkan untuk mode data riil. Jalankan dengan --allow-demo-seed hanya di lingkungan uji.\n");
+    exit(1);
+}
 $app = require __DIR__ . '/../bootstrap/app.php';
 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 

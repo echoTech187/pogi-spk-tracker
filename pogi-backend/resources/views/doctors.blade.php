@@ -853,6 +853,11 @@
         <label class="block font-bold text-slate-700 mb-1">Tautan Google Drive Bukti Fisik <span class="text-rose-600">*</span></label>
         <input id="quickUploadDriveUrl" type="url" required placeholder="https://drive.google.com/file/d/..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
       </div>
+
+      <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+        <input id="quickUploadSubmitNow" type="checkbox" checked class="w-4 h-4 rounded text-[#16b3ac] border-slate-300 focus:ring-[#16b3ac]" />
+        <span class="font-bold text-slate-700">Langsung ajukan untuk verifikasi</span>
+      </label>
     </div>
 
     <x-slot:footer>
@@ -1657,6 +1662,7 @@
                 ${item.drive_url ? `<a href="${escapeHtml(item.drive_url)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-[#16b3ac] hover:underline shrink-0">Lihat Berkas &rarr;</a>` : ''}
               </div>
               <div class="flex items-center gap-1.5">
+                <input id="verifyCredit-${escapeHtml(item.doc_id)}" type="number" step="0.5" min="0" max="160" value="${Number(item.credit || 0)}" title="Tetapkan / koreksi nilai kredit SKP" class="w-16 px-2 py-1 rounded-lg bg-white border border-amber-300 text-[10px] font-mono font-bold text-slate-900 shrink-0 focus:outline-none focus:ring-1 focus:ring-[#16b3ac]" />
                 <button type="button" onclick="handleInlineDocVerify('${escapeHtml(docId)}', '${escapeHtml(item.doc_id)}', 'DONE')"
                   class="flex-1 py-1 px-2 rounded-lg bg-[#16b3ac] hover:bg-[#129993] text-white text-[10px] font-extrabold transition cursor-pointer">
                   &check; Sahkan
@@ -1836,6 +1842,7 @@
       const category = document.getElementById('quickUploadCategory')?.value || 'Pembelajaran';
       const skpValue = Number(document.getElementById('quickUploadSkpValue')?.value || 0);
       const driveUrl = document.getElementById('quickUploadDriveUrl')?.value?.trim() || '';
+      const submitNow = document.getElementById('quickUploadSubmitNow')?.checked !== false;
 
       if (!filename || !driveUrl) {
         if (typeof showToast === 'function') showToast('Nama kegiatan dan tautan Google Drive wajib diisi.', 'warning');
@@ -1857,13 +1864,16 @@
             filename: filename,
             category: category,
             skp_value: skpValue,
-            google_drive_url: driveUrl
+            google_drive_url: driveUrl,
+            submit_now: submitNow
           })
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          doc.pendingCredits = Number((Number(doc.pendingCredits || 0) + skpValue).toFixed(1));
-          doc.lastActivity = 'Baru saja diunggah';
+          if (submitNow) {
+            doc.pendingCredits = Number((Number(doc.pendingCredits || 0) + skpValue).toFixed(1));
+          }
+          doc.lastActivity = submitNow ? 'Diajukan untuk verifikasi' : 'Disimpan sebagai draf';
           bumpMyActionCounters();
           invalidateWorkspaceCache();
           closeQuickUploadModal();
@@ -2188,6 +2198,14 @@
         reason = window.prompt('Alasan penolakan berkas (opsional):', 'Berkas tidak terbaca / tidak sesuai ranah SKP') ?? '';
       }
 
+      const payload = { status: targetStatus, reason };
+      if (targetStatus === 'DONE') {
+        const creditInput = document.getElementById(`verifyCredit-${docId}`);
+        if (creditInput && creditInput.value !== '') {
+          payload.verified_credit_amount = Number(creditInput.value);
+        }
+      }
+
       try {
         const res = await fetch(`/doctors/${encodeURIComponent(doctorId)}/documents/${encodeURIComponent(docId)}/status`, {
           method: 'POST',
@@ -2196,7 +2214,7 @@
             'Accept': 'application/json',
             'X-CSRF-TOKEN': '{{ csrf_token() }}'
           },
-          body: JSON.stringify({ status: targetStatus, reason })
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         if (!res.ok || !data.success) {
@@ -2397,27 +2415,27 @@
           'Accept': 'application/json'
         },
         body: JSON.stringify({
-          credit_amount: 4.5,
-          domain: 'PEMBELAJARAN',
-          description: 'Verifikasi Kredit SKP Pembelajaran'
+          description: 'Pengesahan berkas diajukan sesuai dokumen'
         })
       })
       .then(res => res.json())
       .then(data => {
         if (data.success) {
           const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === activeDoctorId);
-          if (doc) {
-            doc.pendingCredits = 0;
-            doc.pembelajaranCredits = (doc.pembelajaranCredits || 0) + 4.5;
-            doc.achievedCredits = (doc.achievedCredits || 0) + 4.5;
-            if (doc.achievedCredits >= (doc.targetCredits || 160)) {
-              doc.status = 'Complete';
-              doc.rawStatus = 'COMPLETE';
-            }
-            doc.lastActivity = 'Baru saja diverifikasi';
-            renderDoctorTable(currentFilteredDoctors, false);
+          if (doc && data.data) {
+            doc.achievedCredits = Number(data.data.totalCredits ?? doc.achievedCredits);
+            doc.pelayananCredits = Number(data.data.pelayanan ?? doc.pelayananCredits);
+            doc.pengabdianCredits = Number(data.data.pengabdian ?? doc.pengabdianCredits);
+            doc.pembelajaranCredits = Number(data.data.pembelajaran ?? doc.pembelajaranCredits);
+            doc.pendingCredits = Number(data.data.pendingCredits ?? 0);
+            doc.status = data.data.doctorStatus || doc.status;
+            doc.rawStatus = data.data.rawStatus || doc.rawStatus;
+            doc.lastActivity = data.data.timestamp || 'Baru saja diverifikasi';
           }
-          showToast('Kredit SKP Pembelajaran (+4.5 SKP) Berhasil Diverifikasi & Disimpan ke Database!', 'success');
+          invalidateWorkspaceCache();
+          renderAdminWorkAgenda();
+          renderDoctorTable(currentFilteredDoctors, false);
+          showToast(data.message || 'Berkas diajukan berhasil diverifikasi dan disinkronkan!', 'success');
         } else {
           showToast(data.message || 'Gagal memverifikasi kredit', 'error');
         }

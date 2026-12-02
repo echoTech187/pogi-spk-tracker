@@ -133,10 +133,13 @@ class DoctorLiveSyncTest extends TestCase
         $doctorId = $response->json('doctor.id');
         $this->assertNotNull($doctorId);
 
-        // Verify inserted in DB
+        // Verify inserted in DB without fabricated random identifiers
         $dbDoctor = DB::table('doctors')->where('id', $doctorId)->first();
         $this->assertNotNull($dbDoctor);
         $this->assertEquals($name, $dbDoctor->full_name);
+        $this->assertNull($dbDoctor->npa_pogi);
+        $this->assertNull($dbDoctor->sip_number);
+        $this->assertNull($dbDoctor->kemenkes_updated_at);
 
         // Verify SKP period created
         $dbPeriod = DB::table('doctor_skp_periods')->where('doctor_id', $doctorId)->first();
@@ -252,6 +255,8 @@ class DoctorLiveSyncTest extends TestCase
         $this->assertNotNull($dbDoc);
         $this->assertEquals($filename, $dbDoc->file_name);
         $this->assertEquals('https://drive.google.com/file/d/test-doc/view', $dbDoc->google_drive_url);
+        $this->assertNull($dbDoc->file_size_bytes);
+        $this->assertNull($dbDoc->storage_object_key);
 
         // ADMIN_PUSAT juga dapat mengunggah berkas bukti dokter
         $adminPusat = User::where('role', 'ADMIN_PUSAT')->first();
@@ -272,20 +277,34 @@ class DoctorLiveSyncTest extends TestCase
         $doctor = DB::table('doctors')->first();
         $this->assertNotNull($doctor);
 
-        $docId = (string) \Illuminate\Support\Str::uuid();
-        DB::table('doctor_documents')->insert([
-            'id' => $docId,
-            'doctor_id' => $doctor->id,
-            'skp_entry_id' => null,
-            'document_type' => 'SERTIFIKAT_PEMBELAJARAN',
-            'file_name' => 'Dokumen_Status_Test.pdf',
+        // 1. Upload draft document (NOT_SUBMITTED)
+        $uploadRes = $this->actingAs($admin)->postJson("/doctors/{$doctor->id}/documents", [
+            'filename' => 'Dokumen_Status_Test.pdf',
+            'category' => 'Pembelajaran',
+            'skp_value' => 2.0,
             'google_drive_url' => 'https://drive.google.com/test-doc',
-            'is_verified' => false,
-            'created_at' => now(),
+            'submit_now' => false,
         ]);
+        $uploadRes->assertStatus(200);
+        $docId = $uploadRes->json('document.id');
+        $entryId = $uploadRes->json('entry.id');
+        $this->assertNotNull($docId);
+        $this->assertNotNull($entryId);
 
+        // Direct NOT_SUBMITTED -> DONE must be rejected (422)
+        $this->actingAs($admin)->postJson("/doctors/{$doctor->id}/documents/{$docId}/status", [
+            'status' => 'DONE',
+        ])->assertStatus(422);
+
+        // 2. Submit draft: NOT_SUBMITTED -> SUBMITTED
+        $this->actingAs($admin)->postJson("/doctors/{$doctor->id}/documents/{$docId}/status", [
+            'status' => 'SUBMITTED',
+        ])->assertStatus(200);
+
+        // 3. Approve submitted document with verifier credit adjustment: SUBMITTED -> DONE
         $response = $this->actingAs($admin)->postJson("/doctors/{$doctor->id}/documents/{$docId}/status", [
             'status' => 'DONE',
+            'verified_credit_amount' => 4.0,
         ]);
 
         $response->assertStatus(200);
@@ -293,6 +312,19 @@ class DoctorLiveSyncTest extends TestCase
 
         $updatedDoc = DB::table('doctor_documents')->where('id', $docId)->first();
         $this->assertTrue((bool) $updatedDoc->is_verified);
+
+        $updatedEntry = DB::table('skp_entries')->where('id', $entryId)->first();
+        $this->assertEquals('DONE', $updatedEntry->status);
+        $this->assertEquals(4.0, (float) $updatedEntry->credit_amount);
+
+        $perfLog = DB::table('verifier_performance_logs')->where('document_id', $docId)->latest('created_at')->first();
+        $this->assertNotNull($perfLog);
+        $this->assertGreaterThanOrEqual(1, (int) $perfLog->turnaround_time_seconds);
+
+        // 4. Immutable DONE document cannot be changed again (422)
+        $this->actingAs($admin)->postJson("/doctors/{$doctor->id}/documents/{$docId}/status", [
+            'status' => 'REJECTED',
+        ])->assertStatus(422);
     }
 
     public function test_admin_cabang_cannot_verify_doctor_credits_or_modify_documents(): void

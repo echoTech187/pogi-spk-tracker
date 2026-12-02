@@ -1,5 +1,10 @@
 <?php
 
+if (!in_array('--allow-demo-seed', $argv ?? [], true)) {
+    fwrite(STDERR, "DIBATALKAN: Skrip demo dinonaktifkan untuk mode data riil. Jalankan dengan --allow-demo-seed hanya di lingkungan uji.\n");
+    exit(1);
+}
+
 require __DIR__ . '/../vendor/autoload.php';
 
 $app = require __DIR__ . '/../bootstrap/app.php';

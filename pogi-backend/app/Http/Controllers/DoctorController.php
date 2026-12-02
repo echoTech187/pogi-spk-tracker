@@ -146,25 +146,31 @@ class DoctorController extends Controller
             $achieved = (float) ($d->achieved_total_credits ?: 0.0);
             $pct = $target > 0 ? round(($achieved / $target) * 100, 1) : 0.0;
 
-            // Perhitungan Tahun Berjalan Siklus 5 Tahun
-            $startDate = !empty($d->start_date) ? Carbon::parse($d->start_date) : $now->copy()->subYears(4);
-            $endDate = !empty($d->end_date) ? Carbon::parse($d->end_date) : $startDate->copy()->addYears(5);
-            $elapsedMonths = (int) round(min(60, max(0, $startDate->diffInMonths($now))));
-            $currentYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
-
-            // Sisa bulan di tahun berjalan saat ini (maksimal 12 bulan)
-            $currentYearEndDate = $startDate->copy()->addYears($currentYear);
-            if ($currentYearEndDate->gt($endDate)) {
-                $currentYearEndDate = $endDate->copy();
+            // Perhitungan Tahun Berjalan Siklus 5 Tahun (hanya jika periode terdaftar)
+            $hasPeriod = !empty($d->start_date) && !empty($d->end_date);
+            $startDate = $hasPeriod ? Carbon::parse($d->start_date) : null;
+            $endDate = $hasPeriod ? Carbon::parse($d->end_date) : null;
+            if ($hasPeriod) {
+                $elapsedMonths = (int) round(min(60, max(0, $startDate->diffInMonths($now))));
+                $currentYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
+                $currentYearEndDate = $startDate->copy()->addYears($currentYear);
+                if ($currentYearEndDate->gt($endDate)) {
+                    $currentYearEndDate = $endDate->copy();
+                }
+                $rawRemainingMonths = max(0, $now->diffInMonths($currentYearEndDate));
+                $remainingMonths = (int) ceil($rawRemainingMonths);
+                $remainingMonthsLabel = $rawRemainingMonths <= 0
+                    ? '0 Bulan'
+                    : ((abs($rawRemainingMonths - round($rawRemainingMonths)) < 0.001)
+                        ? ((int) round($rawRemainingMonths)) . ' Bulan'
+                        : '< ' . ((int) ceil($rawRemainingMonths)) . ' Bulan');
+                $yearPeriodLabel = $startDate->format('Y') . '–' . $endDate->format('Y');
+            } else {
+                $currentYear = null;
+                $remainingMonths = 0;
+                $remainingMonthsLabel = '-';
+                $yearPeriodLabel = '-';
             }
-            $rawRemainingMonths = max(0, $now->diffInMonths($currentYearEndDate));
-            $remainingMonths = (int) ceil($rawRemainingMonths);
-            $remainingMonthsLabel = $rawRemainingMonths <= 0 
-                ? '0 Bulan' 
-                : ((abs($rawRemainingMonths - round($rawRemainingMonths)) < 0.001) 
-                    ? ((int) round($rawRemainingMonths)) . ' Bulan' 
-                    : '< ' . ((int) ceil($rawRemainingMonths)) . ' Bulan');
-            $yearPeriodLabel = $startDate->format('Y') . '–' . $endDate->format('Y');
 
             // Inisial nama dokter
             $words = explode(' ', preg_replace('/^(dr\.|drg\.|Prof\.|Sp\.OG|\,)/i', '', $d->full_name));
@@ -218,11 +224,11 @@ class DoctorController extends Controller
 
             return [
                 'id' => (string) $d->id,
-                'pogiId' => $d->npa_pogi ? (str_starts_with($d->npa_pogi, '#') ? $d->npa_pogi : "#{$d->npa_pogi}") : "#POGI-" . substr($d->id, 0, 8),
+                'pogiId' => $d->npa_pogi ? (str_starts_with($d->npa_pogi, '#') ? $d->npa_pogi : "#{$d->npa_pogi}") : '-',
                 'name' => $d->full_name,
                 'specialization' => $d->specialization_title ?: 'Spesialis Obstetri & Ginekologi',
                 'initials' => $initials,
-                'nik' => $d->nik_hash ? ('32' . substr($d->nik_hash, 0, 14)) : ($d->str_number ?: '-'),
+                'nik' => '-',
                 'strNumber' => $d->str_number ?: '-',
                 'sipNumber' => $d->sip_number ?: '-',
                 'sipExpiry' => $d->sip_expiry_date ? Carbon::parse($d->sip_expiry_date)->format('d M Y') : '-',
@@ -231,9 +237,9 @@ class DoctorController extends Controller
                 'sipDaysLeft' => $sipDaysLeft,
                 'email' => $d->email ?: '-',
                 'phone' => $d->whatsapp_number ?: '-',
-                'hospital' => $d->institution_name ?: 'RS Jejaring POGI',
-                'institution' => $d->institution_name ?: 'RS Jejaring POGI',
-                'branch' => $d->branch_name ?: 'Cabang POGI',
+                'hospital' => $d->institution_name ?: '-',
+                'institution' => $d->institution_name ?: '-',
+                'branch' => $d->branch_name ?: '-',
                 'branchId' => $d->branch_id,
                 'province' => $d->province_name ?: '-',
                 'provinceId' => $d->province_id,
@@ -241,17 +247,17 @@ class DoctorController extends Controller
                 'assignedPicId' => $d->assigned_pic_id,
                 'status' => $cleanStatus,
                 'rawStatus' => $d->status ?: 'INCOMPLETE',
-                'startDate' => $startDate->format('d M Y'),
-                'endDate' => $endDate->format('d M Y'),
+                'startDate' => $startDate ? $startDate->format('d M Y') : '-',
+                'endDate' => $endDate ? $endDate->format('d M Y') : '-',
                 'currentYear' => $currentYear,
-                'currentYearLabel' => "Tahun ke-{$currentYear}",
+                'currentYearLabel' => $currentYear ? "Tahun ke-{$currentYear}" : '-',
                 'remainingMonths' => $remainingMonths,
                 'remainingMonthsLabel' => $remainingMonthsLabel,
                 'cyclePeriodLabel' => $yearPeriodLabel,
                 'achievedCredits' => $achieved,
                 'targetCredits' => $target,
                 'progressPct' => $pct,
-                'q4Credits' => round($achieved * 0.25, 1),
+                'q4Credits' => $achieved,
                 'pendingCredits' => (float) ($d->pending_credits ?? 0),
                 'pelayananCredits' => (float) ($d->achieved_pelayanan_credits ?: 0),
                 'pengabdianCredits' => (float) ($d->achieved_pengabdian_credits ?: 0),
@@ -260,9 +266,9 @@ class DoctorController extends Controller
                 'targetPengabdianCredits' => (float) ($d->target_pengabdian_credits ?: $regulationSettings->target_pengabdian_credits),
                 'targetPembelajaranCredits' => (float) ($d->target_pembelajaran_credits ?: $regulationSettings->target_pembelajaran_credits),
                 'targetFlexibilityCredits' => 0.0,
-                'lastActivity' => $d->kemenkes_updated_at ? Carbon::parse($d->kemenkes_updated_at)->format('d M Y, H.i') : Carbon::now()->format('d M Y, H.i'),
-                'dashboardUpdatedAt' => $d->dashboard_updated_at ? Carbon::parse($d->dashboard_updated_at)->format('d M Y H:i') : Carbon::now()->format('d M Y H:i'),
-                'kemenkesUpdatedAt' => $d->kemenkes_updated_at ? Carbon::parse($d->kemenkes_updated_at)->format('d M Y H:i') : Carbon::now()->format('d M Y H:i'),
+                'lastActivity' => $d->kemenkes_updated_at ? Carbon::parse($d->kemenkes_updated_at)->format('d M Y, H.i') : '-',
+                'dashboardUpdatedAt' => $d->dashboard_updated_at ? Carbon::parse($d->dashboard_updated_at)->format('d M Y H:i') : '-',
+                'kemenkesUpdatedAt' => $d->kemenkes_updated_at ? Carbon::parse($d->kemenkes_updated_at)->format('d M Y H:i') : '-',
             ];
         })->values()->all();
 
@@ -450,7 +456,7 @@ class DoctorController extends Controller
                         default => 'Pembelajaran',
                     };
 
-                    $internalDate = $doc->created_at ? Carbon::parse($doc->created_at)->format('d M Y, H.i') . ' WIB' : '17 Nov 2026, 09.15 WIB';
+                    $internalDate = $doc->created_at ? Carbon::parse($doc->created_at)->format('d M Y, H.i') . ' WIB' : '-';
                     $kemenkesDate = $doc->verified_at ? Carbon::parse($doc->verified_at)->format('d M Y, H.i') . ' WIB' : ($doc->is_verified ? Carbon::parse($doc->created_at)->format('d M Y, H.i') . ' WIB' : 'Menunggu Sinkronisasi');
                     $cycleYear = $computeCycleYear($doc->entry_activity_date ?: $doc->created_at);
 
@@ -464,7 +470,7 @@ class DoctorController extends Controller
                         'skpValue' => (float) ($doc->credit_amount ?: 0),
                         'status' => $status,
                         'driveUrl' => $doc->google_drive_url,
-                        'size' => $doc->file_size_bytes ? round($doc->file_size_bytes / 1048576, 1) . ' MB' : ($doc->google_drive_url ? 'Google Drive Cloud' : '1.8 MB'),
+                        'size' => $doc->file_size_bytes ? round($doc->file_size_bytes / 1048576, 1) . ' MB' : ($doc->google_drive_url ? 'Tautan Google Drive' : '-'),
                         'uploadedInternal' => $internalDate,
                         'uploadedKemenkes' => $kemenkesDate,
                         'createdAt' => $doc->created_at ? Carbon::parse($doc->created_at)->format('d M Y') : '-',
@@ -842,12 +848,17 @@ class DoctorController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'str' => 'required|string|max:100',
+            'npa_pogi' => 'nullable|string|max:50',
+            'nik' => 'nullable|string|max:64',
+            'sip_number' => 'nullable|string|max:50',
+            'sip_expiry_date' => 'nullable|string|max:50',
             'phone' => 'nullable|string|max:50',
             'province' => 'nullable|string|max:100',
             'branch_id' => 'nullable|string|max:100',
             'institution' => 'nullable|string|max:255',
             'assigned_to' => 'nullable|string|max:100',
-            'email' => 'nullable|string|max:150',
+            'assigned_pic_id' => 'nullable|string|max:100',
+            'email' => 'nullable|email|max:150',
             'status' => 'nullable|string|max:50',
             'period_start' => 'nullable|string|max:50',
             'period_end' => 'nullable|string|max:50',
@@ -859,58 +870,91 @@ class DoctorController extends Controller
         $doctorId = (string) Str::uuid();
 
         // Resolve branch / province
-        $province = DB::table('provinces')->where('name', 'like', '%' . $request->input('province') . '%')->first();
-        $branch = DB::table('pogi_branches')->where('province_id', $province?->id)->first()
-            ?? DB::table('pogi_branches')->first();
-
-        // Resolve institution
-        $institution = DB::table('institutions')->where('name', 'like', '%' . $request->input('institution') . '%')->first();
-
-        // Resolve PIC: hanya boleh ADMIN_POGI
-        $pic = DB::table('users')
-            ->where('role', 'ADMIN_POGI')
-            ->where('is_active', true)
-            ->where('full_name', 'like', '%' . $request->input('assigned_to') . '%')
-            ->first()
-            ?? DB::table('users')->where('role', 'ADMIN_POGI')->where('is_active', true)->first();
-
-        $randomNpa = '#POGI-2026-' . rand(2000, 9999);
-
-        $rawNik = (string) ($request->input('nik') ?: $request->input('str'));
-
-        $phone = $request->input('phone') ?: '+6281200000000';
-        $phone = trim($phone);
-        if (str_starts_with($phone, '0')) {
-            $phone = '+62' . substr($phone, 1);
-        } elseif (!str_starts_with($phone, '+')) {
-            $phone = '+62' . $phone;
+        $province = $request->filled('province')
+            ? DB::table('provinces')->where('name', 'like', '%' . $request->input('province') . '%')->first()
+            : null;
+        $branch = null;
+        if ($request->filled('branch_id')) {
+            $branch = DB::table('pogi_branches')->where('id', $request->input('branch_id'))->first();
+        }
+        if (!$branch && $province) {
+            $branch = DB::table('pogi_branches')->where('province_id', $province->id)->first();
+        }
+        if (!$branch) {
+            $branch = DB::table('pogi_branches')->first();
         }
 
+        // Resolve institution
+        $institution = $request->filled('institution')
+            ? DB::table('institutions')->where('name', 'like', '%' . $request->input('institution') . '%')->first()
+            : null;
+
+        // Resolve PIC: hanya boleh ADMIN_POGI
+        $pic = null;
+        if ($request->filled('assigned_pic_id')) {
+            $pic = DB::table('users')
+                ->where('role', 'ADMIN_POGI')
+                ->where('is_active', true)
+                ->where('id', $request->input('assigned_pic_id'))
+                ->first();
+        } elseif ($request->filled('assigned_to')) {
+            $pic = DB::table('users')
+                ->where('role', 'ADMIN_POGI')
+                ->where('is_active', true)
+                ->where('full_name', 'like', '%' . $request->input('assigned_to') . '%')
+                ->first();
+        }
+
+        $npaPogi = $request->filled('npa_pogi') ? trim((string) $request->input('npa_pogi')) : null;
+        $sipNumber = $request->filled('sip_number') ? trim((string) $request->input('sip_number')) : null;
+        $sipExpiryDate = null;
+        if ($request->filled('sip_expiry_date')) {
+            try {
+                $sipExpiryDate = Carbon::parse($request->input('sip_expiry_date'))->toDateString();
+            } catch (\Throwable $e) {
+                $sipExpiryDate = null;
+            }
+        }
+
+        $rawNik = trim((string) ($request->input('nik') ?? ''));
+
+        $phone = $request->filled('phone') ? trim((string) $request->input('phone')) : null;
+        if ($phone !== null && $phone !== '') {
+            if (str_starts_with($phone, '0')) {
+                $phone = '+62' . substr($phone, 1);
+            } elseif (!str_starts_with($phone, '+')) {
+                $phone = '+62' . $phone;
+            }
+        } else {
+            $phone = null;
+        }
+
+        $email = $request->filled('email') ? trim((string) $request->input('email')) : null;
         $lmsUser = $request->input('plataran_sehat_username') ?: $request->input('lms_username');
         $lmsPass = $request->input('plataran_sehat_password') ?: $request->input('lms_password');
 
         DB::table('doctors')->insert([
             'id' => $doctorId,
             'user_id' => null,
-            'npa_pogi' => $randomNpa,
+            'npa_pogi' => $npaPogi,
             'full_name' => $request->input('name'),
             'specialization_title' => 'Sp.OG',
-            'nik_encrypted' => NikCipher::encrypt($rawNik),
-            'nik_hash' => NikCipher::hash($rawNik),
+            'nik_encrypted' => $rawNik !== '' ? NikCipher::encrypt($rawNik) : null,
+            'nik_hash' => $rawNik !== '' ? NikCipher::hash($rawNik) : null,
             'str_number' => $request->input('str'),
-            'sip_number' => 'SIP.01.2026/' . rand(1000, 9999),
-            'sip_expiry_date' => Carbon::now()->addYears(5)->toDateString(),
-            'email' => $request->input('email') ?: (Str::slug($request->input('name')) . '@pogi.or.id'),
+            'sip_number' => $sipNumber,
+            'sip_expiry_date' => $sipExpiryDate,
+            'email' => $email,
             'whatsapp_number' => $phone,
             'branch_id' => $request->input('branch_id') ?: $branch?->id,
-            'province_id' => $province?->id ?? '31',
+            'province_id' => $province?->id ?? ($branch?->province_id ?? '31'),
             'primary_institution_id' => $institution?->id,
             'assigned_pic_id' => $pic?->id,
             'plataran_sehat_username' => $lmsUser ? trim($lmsUser) : null,
             'plataran_sehat_pass_encrypted' => $lmsPass ? Crypt::encryptString(trim($lmsPass)) : null,
-            'status' => in_array($request->input('status'), ['ACTIVE', 'INACTIVE', 'COMPLETE', 'INCOMPLETE', 'PENDING_REVIEW']) ? $request->input('status') : 'INCOMPLETE',
+            'status' => 'INCOMPLETE',
             'dashboard_updated_at' => $now,
-            'kemenkes_updated_at' => $now,
+            'kemenkes_updated_at' => null,
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -924,9 +968,9 @@ class DoctorController extends Controller
             $startDate = $now->copy()->startOfYear()->toDateString();
         }
         try {
-            $endDate = $periodEndVal ? Carbon::parse($periodEndVal)->toDateString() : $now->copy()->addYears(5)->endOfYear()->toDateString();
+            $endDate = $periodEndVal ? Carbon::parse($periodEndVal)->toDateString() : Carbon::parse($startDate)->addYears(5)->toDateString();
         } catch (\Throwable $e) {
-            $endDate = $now->copy()->addYears(5)->endOfYear()->toDateString();
+            $endDate = Carbon::parse($startDate)->addYears(5)->toDateString();
         }
 
         $regSettings = SkpRegulationSetting::getActiveSettings();
@@ -960,11 +1004,11 @@ class DoctorController extends Controller
             'doctor' => [
                 'id' => $doctorId,
                 'name' => $request->input('name'),
-                'pogiId' => $randomNpa,
+                'pogiId' => $npaPogi ?: '-',
                 'strNumber' => $request->input('str'),
-                'hospital' => $institution?->name ?? 'RS Jejaring POGI',
-                'province' => $province?->name ?? 'DKI Jakarta',
-                'assignedTo' => $pic?->full_name ?? 'Siti Rahma',
+                'hospital' => $institution?->name ?? '-',
+                'province' => $province?->name ?? '-',
+                'assignedTo' => $pic?->full_name ?? 'Belum Ditentukan',
                 'status' => 'Incomplete',
             ],
         ]);
@@ -1064,10 +1108,31 @@ class DoctorController extends Controller
 
         $now = Carbon::now();
 
-        // 1. Update pending SKP entries to DONE (hanya entri yang diajukan dengan berkas bukti)
-        DB::table('skp_entries')
+        $submittedEntries = DB::table('skp_entries')
             ->where('doctor_id', $id)
             ->whereIn('status', ['SUBMITTED', 'PENDING'])
+            ->select('id', 'created_at', 'updated_at')
+            ->get();
+
+        if ($submittedEntries->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'status' => 'error',
+                'message' => 'Tidak ada berkas berstatus Diajukan yang menunggu verifikasi.',
+            ], 422);
+        }
+
+        $entryIds = $submittedEntries->pluck('id')->all();
+        $oldestSubmittedAt = $submittedEntries
+            ->map(fn($e) => Carbon::parse($e->updated_at ?? $e->created_at ?? $now))
+            ->sort()
+            ->first();
+        $turnaroundSeconds = max(1, (int) $oldestSubmittedAt->diffInSeconds($now));
+
+        // 1. Update ONLY submitted/pending SKP entries to DONE (never auto-verify NOT_SUBMITTED drafts)
+        DB::table('skp_entries')
+            ->where('doctor_id', $id)
+            ->whereIn('id', $entryIds)
             ->update([
                 'status' => 'DONE',
                 'verified_by_user_id' => $user->id,
@@ -1075,9 +1140,10 @@ class DoctorController extends Controller
                 'updated_at' => $now,
             ]);
 
-        // 2. Update unverified doctor_documents
+        // 2. Update only doctor_documents linked to those submitted SKP entries
         DB::table('doctor_documents')
             ->where('doctor_id', $id)
+            ->whereIn('skp_entry_id', $entryIds)
             ->where('is_verified', false)
             ->update([
                 'is_verified' => true,
@@ -1088,13 +1154,13 @@ class DoctorController extends Controller
         // 3. Recalculate SKP Period totals & update status + logs
         $recalc = $this->recalculateDoctorSkpState($id, $now);
 
-        // 5. Log activity
+        // 5. Log activity with real turnaround time
         DB::table('verifier_performance_logs')->insert([
             'id' => (string) Str::uuid(),
             'verifier_user_id' => $user->id,
             'doctor_id' => $id,
             'action_type' => 'DOCUMENT_VERIFIED',
-            'turnaround_time_seconds' => rand(180, 420),
+            'turnaround_time_seconds' => $turnaroundSeconds,
             'created_at' => $now,
         ]);
 
@@ -1149,6 +1215,7 @@ class DoctorController extends Controller
             'google_drive_url' => 'required|url',
             'doc_req_code' => 'nullable|string|max:50',
             'doc_req_name' => 'nullable|string|max:255',
+            'submit_now' => 'nullable|boolean',
         ], [
             'google_drive_url.required' => 'Tautan Google Drive wajib diisi sesuai kebijakan Anti-Storage Bloat (RULES.md Bab 8).',
             'google_drive_url.url' => 'Format tautan Google Drive tidak valid.',
@@ -1159,6 +1226,7 @@ class DoctorController extends Controller
         $skpValue = (float) ($request->input('skp_value') ?: 0);
         $docReqCode = $request->input('doc_req_code');
         $docReqName = $request->input('doc_req_name');
+        $entryStatus = $request->boolean('submit_now') ? 'SUBMITTED' : 'NOT_SUBMITTED';
         
         $entryTitle = $docReqCode 
             ? "[{$docReqCode}] " . ($docReqName ?: 'Pemenuhan Dokumen') . ": " . $request->input('filename')
@@ -1210,7 +1278,7 @@ class DoctorController extends Controller
             'title' => $entryTitle,
             'activity_date' => $now->toDateString(),
             'credit_amount' => $skpValue,
-            'status' => 'NOT_SUBMITTED',
+            'status' => $entryStatus,
             'verified_by_user_id' => null,
             'verified_at' => null,
             'rejection_reason' => null,
@@ -1218,7 +1286,7 @@ class DoctorController extends Controller
             'updated_at' => $now,
         ]);
 
-        // 2. Insert Doctor Document
+        // 2. Insert Doctor Document (URL-only storage; binary metadata remains null)
         $docId = (string) Str::uuid();
         $driveUrl = (string) $request->input('google_drive_url');
         $docType = $docReqCode ?: ('SERTIFIKAT_' . $domain);
@@ -1229,11 +1297,11 @@ class DoctorController extends Controller
             'document_type' => $docType,
             'file_name' => $request->input('filename'),
             'google_drive_url' => $driveUrl,
-            'file_size_bytes' => 1887436,
+            'file_size_bytes' => null,
             'mime_type' => 'application/pdf',
             'storage_bucket' => 'google-drive',
-            'storage_object_key' => 'pogi-medcred-vault/doctors/' . substr($id, 0, 8) . '/' . $request->input('filename'),
-            'sha256_checksum' => hash('sha256', $request->input('filename') . $now->timestamp),
+            'storage_object_key' => null,
+            'sha256_checksum' => hash('sha256', $driveUrl),
             'is_verified' => false,
             'verified_by_user_id' => null,
             'verified_at' => null,
@@ -1247,6 +1315,29 @@ class DoctorController extends Controller
             'updated_at' => $now,
         ]);
 
+        if ($entryStatus === 'SUBMITTED') {
+            $this->recalculateDoctorSkpState($id, $now);
+        }
+
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $user->id,
+            'action' => 'UPLOAD_DOCUMENT',
+            'entity_name' => 'doctor_documents',
+            'entity_id' => $docId,
+            'new_values' => json_encode([
+                'doctor_id' => $id,
+                'file_name' => $request->input('filename'),
+                'domain' => $domain,
+                'credit_amount' => $skpValue,
+                'google_drive_url' => $driveUrl,
+                'status' => $entryStatus,
+            ]),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => $now,
+        ]);
+
         $cycleYearNow = 1;
         if (!empty($period->start_date)) {
             $periodStart = Carbon::parse($period->start_date);
@@ -1258,7 +1349,9 @@ class DoctorController extends Controller
         return response()->json([
             'success' => true,
             'status' => 'success',
-            'message' => 'Berkas berhasil disimpan ke Object Storage dan dicatat ke basis data!',
+            'message' => $entryStatus === 'SUBMITTED'
+                ? 'Tautan bukti SKP berhasil disimpan dan diajukan untuk verifikasi.'
+                : 'Tautan bukti SKP berhasil disimpan sebagai draf.',
             'entry' => [
                 'id' => $entryId,
                 'title' => $entryTitle,
@@ -1267,7 +1360,7 @@ class DoctorController extends Controller
                 'cycle_year' => $cycleYearNow,
                 'credit' => $skpValue,
                 'credits' => $skpValue,
-                'status' => 'PENDING',
+                'status' => $entryStatus,
             ],
             'document' => [
                 'id' => $docId,
@@ -1278,35 +1371,70 @@ class DoctorController extends Controller
                 'cycle_year' => $cycleYearNow,
                 'skpValue' => $skpValue,
                 'driveUrl' => $driveUrl,
-                'size' => '1.8 MB',
-                'status' => 'NOT_SUBMITTED',
+                'size' => null,
+                'status' => $entryStatus,
                 'uploadedInternal' => $now->format('d M Y, H.i') . ' WIB',
-                'uploadedKemenkes' => 'Menunggu Sinkronisasi',
+                'uploadedKemenkes' => 'Menunggu Verifikasi',
                 'doc_req_code' => $docReqCode,
             ],
         ]);
     }
 
     /**
-     * Ubah status siklus verifikasi dokumen dokter di database.
+     * Ubah status siklus verifikasi dokumen dokter di database sesuai alur kepatuhan.
      */
     public function updateDocumentStatus(Request $request, string $id, string $docId): JsonResponse
     {
         $user = Auth::user();
-        if (!$user || !in_array(strtoupper($user->role), ['SUPER_ADMIN', 'ADMIN_POGI'])) {
+        $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+        if (!$user || !in_array($roleVal, ['SUPER_ADMIN', 'ADMIN_POGI', 'ADMIN_PUSAT', 'USER_DOKTER', 'DOKTER'], true)) {
             return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak.'], 403);
         }
 
         $request->validate([
             'status' => 'required|string|in:NOT_SUBMITTED,SUBMITTED,DONE,REJECTED',
+            'verified_credit_amount' => 'nullable|numeric|min:0|max:160',
+            'reason' => 'nullable|string|max:500',
         ]);
 
-        $status = $request->input('status');
+        $status = strtoupper((string) $request->input('status'));
         $now = Carbon::now();
 
-        $doc = DB::table('doctor_documents')->where('id', $docId)->where('doctor_id', $id)->first();
+        $doctor = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
+        if (!$doctor) {
+            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Dokter tidak ditemukan.'], 404);
+        }
+
+        $isDoctorUser = in_array($roleVal, ['USER_DOKTER', 'DOKTER'], true);
+        if ($isDoctorUser) {
+            $ownsDoctor = ($doctor->user_id && $doctor->user_id === $user->id)
+                || ($doctor->email && strcasecmp((string) $doctor->email, (string) $user->email) === 0);
+            if (!$ownsDoctor || $status !== 'SUBMITTED') {
+                return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak: Dokter hanya berwenang mengajukan berkas miliknya sendiri.'], 403);
+            }
+        } elseif (in_array($status, ['DONE', 'REJECTED'], true) && !in_array($roleVal, ['SUPER_ADMIN', 'ADMIN_POGI'], true)) {
+            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak: Hanya Super Admin atau Admin POGI yang berwenang mengesahkan atau menolak berkas.'], 403);
+        }
+
+        $doc = DB::table('doctor_documents')->where('id', $docId)->where('doctor_id', $id)->whereNull('deleted_at')->first();
         if (!$doc) {
             return response()->json(['success' => false, 'status' => 'error', 'message' => 'Dokumen tidak ditemukan.'], 404);
+        }
+
+        $entry = $doc->skp_entry_id ? DB::table('skp_entries')->where('id', $doc->skp_entry_id)->first() : null;
+        $currentStatus = strtoupper((string) ($entry?->status ?? ($doc->is_verified ? 'DONE' : 'NOT_SUBMITTED')));
+
+        if ($currentStatus === 'DONE') {
+            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Dokumen yang sudah disahkan (DONE) bersifat final dan tidak dapat diubah kembali.'], 422);
+        }
+        if ($currentStatus === 'NOT_SUBMITTED' && $status !== 'SUBMITTED') {
+            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Berkas masih berstatus Draf dan harus diajukan (SUBMITTED) sebelum diverifikasi.'], 422);
+        }
+        if ($currentStatus === 'REJECTED' && $status !== 'SUBMITTED') {
+            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Berkas yang ditolak harus diajukan ulang (SUBMITTED) terlebih dahulu.'], 422);
+        }
+        if (in_array($currentStatus, ['SUBMITTED', 'PENDING'], true) && !in_array($status, ['DONE', 'REJECTED'], true)) {
+            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Berkas yang telah diajukan hanya dapat disahkan (DONE) atau ditolak (REJECTED).'], 422);
         }
 
         $isVerified = ($status === 'DONE');
@@ -1316,25 +1444,36 @@ class DoctorController extends Controller
             'verified_at' => $isVerified ? $now : null,
         ]);
 
+        $oldCredit = $entry ? (float) $entry->credit_amount : null;
+        $newCredit = $oldCredit;
         if ($doc->skp_entry_id) {
-            DB::table('skp_entries')->where('id', $doc->skp_entry_id)->update([
+            $entryUpdate = [
                 'status' => $status,
                 'verified_by_user_id' => $isVerified ? $user->id : null,
                 'verified_at' => $isVerified ? $now : null,
                 'rejection_reason' => $status === 'REJECTED' ? ($request->input('reason') ?: 'Ditolak oleh Admin Verifikator') : null,
                 'updated_at' => $now,
-            ]);
+            ];
+            if ($isVerified && $request->filled('verified_credit_amount')) {
+                $newCredit = round((float) $request->input('verified_credit_amount'), 2);
+                $entryUpdate['credit_amount'] = $newCredit;
+            }
+            DB::table('skp_entries')->where('id', $doc->skp_entry_id)->update($entryUpdate);
         }
 
         $recalc = $this->recalculateDoctorSkpState($id, $now);
 
         if (in_array($status, ['DONE', 'REJECTED'], true)) {
+            $submittedAt = Carbon::parse($entry?->updated_at ?? $doc->created_at ?? $now);
+            $turnaroundSeconds = max(1, (int) $submittedAt->diffInSeconds($now));
+
             DB::table('verifier_performance_logs')->insert([
                 'id' => (string) Str::uuid(),
                 'verifier_user_id' => $user->id,
                 'doctor_id' => $id,
+                'document_id' => $docId,
                 'action_type' => $status === 'DONE' ? 'DOCUMENT_VERIFIED' : 'DOCUMENT_REJECTED',
-                'turnaround_time_seconds' => rand(90, 300),
+                'turnaround_time_seconds' => $turnaroundSeconds,
                 'created_at' => $now,
             ]);
             DB::table('audit_logs')->insert([
@@ -1343,11 +1482,34 @@ class DoctorController extends Controller
                 'action' => $status === 'DONE' ? 'VERIFY_DOCUMENT_INLINE' : 'REJECT_DOCUMENT_INLINE',
                 'entity_name' => 'doctor_documents',
                 'entity_id' => $docId,
+                'old_values' => json_encode([
+                    'status' => $currentStatus,
+                    'credit_amount' => $oldCredit,
+                ]),
                 'new_values' => json_encode([
                     'doctor_id' => $id,
                     'file_name' => $doc->file_name,
                     'status' => $status,
+                    'old_credit' => $oldCredit,
+                    'new_credit' => $newCredit,
                     'total_credits' => $recalc['totalCredits'],
+                ]),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => $now,
+            ]);
+        } elseif ($status === 'SUBMITTED') {
+            DB::table('audit_logs')->insert([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user->id,
+                'action' => 'SUBMIT_DOCUMENT',
+                'entity_name' => 'doctor_documents',
+                'entity_id' => $docId,
+                'old_values' => json_encode(['status' => $currentStatus]),
+                'new_values' => json_encode([
+                    'doctor_id' => $id,
+                    'file_name' => $doc->file_name,
+                    'status' => 'SUBMITTED',
                 ]),
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
@@ -1602,40 +1764,45 @@ class DoctorController extends Controller
                 'id' => $p->id,
                 'name' => $p->full_name,
                 'status' => $p->status,
-                'hospital' => $p->hospital ?: 'RS Jejaring POGI',
+                'hospital' => $p->hospital ?: '-',
             ]);
 
-        $pendingItems = DB::table('doctor_documents as dd')
-            ->join('skp_entries as se', 'dd.skp_entry_id', '=', 'se.id')
-            ->leftJoin('event_categories as ec', 'se.category_id', '=', 'ec.id')
-            ->where('dd.doctor_id', $id)
-            ->whereNull('dd.deleted_at')
-            ->whereIn('se.status', ['PENDING', 'SUBMITTED', 'NOT_SUBMITTED'])
-            ->select(
-                'dd.id as doc_id',
-                'dd.file_name',
-                'dd.google_drive_url',
-                'dd.created_at as doc_created_at',
-                'se.id as entry_id',
-                'se.title',
-                'se.credit_amount',
-                'se.status as entry_status',
-                'se.domain',
-                'ec.domain as category_domain'
-            )
-            ->orderByDesc('dd.created_at')
-            ->get()
-            ->map(fn($p) => [
-                'doc_id' => $p->doc_id,
-                'entry_id' => $p->entry_id,
-                'title' => $p->title ?: $p->file_name,
-                'file_name' => $p->file_name,
-                'drive_url' => $p->google_drive_url,
-                'credit' => (float) $p->credit_amount,
-                'domain' => $p->domain ?: ($p->category_domain ?: 'PEMBELAJARAN'),
-                'status' => $p->entry_status,
-                'uploaded_at' => $p->doc_created_at ? Carbon::parse($p->doc_created_at)->format('d M Y') : '-',
-            ]);
+        $buildDocQueueItems = static function (array $statuses) use ($id) {
+            return DB::table('doctor_documents as dd')
+                ->join('skp_entries as se', 'dd.skp_entry_id', '=', 'se.id')
+                ->leftJoin('event_categories as ec', 'se.category_id', '=', 'ec.id')
+                ->where('dd.doctor_id', $id)
+                ->whereNull('dd.deleted_at')
+                ->whereIn('se.status', $statuses)
+                ->select(
+                    'dd.id as doc_id',
+                    'dd.file_name',
+                    'dd.google_drive_url',
+                    'dd.created_at as doc_created_at',
+                    'se.id as entry_id',
+                    'se.title',
+                    'se.credit_amount',
+                    'se.status as entry_status',
+                    'se.domain',
+                    'ec.domain as category_domain'
+                )
+                ->orderByDesc('dd.created_at')
+                ->get()
+                ->map(fn($p) => [
+                    'doc_id' => $p->doc_id,
+                    'entry_id' => $p->entry_id,
+                    'title' => $p->title ?: $p->file_name,
+                    'file_name' => $p->file_name,
+                    'drive_url' => $p->google_drive_url,
+                    'credit' => (float) $p->credit_amount,
+                    'domain' => $p->domain ?: ($p->category_domain ?: 'PEMBELAJARAN'),
+                    'status' => $p->entry_status,
+                    'uploaded_at' => $p->doc_created_at ? Carbon::parse($p->doc_created_at)->format('d M Y') : '-',
+                ]);
+        };
+
+        $pendingItems = $buildDocQueueItems(['SUBMITTED', 'PENDING']);
+        $draftItems = $buildDocQueueItems(['NOT_SUBMITTED']);
 
         $latestFollowUp = DB::table('wa_message_queue')
             ->where('doctor_id', $id)
@@ -1707,6 +1874,7 @@ class DoctorController extends Controller
             'entries' => $entries,
             'documents' => $documents,
             'pending_items' => $pendingItems,
+            'draft_items' => $draftItems,
             'last_kemenkes_check' => $doctor->kemenkes_updated_at
                 ? Carbon::parse($doctor->kemenkes_updated_at)->format('d M Y, H:i') . ' WIB'
                 : 'Belum pernah dicek',

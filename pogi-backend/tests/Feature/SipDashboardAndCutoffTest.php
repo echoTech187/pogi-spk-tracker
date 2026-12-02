@@ -100,6 +100,7 @@ class SipDashboardAndCutoffTest extends TestCase
         $this->assertNotNull($doctor);
         $origSip = $doctor->sip_number;
         $origExpiry = $doctor->sip_expiry_date;
+        $origStatus = $doctor->status;
 
         $createRes = $this->actingAs($superAdmin)->postJson('/sip/applications', [
             'doctor_id' => $doctor->id,
@@ -113,6 +114,31 @@ class SipDashboardAndCutoffTest extends TestCase
         $this->assertNotEmpty($appId);
 
         try {
+            // Tahap 2: Cek Kecukupan SKP & Berkas
+            $checkRes = $this->actingAs($superAdmin)->postJson("/sip/applications/{$appId}/stage", [
+                'stage' => 'CEK_SKP_BERKAS',
+                'documents_complete' => true,
+            ]);
+            $checkRes->assertStatus(200)->assertJsonPath('stage', 'CEK_SKP_BERKAS');
+
+            // Tolak lompat tahap langsung ke SIP_TERBIT
+            $this->actingAs($superAdmin)->postJson("/sip/applications/{$appId}/stage", [
+                'stage' => 'SIP_TERBIT',
+                'issued_sip_number' => 'SKIP-TEST',
+                'issued_sip_expiry_date' => '2031-12-31',
+            ])->assertStatus(422);
+
+            // Jika dokter masih INCOMPLETE, blokir penerbitan Rekomendasi POGI (422)
+            DB::table('doctors')->where('id', $doctor->id)->update(['status' => 'INCOMPLETE']);
+            $this->actingAs($superAdmin)->postJson("/sip/applications/{$appId}/stage", [
+                'stage' => 'REKOMENDASI_POGI',
+                'skp_verified' => false,
+                'documents_complete' => true,
+            ])->assertStatus(422);
+
+            // Set status dokter menjadi COMPLETE untuk melanjutkan alur SIP resmi
+            DB::table('doctors')->where('id', $doctor->id)->update(['status' => 'COMPLETE']);
+
             // Tahap 3: Surat Rekomendasi POGI
             $recRes = $this->actingAs($superAdmin)->postJson("/sip/applications/{$appId}/stage", [
                 'stage' => 'REKOMENDASI_POGI',
@@ -122,6 +148,15 @@ class SipDashboardAndCutoffTest extends TestCase
                 'notes' => 'Rekomendasi terbit untuk pengujian',
             ]);
             $recRes->assertStatus(200)->assertJsonPath('stage', 'REKOMENDASI_POGI');
+
+            // Tahap 4: Proses Dinkes / PTSP
+            $dinkesRes = $this->actingAs($superAdmin)->postJson("/sip/applications/{$appId}/stage", [
+                'stage' => 'PROSES_DINKES_PTSP',
+                'skp_verified' => true,
+                'documents_complete' => true,
+                'dinkes_submission_number' => 'PTSP/TEST/001',
+            ]);
+            $dinkesRes->assertStatus(200)->assertJsonPath('stage', 'PROSES_DINKES_PTSP');
 
             // Tahap 5: SIP Terbit -> otomatis sinkron ke tabel doctors
             $issuedRes = $this->actingAs($superAdmin)->postJson("/sip/applications/{$appId}/stage", [
@@ -142,6 +177,7 @@ class SipDashboardAndCutoffTest extends TestCase
             DB::table('doctors')->where('id', $doctor->id)->update([
                 'sip_number' => $origSip,
                 'sip_expiry_date' => $origExpiry,
+                'status' => $origStatus,
             ]);
             DB::table('sip_applications')->where('id', $appId)->delete();
             DB::table('audit_logs')->where('entity_id', $appId)->delete();

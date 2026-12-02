@@ -87,6 +87,10 @@ foreach ($pages as $slug => [$ctrlClass, $method]) {
     try {
         $controller = app($ctrlClass);
         $result = $controller->$method($req);
+        if ($result instanceof Illuminate\Http\RedirectResponse) {
+            echo "  [SKIP] $slug.html (redirect target: " . $result->getTargetUrl() . ")\n";
+            continue;
+        }
         $html = $result->render();
 
         // Fix asset URLs to be root-relative for static hosting (e.g. Vercel)

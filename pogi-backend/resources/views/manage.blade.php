@@ -2091,7 +2091,7 @@
               : '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Non-Active</span>';
 
             const initials = d.initials || d.avatar || 'DR';
-            const hospital = d.hospital || d.institution || 'RS Jejaring POGI';
+            const hospital = d.hospital || d.institution || '-';
             const strNumber = d.str_number || d.str || '-';
             const phone = d.phone || d.whatsapp_number || '-';
             const email = d.email || '-';
@@ -2178,7 +2178,7 @@
           mobileContainer.innerHTML = pageDoctors.map(d => {
             const isDocActive = (d.is_active === true || d.status === 'Active' || d.status === 'ACTIVE' || d.status === 'Aktif' || d.raw_status === 'ACTIVE');
             const initials = d.initials || d.avatar || 'DR';
-            const hospital = d.hospital || d.institution || 'RS Jejaring POGI';
+            const hospital = d.hospital || d.institution || '-';
             const strNumber = d.str_number || d.str || '-';
             const phone = d.phone || d.whatsapp_number || '-';
             const picAdmin = d.assigned_to || d.assigned_pic_name || '';

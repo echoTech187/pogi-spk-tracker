@@ -12,4 +12,5 @@ pogi-backend/storage/framework/views/*
 pogi-backend/public/hot
 pogi-backend/public/storage
 pogi-backend/database/*.sqlite
+pogi-backend/storage/app/backups/
 
