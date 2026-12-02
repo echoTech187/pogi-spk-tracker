@@ -33,6 +33,13 @@
   $authRole = $authUser?->role instanceof \App\Domain\Entities\SystemRole
     ? $authUser->role->value
     : strtoupper((string) ($authUser?->role ?? ''));
+  $authRoleLabel = match ($authRole) {
+    'SUPER_ADMIN' => 'Super Admin',
+    'ADMIN_POGI' => 'Admin POGI',
+    'ADMIN_PUSAT' => 'Admin Pusat',
+    'ADMIN_CABANG' => 'Admin Cabang',
+    default => 'Admin POGI',
+  };
   $isOperationalAdmin = in_array($authRole, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
   $isCabangUser = $authUser?->isAdminCabang() ?? false;
   $reg = $regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
@@ -43,19 +50,13 @@
 
     <!-- Clean Executive Header + Workspace View Switcher -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
-      <div class="space-y-1.5 min-w-0">
-        <div class="whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-black uppercase tracking-wider">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Direktori Anggota POGI</span>
-          <span class="hidden sm:inline text-slate-300">&bull;</span>
-          <span class="hidden sm:inline text-slate-500 font-semibold normal-case">Integrasi SATUSEHAT</span>
-        </div>
+      <div class="space-y-1 min-w-0">
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Direktori Kecukupan SKP Anggota POGI</span>
-          <span id="headingTotalCount" class="text-xs font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 rounded-full">{{ $metrics['total'] ?? count($doctors ?? []) }} Terdaftar</span>
+          <span id="headingTotalCount" class="text-xs font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 rounded-full">{{ $metrics['total'] ?? count($doctors ?? []) }} Dokter</span>
         </h1>
-        <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
-          Direktori kredensialing dokter spesialis Obgyn (Sp.OG), pemantauan status SIP &amp; rekomendasi, serta pemenuhan kredit 160 SKP (Pembelajaran 20–40%, Pelayanan 60–80%, Pengabdian 2–10%) terintegrasi SATUSEHAT.
+        <p class="text-xs text-slate-500 max-w-2xl leading-relaxed">
+          Pemantauan pemenuhan 160 SKP dan kesiapan masa berlaku SIP anggota.
         </p>
       </div>
 
@@ -64,7 +65,7 @@
         <div class="inline-flex items-center p-1 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-xs font-bold">
           <button type="button" id="viewBtnWorkspace" onclick="setDoctorsViewMode('workspace')" class="px-3 py-1.5 rounded-lg bg-[#16b3ac] text-white shadow-2xs transition inline-flex items-center gap-1 cursor-pointer">
             <span class="material-symbols-outlined text-sm">vertical_split</span>
-            <span>Workspace</span>
+            <span>Ringkas</span>
           </button>
           <button type="button" id="viewBtnTable" onclick="setDoctorsViewMode('table')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1 cursor-pointer">
             <span class="material-symbols-outlined text-sm">table_rows</span>
@@ -80,26 +81,26 @@
         @if($isOperationalAdmin)
           <button type="button" onclick="openAddDoctorModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
             <span class="material-symbols-outlined text-base text-[#16b3ac]">person_add</span>
-            <span>Tambah</span>
+            <span>Tambah Dokter</span>
           </button>
           <button type="button" onclick="openWaBlastModal()" id="btnWaBlastMassal" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write rbac-operational cursor-pointer active:scale-95">
             <span class="material-symbols-outlined text-base">campaign</span>
-            <span>WA Blast</span>
+            <span>WA Massal</span>
           </button>
         @endif
       </div>
     </div>
 
-    <!-- PERSONAL ADMIN WORKLOAD BANNER (MEJA KERJA HARIAN) -->
+    <!-- PERSONAL ADMIN WORKLOAD BANNER -->
     <div class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#16b3ac] to-emerald-700 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-2xs">
       <div class="flex items-center gap-2.5 flex-wrap">
-        <span class="px-2 py-0.5 rounded-md bg-white/20 font-black text-[10px] uppercase tracking-wider">Meja Kerja {{ $authRole }}</span>
+        <span class="px-2 py-0.5 rounded-md bg-white/20 font-extrabold text-[11px]">{{ $authRoleLabel }}</span>
         <span class="font-bold">{{ $authUser?->full_name ?? 'Admin POGI' }}</span>
         <span class="text-emerald-200 hidden sm:inline">&bull;</span>
-        <span class="text-emerald-50">Binaan: <strong>{{ $metrics['total'] ?? 0 }} Dokter</strong> ({{ $metrics['complete'] ?? 0 }} Tuntas / {{ $metrics['incomplete'] ?? 0 }} Proses)</span>
+        <span class="text-emerald-50"><strong>{{ $metrics['total'] ?? 0 }} Dokter Binaan</strong> ({{ $metrics['complete'] ?? 0 }} Tuntas &bull; {{ $metrics['incomplete'] ?? 0 }} Belum Tuntas)</span>
       </div>
       <div class="flex items-center gap-3 text-[11px] font-semibold text-emerald-50 shrink-0">
-        <span>Aksi Anda Hari Ini: <strong id="myActionsTodayCount" class="font-mono text-white">{{ $myWorkStats['actions_today'] ?? 0 }}</strong></span>
+        <span>Aksi Hari Ini: <strong id="myActionsTodayCount" class="font-mono text-white">{{ $myWorkStats['actions_today'] ?? 0 }}</strong></span>
         <span class="text-emerald-200">&bull;</span>
         <span>Bulan Ini: <strong id="myActionsMonthCount" class="font-mono text-white">{{ $myWorkStats['actions_this_month'] ?? 0 }}</strong></span>
       </div>
@@ -110,12 +111,12 @@
       <button type="button" onclick="applyWorkAgendaPreset('pending')" id="agendaCard-pending"
         class="agenda-preset-card text-left p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-amber-400 hover:bg-amber-50/40 shadow-2xs transition flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
-          <div class="text-[10px] font-black uppercase tracking-wider text-amber-700 flex items-center gap-1">
+          <div class="text-[11px] font-extrabold text-amber-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            <span>Tugas 1 &bull; Verifikasi</span>
+            <span>Verifikasi Berkas</span>
           </div>
-          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaPendingCount">0</span> Dokter Pending</div>
-          <div class="text-[11px] text-slate-500 truncate mt-0.5">Klik untuk cek &amp; setujui berkas SKP</div>
+          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaPendingCount">0</span> Menunggu Verifikasi</div>
+          <div class="text-[11px] text-slate-500 truncate mt-0.5">Periksa dan setujui bukti SKP</div>
         </div>
         <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-xl">fact_check</span>
@@ -125,12 +126,12 @@
       <button type="button" onclick="applyWorkAgendaPreset('urgent')" id="agendaCard-urgent"
         class="agenda-preset-card text-left p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-rose-400 hover:bg-rose-50/40 shadow-2xs transition flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
-          <div class="text-[10px] font-black uppercase tracking-wider text-rose-700 flex items-center gap-1">
+          <div class="text-[11px] font-extrabold text-rose-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-            <span>Tugas 2 &bull; Follow-Up Kritis</span>
+            <span>Prioritas Pendampingan</span>
           </div>
-          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaUrgentCount">0</span> Dokter Prioritas</div>
-          <div class="text-[11px] text-slate-500 truncate mt-0.5">Skor &lt; 60% atau Siklus Thn 4–5</div>
+          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaUrgentCount">0</span> Perlu Tindak Lanjut</div>
+          <div class="text-[11px] text-slate-500 truncate mt-0.5">Capaian di bawah 60% atau tahun ke-4–5</div>
         </div>
         <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-xl">notification_important</span>
@@ -140,12 +141,12 @@
       <button type="button" onclick="applyWorkAgendaPreset('sip_critical')" id="agendaCard-sip"
         class="agenda-preset-card text-left p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-sky-400 hover:bg-sky-50/40 shadow-2xs transition flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
-          <div class="text-[10px] font-black uppercase tracking-wider text-sky-700 flex items-center gap-1">
+          <div class="text-[11px] font-extrabold text-sky-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-            <span>Tugas 3 &bull; Masa SIP Kritis</span>
+            <span>Masa Berlaku SIP</span>
           </div>
-          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaSipCount">0</span> SIP &le; 6 Bln / Exp</div>
-          <div class="text-[11px] text-slate-500 truncate mt-0.5">Perlu persiapan rekomendasi SIP</div>
+          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaSipCount">0</span> SIP Segera Berakhir</div>
+          <div class="text-[11px] text-slate-500 truncate mt-0.5">Sisa masa berlaku &le; 6 bulan atau habis</div>
         </div>
         <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-xl">verified_user</span>
@@ -154,14 +155,14 @@
 
       <div class="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-200/90 shadow-2xs flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <div class="text-[10px] font-black uppercase tracking-wider text-[#16b3ac] flex items-center gap-1">
+          <div class="text-[11px] font-extrabold text-[#16b3ac] flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
-            <span>Jadwal Cutoff &amp; WA</span>
+            <span>Batas Akhir Bulan</span>
           </div>
-          <div id="agendaCutoffDaysTitle" class="text-sm font-black text-slate-900 mt-0.5">Cutoff Akhir Bulan</div>
-          <div id="agendaCutoffScheduleSub" class="text-[11px] text-slate-600 truncate mt-0.5">H-7 &amp; H-2 otomatis terjadwal</div>
+          <div id="agendaCutoffDaysTitle" class="text-sm font-black text-slate-900 mt-0.5">Tutup Bulan</div>
+          <div id="agendaCutoffScheduleSub" class="text-[11px] text-slate-600 truncate mt-0.5">Pengingat otomatis H-7 &amp; H-2</div>
         </div>
-        <a href="{{ url('/sip') }}" title="Buka Dashboard Pengurusan SIP" class="w-10 h-10 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white flex items-center justify-center shrink-0 transition">
+        <a href="{{ url('/sip') }}" title="Buka Menu Pengurusan SIP" class="w-10 h-10 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white flex items-center justify-center shrink-0 transition">
           <span class="material-symbols-outlined text-xl">event_upcoming</span>
         </a>
       </div>
@@ -175,13 +176,13 @@
           <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap truncate">Cari Nama Dokter / Cabang / No POGI</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
-            <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Ketik nama dokter, cabang POGI, atau STR..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+            <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Ketik nama dokter, cabang, atau No. STR..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
           </div>
         </div>
 
         <!-- PIC Pengelola Filter (Real DB Admin POGI) -->
         <div class="{{ !$isCabangUser ? 'lg:col-span-2' : 'lg:col-span-1' }}">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">PIC Pengelola</label>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Pengelola (PIC)</label>
           <select id="picFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL" selected>Semua PIC</option>
             @foreach($adminPogiList ?? [] as $pic)
@@ -196,26 +197,26 @@
           <select id="sipStatusFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL" selected>Semua</option>
             <option value="AKTIF">Aktif (&gt; 6 Bln)</option>
-            <option value="AKAN_HABIS">&le; 6 Bln</option>
-            <option value="EXPIRED">Expired</option>
+            <option value="AKAN_HABIS">&le; 6 Bulan</option>
+            <option value="EXPIRED">Kedaluwarsa</option>
           </select>
         </div>
 
         <!-- Status Filter -->
         <div class="lg:col-span-2">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Status Kepatuhan SKP</label>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Status SKP</label>
           <select id="statusFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL">Semua Status</option>
-            <option value="Complete">Complete</option>
-            <option value="Incomplete">Incomplete</option>
+            <option value="Complete">Tuntas</option>
+            <option value="Incomplete">Belum Tuntas</option>
           </select>
         </div>
 
         <!-- Institusi Filter -->
         <div class="lg:col-span-2">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Institusi / RS Jejaring</label>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Rumah Sakit / Faskes</label>
           <select id="institutionFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
-            <option value="ALL">Semua RS Jejaring</option>
+            <option value="ALL">Semua Faskes</option>
             @if(!empty($institutions))
               @foreach($institutions as $inst)
                 <option value="{{ $inst->name }}">{{ $inst->name }}</option>
@@ -227,7 +228,7 @@
         @if(!$isCabangUser)
         <!-- Provinsi Filter -->
         <div class="lg:col-span-2">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Cabang POGI / Provinsi</label>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Cabang / Provinsi</label>
           <select id="provinceFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL">Semua Provinsi (38)</option>
             @if(!empty($provinces))
@@ -247,13 +248,13 @@
             Semua ({{ $metrics['total'] ?? 0 }})
           </button>
           <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold cursor-pointer">
-            Incomplete ({{ $metrics['incomplete'] ?? 0 }})
+            Belum Tuntas ({{ $metrics['incomplete'] ?? 0 }})
           </button>
           <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold cursor-pointer">
-            Complete ({{ $metrics['complete'] ?? 0 }})
+            Tuntas ({{ $metrics['complete'] ?? 0 }})
           </button>
           <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold cursor-pointer">
-            Pending Review ({{ $metrics['pending_review'] ?? 0 }})
+            Menunggu Verifikasi ({{ $metrics['pending_review'] ?? 0 }})
           </button>
         </div>
         <button type="button" onclick="resetDoctorFilters()" class="text-[#16b3ac] font-bold hover:underline cursor-pointer">Reset Filter</button>
@@ -265,25 +266,25 @@
     <!-- ========================================================================= -->
     <div id="doctorsWorkspaceMode" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- LEFT COLUMN: ANTREAN KERJA DOKTER (STICKY & LAZY-LOADED) -->
+      <!-- LEFT COLUMN: DAFTAR ANGGOTA (STICKY & LAZY-LOADED) -->
       <div id="workspaceLeftColumn" class="lg:col-span-4 rounded-3xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
         <div class="px-4 py-3 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-sm font-black text-slate-900 tracking-tight">Antrean Kerja</h2>
-              <button type="button" id="workspaceSortBtn" onclick="toggleWorkspaceSort()" class="px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 text-[10px] font-extrabold transition cursor-pointer" title="Ubah urutan antara Prioritas Kerja dan Alfabetis">
+              <h2 class="text-sm font-black text-slate-900 tracking-tight">Daftar Anggota</h2>
+              <button type="button" id="workspaceSortBtn" onclick="toggleWorkspaceSort()" class="px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 text-[10px] font-extrabold transition cursor-pointer" title="Ubah urutan berdasarkan Prioritas atau Abjad Nama">
                 Urut: Prioritas
               </button>
             </div>
             <p class="text-[11px] text-slate-500 mt-0.5">
-              Menampilkan <span id="workspaceRangeLabel" class="font-bold text-slate-800">0</span> dari <span id="workspaceTotalLabel" class="font-bold text-slate-800">0</span> anggota &bull; <span class="text-slate-400">&uarr;&darr;</span>
+              Menampilkan <span id="workspaceRangeLabel" class="font-bold text-slate-800">0</span> dari <span id="workspaceTotalLabel" class="font-bold text-slate-800">0</span> anggota
             </p>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="applyDoctorFilters()" title="Segarkan Daftar" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+            <button type="button" onclick="applyDoctorFilters()" title="Muat Ulang Daftar" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
               <span class="material-symbols-outlined text-base">refresh</span>
             </button>
-            <button type="button" onclick="document.getElementById('searchDoctorInput')?.focus()" title="Fokus Pencarian" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+            <button type="button" onclick="document.getElementById('searchDoctorInput')?.focus()" title="Cari Anggota" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
               <span class="material-symbols-outlined text-base">search</span>
             </button>
           </div>
@@ -306,9 +307,9 @@
           <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
             <span class="material-symbols-outlined text-2xl">person_search</span>
           </div>
-          <div class="font-black text-sm text-slate-800">Tidak Ada Dokter Terpilih</div>
-          <p class="text-xs text-slate-500 max-w-sm mx-auto">Sesuaikan filter pencarian, cabang POGI, atau reset filter untuk melihat detail anggota.</p>
-          <button type="button" onclick="resetDoctorFilters()" class="px-4 py-2 rounded-xl bg-[#16b3ac] text-white text-xs font-bold cursor-pointer">Reset Filter</button>
+          <div class="font-black text-sm text-slate-800">Tidak Ada Anggota yang Sesuai</div>
+          <p class="text-xs text-slate-500 max-w-sm mx-auto">Sesuaikan kriteria pencarian atau atur ulang penyaring untuk menampilkan data anggota.</p>
+          <button type="button" onclick="resetDoctorFilters()" class="px-4 py-2 rounded-xl bg-[#16b3ac] text-white text-xs font-bold cursor-pointer">Atur Ulang</button>
         </div>
 
         <!-- Active Canvas -->
@@ -316,27 +317,13 @@
 
           <!-- 1. TOP COMMAND PILL BAR -->
           <div class="px-4 sm:px-5 py-3 border-b border-slate-200/70 bg-white/80 backdrop-blur-xs flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-1.5 flex-wrap text-[11px] font-bold">
-              <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3.5 py-1.5 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
-                <span class="material-symbols-outlined text-sm">open_in_new</span>
-                <span>Portofolio Lengkap</span>
-              </button>
-              <button type="button" onclick="trackAndOpenKemenkesForSelected()" class="px-3 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 transition inline-flex items-center gap-1 cursor-pointer">
-                <span class="material-symbols-outlined text-sm text-[#16b3ac]">health_and_safety</span>
-                <span>Cek SATUSEHAT</span>
-              </button>
-              <button type="button" onclick="openQuickUploadModal()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition inline-flex items-center gap-1 cursor-pointer">
-                <span class="material-symbols-outlined text-sm text-sky-700">upload_file</span>
-                <span>+ Input Berkas</span>
-              </button>
-              <a href="{{ url('/sip') }}" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition inline-flex items-center gap-1">
-                <span class="material-symbols-outlined text-sm text-indigo-700">verified_user</span>
-                <span>Alur SIP</span>
-              </a>
-            </div>
+            <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3.5 py-1.5 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white text-[11px] font-bold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
+              <span class="material-symbols-outlined text-sm">open_in_new</span>
+              <span>Buka Portofolio Lengkap</span>
+            </button>
             <button type="button" onclick="refreshSelectedWorkspace()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
               <span class="material-symbols-outlined text-sm">refresh</span>
-              <span>Refresh</span>
+              <span>Muat Ulang</span>
             </button>
           </div>
 
@@ -364,7 +351,7 @@
                 </div>
                 <div class="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white border border-slate-200/80 shrink-0">
                   <div class="text-right">
-                    <div class="text-[10px] font-bold text-slate-400 uppercase">Capaian Total</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Total Capaian</div>
                     <div id="wsGaugeCredits" class="text-xs font-black font-mono text-slate-900">0 / 160 SKP</div>
                   </div>
                   <div id="wsGaugePctBadge" class="w-11 h-11 rounded-full bg-[#16b3ac] text-white font-mono font-black text-xs flex items-center justify-center shrink-0">
@@ -376,7 +363,7 @@
               <!-- 5-STAGE COMPLIANCE STEPPER BAR (3 RANAH + TOTAL + SIP) -->
               <div class="rounded-2xl bg-white/90 border border-slate-200/80 p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div class="px-3.5 py-2 rounded-xl bg-[#16b3ac] text-white shrink-0 flex flex-col justify-center">
-                  <div class="text-[11px] font-black leading-tight whitespace-nowrap">Target KMK 1111</div>
+                  <div class="text-[11px] font-black leading-tight whitespace-nowrap">Ketentuan KMK 1111</div>
                   <div id="wsProcessSub" class="text-[10px] text-emerald-100 font-semibold whitespace-nowrap">Siklus 5 Tahun</div>
                 </div>
                 <div id="wsProcessSteps" class="flex-1 grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px]"></div>
@@ -386,16 +373,16 @@
             <!-- 3. SUB-TABS WORKSTATION -->
             <div class="flex items-center gap-2 flex-wrap">
               <button type="button" id="wsTabBtn-summary" onclick="switchWorkspaceTab('summary')" class="px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
-                Ceklis Tugas Admin
+                Daftar Tugas
               </button>
               <button type="button" id="wsTabBtn-domains" onclick="switchWorkspaceTab('domains')" class="px-4 py-1.5 rounded-full bg-white/95 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
                 Rincian 3 Ranah
               </button>
               <button type="button" id="wsTabBtn-timeline" onclick="switchWorkspaceTab('timeline')" class="px-4 py-1.5 rounded-full bg-white/95 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
-                Berkas &amp; Logbook
+                Berkas &amp; Kegiatan
               </button>
               <button type="button" id="wsTabBtn-network" onclick="switchWorkspaceTab('network')" class="px-4 py-1.5 rounded-full bg-white/95 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
-                Identitas STR/SIP
+                Data STR &amp; SIP
               </button>
             </div>
 
@@ -411,13 +398,13 @@
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2">
                         <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 font-black text-xs flex items-center justify-center">1</span>
-                        <h3 class="text-xs font-black text-slate-900">Verifikasi Berkas Pending</h3>
+                        <h3 class="text-xs font-black text-slate-900">Verifikasi Berkas Masuk</h3>
                       </div>
                       <span id="wsInlinePendingBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-800 border border-amber-200">0 Berkas</span>
                     </div>
 
                     <div id="wsInlinePendingEmpty" class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-600">
-                      Tidak ada berkas baru menunggu verifikasi saat ini. Lanjutkan ke pengecekan kekurangan SKP atau input berkas titipan.
+                      Tidak ada berkas baru yang menunggu pengesahan.
                     </div>
 
                     <div id="wsInlinePendingBox" class="hidden space-y-2">
@@ -425,9 +412,8 @@
                     </div>
                   </div>
 
-                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
-                    <span class="text-slate-400">Butuh lihat seluruh berkas?</span>
-                    <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#16b3ac] font-extrabold hover:underline cursor-pointer">Buka Repositori &rarr;</button>
+                  <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 text-[11px]">
+                    <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#16b3ac] font-extrabold hover:underline cursor-pointer">Lihat Seluruh Berkas &rarr;</button>
                   </div>
                 </div>
 
@@ -437,7 +423,7 @@
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2">
                         <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center">2</span>
-                        <h3 class="text-xs font-black text-slate-900">Cek Kekurangan &amp; SATUSEHAT</h3>
+                        <h3 class="text-xs font-black text-slate-900">Pemenuhan Ranah &amp; SATUSEHAT</h3>
                       </div>
                       <span id="wsStep2StatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-700 border border-slate-200">-</span>
                     </div>
@@ -445,31 +431,31 @@
                     <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 text-[11px] space-y-1">
                       <div id="wsStep2DeficitTitle" class="font-bold text-slate-900">-</div>
                       <div id="wsStep2DeficitDetail" class="text-slate-600 leading-snug">-</div>
-                      <div class="text-[10px] text-slate-500 pt-1">Sinkron Kemenkes terakhir: <strong id="wsStep2KemenkesTime">-</strong></div>
+                      <div class="text-[10px] text-slate-500 pt-1">Pemeriksaan SATUSEHAT terakhir: <strong id="wsStep2KemenkesTime">-</strong></div>
                     </div>
                   </div>
 
                   <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100">
                     <button type="button" onclick="trackAndOpenKemenkesForSelected()" class="flex-1 py-1.5 px-3 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1 cursor-pointer">
                       <span class="material-symbols-outlined text-sm">health_and_safety</span>
-                      <span>Cek SATUSEHAT &amp; Log</span>
+                      <span>Buka Portal SATUSEHAT</span>
                     </button>
                     <button type="button" onclick="openQuickUploadModal()" class="py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
                       <span class="material-symbols-outlined text-sm">upload_file</span>
-                      <span>Input Berkas</span>
+                      <span>Unggah Bukti SKP</span>
                     </button>
                   </div>
                 </div>
 
-                <!-- LANGKAH 3: FOLLOW-UP KOMUNIKASI KE DOKTER -->
+                <!-- LANGKAH 3: PENGIRIMAN PENGINGAT KE DOKTER -->
                 <div class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-2xs flex flex-col justify-between gap-3">
                   <div class="space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2">
                         <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-800 font-black text-xs flex items-center justify-center">3</span>
-                        <h3 class="text-xs font-black text-slate-900">Follow-Up Dokter</h3>
+                        <h3 class="text-xs font-black text-slate-900">Pengiriman Pengingat ke Dokter</h3>
                       </div>
-                      <span id="wsStep3LastFollowup" class="text-[10px] font-semibold text-slate-500">Belum di-WA</span>
+                      <span id="wsStep3LastFollowup" class="text-[10px] font-semibold text-slate-500">Belum pernah dikirim</span>
                     </div>
 
                     <div class="text-[11px] text-slate-600 flex items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/70">
@@ -483,21 +469,21 @@
                   <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100">
                     <button type="button" onclick="sendCustomDoctorFollowUp('wa')" class="flex-1 py-1.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1 cursor-pointer">
                       <span class="material-symbols-outlined text-sm">send</span>
-                      <span>Antrekan WA Sistem</span>
+                      <span>Kirim Pengingat</span>
                     </button>
                     <button type="button" onclick="openDirectWhatsAppChat()" class="py-1.5 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
-                      <span>Chat WA &rarr;</span>
+                      <span>Buka WhatsApp &rarr;</span>
                     </button>
                   </div>
                 </div>
 
-                <!-- LANGKAH 4: KESIAPAN & PENGURUSAN SIP -->
+                <!-- LANGKAH 4: STATUS & REKOMENDASI SIP -->
                 <div class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-2xs flex flex-col justify-between gap-3">
                   <div class="space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2">
                         <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 font-black text-xs flex items-center justify-center">4</span>
-                        <h3 class="text-xs font-black text-slate-900">Pengawasan &amp; Rekomendasi SIP</h3>
+                        <h3 class="text-xs font-black text-slate-900">Status &amp; Rekomendasi SIP</h3>
                       </div>
                       <span id="wsStep4SipBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black border">-</span>
                     </div>
@@ -508,45 +494,45 @@
                         <span id="wsCardSip" class="font-mono font-bold text-slate-900">-</span>
                       </div>
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-slate-500">Berlaku s.d.:</span>
+                        <span class="text-slate-500">Berlaku hingga:</span>
                         <span id="wsCardSipExp" class="font-mono font-bold text-slate-800">-</span>
                       </div>
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-slate-500">Status Alur SIP:</span>
-                        <span id="wsStep4SipStage" class="font-bold text-[#16b3ac]">Belum ada pengajuan aktif</span>
+                        <span class="text-slate-500">Pengajuan SIP:</span>
+                        <span id="wsStep4SipStage" class="font-bold text-[#16b3ac]">Belum ada pengajuan</span>
                       </div>
                     </div>
                   </div>
 
                   <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
-                    <span class="text-slate-500">PIC: <strong id="wsMetaPic" class="text-[#16b3ac]">-</strong></span>
+                    <span class="text-slate-500">Pengelola: <strong id="wsMetaPic" class="text-[#16b3ac]">-</strong></span>
                     <a href="{{ url('/sip') }}" class="py-1.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-extrabold transition inline-flex items-center gap-1">
-                      <span>Proses di Dashboard SIP &rarr;</span>
+                      <span>Kelola Pengajuan SIP &rarr;</span>
                     </a>
                   </div>
                 </div>
 
               </div>
 
-              <!-- BOTTOM ROW: LOGBOOK SKP TERBARU & JEJAK AKSI ADMIN -->
+              <!-- BOTTOM ROW: CATATAN KEGIATAN SKP & RIWAYAT TINDAKAN PENGELOLA -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
                 <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between space-y-2.5 text-xs">
                   <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-[13px] font-black text-slate-900">Logbook SKP Terbaru</h3>
+                    <h3 class="text-[13px] font-black text-slate-900">Catatan Kegiatan SKP Terbaru</h3>
                     <button type="button" onclick="openSelectedDoctorFullDetail()" class="text-[11px] text-[#16b3ac] font-bold hover:underline cursor-pointer">Lihat Semua &rarr;</button>
                   </div>
                   <div id="wsMiniTimeline" class="space-y-2 text-[11px] flex-1">
-                    <div class="text-slate-400 py-3 text-center">Memuat riwayat SKP...</div>
+                    <div class="text-slate-400 py-3 text-center">Memuat catatan SKP...</div>
                   </div>
                 </div>
 
                 <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between space-y-2.5 text-xs">
                   <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-[13px] font-black text-slate-900">Jejak Aktivitas Admin &amp; Audit</h3>
+                    <h3 class="text-[13px] font-black text-slate-900">Riwayat Tindakan Pengelola</h3>
                     <span class="material-symbols-outlined text-slate-400 text-base">history</span>
                   </div>
                   <div id="wsAdminLogsList" class="space-y-2 text-[11px] flex-1">
-                    <div class="text-slate-400 py-3 text-center">Memuat jejak aksi admin...</div>
+                    <div class="text-slate-400 py-3 text-center">Memuat riwayat tindakan...</div>
                   </div>
                 </div>
               </div>
@@ -779,24 +765,24 @@
     </x-slot:footer>
   </x-modal>
 
-  <!-- Modal WA Blast Massal (Standardized Component) -->
+  <!-- Modal Pengingat WhatsApp Massal -->
   <x-modal 
     id="waBlastModal" 
-    title="WhatsApp Blast Massal" 
-    subtitle="Otomasi pengingat pemenuhan standar 160 SKP kepada dokter" 
+    title="Pengingat WhatsApp Massal" 
+    subtitle="Pengiriman pengingat pemenuhan standar 160 SKP kepada anggota POGI" 
     icon="campaign" 
     closeAction="closeWaBlastModal()"
   >
     <div class="space-y-4">
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-2xs space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <label class="font-extrabold text-slate-800 text-xs">1. Sasaran Penerima Blast</label>
+          <label class="font-extrabold text-slate-800 text-xs">1. Sasaran Penerima Pengingat</label>
           <span id="waBlastRecipientBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[#16b3ac] font-black text-[11px] shadow-2xs">
-            {{ $metrics['incomplete'] ?? 0 }} Dokter Incomplete
+            {{ $metrics['incomplete'] ?? 0 }} Anggota Belum Terpenuhi
           </span>
         </div>
         <select id="waBlastTargetSelect" onchange="updateWaBlastRecipientCount()" class="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
-          <option value="all_incomplete" selected>Semua Dokter Status Incomplete (Nasional)</option>
+          <option value="all_incomplete" selected>Semua Anggota Belum Terpenuhi (Nasional)</option>
           <option value="lowest_5">5 Cabang POGI dengan Kepatuhan Terendah</option>
         </select>
       </div>
@@ -806,18 +792,18 @@
         <div class="flex flex-wrap gap-4">
           <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
             <input type="checkbox" id="waBlastChWhatsapp" checked class="w-4 h-4 rounded text-[#16b3ac] border-slate-300 focus:ring-[#16b3ac]" />
-            <span>WhatsApp Official</span>
+            <span>WhatsApp Resmi POGI</span>
           </label>
           <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
             <input type="checkbox" id="waBlastChEmail" class="w-4 h-4 rounded text-[#16b3ac] border-slate-300 focus:ring-[#16b3ac]" />
-            <span>Email Resmi POGI</span>
+            <span>Surel Resmi POGI</span>
           </label>
         </div>
       </div>
 
       <div class="space-y-2">
-        <label class="font-extrabold text-slate-800 text-xs block">3. Template Pesan Pengingat</label>
-        <textarea id="waBlastMessageInput" rows="4" class="w-full p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 leading-relaxed shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">Yth. [Nama Dokter] (Cabang [Cabang] - [Provinsi]), kami mengingatkan agar segera melengkapi bukti berkas SKP (tautan Google Drive) pada portal POGI SKP Tracker sebelum jadwal cutoff akhir bulan.</textarea>
+        <label class="font-extrabold text-slate-800 text-xs block">3. Susunan Pesan Pengingat</label>
+        <textarea id="waBlastMessageInput" rows="4" class="w-full p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 leading-relaxed shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">Dengan hormat [Nama Dokter] (Cabang [Cabang] - [Provinsi]), kami sampaikan pengingat agar segera melengkapi bukti kegiatan SKP (tautan Google Drive) pada portal PP POGI sebelum batas pelaporan akhir bulan.</textarea>
       </div>
     </div>
 
@@ -825,16 +811,16 @@
       <button type="button" onclick="closeWaBlastModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Batal</button>
       <button type="button" id="btnSubmitWaBlast" onclick="submitWaBlast()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs transition shadow-xs flex items-center gap-1.5 cursor-pointer">
         <span class="material-symbols-outlined text-sm">send</span>
-        <span>Kirim ke Antrean WA Blast</span>
+        <span>Jadwalkan Pengiriman</span>
       </button>
     </x-slot:footer>
   </x-modal>
 
-  <!-- Modal Quick Upload Bukti SKP Dokter (Langsung dari Workstation) -->
+  <!-- Modal Unggah Bukti SKP Dokter -->
   <x-modal
     id="quickUploadSkpModal"
-    title="Input / Unggah Bukti SKP Dokter"
-    subtitle="Catat sertifikat / logbook titipan langsung ke portofolio dokter"
+    title="Unggah Bukti Kegiatan SKP"
+    subtitle="Tambahkan sertifikat atau bukti kegiatan SKP ke portofolio anggota"
     icon="upload_file"
     maxWidth="max-w-lg"
     closeAction="closeQuickUploadModal()"
@@ -843,12 +829,12 @@
   >
     <div class="space-y-3 text-xs">
       <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/80">
-        <div class="text-[10px] font-bold uppercase text-emerald-800">Dokter Tujuan</div>
+        <div class="text-[10px] font-bold uppercase text-emerald-800">Dokter Bersangkutan</div>
         <div id="quickUploadDoctorLabel" class="font-black text-slate-900 mt-0.5">-</div>
       </div>
 
       <div>
-        <label class="block font-bold text-slate-700 mb-1">Nama Kegiatan / File Sertifikat (PDF)</label>
+        <label class="block font-bold text-slate-700 mb-1">Nama Kegiatan / Berkas Sertifikat (PDF)</label>
         <input id="quickUploadFilename" type="text" required placeholder="Contoh: Sertifikat_Workshop_USG_2026.pdf" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
       </div>
 
@@ -862,7 +848,7 @@
           </select>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Nilai Kredit SKP</label>
+          <label class="block font-bold text-slate-700 mb-1">Jumlah Kredit SKP</label>
           <input id="quickUploadSkpValue" type="number" step="0.5" min="0" value="3.0" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
         </div>
       </div>
@@ -877,7 +863,7 @@
       <button type="button" onclick="closeQuickUploadModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Batal</button>
       <button type="submit" id="btnQuickUploadSubmit" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
         <span class="material-symbols-outlined text-sm">cloud_upload</span>
-        <span>Simpan &amp; Antrekan Verifikasi</span>
+        <span>Simpan Berkas</span>
       </button>
     </x-slot:footer>
   </x-modal>
@@ -1332,9 +1318,9 @@
                   <span class="px-2 py-0.5 rounded-full text-[9px] font-black border ${prio.cls}">
                     ${prio.label}
                   </span>
-                  <span class="text-[10px] text-slate-400 font-mono">Thn ${d.currentYear || 5} &bull; ${formatNumberID(stats.achieved)} SKP</span>
+                  <span class="text-[10px] text-slate-400 font-mono">Tahun ke-${d.currentYear || 5} &bull; ${formatNumberID(stats.achieved)} SKP</span>
                 </div>
-                <div class="w-8 h-8 rounded-full ${ringColor} font-mono font-black text-[11px] flex items-center justify-center shrink-0 shadow-2xs" title="${stats.pct}% tercapai">
+                <div class="w-8 h-8 rounded-full ${ringColor} font-mono font-black text-[11px] flex items-center justify-center shrink-0 shadow-2xs" title="${stats.pct}% terpenuhi">
                   ${stats.pct}
                 </div>
               </div>
@@ -1347,7 +1333,7 @@
             <div id="workspaceLoadMoreSentinel" class="py-3 text-center">
               <button type="button" onclick="loadMoreWorkspaceDoctors(true)" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
                 <span class="material-symbols-outlined text-sm">expand_more</span>
-                <span>Muat ${Math.min(WORKSPACE_BATCH_SIZE, remaining)} lagi (${remaining} tersisa)</span>
+                <span>Tampilkan ${Math.min(WORKSPACE_BATCH_SIZE, remaining)} lagi (${remaining} tersisa)</span>
               </button>
             </div>
           `
@@ -1379,15 +1365,31 @@
           : `
             <div class="flex items-center justify-between gap-2 text-[11px]">
               <span class="text-slate-500 font-medium">
-                Termuat <strong class="text-slate-900">${visibleCount}</strong> / <strong class="text-slate-900">${total}</strong>
-                ${remaining > 0 ? '&bull; Scroll ke bawah' : '&bull; Lengkap'}
+                Menampilkan <strong class="text-slate-900">${visibleCount}</strong> dari <strong class="text-slate-900">${total}</strong> anggota
               </span>
               ${visibleCount > WORKSPACE_BATCH_SIZE
-                ? '<button type="button" onclick="scrollWorkspaceToTop()" class="text-[#16b3ac] font-bold hover:underline cursor-pointer">Ke Atas &uarr;</button>'
+                ? '<button type="button" onclick="scrollWorkspaceToTop()" class="text-[#16b3ac] font-bold hover:underline cursor-pointer">Kembali ke Atas &uarr;</button>'
                 : ''}
             </div>
           `;
       }
+    }
+
+    function formatDomainLabel(raw) {
+      const upper = String(raw || '').toUpperCase();
+      if (upper === 'PEMBELAJARAN') return 'Pembelajaran';
+      if (upper === 'PELAYANAN') return 'Pelayanan';
+      if (upper === 'PENGABDIAN') return 'Pengabdian';
+      return raw || 'Pembelajaran';
+    }
+
+    function formatEntryStatusLabel(raw) {
+      const upper = String(raw || '').toUpperCase();
+      if (upper === 'DONE') return 'Disahkan';
+      if (upper === 'SUBMITTED' || upper === 'PENDING') return 'Menunggu Verifikasi';
+      if (upper === 'NOT_SUBMITTED') return 'Draf';
+      if (upper === 'REJECTED') return 'Ditolak';
+      return raw || '-';
     }
 
     function bumpMyActionCounters() {
@@ -1403,14 +1405,14 @@
     function buildDefaultWaFollowUpMessage(doc, stats, gapPemb, gapPel, gapPeng) {
       if (!doc || !stats) return '';
       if (stats.isComplete) {
-        return `Yth. ${doc.name} (${doc.branch || doc.province || 'POGI'}), selamat capaian 160 SKP Anda sudah COMPLETE. Tim Admin POGI siap memproses kelengkapan rekomendasi SIP Anda (${doc.sipNumber || '-'}).`;
+        return `Dengan hormat ${doc.name} (${doc.branch || doc.province || 'POGI'}), kami sampaikan bahwa pemenuhan 160 SKP Anda telah lengkap. Pengurus POGI siap memproses surat rekomendasi perpanjangan SIP Anda (${doc.sipNumber || '-'}).`;
       }
       const gaps = [];
-      if (gapPemb > 0) gaps.push(`Pembelajaran -${formatNumberID(gapPemb.toFixed(1))}`);
-      if (gapPel > 0) gaps.push(`Pelayanan -${formatNumberID(gapPel.toFixed(1))}`);
-      if (gapPeng > 0) gaps.push(`Pengabdian -${formatNumberID(gapPeng.toFixed(1))}`);
-      const gapText = gaps.length > 0 ? gaps.join(', ') : `kurang ${formatNumberID(Math.max(0, stats.target - stats.achieved).toFixed(1))} SKP`;
-      return `Yth. ${doc.name} (${doc.branch || 'POGI'}), pengingat pemenuhan 160 SKP (${gapText}). Mohon unggah sertifikat/logbook ke folder Drive sebelum cutoff akhir bulan ini.`;
+      if (gapPemb > 0) gaps.push(`Pembelajaran kurang ${formatNumberID(gapPemb.toFixed(1))} SKP`);
+      if (gapPel > 0) gaps.push(`Pelayanan kurang ${formatNumberID(gapPel.toFixed(1))} SKP`);
+      if (gapPeng > 0) gaps.push(`Pengabdian kurang ${formatNumberID(gapPeng.toFixed(1))} SKP`);
+      const gapText = gaps.length > 0 ? gaps.join(', ') : `kekurangan ${formatNumberID(Math.max(0, stats.target - stats.achieved).toFixed(1))} SKP`;
+      return `Dengan hormat ${doc.name} (${doc.branch || 'POGI'}), kami sampaikan pengingat pemenuhan 160 SKP (${gapText}). Mohon mengunggah bukti kegiatan pada tautan Google Drive sebelum batas pelaporan akhir bulan ini.`;
     }
 
     function renderSelectedDoctorCanvas() {
@@ -1438,11 +1440,11 @@
       setTxt('wsMetaBranch', doc.branch || '-');
       setTxt('wsBottomHospital', doc.hospital || '-');
       setTxt('wsMetaPic', doc.assignedTo || 'Belum Ditentukan');
-      setTxt('wsProcessSub', `${doc.currentYearLabel || 'Thn 5'} (${doc.remainingMonthsLabel || 'Aktif'})`);
+      setTxt('wsProcessSub', `${doc.currentYearLabel || 'Tahun ke-5'} (${doc.remainingMonthsLabel || 'Aktif'})`);
 
       const statusBadge = document.getElementById('wsStatusBadge');
       if (statusBadge) {
-        statusBadge.innerText = stats.isComplete ? 'COMPLETE 160 SKP' : 'INCOMPLETE';
+        statusBadge.innerText = stats.isComplete ? 'Memenuhi Syarat (160 SKP)' : 'Belum Terpenuhi';
         statusBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-black border whitespace-nowrap ${stats.isComplete ? 'bg-emerald-50 text-[#16b3ac] border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`;
       }
 
@@ -1464,7 +1466,7 @@
         { label: 'Pelayanan', done: pelOk, sub: `${formatNumberID(stats.pelayanan.achieved)}/${formatNumberID(stats.pelayanan.target)}` },
         { label: 'Pengabdian', done: pengOk, sub: `${formatNumberID(stats.pengabdian.achieved)}/${formatNumberID(stats.pengabdian.target)}` },
         { label: 'Total 160 SKP', done: totOk, sub: `${formatNumberID(stats.achieved)}/${formatNumberID(stats.target)}` },
-        { label: 'Final & SIP', done: stats.isComplete, sub: stats.pendingCredits > 0 ? 'Pending Ada' : (stats.isComplete ? 'Siap SIP' : 'Verifikasi') },
+        { label: 'Kelayakan SIP', done: stats.isComplete, sub: stats.pendingCredits > 0 ? 'Berkas Masuk' : (stats.isComplete ? 'Siap Pengajuan' : 'Tahap Verifikasi') },
       ];
       let firstOpenIdx = steps.findIndex(s => !s.done);
       const stepsEl = document.getElementById('wsProcessSteps');
@@ -1498,24 +1500,24 @@
 
       const step2Pill = document.getElementById('wsStep2StatusPill');
       if (step2Pill) {
-        step2Pill.innerText = stats.isComplete ? 'Tuntas 160 SKP' : `Kurang ${formatNumberID(gapTot.toFixed(1))} SKP`;
+        step2Pill.innerText = stats.isComplete ? 'Memenuhi Syarat' : `Kurang ${formatNumberID(gapTot.toFixed(1))} SKP`;
         step2Pill.className = `px-2 py-0.5 rounded-full text-[10px] font-black border ${stats.isComplete ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`;
       }
       if (stats.isComplete) {
-        setTxt('wsStep2DeficitTitle', 'Semua Ranah Memenuhi Syarat Minimum');
-        setTxt('wsStep2DeficitDetail', 'Pembelajaran, Pelayanan, dan Pengabdian telah melewati ambang minimum KMK 1111/2026.');
+        setTxt('wsStep2DeficitTitle', 'Seluruh Ranah Memenuhi Syarat Minimum');
+        setTxt('wsStep2DeficitDetail', 'Ranah Pembelajaran, Pelayanan, dan Pengabdian telah memenuhi ambang KMK 1111/2026.');
       } else {
         const deficits = [];
         if (gapPemb > 0) deficits.push(`Pembelajaran kurang ${formatNumberID(gapPemb.toFixed(1))} SKP`);
         if (gapPel > 0) deficits.push(`Pelayanan kurang ${formatNumberID(gapPel.toFixed(1))} SKP`);
         if (gapPeng > 0) deficits.push(`Pengabdian kurang ${formatNumberID(gapPeng.toFixed(1))} SKP`);
-        if (deficits.length === 0 && gapTot > 0) deficits.push(`Total akumulasi masih kurang ${formatNumberID(gapTot.toFixed(1))} SKP`);
-        setTxt('wsStep2DeficitTitle', 'Target Ranah Belum Terpenuhi');
+        if (deficits.length === 0 && gapTot > 0) deficits.push(`Total akumulasi kurang ${formatNumberID(gapTot.toFixed(1))} SKP`);
+        setTxt('wsStep2DeficitTitle', 'Kekurangan Kredit Ranah SKP');
         setTxt('wsStep2DeficitDetail', deficits.join(' • '));
       }
       setTxt('wsStep2KemenkesTime', 'Memuat...');
 
-      // LANGKAH 3: Follow-Up WA & Kontak
+      // LANGKAH 3: Pengingat WA & Kontak
       setTxt('wsCardPhone', doc.phone || '-');
       setTxt('wsCardEmail', doc.email || '-');
       setTxt('wsStep3LastFollowup', 'Memuat...');
@@ -1524,7 +1526,7 @@
         waTextarea.value = buildDefaultWaFollowUpMessage(doc, stats, gapPemb, gapPel, gapPeng);
       }
 
-      // LANGKAH 4: Pengawasan & Rekomendasi SIP
+      // LANGKAH 4: Status & Rekomendasi SIP
       setTxt('wsCardSip', doc.sipNumber || '-');
       setTxt('wsCardSipExp', doc.sipExpiry || '-');
       setTxt('wsStep4SipStage', 'Memuat...');
@@ -1532,10 +1534,10 @@
       const sipBadgeEl = document.getElementById('wsStep4SipBadge');
       if (sipBadgeEl) {
         if (sipStatus === 'EXPIRED') {
-          sipBadgeEl.innerText = 'SIP Expired';
+          sipBadgeEl.innerText = 'SIP Kedaluwarsa';
           sipBadgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-black border bg-rose-50 text-rose-700 border-rose-200';
         } else if (sipStatus === 'AKAN_HABIS') {
-          sipBadgeEl.innerText = doc.sipDaysLeft !== null && doc.sipDaysLeft !== undefined ? `Sisa ${doc.sipDaysLeft} Hari` : 'Hampir Habis';
+          sipBadgeEl.innerText = doc.sipDaysLeft !== null && doc.sipDaysLeft !== undefined ? `Sisa ${doc.sipDaysLeft} Hari` : 'Segera Berakhir';
           sipBadgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-black border bg-amber-50 text-amber-800 border-amber-200';
         } else {
           sipBadgeEl.innerText = 'SIP Aktif';
@@ -1644,14 +1646,14 @@
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="font-bold text-slate-900 truncate">${escapeHtml(item.file_name)}</div>
-                  <div class="text-[10px] text-slate-500">${escapeHtml(item.domain)} &bull; <span class="font-mono font-bold text-[#16b3ac]">+${formatNumberID(item.credit)} SKP</span></div>
+                  <div class="text-[10px] text-slate-500">${escapeHtml(formatDomainLabel(item.domain))} &bull; <span class="font-mono font-bold text-[#16b3ac]">+${formatNumberID(item.credit)} SKP</span></div>
                 </div>
-                ${item.drive_url ? `<a href="${escapeHtml(item.drive_url)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-[#16b3ac] hover:underline shrink-0">Drive &rarr;</a>` : ''}
+                ${item.drive_url ? `<a href="${escapeHtml(item.drive_url)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-[#16b3ac] hover:underline shrink-0">Lihat Berkas &rarr;</a>` : ''}
               </div>
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="handleInlineDocVerify('${escapeHtml(docId)}', '${escapeHtml(item.doc_id)}', 'DONE')"
                   class="flex-1 py-1 px-2 rounded-lg bg-[#16b3ac] hover:bg-[#129993] text-white text-[10px] font-extrabold transition cursor-pointer">
-                  &check; Setujui
+                  &check; Sahkan
                 </button>
                 <button type="button" onclick="handleInlineDocVerify('${escapeHtml(docId)}', '${escapeHtml(item.doc_id)}', 'REJECTED')"
                   class="py-1 px-2.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold transition cursor-pointer">
@@ -1670,15 +1672,15 @@
       // Step 2: Kemenkes Sync Timestamp
       const kemenkesEl = document.getElementById('wsStep2KemenkesTime');
       if (kemenkesEl) {
-        kemenkesEl.innerText = data.last_kemenkes_check || 'Belum pernah dicek';
+        kemenkesEl.innerText = data.last_kemenkes_check || 'Belum pernah diperiksa';
       }
 
       // Step 3: Last WA Follow-up
       const followUpEl = document.getElementById('wsStep3LastFollowup');
       if (followUpEl) {
         followUpEl.innerText = data.last_followup
-          ? `Terakhir WA: ${data.last_followup.date}`
-          : 'Belum ada log WA';
+          ? `Terkirim: ${data.last_followup.date}`
+          : 'Belum pernah dikirim';
       }
 
       // Step 4: SIP Pipeline Stage
@@ -1686,30 +1688,30 @@
       if (sipStageEl) {
         sipStageEl.innerText = sipApp
           ? `${sipApp.code} • ${sipApp.stage} (${sipApp.updated_at})`
-          : 'Belum ada pengajuan aktif';
+          : 'Belum ada pengajuan';
       }
 
-      // Bottom Left: Logbook SKP Terbaru
+      // Bottom Left: Catatan Kegiatan SKP Terbaru
       const miniEl = document.getElementById('wsMiniTimeline');
       if (miniEl) {
         miniEl.innerHTML = entries.length === 0
-          ? '<div class="text-slate-400 py-3 text-center">Belum ada catatan aktivitas SKP.</div>'
+          ? '<div class="text-slate-400 py-3 text-center">Belum ada catatan kegiatan SKP.</div>'
           : entries.slice(0, 4).map(e => `
               <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div class="font-bold text-slate-800 truncate">${escapeHtml(e.title)}</div>
-                  <div class="text-[10px] text-slate-400">${escapeHtml(e.domain)} &bull; ${escapeHtml(e.date)} &bull; ${escapeHtml(e.status)}</div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(formatDomainLabel(e.domain))} &bull; ${escapeHtml(e.date)} &bull; ${escapeHtml(formatEntryStatusLabel(e.status))}</div>
                 </div>
                 <span class="font-mono font-black ${e.status === 'DONE' ? 'text-[#16b3ac]' : 'text-amber-600'} shrink-0">+${formatNumberID(e.credit)}</span>
               </div>
             `).join('');
       }
 
-      // Bottom Right: Jejak Aktivitas Admin & Audit
+      // Bottom Right: Riwayat Tindakan Pengelola
       const logsEl = document.getElementById('wsAdminLogsList');
       if (logsEl) {
         logsEl.innerHTML = adminLogs.length === 0
-          ? '<div class="text-slate-400 py-3 text-center">Belum ada jejak verifikasi / aksi admin untuk dokter ini.</div>'
+          ? '<div class="text-slate-400 py-3 text-center">Belum ada catatan tindakan pengelola untuk anggota ini.</div>'
           : adminLogs.map(log => `
               <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
                 <div class="min-w-0">
@@ -1724,26 +1726,26 @@
       const fullTimelineEl = document.getElementById('wsFullTimelineContainer');
       if (fullTimelineEl) {
         const entriesHtml = entries.length === 0
-          ? '<div class="text-slate-400">Belum ada logbook SKP.</div>'
+          ? '<div class="text-slate-400">Belum ada catatan kegiatan SKP.</div>'
           : entries.map(e => `
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div class="font-bold text-slate-900 truncate">${escapeHtml(e.title)}</div>
-                  <div class="text-[10px] text-slate-500">${escapeHtml(e.domain)} &bull; ${escapeHtml(e.date)} &bull; ${escapeHtml(e.status)}</div>
+                  <div class="text-[10px] text-slate-500">${escapeHtml(formatDomainLabel(e.domain))} &bull; ${escapeHtml(e.date)} &bull; ${escapeHtml(formatEntryStatusLabel(e.status))}</div>
                 </div>
                 <span class="font-mono font-black text-[#16b3ac] shrink-0">+${formatNumberID(e.credit)} SKP</span>
               </div>
             `).join('');
 
         const docsHtml = docs.length === 0
-          ? '<div class="text-slate-400">Belum ada berkas Google Drive terunggah.</div>'
+          ? '<div class="text-slate-400">Belum ada berkas bukti yang diunggah.</div>'
           : docs.map(d => `
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div class="font-bold text-slate-900 truncate">${escapeHtml(d.file_name)}</div>
-                  <div class="text-[10px] text-slate-500">Diunggah: ${escapeHtml(d.uploaded_at)} &bull; ${escapeHtml(d.sync_status)}</div>
+                  <div class="text-[10px] text-slate-500">Diunggah: ${escapeHtml(d.uploaded_at)} &bull; ${escapeHtml(d.sync_status === 'TERVERIFIKASI' ? 'Disahkan' : 'Menunggu Verifikasi')}</div>
                 </div>
-                <a href="${escapeHtml(d.drive_url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#16b3ac] font-bold text-[10px] shrink-0 hover:bg-emerald-50">Drive &rarr;</a>
+                <a href="${escapeHtml(d.drive_url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#16b3ac] font-bold text-[10px] shrink-0 hover:bg-emerald-50">Lihat Berkas &rarr;</a>
               </div>
             `).join('');
 
@@ -1787,20 +1789,20 @@
         if (res.ok && data.success) {
           bumpMyActionCounters();
           const kemEl = document.getElementById('wsStep2KemenkesTime');
-          if (kemEl) kemEl.innerText = data.timestamp ? `${data.timestamp} (Baru dicek)` : 'Baru saja dicek';
+          if (kemEl) kemEl.innerText = data.timestamp ? `${data.timestamp} (Baru diperiksa)` : 'Baru saja diperiksa';
           delete workspaceCache[doc.id];
           loadWorkspaceLazyData(doc.id, true);
-          if (typeof showToast === 'function') showToast(`Log pengecekan SATUSEHAT ${doc.name} tercatat.`, 'success');
+          if (typeof showToast === 'function') showToast(`Pemeriksaan SATUSEHAT untuk ${doc.name} telah dicatat.`, 'success');
         }
       } catch (err) {
-        if (typeof showToast === 'function') showToast('Portal SATUSEHAT dibuka; gagal mencatat log ke server.', 'warning');
+        if (typeof showToast === 'function') showToast('Portal SATUSEHAT dibuka; gagal mencatat pemeriksaan ke server.', 'warning');
       }
     }
 
     function openQuickUploadModal() {
       const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId);
       if (!doc) {
-        if (typeof showToast === 'function') showToast('Pilih dokter terlebih dahulu.', 'warning');
+        if (typeof showToast === 'function') showToast('Pilih anggota terlebih dahulu.', 'warning');
         return;
       }
       const labelEl = document.getElementById('quickUploadDoctorLabel');
@@ -1855,14 +1857,14 @@
         const data = await res.json();
         if (res.ok && data.success) {
           doc.pendingCredits = Number((Number(doc.pendingCredits || 0) + skpValue).toFixed(1));
-          doc.lastActivity = 'Baru saja diinput';
+          doc.lastActivity = 'Baru saja diunggah';
           bumpMyActionCounters();
           delete workspaceCache[doc.id];
           closeQuickUploadModal();
           renderAdminWorkAgenda();
           applyDoctorFilters();
           loadWorkspaceLazyData(doc.id, true);
-          if (typeof showToast === 'function') showToast(`Berkas "${filename}" berhasil diunggah dan masuk antrean verifikasi.`, 'success');
+          if (typeof showToast === 'function') showToast(`Berkas "${filename}" berhasil diunggah untuk verifikasi.`, 'success');
         } else {
           if (typeof showToast === 'function') showToast(data.message || 'Gagal mengunggah berkas SKP.', 'error');
         }
@@ -1878,7 +1880,7 @@
       if (!doc) return;
       const customMsg = document.getElementById('wsQuickWaMessage')?.value?.trim() || '';
       if (!customMsg) {
-        if (typeof showToast === 'function') showToast('Isi pesan follow-up terlebih dahulu.', 'warning');
+        if (typeof showToast === 'function') showToast('Mohon lengkapi isi pesan pengingat terlebih dahulu.', 'warning');
         return;
       }
 
@@ -1901,22 +1903,22 @@
         if (res.ok && data.success) {
           bumpMyActionCounters();
           const fEl = document.getElementById('wsStep3LastFollowup');
-          if (fEl) fEl.innerText = 'Baru saja diantrekan';
+          if (fEl) fEl.innerText = 'Baru saja dijadwalkan';
           delete workspaceCache[doc.id];
           loadWorkspaceLazyData(doc.id, true);
-          if (typeof showToast === 'function') showToast(`Pesan follow-up untuk ${doc.name} masuk antrean sistem.`, 'success');
+          if (typeof showToast === 'function') showToast(`Pengingat untuk ${doc.name} telah dijadwalkan.`, 'success');
         } else {
-          if (typeof showToast === 'function') showToast(data.message || 'Gagal mengirim follow-up.', 'error');
+          if (typeof showToast === 'function') showToast(data.message || 'Gagal menjadwalkan pengingat.', 'error');
         }
       } catch (err) {
-        if (typeof showToast === 'function') showToast('Gagal menghubungi server untuk follow-up.', 'error');
+        if (typeof showToast === 'function') showToast('Gagal menghubungi server untuk pengiriman pengingat.', 'error');
       }
     }
 
     function openDirectWhatsAppChat() {
       const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId);
       if (!doc || !doc.phone || doc.phone === '-') {
-        if (typeof showToast === 'function') showToast('Nomor WhatsApp dokter tidak tersedia.', 'warning');
+        if (typeof showToast === 'function') showToast('Nomor WhatsApp anggota tidak tersedia.', 'warning');
         return;
       }
       const cleanPhone = String(doc.phone).replace(/[^0-9]/g, '');
@@ -1927,7 +1929,7 @@
     function refreshSelectedWorkspace() {
       if (selectedDoctorId) {
         loadWorkspaceLazyData(selectedDoctorId, true);
-        if (typeof showToast === 'function') showToast('Data dokter disegarkan dari database live.', 'info');
+        if (typeof showToast === 'function') showToast('Data anggota telah diperbarui.', 'info');
       }
     }
 
@@ -1969,7 +1971,7 @@
       const pageDoctors = allDoctors.slice(start, end);
 
       const headingTotalCount = document.getElementById('headingTotalCount');
-      if (headingTotalCount) headingTotalCount.innerText = `${doctorPagination.total} Terdaftar`;
+      if (headingTotalCount) headingTotalCount.innerText = `${doctorPagination.total} Anggota`;
 
       // Pastikan selectedDoctorId selalu valid dalam daftar terfilter
       if (allDoctors.length > 0 && !allDoctors.some(d => d.id === selectedDoctorId)) {
@@ -2091,18 +2093,18 @@
       const isUrgentCycle = !stats.isComplete && ((Number(d.currentYear || 1) >= 4) || stats.pct < 60);
 
       if (pending > 0) {
-        return { score: 4000 + pending, label: `VERIFIKASI +${formatNumberID(pending)}`, cls: 'bg-amber-50 text-amber-800 border-amber-300' };
+        return { score: 4000 + pending, label: `Verifikasi +${formatNumberID(pending)}`, cls: 'bg-amber-50 text-amber-800 border-amber-300' };
       }
       if (!stats.isComplete && (sipStat === 'EXPIRED' || sipStat === 'AKAN_HABIS')) {
-        return { score: 3000 + (100 - stats.pct), label: 'SIP + SKP', cls: 'bg-sky-50 text-sky-800 border-sky-200' };
+        return { score: 3000 + (100 - stats.pct), label: 'SIP & SKP', cls: 'bg-sky-50 text-sky-800 border-sky-200' };
       }
       if (isUrgentCycle) {
-        return { score: 2000 + (100 - stats.pct), label: 'FOLLOW-UP', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
+        return { score: 2000 + (100 - stats.pct), label: 'Perlu Pengingat', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
       }
       if (!stats.isComplete) {
-        return { score: 1000 + (100 - stats.pct), label: 'PANTAU', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+        return { score: 1000 + (100 - stats.pct), label: 'Dalam Pemantauan', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
       }
-      return { score: 0, label: 'SIAP SIP', cls: 'bg-emerald-50 text-[#16b3ac] border-emerald-200' };
+      return { score: 0, label: 'Siap Ajukan SIP', cls: 'bg-emerald-50 text-[#16b3ac] border-emerald-200' };
     }
 
     function renderAdminWorkAgenda() {
@@ -2131,8 +2133,8 @@
       const eomStr = eom.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
       const titleEl = document.getElementById('agendaCutoffDaysTitle');
       const subEl = document.getElementById('agendaCutoffScheduleSub');
-      if (titleEl) titleEl.innerText = daysLeft === 0 ? 'Hari Cutoff Bulanan!' : `${daysLeft} Hari ke Cutoff`;
-      if (subEl) subEl.innerText = `${eomStr} (23:59) • WA H-7 & H-2`;
+      if (titleEl) titleEl.innerText = daysLeft === 0 ? 'Batas Akhir Bulan Ini!' : `${daysLeft} Hari Lagi`;
+      if (subEl) subEl.innerText = `${eomStr} (23.59 WIB) • Pengingat H-7 & H-2`;
 
       document.querySelectorAll('.agenda-preset-card').forEach(btn => {
         const isActive = (btn.id === `agendaCard-${activeWorkAgendaPreset === 'sip_critical' ? 'sip' : activeWorkAgendaPreset}`);
@@ -2651,12 +2653,12 @@
       const allDocs = Array.isArray(LIVE_DATABASE_DOCTORS) ? LIVE_DATABASE_DOCTORS : [];
       const incompleteDocs = allDocs.filter(d => (d.status || '').toUpperCase() !== 'COMPLETE');
       if (val === 'all_incomplete') {
-        badge.innerText = incompleteDocs.length + ' Dokter Incomplete';
+        badge.innerText = incompleteDocs.length + ' Anggota Belum Terpenuhi';
       } else if (val === 'lowest_5') {
         badge.innerText = '5 Cabang Terendah';
       } else {
         const count = incompleteDocs.filter(d => (d.province || '').toLowerCase().includes(val.toLowerCase())).length;
-        badge.innerText = count + ' Dokter Incomplete';
+        badge.innerText = count + ' Anggota Belum Terpenuhi';
       }
     }
 

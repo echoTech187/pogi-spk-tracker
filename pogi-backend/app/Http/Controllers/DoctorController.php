@@ -128,7 +128,7 @@ class DoctorController extends Controller
         $total = $rawDoctors->count();
         $complete = $rawDoctors->where('status', 'COMPLETE')->count();
         $incomplete = $rawDoctors->where('status', 'INCOMPLETE')->count();
-        $pendingReview = $rawDoctors->where('status', 'PENDING_REVIEW')->count();
+        $pendingReview = $rawDoctors->filter(fn($doc) => (float) ($doc->pending_credits ?? 0) > 0)->count();
 
         $now = Carbon::now();
         $critical = $rawDoctors->filter(function ($doc) use ($now) {
@@ -1649,11 +1649,25 @@ class DoctorController extends Controller
             ->orderByDesc('vpl.created_at')
             ->limit(5)
             ->get()
-            ->map(fn($l) => [
-                'action' => $l->action_type,
-                'actor' => $l->actor_name ?: 'Admin POGI',
-                'date' => $l->created_at ? Carbon::parse($l->created_at)->format('d M Y, H:i') : '-',
-            ]);
+            ->map(function ($l) {
+                $rawAction = strtoupper((string) ($l->action_type ?? ''));
+                $actionLabel = match ($rawAction) {
+                    'KEMENKES_SYNC_SESSION', 'KEMENKES_PORTAL_ACCESS', 'KEMENKES_ACCESS' => 'Pengecekan Portal SATUSEHAT',
+                    'VERIFY_DOCTOR_CREDITS' => 'Verifikasi Kredit SKP',
+                    'DOCUMENT_VERIFIED', 'VERIFY_DOCUMENT_INLINE' => 'Berkas SKP Disetujui',
+                    'DOCUMENT_REJECTED', 'REJECT_DOCUMENT_INLINE' => 'Berkas SKP Ditolak',
+                    'UPLOAD_DOCUMENT' => 'Unggah Berkas SKP',
+                    'REASSIGN_DOCTOR_PIC' => 'Penugasan Pengelola (PIC)',
+                    default => $l->action_type
+                        ? ucwords(strtolower(str_replace('_', ' ', $l->action_type)))
+                        : 'Aktivitas Admin',
+                };
+                return [
+                    'action' => $actionLabel,
+                    'actor' => $l->actor_name ?: 'Admin POGI',
+                    'date' => $l->created_at ? Carbon::parse($l->created_at)->format('d M Y, H:i') : '-',
+                ];
+            });
 
         return response()->json([
             'success' => true,

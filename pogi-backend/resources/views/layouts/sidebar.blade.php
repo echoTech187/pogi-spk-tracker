@@ -23,25 +23,25 @@
 
     <div>
       <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-        MONITORING NASIONAL
+        PEMANTAUAN NASIONAL
       </div>
       <nav class="space-y-1">
         @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT', 'ADMIN_POGI','ADMIN_CABANG']))
         <a href="{{ url('/dashboard') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ Request::is('dashboard') || Request::is('/') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">dashboard</span>
-          <span>Dashboard</span>
+          <span>Beranda</span>
         </a>
         @endif
         @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT']))
         <a href="{{ url('/admin-performance') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('admin-performance*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">speed</span>
-          <span>Admin Performance</span>
+          <span>Kinerja Pengelola</span>
         </a>
         @endif
         @if(in_array($currentRole, ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_CABANG', 'ADMIN_POGI']))
         <a href="{{ url('/doctors') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('doctors*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">stethoscope</span>
-          <span>Doctors</span>
+          <span>Anggota POGI</span>
         </a>
         <a href="{{ url('/sip') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('sip*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">verified_user</span>
@@ -51,25 +51,25 @@
         @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT','ADMIN_POGI']))
         <a href="{{ url('/provinces') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('provinces*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">map</span>
-          <span>Provinces</span>
+          <span>Cabang &amp; Provinsi</span>
         </a>
         @endif
         @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT','ADMIN_POGI','ADMIN_CABANG']))
         <a href="{{ url('/events') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('events*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">event</span>
-          <span>Events</span>
+          <span>Kegiatan Ilmiah</span>
         </a>
         @endif
         @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT']))
         <a href="{{ url('/activity') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('activity*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">history</span>
-          <span>Activity Log</span>
+          <span>Riwayat Aktivitas</span>
         </a>
         @endif
         @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT']))
         <a href="{{ url('/reports') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('reports*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">bar_chart</span>
-          <span>Report</span>
+          <span>Laporan</span>
         </a>
         @endif
         <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
@@ -87,32 +87,32 @@
     @if(in_array($currentRole, ['SUPER_ADMIN', 'ADMIN_PUSAT']))
     <div>
       <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-        PENGATURAN DATA (MANAGE)
+        KELOLA DATA INDUK
       </div>
       <nav class="space-y-1">
         <a href="{{ url('/manage?tab=doctor') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">person</span>
-          <span>Doctor</span>
+          <span>Data Dokter</span>
         </a>
         <a href="{{ url('/manage?tab=institution') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">domain</span>
-          <span>Institution (RS)</span>
+          <span>Fasilitas Kesehatan</span>
         </a>
         <a href="{{ url('/manage?tab=event') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">calendar_month</span>
-          <span>SKP Event</span>
+          <span>Kegiatan SKP</span>
         </a>
         <a href="{{ url('/manage?tab=category') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">category</span>
-          <span>Event Category</span>
+          <span>Kategori Kegiatan</span>
         </a>
         <a href="{{ url('/manage?tab=user') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
-          <span>User &amp; Hak Akses</span>
+          <span>Pengguna &amp; Wewenang</span>
         </a>
         <a href="{{ url('/manage?tab=settings') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">tune</span>
-          <span>Regulasi &amp; Persentase SKP</span>
+          <span>Regulasi Kredit SKP</span>
         </a>
       </nav>
     </div>
