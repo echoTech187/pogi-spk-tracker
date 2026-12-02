@@ -90,6 +90,68 @@
       </div>
     </div>
 
+    <!-- AGENDA KERJA HARIAN ADMIN_POGI (ACTIONABLE PRIORITY STRIP) -->
+    <div id="adminWorkAgendaStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <button type="button" onclick="applyWorkAgendaPreset('pending')" id="agendaCard-pending"
+        class="agenda-preset-card text-left p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-amber-400 hover:bg-amber-50/40 shadow-2xs transition flex items-center justify-between gap-3 cursor-pointer">
+        <div class="min-w-0">
+          <div class="text-[10px] font-black uppercase tracking-wider text-amber-700 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            <span>Tugas 1 &bull; Verifikasi</span>
+          </div>
+          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaPendingCount">0</span> Dokter Pending</div>
+          <div class="text-[11px] text-slate-500 truncate mt-0.5">Klik untuk cek &amp; setujui berkas SKP</div>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-xl">fact_check</span>
+        </div>
+      </button>
+
+      <button type="button" onclick="applyWorkAgendaPreset('urgent')" id="agendaCard-urgent"
+        class="agenda-preset-card text-left p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-rose-400 hover:bg-rose-50/40 shadow-2xs transition flex items-center justify-between gap-3 cursor-pointer">
+        <div class="min-w-0">
+          <div class="text-[10px] font-black uppercase tracking-wider text-rose-700 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+            <span>Tugas 2 &bull; Follow-Up Kritis</span>
+          </div>
+          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaUrgentCount">0</span> Dokter Prioritas</div>
+          <div class="text-[11px] text-slate-500 truncate mt-0.5">Skor &lt; 60% atau Siklus Thn 4–5</div>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-xl">notification_important</span>
+        </div>
+      </button>
+
+      <button type="button" onclick="applyWorkAgendaPreset('sip_critical')" id="agendaCard-sip"
+        class="agenda-preset-card text-left p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-sky-400 hover:bg-sky-50/40 shadow-2xs transition flex items-center justify-between gap-3 cursor-pointer">
+        <div class="min-w-0">
+          <div class="text-[10px] font-black uppercase tracking-wider text-sky-700 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+            <span>Tugas 3 &bull; Masa SIP Kritis</span>
+          </div>
+          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaSipCount">0</span> SIP &le; 6 Bln / Exp</div>
+          <div class="text-[11px] text-slate-500 truncate mt-0.5">Perlu persiapan rekomendasi SIP</div>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-xl">verified_user</span>
+        </div>
+      </button>
+
+      <div class="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-200/90 shadow-2xs flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[10px] font-black uppercase tracking-wider text-[#16b3ac] flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
+            <span>Jadwal Cutoff &amp; WA</span>
+          </div>
+          <div id="agendaCutoffDaysTitle" class="text-sm font-black text-slate-900 mt-0.5">Cutoff Akhir Bulan</div>
+          <div id="agendaCutoffScheduleSub" class="text-[11px] text-slate-600 truncate mt-0.5">H-7 &amp; H-2 otomatis terjadwal</div>
+        </div>
+        <a href="{{ url('/sip') }}" title="Buka Dashboard Pengurusan SIP" class="w-10 h-10 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white flex items-center justify-center shrink-0 transition">
+          <span class="material-symbols-outlined text-xl">event_upcoming</span>
+        </a>
+      </div>
+    </div>
+
     <!-- Filter & Search Toolbar -->
     <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 {{ !$isCabangUser ? 'lg:grid-cols-12' : 'lg:grid-cols-10' }} gap-3 text-xs items-end">
@@ -190,17 +252,19 @@
 
       <!-- LEFT COLUMN: ANTREAN KERJA DOKTER (STICKY & LAZY-LOADED) -->
       <div id="workspaceLeftColumn" class="lg:col-span-4 rounded-3xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
-        <div class="px-4 py-3.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-sm font-black text-slate-900 tracking-tight">Antrean Dokter</h2>
-              <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-100 text-[9px] font-mono font-bold text-slate-500 border border-slate-200/80" title="Gunakan tombol panah atas/bawah di keyboard">&uarr;&darr; Navigasi</span>
+        <div class="px-4 py-3 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm font-black text-slate-900 tracking-tight">Antrean Kerja</h2>
+              <button type="button" id="workspaceSortBtn" onclick="toggleWorkspaceSort()" class="px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 text-[10px] font-extrabold transition cursor-pointer" title="Ubah urutan antara Prioritas Kerja dan Alfabetis">
+                Urut: Prioritas
+              </button>
             </div>
-            <p class="text-[11px] text-slate-500">
-              Menampilkan <span id="workspaceRangeLabel" class="font-bold text-slate-800">0</span> dari <span id="workspaceTotalLabel" class="font-bold text-slate-800">0</span> anggota
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              Menampilkan <span id="workspaceRangeLabel" class="font-bold text-slate-800">0</span> dari <span id="workspaceTotalLabel" class="font-bold text-slate-800">0</span> anggota &bull; <span class="text-slate-400">&uarr;&darr;</span>
             </p>
           </div>
-          <div class="flex items-center gap-1">
+          <div class="flex items-center gap-1 shrink-0">
             <button type="button" onclick="applyDoctorFilters()" title="Segarkan Daftar" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
               <span class="material-symbols-outlined text-base">refresh</span>
             </button>
@@ -401,6 +465,15 @@
                           Follow-Up WA
                         </button>
                       </div>
+                    </div>
+
+                    <!-- Inline Pending Document Verification Queue (Hanya tampil jika ada berkas menunggu) -->
+                    <div id="wsInlinePendingBox" class="hidden space-y-1.5 pt-1">
+                      <div class="text-[10px] font-black uppercase tracking-wider text-amber-800 flex items-center justify-between">
+                        <span>Berkas Menunggu Verifikasi Anda</span>
+                        <span id="wsInlinePendingBadge" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">0</span>
+                      </div>
+                      <div id="wsInlinePendingList" class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5"></div>
                     </div>
                   </div>
 
@@ -1203,6 +1276,7 @@
       } else {
         const cardsHtml = visibleDoctors.map(d => {
           const stats = calculateDoctorStats(d);
+          const prio = getDoctorWorkPriority(d);
           const isSelected = d.id === selectedDoctorId;
           const ringColor = stats.isComplete
             ? 'bg-slate-900 text-white'
@@ -1230,8 +1304,8 @@
               </div>
               <div class="mt-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[9px] font-black border ${stats.isComplete ? 'bg-emerald-50 text-[#16b3ac] border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">
-                    ${stats.isComplete ? 'Complete' : 'Incomplete'}
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-black border ${prio.cls}">
+                    ${prio.label}
                   </span>
                   <span class="text-[10px] text-slate-400 font-mono">Thn ${d.currentYear || 5} &bull; ${formatNumberID(stats.achieved)} SKP</span>
                 </div>
@@ -1490,8 +1564,44 @@
     function applyWorkspaceRemoteData(docId, data) {
       const entries = Array.isArray(data.entries) ? data.entries : [];
       const docs = Array.isArray(data.documents) ? data.documents : [];
+      const pendingItems = Array.isArray(data.pending_items) ? data.pending_items : [];
       const peers = Array.isArray(data.peers) ? data.peers : [];
       const sipApp = data.sip_application || null;
+
+      // Render Inline Verification Queue inside Tindak Lanjut
+      const pendingBox = document.getElementById('wsInlinePendingBox');
+      const pendingList = document.getElementById('wsInlinePendingList');
+      const pendingBadge = document.getElementById('wsInlinePendingBadge');
+      if (pendingBox && pendingList && pendingBadge) {
+        if (pendingItems.length > 0 && IS_OPERATIONAL_ADMIN) {
+          pendingBadge.innerText = `${pendingItems.length} Berkas`;
+          pendingBox.classList.remove('hidden');
+          pendingList.innerHTML = pendingItems.map(item => `
+            <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-200/80 text-[11px] space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 truncate">${escapeHtml(item.file_name)}</div>
+                  <div class="text-[10px] text-slate-500">${escapeHtml(item.domain)} &bull; <span class="font-mono font-bold text-[#16b3ac]">+${formatNumberID(item.credit)} SKP</span></div>
+                </div>
+                ${item.drive_url ? `<a href="${escapeHtml(item.drive_url)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-[#16b3ac] hover:underline shrink-0">Drive &rarr;</a>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="handleInlineDocVerify('${escapeHtml(docId)}', '${escapeHtml(item.doc_id)}', 'DONE')"
+                  class="flex-1 py-1 px-2 rounded-lg bg-[#16b3ac] hover:bg-[#129993] text-white text-[10px] font-extrabold transition cursor-pointer">
+                  &check; Setujui
+                </button>
+                <button type="button" onclick="handleInlineDocVerify('${escapeHtml(docId)}', '${escapeHtml(item.doc_id)}', 'REJECTED')"
+                  class="py-1 px-2.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold transition cursor-pointer">
+                  Tolak
+                </button>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          pendingBox.classList.add('hidden');
+          pendingList.innerHTML = '';
+        }
+      }
 
       const miniEl = document.getElementById('wsMiniTimeline');
       if (miniEl) {
@@ -1725,6 +1835,141 @@
       });
     }
 
+    let workspaceSortMode = 'priority';
+    let activeWorkAgendaPreset = null;
+
+    function getDoctorWorkPriority(d) {
+      const stats = calculateDoctorStats(d);
+      const pending = Number(d.pendingCredits || 0);
+      const sipStat = d.sipStatus || 'AKTIF';
+      const isUrgentCycle = !stats.isComplete && ((Number(d.currentYear || 1) >= 4) || stats.pct < 60);
+
+      if (pending > 0) {
+        return { score: 4000 + pending, label: `VERIFIKASI +${formatNumberID(pending)}`, cls: 'bg-amber-50 text-amber-800 border-amber-300' };
+      }
+      if (!stats.isComplete && (sipStat === 'EXPIRED' || sipStat === 'AKAN_HABIS')) {
+        return { score: 3000 + (100 - stats.pct), label: 'SIP + SKP', cls: 'bg-sky-50 text-sky-800 border-sky-200' };
+      }
+      if (isUrgentCycle) {
+        return { score: 2000 + (100 - stats.pct), label: 'FOLLOW-UP', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
+      }
+      if (!stats.isComplete) {
+        return { score: 1000 + (100 - stats.pct), label: 'PANTAU', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+      }
+      return { score: 0, label: 'SIAP SIP', cls: 'bg-emerald-50 text-[#16b3ac] border-emerald-200' };
+    }
+
+    function renderAdminWorkAgenda() {
+      const all = LIVE_DATABASE_DOCTORS || [];
+      let pendingCount = 0;
+      let urgentCount = 0;
+      let sipCount = 0;
+
+      all.forEach(d => {
+        const stats = calculateDoctorStats(d);
+        if (Number(d.pendingCredits || 0) > 0) pendingCount++;
+        if (!stats.isComplete && (Number(d.currentYear || 1) >= 4 || stats.pct < 60)) urgentCount++;
+        if (d.sipStatus === 'EXPIRED' || d.sipStatus === 'AKAN_HABIS') sipCount++;
+      });
+
+      const elPend = document.getElementById('agendaPendingCount');
+      const elUrg = document.getElementById('agendaUrgentCount');
+      const elSip = document.getElementById('agendaSipCount');
+      if (elPend) elPend.innerText = pendingCount;
+      if (elUrg) elUrg.innerText = urgentCount;
+      if (elSip) elSip.innerText = sipCount;
+
+      const now = new Date();
+      const eom = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      const daysLeft = Math.max(0, Math.ceil((eom.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+      const eomStr = eom.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      const titleEl = document.getElementById('agendaCutoffDaysTitle');
+      const subEl = document.getElementById('agendaCutoffScheduleSub');
+      if (titleEl) titleEl.innerText = daysLeft === 0 ? 'Hari Cutoff Bulanan!' : `${daysLeft} Hari ke Cutoff`;
+      if (subEl) subEl.innerText = `${eomStr} (23:59) • WA H-7 & H-2`;
+
+      document.querySelectorAll('.agenda-preset-card').forEach(btn => {
+        const isActive = (btn.id === `agendaCard-${activeWorkAgendaPreset === 'sip_critical' ? 'sip' : activeWorkAgendaPreset}`);
+        btn.classList.toggle('ring-2', isActive);
+        btn.classList.toggle('ring-[#16b3ac]', isActive);
+      });
+    }
+
+    function applyWorkAgendaPreset(preset) {
+      if (activeWorkAgendaPreset === preset) {
+        activeWorkAgendaPreset = null;
+        resetDoctorFilters();
+        return;
+      }
+      activeWorkAgendaPreset = preset;
+      workspaceSortMode = 'priority';
+      const sortBtn = document.getElementById('workspaceSortBtn');
+      if (sortBtn) sortBtn.innerText = 'Urut: Prioritas';
+
+      if (document.getElementById('statusFilter')) document.getElementById('statusFilter').value = 'ALL';
+      if (document.getElementById('sipStatusFilter')) document.getElementById('sipStatusFilter').value = 'ALL';
+      if (preset === 'pending') {
+        setDoctorStatusPipeline('pending');
+      } else if (preset === 'urgent') {
+        setDoctorStatusPipeline('incomplete');
+      } else if (preset === 'sip_critical') {
+        currentPipelineFilter = 'all';
+        applyDoctorFilters();
+      }
+      renderAdminWorkAgenda();
+    }
+
+    function toggleWorkspaceSort() {
+      workspaceSortMode = workspaceSortMode === 'priority' ? 'name' : 'priority';
+      const sortBtn = document.getElementById('workspaceSortBtn');
+      if (sortBtn) {
+        sortBtn.innerText = workspaceSortMode === 'priority' ? 'Urut: Prioritas' : 'Urut: Nama A–Z';
+      }
+      applyDoctorFilters();
+    }
+
+    async function handleInlineDocVerify(doctorId, docId, targetStatus) {
+      let reason = '';
+      if (targetStatus === 'REJECTED') {
+        reason = window.prompt('Alasan penolakan berkas (opsional):', 'Berkas tidak terbaca / tidak sesuai ranah SKP') ?? '';
+      }
+
+      try {
+        const res = await fetch(`/doctors/${encodeURIComponent(doctorId)}/documents/${encodeURIComponent(docId)}/status`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+          },
+          body: JSON.stringify({ status: targetStatus, reason })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (typeof showToast === 'function') showToast(data.message || 'Gagal memperbarui verifikasi berkas.', 'error');
+          return;
+        }
+
+        const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === doctorId);
+        if (doc && data.data) {
+          doc.achievedCredits = Number(data.data.totalCredits ?? doc.achievedCredits);
+          doc.pelayananCredits = Number(data.data.pelayanan ?? doc.pelayananCredits);
+          doc.pengabdianCredits = Number(data.data.pengabdian ?? doc.pengabdianCredits);
+          doc.pembelajaranCredits = Number(data.data.pembelajaran ?? doc.pembelajaranCredits);
+          doc.pendingCredits = Number(data.data.pendingCredits ?? 0);
+          doc.status = data.data.doctorStatus || doc.status;
+          doc.rawStatus = data.data.rawStatus || doc.rawStatus;
+          doc.lastActivity = 'Baru saja diverifikasi';
+        }
+        delete workspaceCache[doctorId];
+        renderAdminWorkAgenda();
+        applyDoctorFilters();
+        if (typeof showToast === 'function') showToast(data.message || 'Status berkas diperbarui!', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Gagal menghubungi server verifikasi.', 'error');
+      }
+    }
+
     function applyDoctorFilters() {
       const q = (document.getElementById('searchDoctorInput') ? document.getElementById('searchDoctorInput').value : '').toLowerCase().trim();
       const picVal = document.getElementById('picFilter') ? document.getElementById('picFilter').value : 'ALL';
@@ -1734,6 +1979,15 @@
       const status = document.getElementById('statusFilter') ? document.getElementById('statusFilter').value : 'ALL';
 
       let list = [...(LIVE_DATABASE_DOCTORS || [])];
+
+      if (activeWorkAgendaPreset === 'urgent') {
+        list = list.filter(d => {
+          const stats = calculateDoctorStats(d);
+          return !stats.isComplete && (Number(d.currentYear || 1) >= 4 || stats.pct < 60);
+        });
+      } else if (activeWorkAgendaPreset === 'sip_critical') {
+        list = list.filter(d => d.sipStatus === 'EXPIRED' || d.sipStatus === 'AKAN_HABIS');
+      }
 
       if (currentPipelineFilter === 'complete') {
         list = list.filter(d => (d.status === 'Complete' || d.status === 'COMPLETE' || d.rawStatus === 'COMPLETE'));
@@ -1780,10 +2034,22 @@
         });
       }
 
+      if (workspaceSortMode === 'priority') {
+        list.sort((a, b) => {
+          const diff = getDoctorWorkPriority(b).score - getDoctorWorkPriority(a).score;
+          if (diff !== 0) return diff;
+          return (a.name || '').localeCompare(b.name || '');
+        });
+      } else {
+        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      }
+
+      renderAdminWorkAgenda();
       renderDoctorTable(list, true);
     }
 
     function resetDoctorFilters() {
+      activeWorkAgendaPreset = null;
       if (document.getElementById('searchDoctorInput')) document.getElementById('searchDoctorInput').value = '';
       if (document.getElementById('topGlobalSearchInput')) document.getElementById('topGlobalSearchInput').value = '';
       if (document.getElementById('picFilter')) document.getElementById('picFilter').value = 'ALL';

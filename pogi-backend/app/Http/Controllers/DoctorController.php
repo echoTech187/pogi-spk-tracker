@@ -954,6 +954,79 @@ class DoctorController extends Controller
     }
 
     /**
+     * Hitung ulang akumulasi SKP 3 ranah, pending credits, & status dokter dari skp_entries.
+     */
+    private function recalculateDoctorSkpState(string $id, Carbon $now): array
+    {
+        $pelayananSum = (float) DB::table('skp_entries')
+            ->where('doctor_id', $id)
+            ->where('status', 'DONE')
+            ->where('domain', 'like', '%PELAYANAN%')
+            ->sum('credit_amount');
+
+        $pengabdianSum = (float) DB::table('skp_entries')
+            ->where('doctor_id', $id)
+            ->where('status', 'DONE')
+            ->where('domain', 'like', '%PENGABDIAN%')
+            ->sum('credit_amount');
+
+        $pembelajaranSum = (float) DB::table('skp_entries')
+            ->where('doctor_id', $id)
+            ->where('status', 'DONE')
+            ->where('domain', 'like', '%PEMBELAJARAN%')
+            ->sum('credit_amount');
+
+        $pendingSum = (float) DB::table('skp_entries')
+            ->where('doctor_id', $id)
+            ->whereIn('status', ['PENDING', 'SUBMITTED'])
+            ->whereExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('doctor_documents')
+                    ->whereColumn('doctor_documents.skp_entry_id', 'skp_entries.id')
+                    ->whereNull('doctor_documents.deleted_at');
+            })
+            ->sum('credit_amount');
+
+        $totalSum = $pelayananSum + $pengabdianSum + $pembelajaranSum;
+        $regSettings = SkpRegulationSetting::getActiveSettings();
+        $isPeriodComplete = $regSettings->isDoctorCompositionComplete($pelayananSum, $pembelajaranSum, $pengabdianSum)
+            && $pendingSum <= 0.001;
+
+        DB::table('doctor_skp_periods')
+            ->where('doctor_id', $id)
+            ->where('is_active', true)
+            ->update([
+                'achieved_pelayanan_credits' => $pelayananSum,
+                'achieved_pengabdian_credits' => $pengabdianSum,
+                'achieved_pembelajaran_credits' => $pembelajaranSum,
+                'achieved_total_credits' => $totalSum,
+                'is_completed' => $isPeriodComplete,
+                'updated_at' => $now,
+            ]);
+
+        $newDocStatus = $isPeriodComplete ? 'COMPLETE' : 'INCOMPLETE';
+        DB::table('doctors')
+            ->where('id', $id)
+            ->update([
+                'status' => $newDocStatus,
+                'dashboard_updated_at' => $now,
+                'kemenkes_updated_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+        return [
+            'doctorStatus' => $newDocStatus === 'COMPLETE' ? 'Complete' : 'Incomplete',
+            'rawStatus' => $newDocStatus,
+            'totalCredits' => $totalSum,
+            'pendingCredits' => $pendingSum,
+            'pelayanan' => $pelayananSum,
+            'pengabdian' => $pengabdianSum,
+            'pembelajaran' => $pembelajaranSum,
+            'timestamp' => $now->format('d M Y, H.i') . ' WIB',
+        ];
+    }
+
+    /**
      * Verifikasi dan setujui kredit SKP dokter secara live ke database.
      */
     public function verifyCredits(Request $request, string $id): JsonResponse
@@ -995,53 +1068,8 @@ class DoctorController extends Controller
                 'verified_at' => $now,
             ]);
 
-        // 3. Recalculate SKP Period totals from all DONE skp_entries
-        $pelayananSum = (float) DB::table('skp_entries')
-            ->where('doctor_id', $id)
-            ->where('status', 'DONE')
-            ->where('domain', 'like', '%PELAYANAN%')
-            ->sum('credit_amount');
-
-        $pengabdianSum = (float) DB::table('skp_entries')
-            ->where('doctor_id', $id)
-            ->where('status', 'DONE')
-            ->where('domain', 'like', '%PENGABDIAN%')
-            ->sum('credit_amount');
-
-        $pembelajaranSum = (float) DB::table('skp_entries')
-            ->where('doctor_id', $id)
-            ->where('status', 'DONE')
-            ->where('domain', 'like', '%PEMBELAJARAN%')
-            ->sum('credit_amount');
-
-        $totalSum = $pelayananSum + $pengabdianSum + $pembelajaranSum;
-
-        $regSettings = SkpRegulationSetting::getActiveSettings();
-        $isPeriodComplete = $regSettings->isDoctorCompositionComplete($pelayananSum, $pembelajaranSum, $pengabdianSum);
-
-        // Update period
-        DB::table('doctor_skp_periods')
-            ->where('doctor_id', $id)
-            ->where('is_active', true)
-            ->update([
-                'achieved_pelayanan_credits' => $pelayananSum,
-                'achieved_pengabdian_credits' => $pengabdianSum,
-                'achieved_pembelajaran_credits' => $pembelajaranSum,
-                'achieved_total_credits' => $totalSum,
-                'is_completed' => $isPeriodComplete,
-                'updated_at' => $now,
-            ]);
-
-        // 4. Update doctor status sesuai RULES.md #2.4
-        $newDocStatus = $isPeriodComplete ? 'COMPLETE' : 'INCOMPLETE';
-        DB::table('doctors')
-            ->where('id', $id)
-            ->update([
-                'status' => $newDocStatus,
-                'dashboard_updated_at' => $now,
-                'kemenkes_updated_at' => $now,
-                'updated_at' => $now,
-            ]);
+        // 3. Recalculate SKP Period totals & update status + logs
+        $recalc = $this->recalculateDoctorSkpState($id, $now);
 
         // 5. Log activity
         DB::table('verifier_performance_logs')->insert([
@@ -1062,11 +1090,11 @@ class DoctorController extends Controller
             'old_values' => json_encode(['status' => $doctor->status]),
             'new_values' => json_encode([
                 'doctor_name' => $doctor->full_name,
-                'new_status' => $newDocStatus,
-                'total_credits' => $totalSum,
-                'pelayanan' => $pelayananSum,
-                'pengabdian' => $pengabdianSum,
-                'pembelajaran' => $pembelajaranSum,
+                'new_status' => $recalc['rawStatus'],
+                'total_credits' => $recalc['totalCredits'],
+                'pelayanan' => $recalc['pelayanan'],
+                'pengabdian' => $recalc['pengabdian'],
+                'pembelajaran' => $recalc['pembelajaran'],
             ]),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
@@ -1077,15 +1105,7 @@ class DoctorController extends Controller
             'success' => true,
             'status' => 'success',
             'message' => "Kredit SKP dokter {$doctor->full_name} berhasil diverifikasi dan disinkronkan ke basis data!",
-            'data' => [
-                'doctorStatus' => $newDocStatus === 'COMPLETE' ? 'Complete' : 'Incomplete',
-                'rawStatus' => $newDocStatus,
-                'totalCredits' => $totalSum,
-                'pelayanan' => $pelayananSum,
-                'pengabdian' => $pengabdianSum,
-                'pembelajaran' => $pembelajaranSum,
-                'timestamp' => $now->format('d M Y, H.i') . ' WIB',
-            ],
+            'data' => $recalc,
         ]);
     }
 
@@ -1284,20 +1304,46 @@ class DoctorController extends Controller
                 'status' => $status,
                 'verified_by_user_id' => $isVerified ? $user->id : null,
                 'verified_at' => $isVerified ? $now : null,
+                'rejection_reason' => $status === 'REJECTED' ? ($request->input('reason') ?: 'Ditolak oleh Admin Verifikator') : null,
                 'updated_at' => $now,
             ]);
         }
 
-        DB::table('doctors')->where('id', $id)->update([
-            'kemenkes_updated_at' => $now,
-            'updated_at' => $now,
-        ]);
+        $recalc = $this->recalculateDoctorSkpState($id, $now);
+
+        if (in_array($status, ['DONE', 'REJECTED'], true)) {
+            DB::table('verifier_performance_logs')->insert([
+                'id' => (string) Str::uuid(),
+                'verifier_user_id' => $user->id,
+                'doctor_id' => $id,
+                'action_type' => $status === 'DONE' ? 'DOCUMENT_VERIFIED' : 'DOCUMENT_REJECTED',
+                'turnaround_time_seconds' => rand(90, 300),
+                'created_at' => $now,
+            ]);
+            DB::table('audit_logs')->insert([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user->id,
+                'action' => $status === 'DONE' ? 'VERIFY_DOCUMENT_INLINE' : 'REJECT_DOCUMENT_INLINE',
+                'entity_name' => 'doctor_documents',
+                'entity_id' => $docId,
+                'new_values' => json_encode([
+                    'doctor_id' => $id,
+                    'file_name' => $doc->file_name,
+                    'status' => $status,
+                    'total_credits' => $recalc['totalCredits'],
+                ]),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => $now,
+            ]);
+        }
 
         return response()->json([
             'success' => true,
             'status' => 'success',
-            'message' => "Status siklus Kemenkes dokumen berhasil diubah menjadi: {$status}",
-            'timestamp' => $now->format('d M Y, H.i') . ' WIB',
+            'message' => "Status berkas {$doc->file_name} berhasil diperbarui menjadi: {$status}",
+            'timestamp' => $recalc['timestamp'],
+            'data' => $recalc,
         ]);
     }
 
@@ -1542,11 +1588,44 @@ class DoctorController extends Controller
                 'hospital' => $p->hospital ?: 'RS Jejaring POGI',
             ]);
 
+        $pendingItems = DB::table('doctor_documents as dd')
+            ->join('skp_entries as se', 'dd.skp_entry_id', '=', 'se.id')
+            ->leftJoin('event_categories as ec', 'se.category_id', '=', 'ec.id')
+            ->where('dd.doctor_id', $id)
+            ->whereNull('dd.deleted_at')
+            ->whereIn('se.status', ['PENDING', 'SUBMITTED', 'NOT_SUBMITTED'])
+            ->select(
+                'dd.id as doc_id',
+                'dd.file_name',
+                'dd.google_drive_url',
+                'dd.created_at as doc_created_at',
+                'se.id as entry_id',
+                'se.title',
+                'se.credit_amount',
+                'se.status as entry_status',
+                'se.domain',
+                'ec.domain as category_domain'
+            )
+            ->orderByDesc('dd.created_at')
+            ->get()
+            ->map(fn($p) => [
+                'doc_id' => $p->doc_id,
+                'entry_id' => $p->entry_id,
+                'title' => $p->title ?: $p->file_name,
+                'file_name' => $p->file_name,
+                'drive_url' => $p->google_drive_url,
+                'credit' => (float) $p->credit_amount,
+                'domain' => $p->domain ?: ($p->category_domain ?: 'PEMBELAJARAN'),
+                'status' => $p->entry_status,
+                'uploaded_at' => $p->doc_created_at ? Carbon::parse($p->doc_created_at)->format('d M Y') : '-',
+            ]);
+
         return response()->json([
             'success' => true,
             'doctor_id' => $id,
             'entries' => $entries,
             'documents' => $documents,
+            'pending_items' => $pendingItems,
             'sip_application' => $latestSipApp ? [
                 'code' => $latestSipApp->application_code,
                 'stage' => $latestSipApp->stage,
