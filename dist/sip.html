@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-[#f4f7f6]">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="AlWb0jmloV2fEyNagw1JaT6KWwnDleePaU4brZwV">
+  <title>POGI SKP Tracker - Dashboard Pengurusan &amp; Pemantauan SIP</title>
+  
+  <!-- Tailwind CSS & CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Leaflet.js CDN for Interactive Vector Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- jQuery & Select2 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+  <!-- SheetJS (Excel XLSX Import & Export) -->
+  <script src="/js/vendor/xlsx.full.min.js"></script>
+  <script>
+    if (typeof XLSX === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');
+    }
+  </script>
+  
+  <!-- Core Styles -->
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* =========================================================
+       Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
+       ========================================================= */
+    .select2-container {
+      width: 100% !important;
+      display: block !important;
+    }
+    .select2-container .select2-selection--single {
+      height: 38px !important;
+      background-color: #f8fafc !important; /* bg-slate-50 */
+      border: 1px solid #e2e8f0 !important; /* border-slate-200 */
+      border-radius: 0.75rem !important; /* rounded-xl (12px) */
+      display: flex !important;
+      align-items: center !important;
+      padding: 0 4px !important;
+      outline: none !important;
+      transition: all 0.15s ease-in-out !important;
+      box-sizing: border-box !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+      color: #1e293b !important; /* text-slate-800 */
+      font-size: 0.75rem !important; /* text-xs (12px) */
+      font-weight: 600 !important; /* font-semibold */
+      line-height: 36px !important;
+      padding-left: 8px !important;
+      padding-right: 28px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__placeholder {
+      color: #94a3b8 !important; /* text-slate-400 */
+      font-weight: 500 !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+      height: 100% !important;
+      right: 8px !important;
+      top: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow b {
+      border-color: #64748b transparent transparent transparent !important;
+      border-width: 5px 4px 0 4px !important;
+    }
+    .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+      border-color: transparent transparent #64748b transparent !important;
+      border-width: 0 4px 5px 4px !important;
+    }
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default.select2-container--open .select2-selection--single {
+      background-color: #ffffff !important;
+      border-color: #16b3ac !important;
+      box-shadow: 0 0 0 3px rgba(22, 179, 172, 0.15) !important;
+    }
+    .select2-dropdown {
+      background-color: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 0.75rem !important;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+      overflow: hidden !important;
+      z-index: 9999999 !important;
+      font-family: inherit !important;
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+    }
+    .select2-container--default .select2-search--dropdown {
+      padding: 6px 8px !important;
+    }
+    .select2-container--default .select2-search--dropdown .select2-search__field {
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 0.5rem !important;
+      padding: 6px 10px !important;
+      font-size: 0.75rem !important;
+      outline: none !important;
+      color: #1e293b !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+    }
+    .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+      border-color: #16b3ac !important;
+      box-shadow: 0 0 0 2px rgba(22, 179, 172, 0.15) !important;
+    }
+    .select2-results__option {
+      padding: 7px 12px !important;
+      font-size: 0.75rem !important;
+      font-weight: 500 !important;
+      color: #334155 !important;
+      cursor: pointer !important;
+    }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+      background-color: #16b3ac !important;
+      color: #ffffff !important;
+    }
+    .select2-container--default .select2-results__option[aria-selected="true"] {
+      background-color: #f0fdf4 !important;
+      color: #0d9488 !important;
+      font-weight: 700 !important;
+    }
+    #interactiveIndonesiaMap {
+      background-color: transparent !important;
+    }
+    .leaflet-container {
+      background: transparent !important;
+      font-family: inherit;
+    }
+    .leaflet-tooltip {
+      background: #0f172a !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255,255,255,0.2) !important;
+      border-radius: 10px !important;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3) !important;
+      padding: 6px 12px !important;
+      font-size: 11px !important;
+    }
+    .leaflet-tooltip-top:before {
+      border-top-color: #0f172a !important;
+    }
+
+    /* Modal Sticky Header & Footer, Scrollable Body */
+    .modal-dialog-scrollable {
+      max-height: 90vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    .modal-header-sticky {
+      flex-shrink: 0 !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 20 !important;
+    }
+    .modal-body-scrollable {
+      flex: 1 1 auto !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+    }
+    .modal-footer-sticky {
+      flex-shrink: 0 !important;
+      position: sticky !important;
+      bottom: 0 !important;
+      z-index: 20 !important;
+    }
+
+    /* Utility: Hide scrollbar across all browsers */
+    .no-scrollbar::-webkit-scrollbar,
+    .scrollbar-none::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    .no-scrollbar,
+    .scrollbar-none {
+      -ms-overflow-style: none !important;
+      scrollbar-width: none !important;
+    }
+
+    /* Responsive Mobile Full-Screen Modal Rules (< sm / < 640px) */
+    @media (max-width: 639.98px) {
+      .fixed.inset-0.z-\[9999\],
+      .fixed.inset-0.z-50,
+      .pogi-modal-overlay {
+        padding: 0 !important;
+      }
+
+      .pogi-modal-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        height: 100dvh !important;
+        max-height: 100% !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+  </head>
+<body class="h-full bg-[#f4f7f6] text-slate-800 antialiased font-sans">
+  <!-- Mobile Backdrop Overlay -->
+  <div id="sidebarOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden pointer-events-none transition-opacity lg:hidden"></div>
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- APP SIDEBAR -->
+    <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white border-r border-slate-200/90 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-none">
+  <!-- Top Brand Header -->
+  <div class="px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+    <a href="/dashboard" class="flex items-center gap-2.5 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-xs shrink-0">
+        <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+      </div>
+      <div class="min-w-0">
+        <div class="font-black text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
+        <div class="text-[9px] text-slate-500 font-bold leading-tight mt-1 truncate">PP POGI &bull; Standar 160 SKP</div>
+      </div>
+    </a>
+    <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" aria-label="Tutup Menu">
+      <span class="material-symbols-outlined text-xl">close</span>
+    </button>
+  </div>
+
+  <!-- Navigation Menu -->
+  <div class="px-3 py-4 flex-1 overflow-y-auto space-y-6">
+    
+    <div>
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+        MONITORING NASIONAL
+      </div>
+      <nav class="space-y-1">
+                <a href="/dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition bg-[#16b3ac] text-white shadow-xs">
+          <span class="material-symbols-outlined text-[19px]">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+                        <a href="/admin-performance" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">speed</span>
+          <span>Admin Performance</span>
+        </a>
+                        <a href="/doctors" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">stethoscope</span>
+          <span>Doctors</span>
+        </a>
+        <a href="/sip" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">verified_user</span>
+          <span>Pengurusan SIP</span>
+        </a>
+                        <a href="/provinces" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">map</span>
+          <span>Provinces</span>
+        </a>
+                        <a href="/events" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">event</span>
+          <span>Events</span>
+        </a>
+                        <a href="/activity" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">history</span>
+          <span>Activity Log</span>
+        </a>
+                        <a href="/reports" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">bar_chart</span>
+          <span>Report</span>
+        </a>
+                <a href="https://skp.kemkes.go.id/skpplatform/doc/temp/KMK%20No.%20HK.01.07-MENKES-1111-2026%20ttg%20Pedoman%20Pengelolaan%20Pemenuhan%20Kecukupan%20Satuan%20Kredit%20Profesi%20Bagi%20Tenaga%20Medis%20dan%20Tenaga%20Kesehatan-signed.pdf" target="_blank" rel="noopener noreferrer"
+          title="Buka dokumen resmi KMK No. HK.01.07/MENKES/1111/2026 (Tab Baru)"
+          class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-[#16b3ac] hover:bg-emerald-50/60">
+          <span class="flex items-center gap-3 min-w-0">
+            <span class="material-symbols-outlined text-[19px]">menu_book</span>
+            <span class="truncate">KMK 2026</span>
+          </span>
+          <span class="material-symbols-outlined text-[14px] text-slate-400 shrink-0">open_in_new</span>
+        </a>
+      </nav>
+    </div>
+
+        <div>
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+        PENGATURAN DATA (MANAGE)
+      </div>
+      <nav class="space-y-1">
+        <a href="/manage?tab=doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">person</span>
+          <span>Doctor</span>
+        </a>
+        <a href="/manage?tab=institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">domain</span>
+          <span>Institution (RS)</span>
+        </a>
+        <a href="/manage?tab=event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+          <span>SKP Event</span>
+        </a>
+        <a href="/manage?tab=category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">category</span>
+          <span>Event Category</span>
+        </a>
+        <a href="/manage?tab=user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+          <span>User &amp; Hak Akses</span>
+        </a>
+        <a href="/manage?tab=settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">tune</span>
+          <span>Regulasi &amp; Persentase SKP</span>
+        </a>
+      </nav>
+    </div>
+      </div>
+
+  
+  <!-- Bottom Profile Card -->
+  <div class="p-3">
+    <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl  flex items-center justify-between gap-2 shadow-2xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="sidebarUserAvatar" class="w-9 h-9 rounded-full bg-[#16b3ac] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
+          DI
+        </div>
+        <div class="min-w-0" id="sidebarUserInfo">
+          <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">Dian Imas</div>
+          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">super@example.com</div>
+        </div>
+      </div>
+      <button type="button" onclick="performLogout()" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
+        <span class="material-symbols-outlined text-lg">unfold_more</span>
+      </button>
+    </div>
+  </div>
+</aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <!-- Top Sticky Header -->
+      <header class="px-0 py-1 sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/90 shrink-0 w-full print:hidden">
+  <div class="h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
+    <!-- Left: Mobile menu button -->
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
+      <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition shrink-0 cursor-pointer" aria-label="Buka Menu">
+        <span class="material-symbols-outlined text-2xl">menu</span>
+      </button>
+    </div>
+
+    <!-- Center: Global Search Input -->
+    <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-2 sm:mx-4">
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg pointer-events-none">search</span>
+        <input type="text" id="topGlobalSearchInput" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, cabang POGI, STR, atau SIP..." class="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-[#16b3ac] rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none transition shadow-2xs">
+        <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer">
+          <span class="material-symbols-outlined text-sm">close</span>
+        </button>
+      </div>
+      <!-- Dropdown Live Search Results -->
+      <div id="topSearchResultsDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-96 overflow-y-auto">
+      </div>
+    </div>
+
+    <!-- Right: Notifikasi & Profil User -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <!-- Akses Kemenkes SatuSehat Action Button -->
+      <a href="/kemenkes/launch" target="_blank"
+        onclick="if(typeof showToast === 'function') showToast('Membuka Portal Kemenkes SDMK & mencatat sesi kerja...', 'info');"
+        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200/80 font-bold text-xs transition shadow-2xs"
+        title="Buka SatuSehat SDMK Kemenkes (Tercatat otomatis ke riwayat kerja & log kinerja admin)">
+        <span class="material-symbols-outlined text-base text-emerald-700">health_and_safety</span>
+        <span class="hidden md:inline">Portal Kemenkes</span>
+      </a>
+
+      <!-- Notification Bell with Red Dot Indicator -->
+      <div class="relative">
+        <button type="button" id="topNotifBtn" onclick="toggleTopNotifDropdown()" class="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" aria-label="Notifikasi">
+          <span class="material-symbols-outlined text-xl">notifications</span>
+          <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
+        </button>
+        <!-- Notification Dropdown Menu -->
+        <div id="topNotifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
+          <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
+            <div class="font-bold text-slate-900 flex items-center gap-1.5">
+              <span>Pemberitahuan Sistem</span>
+              <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#16b3ac] text-[10px] font-extrabold">174 Perlu FU</span>
+            </div>
+            <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer">
+              Tandai Dibaca
+            </button>
+          </div>
+          <div id="notifListContainer" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+            <div class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer" onclick="window.location.href='/doctors?filter=pending'">
+              <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-base">pending_actions</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">174 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
+                <div class="text-[9px] text-slate-400 mt-1 font-mono">1 hari yang lalu</div>
+              </div>
+            </div>
+          </div>
+                    <div class="px-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+            <a href="/activity" class="text-slate-600 hover:text-[#16b3ac] font-bold flex items-center gap-1 transition">
+              <span>Buka Log Aktivitas Lengkap</span>
+              <span class="material-symbols-outlined text-xs">arrow_forward</span>
+            </a>
+          </div>
+                  </div>
+      </div>
+
+      <!-- User Avatar Profile Circle -->
+      <div class="relative">
+        <button type="button" id="topUserBtn" onclick="toggleTopUserDropdown()" class="w-9 h-9 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white font-black text-xs flex items-center justify-center shadow-xs transition cursor-pointer ring-2 ring-emerald-600/20" title="Profil Pengguna">
+          <span id="headerUserInitials">DI</span>
+        </button>
+        <!-- User Profile Dropdown Menu -->
+        <div id="topUserDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
+          <div class="px-4 py-2 border-b border-slate-100 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#16b3ac] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs" id="headerDropdownAvatar">
+              DI
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Dian Imas</div>
+              <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">Super Admin Sistem</div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[9px] font-bold mt-1">
+                <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
+              </span>
+            </div>
+          </div>
+          <div class="py-1">
+            <a href="/profile" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">person</span>
+              <span>Profil Saya</span>
+            </a>
+            <a href="/profile?tab=password" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">lock_reset</span>
+              <span>Ubah Password</span>
+            </a>
+          </div>
+          <div class="pt-1 border-t border-slate-100 px-2">
+            <button type="button" onclick="performLogout()" class="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 rounded-xl font-bold flex items-center gap-2 transition cursor-pointer">
+              <span class="material-symbols-outlined text-base">logout</span>
+              <span>Keluar Sistem (Logout)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <!-- Main Body Scrollable View -->
+      <main class="flex-1 overflow-y-auto bg-white  p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in">
+        
+<div class="space-y-6">
+
+  <!-- Executive Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
+    <div class="space-y-1.5 min-w-0">
+      <div class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-black tracking-wider uppercase whitespace-nowrap">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+        <span>Tata Kelola Perizinan Praktik</span>
+        <span class="text-slate-300 hidden sm:inline">&bull;</span>
+        <span class="text-slate-500 font-semibold normal-case hidden sm:inline">Rekomendasi POGI &amp; Dinkes/PTSP</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
+        <span>Dashboard Pengurusan &amp; Pemantauan SIP</span>
+        <span class="text-xs font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 rounded-full">
+          24 Permohonan
+        </span>
+      </h1>
+      <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
+        Pemantauan masa berlaku Surat Izin Praktik (SIP) dokter Sp.OG serta alur pengurusan resmi:
+        <span class="font-bold text-slate-700">Pengajuan</span> &rarr;
+        <span class="font-bold text-slate-700">Cek Kecukupan 160 SKP &amp; Berkas</span> &rarr;
+        <span class="font-bold text-slate-700">Surat Rekomendasi POGI</span> &rarr;
+        <span class="font-bold text-slate-700">Proses Dinkes/PTSP</span> &rarr;
+        <span class="font-bold text-[#16b3ac]">SIP Terbit</span>.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
+      <button type="button" onclick="exportSipPdf()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+        <span class="material-symbols-outlined text-base text-[#16b3ac]">picture_as_pdf</span>
+        <span>Unduh Rekap SIP</span>
+      </button>
+          </div>
+  </div>
+
+  <!-- 4 Summary KPI Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+    <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Dokter Terpantau</span>
+        <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]">badge</span>
+        </div>
+      </div>
+      <div>
+        <div class="text-2xl sm:text-3xl font-black text-slate-900 font-mono tracking-tight">200</div>
+        <div class="mt-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold">
+            4 SIP Terbit Terekam
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">SIP Aktif (&gt; 6 Bln)</span>
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]">verified_user</span>
+        </div>
+      </div>
+      <div>
+        <div class="text-2xl sm:text-3xl font-black text-emerald-800 font-mono tracking-tight">177</div>
+        <div class="mt-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Aman Masa Berlaku
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Akan Habis (&le; 6 Bln)</span>
+        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]">schedule</span>
+        </div>
+      </div>
+      <div>
+        <div class="text-2xl sm:text-3xl font-black text-amber-700 font-mono tracking-tight">23</div>
+        <div class="mt-2">
+          <button type="button" onclick="switchSipTab('priority')" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-[11px] font-bold hover:bg-amber-100 transition cursor-pointer">
+            Prioritas Perpanjangan &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Expired / Dalam Proses</span>
+        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]">pending_actions</span>
+        </div>
+      </div>
+      <div>
+        <div class="text-2xl sm:text-3xl font-black text-rose-700 font-mono tracking-tight">
+          0 <span class="text-base font-bold text-slate-400">/ 20</span>
+        </div>
+        <div class="mt-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-[11px] font-bold">
+            0 Expired &bull; 20 Proses Aktif
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5-Stage Official Workflow Pipeline -->
+  <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-3">
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <div>
+        <h2 class="text-sm font-black text-slate-900">Alur Standar Pengurusan SIP Anggota POGI</h2>
+        <p class="text-[11px] text-slate-500">Klik kartu tahap untuk menyaring daftar permohonan secara langsung</p>
+      </div>
+      <button type="button" onclick="filterByStage('ALL')" id="stageResetBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer">
+        Tampilkan Semua Tahap (24)
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <button type="button" onclick="filterByStage('PENGAJUAN')" data-stage-card="PENGAJUAN"
+          class="stage-pipeline-card text-left p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/40 hover:border-[#16b3ac] transition flex flex-col justify-between gap-2 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white border border-slate-200 text-[11px] font-black text-slate-700 font-mono">
+              1
+            </span>
+            <span class="text-xl font-black font-mono text-slate-900">6</span>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">Pengajuan</div>
+            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Permohonan baru / perpanjangan / mutasi diterima portal.</div>
+          </div>
+        </button>
+              <button type="button" onclick="filterByStage('CEK_SKP_BERKAS')" data-stage-card="CEK_SKP_BERKAS"
+          class="stage-pipeline-card text-left p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/40 hover:border-[#16b3ac] transition flex flex-col justify-between gap-2 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white border border-slate-200 text-[11px] font-black text-slate-700 font-mono">
+              2
+            </span>
+            <span class="text-xl font-black font-mono text-slate-900">6</span>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">Cek SKP &amp; Berkas</div>
+            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Verifikasi 160 SKP (KMK 1111/2026), STR aktif, &amp; bukti fisik.</div>
+          </div>
+        </button>
+              <button type="button" onclick="filterByStage('REKOMENDASI_POGI')" data-stage-card="REKOMENDASI_POGI"
+          class="stage-pipeline-card text-left p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/40 hover:border-[#16b3ac] transition flex flex-col justify-between gap-2 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white border border-slate-200 text-[11px] font-black text-slate-700 font-mono">
+              3
+            </span>
+            <span class="text-xl font-black font-mono text-slate-900">4</span>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">Rekomendasi POGI</div>
+            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Penerbitan surat rekomendasi resmi oleh POGI Cabang / Pusat.</div>
+          </div>
+        </button>
+              <button type="button" onclick="filterByStage('PROSES_DINKES_PTSP')" data-stage-card="PROSES_DINKES_PTSP"
+          class="stage-pipeline-card text-left p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/40 hover:border-[#16b3ac] transition flex flex-col justify-between gap-2 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white border border-slate-200 text-[11px] font-black text-slate-700 font-mono">
+              4
+            </span>
+            <span class="text-xl font-black font-mono text-slate-900">4</span>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">Dinkes / PTSP</div>
+            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Pengajuan aktif di Dinas Kesehatan / Mal Pelayanan Publik.</div>
+          </div>
+        </button>
+              <button type="button" onclick="filterByStage('SIP_TERBIT')" data-stage-card="SIP_TERBIT"
+          class="stage-pipeline-card text-left p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/40 hover:border-[#16b3ac] transition flex flex-col justify-between gap-2 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white border border-slate-200 text-[11px] font-black text-slate-700 font-mono">
+              5
+            </span>
+            <span class="text-xl font-black font-mono text-slate-900">4</span>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">SIP Terbit</div>
+            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Nomor &amp; masa berlaku SIP baru tersinkron ke profil dokter.</div>
+          </div>
+        </button>
+          </div>
+  </div>
+
+  <!-- Main Workspace Card with Tabs -->
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+    <!-- Tabs Header -->
+    <div class="px-4 sm:px-6 pt-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <button type="button" id="tabBtnApps" onclick="switchSipTab('applications')" class="px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-[#16b3ac] text-[#16b3ac] bg-emerald-50/40 transition cursor-pointer">
+          Antrean Pengurusan SIP (24)
+        </button>
+        <button type="button" id="tabBtnPriority" onclick="switchSipTab('priority')" class="px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer">
+          Monitoring SIP &le; 6 Bln / Expired (23)
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1: APPLICATIONS PIPELINE -->
+    <div id="sipTabApplications" class="p-4 sm:p-6 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Cari Dokter / Kode / No. Rekomendasi</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
+            <input id="sipSearchInput" type="text" oninput="renderSipTable()" placeholder="Nama dokter, kode SIP, cabang..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tahap Pengurusan</label>
+          <select id="sipStageFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+            <option value="ALL">Semua Tahap</option>
+                          <option value="PENGAJUAN">1. Pengajuan SIP</option>
+                          <option value="CEK_SKP_BERKAS">2. Cek Kecukupan SKP &amp; Berkas</option>
+                          <option value="REKOMENDASI_POGI">3. Surat Rekomendasi POGI</option>
+                          <option value="PROSES_DINKES_PTSP">4. Proses Dinkes / PTSP</option>
+                          <option value="SIP_TERBIT">5. SIP Resmi Terbit</option>
+                      </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Jenis Permohonan</label>
+          <select id="sipTypeFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+            <option value="ALL">Semua Jenis</option>
+            <option value="PERPANJANGAN">Perpanjangan SIP</option>
+            <option value="BARU">Penerbitan SIP Baru</option>
+            <option value="MUTASI_TEMPAT">Mutasi / Pindah Praktik</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Cabang POGI</label>
+          <select id="sipBranchFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+            <option value="ALL">Semua Cabang</option>
+                          <option value="POGI Cabang Aceh">POGI Cabang Aceh</option>
+                          <option value="POGI Cabang Bali">POGI Cabang Bali</option>
+                          <option value="POGI Cabang Banten">POGI Cabang Banten</option>
+                          <option value="POGI Cabang Bengkulu">POGI Cabang Bengkulu</option>
+                          <option value="POGI Cabang DI Yogyakarta">POGI Cabang DI Yogyakarta</option>
+                          <option value="POGI Cabang DKI Jakarta">POGI Cabang DKI Jakarta</option>
+                          <option value="POGI Cabang Gorontalo">POGI Cabang Gorontalo</option>
+                          <option value="POGI Cabang Jambi">POGI Cabang Jambi</option>
+                          <option value="POGI Cabang Jawa Barat">POGI Cabang Jawa Barat</option>
+                          <option value="POGI Cabang Jawa Tengah">POGI Cabang Jawa Tengah</option>
+                          <option value="POGI Cabang Jawa Timur">POGI Cabang Jawa Timur</option>
+                          <option value="POGI Cabang Kalimantan Barat">POGI Cabang Kalimantan Barat</option>
+                          <option value="POGI Cabang Kalimantan Selatan">POGI Cabang Kalimantan Selatan</option>
+                          <option value="POGI Cabang Kalimantan Tengah">POGI Cabang Kalimantan Tengah</option>
+                          <option value="POGI Cabang Kalimantan Timur">POGI Cabang Kalimantan Timur</option>
+                          <option value="POGI Cabang Kalimantan Utara">POGI Cabang Kalimantan Utara</option>
+                          <option value="POGI Cabang Kepulauan Bangka Belitung">POGI Cabang Kepulauan Bangka Belitung</option>
+                          <option value="POGI Cabang Kepulauan Riau">POGI Cabang Kepulauan Riau</option>
+                          <option value="POGI Cabang Lampung">POGI Cabang Lampung</option>
+                          <option value="POGI Cabang Maluku">POGI Cabang Maluku</option>
+                          <option value="POGI Cabang Maluku Utara">POGI Cabang Maluku Utara</option>
+                          <option value="POGI Cabang Nusa Tenggara Barat">POGI Cabang Nusa Tenggara Barat</option>
+                          <option value="POGI Cabang Nusa Tenggara Timur">POGI Cabang Nusa Tenggara Timur</option>
+                          <option value="POGI Cabang Papua">POGI Cabang Papua</option>
+                          <option value="POGI Cabang Papua Barat">POGI Cabang Papua Barat</option>
+                          <option value="POGI Cabang Papua Barat Daya">POGI Cabang Papua Barat Daya</option>
+                          <option value="POGI Cabang Papua Pegunungan">POGI Cabang Papua Pegunungan</option>
+                          <option value="POGI Cabang Papua Selatan">POGI Cabang Papua Selatan</option>
+                          <option value="POGI Cabang Papua Tengah">POGI Cabang Papua Tengah</option>
+                          <option value="POGI Cabang Riau">POGI Cabang Riau</option>
+                          <option value="POGI Cabang Sulawesi Barat">POGI Cabang Sulawesi Barat</option>
+                          <option value="POGI Cabang Sulawesi Selatan">POGI Cabang Sulawesi Selatan</option>
+                          <option value="POGI Cabang Sulawesi Tengah">POGI Cabang Sulawesi Tengah</option>
+                          <option value="POGI Cabang Sulawesi Tenggara">POGI Cabang Sulawesi Tenggara</option>
+                          <option value="POGI Cabang Sulawesi Utara">POGI Cabang Sulawesi Utara</option>
+                          <option value="POGI Cabang Sumatera Barat">POGI Cabang Sumatera Barat</option>
+                          <option value="POGI Cabang Sumatera Selatan">POGI Cabang Sumatera Selatan</option>
+                          <option value="POGI Cabang Sumatera Utara">POGI Cabang Sumatera Utara</option>
+                      </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500">
+            <tr>
+              <th class="py-3 px-4">Permohonan</th>
+              <th class="py-3 px-4">Dokter &amp; Cabang / Faskes</th>
+              <th class="py-3 px-4">Kesiapan 160 SKP</th>
+              <th class="py-3 px-4">Tahap Saat Ini</th>
+              <th class="py-3 px-4">Dokumen &amp; Nomor Resmi</th>
+              <th class="py-3 px-4 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="sipTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: PRIORITY DOCTORS -->
+    <div id="sipTabPriority" class="p-4 sm:p-6 space-y-4 hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="text-xs text-slate-600">
+          Daftar dokter dengan masa berlaku SIP <strong>kedaluwarsa</strong>, <strong>belum terdata</strong>, atau <strong>berakhir dalam &le; 6 bulan ke depan</strong> agar segera ditindaklanjuti.
+        </p>
+        <input id="prioritySearchInput" type="text" oninput="renderPriorityTable()" placeholder="Cari nama dokter atau cabang..." class="w-full sm:w-64 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500">
+            <tr>
+              <th class="py-3 px-4">Dokter Sp.OG</th>
+              <th class="py-3 px-4">Cabang &amp; Faskes Utama</th>
+              <th class="py-3 px-4">Nomor SIP Terakhir</th>
+              <th class="py-3 px-4">Masa Berlaku</th>
+              <th class="py-3 px-4">Status SKP</th>
+              <th class="py-3 px-4 text-right">Tindak Lanjut</th>
+            </tr>
+          </thead>
+          <tbody id="priorityTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL 1: AJUKAN PENGURUSAN SIP -->
+<div id="createSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h3 class="font-black text-sm text-slate-900">Ajukan Pengurusan SIP Baru / Perpanjangan</h3>
+        <p class="text-[11px] text-slate-500">Permohonan tercatat langsung ke database &amp; audit trail POGI</p>
+      </div>
+      <button type="button" onclick="closeCreateSipModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form id="createSipForm" onsubmit="submitCreateSip(event)" class="p-5 space-y-4 text-xs">
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Pilih Dokter Anggota POGI</label>
+        <select id="createSipDoctorId" onchange="onCreateDoctorChange()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+          <option value="">-- Pilih Dokter --</option>
+                      <option value="f02e7641-fea4-4f16-9e25-75a3d40dd021" data-facility="RSUP Dr. Mohammad Hoesin Palembang" data-skp="163" data-status="COMPLETE">
+              dr. Maya Simatupang, Sp.OG, Subsp. Onk (POGI Cabang Sumatera Selatan &bull; SKP: 163.0)
+            </option>
+                      <option value="504e8fbb-36ef-4c97-aff7-b29776ef3d7f" data-facility="RSIA Pertiwi Makassar" data-skp="88.5" data-status="INCOMPLETE">
+              dr. Lestari Rahmawati, Sp.OG, Subsp. FER (POGI Cabang Sulawesi Selatan &bull; SKP: 88.5)
+            </option>
+                      <option value="aa60b4eb-5d8f-4c25-af15-758f6011882c" data-facility="RSUD Dr. Moewardi Solo" data-skp="165" data-status="COMPLETE">
+              Dr. dr. Putri Hermawan, Sp.OG, Subsp. FER (POGI Cabang Jawa Tengah &bull; SKP: 165.0)
+            </option>
+                      <option value="0e577c5a-45b3-4026-93d9-0a1606ad8f03" data-facility="RS Awal Bros Makassar" data-skp="162" data-status="COMPLETE">
+              Prof. Dr. dr. Maya Rahmawati, Sp.OG, Subsp. Onk (POGI Cabang Sulawesi Selatan &bull; SKP: 162.0)
+            </option>
+                      <option value="7dc3b9d9-d753-4138-b7d1-1ca3d8009672" data-facility="RSUD Undata Palu" data-skp="162" data-status="COMPLETE">
+              dr. Andi Nugroho, Sp.OG, Subsp. Obginsos (POGI Cabang Sulawesi Tengah &bull; SKP: 162.0)
+            </option>
+                      <option value="c5d918d9-2fa9-4298-ac32-bd40cbb9b98f" data-facility="RSUD Tarakan" data-skp="162" data-status="COMPLETE">
+              dr. Cut Simatupang, Sp.OG, Subsp. FER (POGI Cabang DKI Jakarta &bull; SKP: 162.0)
+            </option>
+                      <option value="2a43da98-c19c-4b89-90ec-6c971d3d5015" data-facility="RSUD Abdul Wahab Sjahranie Samarinda" data-skp="89.5" data-status="INCOMPLETE">
+              dr. Ronald Hermawan, Sp.OG, Subsp. Onk (POGI Cabang Kalimantan Timur &bull; SKP: 89.5)
+            </option>
+                      <option value="c0bcdd9e-284f-4da9-a79e-e63a2b3d1cda" data-facility="Puskesmas Kecamatan Tebet" data-skp="48" data-status="INCOMPLETE">
+              Dian Aini (POGI Cabang DKI Jakarta &bull; SKP: 48.0)
+            </option>
+                      <option value="a6b201d8-351a-4d0b-8016-6d5428e002f1" data-facility="RSUD Banten" data-skp="162" data-status="COMPLETE">
+              dr. Yusuf Saputra, Sp.OG, Subsp. Onk (POGI Cabang Banten &bull; SKP: 162.0)
+            </option>
+                      <option value="0af4574a-1d26-43fd-aaa0-ba4415c45312" data-facility="RSUD Kota Bogor" data-skp="113.5" data-status="INCOMPLETE">
+              Christy Sumampouw (POGI Cabang Jawa Barat &bull; SKP: 113.5)
+            </option>
+                      <option value="c4ebcc1e-76c0-47e9-976a-01b398f7646d" data-facility="RSUD Merauke" data-skp="116.5" data-status="INCOMPLETE">
+              dr. Eko Anggraini, Sp.OG, Subsp. Obginsos (POGI Cabang Papua Selatan &bull; SKP: 116.5)
+            </option>
+                      <option value="25c67e67-56f8-4648-8814-fbf7ca8ea763" data-facility="RSUD Undata Palu" data-skp="162" data-status="COMPLETE">
+              dr. Nurul Suryana, Sp.OG(K) (POGI Cabang Sulawesi Tengah &bull; SKP: 162.0)
+            </option>
+                      <option value="e94eb7eb-5941-48ab-9ef3-a2b117ea337a" data-facility="RS Panti Wilasa" data-skp="110.5" data-status="INCOMPLETE">
+              dr. Yohana Hermawan, Sp.OG, Subsp. Urogin-RE (POGI Cabang Jawa Tengah &bull; SKP: 110.5)
+            </option>
+                      <option value="49afb27c-210e-4869-a77a-4195d8d31034" data-facility="RSUP H. Adam Malik Medan" data-skp="162" data-status="COMPLETE">
+              dr. Asep Nugroho, Sp.OG (POGI Cabang Sumatera Utara &bull; SKP: 162.0)
+            </option>
+                      <option value="fdd80e63-d1fa-4c78-b49c-86e33ceb3a5e" data-facility="RSUP H. Adam Malik Medan" data-skp="167" data-status="COMPLETE">
+              dr. Surya Nugroho, Sp.OG(K) (POGI Cabang Sumatera Utara &bull; SKP: 167.0)
+            </option>
+                      <option value="75d7cf78-8e48-4c24-b529-f1bdccab9984" data-facility="RSUD Dr. H. Soemarno Sosroatmodjo Bulungan" data-skp="162" data-status="COMPLETE">
+              dr. Hendra Meurah, Sp.OG, Subsp. Onk (POGI Cabang Kalimantan Utara &bull; SKP: 162.0)
+            </option>
+                      <option value="9ca937c7-2f75-455f-bf24-5f6b3230697c" data-facility="RSUD Raden Mattaher Jambi" data-skp="105.5" data-status="INCOMPLETE">
+              dr. Rina Siregar, Sp.OG, Subsp. Urogin-RE (POGI Cabang Jambi &bull; SKP: 105.5)
+            </option>
+                      <option value="0551e50b-0277-4089-b1a1-2bcdf0b984f1" data-facility="RSUP Prof. Dr. R. D. Kandou Manado" data-skp="161" data-status="COMPLETE">
+              dr. Dian Wibowo, Sp.OG, Subsp. Obginsos (POGI Cabang Sulawesi Utara &bull; SKP: 161.0)
+            </option>
+                      <option value="e3ccea9b-604c-40bc-a984-a97bcc53e277" data-facility="RS PKU Muhammadiyah" data-skp="162" data-status="COMPLETE">
+              Dr. dr. Rudi Santoso, Sp.OG, Subsp. Onk (POGI Cabang DI Yogyakarta &bull; SKP: 162.0)
+            </option>
+                      <option value="46de1be3-bfd2-45ea-b612-9c539cc4b018" data-facility="RSUD Kabupaten Tangerang" data-skp="162" data-status="COMPLETE">
+              dr. Yusuf Santoso, Sp.OG, Subsp. Obginsos (POGI Cabang Banten &bull; SKP: 162.0)
+            </option>
+                      <option value="219d352c-951d-42b1-93bc-f70be9926aa7" data-facility="RSIA Pertiwi Makassar" data-skp="162" data-status="COMPLETE">
+              dr. Lestari Utami, Sp.OG(K) (POGI Cabang Sulawesi Selatan &bull; SKP: 162.0)
+            </option>
+                      <option value="fb1d8a7a-7e7d-4808-b102-ded927d313c5" data-facility="RSUD Dr. Soetomo Surabaya" data-skp="162" data-status="COMPLETE">
+              dr. Indah Kusuma, Sp.OG, Subsp. Urogin-RE (POGI Cabang Jawa Timur &bull; SKP: 162.0)
+            </option>
+                      <option value="68713ae8-7218-4d18-88d5-4a98bc41b7bb" data-facility="Klinik Pratama Sehat Sentosa" data-skp="106.5" data-status="INCOMPLETE">
+              Nenden Hermawan (POGI Cabang Jawa Barat &bull; SKP: 106.5)
+            </option>
+                      <option value="dd14b402-e1af-469d-aa4b-12b9efda18a1" data-facility="RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah)" data-skp="161" data-status="COMPLETE">
+              dr. Asep Wijaya, Sp.OG, Subsp. Obginsos (POGI Cabang Bali &bull; SKP: 161.0)
+            </option>
+                      <option value="3dfb9759-b331-4a92-a2b0-5578aef7cbd3" data-facility="RSUD Dr. M. Haulussy Ambon" data-skp="100.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Rudi Purnomo, Sp.OG (POGI Cabang Maluku &bull; SKP: 100.5)
+            </option>
+                      <option value="92a092f5-d5ad-42ae-bb27-55acc4286f80" data-facility="RS Dian Harapan Jayapura" data-skp="161" data-status="COMPLETE">
+              dr. Asep Santoso, Sp.OG(K) (POGI Cabang Papua &bull; SKP: 161.0)
+            </option>
+                      <option value="f7113164-77a8-4983-8a7b-bd35a44ba52d" data-facility="RS Santosa Bandung" data-skp="98.5" data-status="INCOMPLETE">
+              dr. Arif Santoso, Sp.OG, Subsp. Onk (POGI Cabang Jawa Barat &bull; SKP: 98.5)
+            </option>
+                      <option value="61ef9334-bfd5-4227-a432-120243fe5638" data-facility="RSUD Dr. Soedarso Pontianak" data-skp="163" data-status="COMPLETE">
+              Dr. dr. Ahmad Nasution, Sp.OG, Subsp. Urogin-RE (POGI Cabang Kalimantan Barat &bull; SKP: 163.0)
+            </option>
+                      <option value="b525104f-4b6a-41bf-9529-778171066fc8" data-facility="RSUD Abdul Wahab Sjahranie Samarinda" data-skp="162" data-status="COMPLETE">
+              dr. Rina Siregar, Sp.OG(K) (POGI Cabang Kalimantan Timur &bull; SKP: 162.0)
+            </option>
+                      <option value="198360f5-c860-40aa-9242-553e47af442b" data-facility="RSUD Dr. Pirngadi" data-skp="101.5" data-status="INCOMPLETE">
+              Dr. dr. Asep Suryana, Sp.OG, Subsp. KFM (POGI Cabang Sumatera Utara &bull; SKP: 101.5)
+            </option>
+                      <option value="8c7dd191-23e3-4ba7-b87b-a03f4463050b" data-facility="RSUD Wamena" data-skp="161" data-status="COMPLETE">
+              dr. Fajar Fauzi, Sp.OG (POGI Cabang Papua Pegunungan &bull; SKP: 161.0)
+            </option>
+                      <option value="d5236cde-a53b-45c5-a203-9f740c559e66" data-facility="RS Sari Mulia Banjarmasin" data-skp="104.5" data-status="INCOMPLETE">
+              dr. Lestari Rahmawati, Sp.OG, Subsp. Urogin-RE (POGI Cabang Kalimantan Selatan &bull; SKP: 104.5)
+            </option>
+                      <option value="3522d4a8-80b9-4b57-90e3-a772292ccf4c" data-facility="RSUD Dr. M. Haulussy Ambon" data-skp="162" data-status="COMPLETE">
+              dr. Doni Wijaya, Sp.OG, Subsp. Onk (POGI Cabang Maluku &bull; SKP: 162.0)
+            </option>
+                      <option value="ae609618-6084-46ac-ab14-55b4d81dc097" data-facility="RSUPN Dr. Cipto Mangunkusumo" data-skp="93.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Ratna Kusuma, Sp.OG, Subsp. FER (POGI Cabang DKI Jakarta &bull; SKP: 93.5)
+            </option>
+                      <option value="128a8dd8-de4f-4748-8f3c-f431bf35022e" data-facility="RS Siloam Jambi" data-skp="163" data-status="COMPLETE">
+              dr. Siti Suryani, Sp.OG, Subsp. Obginsos (POGI Cabang Jambi &bull; SKP: 163.0)
+            </option>
+                      <option value="f21e3f5d-9a3a-46c4-a069-9ac4a34dc4d7" data-facility="RSUPN Dr. Cipto Mangunkusumo" data-skp="162" data-status="COMPLETE">
+              dr. Sri Kurniawan, Sp.OG (POGI Cabang DKI Jakarta &bull; SKP: 162.0)
+            </option>
+                      <option value="548cb3f9-d42c-487f-98c8-5bdad4263e9d" data-facility="RSUP H. Adam Malik Medan" data-skp="162" data-status="COMPLETE">
+              Prof. Dr. dr. Yusuf Nugroho, Sp.OG, Subsp. Urogin-RE (POGI Cabang Sumatera Utara &bull; SKP: 162.0)
+            </option>
+                      <option value="cd5c3df5-9ae5-427a-824c-90c0bd239423" data-facility="RS Awal Bros Pekanbaru" data-skp="162" data-status="COMPLETE">
+              Prof. Dr. dr. Mega Wibowo, Sp.OG, Subsp. Urogin-RE (POGI Cabang Riau &bull; SKP: 162.0)
+            </option>
+                      <option value="2f7a5ce0-6a99-4f74-b326-eeba2b439401" data-facility="RSIA Pertiwi Makassar" data-skp="162" data-status="COMPLETE">
+              Dr. dr. Lestari Meurah, Sp.OG, Subsp. Urogin-RE (POGI Cabang Sulawesi Selatan &bull; SKP: 162.0)
+            </option>
+                      <option value="816ed602-5f1e-42bc-a72c-09c823acd58b" data-facility="RSUD Prof. Dr. W. Z. Johannes Kupang" data-skp="99.5" data-status="INCOMPLETE">
+              dr. Maya Mandagi, Sp.OG, Subsp. FER (POGI Cabang Nusa Tenggara Timur &bull; SKP: 99.5)
+            </option>
+                      <option value="e351ff46-7dd6-4f0d-8891-39dc7f4c9702" data-facility="RS Siloam Semanggi" data-skp="116" data-status="INCOMPLETE">
+              Dr. dr. Mega Kurniawan, Sp.OG, Subsp. FER (POGI Cabang DKI Jakarta &bull; SKP: 116.0)
+            </option>
+                      <option value="45fc1da6-5d87-46bd-ab5a-7e93614318bf" data-facility="RS Premier Surabaya" data-skp="106.5" data-status="INCOMPLETE">
+              Dr. dr. Rina Kusuma, Sp.OG, Subsp. FER (POGI Cabang Jawa Timur &bull; SKP: 106.5)
+            </option>
+                      <option value="99b187be-a705-443d-b91c-5ba325043f92" data-facility="RSUD Dr. H. Abdul Moeloek Bandar Lampung" data-skp="115.5" data-status="INCOMPLETE">
+              dr. Rina Meurah, Sp.OG, Subsp. FER (POGI Cabang Lampung &bull; SKP: 115.5)
+            </option>
+                      <option value="0532c531-6432-4f8a-969b-dad19d345628" data-facility="RSUP Dr. Hasan Sadikin" data-skp="109.5" data-status="INCOMPLETE">
+              Yohana Simatupang (POGI Cabang Jawa Barat &bull; SKP: 109.5)
+            </option>
+                      <option value="fa455a65-9803-4738-a713-61c16d6d26a8" data-facility="RSUD Regional Sulawesi Barat Mamuju" data-skp="121.5" data-status="INCOMPLETE">
+              dr. Irfan Puspitasari, Sp.OG (POGI Cabang Sulawesi Barat &bull; SKP: 121.5)
+            </option>
+                      <option value="64854293-bc10-4765-b2de-438c8f9d12c8" data-facility="RS Siti Khadijah Palembang" data-skp="115.5" data-status="INCOMPLETE">
+              Dr. dr. Kevin Kusuma, Sp.OG (POGI Cabang Sumatera Selatan &bull; SKP: 115.5)
+            </option>
+                      <option value="be7be775-9a25-4ead-8f3d-abd5ef5a46c2" data-facility="RSUD Bahteramas Kendari" data-skp="122.5" data-status="INCOMPLETE">
+              Dr. dr. Doni Nasution, Sp.OG, Subsp. FER (POGI Cabang Sulawesi Tenggara &bull; SKP: 122.5)
+            </option>
+                      <option value="2153873b-e1c7-4809-becc-8c25fecfd115" data-facility="RSUD Abdul Wahab Sjahranie Samarinda" data-skp="116.5" data-status="INCOMPLETE">
+              dr. Ronald Suryani, Sp.OG, Subsp. Obginsos (POGI Cabang Kalimantan Timur &bull; SKP: 116.5)
+            </option>
+                      <option value="923ac6d7-ff7b-427d-bf05-78f800a03b5e" data-facility="RSUD Kanujoso Djatiwibowo Balikpapan" data-skp="122.5" data-status="INCOMPLETE">
+              dr. Siti Siregar, Sp.OG, Subsp. Urogin-RE (POGI Cabang Kalimantan Timur &bull; SKP: 122.5)
+            </option>
+                      <option value="b50b8e7f-d875-4ed9-84b9-e0e7665aa253" data-facility="RSUD Al-Ihsan" data-skp="107.5" data-status="INCOMPLETE">
+              dr. Ahmad Santoso, Sp.OG, Subsp. Obginsos (POGI Cabang Jawa Barat &bull; SKP: 107.5)
+            </option>
+                      <option value="191c0f03-cd6f-4a63-bb2b-b696ba4d8df1" data-facility="RSUD Embung Fatimah Batam" data-skp="125.5" data-status="INCOMPLETE">
+              dr. Tari Hermawan, Sp.OG(K) (POGI Cabang Kepulauan Riau &bull; SKP: 125.5)
+            </option>
+                      <option value="dc7fa5cb-ddec-4fa5-990c-8285ff9b8a49" data-facility="RSUP Dr. Wahidin Sudirohusodo" data-skp="97.5" data-status="INCOMPLETE">
+              dr. Tari Rahmawati, Sp.OG, Subsp. Obginsos (POGI Cabang Sulawesi Selatan &bull; SKP: 97.5)
+            </option>
+                      <option value="3c84212e-bfcb-4484-a365-625fc36de5d0" data-facility="RS Siloam Lippo Village" data-skp="115.5" data-status="INCOMPLETE">
+              Kevin Susanto (POGI Cabang Banten &bull; SKP: 115.5)
+            </option>
+                      <option value="f6ffd11d-7e87-4e62-8c91-52bda96df161" data-facility="RSUD Labuang Baji" data-skp="104.5" data-status="INCOMPLETE">
+              dr. Kevin Rahmawati, Sp.OG, Subsp. KFM (POGI Cabang Sulawesi Selatan &bull; SKP: 104.5)
+            </option>
+                      <option value="602dd2ad-a344-4900-a575-1cb2a9f37d68" data-facility="RS Antonius Pontianak" data-skp="98.5" data-status="INCOMPLETE">
+              dr. Dedi Hidayat, Sp.OG (POGI Cabang Kalimantan Barat &bull; SKP: 98.5)
+            </option>
+                      <option value="d1ee09d1-3d6a-4b45-a8c7-e4fd27f0b342" data-facility="RSUD Banten" data-skp="104.5" data-status="INCOMPLETE">
+              Asep Rosmiati (POGI Cabang Banten &bull; SKP: 104.5)
+            </option>
+                      <option value="33a18cf0-1f4f-4202-afbd-480e8ef4024e" data-facility="RSUP Dr. Sardjito Yogyakarta" data-skp="98.5" data-status="INCOMPLETE">
+              dr. Doni Fauzi, Sp.OG, Subsp. FER (POGI Cabang DI Yogyakarta &bull; SKP: 98.5)
+            </option>
+                      <option value="8aa4b64b-9126-443c-806d-78d634d32d4d" data-facility="RS Imanuel Bandar Lampung" data-skp="107.5" data-status="INCOMPLETE">
+              dr. Nenden Rahmawati, Sp.OG, Subsp. Onk (POGI Cabang Lampung &bull; SKP: 107.5)
+            </option>
+                      <option value="f1f3a65e-f5db-4c3b-ac0e-399fe2256c47" data-facility="RSUP Dr. Wahidin Sudirohusodo" data-skp="113.5" data-status="INCOMPLETE">
+              dr. Tari Utami, Sp.OG, Subsp. Onk (POGI Cabang Sulawesi Selatan &bull; SKP: 113.5)
+            </option>
+                      <option value="51f9480d-f356-46da-add2-3ee0935df0d7" data-facility="RS Imanuel Bandar Lampung" data-skp="107.5" data-status="INCOMPLETE">
+              dr. Indah Utami, Sp.OG(K) (POGI Cabang Lampung &bull; SKP: 107.5)
+            </option>
+                      <option value="ae499da3-49c2-4f4b-a85f-ef02d9ff12ea" data-facility="RSUD Prof. Dr. H. Aloei Saboe Gorontalo" data-skp="114.5" data-status="INCOMPLETE">
+              dr. Agus Saputra, Sp.OG, Subsp. Urogin-RE (POGI Cabang Gorontalo &bull; SKP: 114.5)
+            </option>
+                      <option value="11370386-909f-4687-919e-cecd7275839a" data-facility="RSUD Manokwari" data-skp="108.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Budi Wijaya, Sp.OG, Subsp. KFM (POGI Cabang Papua Barat &bull; SKP: 108.5)
+            </option>
+                      <option value="80b967a3-d06b-4641-824e-cdfc8637ab29" data-facility="RS Awal Bros Makassar" data-skp="114.5" data-status="INCOMPLETE">
+              dr. Maya Meurah, Sp.OG, Subsp. Obginsos (POGI Cabang Sulawesi Selatan &bull; SKP: 114.5)
+            </option>
+                      <option value="cbf940d0-5058-44d3-ab6a-7a75f225daa7" data-facility="RSUD Arifin Achmad Pekanbaru" data-skp="113.5" data-status="INCOMPLETE">
+              dr. Sri Mandagi, Sp.OG, Subsp. Obginsos (POGI Cabang Riau &bull; SKP: 113.5)
+            </option>
+                      <option value="2cc541b3-ab25-47cd-95e1-12b6bbc4e097" data-facility="RSUD Saiful Anwar Malang" data-skp="107.5" data-status="INCOMPLETE">
+              dr. Nenden Kusuma, Sp.OG, Subsp. Obginsos (POGI Cabang Jawa Timur &bull; SKP: 107.5)
+            </option>
+                      <option value="aa3e3405-d74a-4743-bb12-5f2115b70a92" data-facility="RSUD Banyumas" data-skp="123.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Hendra Hermawan, Sp.OG(K) (POGI Cabang Jawa Tengah &bull; SKP: 123.5)
+            </option>
+                      <option value="0e43a5d6-9762-461a-b784-7b78f0a6a2f4" data-facility="RS Pondok Indah" data-skp="117.5" data-status="INCOMPLETE">
+              Cut Bakhtiar (POGI Cabang DKI Jakarta &bull; SKP: 117.5)
+            </option>
+                      <option value="eef315b8-a364-44e2-bee4-852a48c8f6f0" data-facility="RS Universitas Airlangga" data-skp="120.5" data-status="INCOMPLETE">
+              dr. Kartika Simatupang, Sp.OG (POGI Cabang Jawa Timur &bull; SKP: 120.5)
+            </option>
+                      <option value="4faa8d0d-300e-4b0c-8043-6543affa1b6f" data-facility="RSUPN Dr. Cipto Mangunkusumo" data-skp="114.5" data-status="INCOMPLETE">
+              dr. Cut Kusuma, Sp.OG(K) (POGI Cabang DKI Jakarta &bull; SKP: 114.5)
+            </option>
+                      <option value="c5acfeab-0e50-4da6-8f73-29008699c6ad" data-facility="RS Awal Bros Pekanbaru" data-skp="96.5" data-status="INCOMPLETE">
+              dr. Mega Pratama, Sp.OG(K) (POGI Cabang Riau &bull; SKP: 96.5)
+            </option>
+                      <option value="287f9d6e-23a5-4e49-a955-a0ae7ec5e67d" data-facility="RSUD Prof. Dr. H. Aloei Saboe Gorontalo" data-skp="124.5" data-status="INCOMPLETE">
+              dr. Dewi Fauzi, Sp.OG, Subsp. Obginsos (POGI Cabang Gorontalo &bull; SKP: 124.5)
+            </option>
+                      <option value="7d74c18c-6a5e-4bac-be7f-8e75333be7fd" data-facility="RS Sari Mulia Banjarmasin" data-skp="99.5" data-status="INCOMPLETE">
+              dr. Maya Utami, Sp.OG, Subsp. Onk (POGI Cabang Kalimantan Selatan &bull; SKP: 99.5)
+            </option>
+                      <option value="e9256051-ff1d-492c-b736-d5c9f12e79a1" data-facility="RSUD Dr. Soetomo Surabaya" data-skp="105.5" data-status="INCOMPLETE">
+              dr. Indah Simatupang, Sp.OG(K) (POGI Cabang Jawa Timur &bull; SKP: 105.5)
+            </option>
+                      <option value="48550865-acb9-4d72-89c0-749927c8d653" data-facility="RSUD Arifin Achmad Pekanbaru" data-skp="99.5" data-status="INCOMPLETE">
+              dr. Cut Pratama, Sp.OG (POGI Cabang Riau &bull; SKP: 99.5)
+            </option>
+                      <option value="a58f8452-888a-4fdd-9354-dfb3dcb99250" data-facility="RS Siloam Manado" data-skp="106.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Ronald Pratama, Sp.OG, Subsp. Urogin-RE (POGI Cabang Sulawesi Utara &bull; SKP: 106.5)
+            </option>
+                      <option value="0ad04e52-92c5-4400-81d9-85ec66139ee6" data-facility="RSUD Manokwari" data-skp="100.5" data-status="INCOMPLETE">
+              dr. Andi Sumampouw, Sp.OG, Subsp. Obginsos (POGI Cabang Papua Barat &bull; SKP: 100.5)
+            </option>
+                      <option value="242a09dd-d35e-441a-ba0d-aac1c4100508" data-facility="RS Dian Harapan Jayapura" data-skp="109.5" data-status="INCOMPLETE">
+              dr. Yusuf Saputra, Sp.OG, Subsp. Obginsos (POGI Cabang Papua &bull; SKP: 109.5)
+            </option>
+                      <option value="fdabe99e-49f9-456d-aa46-8b7374d9c7fd" data-facility="RS Surya Husadha Denpasar" data-skp="112.5" data-status="INCOMPLETE">
+              dr. Yusuf Purnomo, Sp.OG (POGI Cabang Bali &bull; SKP: 112.5)
+            </option>
+                      <option value="6f4f2dd7-8b96-4917-812d-cf82496a51e7" data-facility="RSUD Raden Mattaher Jambi" data-skp="106.5" data-status="INCOMPLETE">
+              dr. Rina Suryani, Sp.OG, Subsp. FER (POGI Cabang Jambi &bull; SKP: 106.5)
+            </option>
+                      <option value="c38ffdfa-37e7-46d0-aae8-bd7356100274" data-facility="RSUD Saiful Anwar Malang" data-skp="105.5" data-status="INCOMPLETE">
+              dr. Nenden Kurniawan, Sp.OG, Subsp. Onk (POGI Cabang Jawa Timur &bull; SKP: 105.5)
+            </option>
+                      <option value="880f1fc0-306f-4a39-8f97-e79fb1da8176" data-facility="RSUD Kanujoso Djatiwibowo Balikpapan" data-skp="89" data-status="INCOMPLETE">
+              Prof. Dr. dr. Dian Hermawan, Sp.OG, Subsp. KFM (POGI Cabang Kalimantan Timur &bull; SKP: 89.0)
+            </option>
+                      <option value="d1add314-44b3-4a66-acb1-357f33602f17" data-facility="RSUD Dr. Zainoel Abidin Banda Aceh" data-skp="79" data-status="INCOMPLETE">
+              Dr. dr. Andi Puspitasari, Sp.OG (POGI Cabang Aceh &bull; SKP: 79.0)
+            </option>
+                      <option value="336de1e1-b735-434b-b78e-4532391d2f3c" data-facility="RS Siloam Kupang" data-skp="94" data-status="INCOMPLETE">
+              Prof. Dr. dr. Kevin Pratama, Sp.OG, Subsp. Onk (POGI Cabang Nusa Tenggara Timur &bull; SKP: 94.0)
+            </option>
+                      <option value="ad4097a4-a5b7-4c73-b961-541d0ec53e18" data-facility="RS Yos Sudarso Padang" data-skp="82" data-status="INCOMPLETE">
+              Dr. dr. Ronald Simatupang, Sp.OG, Subsp. Urogin-RE (POGI Cabang Sumatera Barat &bull; SKP: 82.0)
+            </option>
+                      <option value="1131a7fb-d29c-4f16-8a04-6b107c127547" data-facility="RSUD M. Yunus Bengkulu" data-skp="83" data-status="INCOMPLETE">
+              Prof. Dr. dr. Bambang Wijaya, Sp.OG, Subsp. Urogin-RE (POGI Cabang Bengkulu &bull; SKP: 83.0)
+            </option>
+                      <option value="f15eb317-87b8-4ecc-b5c9-fe2bce482a63" data-facility="RSUP Dr. Kariadi Semarang" data-skp="103" data-status="INCOMPLETE">
+              dr. Fitri Suryani, Sp.OG, Subsp. KFM (POGI Cabang Jawa Tengah &bull; SKP: 103.0)
+            </option>
+                      <option value="5185359d-2ba1-42bb-b713-b34836fb63a5" data-facility="RS Bethsaida Serpong" data-skp="88" data-status="INCOMPLETE">
+              dr. Asep Fauzi, Sp.OG(K) (POGI Cabang Banten &bull; SKP: 88.0)
+            </option>
+                      <option value="cad812d4-382d-44ca-a010-3ea1d49144bc" data-facility="RSUD Bahteramas Kendari" data-skp="88" data-status="INCOMPLETE">
+              dr. Christy Hidayat, Sp.OG(K) (POGI Cabang Sulawesi Tenggara &bull; SKP: 88.0)
+            </option>
+                      <option value="2c23eac3-ec80-4033-bc7e-04a296816c8d" data-facility="RS Panti Rapih" data-skp="103" data-status="INCOMPLETE">
+              Prof. Dr. dr. Christy Saputra, Sp.OG(K) (POGI Cabang DI Yogyakarta &bull; SKP: 103.0)
+            </option>
+                      <option value="edb6f524-45aa-48b9-9f6f-f2135db53b02" data-facility="RSUD Dr. H. Chasan Boesoirie Ternate" data-skp="85" data-status="INCOMPLETE">
+              dr. Arif Anggraini, Sp.OG, Subsp. FER (POGI Cabang Maluku Utara &bull; SKP: 85.0)
+            </option>
+                      <option value="4f4b6e76-829e-47f3-ab0e-73085e85dded" data-facility="RSUD Wamena" data-skp="96" data-status="INCOMPLETE">
+              dr. Fajar Saputra, Sp.OG, Subsp. KFM (POGI Cabang Papua Pegunungan &bull; SKP: 96.0)
+            </option>
+                      <option value="80a4e475-8602-4a53-95ea-5dd594cc1e27" data-facility="RSUD Ulin Banjarmasin" data-skp="97" data-status="INCOMPLETE">
+              dr. Tari Utami, Sp.OG, Subsp. Obginsos (POGI Cabang Kalimantan Selatan &bull; SKP: 97.0)
+            </option>
+                      <option value="aa1586be-6fa6-4662-b596-f54de3d88b8f" data-facility="RSUD Bali Mandara" data-skp="91" data-status="INCOMPLETE">
+              dr. Yusuf Sumampouw, Sp.OG(K) (POGI Cabang Bali &bull; SKP: 91.0)
+            </option>
+                      <option value="0deb8d1d-ba48-46c5-93ac-780bea32fba0" data-facility="RS Panti Rapih" data-skp="92" data-status="INCOMPLETE">
+              dr. Eko Saputra, Sp.OG (POGI Cabang DI Yogyakarta &bull; SKP: 92.0)
+            </option>
+                      <option value="798b2b75-0c6d-402b-92e3-7b1605396301" data-facility="RSUP Dr. M. Djamil Padang" data-skp="80" data-status="INCOMPLETE">
+              dr. Dian Kusuma, Sp.OG, Subsp. Obginsos (POGI Cabang Sumatera Barat &bull; SKP: 80.0)
+            </option>
+                      <option value="c546708a-a08b-495a-90b8-e2b9b9fb8fa4" data-facility="RS Fatmawati" data-skp="96" data-status="INCOMPLETE">
+              dr. Sri Simatupang, Sp.OG, Subsp. Onk (POGI Cabang DKI Jakarta &bull; SKP: 96.0)
+            </option>
+                      <option value="27c6cd5d-e20e-4619-be6e-753b3cb8a5ef" data-facility="RSUD Wamena" data-skp="85" data-status="INCOMPLETE">
+              Prof. Dr. dr. Dedi Fauzi, Sp.OG(K) (POGI Cabang Papua Pegunungan &bull; SKP: 85.0)
+            </option>
+                      <option value="9f0580bb-d846-4962-8054-8112d1e82329" data-facility="RSUD Dr. H. Abdul Moeloek Bandar Lampung" data-skp="99" data-status="INCOMPLETE">
+              dr. Kartika Utami, Sp.OG (POGI Cabang Lampung &bull; SKP: 99.0)
+            </option>
+                      <option value="0a8582fa-c36e-4154-8bf2-a60cbb8b3021" data-facility="RS Antonius Pontianak" data-skp="100" data-status="INCOMPLETE">
+              dr. Arif Nasution, Sp.OG, Subsp. FER (POGI Cabang Kalimantan Barat &bull; SKP: 100.0)
+            </option>
+                      <option value="e884b4e9-abd0-4667-a10d-81079a47903a" data-facility="RSUD Regional Sulawesi Barat Mamuju" data-skp="94" data-status="INCOMPLETE">
+              Dr. dr. Andi Hidayat, Sp.OG, Subsp. Urogin-RE (POGI Cabang Sulawesi Barat &bull; SKP: 94.0)
+            </option>
+                      <option value="4849b98a-9bc9-4e3e-9a4a-c5d6d7a2a3d2" data-facility="RSUP Dr. Hasan Sadikin Bandung" data-skp="95" data-status="INCOMPLETE">
+              Prof. Dr. dr. Dedi Fauzi, Sp.OG, Subsp. Urogin-RE (POGI Cabang Jawa Barat &bull; SKP: 95.0)
+            </option>
+                      <option value="6e8c2d68-11e8-473f-adf4-68bd0e6a6145" data-facility="RSUD Labuang Baji" data-skp="88" data-status="INCOMPLETE">
+              dr. Kevin Utami, Sp.OG (POGI Cabang Sulawesi Selatan &bull; SKP: 88.0)
+            </option>
+                      <option value="c32b75b9-e306-486a-9ab4-ce38b9202f29" data-facility="RSUD Raden Mattaher Jambi" data-skp="83" data-status="INCOMPLETE">
+              dr. Ronald Hermawan, Sp.OG, Subsp. KFM (POGI Cabang Jambi &bull; SKP: 83.0)
+            </option>
+                      <option value="232f2980-9e11-4aeb-8f6b-5eba5c532467" data-facility="RSUP Prof. Dr. R. D. Kandou Manado" data-skp="94" data-status="INCOMPLETE">
+              dr. Siti Mandagi, Sp.OG (POGI Cabang Sulawesi Utara &bull; SKP: 94.0)
+            </option>
+                      <option value="fd0e64d9-d37e-4d4a-9139-e8d88e5c563c" data-facility="RSUD Provinsi NTB Mataram" data-skp="73" data-status="INCOMPLETE">
+              dr. Indah Kurniawan, Sp.OG, Subsp. Obginsos (POGI Cabang Nusa Tenggara Barat &bull; SKP: 73.0)
+            </option>
+                      <option value="955da08d-2b17-4738-a6a6-a1f25d6ce2c6" data-facility="RSUD Dr. H. Soemarno Sosroatmodjo Bulungan" data-skp="94" data-status="INCOMPLETE">
+              dr. Fitri Utami, Sp.OG, Subsp. FER (POGI Cabang Kalimantan Utara &bull; SKP: 94.0)
+            </option>
+                      <option value="04551c71-a0cc-4a1f-898e-13d8f6cc46af" data-facility="RSUP Dr. Sardjito Yogyakarta" data-skp="83" data-status="INCOMPLETE">
+              dr. Christy Fauzi, Sp.OG, Subsp. Urogin-RE (POGI Cabang DI Yogyakarta &bull; SKP: 83.0)
+            </option>
+                      <option value="e11cbbe7-3371-46d9-ba1b-449b17dbcd99" data-facility="RSUD Dr. (H.C.) Ir. Soekarno Bangka" data-skp="102" data-status="INCOMPLETE">
+              dr. Indah Simatupang, Sp.OG, Subsp. KFM (POGI Cabang Kepulauan Bangka Belitung &bull; SKP: 102.0)
+            </option>
+                      <option value="45ed6e57-7f8c-409d-803d-79066e4b56a1" data-facility="RS Siloam Jambi" data-skp="77" data-status="INCOMPLETE">
+              Dr. dr. Siti Hermawan, Sp.OG, Subsp. Onk (POGI Cabang Jambi &bull; SKP: 77.0)
+            </option>
+                      <option value="bd14bdac-4295-4932-9e86-79ce56f9167d" data-facility="RSUP Dr. Mohammad Hoesin Palembang" data-skp="91" data-status="INCOMPLETE">
+              dr. Maya Kusuma, Sp.OG, Subsp. KFM (POGI Cabang Sumatera Selatan &bull; SKP: 91.0)
+            </option>
+                      <option value="1f75ff4b-3317-409c-86c5-3858bf199dea" data-facility="RSUD Jayapura" data-skp="102" data-status="INCOMPLETE">
+              dr. Surya Saputra, Sp.OG, Subsp. FER (POGI Cabang Papua &bull; SKP: 102.0)
+            </option>
+                      <option value="f9bba400-5e43-461d-80d3-44d795797496" data-facility="RSUD Prof. Dr. W. Z. Johannes Kupang" data-skp="82" data-status="INCOMPLETE">
+              dr. Maya Wibowo, Sp.OG, Subsp. Urogin-RE (POGI Cabang Nusa Tenggara Timur &bull; SKP: 82.0)
+            </option>
+                      <option value="645d1710-0653-4518-a30f-fc12c22beb74" data-facility="RS Awal Bros Pekanbaru" data-skp="97" data-status="INCOMPLETE">
+              dr. Ratna Mandagi, Sp.OG, Subsp. Onk (POGI Cabang Riau &bull; SKP: 97.0)
+            </option>
+                      <option value="db74f815-542b-480d-aaba-eb6c88e3759a" data-facility="RS PKU Muhammadiyah" data-skp="85" data-status="INCOMPLETE">
+              dr. Eko Santoso, Sp.OG, Subsp. KFM (POGI Cabang DI Yogyakarta &bull; SKP: 85.0)
+            </option>
+                      <option value="3aa7c480-dce5-433c-9acd-ccca73f38722" data-facility="RSUD Dr. Pirngadi" data-skp="86" data-status="INCOMPLETE">
+              dr. Surya Suryana, Sp.OG (POGI Cabang Sumatera Utara &bull; SKP: 86.0)
+            </option>
+                      <option value="920a8982-9974-4f12-9529-d09dc46e2f6d" data-facility="RSUD dr. Doris Sylvanus Palangka Raya" data-skp="76" data-status="INCOMPLETE">
+              dr. Dedi Fauzi, Sp.OG (POGI Cabang Kalimantan Tengah &bull; SKP: 76.0)
+            </option>
+                      <option value="f5103745-0897-48ad-ad16-0340bd26042b" data-facility="RS Harapan Keluarga" data-skp="90" data-status="INCOMPLETE">
+              Dr. dr. Rina Kurniawan, Sp.OG, Subsp. Onk (POGI Cabang Nusa Tenggara Barat &bull; SKP: 90.0)
+            </option>
+                      <option value="5c6caac2-eab5-4d72-acd7-de1262c0514a" data-facility="RSUD Nabire" data-skp="105" data-status="INCOMPLETE">
+              dr. Maya Simatupang, Sp.OG, Subsp. FER (POGI Cabang Papua Tengah &bull; SKP: 105.0)
+            </option>
+                      <option value="b495dc2e-352d-4109-9d80-a4894515257d" data-facility="RSUD Dr. Moewardi Solo" data-skp="100" data-status="INCOMPLETE">
+              Dr. dr. Putri Suryani, Sp.OG, Subsp. Onk (POGI Cabang Jawa Tengah &bull; SKP: 100.0)
+            </option>
+                      <option value="18ec5ba6-8cbe-481c-b976-cdb8819cfc29" data-facility="RS Fatmawati" data-skp="89" data-status="INCOMPLETE">
+              Prof. Dr. dr. Ratna Kurniawan, Sp.OG(K) (POGI Cabang DKI Jakarta &bull; SKP: 89.0)
+            </option>
+                      <option value="c5299c93-ff60-4709-906f-4779dc3f36df" data-facility="RS Siti Khadijah Palembang" data-skp="61.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Tari Kurniawan, Sp.OG, Subsp. FER (POGI Cabang Sumatera Selatan &bull; SKP: 61.5)
+            </option>
+                      <option value="2678383f-2712-4da4-bef0-9ebd273ba6b1" data-facility="RSUD Wamena" data-skp="59.5" data-status="INCOMPLETE">
+              dr. Dedi Santoso, Sp.OG, Subsp. Urogin-RE (POGI Cabang Papua Pegunungan &bull; SKP: 59.5)
+            </option>
+                      <option value="771127bf-fd03-42d9-b5af-cf1a21b4c83b" data-facility="RSUD dr. Doris Sylvanus Palangka Raya" data-skp="53.5" data-status="INCOMPLETE">
+              dr. Fajar Saputra, Sp.OG, Subsp. Onk (POGI Cabang Kalimantan Tengah &bull; SKP: 53.5)
+            </option>
+                      <option value="08f838a4-e274-485b-812f-e3918b0b42b4" data-facility="RS Ibu dan Anak Harapan Kita" data-skp="64.5" data-status="INCOMPLETE">
+              dr. Cut Kurniawan, Sp.OG, Subsp. Urogin-RE (POGI Cabang DKI Jakarta &bull; SKP: 64.5)
+            </option>
+                      <option value="e74c2ecd-3bce-4b1c-8bb6-4d3225560057" data-facility="RS Universitas Airlangga" data-skp="72.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Kartika Kurniawan, Sp.OG, Subsp. KFM (POGI Cabang Jawa Timur &bull; SKP: 72.5)
+            </option>
+                      <option value="4801cefa-5732-4c5a-9f66-5d347637eee5" data-facility="RSUD Provinsi NTB Mataram" data-skp="70.5" data-status="INCOMPLETE">
+              dr. Nenden Simatupang, Sp.OG (POGI Cabang Nusa Tenggara Barat &bull; SKP: 70.5)
+            </option>
+                      <option value="9cf222e4-38c4-454d-a88c-8a1fca1d696e" data-facility="RS Awal Bros Batam" data-skp="66.5" data-status="INCOMPLETE">
+              Dr. dr. Maya Siregar, Sp.OG, Subsp. FER (POGI Cabang Kepulauan Riau &bull; SKP: 66.5)
+            </option>
+                      <option value="c24685e8-61b4-40fb-91e1-a11d0ddc5288" data-facility="RSUD Kabupaten Tangerang" data-skp="55.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Surya Santoso, Sp.OG, Subsp. FER (POGI Cabang Banten &bull; SKP: 55.5)
+            </option>
+                      <option value="2274245a-fc84-42c9-83d8-2a9d39a77867" data-facility="RSUD Tarakan" data-skp="65.5" data-status="INCOMPLETE">
+              dr. Mega Kurniawan, Sp.OG, Subsp. KFM (POGI Cabang DKI Jakarta &bull; SKP: 65.5)
+            </option>
+                      <option value="df978dd2-6c2b-4c16-899d-99b97d881773" data-facility="RSUD Dr. H. Abdul Moeloek Bandar Lampung" data-skp="55.5" data-status="INCOMPLETE">
+              dr. Kartika Rahmawati, Sp.OG, Subsp. KFM (POGI Cabang Lampung &bull; SKP: 55.5)
+            </option>
+                      <option value="434ff432-ca85-4e54-a93b-9713545b3e01" data-facility="RSUD Dr. Soedarso Pontianak" data-skp="56.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Fajar Puspitasari, Sp.OG, Subsp. Onk (POGI Cabang Kalimantan Barat &bull; SKP: 56.5)
+            </option>
+                      <option value="fc9fc564-815d-46e8-824f-c81f66e8408d" data-facility="RSUD Dr. (H.C.) Ir. Soekarno Bangka" data-skp="60.5" data-status="INCOMPLETE">
+              dr. Kartika Kurniawan, Sp.OG, Subsp. Obginsos (POGI Cabang Kepulauan Bangka Belitung &bull; SKP: 60.5)
+            </option>
+                      <option value="6d634d8a-654b-43fe-b465-1d843941eca3" data-facility="RSUP Fatmawati" data-skp="61.5" data-status="INCOMPLETE">
+              Ronald Mandagi (POGI Cabang DKI Jakarta &bull; SKP: 61.5)
+            </option>
+                      <option value="954ca6c9-cf6a-4b3f-aae2-102ddfa7ddcb" data-facility="RSUD Dr. (H.C.) Ir. Soekarno Bangka" data-skp="50.5" data-status="INCOMPLETE">
+              dr. Nenden Kusuma, Sp.OG, Subsp. Urogin-RE (POGI Cabang Kepulauan Bangka Belitung &bull; SKP: 50.5)
+            </option>
+                      <option value="0364888b-90f6-4ce0-bb90-60ba36785fee" data-facility="RS Siloam Semanggi" data-skp="48.5" data-status="INCOMPLETE">
+              dr. Sri Kusuma, Sp.OG, Subsp. KFM (POGI Cabang DKI Jakarta &bull; SKP: 48.5)
+            </option>
+                      <option value="f8989a53-6f80-436d-9c43-bd65e5cda913" data-facility="RSUP Dr. Kariadi Semarang" data-skp="69.5" data-status="INCOMPLETE">
+              dr. Fitri Siregar, Sp.OG, Subsp. Onk (POGI Cabang Jawa Tengah &bull; SKP: 69.5)
+            </option>
+                      <option value="63be2d7c-2a22-4032-9137-fb2d28a24d64" data-facility="RS Murni Teguh Memorial" data-skp="67.5" data-status="INCOMPLETE">
+              dr. Asep Anggraini, Sp.OG, Subsp. Onk (POGI Cabang Sumatera Utara &bull; SKP: 67.5)
+            </option>
+                      <option value="b75848ce-b049-403b-9f86-b323a406a8a8" data-facility="RSUD Dr. Soedarso Pontianak" data-skp="60.5" data-status="INCOMPLETE">
+              dr. Ahmad Hidayat, Sp.OG(K) (POGI Cabang Kalimantan Barat &bull; SKP: 60.5)
+            </option>
+                      <option value="1f373bd0-c097-4ef4-b77a-4daaf07a7a7a" data-facility="RSUD Kanujoso Djatiwibowo Balikpapan" data-skp="73.5" data-status="INCOMPLETE">
+              Dr. dr. Siti Suryani, Sp.OG, Subsp. FER (POGI Cabang Kalimantan Timur &bull; SKP: 73.5)
+            </option>
+                      <option value="9119fc6b-0dbf-4acc-a556-4d687d51e65a" data-facility="RS Ibu dan Anak Aceh" data-skp="55.5" data-status="INCOMPLETE">
+              dr. Irfan Nasution, Sp.OG, Subsp. Onk (POGI Cabang Aceh &bull; SKP: 55.5)
+            </option>
+                      <option value="d65f7210-ea18-40ec-94a9-64e403486a39" data-facility="RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah)" data-skp="64.5" data-status="INCOMPLETE">
+              Dr. dr. Surya Wijaya, Sp.OG, Subsp. Onk (POGI Cabang Bali &bull; SKP: 64.5)
+            </option>
+                      <option value="385a712f-c9c1-4595-ac64-2150b6a04f21" data-facility="RSUP Dr. Kariadi Semarang" data-skp="62.5" data-status="INCOMPLETE">
+              dr. Fitri Hermawan, Sp.OG (POGI Cabang Jawa Tengah &bull; SKP: 62.5)
+            </option>
+                      <option value="b152e522-fc47-4e4d-a33a-74fcd3880d71" data-facility="RS Yos Sudarso Padang" data-skp="47.5" data-status="INCOMPLETE">
+              dr. Rina Kurniawan, Sp.OG, Subsp. KFM (POGI Cabang Sumatera Barat &bull; SKP: 47.5)
+            </option>
+                      <option value="170e5629-2bda-4f5b-986e-27988e8981ff" data-facility="RSUD Dr. Zainoel Abidin Banda Aceh" data-skp="45.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Nurul Hidayat, Sp.OG, Subsp. FER (POGI Cabang Aceh &bull; SKP: 45.5)
+            </option>
+                      <option value="f3f665c4-c17e-4c2e-b047-71c114c05bbb" data-facility="RS Harapan Keluarga" data-skp="52.5" data-status="INCOMPLETE">
+              dr. Kartika Kusuma, Sp.OG, Subsp. Urogin-RE (POGI Cabang Nusa Tenggara Barat &bull; SKP: 52.5)
+            </option>
+                      <option value="5add78f2-fc41-459f-8a0d-ba5a225ddb8a" data-facility="RSUD Banten" data-skp="50.5" data-status="INCOMPLETE">
+              dr. Bambang Saputra, Sp.OG, Subsp. KFM (POGI Cabang Banten &bull; SKP: 50.5)
+            </option>
+                      <option value="ce15d4b1-82fb-4dda-8752-1bb310fb5ada" data-facility="RSUD Bali Mandara" data-skp="69.5" data-status="INCOMPLETE">
+              dr. Asep Sumampouw, Sp.OG, Subsp. FER (POGI Cabang Bali &bull; SKP: 69.5)
+            </option>
+                      <option value="332aaba3-426f-448b-974a-907659bb67a5" data-facility="RS Surya Husadha Denpasar" data-skp="67.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Bambang Purnomo, Sp.OG(K) (POGI Cabang Bali &bull; SKP: 67.5)
+            </option>
+                      <option value="84632b61-8f51-425a-bbce-c79f4184d7dd" data-facility="RSUP Dr. Wahidin Sudirohusodo" data-skp="64.5" data-status="INCOMPLETE">
+              dr. Tari Meurah, Sp.OG, Subsp. FER (POGI Cabang Sulawesi Selatan &bull; SKP: 64.5)
+            </option>
+                      <option value="f060ce06-d37b-4c84-b1a7-896a276130d5" data-facility="RS Surya Husadha Denpasar" data-skp="58.5" data-status="INCOMPLETE">
+              dr. Surya Purnomo, Sp.OG, Subsp. KFM (POGI Cabang Bali &bull; SKP: 58.5)
+            </option>
+                      <option value="516fac69-721d-40a9-8d28-c91f1f41654b" data-facility="RS Murni Teguh Memorial" data-skp="59.5" data-status="INCOMPLETE">
+              dr. Yusuf Anggraini, Sp.OG, Subsp. FER (POGI Cabang Sumatera Utara &bull; SKP: 59.5)
+            </option>
+                      <option value="acd1c2d1-d43d-426a-b2f0-6d8f5425770d" data-facility="RSUD Banyumas" data-skp="52.5" data-status="INCOMPLETE">
+              dr. Hendra Suryani, Sp.OG (POGI Cabang Jawa Tengah &bull; SKP: 52.5)
+            </option>
+                      <option value="10d91c60-acb1-42f4-8ec5-06774ab1ca43" data-facility="RS Siloam Kupang" data-skp="50.5" data-status="INCOMPLETE">
+              dr. Tari Wibowo, Sp.OG(K) (POGI Cabang Nusa Tenggara Timur &bull; SKP: 50.5)
+            </option>
+                      <option value="80218088-0181-4f55-a9c6-47a0ec22277a" data-facility="RSUD dr. Doris Sylvanus Palangka Raya" data-skp="69.5" data-status="INCOMPLETE">
+              Dr. dr. Arif Santoso, Sp.OG, Subsp. FER (POGI Cabang Kalimantan Tengah &bull; SKP: 69.5)
+            </option>
+                      <option value="c8493f44-f5df-46e9-b786-9e27a58c92c3" data-facility="RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah)" data-skp="75.5" data-status="INCOMPLETE">
+              Prof. Dr. dr. Bambang Wijaya, Sp.OG, Subsp. FER (POGI Cabang Bali &bull; SKP: 75.5)
+            </option>
+                      <option value="2abc4f29-662d-45ea-ae84-cd985249c87b" data-facility="RSUD Raden Mattaher Jambi" data-skp="76.5" data-status="INCOMPLETE">
+              dr. Ronald Siregar, Sp.OG (POGI Cabang Jambi &bull; SKP: 76.5)
+            </option>
+                      <option value="a9a7ab90-4420-4550-9580-b213d88652be" data-facility="RSUP Persahabatan" data-skp="58.5" data-status="INCOMPLETE">
+              Arif Fauzi (POGI Cabang DKI Jakarta &bull; SKP: 58.5)
+            </option>
+                      <option value="0c98f61a-388e-4bc9-a563-f6a0b0ad65db" data-facility="RS Murni Teguh Memorial" data-skp="59.5" data-status="INCOMPLETE">
+              dr. Bambang Anggraini, Sp.OG, Subsp. Obginsos (POGI Cabang Sumatera Utara &bull; SKP: 59.5)
+            </option>
+                      <option value="e984192c-3fab-4b40-b9e2-3be16607fdf8" data-facility="RSUD Tarakan" data-skp="66.5" data-status="INCOMPLETE">
+              dr. Ratna Kusuma, Sp.OG (POGI Cabang DKI Jakarta &bull; SKP: 66.5)
+            </option>
+                      <option value="4b23c709-680a-452d-9a7c-50e095e71b55" data-facility="RSUP H. Adam Malik Medan" data-skp="64.5" data-status="INCOMPLETE">
+              dr. Bambang Nugroho, Sp.OG, Subsp. FER (POGI Cabang Sumatera Utara &bull; SKP: 64.5)
+            </option>
+                      <option value="b569ce73-046c-4cf3-adb2-3a063fb5b172" data-facility="RS Bethsaida Serpong" data-skp="30" data-status="INCOMPLETE">
+              Dr. dr. Bambang Fauzi, Sp.OG (POGI Cabang Banten &bull; SKP: 30.0)
+            </option>
+                      <option value="1f2bef2c-98e4-47c5-99d7-7d06df1d76fd" data-facility="RSUD Dr. Pirngadi" data-skp="39" data-status="INCOMPLETE">
+              dr. Bambang Suryana, Sp.OG, Subsp. Onk (POGI Cabang Sumatera Utara &bull; SKP: 39.0)
+            </option>
+                      <option value="f7506c17-caf1-40df-ac4a-28d2d365380c" data-facility="RSUD M. Yunus Bengkulu" data-skp="28" data-status="INCOMPLETE">
+              dr. Yusuf Sumampouw, Sp.OG (POGI Cabang Bengkulu &bull; SKP: 28.0)
+            </option>
+                      <option value="63099e91-d7ab-4e7e-8dea-35d9fb8fa6f2" data-facility="RSUP Dr. M. Djamil Padang" data-skp="35" data-status="INCOMPLETE">
+              dr. Siti Simatupang, Sp.OG(K) (POGI Cabang Sumatera Barat &bull; SKP: 35.0)
+            </option>
+                      <option value="d56802ce-d8c8-44e2-8977-4c26daefc3a9" data-facility="RSUD Bali Mandara" data-skp="27" data-status="INCOMPLETE">
+              dr. Bambang Sumampouw, Sp.OG, Subsp. Urogin-RE (POGI Cabang Bali &bull; SKP: 27.0)
+            </option>
+                      <option value="37404263-9589-49bb-9df2-479e3e769bc2" data-facility="RSUD M. Yunus Bengkulu" data-skp="36" data-status="INCOMPLETE">
+              dr. Surya Purnomo, Sp.OG, Subsp. Onk (POGI Cabang Bengkulu &bull; SKP: 36.0)
+            </option>
+                      <option value="910ea2bd-ae15-48bd-a866-e4b30ee050bb" data-facility="RSUD Arifin Achmad Pekanbaru" data-skp="31" data-status="INCOMPLETE">
+              dr. Sri Wibowo, Sp.OG, Subsp. FER (POGI Cabang Riau &bull; SKP: 31.0)
+            </option>
+                      <option value="f23c4c8a-6be5-484b-98be-4ff99d58c4d0" data-facility="RS Panti Wilasa" data-skp="23" data-status="INCOMPLETE">
+              dr. Yohana Siregar, Sp.OG, Subsp. FER (POGI Cabang Jawa Tengah &bull; SKP: 23.0)
+            </option>
+                      <option value="5860da2d-f4b3-4cf7-810f-b4d2db03a94d" data-facility="RS Siti Khadijah Palembang" data-skp="30" data-status="INCOMPLETE">
+              dr. Tari Simatupang, Sp.OG, Subsp. Obginsos (POGI Cabang Sumatera Selatan &bull; SKP: 30.0)
+            </option>
+                      <option value="8441cd40-5ed9-4625-bd44-69bf05956c47" data-facility="RSUD Jayapura" data-skp="27" data-status="INCOMPLETE">
+              Dr. dr. Bambang Fauzi, Sp.OG, Subsp. KFM (POGI Cabang Papua &bull; SKP: 27.0)
+            </option>
+                      <option value="b12332c3-51cd-455d-abb7-ec8ee267c978" data-facility="RSUD Sele Be Solu Sorong" data-skp="28" data-status="INCOMPLETE">
+              dr. Nurul Nugroho, Sp.OG, Subsp. FER (POGI Cabang Papua Barat Daya &bull; SKP: 28.0)
+            </option>
+                      <option value="14b69db5-e4c5-4b86-b375-e7f2b5ffdece" data-facility="RSUD Prof. Dr. W. Z. Johannes Kupang" data-skp="35" data-status="INCOMPLETE">
+              dr. Lestari Pratama, Sp.OG, Subsp. KFM (POGI Cabang Nusa Tenggara Timur &bull; SKP: 35.0)
+            </option>
+                      <option value="cdb90e6c-1465-4ad6-871f-42a25e71fbc1" data-facility="RSUD Labuang Baji" data-skp="22" data-status="INCOMPLETE">
+              dr. Kevin Meurah, Sp.OG(K) (POGI Cabang Sulawesi Selatan &bull; SKP: 22.0)
+            </option>
+                      <option value="3230b6f1-dc4c-41a6-a5b1-2e1f46657fd3" data-facility="RSUD Embung Fatimah Batam" data-skp="31" data-status="INCOMPLETE">
+              dr. Kevin Suryani, Sp.OG, Subsp. Onk (POGI Cabang Kepulauan Riau &bull; SKP: 31.0)
+            </option>
+                      <option value="acaff219-6bd8-4554-a3f3-52933d997d0e" data-facility="RS Ibu dan Anak Harapan Kita" data-skp="23" data-status="INCOMPLETE">
+              dr. Sri Simatupang, Sp.OG(K) (POGI Cabang DKI Jakarta &bull; SKP: 23.0)
+            </option>
+                      <option value="10162355-acfc-458e-a565-c322566e4c21" data-facility="RS Siloam Semanggi" data-skp="30" data-status="INCOMPLETE">
+              dr. Ratna Simatupang, Sp.OG, Subsp. Urogin-RE (POGI Cabang DKI Jakarta &bull; SKP: 30.0)
+            </option>
+                      <option value="f04a6e5b-5ae0-4e43-ae0f-583a2e63a806" data-facility="RSUD Dr. Moewardi Solo" data-skp="20" data-status="INCOMPLETE">
+              dr. Putri Siregar, Sp.OG, Subsp. Obginsos (POGI Cabang Jawa Tengah &bull; SKP: 20.0)
+            </option>
+                      <option value="507b0073-190c-4c3a-b274-9254edace217" data-facility="RS Ibu dan Anak Harapan Kita" data-skp="31.5" data-status="INCOMPLETE">
+              Dr. dr. Mega Kusuma, Sp.OG, Subsp. Onk (POGI Cabang DKI Jakarta &bull; SKP: 31.5)
+            </option>
+                      <option value="c678c2e2-f665-4042-9c2a-aa02dabe3f81" data-facility="RSUP Dr. Cipto Mangunkusumo" data-skp="20" data-status="INCOMPLETE">
+              Nurul Anggraini (POGI Cabang DKI Jakarta &bull; SKP: 20.0)
+            </option>
+                      <option value="2a987528-0e3b-4cfe-b7ec-fcf642dff69d" data-facility="RSUD Bahteramas Kendari" data-skp="27" data-status="INCOMPLETE">
+              Prof. Dr. dr. Eko Puspitasari, Sp.OG, Subsp. KFM (POGI Cabang Sulawesi Tenggara &bull; SKP: 27.0)
+            </option>
+                      <option value="7fae4d92-a312-4242-ae08-44ea55aed123" data-facility="RSUPN Dr. Cipto Mangunkusumo" data-skp="22" data-status="INCOMPLETE">
+              dr. Mega Simatupang, Sp.OG, Subsp. Obginsos (POGI Cabang DKI Jakarta &bull; SKP: 22.0)
+            </option>
+                      <option value="e982afea-13b6-4701-aa38-cb1918083da0" data-facility="RS Ibu dan Anak Harapan Kita" data-skp="38" data-status="INCOMPLETE">
+              Prof. Dr. dr. Ratna Simatupang, Sp.OG, Subsp. KFM (POGI Cabang DKI Jakarta &bull; SKP: 38.0)
+            </option>
+                      <option value="4acf5749-0859-4426-a260-b060f57dff56" data-facility="RSUP Dr. Sardjito Yogyakarta" data-skp="23" data-status="INCOMPLETE">
+              dr. Rudi Fauzi, Sp.OG, Subsp. Obginsos (POGI Cabang DI Yogyakarta &bull; SKP: 23.0)
+            </option>
+                      <option value="a9534ff0-8f7f-40ea-8167-2716d797dee5" data-facility="RSUD Ulin Banjarmasin" data-skp="19" data-status="INCOMPLETE">
+              dr. Kevin Meurah, Sp.OG (POGI Cabang Kalimantan Selatan &bull; SKP: 19.0)
+            </option>
+                      <option value="0b867a59-df64-4d08-a817-7a51e0162541" data-facility="RSUD Wamena" data-skp="31.5" data-status="INCOMPLETE">
+              dr. Ahmad Santoso, Sp.OG, Subsp. FER (POGI Cabang Papua Pegunungan &bull; SKP: 31.5)
+            </option>
+                      <option value="76af14db-24ec-4138-b3b9-47797baeb516" data-facility="RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah)" data-skp="19" data-status="INCOMPLETE">
+              dr. Yusuf Wijaya, Sp.OG, Subsp. KFM (POGI Cabang Bali &bull; SKP: 19.0)
+            </option>
+                      <option value="c4fb261c-8ea9-495f-be96-2ed5ed60d556" data-facility="RS Premier Surabaya" data-skp="39" data-status="INCOMPLETE">
+              dr. Rina Simatupang, Sp.OG, Subsp. Urogin-RE (POGI Cabang Jawa Timur &bull; SKP: 39.0)
+            </option>
+                      <option value="26402a27-12b9-4b6b-ad38-351751aaf4bd" data-facility="RSUD Dr. H. Soemarno Sosroatmodjo Bulungan" data-skp="22" data-status="INCOMPLETE">
+              dr. Yohana Rahmawati, Sp.OG (POGI Cabang Kalimantan Utara &bull; SKP: 22.0)
+            </option>
+                      <option value="47eeba0a-7912-4460-8f51-413a18acf351" data-facility="RS Siloam Jambi" data-skp="19" data-status="INCOMPLETE">
+              Prof. Dr. dr. Dian Siregar, Sp.OG(K) (POGI Cabang Jambi &bull; SKP: 19.0)
+            </option>
+                      <option value="9ce09a5b-3da4-46c8-9f4b-05858a9cd8bc" data-facility="RSUD Dr. H. Chasan Boesoirie Ternate" data-skp="38" data-status="INCOMPLETE">
+              dr. Fajar Suryana, Sp.OG, Subsp. Onk (POGI Cabang Maluku Utara &bull; SKP: 38.0)
+            </option>
+                      <option value="06c2bd75-7094-4c0b-a944-9906f4d0009f" data-facility="RS Awal Bros Makassar" data-skp="23" data-status="INCOMPLETE">
+              dr. Maya Utami, Sp.OG, Subsp. KFM (POGI Cabang Sulawesi Selatan &bull; SKP: 23.0)
+            </option>
+                      <option value="e659156f-eed5-4e1d-be41-b43154eee3d7" data-facility="RSUD Prof. Dr. W. Z. Johannes Kupang" data-skp="35" data-status="INCOMPLETE">
+              dr. Lestari Wibowo, Sp.OG (POGI Cabang Nusa Tenggara Timur &bull; SKP: 35.0)
+            </option>
+                      <option value="fc182874-8fee-4b91-a404-8c20f5e6359b" data-facility="RSUD Undata Palu" data-skp="30" data-status="INCOMPLETE">
+              dr. Budi Anggraini, Sp.OG, Subsp. KFM (POGI Cabang Sulawesi Tengah &bull; SKP: 30.0)
+            </option>
+                      <option value="6c353cba-e806-4bef-b4ed-4fa1db6ef0e4" data-facility="RS Siloam Kupang" data-skp="39" data-status="INCOMPLETE">
+              dr. Kevin Mandagi, Sp.OG, Subsp. Obginsos (POGI Cabang Nusa Tenggara Timur &bull; SKP: 39.0)
+            </option>
+                      <option value="c11be3df-2203-4683-a4b9-1450d5910c52" data-facility="RSUD Wamena" data-skp="35" data-status="INCOMPLETE">
+              Dr. dr. Arif Saputra, Sp.OG, Subsp. Onk (POGI Cabang Papua Pegunungan &bull; SKP: 35.0)
+            </option>
+                      <option value="2249b845-33c9-417e-8f18-39b90dfba6b6" data-facility="RSUD Al-Ihsan" data-skp="20" data-status="INCOMPLETE">
+              dr. Ahmad Fauzi, Sp.OG, Subsp. FER (POGI Cabang Jawa Barat &bull; SKP: 20.0)
+            </option>
+                      <option value="92fa74dd-b374-40df-9df1-62025456a516" data-facility="RSUP Dr. Mohammad Hoesin Palembang" data-skp="36" data-status="INCOMPLETE">
+              dr. Lestari Kurniawan, Sp.OG, Subsp. Urogin-RE (POGI Cabang Sumatera Selatan &bull; SKP: 36.0)
+            </option>
+                      <option value="012eb9b4-7667-4b47-9e9d-a48738f3385f" data-facility="RS Panti Wilasa" data-skp="19" data-status="INCOMPLETE">
+              dr. Yohana Suryani, Sp.OG(K) (POGI Cabang Jawa Tengah &bull; SKP: 19.0)
+            </option>
+                      <option value="dda3494f-bcb7-4711-bb73-2130e8160362" data-facility="RS Fatmawati" data-skp="31" data-status="INCOMPLETE">
+              dr. Cut Kusuma, Sp.OG, Subsp. Obginsos (POGI Cabang DKI Jakarta &bull; SKP: 31.0)
+            </option>
+                      <option value="3fc034e9-d0eb-4e5c-98f3-1decf1ec8661" data-facility="RSUD Kota Bogor" data-skp="38" data-status="INCOMPLETE">
+              dr. Fajar Saputra, Sp.OG (POGI Cabang Jawa Barat &bull; SKP: 38.0)
+            </option>
+                  </select>
+        <div id="createSipSkpHint" class="text-[11px] text-slate-500 mt-1"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Jenis Pengurusan</label>
+          <select id="createSipType" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+            <option value="PERPANJANGAN">Perpanjangan SIP</option>
+            <option value="BARU">Penerbitan SIP Baru</option>
+            <option value="MUTASI_TEMPAT">Mutasi / Pindah Tempat Praktik</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Faskes / RS Tujuan Praktik</label>
+          <input id="createSipFacility" type="text" maxlength="180" placeholder="Nama RS / Klinik" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Catatan Awal Berkas / Kendala</label>
+        <textarea id="createSipNotes" rows="3" placeholder="Contoh: STR seumur hidup sudah terlampir, menunggu verifikasi rekomendasi cabang..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]"></textarea>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeCreateSipModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">Batal</button>
+        <button type="submit" id="createSipSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold shadow-xs cursor-pointer">Simpan Pengajuan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 2: PROSES & PERBARUI TAHAP SIP -->
+<div id="advanceSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h3 id="advanceModalTitle" class="font-black text-sm text-slate-900">Perbarui Tahap Pengurusan SIP</h3>
+        <p id="advanceModalSubtitle" class="text-[11px] text-slate-500">Kode &amp; Dokter</p>
+      </div>
+      <button type="button" onclick="closeAdvanceSipModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <form id="advanceSipForm" onsubmit="submitAdvanceSip(event)" class="p-5 space-y-4 text-xs">
+      <input type="hidden" id="advAppId" />
+
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Tahap Alur Pengurusan SIP</label>
+        <select id="advStage" onchange="toggleStageFields()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+                      <option value="PENGAJUAN">1. Pengajuan SIP</option>
+                      <option value="CEK_SKP_BERKAS">2. Cek Kecukupan SKP &amp; Berkas</option>
+                      <option value="REKOMENDASI_POGI">3. Surat Rekomendasi POGI</option>
+                      <option value="PROSES_DINKES_PTSP">4. Proses Dinkes / PTSP</option>
+                      <option value="SIP_TERBIT">5. SIP Resmi Terbit</option>
+                  </select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input id="advSkpVerified" type="checkbox" class="rounded border-slate-300 text-[#16b3ac] focus:ring-[#16b3ac]" />
+          <span class="font-bold text-slate-700">Kecukupan 160 SKP Memenuhi</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input id="advDocsComplete" type="checkbox" class="rounded border-slate-300 text-[#16b3ac] focus:ring-[#16b3ac]" />
+          <span class="font-bold text-slate-700">Berkas STR &amp; Praktik Lengkap</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">No. Surat Rekomendasi POGI</label>
+          <input id="advRecNumber" type="text" placeholder="Otomatis jika dikosongkan" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">No. Berkas Dinkes / PTSP</label>
+          <input id="advDinkesNumber" type="text" placeholder="Opsional saat proses PTSP" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+        </div>
+      </div>
+
+      <div id="advIssuedFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 hidden">
+        <div>
+          <label class="block font-bold text-emerald-900 mb-1">Nomor SIP Resmi Terbit <span class="text-rose-600">*</span></label>
+          <input id="advIssuedSipNumber" type="text" placeholder="Contoh: 503/SIP.SpOG/2026/001" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+        </div>
+        <div>
+          <label class="block font-bold text-emerald-900 mb-1">Berlaku Sampai Tanggal <span class="text-rose-600">*</span></label>
+          <input id="advIssuedSipExpiry" type="date" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Catatan Verifikator / Progress</label>
+        <textarea id="advNotes" rows="3" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]"></textarea>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeAdvanceSipModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">Batal</button>
+        <button type="submit" id="advSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold shadow-xs cursor-pointer">Simpan Pembaruan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const SIP_APPS = [{"id":"db2793f1-aa48-43aa-b63c-dc411c7ef953","application_code":"SIP-202612-0024","doctor_id":"dd14b402-e1af-469d-aa4b-12b9efda18a1","doctor_name":"dr. Asep Wijaya, Sp.OG, Subsp. Obginsos","npa_pogi":"#POGI-2026-1054","str_number":"32.73.100.2.21.0054","current_sip_number":"SIP.01.2024\/0054","current_sip_expiry_date":"2027-06-03","application_type":"PERPANJANGAN","stage":"CEK_SKP_BERKAS","stage_step":2,"stage_label":"Cek SKP \u0026 Berkas","skp_verified":true,"documents_complete":false,"skp_status":"COMPLETE","total_skp":161,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah)","branch":"POGI Cabang Bali","province":"Bali","handler_name":"Dian Imas","notes":"Sedang dilakukan pengecekan kecukupan 160 SKP (60-80% Pelayanan, 20-40% Pembelajaran, 2-10% Pengabdian) \u0026 keabsahan STR.","submitted_at":"27 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"f641e8e9-717c-4529-aea1-419783c14028","application_code":"SIP-202612-0023","doctor_id":"68713ae8-7218-4d18-88d5-4a98bc41b7bb","doctor_name":"Nenden Hermawan","npa_pogi":"#POGI-2026-1008","str_number":"32.73.100.2.21.0008","current_sip_number":"SIP.01.2024\/0008","current_sip_expiry_date":"2027-05-16","application_type":"PERPANJANGAN","stage":"CEK_SKP_BERKAS","stage_step":2,"stage_label":"Cek SKP \u0026 Berkas","skp_verified":false,"documents_complete":false,"skp_status":"INCOMPLETE","total_skp":106.5,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"Klinik Pratama Sehat Sentosa","branch":"POGI Cabang Jawa Barat","province":"Jawa Barat","handler_name":"Dian Imas","notes":"Sedang dilakukan pengecekan kecukupan 160 SKP (60-80% Pelayanan, 20-40% Pembelajaran, 2-10% Pengabdian) \u0026 keabsahan STR.","submitted_at":"26 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"1ccbc9dd-94d4-48fb-b81e-cb9724c3259a","application_code":"SIP-202612-0022","doctor_id":"fb1d8a7a-7e7d-4808-b102-ded927d313c5","doctor_name":"dr. Indah Kusuma, Sp.OG, Subsp. Urogin-RE","npa_pogi":"#POGI-2026-1089","str_number":"32.73.100.2.21.0089","current_sip_number":"SIP.01.2024\/0089","current_sip_expiry_date":"2027-05-15","application_type":"PERPANJANGAN","stage":"PENGAJUAN","stage_step":1,"stage_label":"Pengajuan","skp_verified":false,"documents_complete":false,"skp_status":"COMPLETE","total_skp":162,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUD Dr. Soetomo Surabaya","branch":"POGI Cabang Jawa Timur","province":"Jawa Timur","handler_name":"Dian Imas","notes":"Permohonan diterima melalui portal admin POGI; menunggu verifikasi SKP \u0026 kelengkapan berkas.","submitted_at":"25 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"369480ae-f3bd-42c5-9a9e-11bfb7485772","application_code":"SIP-202612-0021","doctor_id":"219d352c-951d-42b1-93bc-f70be9926aa7","doctor_name":"dr. Lestari Utami, Sp.OG(K)","npa_pogi":"#POGI-2026-1037","str_number":"32.73.100.2.21.0037","current_sip_number":"SIP.01.2024\/0037","current_sip_expiry_date":"2027-05-03","application_type":"BARU","stage":"PENGAJUAN","stage_step":1,"stage_label":"Pengajuan","skp_verified":false,"documents_complete":false,"skp_status":"COMPLETE","total_skp":162,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSIA Pertiwi Makassar","branch":"POGI Cabang Sulawesi Selatan","province":"Sulawesi Selatan","handler_name":"Dian Imas","notes":"Permohonan diterima melalui portal admin POGI; menunggu verifikasi SKP \u0026 kelengkapan berkas.","submitted_at":"24 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"83ef7dad-42da-422a-83fa-84426c70786f","application_code":"SIP-202612-0020","doctor_id":"46de1be3-bfd2-45ea-b612-9c539cc4b018","doctor_name":"dr. Yusuf Santoso, Sp.OG, Subsp. Obginsos","npa_pogi":"#POGI-2026-1076","str_number":"32.73.100.2.21.0076","current_sip_number":"SIP.01.2024\/0076","current_sip_expiry_date":"2027-04-15","application_type":"PERPANJANGAN","stage":"SIP_TERBIT","stage_step":5,"stage_label":"SIP Terbit","skp_verified":true,"documents_complete":true,"skp_status":"COMPLETE","total_skp":162,"recommendation_letter_number":"REK-POGI\/2026\/12\/020","recommendation_issued_at":"25 Nov 2026","dinkes_submission_number":"PTSP-SIP\/2026\/3120","dinkes_submitted_at":"27 Nov 2026","issued_sip_number":"SIP.01.2024\/0076","issued_sip_expiry_date":"2031-12-02","issued_at":"29 Nov 2026","facility_name":"RSUD Kabupaten Tangerang","branch":"POGI Cabang Banten","province":"Banten","handler_name":"Dian Imas","notes":"SIP resmi terbit dan masa berlaku telah tersinkron dengan profil anggota POGI.","submitted_at":"23 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"9dc26487-0d1c-40ad-adea-6236aa576762","application_code":"SIP-202612-0019","doctor_id":"e3ccea9b-604c-40bc-a984-a97bcc53e277","doctor_name":"Dr. dr. Rudi Santoso, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1084","str_number":"32.73.100.2.21.0084","current_sip_number":"SIP.01.2024\/0084","current_sip_expiry_date":"2027-04-14","application_type":"PERPANJANGAN","stage":"SIP_TERBIT","stage_step":5,"stage_label":"SIP Terbit","skp_verified":true,"documents_complete":true,"skp_status":"COMPLETE","total_skp":162,"recommendation_letter_number":"REK-POGI\/2026\/12\/019","recommendation_issued_at":"24 Nov 2026","dinkes_submission_number":"PTSP-SIP\/2026\/3119","dinkes_submitted_at":"26 Nov 2026","issued_sip_number":"SIP.01.2024\/0084","issued_sip_expiry_date":"2031-12-02","issued_at":"28 Nov 2026","facility_name":"RS PKU Muhammadiyah","branch":"POGI Cabang DI Yogyakarta","province":"DI Yogyakarta","handler_name":"Dian Imas","notes":"SIP resmi terbit dan masa berlaku telah tersinkron dengan profil anggota POGI.","submitted_at":"22 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"84ab6c05-3ca9-4b2c-9471-50a6a07633a3","application_code":"SIP-202612-0018","doctor_id":"0551e50b-0277-4089-b1a1-2bcdf0b984f1","doctor_name":"dr. Dian Wibowo, Sp.OG, Subsp. Obginsos","npa_pogi":"#POGI-2026-1157","str_number":"32.73.100.2.21.0157","current_sip_number":"SIP.01.2024\/0157","current_sip_expiry_date":"2027-04-02","application_type":"PERPANJANGAN","stage":"PROSES_DINKES_PTSP","stage_step":4,"stage_label":"Dinkes \/ PTSP","skp_verified":true,"documents_complete":true,"skp_status":"COMPLETE","total_skp":161,"recommendation_letter_number":"REK-POGI\/2026\/12\/018","recommendation_issued_at":"23 Nov 2026","dinkes_submission_number":"PTSP-SIP\/2026\/3118","dinkes_submitted_at":"25 Nov 2026","issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUP Prof. Dr. R. D. Kandou Manado","branch":"POGI Cabang Sulawesi Utara","province":"Sulawesi Utara","handler_name":"Dian Imas","notes":"Berkas \u0026 rekomendasi POGI sedang diproses penerbitan oleh Dinas Kesehatan \/ PTSP setempat.","submitted_at":"21 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"036115e7-4125-4183-b334-8b4a19bced32","application_code":"SIP-202612-0017","doctor_id":"9ca937c7-2f75-455f-bf24-5f6b3230697c","doctor_name":"dr. Rina Siregar, Sp.OG, Subsp. Urogin-RE","npa_pogi":"#POGI-2026-1153","str_number":"32.73.100.2.21.0153","current_sip_number":"SIP.01.2024\/0153","current_sip_expiry_date":"2027-04-01","application_type":"MUTASI_TEMPAT","stage":"PROSES_DINKES_PTSP","stage_step":4,"stage_label":"Dinkes \/ PTSP","skp_verified":true,"documents_complete":true,"skp_status":"INCOMPLETE","total_skp":105.5,"recommendation_letter_number":"REK-POGI\/2026\/12\/017","recommendation_issued_at":"22 Nov 2026","dinkes_submission_number":"PTSP-SIP\/2026\/3117","dinkes_submitted_at":"24 Nov 2026","issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUD Raden Mattaher Jambi","branch":"POGI Cabang Jambi","province":"Jambi","handler_name":"Dian Imas","notes":"Berkas \u0026 rekomendasi POGI sedang diproses penerbitan oleh Dinas Kesehatan \/ PTSP setempat.","submitted_at":"20 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"e8043715-8447-436d-bc2c-e6809a4a9cab","application_code":"SIP-202612-0016","doctor_id":"75d7cf78-8e48-4c24-b529-f1bdccab9984","doctor_name":"dr. Hendra Meurah, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1176","str_number":"32.73.100.2.21.0176","current_sip_number":"SIP.01.2024\/0176","current_sip_expiry_date":"2027-03-27","application_type":"BARU","stage":"REKOMENDASI_POGI","stage_step":3,"stage_label":"Rekomendasi POGI","skp_verified":true,"documents_complete":true,"skp_status":"COMPLETE","total_skp":162,"recommendation_letter_number":"REK-POGI\/2026\/12\/016","recommendation_issued_at":"21 Nov 2026","dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUD Dr. H. Soemarno Sosroatmodjo Bulungan","branch":"POGI Cabang Kalimantan Utara","province":"Kalimantan Utara","handler_name":"Dian Imas","notes":"Kecukupan SKP \u0026 berkas memenuhi syarat; surat rekomendasi POGI Cabang telah diterbitkan.","submitted_at":"19 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"6245fe30-e05e-48ea-b2d6-e1bac72eae2b","application_code":"SIP-202612-0015","doctor_id":"49afb27c-210e-4869-a77a-4195d8d31034","doctor_name":"dr. Asep Nugroho, Sp.OG","npa_pogi":"#POGI-2026-1061","str_number":"32.73.100.2.21.0061","current_sip_number":"SIP.01.2024\/0061","current_sip_expiry_date":"2027-03-26","application_type":"PERPANJANGAN","stage":"REKOMENDASI_POGI","stage_step":3,"stage_label":"Rekomendasi POGI","skp_verified":true,"documents_complete":true,"skp_status":"COMPLETE","total_skp":162,"recommendation_letter_number":"REK-POGI\/2026\/12\/015","recommendation_issued_at":"20 Nov 2026","dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUP H. Adam Malik Medan","branch":"POGI Cabang Sumatera Utara","province":"Sumatera Utara","handler_name":"Dian Imas","notes":"Kecukupan SKP \u0026 berkas memenuhi syarat; surat rekomendasi POGI Cabang telah diterbitkan.","submitted_at":"18 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"e73cf1f3-277b-49e6-b2be-a3e477c053db","application_code":"SIP-202612-0014","doctor_id":"fdd80e63-d1fa-4c78-b49c-86e33ceb3a5e","doctor_name":"dr. Surya Nugroho, Sp.OG(K)","npa_pogi":"#POGI-2026-1064","str_number":"32.73.100.2.21.0064","current_sip_number":"SIP.01.2024\/0064","current_sip_expiry_date":"2027-03-26","application_type":"PERPANJANGAN","stage":"CEK_SKP_BERKAS","stage_step":2,"stage_label":"Cek SKP \u0026 Berkas","skp_verified":true,"documents_complete":false,"skp_status":"COMPLETE","total_skp":167,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUP H. Adam Malik Medan","branch":"POGI Cabang Sumatera Utara","province":"Sumatera Utara","handler_name":"Dian Imas","notes":"Sedang dilakukan pengecekan kecukupan 160 SKP (60-80% Pelayanan, 20-40% Pembelajaran, 2-10% Pengabdian) \u0026 keabsahan STR.","submitted_at":"17 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"7e3a6958-d321-4ac6-8382-fb622ec47922","application_code":"SIP-202612-0013","doctor_id":"e94eb7eb-5941-48ab-9ef3-a2b117ea337a","doctor_name":"dr. Yohana Hermawan, Sp.OG, Subsp. Urogin-RE","npa_pogi":"#POGI-2026-1046","str_number":"32.73.100.2.21.0046","current_sip_number":"SIP.01.2024\/0046","current_sip_expiry_date":"2027-03-25","application_type":"MUTASI_TEMPAT","stage":"CEK_SKP_BERKAS","stage_step":2,"stage_label":"Cek SKP \u0026 Berkas","skp_verified":false,"documents_complete":false,"skp_status":"INCOMPLETE","total_skp":110.5,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RS Panti Wilasa","branch":"POGI Cabang Jawa Tengah","province":"Jawa Tengah","handler_name":"Dian Imas","notes":"Sedang dilakukan pengecekan kecukupan 160 SKP (60-80% Pelayanan, 20-40% Pembelajaran, 2-10% Pengabdian) \u0026 keabsahan STR.","submitted_at":"16 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"91be2ff7-d530-4e90-af18-0f2417c72723","application_code":"SIP-202612-0012","doctor_id":"25c67e67-56f8-4648-8814-fbf7ca8ea763","doctor_name":"dr. Nurul Suryana, Sp.OG(K)","npa_pogi":"#POGI-2026-1160","str_number":"32.73.100.2.21.0160","current_sip_number":"SIP.01.2024\/0160","current_sip_expiry_date":"2027-03-14","application_type":"PERPANJANGAN","stage":"PENGAJUAN","stage_step":1,"stage_label":"Pengajuan","skp_verified":false,"documents_complete":false,"skp_status":"COMPLETE","total_skp":162,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUD Undata Palu","branch":"POGI Cabang Sulawesi Tengah","province":"Sulawesi Tengah","handler_name":"Dian Imas","notes":"Permohonan diterima melalui portal admin POGI; menunggu verifikasi SKP \u0026 kelengkapan berkas.","submitted_at":"15 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"ad6361c9-aee5-4418-aab4-fd701965c740","application_code":"SIP-202612-0011","doctor_id":"c4ebcc1e-76c0-47e9-976a-01b398f7646d","doctor_name":"dr. Eko Anggraini, Sp.OG, Subsp. Obginsos","npa_pogi":"#POGI-2026-1192","str_number":"32.73.100.2.21.0192","current_sip_number":"SIP.01.2024\/0192","current_sip_expiry_date":"2027-03-13","application_type":"BARU","stage":"PENGAJUAN","stage_step":1,"stage_label":"Pengajuan","skp_verified":false,"documents_complete":false,"skp_status":"INCOMPLETE","total_skp":116.5,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUD Merauke","branch":"POGI Cabang Papua Selatan","province":"Papua Selatan","handler_name":"Dian Imas","notes":"Permohonan diterima melalui portal admin POGI; menunggu verifikasi SKP \u0026 kelengkapan berkas.","submitted_at":"14 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"de550885-7339-446d-b29f-a4569c41c2d7","application_code":"SIP-202612-0010","doctor_id":"0af4574a-1d26-43fd-aaa0-ba4415c45312","doctor_name":"Christy Sumampouw","npa_pogi":"#POGI-2026-1007","str_number":"32.73.100.2.21.0007","current_sip_number":"SIP.01.2024\/0007","current_sip_expiry_date":"2027-03-13","application_type":"PERPANJANGAN","stage":"SIP_TERBIT","stage_step":5,"stage_label":"SIP Terbit","skp_verified":true,"documents_complete":true,"skp_status":"INCOMPLETE","total_skp":113.5,"recommendation_letter_number":"REK-POGI\/2026\/12\/010","recommendation_issued_at":"15 Nov 2026","dinkes_submission_number":"PTSP-SIP\/2026\/3110","dinkes_submitted_at":"17 Nov 2026","issued_sip_number":"SIP.01.2024\/0007","issued_sip_expiry_date":"2031-12-02","issued_at":"19 Nov 2026","facility_name":"RSUD Kota Bogor","branch":"POGI Cabang Jawa Barat","province":"Jawa Barat","handler_name":"Dian Imas","notes":"SIP resmi terbit dan masa berlaku telah tersinkron dengan profil anggota POGI.","submitted_at":"13 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"7184e3fb-a3f3-4e88-a731-6176a3d1a59d","application_code":"SIP-202612-0009","doctor_id":"a6b201d8-351a-4d0b-8016-6d5428e002f1","doctor_name":"dr. Yusuf Saputra, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1072","str_number":"32.73.100.2.21.0072","current_sip_number":"SIP.01.2024\/0072","current_sip_expiry_date":"2027-03-12","application_type":"MUTASI_TEMPAT","stage":"SIP_TERBIT","stage_step":5,"stage_label":"SIP Terbit","skp_verified":true,"documents_complete":true,"skp_status":"COMPLETE","total_skp":162,"recommendation_letter_number":"REK-POGI\/2026\/12\/009","recommendation_issued_at":"14 Nov 2026","dinkes_submission_number":"PTSP-SIP\/2026\/3109","dinkes_submitted_at":"16 Nov 2026","issued_sip_number":"SIP.01.2024\/0072","issued_sip_expiry_date":"2031-12-02","issued_at":"18 Nov 2026","facility_name":"RSUD Banten","branch":"POGI Cabang Banten","province":"Banten","handler_name":"Dian Imas","notes":"SIP resmi terbit dan masa berlaku telah tersinkron dengan profil anggota POGI.","submitted_at":"12 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"0c3b31e8-8456-4cfe-8a29-ef0624e86d43","application_code":"SIP-202612-0008","doctor_id":"c0bcdd9e-284f-4da9-a79e-e63a2b3d1cda","doctor_name":"Dian Aini","npa_pogi":"#POGI-2026-1005","str_number":"32.73.100.2.21.0005","current_sip_number":"SIP.01.2024\/0005","current_sip_expiry_date":"2027-03-01","application_type":"PERPANJANGAN","stage":"PROSES_DINKES_PTSP","stage_step":4,"stage_label":"Dinkes \/ PTSP","skp_verified":true,"documents_complete":true,"skp_status":"INCOMPLETE","total_skp":48,"recommendation_letter_number":"REK-POGI\/2026\/12\/008","recommendation_issued_at":"13 Nov 2026","dinkes_submission_number":"PTSP-SIP\/2026\/3108","dinkes_submitted_at":"15 Nov 2026","issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"Puskesmas Kecamatan Tebet","branch":"POGI Cabang DKI Jakarta","province":"DKI Jakarta","handler_name":"Dian Imas","notes":"Berkas \u0026 rekomendasi POGI sedang diproses penerbitan oleh Dinas Kesehatan \/ PTSP setempat.","submitted_at":"11 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"ac61761e-7a5c-4b13-b149-7337830f6844","application_code":"SIP-202612-0007","doctor_id":"2a43da98-c19c-4b89-90ec-6c971d3d5015","doctor_name":"dr. Ronald Hermawan, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1107","str_number":"32.73.100.2.21.0107","current_sip_number":"SIP.01.2024\/0107","current_sip_expiry_date":"2027-01-25","application_type":"PERPANJANGAN","stage":"PROSES_DINKES_PTSP","stage_step":4,"stage_label":"Dinkes \/ PTSP","skp_verified":true,"documents_complete":true,"skp_status":"INCOMPLETE","total_skp":89.5,"recommendation_letter_number":"REK-POGI\/2026\/12\/007","recommendation_issued_at":"12 Nov 2026","dinkes_submission_number":"PTSP-SIP\/2026\/3107","dinkes_submitted_at":"14 Nov 2026","issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUD Abdul Wahab Sjahranie Samarinda","branch":"POGI Cabang Kalimantan Timur","province":"Kalimantan Timur","handler_name":"Dian Imas","notes":"Berkas \u0026 rekomendasi POGI sedang diproses penerbitan oleh Dinas Kesehatan \/ PTSP setempat.","submitted_at":"10 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"1dd3986a-1523-420f-9546-9b5dc4d56236","application_code":"SIP-202612-0006","doctor_id":"c5d918d9-2fa9-4298-ac32-bd40cbb9b98f","doctor_name":"dr. Cut Simatupang, Sp.OG, Subsp. FER","npa_pogi":"#POGI-2026-1018","str_number":"32.73.100.2.21.0018","current_sip_number":"SIP.01.2024\/0018","current_sip_expiry_date":"2027-01-24","application_type":"BARU","stage":"REKOMENDASI_POGI","stage_step":3,"stage_label":"Rekomendasi POGI","skp_verified":true,"documents_complete":true,"skp_status":"COMPLETE","total_skp":162,"recommendation_letter_number":"REK-POGI\/2026\/12\/006","recommendation_issued_at":"11 Nov 2026","dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUD Tarakan","branch":"POGI Cabang DKI Jakarta","province":"DKI Jakarta","handler_name":"Dian Imas","notes":"Kecukupan SKP \u0026 berkas memenuhi syarat; surat rekomendasi POGI Cabang telah diterbitkan.","submitted_at":"09 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"aedfa2d2-5b79-4373-95bb-f1d15f6027cb","application_code":"SIP-202612-0005","doctor_id":"7dc3b9d9-d753-4138-b7d1-1ca3d8009672","doctor_name":"dr. Andi Nugroho, Sp.OG, Subsp. Obginsos","npa_pogi":"#POGI-2026-1162","str_number":"32.73.100.2.21.0162","current_sip_number":"SIP.01.2024\/0162","current_sip_expiry_date":"2027-01-11","application_type":"MUTASI_TEMPAT","stage":"REKOMENDASI_POGI","stage_step":3,"stage_label":"Rekomendasi POGI","skp_verified":true,"documents_complete":true,"skp_status":"COMPLETE","total_skp":162,"recommendation_letter_number":"REK-POGI\/2026\/12\/005","recommendation_issued_at":"10 Nov 2026","dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUD Undata Palu","branch":"POGI Cabang Sulawesi Tengah","province":"Sulawesi Tengah","handler_name":"Dian Imas","notes":"Kecukupan SKP \u0026 berkas memenuhi syarat; surat rekomendasi POGI Cabang telah diterbitkan.","submitted_at":"08 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"cbd414bf-36b8-4193-b531-672c10234d67","application_code":"SIP-202612-0004","doctor_id":"0e577c5a-45b3-4026-93d9-0a1606ad8f03","doctor_name":"Prof. Dr. dr. Maya Rahmawati, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1035","str_number":"32.73.100.2.21.0035","current_sip_number":"SIP.01.2024\/0035","current_sip_expiry_date":"2026-12-24","application_type":"PERPANJANGAN","stage":"CEK_SKP_BERKAS","stage_step":2,"stage_label":"Cek SKP \u0026 Berkas","skp_verified":true,"documents_complete":false,"skp_status":"COMPLETE","total_skp":162,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RS Awal Bros Makassar","branch":"POGI Cabang Sulawesi Selatan","province":"Sulawesi Selatan","handler_name":"Dian Imas","notes":"Sedang dilakukan pengecekan kecukupan 160 SKP (60-80% Pelayanan, 20-40% Pembelajaran, 2-10% Pengabdian) \u0026 keabsahan STR.","submitted_at":"07 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"c1087500-112d-4a3a-ab8b-737eb4df6fa9","application_code":"SIP-202612-0003","doctor_id":"aa60b4eb-5d8f-4c25-af15-758f6011882c","doctor_name":"Dr. dr. Putri Hermawan, Sp.OG, Subsp. FER","npa_pogi":"#POGI-2026-1049","str_number":"32.73.100.2.21.0049","current_sip_number":"SIP.01.2024\/0049","current_sip_expiry_date":"2026-12-23","application_type":"PERPANJANGAN","stage":"CEK_SKP_BERKAS","stage_step":2,"stage_label":"Cek SKP \u0026 Berkas","skp_verified":true,"documents_complete":false,"skp_status":"COMPLETE","total_skp":165,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUD Dr. Moewardi Solo","branch":"POGI Cabang Jawa Tengah","province":"Jawa Tengah","handler_name":"Dian Imas","notes":"Sedang dilakukan pengecekan kecukupan 160 SKP (60-80% Pelayanan, 20-40% Pembelajaran, 2-10% Pengabdian) \u0026 keabsahan STR.","submitted_at":"06 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"f84874b1-8962-4134-a279-2d4e35f54024","application_code":"SIP-202612-0002","doctor_id":"504e8fbb-36ef-4c97-aff7-b29776ef3d7f","doctor_name":"dr. Lestari Rahmawati, Sp.OG, Subsp. FER","npa_pogi":"#POGI-2026-1029","str_number":"32.73.100.2.21.0029","current_sip_number":"SIP.01.2024\/0029","current_sip_expiry_date":"2026-12-10","application_type":"PERPANJANGAN","stage":"PENGAJUAN","stage_step":1,"stage_label":"Pengajuan","skp_verified":false,"documents_complete":false,"skp_status":"INCOMPLETE","total_skp":88.5,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSIA Pertiwi Makassar","branch":"POGI Cabang Sulawesi Selatan","province":"Sulawesi Selatan","handler_name":"Dian Imas","notes":"Permohonan diterima melalui portal admin POGI; menunggu verifikasi SKP \u0026 kelengkapan berkas.","submitted_at":"05 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"},{"id":"8b7c07cf-ca7f-44fb-8561-250eb4a7cdaa","application_code":"SIP-202612-0001","doctor_id":"f02e7641-fea4-4f16-9e25-75a3d40dd021","doctor_name":"dr. Maya Simatupang, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1117","str_number":"32.73.100.2.21.0117","current_sip_number":"SIP.01.2024\/0117","current_sip_expiry_date":"2026-12-09","application_type":"BARU","stage":"PENGAJUAN","stage_step":1,"stage_label":"Pengajuan","skp_verified":false,"documents_complete":false,"skp_status":"COMPLETE","total_skp":163,"recommendation_letter_number":null,"recommendation_issued_at":null,"dinkes_submission_number":null,"dinkes_submitted_at":null,"issued_sip_number":null,"issued_sip_expiry_date":null,"issued_at":null,"facility_name":"RSUP Dr. Mohammad Hoesin Palembang","branch":"POGI Cabang Sumatera Selatan","province":"Sumatera Selatan","handler_name":"Dian Imas","notes":"Permohonan diterima melalui portal admin POGI; menunggu verifikasi SKP \u0026 kelengkapan berkas.","submitted_at":"04 Nov 2026","updated_at_human":"02 Dec 2026, 08:45 WIB"}];
+const PRIORITY_DOCS = [{"id":"f02e7641-fea4-4f16-9e25-75a3d40dd021","name":"dr. Maya Simatupang, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1117","str_number":"32.73.100.2.21.0117","sip_number":"SIP.01.2024\/0117","sip_expiry_date":"2026-12-09","sip_expiry_label":"09 Dec 2026","days_left":7,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":163,"branch":"POGI Cabang Sumatera Selatan","province":"Sumatera Selatan","institution":"RSUP Dr. Mohammad Hoesin Palembang"},{"id":"504e8fbb-36ef-4c97-aff7-b29776ef3d7f","name":"dr. Lestari Rahmawati, Sp.OG, Subsp. FER","npa_pogi":"#POGI-2026-1029","str_number":"32.73.100.2.21.0029","sip_number":"SIP.01.2024\/0029","sip_expiry_date":"2026-12-10","sip_expiry_label":"10 Dec 2026","days_left":8,"sip_status":"AKAN_HABIS","skp_status":"INCOMPLETE","total_skp":88.5,"branch":"POGI Cabang Sulawesi Selatan","province":"Sulawesi Selatan","institution":"RSIA Pertiwi Makassar"},{"id":"aa60b4eb-5d8f-4c25-af15-758f6011882c","name":"Dr. dr. Putri Hermawan, Sp.OG, Subsp. FER","npa_pogi":"#POGI-2026-1049","str_number":"32.73.100.2.21.0049","sip_number":"SIP.01.2024\/0049","sip_expiry_date":"2026-12-23","sip_expiry_label":"23 Dec 2026","days_left":21,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":165,"branch":"POGI Cabang Jawa Tengah","province":"Jawa Tengah","institution":"RSUD Dr. Moewardi Solo"},{"id":"0e577c5a-45b3-4026-93d9-0a1606ad8f03","name":"Prof. Dr. dr. Maya Rahmawati, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1035","str_number":"32.73.100.2.21.0035","sip_number":"SIP.01.2024\/0035","sip_expiry_date":"2026-12-24","sip_expiry_label":"24 Dec 2026","days_left":22,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":162,"branch":"POGI Cabang Sulawesi Selatan","province":"Sulawesi Selatan","institution":"RS Awal Bros Makassar"},{"id":"7dc3b9d9-d753-4138-b7d1-1ca3d8009672","name":"dr. Andi Nugroho, Sp.OG, Subsp. Obginsos","npa_pogi":"#POGI-2026-1162","str_number":"32.73.100.2.21.0162","sip_number":"SIP.01.2024\/0162","sip_expiry_date":"2027-01-11","sip_expiry_label":"11 Jan 2027","days_left":40,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":162,"branch":"POGI Cabang Sulawesi Tengah","province":"Sulawesi Tengah","institution":"RSUD Undata Palu"},{"id":"c5d918d9-2fa9-4298-ac32-bd40cbb9b98f","name":"dr. Cut Simatupang, Sp.OG, Subsp. FER","npa_pogi":"#POGI-2026-1018","str_number":"32.73.100.2.21.0018","sip_number":"SIP.01.2024\/0018","sip_expiry_date":"2027-01-24","sip_expiry_label":"24 Jan 2027","days_left":53,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":162,"branch":"POGI Cabang DKI Jakarta","province":"DKI Jakarta","institution":"RSUD Tarakan"},{"id":"2a43da98-c19c-4b89-90ec-6c971d3d5015","name":"dr. Ronald Hermawan, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1107","str_number":"32.73.100.2.21.0107","sip_number":"SIP.01.2024\/0107","sip_expiry_date":"2027-01-25","sip_expiry_label":"25 Jan 2027","days_left":54,"sip_status":"AKAN_HABIS","skp_status":"INCOMPLETE","total_skp":89.5,"branch":"POGI Cabang Kalimantan Timur","province":"Kalimantan Timur","institution":"RSUD Abdul Wahab Sjahranie Samarinda"},{"id":"c0bcdd9e-284f-4da9-a79e-e63a2b3d1cda","name":"Dian Aini","npa_pogi":"#POGI-2026-1005","str_number":"32.73.100.2.21.0005","sip_number":"SIP.01.2024\/0005","sip_expiry_date":"2027-03-01","sip_expiry_label":"01 Mar 2027","days_left":89,"sip_status":"AKAN_HABIS","skp_status":"INCOMPLETE","total_skp":48,"branch":"POGI Cabang DKI Jakarta","province":"DKI Jakarta","institution":"Puskesmas Kecamatan Tebet"},{"id":"a6b201d8-351a-4d0b-8016-6d5428e002f1","name":"dr. Yusuf Saputra, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1072","str_number":"32.73.100.2.21.0072","sip_number":"SIP.01.2024\/0072","sip_expiry_date":"2027-03-12","sip_expiry_label":"12 Mar 2027","days_left":100,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":162,"branch":"POGI Cabang Banten","province":"Banten","institution":"RSUD Banten"},{"id":"0af4574a-1d26-43fd-aaa0-ba4415c45312","name":"Christy Sumampouw","npa_pogi":"#POGI-2026-1007","str_number":"32.73.100.2.21.0007","sip_number":"SIP.01.2024\/0007","sip_expiry_date":"2027-03-13","sip_expiry_label":"13 Mar 2027","days_left":101,"sip_status":"AKAN_HABIS","skp_status":"INCOMPLETE","total_skp":113.5,"branch":"POGI Cabang Jawa Barat","province":"Jawa Barat","institution":"RSUD Kota Bogor"},{"id":"c4ebcc1e-76c0-47e9-976a-01b398f7646d","name":"dr. Eko Anggraini, Sp.OG, Subsp. Obginsos","npa_pogi":"#POGI-2026-1192","str_number":"32.73.100.2.21.0192","sip_number":"SIP.01.2024\/0192","sip_expiry_date":"2027-03-13","sip_expiry_label":"13 Mar 2027","days_left":101,"sip_status":"AKAN_HABIS","skp_status":"INCOMPLETE","total_skp":116.5,"branch":"POGI Cabang Papua Selatan","province":"Papua Selatan","institution":"RSUD Merauke"},{"id":"25c67e67-56f8-4648-8814-fbf7ca8ea763","name":"dr. Nurul Suryana, Sp.OG(K)","npa_pogi":"#POGI-2026-1160","str_number":"32.73.100.2.21.0160","sip_number":"SIP.01.2024\/0160","sip_expiry_date":"2027-03-14","sip_expiry_label":"14 Mar 2027","days_left":102,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":162,"branch":"POGI Cabang Sulawesi Tengah","province":"Sulawesi Tengah","institution":"RSUD Undata Palu"},{"id":"e94eb7eb-5941-48ab-9ef3-a2b117ea337a","name":"dr. Yohana Hermawan, Sp.OG, Subsp. Urogin-RE","npa_pogi":"#POGI-2026-1046","str_number":"32.73.100.2.21.0046","sip_number":"SIP.01.2024\/0046","sip_expiry_date":"2027-03-25","sip_expiry_label":"25 Mar 2027","days_left":113,"sip_status":"AKAN_HABIS","skp_status":"INCOMPLETE","total_skp":110.5,"branch":"POGI Cabang Jawa Tengah","province":"Jawa Tengah","institution":"RS Panti Wilasa"},{"id":"49afb27c-210e-4869-a77a-4195d8d31034","name":"dr. Asep Nugroho, Sp.OG","npa_pogi":"#POGI-2026-1061","str_number":"32.73.100.2.21.0061","sip_number":"SIP.01.2024\/0061","sip_expiry_date":"2027-03-26","sip_expiry_label":"26 Mar 2027","days_left":114,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":162,"branch":"POGI Cabang Sumatera Utara","province":"Sumatera Utara","institution":"RSUP H. Adam Malik Medan"},{"id":"fdd80e63-d1fa-4c78-b49c-86e33ceb3a5e","name":"dr. Surya Nugroho, Sp.OG(K)","npa_pogi":"#POGI-2026-1064","str_number":"32.73.100.2.21.0064","sip_number":"SIP.01.2024\/0064","sip_expiry_date":"2027-03-26","sip_expiry_label":"26 Mar 2027","days_left":114,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":167,"branch":"POGI Cabang Sumatera Utara","province":"Sumatera Utara","institution":"RSUP H. Adam Malik Medan"},{"id":"75d7cf78-8e48-4c24-b529-f1bdccab9984","name":"dr. Hendra Meurah, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1176","str_number":"32.73.100.2.21.0176","sip_number":"SIP.01.2024\/0176","sip_expiry_date":"2027-03-27","sip_expiry_label":"27 Mar 2027","days_left":115,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":162,"branch":"POGI Cabang Kalimantan Utara","province":"Kalimantan Utara","institution":"RSUD Dr. H. Soemarno Sosroatmodjo Bulungan"},{"id":"9ca937c7-2f75-455f-bf24-5f6b3230697c","name":"dr. Rina Siregar, Sp.OG, Subsp. Urogin-RE","npa_pogi":"#POGI-2026-1153","str_number":"32.73.100.2.21.0153","sip_number":"SIP.01.2024\/0153","sip_expiry_date":"2027-04-01","sip_expiry_label":"01 Apr 2027","days_left":120,"sip_status":"AKAN_HABIS","skp_status":"INCOMPLETE","total_skp":105.5,"branch":"POGI Cabang Jambi","province":"Jambi","institution":"RSUD Raden Mattaher Jambi"},{"id":"0551e50b-0277-4089-b1a1-2bcdf0b984f1","name":"dr. Dian Wibowo, Sp.OG, Subsp. Obginsos","npa_pogi":"#POGI-2026-1157","str_number":"32.73.100.2.21.0157","sip_number":"SIP.01.2024\/0157","sip_expiry_date":"2027-04-02","sip_expiry_label":"02 Apr 2027","days_left":121,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":161,"branch":"POGI Cabang Sulawesi Utara","province":"Sulawesi Utara","institution":"RSUP Prof. Dr. R. D. Kandou Manado"},{"id":"e3ccea9b-604c-40bc-a984-a97bcc53e277","name":"Dr. dr. Rudi Santoso, Sp.OG, Subsp. Onk","npa_pogi":"#POGI-2026-1084","str_number":"32.73.100.2.21.0084","sip_number":"SIP.01.2024\/0084","sip_expiry_date":"2027-04-14","sip_expiry_label":"14 Apr 2027","days_left":133,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":162,"branch":"POGI Cabang DI Yogyakarta","province":"DI Yogyakarta","institution":"RS PKU Muhammadiyah"},{"id":"46de1be3-bfd2-45ea-b612-9c539cc4b018","name":"dr. Yusuf Santoso, Sp.OG, Subsp. Obginsos","npa_pogi":"#POGI-2026-1076","str_number":"32.73.100.2.21.0076","sip_number":"SIP.01.2024\/0076","sip_expiry_date":"2027-04-15","sip_expiry_label":"15 Apr 2027","days_left":134,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":162,"branch":"POGI Cabang Banten","province":"Banten","institution":"RSUD Kabupaten Tangerang"},{"id":"219d352c-951d-42b1-93bc-f70be9926aa7","name":"dr. Lestari Utami, Sp.OG(K)","npa_pogi":"#POGI-2026-1037","str_number":"32.73.100.2.21.0037","sip_number":"SIP.01.2024\/0037","sip_expiry_date":"2027-05-03","sip_expiry_label":"03 May 2027","days_left":152,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":162,"branch":"POGI Cabang Sulawesi Selatan","province":"Sulawesi Selatan","institution":"RSIA Pertiwi Makassar"},{"id":"fb1d8a7a-7e7d-4808-b102-ded927d313c5","name":"dr. Indah Kusuma, Sp.OG, Subsp. Urogin-RE","npa_pogi":"#POGI-2026-1089","str_number":"32.73.100.2.21.0089","sip_number":"SIP.01.2024\/0089","sip_expiry_date":"2027-05-15","sip_expiry_label":"15 May 2027","days_left":164,"sip_status":"AKAN_HABIS","skp_status":"COMPLETE","total_skp":162,"branch":"POGI Cabang Jawa Timur","province":"Jawa Timur","institution":"RSUD Dr. Soetomo Surabaya"},{"id":"68713ae8-7218-4d18-88d5-4a98bc41b7bb","name":"Nenden Hermawan","npa_pogi":"#POGI-2026-1008","str_number":"32.73.100.2.21.0008","sip_number":"SIP.01.2024\/0008","sip_expiry_date":"2027-05-16","sip_expiry_label":"16 May 2027","days_left":165,"sip_status":"AKAN_HABIS","skp_status":"INCOMPLETE","total_skp":106.5,"branch":"POGI Cabang Jawa Barat","province":"Jawa Barat","institution":"Klinik Pratama Sehat Sentosa"}];
+const STAGE_META = {"PENGAJUAN":{"step":1,"label":"1. Pengajuan SIP","short":"Pengajuan","desc":"Permohonan baru \/ perpanjangan \/ mutasi diterima portal.","badge":"bg-slate-100 text-slate-700 border-slate-200"},"CEK_SKP_BERKAS":{"step":2,"label":"2. Cek Kecukupan SKP \u0026 Berkas","short":"Cek SKP \u0026 Berkas","desc":"Verifikasi 160 SKP (KMK 1111\/2026), STR aktif, \u0026 bukti fisik.","badge":"bg-amber-50 text-amber-800 border-amber-200"},"REKOMENDASI_POGI":{"step":3,"label":"3. Surat Rekomendasi POGI","short":"Rekomendasi POGI","desc":"Penerbitan surat rekomendasi resmi oleh POGI Cabang \/ Pusat.","badge":"bg-sky-50 text-sky-700 border-sky-200"},"PROSES_DINKES_PTSP":{"step":4,"label":"4. Proses Dinkes \/ PTSP","short":"Dinkes \/ PTSP","desc":"Pengajuan aktif di Dinas Kesehatan \/ Mal Pelayanan Publik.","badge":"bg-indigo-50 text-indigo-700 border-indigo-200"},"SIP_TERBIT":{"step":5,"label":"5. SIP Resmi Terbit","short":"SIP Terbit","desc":"Nomor \u0026 masa berlaku SIP baru tersinkron ke profil dokter.","badge":"bg-emerald-50 text-[#16b3ac] border-emerald-200"}};
+const CAN_MANAGE_SIP = false;
+const CAN_CREATE_SIP = false;
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getCsrfToken() {
+  const el = document.querySelector('meta[name="csrf-token"]');
+  return el ? el.getAttribute('content') : '';
+}
+
+function switchSipTab(tab) {
+  const isApps = tab === 'applications';
+  document.getElementById('sipTabApplications').classList.toggle('hidden', !isApps);
+  document.getElementById('sipTabPriority').classList.toggle('hidden', isApps);
+
+  const btnA = document.getElementById('tabBtnApps');
+  const btnP = document.getElementById('tabBtnPriority');
+  btnA.className = isApps
+    ? 'px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-[#16b3ac] text-[#16b3ac] bg-emerald-50/40 transition cursor-pointer'
+    : 'px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
+  btnP.className = !isApps
+    ? 'px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-[#16b3ac] text-[#16b3ac] bg-emerald-50/40 transition cursor-pointer'
+    : 'px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
+}
+
+function filterByStage(stage) {
+  switchSipTab('applications');
+  document.getElementById('sipStageFilter').value = stage;
+  document.querySelectorAll('.stage-pipeline-card').forEach(btn => {
+    const active = btn.getAttribute('data-stage-card') === stage;
+    btn.classList.toggle('ring-2', active);
+    btn.classList.toggle('ring-[#16b3ac]', active);
+    btn.classList.toggle('bg-emerald-50/70', active);
+  });
+  renderSipTable();
+}
+
+function getFilteredApps() {
+  const q = (document.getElementById('sipSearchInput')?.value || '').trim().toLowerCase();
+  const stage = document.getElementById('sipStageFilter')?.value || 'ALL';
+  const type = document.getElementById('sipTypeFilter')?.value || 'ALL';
+  const branch = document.getElementById('sipBranchFilter')?.value || 'ALL';
+
+  return SIP_APPS.filter(a => {
+    if (stage !== 'ALL' && a.stage !== stage) return false;
+    if (type !== 'ALL' && a.application_type !== type) return false;
+    if (branch !== 'ALL' && a.branch !== branch) return false;
+    if (q) {
+      const hay = `${a.application_code} ${a.doctor_name} ${a.branch} ${a.facility_name} ${a.recommendation_letter_number || ''} ${a.dinkes_submission_number || ''} ${a.issued_sip_number || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderSipTable() {
+  const tbody = document.getElementById('sipTableBody');
+  const rows = getFilteredApps();
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="py-10 px-4 text-center text-slate-400">
+          <div class="font-bold text-xs text-slate-600">Tidak ada permohonan SIP sesuai filter</div>
+          <div class="text-[11px] mt-1">Ubah filter pencarian atau klik "Ajukan Pengurusan SIP" untuk menambah data baru.</div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(a => {
+    const meta = STAGE_META[a.stage] || STAGE_META.PENGAJUAN;
+    const skpOk = a.skp_verified || a.skp_status === 'COMPLETE';
+    const docNums = [
+      a.recommendation_letter_number ? `Rek: ${escapeHtml(a.recommendation_letter_number)}` : '',
+      a.dinkes_submission_number ? `PTSP: ${escapeHtml(a.dinkes_submission_number)}` : '',
+      a.issued_sip_number ? `SIP: ${escapeHtml(a.issued_sip_number)}` : '',
+    ].filter(Boolean).join('<br>') || '<span class="text-slate-400">Menunggu Verifikasi</span>';
+
+    const actionBtn = CAN_MANAGE_SIP
+      ? `<button type="button" onclick="openAdvanceSipModal('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-[11px] transition cursor-pointer">Proses Tahap</button>`
+      : `<a href="/doctor-detail?id=${encodeURIComponent(a.doctor_id)}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition inline-block">Detail SKP</a>`;
+
+    return `
+      <tr class="hover:bg-slate-50/70 transition align-top">
+        <td class="py-3.5 px-4">
+          <div class="font-mono font-bold text-slate-900">${escapeHtml(a.application_code)}</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-0.5">${escapeHtml(a.application_type)}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Diajukan ${escapeHtml(a.submitted_at)}</div>
+        </td>
+        <td class="py-3.5 px-4">
+          <a href="/doctor-detail?id=${encodeURIComponent(a.doctor_id)}" class="font-bold text-slate-900 hover:text-[#16b3ac] transition">${escapeHtml(a.doctor_name)}</a>
+          <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(a.branch)} &bull; ${escapeHtml(a.facility_name)}</div>
+        </td>
+        <td class="py-3.5 px-4">
+          <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${skpOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+            ${skpOk ? 'SKP Memenuhi' : 'Perlu Cek SKP'} (${Number(a.total_skp).toFixed(1)})
+          </div>
+          <div class="text-[10px] text-slate-500 mt-1">${a.documents_complete ? 'Berkas Fisik Lengkap' : 'Berkas Sedang Dicek'}</div>
+        </td>
+        <td class="py-3.5 px-4">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${meta.badge}">
+            Tahap ${meta.step}/5: ${escapeHtml(meta.short)}
+          </span>
+          <div class="text-[10px] text-slate-400 mt-1 max-w-[220px] truncate" title="${escapeHtml(a.notes || '')}">${escapeHtml(a.notes || '-')}</div>
+        </td>
+        <td class="py-3.5 px-4 font-mono text-[11px] text-slate-700">${docNums}</td>
+        <td class="py-3.5 px-4 text-right whitespace-nowrap">${actionBtn}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderPriorityTable() {
+  const tbody = document.getElementById('priorityTableBody');
+  const q = (document.getElementById('prioritySearchInput')?.value || '').trim().toLowerCase();
+  const rows = PRIORITY_DOCS.filter(d => !q || `${d.name} ${d.branch} ${d.institution} ${d.sip_number}`.toLowerCase().includes(q));
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="py-10 px-4 text-center text-slate-400">Seluruh masa berlaku SIP dokter dalam cakupan dalam kondisi aktif (&gt; 6 bulan).</td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(d => {
+    const isExpired = d.sip_status === 'EXPIRED';
+    const badge = isExpired
+      ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-black">EXPIRED / BELUM ADA</span>`
+      : `<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-black">SISA ${d.days_left} HARI</span>`;
+
+    const action = CAN_CREATE_SIP
+      ? `<button type="button" onclick="openCreateSipModal('${escapeHtml(d.id)}')" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-[11px] transition cursor-pointer">Ajukan Perpanjangan</button>`
+      : `<a href="/doctor-detail?id=${encodeURIComponent(d.id)}" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-[11px]">Lihat Profil</a>`;
+
+    return `
+      <tr class="hover:bg-slate-50/70 transition">
+        <td class="py-3 px-4 font-bold text-slate-900">
+          <a href="/doctor-detail?id=${encodeURIComponent(d.id)}" class="hover:text-[#16b3ac]">${escapeHtml(d.name)}</a>
+          <div class="text-[10px] text-slate-400 font-mono">NPA: ${escapeHtml(d.npa_pogi)}</div>
+        </td>
+        <td class="py-3 px-4 text-slate-600">
+          <div class="font-semibold text-slate-800">${escapeHtml(d.branch)}</div>
+          <div class="text-[11px] text-slate-500">${escapeHtml(d.institution)}</div>
+        </td>
+        <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(d.sip_number)}</td>
+        <td class="py-3 px-4">
+          <div class="font-mono font-bold text-slate-800">${escapeHtml(d.sip_expiry_label)}</div>
+          <div class="mt-1">${badge}</div>
+        </td>
+        <td class="py-3 px-4">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${d.skp_status === 'COMPLETE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'}">
+            ${escapeHtml(d.skp_status)} (${Number(d.total_skp).toFixed(1)} SKP)
+          </span>
+        </td>
+        <td class="py-3 px-4 text-right whitespace-nowrap">${action}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openCreateSipModal(preselectDoctorId = '') {
+  const modal = document.getElementById('createSipModal');
+  const select = document.getElementById('createSipDoctorId');
+  if (preselectDoctorId) {
+    select.value = preselectDoctorId;
+  }
+  onCreateDoctorChange();
+  modal.classList.remove('hidden');
+}
+
+function closeCreateSipModal() {
+  document.getElementById('createSipModal').classList.add('hidden');
+}
+
+function onCreateDoctorChange() {
+  const select = document.getElementById('createSipDoctorId');
+  const opt = select.options[select.selectedIndex];
+  const facInput = document.getElementById('createSipFacility');
+  const hint = document.getElementById('createSipSkpHint');
+  if (!opt || !opt.value) {
+    hint.textContent = '';
+    return;
+  }
+  if (!facInput.value) {
+    facInput.value = opt.getAttribute('data-facility') || '';
+  }
+  const skp = opt.getAttribute('data-skp') || '0';
+  const status = opt.getAttribute('data-status') || 'INCOMPLETE';
+  hint.textContent = `Status SKP saat ini: ${status} (${Number(skp).toFixed(1)} dari 160 SKP KMK 1111/2026).`;
+}
+
+async function submitCreateSip(e) {
+  e.preventDefault();
+  const btn = document.getElementById('createSipSubmitBtn');
+  btn.disabled = true;
+  try {
+    const res = await fetch(`/sip/applications`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': getCsrfToken(),
+      },
+      body: JSON.stringify({
+        doctor_id: document.getElementById('createSipDoctorId').value,
+        application_type: document.getElementById('createSipType').value,
+        facility_name: document.getElementById('createSipFacility').value,
+        notes: document.getElementById('createSipNotes').value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      alert(data.message || 'Gagal menyimpan pengajuan SIP.');
+      return;
+    }
+    window.location.reload();
+  } catch (err) {
+    alert('Terjadi kesalahan koneksi saat menyimpan pengajuan SIP.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function openAdvanceSipModal(appId) {
+  const app = SIP_APPS.find(item => item.id === appId);
+  if (!app) return;
+
+  document.getElementById('advAppId').value = app.id;
+  document.getElementById('advanceModalTitle').textContent = `Proses Permohonan ${app.application_code}`;
+  document.getElementById('advanceModalSubtitle').textContent = `${app.doctor_name} • ${app.branch}`;
+  document.getElementById('advStage').value = app.stage;
+  document.getElementById('advSkpVerified').checked = Boolean(app.skp_verified);
+  document.getElementById('advDocsComplete').checked = Boolean(app.documents_complete);
+  document.getElementById('advRecNumber').value = app.recommendation_letter_number || '';
+  document.getElementById('advDinkesNumber').value = app.dinkes_submission_number || '';
+  document.getElementById('advIssuedSipNumber').value = app.issued_sip_number || app.current_sip_number || '';
+  document.getElementById('advIssuedSipExpiry').value = app.issued_sip_expiry_date || '';
+  document.getElementById('advNotes').value = app.notes || '';
+  toggleStageFields();
+  document.getElementById('advanceSipModal').classList.remove('hidden');
+}
+
+function closeAdvanceSipModal() {
+  document.getElementById('advanceSipModal').classList.add('hidden');
+}
+
+function toggleStageFields() {
+  const stage = document.getElementById('advStage').value;
+  const issuedBox = document.getElementById('advIssuedFields');
+  issuedBox.classList.toggle('hidden', stage !== 'SIP_TERBIT');
+}
+
+async function submitAdvanceSip(e) {
+  e.preventDefault();
+  const appId = document.getElementById('advAppId').value;
+  const stage = document.getElementById('advStage').value;
+  const btn = document.getElementById('advSubmitBtn');
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(`/sip/applications/${encodeURIComponent(appId)}/stage`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': getCsrfToken(),
+      },
+      body: JSON.stringify({
+        stage,
+        skp_verified: document.getElementById('advSkpVerified').checked,
+        documents_complete: document.getElementById('advDocsComplete').checked,
+        recommendation_letter_number: document.getElementById('advRecNumber').value,
+        dinkes_submission_number: document.getElementById('advDinkesNumber').value,
+        issued_sip_number: stage === 'SIP_TERBIT' ? document.getElementById('advIssuedSipNumber').value : null,
+        issued_sip_expiry_date: stage === 'SIP_TERBIT' ? document.getElementById('advIssuedSipExpiry').value : null,
+        notes: document.getElementById('advNotes').value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      alert(data.message || 'Gagal memperbarui tahap pengurusan SIP.');
+      return;
+    }
+    window.location.reload();
+  } catch (err) {
+    alert('Terjadi kesalahan koneksi saat memperbarui tahap SIP.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function exportSipPdf() {
+  if (typeof PogiPdfExporter === 'undefined') {
+    window.print();
+    return;
+  }
+  const rows = getFilteredApps().map(a => [
+    a.application_code,
+    a.doctor_name,
+    a.branch,
+    a.application_type,
+    (STAGE_META[a.stage] && STAGE_META[a.stage].short) ? STAGE_META[a.stage].short : a.stage,
+    a.recommendation_letter_number || '-',
+    a.issued_sip_number || a.dinkes_submission_number || '-',
+  ]);
+  PogiPdfExporter.printDocument({
+    title: 'Rekapitulasi Pengurusan & Pemantauan SIP Dokter Sp.OG',
+    subtitle: 'Alur Resmi Rekomendasi POGI & Dinkes / PTSP',
+    orientation: 'landscape',
+    metaItems: [
+      { label: 'Total Dokter', value: '200' },
+      { label: 'SIP Aktif', value: '177' },
+      { label: 'Akan Habis (<=6 Bln)', value: '23' },
+      { label: 'Expired', value: '0' },
+    ],
+    columns: ['Kode', 'Nama Dokter Sp.OG', 'Cabang POGI', 'Jenis', 'Tahap Alur', 'No. Rekomendasi POGI', 'No. PTSP / SIP Terbit'],
+    rows,
+    footerNote: 'Dokumen resmi tata kelola pengurusan SIP PP POGI — terintegrasi kecukupan 160 SKP.',
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderSipTable();
+  renderPriorityTable();
+});
+</script>
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Application Modals (Outside Main Stacking Context for Full Viewport Overlay) -->
+  
+  <script>
+    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"super@example.com","role":"SUPER_ADMIN","branch":"Pusat"};
+  </script>
+  <!-- Core Scripts -->
+  <script src="/js/navigation.js"></script>
+  </body>
+</html>

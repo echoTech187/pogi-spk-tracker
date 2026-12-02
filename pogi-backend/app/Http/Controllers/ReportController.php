@@ -20,7 +20,7 @@ class ReportController extends Controller
         $currentYear = (int) $now->year;
         $currentMonth = (int) $now->month;
 
-        // Pastikan snapshot cutoff tanggal 1 bulan berjalan otomatis tersedia meski scheduler cron tidak aktif
+        // Pastikan snapshot cutoff akhir bulan berjalan otomatis tersedia meski scheduler cron tidak aktif
         $hasCurrentSnapshot = DB::table('monthly_cutoff_snapshots')
             ->where('period_year', $currentYear)
             ->where('period_month', $currentMonth)
@@ -210,7 +210,7 @@ class ReportController extends Controller
                         'PELAYANAN' => ['DONE' => 0, 'SUBMITTED' => 0, 'REJECTED' => 0, 'NOT_SUBMITTED' => 0],
                         'PENGABDIAN' => ['DONE' => 0, 'SUBMITTED' => 0, 'REJECTED' => 0, 'NOT_SUBMITTED' => 0],
                     ],
-                    'update' => $m < $currentMonth ? 'Belum Ada Snapshot' : "Belum Cutoff (1 {$monthShorts[$m]} {$currentYear})",
+                    'update' => $m < $currentMonth ? 'Belum Ada Snapshot' : ('Belum Cutoff (' . Carbon::create($currentYear, $m, 1)->endOfMonth()->day . " {$monthShorts[$m]} {$currentYear})"),
                 ];
             }
         }

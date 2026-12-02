@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 class RunMonthlyCutoffCommand extends Command
 {
     protected $signature = 'pogi:monthly-cutoff {--year=} {--month=}';
-    protected $description = 'Eksekusi Monthly Cutoff Snapshot setiap tanggal 1 pukul 00:00 WIB (RULES.md Bab 3)';
+    protected $description = 'Eksekusi Monthly Cutoff Snapshot setiap akhir bulan pukul 23:59 WIB';
 
     public function handle(): int
     {
@@ -46,7 +46,7 @@ class RunMonthlyCutoffCommand extends Command
 
         $snapshotId = (string) Str::uuid();
         $reportFile = sprintf('monthly_report_pogi_%04d_%02d.pdf', $year, $month);
-        $cutoffTimestamp = Carbon::create($year, $month, 1, 0, 0, 0, 'Asia/Jakarta');
+        $cutoffTimestamp = Carbon::create($year, $month, 1, 0, 0, 0, 'Asia/Jakarta')->endOfMonth()->setTime(23, 59, 0);
 
         DB::table('monthly_cutoff_snapshots')->insert([
             'id' => $snapshotId,

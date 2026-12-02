@@ -142,7 +142,7 @@
               <span class="font-black text-[#16b3ac] font-mono whitespace-nowrap">35 - 40 Dokter / Admin</span>
             </div>
             <div class="text-[11px] text-slate-500 leading-relaxed">
-              Beban di atas 42 dokter berisiko menurunkan kecepatan verifikasi menjelang tanggal 1 (<em>cutoff</em> bulanan).
+              Beban di atas 42 dokter berisiko menurunkan kecepatan verifikasi menjelang akhir bulan (<em>cutoff</em> bulanan).
             </div>
           </div>
 
@@ -1278,7 +1278,7 @@
               <div>
                 <div class="font-extrabold text-slate-900 text-xs">Kapasitas dan Distribusi Tim Ideal</div>
                 <p class="text-slate-600 text-[11px] mt-0.5 leading-relaxed">
-                  Semua personil admin berada dalam ambang batas aman kuota (&le; 40 dokter/admin). Tidak ada risiko kelebihan beban menjelang tanggal 1 ("cutoff" bulanan).
+                  Semua personil admin berada dalam ambang batas aman kuota (&le; 40 dokter/admin). Tidak ada risiko kelebihan beban menjelang akhir bulan ("cutoff" bulanan).
                 </p>
               </div>
             </div>

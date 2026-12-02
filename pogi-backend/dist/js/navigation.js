@@ -153,11 +153,13 @@ function handleGlobalTopSearch(query) {
   const doctors = PogiStore.getDoctors();
   const matches = doctors.filter(d => {
     return (d.name && d.name.toLowerCase().includes(q)) ||
+      (d.branch && d.branch.toLowerCase().includes(q)) ||
       (d.pogiId && d.pogiId.toLowerCase().includes(q)) ||
       (d.nik && d.nik.includes(q)) ||
       (d.hospital && d.hospital.toLowerCase().includes(q)) ||
       (d.province && d.province.toLowerCase().includes(q)) ||
-      (d.strNumber && d.strNumber.includes(q));
+      (d.strNumber && String(d.strNumber).toLowerCase().includes(q)) ||
+      (d.sipNumber && String(d.sipNumber).toLowerCase().includes(q));
   }).slice(0, 6);
 
   if (matches.length === 0) {
@@ -165,7 +167,7 @@ function handleGlobalTopSearch(query) {
       <div class="px-4 py-4 text-center text-slate-400">
         <span class="material-symbols-outlined text-2xl text-slate-300">person_search</span>
         <div class="font-bold text-xs mt-1 text-slate-600">Dokter tidak ditemukan</div>
-        <div class="text-[10px] text-slate-400">Coba cari dengan nama, ID POGI, atau NIK</div>
+        <div class="text-[10px] text-slate-400">Coba cari dengan nama, cabang POGI, ID POGI, atau NIK</div>
       </div>
     `;
     dropdown.classList.remove('hidden');

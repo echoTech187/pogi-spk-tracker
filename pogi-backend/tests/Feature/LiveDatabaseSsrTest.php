@@ -31,7 +31,7 @@ class LiveDatabaseSsrTest extends TestCase
         $hasCurrentMonthSnapshot = $snapshots->contains(function ($s) use ($now) {
             return (int) $s->period_year === (int) $now->year && (int) $s->period_month === (int) $now->month;
         });
-        $this->assertTrue($hasCurrentMonthSnapshot, 'Snapshot cutoff tanggal 1 bulan berjalan harus otomatis tersedia di arsip laporan.');
+        $this->assertTrue($hasCurrentMonthSnapshot, 'Snapshot cutoff akhir bulan berjalan harus otomatis tersedia di arsip laporan.');
         $response->assertSee("Bulan {$now->month}/{$now->year} (Aktif)");
     }
 

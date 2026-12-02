@@ -56,6 +56,7 @@ Auth::login($user);
 $pages = [
     'dashboard' => [App\Http\Controllers\DashboardController::class, 'index'],
     'doctors' => [App\Http\Controllers\DoctorController::class, 'index'],
+    'sip' => [App\Http\Controllers\SipController::class, 'index'],
     'doctor-detail' => [App\Http\Controllers\DoctorController::class, 'show'],
     'events' => [App\Http\Controllers\EventController::class, 'index'],
     'activity' => [App\Http\Controllers\ActivityController::class, 'index'],

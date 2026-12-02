@@ -94,12 +94,50 @@ if (empty($cols)) {
     echo "3. Kolom account_status di doctor_skp_periods TiDB sudah ada.\n";
 }
 
+// 3. Pastikan sip_applications ada di TiDB
+$tidbPdo->exec("
+    CREATE TABLE IF NOT EXISTS `sip_applications` (
+      `id` char(36) NOT NULL,
+      `doctor_id` char(36) NOT NULL,
+      `branch_id` char(36) DEFAULT NULL,
+      `province_id` varchar(16) DEFAULT NULL,
+      `institution_id` char(36) DEFAULT NULL,
+      `application_code` varchar(50) NOT NULL,
+      `application_type` varchar(30) NOT NULL DEFAULT 'PERPANJANGAN',
+      `stage` varchar(40) NOT NULL DEFAULT 'PENGAJUAN',
+      `skp_verified` tinyint(1) NOT NULL DEFAULT '0',
+      `documents_complete` tinyint(1) NOT NULL DEFAULT '0',
+      `recommendation_letter_number` varchar(120) DEFAULT NULL,
+      `recommendation_issued_at` timestamp NULL DEFAULT NULL,
+      `dinkes_submission_number` varchar(120) DEFAULT NULL,
+      `dinkes_submitted_at` timestamp NULL DEFAULT NULL,
+      `issued_sip_number` varchar(120) DEFAULT NULL,
+      `issued_sip_expiry_date` date DEFAULT NULL,
+      `issued_at` timestamp NULL DEFAULT NULL,
+      `facility_name` varchar(180) DEFAULT NULL,
+      `notes` text,
+      `handled_by_user_id` char(36) DEFAULT NULL,
+      `submitted_at` timestamp NULL DEFAULT NULL,
+      `created_at` timestamp NULL DEFAULT NULL,
+      `updated_at` timestamp NULL DEFAULT NULL,
+      PRIMARY KEY (`id`),
+      UNIQUE KEY `sip_applications_application_code_unique` (`application_code`),
+      KEY `sip_applications_doctor_id_index` (`doctor_id`),
+      KEY `sip_applications_branch_id_index` (`branch_id`),
+      KEY `sip_applications_province_id_index` (`province_id`),
+      KEY `sip_applications_institution_id_index` (`institution_id`),
+      KEY `sip_applications_stage_index` (`stage`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+");
+echo "4. Skema sip_applications di TiDB terverifikasi.\n";
+
 $tables = [
     'provinces',
     'pogi_branches',
     'institutions',
     'users',
     'doctors',
+    'sip_applications',
     'event_categories',
     'skp_events',
     'doctor_skp_periods',

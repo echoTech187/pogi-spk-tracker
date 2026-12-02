@@ -11,16 +11,16 @@
       <div class="space-y-1.5 min-w-0">
         <div class="whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-black uppercase tracking-wider">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Direktori Tenaga Medis</span>
+          <span>Direktori Anggota POGI</span>
           <span class="hidden sm:inline text-slate-300">•</span>
           <span class="hidden sm:inline text-slate-500 font-semibold normal-case">Integrasi SATUSEHAT</span>
         </div>
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
-          <span>Daftar Dokter &amp; Tenaga Kesehatan</span>
+          <span>Direktori Kecukupan SKP Anggota POGI</span>
           <span id="headingTotalCount" class="text-xs font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 rounded-full">{{ $metrics['total'] ?? count($doctors ?? []) }} Terdaftar</span>
         </h1>
         <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
-          Direktori kredensialing aktif, pemantauan pengurusan perizinan instansi &amp; akses pemenuhan kredit 160 SKP (Pelayanan, Pengabdian, Pembelajaran) terintegrasi SATUSEHAT.
+          Direktori kredensialing dokter spesialis Obgyn (Sp.OG), pemantauan status SIP &amp; rekomendasi, serta pemenuhan kredit 160 SKP (Pembelajaran 20–40%, Pelayanan 60–80%, Pengabdian 2–10%) terintegrasi SATUSEHAT.
         </p>
       </div>
       @if(in_array(Auth::user()?->role, ['SUPER_ADMIN', 'ADMIN_POGI']))
@@ -38,10 +38,10 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 {{ !Auth::user()?->isAdminCabang() ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }} gap-3 text-xs">
         <!-- Search -->
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Cari Dokter / No POGI / STR</label>
+          <label class="block font-bold text-slate-700 mb-1">Cari Nama Dokter / Cabang / No POGI</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
-            <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Ketik nama atau STR..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+            <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Ketik nama dokter, cabang POGI, atau STR..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
           </div>
         </div>
 

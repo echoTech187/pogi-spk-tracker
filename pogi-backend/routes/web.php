@@ -11,6 +11,7 @@ use App\Http\Controllers\ManageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProvinceController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SipController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -88,7 +89,17 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->name('doctors.assign-pic')
         ->middleware('role:SUPER_ADMIN');
 
-    // 2.6 Peta Provinsi & Katalog Events
+    // 2.6 Peta Provinsi, Dashboard Pengurusan SIP & Katalog Events
+    Route::get('/sip', [SipController::class, 'index'])
+        ->name('sip.index')
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');
+    Route::post('/sip/applications', [SipController::class, 'store'])
+        ->name('sip.store')
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');
+    Route::post('/sip/applications/{id}/stage', [SipController::class, 'advanceStage'])
+        ->name('sip.advance-stage')
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI');
+
     Route::get('/provinces', [ProvinceController::class, 'index'])
         ->name('provinces')
         ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');

@@ -281,7 +281,7 @@
         </div>
 
         <div class="pt-2 text-[11px] text-slate-500 border-t border-slate-100 flex items-center justify-between">
-          <span>Cutoff: Setiap tgl 1</span>
+          <span>Cutoff: Akhir Bulan (23:59 WIB)</span>
           <span class="text-emerald-700 font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>File PDF otomatis tersedia</span>
         </div>
       </div>
@@ -337,7 +337,7 @@
                     @if($loop->first)<span class="w-2.5 h-2.5 rounded-full bg-[#16b3ac]"></span>@endif
                     Bulan {{ $s->period_month }}/{{ $s->period_year }} {{ $loop->first ? '(Aktif)' : '' }}
                   </td>
-                  <td class="py-3.5 px-4 text-slate-600 font-medium">1 {{ $s->period_month }} {{ $s->period_year }}</td>
+                  <td class="py-3.5 px-4 text-slate-600 font-medium">{{ \Carbon\Carbon::create((int) $s->period_year, (int) $s->period_month, 1)->endOfMonth()->format('d/m/Y') }}</td>
                   <td class="py-3.5 px-4 text-slate-600 font-mono">{{ \Carbon\Carbon::parse($s->cutoff_timestamp ?? $s->created_at)->format('d M Y, H:i') }} WIB</td>
                   <td class="py-3.5 px-4 text-center">
                     <span class="px-2.5 py-1 rounded-full text-[10px] font-black {{ ($s->is_locked ?? true) ? 'bg-emerald-50 border border-emerald-200/80 text-[#16b3ac]' : 'bg-slate-100 text-slate-700' }}">
@@ -370,7 +370,7 @@
                       </div>
                       <div class="font-bold text-sm text-slate-800">Belum Ada Arsip Snapshot Bulanan</div>
                       <p class="text-xs text-slate-500 leading-relaxed">
-                        Arsip dokumen resmi dibuat otomatis secara permanen pada tanggal 1 setiap bulan saat masa cutoff sistem.
+                        Arsip dokumen resmi dibuat otomatis secara permanen pada akhir setiap bulan (23:59 WIB) saat masa cutoff sistem.
                       </p>
                       <button type="button" onclick="printOnePogiMonthlyReportPdf('{{ ($currentMonthIndex ?? 11) + 1 }}/{{ $currentYear ?? 2026 }}')" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
                         <span class="material-symbols-outlined text-sm">print</span>
@@ -389,7 +389,7 @@
         class="p-4 px-6 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 shrink-0 sticky bottom-0 z-20">
         <div class="flex items-center gap-1.5">
           <span class="material-symbols-outlined text-sm text-[#16b3ac]">verified</span>
-          <span>Sistem Penyimpanan Terpadu Impruve.Id &bull; Cutoff tgl 1</span>
+          <span>Sistem Penyimpanan Terpadu PP POGI &bull; Cutoff Akhir Bulan</span>
         </div>
         <button type="button" onclick="openArchiveModal(false)"
           class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">

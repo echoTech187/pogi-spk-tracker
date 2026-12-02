@@ -43,6 +43,10 @@
           <span class="material-symbols-outlined text-[19px]">stethoscope</span>
           <span>Doctors</span>
         </a>
+        <a href="{{ url('/sip') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('sip*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+          <span class="material-symbols-outlined text-[19px]">verified_user</span>
+          <span>Pengurusan SIP</span>
+        </a>
         @endif
         @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT','ADMIN_POGI']))
         <a href="{{ url('/provinces') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('provinces*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">

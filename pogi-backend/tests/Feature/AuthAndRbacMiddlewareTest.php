@@ -58,6 +58,7 @@ class AuthAndRbacMiddlewareTest extends TestCase
             '/dashboard',
             '/admin-performance',
             '/doctors',
+            '/sip',
             '/doctor-detail',
             '/provinces',
             '/events',
