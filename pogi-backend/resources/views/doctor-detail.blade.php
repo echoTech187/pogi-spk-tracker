@@ -1873,7 +1873,12 @@
       // Render Repositori Cloud Table & Mobile List
       const repoTbody = document.getElementById('doctorDocumentsTableBody');
       const repoMobileList = document.getElementById('doctorDocumentsMobileList');
-      const CAN_EDIT_DOC_STATUS = @json(in_array(Auth::user()?->role, ['SUPER_ADMIN', 'ADMIN_POGI']));
+      @php
+        $repoEditRoleRaw = Auth::user()?->role;
+        $repoEditRoleStr = $repoEditRoleRaw instanceof \App\Domain\Entities\SystemRole ? $repoEditRoleRaw->value : strtoupper((string) ($repoEditRoleRaw ?? ''));
+        $canEditDocStatus = in_array($repoEditRoleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
+      @endphp
+      const CAN_EDIT_DOC_STATUS = @json($canEditDocStatus);
 
       if (repoMobileList) {
         if (!docs || docs.length === 0) {
@@ -1921,7 +1926,11 @@
               selectClass = 'bg-rose-50 text-rose-800 border-rose-200';
             }
 
-            const mobileStatusSelector = CAN_EDIT_DOC_STATUS ? `
+            const mobileStatusSelector = f.status === 'DONE' ? `
+              <span class="inline-flex items-center gap-1 text-[10px] font-black rounded-full border px-2.5 py-0.5 text-center ${selectClass}" title="Dokumen yang sudah disahkan (DONE) bersifat final dan terkunci">
+                &#10003; DONE (Final)
+              </span>
+            ` : (CAN_EDIT_DOC_STATUS ? `
               <select onchange="handleDocStatusChange('${f.id}', this.value)" class="text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
@@ -1932,7 +1941,7 @@
               <span class="inline-flex items-center text-[10px] font-black rounded-full border px-2.5 py-0.5 text-center ${selectClass}">
                 ${f.status}
               </span>
-            `;
+            `);
 
             let catBadge = '';
             const fCat = (f.category || f.domain || '').toLowerCase();
@@ -2054,7 +2063,11 @@
             selectClass = 'bg-rose-50 text-rose-800 border-rose-200';
           }
 
-          const statusSelector = CAN_EDIT_DOC_STATUS ? `
+          const statusSelector = f.status === 'DONE' ? `
+            <span class="inline-flex items-center gap-1 text-[10px] font-black rounded-full border px-2.5 py-0.5 text-center ${selectClass}" title="Dokumen yang sudah disahkan (DONE) bersifat final dan terkunci">
+              &#10003; DONE (Final)
+            </span>
+          ` : (CAN_EDIT_DOC_STATUS ? `
             <div class="inline-flex items-center">
               <select onchange="handleDocStatusChange('${f.id}', this.value)" class="text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
@@ -2067,7 +2080,7 @@
             <span class="inline-flex items-center text-[10px] font-black rounded-full border px-2.5 py-0.5 text-center ${selectClass}" title="Hanya Super Admin & Admin POGI yang dapat mengubah status dokumen">
               ${f.status}
             </span>
-          `;
+          `);
 
           let catBadge = '';
           const fCat = (f.category || f.domain || '').toLowerCase();
@@ -2668,23 +2681,54 @@
         },
         body: JSON.stringify({ status: newStatus })
       })
-      .then(res => res.json())
-      .then(data => {
+      .then(async res => {
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, data };
+      })
+      .then(({ ok, data }) => {
+        if (!ok || !data || !data.success) {
+          showToast((data && data.message) ? data.message : 'Gagal mengubah status dokumen di server.', 'error');
+          renderDoctorRepositoryAndDetector(activeDoctor.id);
+          return;
+        }
+
         const docInList = LIVE_SERVER_DOCUMENTS.find(f => f.id === fileId);
         if (docInList) {
           docInList.status = newStatus;
           if (newStatus === 'DONE') {
             docInList.uploadedKemenkes = 'Baru saja';
           }
+          if (docInList.skp_entry_id && typeof LIVE_SERVER_ENTRIES !== 'undefined') {
+            const entry = LIVE_SERVER_ENTRIES.find(e => String(e.id) === String(docInList.skp_entry_id));
+            if (entry) {
+              entry.status = newStatus === 'SUBMITTED' ? 'PENDING' : newStatus;
+              entry.statusLabel = newStatus === 'DONE'
+                ? '✓ Terverifikasi Kemenkes'
+                : (newStatus === 'REJECTED' ? '✕ Ditolak' : (newStatus === 'SUBMITTED' ? 'Menunggu Verifikasi' : 'Belum Ada Berkas'));
+            }
+          }
         }
+
+        if (data.data) {
+          if (data.data.pelayanan !== undefined) activeDoctor.pelayananCredits = data.data.pelayanan;
+          if (data.data.pembelajaran !== undefined) activeDoctor.pembelajaranCredits = data.data.pembelajaran;
+          if (data.data.pengabdian !== undefined) activeDoctor.pengabdianCredits = data.data.pengabdian;
+          if (data.data.pendingCredits !== undefined) activeDoctor.pendingCredits = data.data.pendingCredits;
+          if (data.data.totalCredits !== undefined) activeDoctor.totalCredits = data.data.totalCredits;
+          if (data.data.doctorStatus) activeDoctor.status = data.data.doctorStatus;
+        }
+
+        renderDoctorDetails(activeDoctor);
+        renderDoctorActivities(activeDoctor.id);
         renderDoctorRepositoryAndDetector(activeDoctor.id);
         if (document.getElementById('tsKemenkes')) {
           document.getElementById('tsKemenkes').innerText = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
         }
-        showToast(`Status siklus Kemenkes berkas berhasil diubah menjadi: ${newStatus}`, 'success');
+        showToast(data.message || `Status siklus Kemenkes berkas berhasil diubah menjadi: ${newStatus}`, 'success');
       })
       .catch(err => {
         showToast('Gagal mengubah status dokumen di server. Silakan coba kembali.', 'error');
+        renderDoctorRepositoryAndDetector(activeDoctor.id);
       });
     }
 

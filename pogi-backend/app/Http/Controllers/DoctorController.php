@@ -435,7 +435,7 @@ class DoctorController extends Controller
 
         $documents = [];
         if ($doctorRow) {
-            $documents = DB::table('doctor_documents')
+            $rawDocRows = DB::table('doctor_documents')
                 ->leftJoin('skp_entries', 'doctor_documents.skp_entry_id', '=', 'skp_entries.id')
                 ->where('doctor_documents.doctor_id', $doctorRow->id)
                 ->whereNull('doctor_documents.deleted_at')
@@ -448,13 +448,25 @@ class DoctorController extends Controller
                     'skp_entries.activity_date as entry_activity_date'
                 )
                 ->orderBy('doctor_documents.created_at', 'desc')
-                ->get()
-                ->map(function ($doc) use ($computeCycleYear) {
+                ->get();
+
+            $verifiedEntryMap = $rawDocRows
+                ->filter(fn ($d) => !empty($d->is_verified) && !empty($d->skp_entry_id))
+                ->pluck('id', 'skp_entry_id')
+                ->all();
+
+            $documents = $rawDocRows
+                ->map(function ($doc) use ($computeCycleYear, $verifiedEntryMap) {
                     $status = 'NOT_SUBMITTED';
                     if ($doc->is_verified) {
                         $status = 'DONE';
                     } elseif ($doc->entry_status) {
-                        $status = $doc->entry_status;
+                        // Jika entri SKP disahkan lewat dokumen lain yang berbeda, dokumen lama ini tidak ikut menjadi DONE
+                        $hasDifferentVerifiedSibling = strtoupper((string) $doc->entry_status) === 'DONE'
+                            && !empty($doc->skp_entry_id)
+                            && !empty($verifiedEntryMap[$doc->skp_entry_id])
+                            && (string) $verifiedEntryMap[$doc->skp_entry_id] !== (string) $doc->id;
+                        $status = $hasDifferentVerifiedSibling ? 'NOT_SUBMITTED' : $doc->entry_status;
                     }
 
                     $rawCat = strtoupper((string) ($doc->domain ?: ($doc->document_type ?: 'PEMBELAJARAN')));
@@ -471,6 +483,7 @@ class DoctorController extends Controller
 
                     return [
                         'id' => (string) $doc->id,
+                        'skp_entry_id' => $doc->skp_entry_id ? (string) $doc->skp_entry_id : null,
                         'filename' => $doc->file_name,
                         'name' => $doc->file_name,
                         'category' => $category,
