@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Doctor;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -190,6 +191,182 @@ class DoctorPortalLoginTest extends TestCase
             $this->assertGuest();
         } finally {
             DB::table('doctors')->where('id', $docId)->delete();
+        }
+    }
+
+    public function test_doctor_portal_only_displays_and_allows_registration_for_active_events(): void
+    {
+        $category = DB::table('event_categories')->first();
+        $this->assertNotNull($category);
+
+        $docId = (string) Str::uuid();
+        $createdDocUser = User::create([
+            'id'           => (string) Str::uuid(),
+            'full_name'    => 'dr. Active Event Test, Sp.OG',
+            'email'         => 'active.event.' . substr($docId, 0, 8) . '@pogi.or.id',
+            'password_hash' => bcrypt('TestPass123!'),
+            'role'          => 'DOKTER',
+            'is_active'    => true,
+        ]);
+        $branch = DB::table('pogi_branches')->first();
+        Doctor::create([
+            'id'                   => $docId,
+            'user_id'              => $createdDocUser->id,
+            'full_name'            => 'dr. Active Event Test, Sp.OG',
+            'specialization_title' => 'Sp.OG',
+            'npa_pogi'             => 'POGI-AE-' . rand(100, 999),
+            'str_number'           => '32.73.888.2.26.' . rand(1000, 9999),
+            'email'                => $createdDocUser->email,
+            'branch_id'            => $branch?->id,
+            'province_id'          => $branch?->province_id ?? '31',
+            'status'               => 'INCOMPLETE',
+        ]);
+        $doctorUser = $createdDocUser;
+
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->first();
+        $this->assertNotNull($superAdmin);
+
+        $upcomingId = (string) Str::uuid();
+        $ongoingId = (string) Str::uuid();
+        $pastId = (string) Str::uuid();
+        $deactivatedId = (string) Str::uuid();
+        $managedEventId = null;
+
+        $today = Carbon::today();
+        $now = Carbon::now();
+
+        DB::table('skp_events')->insert([
+            [
+                'id' => $upcomingId,
+                'category_id' => $category->id,
+                'title' => 'Event Mendatang Aktif Test',
+                'organizer' => 'PP POGI',
+                'event_date' => $today->copy()->addDays(10)->toDateString(),
+                'end_date' => $today->copy()->addDays(12)->toDateString(),
+                'is_active' => true,
+                'credit_value' => 2.0,
+                'created_at' => $now,
+            ],
+            [
+                'id' => $ongoingId,
+                'category_id' => $category->id,
+                'title' => 'Event Sedang Berlangsung Multi Hari Test',
+                'organizer' => 'PP POGI',
+                'event_date' => $today->copy()->subDays(2)->toDateString(),
+                'end_date' => $today->copy()->addDays(3)->toDateString(),
+                'is_active' => true,
+                'credit_value' => 3.0,
+                'created_at' => $now,
+            ],
+            [
+                'id' => $pastId,
+                'category_id' => $category->id,
+                'title' => 'Event Sudah Berakhir Test',
+                'organizer' => 'PP POGI',
+                'event_date' => $today->copy()->subDays(5)->toDateString(),
+                'end_date' => $today->copy()->subDay()->toDateString(),
+                'is_active' => true,
+                'credit_value' => 1.5,
+                'created_at' => $now,
+            ],
+            [
+                'id' => $deactivatedId,
+                'category_id' => $category->id,
+                'title' => 'Event Nonaktif Test',
+                'organizer' => 'PP POGI',
+                'event_date' => $today->copy()->addDays(10)->toDateString(),
+                'end_date' => $today->copy()->addDays(12)->toDateString(),
+                'is_active' => false,
+                'credit_value' => 1.5,
+                'created_at' => $now,
+            ],
+        ]);
+
+        try {
+            // 1. Doctor sees upcoming & ongoing active events only on /events
+            $docEventsRes = $this->actingAs($doctorUser)->get('/events');
+            $docEventsRes->assertStatus(200);
+            $docEventIds = collect($docEventsRes->viewData('events'))->pluck('id')->all();
+
+            $this->assertContains($upcomingId, $docEventIds);
+            $this->assertContains($ongoingId, $docEventIds);
+            $this->assertNotContains($pastId, $docEventIds);
+            $this->assertNotContains($deactivatedId, $docEventIds);
+
+            // 2. Doctor deficit recommendations exclude past & deactivated events
+            $deficitsRes = $this->actingAs($doctorUser)->get('/portal/deficits');
+            $deficitsRes->assertStatus(200);
+            $recIds = collect($deficitsRes->viewData('recommendedEvents'))->pluck('id')->all();
+            $this->assertNotContains($pastId, $recIds);
+            $this->assertNotContains($deactivatedId, $recIds);
+
+            // 3. Doctor registration blocked (422) for past or deactivated events
+            $this->actingAs($doctorUser)->postJson("/events/{$pastId}/register")->assertStatus(422);
+            $this->actingAs($doctorUser)->postJson("/events/{$deactivatedId}/register")->assertStatus(422);
+
+            // 4. Super Admin still sees all 4 events in B2B view
+            $adminEventsRes = $this->actingAs($superAdmin)->get('/events');
+            $adminEventsRes->assertStatus(200);
+            $adminEventIds = collect($adminEventsRes->viewData('events'))->pluck('id')->all();
+            $this->assertContains($upcomingId, $adminEventIds);
+            $this->assertContains($ongoingId, $adminEventIds);
+            $this->assertContains($pastId, $adminEventIds);
+            $this->assertContains($deactivatedId, $adminEventIds);
+
+            // 5. Manage Store & Update persist both start_date (event_date) and end_date
+            $startA = $today->copy()->addDays(5)->toDateString();
+            $endA = $today->copy()->addDays(8)->toDateString();
+            $storeRes = $this->actingAs($superAdmin)->postJson('/manage/store', [
+                'entity_type' => 'event',
+                'name' => 'Simposium Range Tanggal Test',
+                'category_id' => $category->id,
+                'type' => $category->domain ?? 'PEMBELAJARAN',
+                'credits' => 2.5,
+                'organizer' => 'PP POGI',
+                'date' => $startA,
+                'start_date' => $startA,
+                'end_date' => $endA,
+            ]);
+            $storeRes->assertStatus(200)->assertJsonPath('success', true);
+            $managedEventId = $storeRes->json('item.id');
+            $this->assertNotNull($managedEventId);
+
+            $storedEvent = DB::table('skp_events')->where('id', $managedEventId)->first();
+            $this->assertEquals($startA, $storedEvent->event_date);
+            $this->assertEquals($endA, $storedEvent->end_date);
+
+            $startB = $today->copy()->addDays(15)->toDateString();
+            $endB = $today->copy()->addDays(20)->toDateString();
+            $updateRes = $this->actingAs($superAdmin)->postJson("/manage/event/{$managedEventId}/update", [
+                'name' => 'Simposium Range Tanggal Updated',
+                'category_id' => $category->id,
+                'type' => $category->domain ?? 'PEMBELAJARAN',
+                'credits' => 3.0,
+                'organizer' => 'PP POGI',
+                'date' => $startB,
+                'start_date' => $startB,
+                'end_date' => $endB,
+            ]);
+            $updateRes->assertStatus(200)->assertJsonPath('success', true);
+
+            $updatedEvent = DB::table('skp_events')->where('id', $managedEventId)->first();
+            $this->assertEquals($startB, $updatedEvent->event_date);
+            $this->assertEquals($endB, $updatedEvent->end_date);
+        } finally {
+            DB::table('skp_events')->whereIn('id', array_filter([
+                $upcomingId,
+                $ongoingId,
+                $pastId,
+                $deactivatedId,
+                $managedEventId,
+            ]))->delete();
+            if ($docId) {
+                DB::table('doctor_skp_periods')->where('doctor_id', $docId)->delete();
+                DB::table('doctors')->where('id', $docId)->delete();
+            }
+            if ($createdDocUser) {
+                DB::table('users')->where('id', $createdDocUser->id)->delete();
+            }
         }
     }
 }

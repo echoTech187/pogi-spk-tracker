@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -55,15 +56,37 @@ class EventController extends Controller
                 ->all()
             : [];
 
-        $rawEvents = DB::table('skp_events')
+        $eventsQuery = DB::table('skp_events')
             ->leftJoin('event_categories', 'skp_events.category_id', '=', 'event_categories.id')
             ->select(
                 'skp_events.*',
                 'event_categories.name as category_name',
                 'event_categories.domain as category_domain'
-            )
-            ->orderBy('skp_events.event_date', 'desc')
-            ->get();
+            );
+
+        if ($isDoctor) {
+            if (Schema::hasColumn('skp_events', 'is_active')) {
+                $eventsQuery->where('skp_events.is_active', true);
+            }
+            $today = Carbon::today()->toDateString();
+            $hasEndDate = Schema::hasColumn('skp_events', 'end_date');
+            if ($hasEndDate) {
+                $eventsQuery->where(function ($q) use ($today) {
+                    $q->whereRaw('COALESCE(skp_events.end_date, skp_events.event_date) IS NULL')
+                        ->orWhereRaw('DATE(COALESCE(skp_events.end_date, skp_events.event_date)) >= ?', [$today]);
+                });
+            } else {
+                $eventsQuery->where(function ($q) use ($today) {
+                    $q->whereNull('skp_events.event_date')
+                        ->orWhereDate('skp_events.event_date', '>=', $today);
+                });
+            }
+            $eventsQuery->orderBy('skp_events.event_date', 'asc');
+        } else {
+            $eventsQuery->orderBy('skp_events.event_date', 'desc');
+        }
+
+        $rawEvents = $eventsQuery->get();
 
         $participantRows = DB::table('skp_entries')
             ->join('doctors', 'skp_entries.doctor_id', '=', 'doctors.id')
@@ -105,6 +128,13 @@ class EventController extends Controller
             $summaryLabel = $registeredCount > 0
                 ? "{$registeredCount} terdaftar ({$doneCount} tuntas)"
                 : '0 peserta';
+            $effectiveEnd = $e->end_date ?? $e->event_date;
+            $dateLabel = '-';
+            if ($e->event_date && !empty($e->end_date) && $e->end_date !== $e->event_date) {
+                $dateLabel = Carbon::parse($e->event_date)->format('d M Y') . ' – ' . Carbon::parse($e->end_date)->format('d M Y');
+            } elseif ($e->event_date) {
+                $dateLabel = Carbon::parse($e->event_date)->format('d M Y');
+            }
             return [
                 'id' => (string) $e->id,
                 'title' => $e->title,
@@ -112,10 +142,13 @@ class EventController extends Controller
                 'category' => $e->category_name ?: 'Simposium',
                 'credits' => (float) $e->credit_value,
                 'creditsDisplay' => (string) $e->credit_value,
-                'date' => $e->event_date ? Carbon::parse($e->event_date)->format('d M Y') : '-',
+                'date' => $dateLabel,
+                'startDate' => $e->event_date,
+                'endDate' => $effectiveEnd,
                 'venue' => $e->organizer ?: 'PP POGI / Daring',
                 'accreditation' => $e->kemenkes_accreditation_number ?: null,
                 'course_id' => $e->plataran_sehat_course_id ?: null,
+                'isActive' => (bool) ($e->is_active ?? true) && (empty($effectiveEnd) || Carbon::parse($effectiveEnd)->gte(Carbon::today())),
                 'registrationStatus' => $registeredMap[$e->id] ?? null,
                 'registeredCount' => $registeredCount,
                 'doneCount' => $doneCount,
@@ -198,6 +231,17 @@ class EventController extends Controller
                 'success' => false,
                 'message' => 'Kegiatan / Event SKP tidak ditemukan.',
             ], 404);
+        }
+
+        $effectiveEnd = ($event->end_date ?? null) ?: $event->event_date;
+        $isInactive = (isset($event->is_active) && !$event->is_active)
+            || (!empty($effectiveEnd) && Carbon::parse($effectiveEnd)->lt(Carbon::today()));
+
+        if ($isInactive) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pendaftaran ditutup karena kegiatan ini sudah tidak aktif atau telah berlalu.',
+            ], 422);
         }
 
         $existing = DB::table('skp_entries')

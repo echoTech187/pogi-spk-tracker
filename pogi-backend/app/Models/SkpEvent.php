@@ -21,6 +21,8 @@ class SkpEvent extends Model
         'title',
         'organizer',
         'event_date',
+        'end_date',
+        'is_active',
         'credit_value',
         'kemenkes_accreditation_number',
         'plataran_sehat_course_id',

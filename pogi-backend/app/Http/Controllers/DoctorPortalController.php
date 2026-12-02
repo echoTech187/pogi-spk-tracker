@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class DoctorPortalController extends Controller
@@ -265,6 +266,8 @@ class DoctorPortalController extends Controller
             ->pluck('domain')
             ->all();
 
+        $today = Carbon::today()->toDateString();
+        $hasEndDate = Schema::hasColumn('skp_events', 'end_date');
         $eventsQuery = DB::table('skp_events as e')
             ->leftJoin('event_categories as c', 'e.category_id', '=', 'c.id')
             ->select(
@@ -272,7 +275,19 @@ class DoctorPortalController extends Controller
                 'c.name as category_name',
                 'c.domain as category_domain'
             )
-            ->orderByDesc('e.event_date');
+            ->when(Schema::hasColumn('skp_events', 'is_active'), fn($q) => $q->where('e.is_active', true))
+            ->when($hasEndDate, function ($q) use ($today) {
+                $q->where(function ($sub) use ($today) {
+                    $sub->whereRaw('COALESCE(e.end_date, e.event_date) IS NULL')
+                        ->orWhereRaw('DATE(COALESCE(e.end_date, e.event_date)) >= ?', [$today]);
+                });
+            }, function ($q) use ($today) {
+                $q->where(function ($sub) use ($today) {
+                    $sub->whereNull('e.event_date')
+                        ->orWhereDate('e.event_date', '>=', $today);
+                });
+            })
+            ->orderBy('e.event_date', 'asc');
 
         if (!empty($deficitDomains)) {
             $eventsQuery->whereIn('c.domain', $deficitDomains);

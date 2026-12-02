@@ -229,12 +229,18 @@ class EloquentManageRepository
             ->get()
             ->map(function (SkpEvent $e) use ($eventCompletions) {
                 $doneCount = (int) ($eventCompletions[$e->id] ?? 0);
+                $effectiveEnd = $e->end_date ?: $e->event_date;
+                $isActive = (bool) ($e->is_active ?? true)
+                    && (empty($effectiveEnd) || Carbon::parse($effectiveEnd)->gte(Carbon::today()));
                 return (object) [
                     'id' => $e->id,
                     'category_id' => $e->category_id,
                     'name' => $e->title,
                     'title' => $e->title,
                     'date' => $e->event_date,
+                    'start_date' => $e->event_date,
+                    'end_date' => $effectiveEnd,
+                    'is_active' => (bool) ($e->is_active ?? true),
                     'credits' => $e->credit_value,
                     'creditsDisplay' => (string) $e->credit_value,
                     'organizer' => $e->organizer,
@@ -245,7 +251,7 @@ class EloquentManageRepository
                     'type' => $e->category?->domain ?? 'Pembelajaran',
                     'doctors' => "{$doneCount} selesai",
                     'doctorsCompleted' => $doneCount,
-                    'status' => 'Dibuka',
+                    'status' => $isActive ? 'Dibuka' : 'Berakhir',
                 ];
             });
 
@@ -463,12 +469,17 @@ class EloquentManageRepository
             $catRow = $catRow ?? EventCategory::first();
 
             $eventDate = $now->toDateString();
-            if (!empty($v['date'])) {
-                try { $eventDate = Carbon::parse($v['date'])->toDateString(); } catch (\Throwable $e) {}
+            $rawStart = $v['start_date'] ?? ($v['date'] ?? null);
+            if (!empty($rawStart)) {
+                try { $eventDate = Carbon::parse($rawStart)->toDateString(); } catch (\Throwable $e) {}
+            }
+            $endDate = $eventDate;
+            if (!empty($v['end_date'])) {
+                try { $endDate = Carbon::parse($v['end_date'])->toDateString(); } catch (\Throwable $e) {}
             }
             $organizer = !empty($v['organizer']) ? trim($v['organizer']) : 'PP POGI';
 
-            $ev = SkpEvent::create([
+            $createPayload = [
                 'id' => (string) Str::uuid(),
                 'category_id' => $catRow?->id,
                 'title' => $v['name'],
@@ -477,7 +488,11 @@ class EloquentManageRepository
                 'organizer' => $organizer,
                 'kemenkes_accreditation_number' => !empty($v['kemenkes_accreditation_number']) ? trim($v['kemenkes_accreditation_number']) : null,
                 'plataran_sehat_course_id' => !empty($v['plataran_sehat_course_id']) ? trim($v['plataran_sehat_course_id']) : null,
-            ]);
+            ];
+            if (Schema::hasColumn('skp_events', 'end_date')) {
+                $createPayload['end_date'] = $endDate;
+            }
+            $ev = SkpEvent::create($createPayload);
 
             $resolvedDomain = $catRow->domain ?? $domain;
             $item = [
@@ -488,6 +503,9 @@ class EloquentManageRepository
                 'organizer' => $organizer,
                 'category' => $catRow->name ?? (!empty($v['category']) ? $v['category'] : 'Simposium Ilmiah'),
                 'date' => $eventDate,
+                'start_date' => $eventDate,
+                'end_date' => $endDate,
+                'is_active' => true,
                 'type' => ucfirst(strtolower($resolvedDomain)),
                 'credits' => (float) $v['credits'],
                 'creditsDisplay' => (string) $v['credits'],
@@ -736,8 +754,16 @@ class EloquentManageRepository
                 'plataran_sehat_course_id' => !empty($v['plataran_sehat_course_id']) ? trim($v['plataran_sehat_course_id']) : null,
             ];
             if ($catRow) $upd['category_id'] = $catRow->id;
-            if (!empty($v['date'])) {
-                try { $upd['event_date'] = Carbon::parse($v['date'])->toDateString(); } catch (\Throwable $e) {}
+            $rawStart = $v['start_date'] ?? ($v['date'] ?? null);
+            if (!empty($rawStart)) {
+                try { $upd['event_date'] = Carbon::parse($rawStart)->toDateString(); } catch (\Throwable $e) {}
+            }
+            if (Schema::hasColumn('skp_events', 'end_date')) {
+                if (!empty($v['end_date'])) {
+                    try { $upd['end_date'] = Carbon::parse($v['end_date'])->toDateString(); } catch (\Throwable $e) {}
+                } elseif (!empty($upd['event_date'])) {
+                    $upd['end_date'] = $upd['event_date'];
+                }
             }
             SkpEvent::where('id', $id)->update($upd);
             $label = $v['name'];
