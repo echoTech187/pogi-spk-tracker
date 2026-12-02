@@ -348,7 +348,7 @@
             <div class="lg:col-span-8 flex flex-col p-1.5 sm:p-2 rounded-2xl bg-slate-50/60 border border-slate-100 relative overflow-hidden">
               <div id="interactiveIndonesiaMap" class="w-full h-72 sm:h-80 md:h-[22rem] rounded-xl bg-transparent"></div>
 
-              <!-- Map Legend (Sesuai Permintaan Pengguna: Merah, Hijau, Kuning) -->
+              <!-- Map Legend (Standar Traffic-Light: Merah <50%, Kuning 50-84%, Hijau >=85%) -->
               <div class="px-2 pt-2.5 pb-1 border-t border-slate-200/80 mt-2 flex flex-wrap items-center justify-between text-[11px] text-slate-600 gap-3">
                 <div class="flex flex-wrap items-center gap-3">
                   <div class="flex items-center gap-1.5 font-semibold">
@@ -358,14 +358,14 @@
                   </div>
                   <span class="text-slate-300">|</span>
                   <div class="flex items-center gap-1.5 font-semibold">
-                    <span class="w-3.5 h-3.5 rounded-full bg-[#16a34a] inline-block shadow-2xs"></span>
-                    <span class="text-slate-800 font-extrabold">Hijau:</span>
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#eab308] inline-block shadow-2xs"></span>
+                    <span class="text-slate-800 font-extrabold">Kuning:</span>
                     <span>Hampir Memenuhi (50% — 84%)</span>
                   </div>
                   <span class="text-slate-300">|</span>
                   <div class="flex items-center gap-1.5 font-semibold">
-                    <span class="w-3.5 h-3.5 rounded-full bg-[#eab308] inline-block shadow-2xs"></span>
-                    <span class="text-slate-800 font-extrabold">Kuning:</span>
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#16a34a] inline-block shadow-2xs"></span>
+                    <span class="text-slate-800 font-extrabold">Hijau:</span>
                     <span>Terpenuhi (&ge;85%)</span>
                   </div>
                   <span class="text-slate-300">|</span>
@@ -392,11 +392,11 @@
                     $dotColor = 'bg-[#dc2626]';
                     $badgeColor = 'bg-red-50 text-red-700 border-red-200';
                     if ($rate >= 85) {
+                      $dotColor = 'bg-[#16a34a]';
+                      $badgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    } elseif ($rate >= 50) {
                       $dotColor = 'bg-[#eab308]';
                       $badgeColor = 'bg-amber-50 text-amber-800 border-amber-200';
-                    } elseif ($rate >= 50) {
-                      $dotColor = 'bg-[#16a34a]';
-                      $badgeColor = 'bg-emerald-50 text-emerald-800 border-emerald-200';
                     }
                   @endphp
                   <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
@@ -700,11 +700,11 @@
         let badgeColor = 'bg-red-50 text-red-700 border-red-200';
 
         if (rate >= 85) {
+          dotColor = 'bg-[#16a34a]';
+          badgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        } else if (rate >= 50) {
           dotColor = 'bg-[#eab308]';
           badgeColor = 'bg-amber-50 text-amber-800 border-amber-200';
-        } else if (rate >= 50) {
-          dotColor = 'bg-[#16a34a]';
-          badgeColor = 'bg-emerald-50 text-emerald-800 border-emerald-200';
         }
 
         return `
@@ -764,9 +764,9 @@
       function getProvinceColor(stat) {
         if (!stat || stat.doctors === 0) return '#94a3b8'; // Abu-abu: Tidak ada dokter
         const rate = stat.completionRate;
-        if (rate >= 85) return '#eab308'; // Kuning (Terpenuhi: >= 85%) - Bab 4 RULES.md
-        if (rate >= 50) return '#16a34a'; // Hijau (Hampir Memenuhi: 50% - 84%) - Bab 4 RULES.md
-        return '#dc2626';                 // Merah (Sangat Kurang: < 50%) - Bab 4 RULES.md
+        if (rate >= 85) return '#16a34a'; // Hijau (Terpenuhi: >= 85%)
+        if (rate >= 50) return '#eab308'; // Kuning (Hampir Memenuhi: 50% - 84%)
+        return '#dc2626';                 // Merah (Sangat Kurang: < 50%)
       }
 
       geoJsonLayer = L.geoJSON(INDONESIA_38_GEOJSON, {
@@ -794,9 +794,9 @@
           if (!stat || stat.doctors === 0) {
             statusBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-800 text-slate-300 border border-slate-600">0 Dokter</span>';
           } else if (stat.completionRate >= 85) {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-900/90 text-amber-200 border border-amber-500/50">● Terpenuhi</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-900/90 text-emerald-200 border border-emerald-500/50">● Terpenuhi</span>';
           } else if (stat.completionRate >= 50) {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-900/90 text-emerald-200 border border-emerald-500/50">● Hampir Memenuhi</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-900/90 text-amber-200 border border-amber-500/50">● Hampir Memenuhi</span>';
           }
 
           layer.bindTooltip(`

@@ -111,8 +111,8 @@ Peta sebaran nasional 38 provinsi dihitung berdasarkan agregasi persentase pemen
 $$\text{Capaian Provinsi (\%)} = \left( \frac{\sum \text{SKP Terverifikasi Seluruh Anggota di Provinsi}}{\sum \text{Target SKP Berjalan Seluruh Anggota di Provinsi}} \right) \times 100\%$$
 
 ### Kode Warna Baku Sesuai Standar Operasional POGI:
-* **Kuning (`#EAB308`) — Terpenuhi / Aman**: Capaian wilayah **$\ge 85\%$**. Provinsi berada di jalur kepatuhan yang aman.
-* **Hijau (`#16A34A`) — Hampir Memenuhi / Waspada**: Capaian wilayah **$50\% \le \text{Capaian} < 85\%$**. Memerlukan pemantauan berkala.
+* **Hijau (`#16A34A`) — Terpenuhi / Aman**: Capaian wilayah **$\ge 85\%$**. Provinsi berada di jalur kepatuhan yang aman.
+* **Kuning (`#EAB308`) — Hampir Memenuhi / Waspada**: Capaian wilayah **$50\% \le \text{Capaian} < 85\%$**. Memerlukan pemantauan berkala.
 * **Merah (`#DC2626`) — Sangat Kurang / Kritis**: Capaian wilayah **$< 50\%$**. Memerlukan intervensi langsung dan pemberitahuan massal ke pengurus cabang setempat.
 
 ### Tema Brand & Palet Warna Default Sistem (Teal Standard):

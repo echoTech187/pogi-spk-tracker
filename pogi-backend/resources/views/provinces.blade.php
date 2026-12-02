@@ -261,11 +261,11 @@
             let barColor = 'bg-[#16b3ac]';
 
             if (p.completionRate >= 85) {
-              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Terpenuhi (Aman)</span>';
-              barColor = 'bg-[#eab308]';
-            } else if (p.completionRate >= 50) {
-              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#16b3ac] border border-emerald-200">Hampir Memenuhi</span>';
+              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">Terpenuhi (Aman)</span>';
               barColor = 'bg-[#16a34a]';
+            } else if (p.completionRate >= 50) {
+              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Hampir Memenuhi</span>';
+              barColor = 'bg-[#eab308]';
             } else {
               statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-200">Sangat Kurang (&lt;50%)</span>';
               barColor = 'bg-[#dc2626]';
@@ -308,11 +308,11 @@
             let barColor = 'bg-[#16b3ac]';
 
             if (p.completionRate >= 85) {
-              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0 whitespace-nowrap self-start">Terpenuhi (Aman)</span>';
-              barColor = 'bg-[#eab308]';
-            } else if (p.completionRate >= 50) {
-              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#16b3ac] border border-emerald-200 shrink-0 whitespace-nowrap self-start">Hampir Memenuhi</span>';
+              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0 whitespace-nowrap self-start">Terpenuhi (Aman)</span>';
               barColor = 'bg-[#16a34a]';
+            } else if (p.completionRate >= 50) {
+              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0 whitespace-nowrap self-start">Hampir Memenuhi</span>';
+              barColor = 'bg-[#eab308]';
             } else {
               statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-200 shrink-0 whitespace-nowrap self-start">Sangat Kurang (&lt;50%)</span>';
               barColor = 'bg-[#dc2626]';
