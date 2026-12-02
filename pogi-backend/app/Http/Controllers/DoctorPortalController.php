@@ -266,9 +266,14 @@ class DoctorPortalController extends Controller
             ->pluck('domain')
             ->all();
 
-        $today = Carbon::today()->toDateString();
+        $now = Carbon::now();
+        $today = $now->toDateString();
+        $nowDateTime = $now->format('Y-m-d H:i:s');
         $hasRegStart = Schema::hasColumn('skp_events', 'registration_start_date');
         $hasRegEnd = Schema::hasColumn('skp_events', 'registration_end_date');
+        $hasEventTime = Schema::hasColumn('skp_events', 'event_time');
+        $endDateExpr = $hasRegEnd ? 'COALESCE(e.registration_end_date, e.event_date)' : 'e.event_date';
+
         $eventsQuery = DB::table('skp_events as e')
             ->leftJoin('event_categories as c', 'e.category_id', '=', 'c.id')
             ->select(
@@ -283,16 +288,13 @@ class DoctorPortalController extends Controller
                         ->orWhereDate('e.registration_start_date', '<=', $today);
                 });
             })
-            ->when($hasRegEnd, function ($q) use ($today) {
-                $q->where(function ($sub) use ($today) {
-                    $sub->whereRaw('COALESCE(e.registration_end_date, e.event_date) IS NULL')
-                        ->orWhereRaw('DATE(COALESCE(e.registration_end_date, e.event_date)) >= ?', [$today]);
-                });
-            }, function ($q) use ($today) {
-                $q->where(function ($sub) use ($today) {
-                    $sub->whereNull('e.event_date')
-                        ->orWhereDate('e.event_date', '>=', $today);
-                });
+            ->where(function ($sub) use ($endDateExpr, $hasEventTime, $nowDateTime, $today) {
+                $sub->whereRaw("{$endDateExpr} IS NULL");
+                if ($hasEventTime) {
+                    $sub->orWhereRaw("CONCAT(DATE({$endDateExpr}), ' ', COALESCE(e.event_time, '00:00:00')) > ?", [$nowDateTime]);
+                } else {
+                    $sub->orWhereRaw("DATE({$endDateExpr}) >= ?", [$today]);
+                }
             })
             ->orderBy('e.event_date', 'asc');
 

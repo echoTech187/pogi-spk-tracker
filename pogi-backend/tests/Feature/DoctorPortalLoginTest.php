@@ -238,6 +238,15 @@ class DoctorPortalLoginTest extends TestCase
         $openRegId = $upcomingId;
         $futureRegId = $ongoingId;
         $closedRegId = $pastId;
+        $sameDayOpenId = (string) Str::uuid();
+        $sameDayPastId = (string) Str::uuid();
+
+        $todayStr = $now->toDateString();
+        $pastMinuteToday = $now->copy()->subMinutes(2);
+        $pastTimeStr = $pastMinuteToday->toDateString() === $todayStr
+            ? $pastMinuteToday->format('H:i:s')
+            : '00:00:00';
+        $futureSameDay = $now->copy()->addHours(2);
 
         DB::table('skp_events')->insert([
             [
@@ -246,8 +255,35 @@ class DoctorPortalLoginTest extends TestCase
                 'title' => 'Event Masa Pendaftaran Sedang Dibuka Test',
                 'organizer' => 'PP POGI',
                 'event_date' => $today->copy()->addDays(15)->toDateString(),
+                'event_time' => '09:00:00',
                 'registration_start_date' => $today->copy()->subDays(2)->toDateString(),
                 'registration_end_date' => $today->copy()->addDays(5)->toDateString(),
+                'is_active' => true,
+                'credit_value' => 2.0,
+                'created_at' => $now,
+            ],
+            [
+                'id' => $sameDayOpenId,
+                'category_id' => $category->id,
+                'title' => 'Event Batas Hari Ini Jam Belum Lewat Test',
+                'organizer' => 'PP POGI',
+                'event_date' => $futureSameDay->toDateString(),
+                'event_time' => $futureSameDay->format('H:i:s'),
+                'registration_start_date' => $today->copy()->subDays(2)->toDateString(),
+                'registration_end_date' => $futureSameDay->toDateString(),
+                'is_active' => true,
+                'credit_value' => 2.0,
+                'created_at' => $now,
+            ],
+            [
+                'id' => $sameDayPastId,
+                'category_id' => $category->id,
+                'title' => 'Event Batas Hari Ini Jam Sudah Lewat Test',
+                'organizer' => 'PP POGI',
+                'event_date' => $todayStr,
+                'event_time' => $pastTimeStr,
+                'registration_start_date' => $today->copy()->subDays(2)->toDateString(),
+                'registration_end_date' => $todayStr,
                 'is_active' => true,
                 'credit_value' => 2.0,
                 'created_at' => $now,
@@ -258,6 +294,7 @@ class DoctorPortalLoginTest extends TestCase
                 'title' => 'Event Pendaftaran Belum Dibuka Test',
                 'organizer' => 'PP POGI',
                 'event_date' => $today->copy()->addDays(20)->toDateString(),
+                'event_time' => '08:00:00',
                 'registration_start_date' => $today->copy()->addDays(5)->toDateString(),
                 'registration_end_date' => $today->copy()->addDays(15)->toDateString(),
                 'is_active' => true,
@@ -270,6 +307,7 @@ class DoctorPortalLoginTest extends TestCase
                 'title' => 'Event Pendaftaran Sudah Ditutup Meski Pelaksanaan Mendatang Test',
                 'organizer' => 'PP POGI',
                 'event_date' => $today->copy()->addDays(15)->toDateString(),
+                'event_time' => '08:00:00',
                 'registration_start_date' => $today->copy()->subDays(10)->toDateString(),
                 'registration_end_date' => $today->copy()->subDay()->toDateString(),
                 'is_active' => true,
@@ -282,6 +320,7 @@ class DoctorPortalLoginTest extends TestCase
                 'title' => 'Event Nonaktif Test',
                 'organizer' => 'PP POGI',
                 'event_date' => $today->copy()->addDays(15)->toDateString(),
+                'event_time' => '08:00:00',
                 'registration_start_date' => $today->copy()->subDays(2)->toDateString(),
                 'registration_end_date' => $today->copy()->addDays(5)->toDateString(),
                 'is_active' => false,
@@ -291,39 +330,59 @@ class DoctorPortalLoginTest extends TestCase
         ]);
 
         try {
-            // 1. Doctor sees only events whose registration window is currently active on /events
+            // 1. Doctor sees only events whose registration window and execution cutoff time are still open
             $docEventsRes = $this->actingAs($doctorUser)->get('/events');
             $docEventsRes->assertStatus(200);
             $docEventIds = collect($docEventsRes->viewData('events'))->pluck('id')->all();
 
             $this->assertContains($openRegId, $docEventIds);
+            $this->assertContains($sameDayOpenId, $docEventIds);
+            $this->assertNotContains($sameDayPastId, $docEventIds);
             $this->assertNotContains($futureRegId, $docEventIds);
             $this->assertNotContains($closedRegId, $docEventIds);
             $this->assertNotContains($deactivatedId, $docEventIds);
 
-            // 2. Doctor deficit recommendations exclude future/closed/deactivated registration events
+            // 2. Doctor deficit recommendations exclude closed/past-time/future/deactivated events
             $deficitsRes = $this->actingAs($doctorUser)->get('/portal/deficits');
             $deficitsRes->assertStatus(200);
             $recIds = collect($deficitsRes->viewData('recommendedEvents'))->pluck('id')->all();
+            $this->assertNotContains($sameDayPastId, $recIds);
             $this->assertNotContains($futureRegId, $recIds);
             $this->assertNotContains($closedRegId, $recIds);
             $this->assertNotContains($deactivatedId, $recIds);
 
-            // 3. Doctor registration blocked (422) for not-yet-open, closed, or deactivated events
+            // 3. Doctor registration blocked (422) for passed time today, not-yet-open, closed, or deactivated events
+            $this->actingAs($doctorUser)->postJson("/events/{$sameDayPastId}/register")->assertStatus(422);
             $this->actingAs($doctorUser)->postJson("/events/{$futureRegId}/register")->assertStatus(422);
             $this->actingAs($doctorUser)->postJson("/events/{$closedRegId}/register")->assertStatus(422);
             $this->actingAs($doctorUser)->postJson("/events/{$deactivatedId}/register")->assertStatus(422);
 
-            // 4. Super Admin still sees all 4 events in B2B view
+            // 4. Super Admin still sees all 6 events in B2B view
             $adminEventsRes = $this->actingAs($superAdmin)->get('/events');
             $adminEventsRes->assertStatus(200);
             $adminEventIds = collect($adminEventsRes->viewData('events'))->pluck('id')->all();
             $this->assertContains($openRegId, $adminEventIds);
+            $this->assertContains($sameDayOpenId, $adminEventIds);
+            $this->assertContains($sameDayPastId, $adminEventIds);
             $this->assertContains($futureRegId, $adminEventIds);
             $this->assertContains($closedRegId, $adminEventIds);
             $this->assertContains($deactivatedId, $adminEventIds);
 
-            // 5. Manage Store & Update persist event_date, registration_start_date, and registration_end_date
+            // 5. Manage Store rejects event_date < registration_end_date (422)
+            $this->actingAs($superAdmin)->postJson('/manage/store', [
+                'entity_type' => 'event',
+                'name' => 'Simposium Invalid Tanggal Test',
+                'category_id' => $category->id,
+                'type' => $category->domain ?? 'PEMBELAJARAN',
+                'credits' => 2.0,
+                'organizer' => 'PP POGI',
+                'date' => $today->copy()->addDays(5)->toDateString(),
+                'event_time' => '09:00',
+                'registration_start_date' => $today->copy()->addDays(1)->toDateString(),
+                'registration_end_date' => $today->copy()->addDays(8)->toDateString(),
+            ])->assertStatus(422);
+
+            // 6. Manage Store & Update persist event_date, event_time, registration_start_date, and registration_end_date
             $execDateA = $today->copy()->addDays(20)->toDateString();
             $regStartA = $today->copy()->addDays(5)->toDateString();
             $regEndA = $today->copy()->addDays(15)->toDateString();
@@ -335,6 +394,7 @@ class DoctorPortalLoginTest extends TestCase
                 'credits' => 2.5,
                 'organizer' => 'PP POGI',
                 'date' => $execDateA,
+                'event_time' => '09:30',
                 'registration_start_date' => $regStartA,
                 'registration_end_date' => $regEndA,
             ]);
@@ -344,6 +404,7 @@ class DoctorPortalLoginTest extends TestCase
 
             $storedEvent = DB::table('skp_events')->where('id', $managedEventId)->first();
             $this->assertEquals($execDateA, $storedEvent->event_date);
+            $this->assertEquals('09:30:00', $storedEvent->event_time);
             $this->assertEquals($regStartA, $storedEvent->registration_start_date);
             $this->assertEquals($regEndA, $storedEvent->registration_end_date);
 
@@ -357,6 +418,7 @@ class DoctorPortalLoginTest extends TestCase
                 'credits' => 3.0,
                 'organizer' => 'PP POGI',
                 'date' => $execDateB,
+                'event_time' => '13:15',
                 'registration_start_date' => $regStartB,
                 'registration_end_date' => $regEndB,
             ]);
@@ -364,6 +426,7 @@ class DoctorPortalLoginTest extends TestCase
 
             $updatedEvent = DB::table('skp_events')->where('id', $managedEventId)->first();
             $this->assertEquals($execDateB, $updatedEvent->event_date);
+            $this->assertEquals('13:15:00', $updatedEvent->event_time);
             $this->assertEquals($regStartB, $updatedEvent->registration_start_date);
             $this->assertEquals($regEndB, $updatedEvent->registration_end_date);
         } finally {
@@ -371,6 +434,8 @@ class DoctorPortalLoginTest extends TestCase
                 $upcomingId,
                 $ongoingId,
                 $pastId,
+                $sameDayOpenId,
+                $sameDayPastId,
                 $deactivatedId,
                 $managedEventId,
             ]))->delete();

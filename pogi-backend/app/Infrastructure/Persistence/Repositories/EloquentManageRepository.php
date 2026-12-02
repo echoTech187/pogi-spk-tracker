@@ -229,14 +229,19 @@ class EloquentManageRepository
             ->get()
             ->map(function (SkpEvent $e) use ($eventCompletions) {
                 $doneCount = (int) ($eventCompletions[$e->id] ?? 0);
-                $today = Carbon::today();
+                $now = Carbon::now();
+                $today = $now->copy()->startOfDay();
                 $regStart = $e->registration_start_date ?? null;
                 $effectiveEnd = ($e->registration_end_date ?? null) ?: $e->event_date;
+                $eventTimeShort = !empty($e->event_time) ? substr((string) $e->event_time, 0, 5) : '';
+                $cutoffAt = !empty($effectiveEnd)
+                    ? Carbon::parse($effectiveEnd . ' ' . (!empty($e->event_time) ? $e->event_time : '00:00:00'))
+                    : null;
                 if (!($e->is_active ?? true)) {
                     $statusLabel = 'Nonaktif';
-                } elseif (!empty($regStart) && Carbon::parse($regStart)->gt($today)) {
+                } elseif (!empty($regStart) && Carbon::parse($regStart)->startOfDay()->gt($today)) {
                     $statusLabel = 'Belum Dibuka';
-                } elseif (!empty($effectiveEnd) && Carbon::parse($effectiveEnd)->lt($today)) {
+                } elseif ($cutoffAt && $now->gte($cutoffAt)) {
                     $statusLabel = 'Berakhir';
                 } else {
                     $statusLabel = 'Dibuka';
@@ -247,6 +252,7 @@ class EloquentManageRepository
                     'name' => $e->title,
                     'title' => $e->title,
                     'date' => $e->event_date,
+                    'event_time' => $eventTimeShort,
                     'registration_start_date' => $e->registration_start_date ?? null,
                     'registration_end_date' => $e->registration_end_date ?? null,
                     'is_active' => (bool) ($e->is_active ?? true),
@@ -489,6 +495,9 @@ class EloquentManageRepository
             if (!empty($v['registration_end_date'])) {
                 try { $regEndDate = Carbon::parse($v['registration_end_date'])->toDateString(); } catch (\Throwable $e) {}
             }
+            $eventTimeRaw = !empty($v['event_time']) ? trim((string) $v['event_time']) : null;
+            $eventTimeNorm = $eventTimeRaw ? (strlen($eventTimeRaw) === 5 ? $eventTimeRaw . ':00' : $eventTimeRaw) : null;
+            $eventTimeShort = $eventTimeNorm ? substr($eventTimeNorm, 0, 5) : '';
             $organizer = !empty($v['organizer']) ? trim($v['organizer']) : 'PP POGI';
 
             $createPayload = [
@@ -501,6 +510,9 @@ class EloquentManageRepository
                 'kemenkes_accreditation_number' => !empty($v['kemenkes_accreditation_number']) ? trim($v['kemenkes_accreditation_number']) : null,
                 'plataran_sehat_course_id' => !empty($v['plataran_sehat_course_id']) ? trim($v['plataran_sehat_course_id']) : null,
             ];
+            if (Schema::hasColumn('skp_events', 'event_time')) {
+                $createPayload['event_time'] = $eventTimeNorm;
+            }
             if (Schema::hasColumn('skp_events', 'registration_start_date')) {
                 $createPayload['registration_start_date'] = $regStartDate;
             }
@@ -518,6 +530,7 @@ class EloquentManageRepository
                 'organizer' => $organizer,
                 'category' => $catRow->name ?? (!empty($v['category']) ? $v['category'] : 'Simposium Ilmiah'),
                 'date' => $eventDate,
+                'event_time' => $eventTimeShort,
                 'registration_start_date' => $regStartDate,
                 'registration_end_date' => $regEndDate,
                 'is_active' => true,
@@ -771,6 +784,10 @@ class EloquentManageRepository
             if ($catRow) $upd['category_id'] = $catRow->id;
             if (!empty($v['date'])) {
                 try { $upd['event_date'] = Carbon::parse($v['date'])->toDateString(); } catch (\Throwable $e) {}
+            }
+            if (Schema::hasColumn('skp_events', 'event_time') && array_key_exists('event_time', $v)) {
+                $evTimeRaw = !empty($v['event_time']) ? trim((string) $v['event_time']) : null;
+                $upd['event_time'] = $evTimeRaw ? (strlen($evTimeRaw) === 5 ? $evTimeRaw . ':00' : $evTimeRaw) : null;
             }
             if (Schema::hasColumn('skp_events', 'registration_start_date') && array_key_exists('registration_start_date', $v)) {
                 $upd['registration_start_date'] = !empty($v['registration_start_date'])

@@ -68,9 +68,12 @@ class EventController extends Controller
             if (Schema::hasColumn('skp_events', 'is_active')) {
                 $eventsQuery->where('skp_events.is_active', true);
             }
-            $today = Carbon::today()->toDateString();
+            $now = Carbon::now();
+            $today = $now->toDateString();
+            $nowDateTime = $now->format('Y-m-d H:i:s');
             $hasRegStart = Schema::hasColumn('skp_events', 'registration_start_date');
             $hasRegEnd = Schema::hasColumn('skp_events', 'registration_end_date');
+            $hasEventTime = Schema::hasColumn('skp_events', 'event_time');
 
             if ($hasRegStart) {
                 $eventsQuery->where(function ($q) use ($today) {
@@ -79,17 +82,18 @@ class EventController extends Controller
                 });
             }
 
-            if ($hasRegEnd) {
-                $eventsQuery->where(function ($q) use ($today) {
-                    $q->whereRaw('COALESCE(skp_events.registration_end_date, skp_events.event_date) IS NULL')
-                        ->orWhereRaw('DATE(COALESCE(skp_events.registration_end_date, skp_events.event_date)) >= ?', [$today]);
-                });
-            } else {
-                $eventsQuery->where(function ($q) use ($today) {
-                    $q->whereNull('skp_events.event_date')
-                        ->orWhereDate('skp_events.event_date', '>=', $today);
-                });
-            }
+            $endDateExpr = $hasRegEnd
+                ? 'COALESCE(skp_events.registration_end_date, skp_events.event_date)'
+                : 'skp_events.event_date';
+
+            $eventsQuery->where(function ($q) use ($endDateExpr, $hasEventTime, $nowDateTime, $today) {
+                $q->whereRaw("{$endDateExpr} IS NULL");
+                if ($hasEventTime) {
+                    $q->orWhereRaw("CONCAT(DATE({$endDateExpr}), ' ', COALESCE(skp_events.event_time, '00:00:00')) > ?", [$nowDateTime]);
+                } else {
+                    $q->orWhereRaw("DATE({$endDateExpr}) >= ?", [$today]);
+                }
+            });
             $eventsQuery->orderBy('skp_events.event_date', 'asc');
         } else {
             $eventsQuery->orderBy('skp_events.event_date', 'desc');
@@ -137,12 +141,21 @@ class EventController extends Controller
             $summaryLabel = $registeredCount > 0
                 ? "{$registeredCount} terdaftar ({$doneCount} tuntas)"
                 : '0 peserta';
-            $todayCarbon = Carbon::today();
+            $nowCarbon = Carbon::now();
+            $todayCarbon = $nowCarbon->copy()->startOfDay();
             $regStart = $e->registration_start_date ?? null;
             $effectiveEnd = ($e->registration_end_date ?? null) ?: $e->event_date;
+            $eventTimeStr = !empty($e->event_time) ? substr((string) $e->event_time, 0, 5) : null;
+            $cutoffAt = !empty($effectiveEnd)
+                ? Carbon::parse($effectiveEnd . ' ' . (!empty($e->event_time) ? $e->event_time : '00:00:00'))
+                : null;
             $isRegOpen = (bool) ($e->is_active ?? true)
-                && (empty($regStart) || Carbon::parse($regStart)->lte($todayCarbon))
-                && (empty($effectiveEnd) || Carbon::parse($effectiveEnd)->gte($todayCarbon));
+                && (empty($regStart) || Carbon::parse($regStart)->startOfDay()->lte($todayCarbon))
+                && (!$cutoffAt || $nowCarbon->lt($cutoffAt));
+            $dateText = $e->event_date ? Carbon::parse($e->event_date)->format('d M Y') : '-';
+            if ($dateText !== '-' && $eventTimeStr) {
+                $dateText .= ' • ' . $eventTimeStr . ' WIB';
+            }
             return [
                 'id' => (string) $e->id,
                 'title' => $e->title,
@@ -150,7 +163,8 @@ class EventController extends Controller
                 'category' => $e->category_name ?: 'Simposium',
                 'credits' => (float) $e->credit_value,
                 'creditsDisplay' => (string) $e->credit_value,
-                'date' => $e->event_date ? Carbon::parse($e->event_date)->format('d M Y') : '-',
+                'date' => $dateText,
+                'eventTime' => $eventTimeStr,
                 'registrationStartDate' => $regStart,
                 'registrationEndDate' => $e->registration_end_date ?? null,
                 'venue' => $e->organizer ?: 'PP POGI / Daring',
@@ -241,12 +255,16 @@ class EventController extends Controller
             ], 404);
         }
 
-        $todayCarbon = Carbon::today();
+        $now = Carbon::now();
+        $todayCarbon = $now->copy()->startOfDay();
         $regStart = $event->registration_start_date ?? null;
         $effectiveEnd = ($event->registration_end_date ?? null) ?: $event->event_date;
+        $cutoffAt = !empty($effectiveEnd)
+            ? Carbon::parse($effectiveEnd . ' ' . (!empty($event->event_time) ? $event->event_time : '00:00:00'))
+            : null;
         $isInactive = (isset($event->is_active) && !$event->is_active)
-            || (!empty($regStart) && Carbon::parse($regStart)->gt($todayCarbon))
-            || (!empty($effectiveEnd) && Carbon::parse($effectiveEnd)->lt($todayCarbon));
+            || (!empty($regStart) && Carbon::parse($regStart)->startOfDay()->gt($todayCarbon))
+            || ($cutoffAt && $now->gte($cutoffAt));
 
         if ($isInactive) {
             return response()->json([
