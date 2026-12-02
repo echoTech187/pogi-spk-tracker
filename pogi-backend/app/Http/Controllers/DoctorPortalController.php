@@ -267,7 +267,8 @@ class DoctorPortalController extends Controller
             ->all();
 
         $today = Carbon::today()->toDateString();
-        $hasEndDate = Schema::hasColumn('skp_events', 'end_date');
+        $hasRegStart = Schema::hasColumn('skp_events', 'registration_start_date');
+        $hasRegEnd = Schema::hasColumn('skp_events', 'registration_end_date');
         $eventsQuery = DB::table('skp_events as e')
             ->leftJoin('event_categories as c', 'e.category_id', '=', 'c.id')
             ->select(
@@ -276,10 +277,16 @@ class DoctorPortalController extends Controller
                 'c.domain as category_domain'
             )
             ->when(Schema::hasColumn('skp_events', 'is_active'), fn($q) => $q->where('e.is_active', true))
-            ->when($hasEndDate, function ($q) use ($today) {
+            ->when($hasRegStart, function ($q) use ($today) {
                 $q->where(function ($sub) use ($today) {
-                    $sub->whereRaw('COALESCE(e.end_date, e.event_date) IS NULL')
-                        ->orWhereRaw('DATE(COALESCE(e.end_date, e.event_date)) >= ?', [$today]);
+                    $sub->whereNull('e.registration_start_date')
+                        ->orWhereDate('e.registration_start_date', '<=', $today);
+                });
+            })
+            ->when($hasRegEnd, function ($q) use ($today) {
+                $q->where(function ($sub) use ($today) {
+                    $sub->whereRaw('COALESCE(e.registration_end_date, e.event_date) IS NULL')
+                        ->orWhereRaw('DATE(COALESCE(e.registration_end_date, e.event_date)) >= ?', [$today]);
                 });
             }, function ($q) use ($today) {
                 $q->where(function ($sub) use ($today) {

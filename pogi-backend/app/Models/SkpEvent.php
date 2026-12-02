@@ -21,6 +21,8 @@ class SkpEvent extends Model
         'title',
         'organizer',
         'event_date',
+        'registration_start_date',
+        'registration_end_date',
         'end_date',
         'is_active',
         'credit_value',

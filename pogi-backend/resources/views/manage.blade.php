@@ -1411,8 +1411,9 @@
           'Ranah SKP': ev.type || 'Pembelajaran',
           'Kategori Kegiatan': ev.category || '-',
           'Nilai Kredit SKP': Number(ev.credits || ev.credit_value || 0),
-          'Tanggal Mulai': ev.start_date || ev.date || ev.event_date || '-',
-          'Tanggal Berakhir': ev.end_date || ev.start_date || ev.date || ev.event_date || '-',
+          'Tanggal Pelaksanaan': ev.date || ev.event_date || '-',
+          'Tanggal Mulai Pendaftaran': ev.registration_start_date || '-',
+          'Tanggal Berakhir Pendaftaran': ev.registration_end_date || '-',
           'Penyelenggara': ev.organizer || 'PP POGI',
           'No Akreditasi Kemenkes': ev.kemenkes_accreditation_number || '-',
           'Course ID Plataran Sehat': ev.plataran_sehat_course_id || '-',
@@ -3240,7 +3241,8 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             ${uiDetailCard('corporate_fare', 'Penyelenggara', item.organizer || 'PP POGI')}
-            ${uiDetailCard('calendar_month', 'Periode Pelaksanaan', (item.start_date || item.date || '-') + (item.end_date && item.end_date !== (item.start_date || item.date) ? ' s/d ' + item.end_date : ''))}
+            ${uiDetailCard('calendar_month', 'Tanggal Pelaksanaan', item.date || '-')}
+            ${uiDetailCard('event_available', 'Masa Pendaftaran', (item.registration_start_date || item.registration_end_date) ? ((item.registration_start_date || '-') + ' s/d ' + (item.registration_end_date || '-')) : 'Sesuai Tanggal Pelaksanaan')}
             ${uiDetailCard('verified', 'No. Akreditasi Kemenkes', item.kemenkes_accreditation_number || '-', true, true)}
             ${uiDetailCard('school', 'ID Course Plataran Sehat', item.plataran_sehat_course_id || '-', true, true)}
           </div>
@@ -3712,10 +3714,13 @@
             </div>
           `) +
           uiSection('verified', 'Jadwal & Akreditasi Kemenkes', `
-            <div>${uiField('Penyelenggara', true, `<input required type="text" id="editEvOrg" value="${item.organizer || 'PP POGI'}" class="${UI_INPUT}" />`)}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>${uiField('Tanggal Mulai', true, `<input required type="date" id="editEvStartDate" value="${item.start_date || item.date || ''}" class="${UI_INPUT}" />`)}</div>
-              <div>${uiField('Tanggal Berakhir', true, `<input required type="date" id="editEvEndDate" value="${item.end_date || item.start_date || item.date || ''}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Penyelenggara', true, `<input required type="text" id="editEvOrg" value="${item.organizer || 'PP POGI'}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Tanggal Pelaksanaan', true, `<input required type="date" id="editEvDate" value="${item.date || ''}" class="${UI_INPUT}" />`)}</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>${uiField('Tanggal Mulai Pendaftaran', false, `<input type="date" id="editEvRegStart" value="${item.registration_start_date || ''}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Tanggal Berakhir Pendaftaran', false, `<input type="date" id="editEvRegEnd" value="${item.registration_end_date || ''}" class="${UI_INPUT}" />`)}</div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>${uiField('No. Akreditasi Kemenkes', false, `<input type="text" id="editEvAcc" value="${item.kemenkes_accreditation_number || ''}" class="${UI_INPUT} font-mono" />`)}</div>
@@ -4001,10 +4006,11 @@
           const catSel = document.getElementById('editEvCatId');
           const selectedOpt = catSel?.options[catSel.selectedIndex];
           const catDomain = selectedOpt?.getAttribute('data-domain') || evList[evIdx].type || 'PEMBELAJARAN';
-          const evStartDate = document.getElementById('editEvStartDate').value;
-          const evEndDate = document.getElementById('editEvEndDate').value;
-          if (evStartDate && evEndDate && evEndDate < evStartDate) {
-            showToast('Tanggal berakhir tidak boleh sebelum tanggal mulai.', 'warning');
+          const evDate = document.getElementById('editEvDate').value;
+          const regStart = document.getElementById('editEvRegStart').value || null;
+          const regEnd = document.getElementById('editEvRegEnd').value || null;
+          if (regStart && regEnd && regEnd < regStart) {
+            showToast('Tanggal berakhir pendaftaran tidak boleh sebelum tanggal mulai pendaftaran.', 'warning');
             return;
           }
           const payload = {
@@ -4013,9 +4019,9 @@
             type: catDomain,
             credits: document.getElementById('editEvCredits').value,
             organizer: document.getElementById('editEvOrg').value,
-            date: evStartDate,
-            start_date: evStartDate,
-            end_date: evEndDate,
+            date: evDate,
+            registration_start_date: regStart,
+            registration_end_date: regEnd,
             kemenkes_accreditation_number: document.getElementById('editEvAcc').value,
             plataran_sehat_course_id: document.getElementById('editEvPlataran').value
           };
@@ -4242,10 +4248,13 @@
             </div>
           `) +
           uiSection('verified', 'Jadwal & Akreditasi Kemenkes', `
-            <div>${uiField('Penyelenggara', true, `<input required type="text" id="addEvOrg" value="PP POGI" class="${UI_INPUT}" />`)}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>${uiField('Tanggal Mulai', true, `<input required type="date" id="addEvStartDate" value="${todayStr}" class="${UI_INPUT}" />`)}</div>
-              <div>${uiField('Tanggal Berakhir', true, `<input required type="date" id="addEvEndDate" value="${todayStr}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Penyelenggara', true, `<input required type="text" id="addEvOrg" value="PP POGI" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Tanggal Pelaksanaan', true, `<input required type="date" id="addEvDate" value="${todayStr}" class="${UI_INPUT}" />`)}</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>${uiField('Tanggal Mulai Pendaftaran', false, `<input type="date" id="addEvRegStart" value="${todayStr}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Tanggal Berakhir Pendaftaran', false, `<input type="date" id="addEvRegEnd" value="${todayStr}" class="${UI_INPUT}" />`)}</div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>${uiField('No. Akreditasi Kemenkes', false, `<input type="text" id="addEvAcc" placeholder="Nomor SKP Kemenkes" class="${UI_INPUT} font-mono" />`)}</div>
@@ -4420,10 +4429,11 @@
       } else if (currentTab === 'event') {
         const catSel = document.getElementById('addEvCatId');
         const selectedOpt = catSel?.options[catSel.selectedIndex];
-        const evStartDate = document.getElementById('addEvStartDate').value;
-        const evEndDate = document.getElementById('addEvEndDate').value;
-        if (evStartDate && evEndDate && evEndDate < evStartDate) {
-          showToast('Tanggal berakhir tidak boleh sebelum tanggal mulai.', 'warning');
+        const evDate = document.getElementById('addEvDate').value;
+        const regStart = document.getElementById('addEvRegStart').value || null;
+        const regEnd = document.getElementById('addEvRegEnd').value || null;
+        if (regStart && regEnd && regEnd < regStart) {
+          showToast('Tanggal berakhir pendaftaran tidak boleh sebelum tanggal mulai pendaftaran.', 'warning');
           return;
         }
         payload.name = document.getElementById('addEvName').value;
@@ -4431,9 +4441,9 @@
         payload.type = selectedOpt?.getAttribute('data-domain') || 'PEMBELAJARAN';
         payload.credits = document.getElementById('addEvCredits').value;
         payload.organizer = document.getElementById('addEvOrg').value;
-        payload.date = evStartDate;
-        payload.start_date = evStartDate;
-        payload.end_date = evEndDate;
+        payload.date = evDate;
+        payload.registration_start_date = regStart;
+        payload.registration_end_date = regEnd;
         payload.kemenkes_accreditation_number = document.getElementById('addEvAcc').value;
         payload.plataran_sehat_course_id = document.getElementById('addEvPlataran').value;
       } else if (currentTab === 'category') {
