@@ -191,7 +191,7 @@ class LiveDatabaseSsrTest extends TestCase
                 ->getJson("/doctors/{$firstDoc['id']}/workspace")
                 ->assertStatus(200)
                 ->assertJsonPath('success', true)
-                ->assertJsonStructure(['entries', 'documents', 'pending_items', 'last_kemenkes_check', 'last_followup', 'admin_logs', 'peers']);
+                ->assertJsonStructure(['entries', 'documents', 'pending_items', 'last_kemenkes_check', 'last_followup', 'admin_logs', 'my_recent_logs', 'peers']);
 
             $followRes = $this->actingAs($superAdmin)->postJson('/dashboard/send-follow-up', [
                 'doctor_id' => $firstDoc['id'],

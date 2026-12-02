@@ -1642,32 +1642,64 @@ class DoctorController extends Controller
             ->orderByDesc('created_at')
             ->first();
 
+        $formatActionLabel = static function (?string $raw): string {
+            $rawAction = strtoupper((string) ($raw ?? ''));
+            return match ($rawAction) {
+                'KEMENKES_SYNC_SESSION', 'KEMENKES_PORTAL_ACCESS', 'KEMENKES_ACCESS' => 'Pengecekan Portal SATUSEHAT',
+                'VERIFY_DOCTOR_CREDITS' => 'Verifikasi Kredit SKP',
+                'DOCUMENT_VERIFIED', 'VERIFY_DOCUMENT_INLINE' => 'Berkas SKP Disetujui',
+                'DOCUMENT_REJECTED', 'REJECT_DOCUMENT_INLINE' => 'Berkas SKP Ditolak',
+                'UPLOAD_DOCUMENT' => 'Unggah Berkas SKP',
+                'REASSIGN_DOCTOR_PIC' => 'Penugasan Pengelola (PIC)',
+                default => $raw
+                    ? ucwords(strtolower(str_replace('_', ' ', $raw)))
+                    : 'Tindakan Pengelola',
+            };
+        };
+
         $adminLogs = DB::table('verifier_performance_logs as vpl')
             ->leftJoin('users as u', 'vpl.verifier_user_id', '=', 'u.id')
             ->where('vpl.doctor_id', $id)
             ->select('vpl.action_type', 'vpl.created_at', 'u.full_name as actor_name')
             ->orderByDesc('vpl.created_at')
-            ->limit(5)
+            ->limit(15)
             ->get()
-            ->map(function ($l) {
-                $rawAction = strtoupper((string) ($l->action_type ?? ''));
-                $actionLabel = match ($rawAction) {
-                    'KEMENKES_SYNC_SESSION', 'KEMENKES_PORTAL_ACCESS', 'KEMENKES_ACCESS' => 'Pengecekan Portal SATUSEHAT',
-                    'VERIFY_DOCTOR_CREDITS' => 'Verifikasi Kredit SKP',
-                    'DOCUMENT_VERIFIED', 'VERIFY_DOCUMENT_INLINE' => 'Berkas SKP Disetujui',
-                    'DOCUMENT_REJECTED', 'REJECT_DOCUMENT_INLINE' => 'Berkas SKP Ditolak',
-                    'UPLOAD_DOCUMENT' => 'Unggah Berkas SKP',
-                    'REASSIGN_DOCTOR_PIC' => 'Penugasan Pengelola (PIC)',
-                    default => $l->action_type
-                        ? ucwords(strtolower(str_replace('_', ' ', $l->action_type)))
-                        : 'Aktivitas Admin',
-                };
-                return [
-                    'action' => $actionLabel,
-                    'actor' => $l->actor_name ?: 'Admin POGI',
-                    'date' => $l->created_at ? Carbon::parse($l->created_at)->format('d M Y, H:i') : '-',
-                ];
-            });
+            ->map(fn($l) => [
+                'action' => $formatActionLabel($l->action_type),
+                'actor' => $l->actor_name ?: 'Admin POGI',
+                'date' => $l->created_at ? Carbon::parse($l->created_at)->format('d M Y, H:i') : '-',
+            ]);
+
+        $authUser = Auth::user();
+        $myRecentQuery = DB::table('verifier_performance_logs as vpl')
+            ->leftJoin('users as u', 'vpl.verifier_user_id', '=', 'u.id')
+            ->leftJoin('doctors as doc', 'vpl.doctor_id', '=', 'doc.id')
+            ->select(
+                'vpl.doctor_id',
+                'vpl.action_type',
+                'vpl.created_at',
+                'u.full_name as actor_name',
+                'doc.full_name as doctor_name'
+            );
+
+        if ($authUser) {
+            $myOwnCount = (clone $myRecentQuery)->where('vpl.verifier_user_id', $authUser->id)->count();
+            if ($myOwnCount > 0 || !in_array(strtoupper((string) ($authUser->role instanceof SystemRole ? $authUser->role->value : $authUser->role)), ['SUPER_ADMIN', 'ADMIN_PUSAT'], true)) {
+                $myRecentQuery->where('vpl.verifier_user_id', $authUser->id);
+            }
+        }
+
+        $myRecentLogs = $myRecentQuery
+            ->orderByDesc('vpl.created_at')
+            ->limit(25)
+            ->get()
+            ->map(fn($l) => [
+                'doctor_id' => $l->doctor_id,
+                'doctor_name' => $l->doctor_name ?: 'Anggota POGI',
+                'action' => $formatActionLabel($l->action_type),
+                'actor' => $l->actor_name ?: 'Admin POGI',
+                'date' => $l->created_at ? Carbon::parse($l->created_at)->format('d M Y, H:i') : '-',
+            ]);
 
         return response()->json([
             'success' => true,
@@ -1683,6 +1715,7 @@ class DoctorController extends Controller
                 'status' => $latestFollowUp->status,
             ] : null,
             'admin_logs' => $adminLogs,
+            'my_recent_logs' => $myRecentLogs,
             'sip_application' => $latestSipApp ? [
                 'code' => $latestSipApp->application_code,
                 'stage' => $latestSipApp->stage,

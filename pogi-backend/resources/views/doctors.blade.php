@@ -315,48 +315,44 @@
         <!-- Active Canvas -->
         <div id="workspaceActiveContent" class="rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden bg-gradient-to-br from-emerald-50/45 via-white to-amber-50/30 flex-1 flex flex-col">
 
-          <!-- 1. TOP COMMAND PILL BAR -->
-          <div class="px-4 sm:px-5 py-3 border-b border-slate-200/70 bg-white/80 backdrop-blur-xs flex items-center justify-between gap-2 flex-wrap">
-            <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3.5 py-1.5 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white text-[11px] font-bold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
-              <span class="material-symbols-outlined text-sm">open_in_new</span>
-              <span>Buka Portofolio Lengkap</span>
-            </button>
-            <button type="button" onclick="refreshSelectedWorkspace()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
-              <span class="material-symbols-outlined text-sm">refresh</span>
-              <span>Muat Ulang</span>
-            </button>
-          </div>
-
-          <!-- 2. COMPACT DOCTOR HEADER + 3-RANAH PROGRESS STRIP -->
+          <!-- COMPACT DOCTOR HEADER + 3-RANAH PROGRESS STRIP -->
           <div class="p-4 sm:p-5 space-y-4 flex-1">
             <div class="space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-3.5 min-w-0">
-                  <div id="wsAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-emerald-700 text-white font-black text-lg flex items-center justify-center shadow-sm shrink-0 leading-none select-none">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <div id="wsAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-emerald-700 text-white font-black text-base flex items-center justify-center shadow-sm shrink-0 leading-none select-none">
                     DR
                   </div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <h2 id="wsDoctorName" class="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate max-w-md">-</h2>
-                      <span id="wsStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black border whitespace-nowrap">-</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <h2 id="wsDoctorName" class="text-base sm:text-lg font-black text-slate-900 tracking-tight truncate min-w-0">-</h2>
+                      <span id="wsStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black border whitespace-nowrap shrink-0">-</span>
                     </div>
-                    <div class="flex items-center gap-2 flex-wrap mt-1 text-[11px] text-slate-500 font-semibold">
-                      <span id="wsPogiId" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-mono text-slate-700 whitespace-nowrap">#POGI</span>
-                      <span class="text-slate-300">&bull;</span>
-                      <span id="wsMetaBranch" class="font-bold text-slate-700 truncate">-</span>
-                      <span class="text-slate-300">&bull;</span>
-                      <span id="wsBottomHospital" class="truncate">-</span>
+                    <div class="flex items-center gap-1.5 min-w-0 mt-1 text-[11px] text-slate-500 font-semibold whitespace-nowrap overflow-hidden">
+                      <span id="wsPogiId" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-mono text-slate-700 shrink-0">#POGI</span>
+                      <span class="text-slate-300 shrink-0">&bull;</span>
+                      <span id="wsMetaBranch" class="font-bold text-slate-700 truncate max-w-[160px] sm:max-w-[210px]">-</span>
+                      <span class="text-slate-300 shrink-0">&bull;</span>
+                      <span id="wsBottomHospital" class="truncate flex-1 min-w-0">-</span>
                     </div>
                   </div>
                 </div>
-                <div class="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white border border-slate-200/80 shrink-0">
-                  <div class="text-right">
-                    <div class="text-[10px] font-bold text-slate-400 uppercase">Total Capaian</div>
-                    <div id="wsGaugeCredits" class="text-xs font-black font-mono text-slate-900">0 / 160 SKP</div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-white border border-slate-200/80 shrink-0">
+                    <div class="text-right">
+                      <div class="text-[10px] font-bold text-slate-400 uppercase leading-none">Total Capaian</div>
+                      <div id="wsGaugeCredits" class="text-xs font-black font-mono text-slate-900 mt-0.5">0 / 160 SKP</div>
+                    </div>
+                    <div id="wsGaugePctBadge" class="w-9 h-9 rounded-full bg-[#16b3ac] text-white font-mono font-black text-[11px] flex items-center justify-center shrink-0">
+                      0%
+                    </div>
                   </div>
-                  <div id="wsGaugePctBadge" class="w-11 h-11 rounded-full bg-[#16b3ac] text-white font-mono font-black text-xs flex items-center justify-center shrink-0">
-                    0%
-                  </div>
+                  <button type="button" onclick="openSelectedDoctorFullDetail()" title="Buka Portofolio Lengkap" class="w-9 h-9 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white flex items-center justify-center shadow-2xs transition cursor-pointer shrink-0">
+                    <span class="material-symbols-outlined text-base">open_in_new</span>
+                  </button>
+                  <button type="button" onclick="refreshSelectedWorkspace()" title="Muat Ulang Data" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 flex items-center justify-center transition cursor-pointer shrink-0">
+                    <span class="material-symbols-outlined text-base">refresh</span>
+                  </button>
                 </div>
               </div>
 
@@ -527,11 +523,18 @@
                 </div>
 
                 <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between space-y-2.5 text-xs">
-                  <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h3 class="text-[13px] font-black text-slate-900">Riwayat Tindakan Pengelola</h3>
-                    <span class="material-symbols-outlined text-slate-400 text-base">history</span>
+                    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 text-[10px] font-bold">
+                      <button type="button" id="wsLogsScope-all" onclick="switchAdminLogsScope('all')" class="px-2 py-0.5 rounded-md bg-white text-[#16b3ac] shadow-2xs transition cursor-pointer">
+                        Semua Anggota
+                      </button>
+                      <button type="button" id="wsLogsScope-doctor" onclick="switchAdminLogsScope('doctor')" class="px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer">
+                        Dokter Ini
+                      </button>
+                    </div>
                   </div>
-                  <div id="wsAdminLogsList" class="space-y-2 text-[11px] flex-1">
+                  <div id="wsAdminLogsList" class="space-y-2 text-[11px] flex-1 max-h-60 overflow-y-auto pr-0.5">
                     <div class="text-slate-400 py-3 text-center">Memuat riwayat tindakan...</div>
                   </div>
                 </div>
@@ -1392,6 +1395,10 @@
       return raw || '-';
     }
 
+    function invalidateWorkspaceCache() {
+      Object.keys(workspaceCache).forEach(k => { delete workspaceCache[k]; });
+    }
+
     function bumpMyActionCounters() {
       ['myActionsTodayCount', 'myActionsMonthCount'].forEach(elId => {
         const el = document.getElementById(elId);
@@ -1432,20 +1439,26 @@
       if (activeEl) activeEl.classList.remove('hidden');
 
       const stats = calculateDoctorStats(doc);
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      const setTxt = (id, val, withTitle = false) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.innerText = val;
+          if (withTitle) el.title = val;
+        }
+      };
 
       setTxt('wsAvatar', doc.initials || 'DR');
-      setTxt('wsDoctorName', doc.name || '-');
+      setTxt('wsDoctorName', doc.name || '-', true);
       setTxt('wsPogiId', doc.pogiId || '#POGI');
-      setTxt('wsMetaBranch', doc.branch || '-');
-      setTxt('wsBottomHospital', doc.hospital || '-');
+      setTxt('wsMetaBranch', doc.branch || '-', true);
+      setTxt('wsBottomHospital', doc.hospital || '-', true);
       setTxt('wsMetaPic', doc.assignedTo || 'Belum Ditentukan');
       setTxt('wsProcessSub', `${doc.currentYearLabel || 'Tahun ke-5'} (${doc.remainingMonthsLabel || 'Aktif'})`);
 
       const statusBadge = document.getElementById('wsStatusBadge');
       if (statusBadge) {
         statusBadge.innerText = stats.isComplete ? 'Memenuhi Syarat (160 SKP)' : 'Belum Terpenuhi';
-        statusBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-black border whitespace-nowrap ${stats.isComplete ? 'bg-emerald-50 text-[#16b3ac] border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`;
+        statusBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-black border whitespace-nowrap shrink-0 ${stats.isComplete ? 'bg-emerald-50 text-[#16b3ac] border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`;
       }
 
       // Header Compact Score Summary
@@ -1453,7 +1466,7 @@
       const pctBadgeEl = document.getElementById('wsGaugePctBadge');
       if (pctBadgeEl) {
         pctBadgeEl.innerText = `${stats.pct}%`;
-        pctBadgeEl.className = `w-11 h-11 rounded-full text-white font-mono font-black text-xs flex items-center justify-center shrink-0 ${stats.isComplete ? 'bg-[#16b3ac]' : (stats.pct >= 75 ? 'bg-emerald-600' : (stats.pct >= 45 ? 'bg-amber-500' : 'bg-rose-500'))}`;
+        pctBadgeEl.className = `w-9 h-9 rounded-full text-white font-mono font-black text-[11px] flex items-center justify-center shrink-0 ${stats.isComplete ? 'bg-[#16b3ac]' : (stats.pct >= 75 ? 'bg-emerald-600' : (stats.pct >= 45 ? 'bg-amber-500' : 'bg-rose-500'))}`;
       }
 
       // 5-Stage Compliance Stepper
@@ -1622,11 +1635,61 @@
       }
     }
 
+    let activeAdminLogsScope = 'all';
+
+    function switchAdminLogsScope(scope) {
+      activeAdminLogsScope = scope === 'doctor' ? 'doctor' : 'all';
+      const btnAll = document.getElementById('wsLogsScope-all');
+      const btnDoc = document.getElementById('wsLogsScope-doctor');
+      if (btnAll && btnDoc) {
+        const activeCls = 'px-2 py-0.5 rounded-md bg-white text-[#16b3ac] shadow-2xs transition cursor-pointer';
+        const idleCls = 'px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer';
+        btnAll.className = activeAdminLogsScope === 'all' ? activeCls : idleCls;
+        btnDoc.className = activeAdminLogsScope === 'doctor' ? activeCls : idleCls;
+      }
+      if (selectedDoctorId && workspaceCache[selectedDoctorId]) {
+        renderAdminLogsPanel(workspaceCache[selectedDoctorId]);
+      }
+    }
+
+    function renderAdminLogsPanel(data) {
+      const logsEl = document.getElementById('wsAdminLogsList');
+      if (!logsEl || !data) return;
+      const isAll = activeAdminLogsScope === 'all';
+      const items = isAll
+        ? (Array.isArray(data.my_recent_logs) ? data.my_recent_logs : [])
+        : (Array.isArray(data.admin_logs) ? data.admin_logs : []);
+
+      if (items.length === 0) {
+        logsEl.innerHTML = isAll
+          ? '<div class="text-slate-400 py-3 text-center">Belum ada catatan tindakan pengelola.</div>'
+          : '<div class="text-slate-400 py-3 text-center">Belum ada catatan tindakan pengelola untuk anggota ini.</div>';
+        return;
+      }
+
+      logsEl.innerHTML = items.map(log => {
+        const clickAttr = isAll && log.doctor_id
+          ? `onclick="selectWorkspaceDoctor('${escapeHtml(log.doctor_id)}')" class="p-2 rounded-xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/70 flex items-center justify-between gap-2 cursor-pointer transition"`
+          : `class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2"`;
+        const subText = isAll && log.doctor_name
+          ? `${escapeHtml(log.doctor_name)} &bull; ${escapeHtml(log.actor)}`
+          : `Oleh: ${escapeHtml(log.actor)}`;
+        return `
+          <div ${clickAttr}>
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${escapeHtml(log.action)}</div>
+              <div class="text-[10px] text-slate-500 truncate">${subText}</div>
+            </div>
+            <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(log.date)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
     function applyWorkspaceRemoteData(docId, data) {
       const entries = Array.isArray(data.entries) ? data.entries : [];
       const docs = Array.isArray(data.documents) ? data.documents : [];
       const pendingItems = Array.isArray(data.pending_items) ? data.pending_items : [];
-      const adminLogs = Array.isArray(data.admin_logs) ? data.admin_logs : [];
       const sipApp = data.sip_application || null;
 
       // Step 1: Inline Verification Queue
@@ -1708,20 +1771,7 @@
       }
 
       // Bottom Right: Riwayat Tindakan Pengelola
-      const logsEl = document.getElementById('wsAdminLogsList');
-      if (logsEl) {
-        logsEl.innerHTML = adminLogs.length === 0
-          ? '<div class="text-slate-400 py-3 text-center">Belum ada catatan tindakan pengelola untuk anggota ini.</div>'
-          : adminLogs.map(log => `
-              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="font-bold text-slate-800 truncate">${escapeHtml(log.action)}</div>
-                  <div class="text-[10px] text-slate-400 truncate">Oleh: ${escapeHtml(log.actor)}</div>
-                </div>
-                <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(log.date)}</span>
-              </div>
-            `).join('');
-      }
+      renderAdminLogsPanel(data);
 
       const fullTimelineEl = document.getElementById('wsFullTimelineContainer');
       if (fullTimelineEl) {
@@ -1790,7 +1840,7 @@
           bumpMyActionCounters();
           const kemEl = document.getElementById('wsStep2KemenkesTime');
           if (kemEl) kemEl.innerText = data.timestamp ? `${data.timestamp} (Baru diperiksa)` : 'Baru saja diperiksa';
-          delete workspaceCache[doc.id];
+          invalidateWorkspaceCache();
           loadWorkspaceLazyData(doc.id, true);
           if (typeof showToast === 'function') showToast(`Pemeriksaan SATUSEHAT untuk ${doc.name} telah dicatat.`, 'success');
         }
@@ -1859,7 +1909,7 @@
           doc.pendingCredits = Number((Number(doc.pendingCredits || 0) + skpValue).toFixed(1));
           doc.lastActivity = 'Baru saja diunggah';
           bumpMyActionCounters();
-          delete workspaceCache[doc.id];
+          invalidateWorkspaceCache();
           closeQuickUploadModal();
           renderAdminWorkAgenda();
           applyDoctorFilters();
@@ -1904,7 +1954,7 @@
           bumpMyActionCounters();
           const fEl = document.getElementById('wsStep3LastFollowup');
           if (fEl) fEl.innerText = 'Baru saja dijadwalkan';
-          delete workspaceCache[doc.id];
+          invalidateWorkspaceCache();
           loadWorkspaceLazyData(doc.id, true);
           if (typeof showToast === 'function') showToast(`Pengingat untuk ${doc.name} telah dijadwalkan.`, 'success');
         } else {
@@ -2209,7 +2259,7 @@
           doc.rawStatus = data.data.rawStatus || doc.rawStatus;
           doc.lastActivity = 'Baru saja diverifikasi';
         }
-        delete workspaceCache[doctorId];
+        invalidateWorkspaceCache();
         bumpMyActionCounters();
         renderAdminWorkAgenda();
         applyDoctorFilters();
