@@ -705,24 +705,6 @@
           <p class="text-[10px] text-slate-400 mt-1">Masukkan URL Google Drive folder dokter atau file PDF sertifikat/logbook.</p>
         </div>
 
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Pilih Dokumen PDF Lokal <span class="text-slate-400 font-normal">(Opsional jika sudah ada tautan Drive)</span></label>
-          <input type="file" id="realDocFileInput" accept="application/pdf,.pdf" class="hidden"
-            onchange="handleDocFileSelected(this)" />
-          <div id="dropZoneContainer" onclick="document.getElementById('realDocFileInput').click()"
-            class="p-3.5 rounded-xl border-2 border-dashed border-slate-300 text-center hover:bg-emerald-50/50 hover:border-emerald-600 transition cursor-pointer space-y-1.5">
-            <span id="dropZoneIcon" class="material-symbols-outlined text-2xl text-emerald-700">upload_file</span>
-            <div id="dropZoneTitle" class="text-[11px] font-bold text-slate-800">Klik untuk memilih file PDF dari komputer</div>
-            <div class="pt-0.5">
-              <span
-                class="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-slate-300 rounded-lg text-[10px] font-bold text-slate-700 shadow-2xs hover:bg-slate-100">
-                <span class="material-symbols-outlined text-xs text-emerald-700">folder_open</span>
-                <span>Pilih Berkas PDF...</span>
-              </span>
-            </div>
-          </div>
-        </div>
-
         <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
           <strong>Perhatian:</strong> Berkas, tautan Google Drive, dan nilai SKP akan tersimpan di penyimpanan cloud internal sistem Energi Cipta. Admin akan melakukan pengecekan kelengkapan sebelum mengunggah manual ke portal Kemenkes.
         </div>
@@ -1039,26 +1021,6 @@
         renderDoctorDetails(activeDoctor);
         updateInteractiveFilterUI();
         renderDoctorRepositoryAndDetector(activeDoctor.id);
-      }
-
-      const dz = document.getElementById('dropZoneContainer');
-      if (dz) {
-        dz.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          dz.classList.add('border-emerald-500', 'bg-emerald-50/70');
-        });
-        dz.addEventListener('dragleave', () => {
-          dz.classList.remove('border-emerald-500', 'bg-emerald-50/70');
-        });
-        dz.addEventListener('drop', (e) => {
-          e.preventDefault();
-          dz.classList.remove('border-emerald-500', 'bg-emerald-50/70');
-          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-            const fileInput = document.getElementById('realDocFileInput');
-            fileInput.files = e.dataTransfer.files;
-            handleDocFileSelected(fileInput);
-          }
-        });
       }
 
       if (requestedTab === 'repository' || requestedTab === 'detector') {
@@ -2316,57 +2278,6 @@
       }
     }
 
-    let selectedUploadFile = null;
-
-    function handleDocFileSelected(input) {
-      if (input.files && input.files[0]) {
-        const file = input.files[0];
-        selectedUploadFile = file;
-
-        const sizeStr = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
-        const filenameInput = document.getElementById('newDocFilename');
-        if (filenameInput) {
-          filenameInput.value = file.name;
-        }
-
-        // Auto-detect Ranah / Category from Filename
-        const lowerName = file.name.toLowerCase();
-        const catSelect = document.getElementById('newDocCategory');
-        if (catSelect) {
-          if (lowerName.includes('usg') || lowerName.includes('workshop') || lowerName.includes('webinar') || lowerName.includes('simposium') || lowerName.includes('seminar') || lowerName.includes('pembelajaran')) {
-            catSelect.value = 'Pembelajaran';
-          } else if (lowerName.includes('baksos') || lowerName.includes('serviks') || lowerName.includes('iva') || lowerName.includes('penyuluhan') || lowerName.includes('kia') || lowerName.includes('pengabdian')) {
-            catSelect.value = 'Pengabdian';
-          } else if (lowerName.includes('ponek') || lowerName.includes('bedah') || lowerName.includes('sc') || lowerName.includes('poli') || lowerName.includes('pelayanan') || lowerName.includes('logbook')) {
-            catSelect.value = 'Pelayanan';
-          } else if (lowerName.includes('str') || lowerName.includes('sip') || lowerName.includes('administrasi') || lowerName.includes('rekomendasi')) {
-            catSelect.value = 'Administrasi';
-          }
-        }
-
-        const icon = document.getElementById('dropZoneIcon');
-        const title = document.getElementById('dropZoneTitle');
-        const subtitle = document.getElementById('dropZoneSubtitle');
-        const container = document.getElementById('dropZoneContainer');
-
-        if (container) {
-          container.className = 'p-4 rounded-xl border-2 border-dashed border-emerald-500 bg-emerald-50/70 text-center transition cursor-pointer space-y-1';
-        }
-        if (icon) {
-          icon.className = 'material-symbols-outlined text-3xl text-[#16b3ac]';
-          icon.innerText = 'task';
-        }
-        if (title) {
-          title.className = 'text-[11px] font-black text-[#16b3ac] flex items-center justify-center gap-1';
-          title.innerHTML = `<span>File Terpilih: <strong>${file.name}</strong></span>`;
-        }
-        if (subtitle) {
-          subtitle.className = 'text-[10px] text-emerald-700 font-semibold';
-          subtitle.innerHTML = `Ukuran: ${sizeStr} &bull; Valid PDF &bull; <span class="underline hover:text-emerald-900">Klik untuk mengganti</span>`;
-        }
-      }
-    }
-
     // Keyboard navigation (ESC to close modals)
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -2387,7 +2298,6 @@
     let currentFulfillingDocReq = null;
 
     function openUploadDoctorDocModal(targetCategory, targetTitle, targetCode) {
-      selectedUploadFile = null;
       currentFulfillingDocReq = targetCode ? {
         code: targetCode,
         title: targetTitle || 'Dokumen Wajib',
@@ -2438,25 +2348,6 @@
       const driveInput = document.getElementById('newDocDriveUrl');
       if (driveInput) driveInput.value = '';
 
-      const container = document.getElementById('dropZoneContainer');
-      const icon = document.getElementById('dropZoneIcon');
-      const title = document.getElementById('dropZoneTitle');
-      const subtitle = document.getElementById('dropZoneSubtitle');
-
-      if (container) container.className = 'p-3.5 rounded-xl border-2 border-dashed border-slate-300 text-center hover:bg-emerald-50/50 hover:border-emerald-600 transition cursor-pointer space-y-1.5';
-      if (icon) {
-        icon.className = 'material-symbols-outlined text-2xl text-emerald-700';
-        icon.innerText = 'upload_file';
-      }
-      if (title) {
-        title.className = 'text-[11px] font-bold text-slate-800';
-        title.innerText = 'Klik untuk memilih file PDF dari komputer';
-      }
-      if (subtitle) {
-        subtitle.className = 'text-[10px] text-slate-400';
-        subtitle.innerText = 'Maksimal ukuran file: 10 MB ';
-      }
-
       const modal = document.getElementById('uploadDoctorDocModal');
       if (modal) {
         modal.classList.remove('hidden');
@@ -2488,9 +2379,6 @@
       const driveInput = document.getElementById('newDocDriveUrl');
 
       let filename = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : '';
-      if (!filename && selectedUploadFile) {
-        filename = selectedUploadFile.name;
-      }
       if (!filename && driveInput && driveInput.value.trim()) {
         const cat = catSelect ? catSelect.value : 'Dokumen';
         filename = `Berkas_${cat}_GDrive_${Date.now().toString().slice(-4)}.pdf`;
@@ -2509,7 +2397,6 @@
         if (driveInput) driveInput.focus();
         return;
       }
-      const sizeStr = selectedUploadFile ? ((selectedUploadFile.size / (1024 * 1024)).toFixed(1) + ' MB') : 'Cloud (Drive)';
 
       if (!activeDoctor) return;
 
