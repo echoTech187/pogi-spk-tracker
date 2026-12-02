@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Doctor;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -13,7 +15,25 @@ use Illuminate\Support\Str;
 class AuthController extends Controller
 {
     /**
-     * Tampilkan halaman login resmi
+     * Resolve ID portofolio dokter dari tabel doctors untuk user berperan dokter.
+     */
+    private function resolveDoctorPortfolioId(User $user): ?string
+    {
+        $doc = DB::table('doctors')
+            ->whereNull('deleted_at')
+            ->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+                if (!empty($user->email)) {
+                    $q->orWhereRaw('LOWER(email) = ?', [strtolower(trim((string) $user->email))]);
+                }
+            })
+            ->first(['id']);
+
+        return $doc?->id ? (string) $doc->id : null;
+    }
+
+    /**
+     * Tampilkan halaman login resmi B2B (Pengurus Pusat / Cabang / Admin POGI)
      */
     public function showLoginForm()
     {
@@ -21,7 +41,8 @@ class AuthController extends Controller
             if (Auth::check()) {
                 $user = Auth::user();
                 if ($user && $user->isDoctor()) {
-                    return redirect()->route('doctors.show', ['id' => 'doc-001']);
+                    $docId = $this->resolveDoctorPortfolioId($user) ?? 'doc-001';
+                    return redirect()->route('doctors.show', ['id' => $docId]);
                 }
                 return redirect()->route('dashboard');
             }
@@ -33,7 +54,28 @@ class AuthController extends Controller
     }
 
     /**
-     * Proses autentikasi login pengguna
+     * Tampilkan halaman login khusus Portal Mandiri Dokter Sp.OG (B2C via Akun LMS Plataran Sehat)
+     */
+    public function showDoctorLoginForm()
+    {
+        try {
+            if (Auth::check()) {
+                $user = Auth::user();
+                if ($user && $user->isDoctor()) {
+                    $docId = $this->resolveDoctorPortfolioId($user);
+                    return redirect()->route('doctors.show', $docId ? ['id' => $docId] : []);
+                }
+                return redirect()->route('dashboard');
+            }
+        } catch (\Throwable $e) {
+            session()->flush();
+        }
+
+        return view('doctor-login');
+    }
+
+    /**
+     * Proses autentikasi login pengguna B2B
      */
     public function login(Request $request)
     {
@@ -99,7 +141,8 @@ class AuthController extends Controller
 
         // 6. Arahkan pengguna berdasarkan peran resmi (Role-based redirection)
         if ($user->isDoctor()) {
-            return redirect()->route('doctors.show', ['id' => 'doc-001'])
+            $docId = $this->resolveDoctorPortfolioId($user) ?? 'doc-001';
+            return redirect()->route('doctors.show', ['id' => $docId])
                 ->with('success', 'Selamat datang di Portal Mandiri Dokter Sp.OG: ' . $user->name);
         }
 
@@ -108,15 +151,170 @@ class AuthController extends Controller
     }
 
     /**
+     * Proses autentikasi khusus Dokter Sp.OG (B2C SSO dengan Kredensial LMS Plataran Sehat).
+     * Mendukung pencarian via No. HP/WhatsApp, Nomor STR, Email, atau Username LMS.
+     */
+    public function doctorLogin(Request $request)
+    {
+        $credentials = $request->validate([
+            'identifier' => ['required', 'string', 'max:150'],
+            'password'   => ['required', 'string', 'max:255'],
+        ], [
+            'identifier.required' => 'Masukkan No. HP, Nomor STR, Email, atau Username LMS Anda.',
+            'password.required'   => 'Masukkan Kata Sandi LMS Plataran Sehat Anda.',
+        ]);
+
+        $rawIdentifier = trim($credentials['identifier']);
+        $password = $credentials['password'];
+        $lowerIdentifier = strtolower($rawIdentifier);
+
+        // Proteksi Brute-force (Rate Limiting: Maks 5 percobaan per menit)
+        $throttleKey = Str::transliterate('doctor_login|' . $lowerIdentifier . '|' . $request->ip());
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return back()->withErrors([
+                'identifier' => 'Terlalu banyak percobaan masuk yang gagal. Silakan coba kembali dalam ' . $seconds . ' detik.',
+            ])->withInput($request->only('identifier'));
+        }
+
+        // Normalisasi nomor HP / WhatsApp dan Nomor STR agar fleksibel saat diketik dokter
+        $digitsOnly = preg_replace('/\D+/', '', $rawIdentifier) ?? '';
+        $phoneCandidates = [];
+        if (strlen($digitsOnly) >= 7) {
+            if (str_starts_with($digitsOnly, '0')) {
+                $intl = '62' . substr($digitsOnly, 1);
+                $local = $digitsOnly;
+            } elseif (str_starts_with($digitsOnly, '62')) {
+                $intl = $digitsOnly;
+                $local = '0' . substr($digitsOnly, 2);
+            } else {
+                $intl = '62' . $digitsOnly;
+                $local = '0' . $digitsOnly;
+            }
+            $phoneCandidates = array_values(array_unique([
+                '+' . $intl,
+                $intl,
+                $local,
+                $digitsOnly,
+            ]));
+        }
+
+        $strStripped = preg_replace('/[^a-zA-Z0-9]/', '', $rawIdentifier) ?? '';
+
+        $doctor = Doctor::whereNull('deleted_at')
+            ->where(function ($q) use ($rawIdentifier, $lowerIdentifier, $phoneCandidates, $strStripped) {
+                $q->whereRaw('LOWER(email) = ?', [$lowerIdentifier])
+                  ->orWhereRaw('LOWER(plataran_sehat_username) = ?', [$lowerIdentifier])
+                  ->orWhere('str_number', $rawIdentifier);
+
+                if (strlen($strStripped) >= 6) {
+                    $q->orWhereRaw("REPLACE(REPLACE(REPLACE(COALESCE(str_number, ''), '.', ''), '-', ''), ' ', '') = ?", [$strStripped]);
+                }
+
+                if (!empty($phoneCandidates)) {
+                    $q->orWhereIn('whatsapp_number', $phoneCandidates);
+                    $q->orWhereRaw("REPLACE(REPLACE(REPLACE(COALESCE(whatsapp_number, ''), '+', ''), '-', ''), ' ', '') IN (" . implode(',', array_fill(0, count($phoneCandidates), '?')) . ')', array_map(
+                        fn($p) => ltrim($p, '+'),
+                        $phoneCandidates
+                    ));
+                }
+            })
+            ->first();
+
+        if (!$doctor) {
+            RateLimiter::hit($throttleKey, 60);
+            return back()->withErrors([
+                'identifier' => 'Data Dokter tidak ditemukan. Pastikan No. HP, Nomor STR, Email, atau Username LMS Anda terdaftar di POGI.',
+            ])->withInput($request->only('identifier'));
+        }
+
+        // Verifikasi Kata Sandi LMS Plataran Sehat (tersimpan terenkripsi AES-256 di DB)
+        $storedLmsPass = trim((string) ($doctor->plataran_sehat_pass_encrypted ?? ''));
+        if ($storedLmsPass === '') {
+            return back()->withErrors([
+                'password' => 'Akun LMS Plataran Sehat untuk dokter ini belum diatur oleh Admin POGI. Silakan hubungi Pengurus Cabang/Admin PIC Anda.',
+            ])->withInput($request->only('identifier'));
+        }
+
+        if (!hash_equals($storedLmsPass, $password)) {
+            RateLimiter::hit($throttleKey, 60);
+            return back()->withErrors([
+                'password' => 'Kata sandi LMS Plataran Sehat yang Anda masukkan tidak sesuai.',
+            ])->withInput($request->only('identifier'));
+        }
+
+        // Resolve atau buat akun User (USER_DOKTER) yang terhubung ke profil Dokter ini
+        $portalUser = null;
+        if (!empty($doctor->user_id)) {
+            $portalUser = User::find($doctor->user_id);
+        }
+
+        if (!$portalUser && !empty($doctor->email)) {
+            $candidate = User::where('email', strtolower(trim((string) $doctor->email)))->first();
+            if ($candidate && $candidate->isDoctor()) {
+                $portalUser = $candidate;
+            }
+        }
+
+        if (!$portalUser) {
+            $rawEmail = strtolower(trim((string) ($doctor->email ?? '')));
+            $emailTakenByAdmin = $rawEmail === '' || User::where('email', $rawEmail)->exists();
+            $portalEmail = $emailTakenByAdmin
+                ? ('dokter.' . substr((string) $doctor->id, 0, 8) . '@portal.pogi.or.id')
+                : $rawEmail;
+
+            $portalUser = User::create([
+                'id'             => (string) Str::uuid(),
+                'role'           => 'DOKTER',
+                'full_name'      => $doctor->full_name,
+                'email'          => $portalEmail,
+                'phone_number'   => $doctor->whatsapp_number,
+                'password_hash'  => Hash::make($storedLmsPass),
+                'branch_id'      => $doctor->branch_id,
+                'is_active'      => true,
+                'account_status' => 'ACTIVE',
+            ]);
+        }
+
+        // Pastikan profil doctors terikat ke user_id & cek status keaktifan
+        if ($doctor->user_id !== $portalUser->id) {
+            $doctor->user_id = $portalUser->id;
+            $doctor->save();
+        }
+
+        $accStatus = strtoupper((string) ($portalUser->account_status ?? ($portalUser->is_active ? 'ACTIVE' : 'INACTIVE')));
+        if ($accStatus === 'BLOCK' || $accStatus !== 'ACTIVE' || !$portalUser->is_active) {
+            return back()->withErrors([
+                'identifier' => 'Akun Portal Dokter Anda sedang dinonaktifkan. Silakan hubungi Pengurus Pusat/Cabang POGI.',
+            ])->withInput($request->only('identifier'));
+        }
+
+        RateLimiter::clear($throttleKey);
+
+        Auth::login($portalUser, $request->boolean('remember'));
+        $request->session()->regenerate();
+
+        try {
+            $portalUser->update(['last_login_at' => now()]);
+        } catch (\Throwable $e) {}
+
+        return redirect()->route('doctors.show', ['id' => $doctor->id])
+            ->with('success', 'Selamat datang di Portal Mandiri Dokter Sp.OG: ' . $doctor->full_name);
+    }
+
+    /**
      * Logout dari sistem
      */
     public function logout(Request $request)
     {
+        $wasDoctor = Auth::user()?->isDoctor() ?? false;
+
         Auth::logout();
         $request->session()->forget(['mock_user_role', 'mock_user_name', 'mock_user_email', 'mock_user_branch_id']);
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('info', 'Anda telah berhasil keluar dari sistem POGI SKP Tracker.');
+        return redirect()->route($wasDoctor ? 'doctor.login' : 'login')
+            ->with('info', 'Anda telah berhasil keluar dari sistem POGI SKP Tracker.');
     }
 }

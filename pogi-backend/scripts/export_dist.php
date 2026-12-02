@@ -67,13 +67,18 @@ $pages = [
     'profile' => [App\Http\Controllers\ProfileController::class, 'index'],
 ];
 
-// 4. Render Login view specifically (logout temporarily, then re-login)
+// 4. Render Login & Doctor Login views specifically (logout temporarily, then re-login)
 try {
     Auth::logout();
     $loginHtml = view('login', ['errors' => new Illuminate\Support\ViewErrorBag()])->render();
     $loginHtml = preg_replace('#https?://(?:localhost|127\.0\.0\.1)(?::\d+)?/#', '/', $loginHtml);
     file_put_contents("$distDir/login.html", $loginHtml);
     echo "  [OK] login.html (" . strlen($loginHtml) . " bytes)\n";
+
+    $doctorLoginHtml = view('doctor-login', ['errors' => new Illuminate\Support\ViewErrorBag()])->render();
+    $doctorLoginHtml = preg_replace('#https?://(?:localhost|127\.0\.0\.1)(?::\d+)?/#', '/', $doctorLoginHtml);
+    file_put_contents("$distDir/doctor-login.html", $doctorLoginHtml);
+    echo "  [OK] doctor-login.html (" . strlen($doctorLoginHtml) . " bytes)\n";
 } catch (Throwable $e) {
     echo "  [FAIL] login: " . $e->getMessage() . "\n";
 }

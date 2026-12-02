@@ -105,6 +105,18 @@
             <span class="material-symbols-outlined text-base">arrow_forward</span>
           </button>
         </form>
+
+        <!-- B2C Doctor Portal Switcher -->
+        <div class="mt-5 p-3.5 rounded-2xl bg-white/15 lg:bg-teal-50/70 border border-white/25 lg:border-teal-200 flex items-center justify-between gap-3">
+          <div class="text-[11px] text-white lg:text-slate-700">
+            <span class="font-bold block lg:text-slate-900">Dokter Spesialis Obgyn (B2C)?</span>
+            <span class="opacity-90">Masuk dengan No. HP / STR / Email &amp; Akun LMS.</span>
+          </div>
+          <a href="{{ route('doctor.login') }}" class="shrink-0 px-3 py-1.5 rounded-xl bg-white hover:bg-teal-50 text-[#0f8b85] border border-white/40 lg:border-teal-200 text-[11px] font-extrabold transition shadow-2xs inline-flex items-center gap-1">
+            <span>Portal Dokter</span>
+            <span class="material-symbols-outlined text-xs">stethoscope</span>
+          </a>
+        </div>
       </div>
 
       <!-- Footer Pinned at Bottom -->

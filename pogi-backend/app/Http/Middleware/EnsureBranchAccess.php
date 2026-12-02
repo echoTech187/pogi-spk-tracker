@@ -52,9 +52,13 @@ class EnsureBranchAccess
             $doctorId = $request->input('id') ?? $request->input('doctor_id') ?? $request->route('id');
             if ($doctorId) {
                 $doctor = Doctor::find($doctorId);
-                // Jika dokter ditemukan di database dan user_id berbeda, tolak akses
-                if ($doctor && $doctor->user_id && $doctor->user_id !== $user->id) {
-                    return $this->forbiddenResponse($request, 'DOKTER', 'Pemilik Portofolio', 'Sesuai regulasi privasi data STR/SIP, dokter hanya berhak mengakses portofolio dan capaian SKP pribadi.');
+                // Jika dokter ditemukan di database dan bukan milik akun dokter yang login, tolak akses
+                if ($doctor && $doctor->user_id !== $user->id) {
+                    $emailMatch = !empty($doctor->email) && !empty($user->email)
+                        && strtolower(trim((string) $doctor->email)) === strtolower(trim((string) $user->email));
+                    if (!($doctor->user_id === null && $emailMatch)) {
+                        return $this->forbiddenResponse($request, 'DOKTER', 'Pemilik Portofolio', 'Sesuai regulasi privasi data STR/SIP, dokter hanya berhak mengakses portofolio dan capaian SKP pribadi.');
+                    }
                 }
             }
         }

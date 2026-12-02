@@ -1,0 +1,141 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Doctor;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class DoctorPortalLoginTest extends TestCase
+{
+    public function test_doctor_login_page_renders_successfully(): void
+    {
+        $response = $this->get('/doctor/login');
+
+        $response->assertStatus(200)
+            ->assertSee('Masuk Portal Dokter Sp.OG')
+            ->assertSee('No. HP / Nomor STR / Email / Username LMS')
+            ->assertSee('Kata Sandi LMS Plataran Sehat');
+    }
+
+    public function test_doctor_can_login_with_phone_str_or_email_using_lms_password_and_auto_links_user(): void
+    {
+        $docId = (string) Str::uuid();
+        $branch = DB::table('pogi_branches')->first();
+        $provinceId = $branch?->province_id ?? '31';
+        $plainLmsPass = 'PlataranSehat#2026';
+        $uniqueEmail = 'b2c.dokter.' . substr($docId, 0, 8) . '@pogi.or.id';
+        $uniqueStr = '32.73.999.2.26.' . rand(1000, 9999);
+        $uniquePhoneIntl = '+628199' . rand(1000000, 9999999);
+        $uniquePhoneLocal = '0' . substr($uniquePhoneIntl, 3);
+        $uniqueUsername = 'lms_' . substr($docId, 0, 8);
+
+        $createdUserId = null;
+
+        Doctor::create([
+            'id'                           => $docId,
+            'full_name'                    => 'dr. B2C Portal Uji, Sp.OG',
+            'specialization_title'         => 'Sp.OG',
+            'npa_pogi'                     => 'POGI-UJI-' . rand(1000, 9999),
+            'str_number'                   => $uniqueStr,
+            'email'                        => $uniqueEmail,
+            'whatsapp_number'              => $uniquePhoneIntl,
+            'branch_id'                    => $branch?->id,
+            'province_id'                  => $provinceId,
+            'plataran_sehat_username'      => $uniqueUsername,
+            'plataran_sehat_pass_encrypted' => $plainLmsPass,
+            'status'                       => 'INCOMPLETE',
+        ]);
+
+        try {
+            // 1. Login with wrong LMS password must fail
+            $badRes = $this->post('/doctor/login', [
+                'identifier' => $uniquePhoneLocal,
+                'password'   => 'SalahPassword!',
+            ]);
+            $badRes->assertSessionHasErrors('password');
+            $this->assertGuest();
+
+            // 2. Login via local HP number (08...) + LMS password auto-creates USER_DOKTER and links user_id
+            $phoneRes = $this->post('/doctor/login', [
+                'identifier' => $uniquePhoneLocal,
+                'password'   => $plainLmsPass,
+            ]);
+            $phoneRes->assertRedirect(route('doctors.show', ['id' => $docId]));
+            $this->assertAuthenticated();
+
+            $createdUserId = Doctor::find($docId)?->user_id;
+            $this->assertNotNull($createdUserId);
+            $portalUser = User::find($createdUserId);
+            $this->assertNotNull($portalUser);
+            $this->assertTrue($portalUser->isDoctor());
+
+            // Doctor can view own portfolio, forbidden from viewing another doctor's portfolio
+            $this->get('/doctor-detail?id=' . $docId)->assertStatus(200);
+            $otherDoc = DB::table('doctors')->where('id', '!=', $docId)->whereNull('deleted_at')->first();
+            if ($otherDoc) {
+                $this->get('/doctor-detail?id=' . $otherDoc->id)->assertStatus(403);
+            }
+
+            // Logout redirects back to /doctor/login
+            $logoutRes = $this->post('/logout');
+            $logoutRes->assertRedirect(route('doctor.login'));
+            $this->assertGuest();
+
+            // 3. Login via Nomor STR (without dots/with dots) + LMS password
+            $strRes = $this->post('/doctor/login', [
+                'identifier' => $uniqueStr,
+                'password'   => $plainLmsPass,
+            ]);
+            $strRes->assertRedirect(route('doctors.show', ['id' => $docId]));
+            $this->assertAuthenticatedAs($portalUser);
+            $this->post('/logout');
+
+            // 4. Login via Email + LMS password
+            $emailRes = $this->post('/doctor/login', [
+                'identifier' => $uniqueEmail,
+                'password'   => $plainLmsPass,
+            ]);
+            $emailRes->assertRedirect(route('doctors.show', ['id' => $docId]));
+            $this->assertAuthenticatedAs($portalUser);
+        } finally {
+            DB::table('doctor_skp_periods')->where('doctor_id', $docId)->delete();
+            DB::table('doctors')->where('id', $docId)->delete();
+            if ($createdUserId) {
+                DB::table('users')->where('id', $createdUserId)->delete();
+            }
+        }
+    }
+
+    public function test_doctor_without_lms_password_cannot_login(): void
+    {
+        $docId = (string) Str::uuid();
+        $branch = DB::table('pogi_branches')->first();
+        $uniqueEmail = 'nolms.' . substr($docId, 0, 8) . '@pogi.or.id';
+
+        Doctor::create([
+            'id'                   => $docId,
+            'full_name'            => 'dr. Belum Ada LMS, Sp.OG',
+            'specialization_title' => 'Sp.OG',
+            'npa_pogi'             => 'POGI-NOLMS-' . rand(100, 999),
+            'str_number'           => '32.73.999.2.26.' . rand(1000, 9999),
+            'email'                => $uniqueEmail,
+            'branch_id'            => $branch?->id,
+            'province_id'          => $branch?->province_id ?? '31',
+            'status'               => 'INCOMPLETE',
+        ]);
+
+        try {
+            $res = $this->post('/doctor/login', [
+                'identifier' => $uniqueEmail,
+                'password'   => 'AnyPass123',
+            ]);
+            $res->assertSessionHasErrors('password');
+            $this->assertGuest();
+        } finally {
+            DB::table('doctors')->where('id', $docId)->delete();
+        }
+    }
+}

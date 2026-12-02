@@ -324,10 +324,15 @@ class DoctorController extends Controller
         $doctorId = $request->query('id');
 
         // Jika dokter yang login, arahkan ke data dirinya sendiri
-        if ($user && in_array($user->role, ['USER_DOKTER', 'DOKTER'])) {
+        if ($user && $user->isDoctor()) {
             $selfDoc = DB::table('doctors')
-                ->where('user_id', $user->id)
-                ->orWhere('email', $user->email)
+                ->whereNull('deleted_at')
+                ->where(function ($q) use ($user) {
+                    $q->where('user_id', $user->id);
+                    if (!empty($user->email)) {
+                        $q->orWhereRaw('LOWER(email) = ?', [strtolower(trim((string) $user->email))]);
+                    }
+                })
                 ->first();
             if ($selfDoc) {
                 $doctorId = $selfDoc->id;

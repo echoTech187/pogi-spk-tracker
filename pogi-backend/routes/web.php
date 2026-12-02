@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\Route;
 // =========================================================================
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:15,1')->name('login.post');
+Route::get('/doctor/login', [AuthController::class, 'showDoctorLoginForm'])->name('doctor.login');
+Route::post('/doctor/login', [AuthController::class, 'doctorLogin'])->middleware('throttle:15,1')->name('doctor.login.post');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/switch-role', [AuthController::class, 'switchRole'])->middleware(['auth', 'role:SUPER_ADMIN'])->name('switch-role');
 
