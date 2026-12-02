@@ -104,17 +104,11 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
     <div>
       <label class="block font-bold text-slate-700 mb-1.5">Periode Mulai SKP <span class="text-rose-500 font-extrabold">*</span></label>
-      <div class="relative">
-        <input id="{{ $prefix }}PeriodStart" type="text" required value="1 Jan 2026" placeholder="1 Jan 2026" class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
-        <span class="material-symbols-outlined text-slate-400 text-[18px] absolute left-2.5 top-2.5 pointer-events-none">calendar_today</span>
-      </div>
+      <input id="{{ $prefix }}PeriodStart" type="date" required value="2026-01-01" onchange="window.syncDoctorPeriodEnd && window.syncDoctorPeriodEnd('{{ $prefix }}')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
     </div>
     <div>
       <label class="block font-bold text-slate-700 mb-1.5">Periode Berakhir SKP <span class="text-rose-500 font-extrabold">*</span></label>
-      <div class="relative">
-        <input id="{{ $prefix }}PeriodEnd" type="text" required value="31 Des 2030" placeholder="31 Des 2030" class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
-        <span class="material-symbols-outlined text-slate-400 text-[18px] absolute left-2.5 top-2.5 pointer-events-none">calendar_today</span>
-      </div>
+      <input id="{{ $prefix }}PeriodEnd" type="date" required value="2030-12-31" min="2026-01-01" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
     </div>
   </div>
 </div>
@@ -190,6 +184,52 @@
     if (window.jQuery && $.fn && $.fn.select2) {
       $(instEl).val(instEl.value).trigger('change.select2');
     }
+  };
+
+  window.normalizeToIsoDate = function (val, fallback = '2026-01-01') {
+    const raw = String(val || '').trim();
+    if (!raw || raw === '-') return fallback;
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.substring(0, 10);
+
+    const monthMap = {
+      jan: '01', januari: '01', february: '02', feb: '02', februari: '02',
+      mar: '03', maret: '03', apr: '04', april: '04', may: '05', mei: '05',
+      jun: '06', juni: '06', jul: '07', juli: '07', aug: '08', agu: '08', agustus: '08',
+      sep: '09', sept: '09', september: '09', oct: '10', okt: '10', oktober: '10',
+      nov: '11', november: '11', dec: '12', des: '12', desember: '12'
+    };
+    const m = raw.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+    if (m) {
+      const mm = monthMap[m[2].toLowerCase()];
+      if (mm) {
+        return `${m[3]}-${mm}-${m[1].padStart(2, '0')}`;
+      }
+    }
+    const parsed = new Date(raw);
+    if (!isNaN(parsed.getTime())) {
+      const y = parsed.getFullYear();
+      const mo = String(parsed.getMonth() + 1).padStart(2, '0');
+      const d = String(parsed.getDate()).padStart(2, '0');
+      return `${y}-${mo}-${d}`;
+    }
+    return fallback;
+  };
+
+  window.syncDoctorPeriodEnd = function (prefix) {
+    const startEl = document.getElementById(prefix + 'PeriodStart');
+    const endEl = document.getElementById(prefix + 'PeriodEnd');
+    if (!startEl || !endEl || !startEl.value) return;
+
+    endEl.min = startEl.value;
+    const parts = startEl.value.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return;
+
+    const dt = new Date(Date.UTC(parts[0] + 5, parts[1] - 1, parts[2]));
+    dt.setUTCDate(dt.getUTCDate() - 1);
+    const y = dt.getUTCFullYear();
+    const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(dt.getUTCDate()).padStart(2, '0');
+    endEl.value = `${y}-${m}-${d}`;
   };
 
   document.addEventListener('DOMContentLoaded', function () {

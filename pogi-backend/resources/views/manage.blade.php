@@ -3605,8 +3605,9 @@
         if (!docModal) return;
 
         const isDocActive = (item.is_active === true || item.status === 'Active' || item.status === 'ACTIVE' || item.status === 'Aktif' || item.raw_status === 'ACTIVE');
-        const pStart = item.period_start || '1 Jan 2026';
-        const pEnd = item.period_end || '31 Des 2030';
+        const toIso = (val, fb) => (typeof window.normalizeToIsoDate === 'function' ? window.normalizeToIsoDate(val, fb) : (val || fb));
+        const pStart = toIso(item.period_start, '2026-01-01');
+        const pEnd = toIso(item.period_end, '2030-12-31');
 
         const tEl = document.getElementById('manageDoctorEditModalTitle');
         if (tEl) tEl.innerText = 'Edit Data Dokter: ' + (item.name || '');
@@ -3653,7 +3654,11 @@
         const elEmail = document.getElementById('editDocEmail'); if (elEmail) elEmail.value = item.email || '';
         const elStatus = document.getElementById('editDocStatus'); if (elStatus) elStatus.value = isDocActive ? 'ACTIVE' : 'INACTIVE';
         const elPStart = document.getElementById('editDocPeriodStart'); if (elPStart) elPStart.value = pStart;
-        const elPEnd = document.getElementById('editDocPeriodEnd'); if (elPEnd) elPEnd.value = pEnd;
+        const elPEnd = document.getElementById('editDocPeriodEnd');
+        if (elPEnd) {
+          elPEnd.min = pStart;
+          elPEnd.value = pEnd;
+        }
         const elUser = document.getElementById('editDocPlataranUser'); if (elUser) elUser.value = item.plataran_sehat_username || '';
         const elPass = document.getElementById('editDocPlataranPass'); if (elPass) elPass.value = item.plataran_sehat_password || item.plataran_sehat_pass_encrypted || '';
 
@@ -4173,8 +4178,12 @@
         }
         const elEmail = document.getElementById('addDocEmail'); if (elEmail) elEmail.value = '';
         const elStatus = document.getElementById('addDocStatus'); if (elStatus) elStatus.value = 'ACTIVE';
-        const elPStart = document.getElementById('addDocPeriodStart'); if (elPStart) elPStart.value = '1 Jan 2026';
-        const elPEnd = document.getElementById('addDocPeriodEnd'); if (elPEnd) elPEnd.value = '31 Des 2030';
+        const elPStart = document.getElementById('addDocPeriodStart'); if (elPStart) elPStart.value = '2026-01-01';
+        const elPEnd = document.getElementById('addDocPeriodEnd');
+        if (elPEnd) {
+          elPEnd.min = '2026-01-01';
+          elPEnd.value = '2030-12-31';
+        }
         const elUser = document.getElementById('addDocPlataranUser'); if (elUser) elUser.value = '';
         const elPass = document.getElementById('addDocPlataranPass'); if (elPass) elPass.value = '';
 
@@ -4372,8 +4381,8 @@
         payload.email = email;
         payload.status = status;
         payload.is_active = (status === 'ACTIVE');
-        payload.period_start = document.getElementById('addDocPeriodStart')?.value || '1 Jan 2026';
-        payload.period_end = document.getElementById('addDocPeriodEnd')?.value || '31 Des 2030';
+        payload.period_start = document.getElementById('addDocPeriodStart')?.value || '2026-01-01';
+        payload.period_end = document.getElementById('addDocPeriodEnd')?.value || '2030-12-31';
         payload.plataran_sehat_username = document.getElementById('addDocPlataranUser')?.value || null;
         payload.plataran_sehat_password = document.getElementById('addDocPlataranPass')?.value || null;
         payload.specialization_title = 'Sp.OG';

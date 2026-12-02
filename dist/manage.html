@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="pFka1tXK4pyxlm7zvdC8QL30vwbSivPXuaAFLRQy">
+  <meta name="csrf-token" content="GSuJcVxRrHzRI3UnTu98ITgrHzt9PiSRttb0I2fp">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -1046,7 +1046,7 @@
         </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="pFka1tXK4pyxlm7zvdC8QL30vwbSivPXuaAFLRQy" autocomplete="off">
+          <input type="hidden" name="_token" value="GSuJcVxRrHzRI3UnTu98ITgrHzt9PiSRttb0I2fp" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -1612,17 +1612,11 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
     <div>
       <label class="block font-bold text-slate-700 mb-1.5">Periode Mulai SKP <span class="text-rose-500 font-extrabold">*</span></label>
-      <div class="relative">
-        <input id="addDocPeriodStart" type="text" required value="1 Jan 2026" placeholder="1 Jan 2026" class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
-        <span class="material-symbols-outlined text-slate-400 text-[18px] absolute left-2.5 top-2.5 pointer-events-none">calendar_today</span>
-      </div>
+      <input id="addDocPeriodStart" type="date" required value="2026-01-01" onchange="window.syncDoctorPeriodEnd && window.syncDoctorPeriodEnd('addDoc')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
     </div>
     <div>
       <label class="block font-bold text-slate-700 mb-1.5">Periode Berakhir SKP <span class="text-rose-500 font-extrabold">*</span></label>
-      <div class="relative">
-        <input id="addDocPeriodEnd" type="text" required value="31 Des 2030" placeholder="31 Des 2030" class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
-        <span class="material-symbols-outlined text-slate-400 text-[18px] absolute left-2.5 top-2.5 pointer-events-none">calendar_today</span>
-      </div>
+      <input id="addDocPeriodEnd" type="date" required value="2030-12-31" min="2026-01-01" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
     </div>
   </div>
 </div>
@@ -1697,6 +1691,52 @@
     if (window.jQuery && $.fn && $.fn.select2) {
       $(instEl).val(instEl.value).trigger('change.select2');
     }
+  };
+
+  window.normalizeToIsoDate = function (val, fallback = '2026-01-01') {
+    const raw = String(val || '').trim();
+    if (!raw || raw === '-') return fallback;
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.substring(0, 10);
+
+    const monthMap = {
+      jan: '01', januari: '01', february: '02', feb: '02', februari: '02',
+      mar: '03', maret: '03', apr: '04', april: '04', may: '05', mei: '05',
+      jun: '06', juni: '06', jul: '07', juli: '07', aug: '08', agu: '08', agustus: '08',
+      sep: '09', sept: '09', september: '09', oct: '10', okt: '10', oktober: '10',
+      nov: '11', november: '11', dec: '12', des: '12', desember: '12'
+    };
+    const m = raw.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+    if (m) {
+      const mm = monthMap[m[2].toLowerCase()];
+      if (mm) {
+        return `${m[3]}-${mm}-${m[1].padStart(2, '0')}`;
+      }
+    }
+    const parsed = new Date(raw);
+    if (!isNaN(parsed.getTime())) {
+      const y = parsed.getFullYear();
+      const mo = String(parsed.getMonth() + 1).padStart(2, '0');
+      const d = String(parsed.getDate()).padStart(2, '0');
+      return `${y}-${mo}-${d}`;
+    }
+    return fallback;
+  };
+
+  window.syncDoctorPeriodEnd = function (prefix) {
+    const startEl = document.getElementById(prefix + 'PeriodStart');
+    const endEl = document.getElementById(prefix + 'PeriodEnd');
+    if (!startEl || !endEl || !startEl.value) return;
+
+    endEl.min = startEl.value;
+    const parts = startEl.value.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return;
+
+    const dt = new Date(Date.UTC(parts[0] + 5, parts[1] - 1, parts[2]));
+    dt.setUTCDate(dt.getUTCDate() - 1);
+    const y = dt.getUTCFullYear();
+    const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(dt.getUTCDate()).padStart(2, '0');
+    endEl.value = `${y}-${m}-${d}`;
   };
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -1956,17 +1996,11 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
     <div>
       <label class="block font-bold text-slate-700 mb-1.5">Periode Mulai SKP <span class="text-rose-500 font-extrabold">*</span></label>
-      <div class="relative">
-        <input id="editDocPeriodStart" type="text" required value="1 Jan 2026" placeholder="1 Jan 2026" class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
-        <span class="material-symbols-outlined text-slate-400 text-[18px] absolute left-2.5 top-2.5 pointer-events-none">calendar_today</span>
-      </div>
+      <input id="editDocPeriodStart" type="date" required value="2026-01-01" onchange="window.syncDoctorPeriodEnd && window.syncDoctorPeriodEnd('editDoc')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
     </div>
     <div>
       <label class="block font-bold text-slate-700 mb-1.5">Periode Berakhir SKP <span class="text-rose-500 font-extrabold">*</span></label>
-      <div class="relative">
-        <input id="editDocPeriodEnd" type="text" required value="31 Des 2030" placeholder="31 Des 2030" class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
-        <span class="material-symbols-outlined text-slate-400 text-[18px] absolute left-2.5 top-2.5 pointer-events-none">calendar_today</span>
-      </div>
+      <input id="editDocPeriodEnd" type="date" required value="2030-12-31" min="2026-01-01" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
     </div>
   </div>
 </div>
@@ -2957,7 +2991,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'pFka1tXK4pyxlm7zvdC8QL30vwbSivPXuaAFLRQy';
+      const token = document.querySelector('input[name="_token"]')?.value || 'GSuJcVxRrHzRI3UnTu98ITgrHzt9PiSRttb0I2fp';
 
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,
@@ -4628,8 +4662,9 @@
         if (!docModal) return;
 
         const isDocActive = (item.is_active === true || item.status === 'Active' || item.status === 'ACTIVE' || item.status === 'Aktif' || item.raw_status === 'ACTIVE');
-        const pStart = item.period_start || '1 Jan 2026';
-        const pEnd = item.period_end || '31 Des 2030';
+        const toIso = (val, fb) => (typeof window.normalizeToIsoDate === 'function' ? window.normalizeToIsoDate(val, fb) : (val || fb));
+        const pStart = toIso(item.period_start, '2026-01-01');
+        const pEnd = toIso(item.period_end, '2030-12-31');
 
         const tEl = document.getElementById('manageDoctorEditModalTitle');
         if (tEl) tEl.innerText = 'Edit Data Dokter: ' + (item.name || '');
@@ -4676,7 +4711,11 @@
         const elEmail = document.getElementById('editDocEmail'); if (elEmail) elEmail.value = item.email || '';
         const elStatus = document.getElementById('editDocStatus'); if (elStatus) elStatus.value = isDocActive ? 'ACTIVE' : 'INACTIVE';
         const elPStart = document.getElementById('editDocPeriodStart'); if (elPStart) elPStart.value = pStart;
-        const elPEnd = document.getElementById('editDocPeriodEnd'); if (elPEnd) elPEnd.value = pEnd;
+        const elPEnd = document.getElementById('editDocPeriodEnd');
+        if (elPEnd) {
+          elPEnd.min = pStart;
+          elPEnd.value = pEnd;
+        }
         const elUser = document.getElementById('editDocPlataranUser'); if (elUser) elUser.value = item.plataran_sehat_username || '';
         const elPass = document.getElementById('editDocPlataranPass'); if (elPass) elPass.value = item.plataran_sehat_password || item.plataran_sehat_pass_encrypted || '';
 
@@ -5196,8 +5235,12 @@
         }
         const elEmail = document.getElementById('addDocEmail'); if (elEmail) elEmail.value = '';
         const elStatus = document.getElementById('addDocStatus'); if (elStatus) elStatus.value = 'ACTIVE';
-        const elPStart = document.getElementById('addDocPeriodStart'); if (elPStart) elPStart.value = '1 Jan 2026';
-        const elPEnd = document.getElementById('addDocPeriodEnd'); if (elPEnd) elPEnd.value = '31 Des 2030';
+        const elPStart = document.getElementById('addDocPeriodStart'); if (elPStart) elPStart.value = '2026-01-01';
+        const elPEnd = document.getElementById('addDocPeriodEnd');
+        if (elPEnd) {
+          elPEnd.min = '2026-01-01';
+          elPEnd.value = '2030-12-31';
+        }
         const elUser = document.getElementById('addDocPlataranUser'); if (elUser) elUser.value = '';
         const elPass = document.getElementById('addDocPlataranPass'); if (elPass) elPass.value = '';
 
@@ -5395,8 +5438,8 @@
         payload.email = email;
         payload.status = status;
         payload.is_active = (status === 'ACTIVE');
-        payload.period_start = document.getElementById('addDocPeriodStart')?.value || '1 Jan 2026';
-        payload.period_end = document.getElementById('addDocPeriodEnd')?.value || '31 Des 2030';
+        payload.period_start = document.getElementById('addDocPeriodStart')?.value || '2026-01-01';
+        payload.period_end = document.getElementById('addDocPeriodEnd')?.value || '2030-12-31';
         payload.plataran_sehat_username = document.getElementById('addDocPlataranUser')?.value || null;
         payload.plataran_sehat_password = document.getElementById('addDocPlataranPass')?.value || null;
         payload.specialization_title = 'Sp.OG';

@@ -2543,8 +2543,8 @@
       const inst = instSel ? (instSel.options?.[instSel.selectedIndex]?.text || instSel.value || '-') : '-';
       const email = (document.getElementById('newDocEmail')?.value || '').trim();
       const status = document.getElementById('newDocStatus')?.value || 'ACTIVE';
-      const periodStart = (document.getElementById('newDocPeriodStart')?.value || '1 Jan 2026').trim();
-      const periodEnd = (document.getElementById('newDocPeriodEnd')?.value || '31 Des 2030').trim();
+      const periodStart = (document.getElementById('newDocPeriodStart')?.value || '2026-01-01').trim();
+      const periodEnd = (document.getElementById('newDocPeriodEnd')?.value || '2030-12-31').trim();
       const lmsUser = (document.getElementById('newDocPlataranUser')?.value || document.getElementById('newDocLmsUsername')?.value || '').trim();
       const lmsPass = (document.getElementById('newDocPlataranPass')?.value || document.getElementById('newDocLmsPassword')?.value || '').trim();
       const assignedTo = (document.getElementById('newDocAssignedTo') ? document.getElementById('newDocAssignedTo').value : 'Anna');
