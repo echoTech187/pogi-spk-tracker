@@ -523,16 +523,9 @@
                 </div>
 
                 <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between space-y-2.5 text-xs">
-                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center justify-between gap-2">
                     <h3 class="text-[13px] font-black text-slate-900">Riwayat Tindakan Pengelola</h3>
-                    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 text-[10px] font-bold">
-                      <button type="button" id="wsLogsScope-all" onclick="switchAdminLogsScope('all')" class="px-2 py-0.5 rounded-md bg-white text-[#16b3ac] shadow-2xs transition cursor-pointer">
-                        Semua Anggota
-                      </button>
-                      <button type="button" id="wsLogsScope-doctor" onclick="switchAdminLogsScope('doctor')" class="px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer">
-                        Dokter Ini
-                      </button>
-                    </div>
+                    <span class="material-symbols-outlined text-slate-400 text-base">history</span>
                   </div>
                   <div id="wsAdminLogsList" class="space-y-2 text-[11px] flex-1 max-h-60 overflow-y-auto pr-0.5">
                     <div class="text-slate-400 py-3 text-center">Memuat riwayat tindakan...</div>
@@ -1635,61 +1628,11 @@
       }
     }
 
-    let activeAdminLogsScope = 'all';
-
-    function switchAdminLogsScope(scope) {
-      activeAdminLogsScope = scope === 'doctor' ? 'doctor' : 'all';
-      const btnAll = document.getElementById('wsLogsScope-all');
-      const btnDoc = document.getElementById('wsLogsScope-doctor');
-      if (btnAll && btnDoc) {
-        const activeCls = 'px-2 py-0.5 rounded-md bg-white text-[#16b3ac] shadow-2xs transition cursor-pointer';
-        const idleCls = 'px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer';
-        btnAll.className = activeAdminLogsScope === 'all' ? activeCls : idleCls;
-        btnDoc.className = activeAdminLogsScope === 'doctor' ? activeCls : idleCls;
-      }
-      if (selectedDoctorId && workspaceCache[selectedDoctorId]) {
-        renderAdminLogsPanel(workspaceCache[selectedDoctorId]);
-      }
-    }
-
-    function renderAdminLogsPanel(data) {
-      const logsEl = document.getElementById('wsAdminLogsList');
-      if (!logsEl || !data) return;
-      const isAll = activeAdminLogsScope === 'all';
-      const items = isAll
-        ? (Array.isArray(data.my_recent_logs) ? data.my_recent_logs : [])
-        : (Array.isArray(data.admin_logs) ? data.admin_logs : []);
-
-      if (items.length === 0) {
-        logsEl.innerHTML = isAll
-          ? '<div class="text-slate-400 py-3 text-center">Belum ada catatan tindakan pengelola.</div>'
-          : '<div class="text-slate-400 py-3 text-center">Belum ada catatan tindakan pengelola untuk anggota ini.</div>';
-        return;
-      }
-
-      logsEl.innerHTML = items.map(log => {
-        const clickAttr = isAll && log.doctor_id
-          ? `onclick="selectWorkspaceDoctor('${escapeHtml(log.doctor_id)}')" class="p-2 rounded-xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/70 flex items-center justify-between gap-2 cursor-pointer transition"`
-          : `class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2"`;
-        const subText = isAll && log.doctor_name
-          ? `${escapeHtml(log.doctor_name)} &bull; ${escapeHtml(log.actor)}`
-          : `Oleh: ${escapeHtml(log.actor)}`;
-        return `
-          <div ${clickAttr}>
-            <div class="min-w-0">
-              <div class="font-bold text-slate-800 truncate">${escapeHtml(log.action)}</div>
-              <div class="text-[10px] text-slate-500 truncate">${subText}</div>
-            </div>
-            <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(log.date)}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
     function applyWorkspaceRemoteData(docId, data) {
       const entries = Array.isArray(data.entries) ? data.entries : [];
       const docs = Array.isArray(data.documents) ? data.documents : [];
       const pendingItems = Array.isArray(data.pending_items) ? data.pending_items : [];
+      const adminLogs = Array.isArray(data.admin_logs) ? data.admin_logs : [];
       const sipApp = data.sip_application || null;
 
       // Step 1: Inline Verification Queue
@@ -1771,7 +1714,20 @@
       }
 
       // Bottom Right: Riwayat Tindakan Pengelola
-      renderAdminLogsPanel(data);
+      const logsEl = document.getElementById('wsAdminLogsList');
+      if (logsEl) {
+        logsEl.innerHTML = adminLogs.length === 0
+          ? '<div class="text-slate-400 py-3 text-center">Belum ada catatan tindakan pengelola untuk anggota ini.</div>'
+          : adminLogs.map(log => `
+              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-800 truncate">${escapeHtml(log.action)}</div>
+                  <div class="text-[10px] text-slate-400 truncate">Oleh: ${escapeHtml(log.actor)}</div>
+                </div>
+                <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(log.date)}</span>
+              </div>
+            `).join('');
+      }
 
       const fullTimelineEl = document.getElementById('wsFullTimelineContainer');
       if (fullTimelineEl) {
