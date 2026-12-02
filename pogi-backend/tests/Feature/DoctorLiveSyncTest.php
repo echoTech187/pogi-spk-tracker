@@ -492,7 +492,34 @@ class DoctorLiveSyncTest extends TestCase
 
         $docAId = (string) \Illuminate\Support\Str::uuid();
         $docBId = (string) \Illuminate\Support\Str::uuid();
+        $instAId = (string) \Illuminate\Support\Str::uuid();
+        $instBId = (string) \Illuminate\Support\Str::uuid();
         $uniq = strtoupper(substr($docAId, 0, 6));
+
+        DB::table('institutions')->insert([
+            [
+                'id' => $instAId,
+                'province_id' => $branchA->province_id ?? '31',
+                'branch_id' => $branchA->id,
+                'code' => "INST-GSA-{$uniq}",
+                'name' => "RSUD Uji GlobalSearch {$uniq} A",
+                'institution_type' => 'RSUD',
+                'city' => 'Kota Uji A',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'id' => $instBId,
+                'province_id' => $branchB->province_id ?? '32',
+                'branch_id' => $branchB->id,
+                'code' => "INST-GSB-{$uniq}",
+                'name' => "RSUD Uji GlobalSearch {$uniq} B",
+                'institution_type' => 'RSUD',
+                'city' => 'Kota Uji B',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
 
         DB::table('doctors')->insert([
             [
@@ -505,6 +532,7 @@ class DoctorLiveSyncTest extends TestCase
                 'email' => "globala.{$uniq}@pogi.or.id",
                 'branch_id' => $branchA->id,
                 'province_id' => $branchA->province_id ?? '31',
+                'primary_institution_id' => $instAId,
                 'assigned_pic_id' => $adminPogi->id,
                 'status' => 'INCOMPLETE',
                 'created_at' => now(),
@@ -520,6 +548,7 @@ class DoctorLiveSyncTest extends TestCase
                 'email' => "globalb.{$uniq}@pogi.or.id",
                 'branch_id' => $branchB->id,
                 'province_id' => $branchB->province_id ?? '32',
+                'primary_institution_id' => $instBId,
                 'assigned_pic_id' => $superAdmin->id,
                 'status' => 'COMPLETE',
                 'created_at' => now(),
@@ -554,25 +583,38 @@ class DoctorLiveSyncTest extends TestCase
             $byBranch->assertStatus(200);
             $this->assertTrue(collect($byBranch->json('branches'))->contains('id', (string) $branchA->id));
 
-            // 5. RBAC ADMIN_POGI: hanya lihat dokter binaannya (docA), tidak docB
+            // 4b. Cari berdasarkan RS / Institusi -> kembalikan institutions dan doctors terkait
+            $byInst = $this->actingAs($superAdmin)->getJson('/global-search?q=' . urlencode("RSUD Uji GlobalSearch {$uniq} A"));
+            $byInst->assertStatus(200);
+            $this->assertTrue(collect($byInst->json('institutions'))->contains('id', $instAId));
+            $this->assertTrue(collect($byInst->json('doctors'))->contains('id', $docAId));
+
+            // 5. RBAC ADMIN_POGI: hanya lihat dokter & RS binaannya (docA/instA), tidak docB/instB
             $pogiRes = $this->actingAs($adminPogi)->getJson('/global-search?q=' . urlencode($uniq));
             $pogiRes->assertStatus(200);
             $pogiDocIds = collect($pogiRes->json('doctors'))->pluck('id')->all();
+            $pogiInstIds = collect($pogiRes->json('institutions'))->pluck('id')->all();
             $this->assertContains($docAId, $pogiDocIds);
             $this->assertNotContains($docBId, $pogiDocIds);
+            $this->assertContains($instAId, $pogiInstIds);
+            $this->assertNotContains($instBId, $pogiInstIds);
 
-            // 6. RBAC ADMIN_CABANG: hanya lihat dokter/cabang branchA, tidak branchB
+            // 6. RBAC ADMIN_CABANG: hanya lihat dokter/cabang/RS branchA, tidak branchB
             $cabangRes = $this->actingAs($adminCabang)->getJson('/global-search?q=' . urlencode($uniq));
             $cabangRes->assertStatus(200);
             $cabangDocIds = collect($cabangRes->json('doctors'))->pluck('id')->all();
+            $cabangInstIds = collect($cabangRes->json('institutions'))->pluck('id')->all();
             $this->assertContains($docAId, $cabangDocIds);
             $this->assertNotContains($docBId, $cabangDocIds);
+            $this->assertContains($instAId, $cabangInstIds);
+            $this->assertNotContains($instBId, $cabangInstIds);
 
             // 7. Role DOKTER tidak diizinkan mengakses endpoint B2B global search
             $this->actingAs($dokterUser)->getJson('/global-search?q=' . urlencode($uniq))
                 ->assertStatus(403);
         } finally {
             DB::table('doctors')->whereIn('id', [$docAId, $docBId])->delete();
+            DB::table('institutions')->whereIn('id', [$instAId, $instBId])->delete();
             DB::table('users')->where('id', $dokterUser->id)->delete();
         }
     }

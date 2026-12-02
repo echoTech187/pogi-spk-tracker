@@ -1984,6 +1984,7 @@ class DoctorController extends Controller
                 'query' => $rawQuery,
                 'doctors' => [],
                 'branches' => [],
+                'institutions' => [],
             ]);
         }
 
@@ -2019,7 +2020,10 @@ class DoctorController extends Controller
                     ->orWhere('b.branch_name', 'like', $like)
                     ->orWhere('b.branch_code', 'like', $like)
                     ->orWhere('pr.name', 'like', $like)
-                    ->orWhere('i.name', 'like', $like);
+                    ->orWhere('i.name', 'like', $like)
+                    ->orWhere('i.city', 'like', $like)
+                    ->orWhere('i.code', 'like', $like)
+                    ->orWhere('i.institution_type', 'like', $like);
             })
             ->select(
                 'd.id',
@@ -2116,12 +2120,73 @@ class DoctorController extends Controller
             ];
         })->values();
 
+        // 3. Cari Rumah Sakit / Faskes yang cocok (terbatas sesuai RBAC pengguna)
+        $instQuery = DB::table('institutions as i')
+            ->leftJoin('pogi_branches as b', 'i.branch_id', '=', 'b.id')
+            ->leftJoin('provinces as pr', 'i.province_id', '=', 'pr.id')
+            ->select(
+                'i.id',
+                'i.name',
+                'i.code',
+                'i.institution_type',
+                'i.city',
+                'b.branch_name',
+                'pr.name as province_name'
+            )
+            ->selectSub(function ($sub) use ($branchId, $picUserId) {
+                $sub->from('doctors as d_cnt')
+                    ->whereColumn('d_cnt.primary_institution_id', 'i.id')
+                    ->whereNull('d_cnt.deleted_at')
+                    ->when($branchId, fn($q) => $q->where('d_cnt.branch_id', $branchId))
+                    ->when($picUserId, fn($q) => $q->where('d_cnt.assigned_pic_id', $picUserId))
+                    ->selectRaw('COUNT(*)');
+            }, 'doctors_count')
+            ->when($branchId, function ($q) use ($branchId) {
+                $q->where(function ($w) use ($branchId) {
+                    $w->where('i.branch_id', $branchId)
+                        ->orWhereExists(function ($ex) use ($branchId) {
+                            $ex->select(DB::raw(1))
+                                ->from('doctors as dx')
+                                ->whereColumn('dx.primary_institution_id', 'i.id')
+                                ->where('dx.branch_id', $branchId)
+                                ->whereNull('dx.deleted_at');
+                        });
+                });
+            })
+            ->where(function ($sub) use ($like) {
+                $sub->where('i.name', 'like', $like)
+                    ->orWhere('i.code', 'like', $like)
+                    ->orWhere('i.city', 'like', $like)
+                    ->orWhere('i.institution_type', 'like', $like);
+            })
+            ->orderByRaw('CASE WHEN i.name LIKE ? THEN 0 ELSE 1 END', [$escaped . '%'])
+            ->orderBy('i.name')
+            ->limit(8)
+            ->get();
+
+        if ($picUserId) {
+            $instQuery = $instQuery->filter(fn($inst) => (int) ($inst->doctors_count ?? 0) > 0);
+        }
+
+        $institutions = $instQuery->take(4)->map(function ($inst) {
+            return [
+                'id' => (string) $inst->id,
+                'name' => $inst->name,
+                'type' => $inst->institution_type ?: 'Faskes',
+                'city' => $inst->city ?: ($inst->province_name ?: '-'),
+                'branch' => $inst->branch_name ?: '-',
+                'doctorsCount' => (int) ($inst->doctors_count ?? 0),
+                'url' => ((int) ($inst->doctors_count ?? 0) > 0 ? '/doctors?institution=' : '/doctors?search=') . urlencode((string) $inst->name),
+            ];
+        })->values();
+
         return response()->json([
             'success' => true,
             'query' => $rawQuery,
             'scope' => $roleStr,
             'doctors' => $doctors,
             'branches' => $branches,
+            'institutions' => $institutions,
         ]);
     }
 }

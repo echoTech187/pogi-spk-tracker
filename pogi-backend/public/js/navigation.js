@@ -134,24 +134,25 @@ function escapeGlobalSearchHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches, scope = '') {
+function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches, scope = '', institutions = []) {
   const safeQuery = escapeGlobalSearchHtml(rawQuery);
   const encodedQuery = encodeURIComponent(rawQuery);
+  const hasInstitutions = Array.isArray(institutions) && institutions.length > 0;
   const hasBranches = Array.isArray(branches) && branches.length > 0;
   const hasDoctors = Array.isArray(doctors) && doctors.length > 0;
 
-  if (!hasBranches && !hasDoctors) {
+  if (!hasInstitutions && !hasBranches && !hasDoctors) {
     let scopeNotice = '';
     if (scope === 'ADMIN_POGI') {
-      scopeNotice = '<div class="text-[10px] text-amber-600 font-semibold mt-1">Pencarian saat ini hanya mencakup dokter &amp; cabang binaan PIC Anda.</div>';
+      scopeNotice = '<div class="text-[10px] text-amber-600 font-semibold mt-1">Pencarian saat ini hanya mencakup dokter, RS/faskes, &amp; cabang binaan PIC Anda.</div>';
     } else if (scope === 'ADMIN_CABANG') {
-      scopeNotice = '<div class="text-[10px] text-amber-600 font-semibold mt-1">Pencarian saat ini hanya mencakup dokter di wilayah cabang Anda.</div>';
+      scopeNotice = '<div class="text-[10px] text-amber-600 font-semibold mt-1">Pencarian saat ini hanya mencakup dokter &amp; RS/faskes di wilayah cabang Anda.</div>';
     }
     dropdown.innerHTML = `
       <div class="px-4 py-4 text-center text-slate-400">
         <span class="material-symbols-outlined text-2xl text-slate-300">person_search</span>
         <div class="font-bold text-xs mt-1 text-slate-600">Data tidak ditemukan untuk "${safeQuery}"</div>
-        <div class="text-[10px] text-slate-400">Coba cari dengan nama dokter, cabang POGI, provinsi, faskes, NPA, STR, atau SIP</div>
+        <div class="text-[10px] text-slate-400">Coba cari dengan nama dokter, RS/faskes, cabang POGI, provinsi, NPA, STR, atau SIP</div>
         ${scopeNotice}
       </div>
     `;
@@ -160,6 +161,35 @@ function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches, scope
   }
 
   let html = '';
+
+  if (hasInstitutions) {
+    html += `
+      <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 flex items-center justify-between">
+        <span>Rumah Sakit / Faskes</span>
+        <span>${institutions.length} Faskes</span>
+      </div>
+      <div class="divide-y divide-slate-50 border-b border-slate-100">
+    `;
+    institutions.forEach(inst => {
+      const instUrl = inst.url || ('/doctors?institution=' + encodeURIComponent(inst.name || ''));
+      const instSubParts = [inst.type && inst.type !== '-' ? inst.type : null, inst.city && inst.city !== '-' ? inst.city : null, inst.branch && inst.branch !== '-' ? inst.branch : null].filter(Boolean);
+      html += `
+        <a href="${escapeGlobalSearchHtml(instUrl)}" class="p-2.5 px-3.5 hover:bg-slate-50 transition cursor-pointer flex items-center gap-3 block">
+          <div class="w-8 h-8 rounded-full bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-base">local_hospital</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-slate-900 text-xs truncate">${escapeGlobalSearchHtml(inst.name)}</div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeGlobalSearchHtml(instSubParts.join(' • ') || '-')}</div>
+          </div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+            ${Number(inst.doctorsCount || 0)} Dokter
+          </span>
+        </a>
+      `;
+    });
+    html += '</div>';
+  }
 
   if (hasBranches) {
     html += `
@@ -200,7 +230,11 @@ function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches, scope
     doctors.forEach(d => {
       const initials = escapeGlobalSearchHtml(d.initials || d.avatar || 'DR');
       const isComplete = (d.status === 'Complete' || d.status === 'COMPLETE' || Number(d.q4Credits || d.achievedCredits || 0) >= Number(d.targetCredits || 160));
-      const metaParts = [d.pogiId && d.pogiId !== '-' ? d.pogiId : null, d.branch && d.branch !== '-' ? d.branch : null, d.province && d.province !== '-' ? d.province : null].filter(Boolean);
+      const metaParts = [
+        d.pogiId && d.pogiId !== '-' ? d.pogiId : null,
+        d.hospital && d.hospital !== '-' ? d.hospital : null,
+        d.branch && d.branch !== '-' ? d.branch : (d.province && d.province !== '-' ? d.province : null)
+      ].filter(Boolean);
       const regParts = [
         d.strNumber && d.strNumber !== '-' ? `STR: ${d.strNumber}` : null,
         d.sipNumber && d.sipNumber !== '-' ? `SIP: ${d.sipNumber}` : null
@@ -240,7 +274,7 @@ function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches, scope
 
 function getLocalGlobalSearchFallback(q) {
   if (typeof PogiStore === 'undefined' || typeof PogiStore.getDoctors !== 'function') {
-    return { doctors: [], branches: [] };
+    return { doctors: [], branches: [], institutions: [] };
   }
   const doctors = PogiStore.getDoctors() || [];
   const matches = doctors.filter(d => {
@@ -254,7 +288,7 @@ function getLocalGlobalSearchFallback(q) {
       (d.strNumber && String(d.strNumber).toLowerCase().includes(q)) ||
       (d.sipNumber && String(d.sipNumber).toLowerCase().includes(q));
   }).slice(0, 8);
-  return { doctors: matches, branches: [] };
+  return { doctors: matches, branches: [], institutions: [] };
 }
 
 function handleGlobalTopSearch(query) {
@@ -327,12 +361,13 @@ function handleGlobalTopSearch(query) {
         rawQuery,
         Array.isArray(data.doctors) ? data.doctors : [],
         Array.isArray(data.branches) ? data.branches : [],
-        data.scope || ''
+        data.scope || '',
+        Array.isArray(data.institutions) ? data.institutions : []
       );
     } catch (err) {
       if (err && err.name === 'AbortError') return;
       const fallback = getLocalGlobalSearchFallback(q);
-      renderGlobalSearchDropdown(dropdown, rawQuery, fallback.doctors, fallback.branches);
+      renderGlobalSearchDropdown(dropdown, rawQuery, fallback.doctors, fallback.branches, '', fallback.institutions || []);
     }
   }, 160);
 }

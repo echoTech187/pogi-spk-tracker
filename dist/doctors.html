@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="eIcMZoNHYiBMeL5ArWommLmnFhzwVakQn5md3Cq6">
+  <meta name="csrf-token" content="7CyCciGfYiumK8bhDwi8sIheDkF6nR5PonRR3Xl7">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -377,7 +377,7 @@
           <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-2 sm:mx-4">
         <div class="relative flex items-center">
           <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg pointer-events-none">search</span>
-          <input type="text" id="topGlobalSearchInput" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, cabang POGI, STR, atau SIP..." class="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-[#16b3ac] rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none transition shadow-2xs">
+          <input type="text" id="topGlobalSearchInput" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, RS/Faskes, cabang POGI, STR, atau SIP..." class="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-[#16b3ac] rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none transition shadow-2xs">
           <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer">
             <span class="material-symbols-outlined text-sm">close</span>
           </button>
@@ -423,7 +423,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[9px] text-slate-400 mt-1 font-mono">56 menit yang lalu</div>
+                  <div class="text-[9px] text-slate-400 mt-1 font-mono">1 jam yang lalu</div>
                 </div>
               </div>
             </div>
@@ -609,7 +609,7 @@
           <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap truncate">Cari Nama Dokter / Cabang / No POGI</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
-            <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Ketik nama dokter, cabang, STR, SIP, atau NPA..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+            <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Ketik nama dokter, RS/Faskes, cabang, STR, SIP, atau NPA..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
           </div>
         </div>
 
@@ -2767,7 +2767,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'eIcMZoNHYiBMeL5ArWommLmnFhzwVakQn5md3Cq6'
+            'X-CSRF-TOKEN': '7CyCciGfYiumK8bhDwi8sIheDkF6nR5PonRR3Xl7'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2836,7 +2836,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'eIcMZoNHYiBMeL5ArWommLmnFhzwVakQn5md3Cq6'
+            'X-CSRF-TOKEN': '7CyCciGfYiumK8bhDwi8sIheDkF6nR5PonRR3Xl7'
           },
           body: JSON.stringify({
             filename: filename,
@@ -2884,7 +2884,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'eIcMZoNHYiBMeL5ArWommLmnFhzwVakQn5md3Cq6'
+            'X-CSRF-TOKEN': '7CyCciGfYiumK8bhDwi8sIheDkF6nR5PonRR3Xl7'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3206,7 +3206,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'eIcMZoNHYiBMeL5ArWommLmnFhzwVakQn5md3Cq6'
+            'X-CSRF-TOKEN': '7CyCciGfYiumK8bhDwi8sIheDkF6nR5PonRR3Xl7'
           },
           body: JSON.stringify(payload)
         });
@@ -3407,7 +3407,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'eIcMZoNHYiBMeL5ArWommLmnFhzwVakQn5md3Cq6',
+          'X-CSRF-TOKEN': '7CyCciGfYiumK8bhDwi8sIheDkF6nR5PonRR3Xl7',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3473,7 +3473,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'eIcMZoNHYiBMeL5ArWommLmnFhzwVakQn5md3Cq6'
+            'X-CSRF-TOKEN': '7CyCciGfYiumK8bhDwi8sIheDkF6nR5PonRR3Xl7'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3592,7 +3592,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'eIcMZoNHYiBMeL5ArWommLmnFhzwVakQn5md3Cq6',
+          'X-CSRF-TOKEN': '7CyCciGfYiumK8bhDwi8sIheDkF6nR5PonRR3Xl7',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3712,7 +3712,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'eIcMZoNHYiBMeL5ArWommLmnFhzwVakQn5md3Cq6'
+            'X-CSRF-TOKEN': '7CyCciGfYiumK8bhDwi8sIheDkF6nR5PonRR3Xl7'
           },
           body: JSON.stringify({ target, channels, message })
         });
