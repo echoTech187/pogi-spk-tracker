@@ -134,18 +134,25 @@ function escapeGlobalSearchHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches) {
+function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches, scope = '') {
   const safeQuery = escapeGlobalSearchHtml(rawQuery);
   const encodedQuery = encodeURIComponent(rawQuery);
   const hasBranches = Array.isArray(branches) && branches.length > 0;
   const hasDoctors = Array.isArray(doctors) && doctors.length > 0;
 
   if (!hasBranches && !hasDoctors) {
+    let scopeNotice = '';
+    if (scope === 'ADMIN_POGI') {
+      scopeNotice = '<div class="text-[10px] text-amber-600 font-semibold mt-1">Pencarian saat ini hanya mencakup dokter &amp; cabang binaan PIC Anda.</div>';
+    } else if (scope === 'ADMIN_CABANG') {
+      scopeNotice = '<div class="text-[10px] text-amber-600 font-semibold mt-1">Pencarian saat ini hanya mencakup dokter di wilayah cabang Anda.</div>';
+    }
     dropdown.innerHTML = `
       <div class="px-4 py-4 text-center text-slate-400">
         <span class="material-symbols-outlined text-2xl text-slate-300">person_search</span>
         <div class="font-bold text-xs mt-1 text-slate-600">Data tidak ditemukan untuk "${safeQuery}"</div>
         <div class="text-[10px] text-slate-400">Coba cari dengan nama dokter, cabang POGI, provinsi, faskes, NPA, STR, atau SIP</div>
+        ${scopeNotice}
       </div>
     `;
     dropdown.classList.remove('hidden');
@@ -319,7 +326,8 @@ function handleGlobalTopSearch(query) {
         dropdown,
         rawQuery,
         Array.isArray(data.doctors) ? data.doctors : [],
-        Array.isArray(data.branches) ? data.branches : []
+        Array.isArray(data.branches) ? data.branches : [],
+        data.scope || ''
       );
     } catch (err) {
       if (err && err.name === 'AbortError') return;

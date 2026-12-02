@@ -2119,6 +2119,7 @@ class DoctorController extends Controller
         return response()->json([
             'success' => true,
             'query' => $rawQuery,
+            'scope' => $roleStr,
             'doctors' => $doctors,
             'branches' => $branches,
         ]);
