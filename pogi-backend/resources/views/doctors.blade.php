@@ -241,40 +241,44 @@
 
           <!-- 2. HERO PROFILE BANNER -->
           <div class="p-4 sm:p-5 space-y-4 flex-1">
-            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
-              <div class="flex items-center gap-3.5 min-w-0">
-                <div id="wsAvatar" class="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-emerald-700 text-white font-black text-base flex items-center justify-center shadow-sm shrink-0">
-                  DR
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h2 id="wsDoctorName" class="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate">-</h2>
-                    <span id="wsStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black border whitespace-nowrap">-</span>
+            <div class="space-y-3">
+              <!-- Baris 1: Avatar Besar + Nama Dokter + Status + NPA/Subspesialis -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div id="wsAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-emerald-700 text-white font-black text-lg flex items-center justify-center shadow-sm shrink-0 leading-none select-none">
+                    DR
                   </div>
-                  <div class="flex items-center gap-2 flex-wrap mt-1 text-[11px] text-slate-500 font-semibold">
-                    <span id="wsPogiId" class="px-2 py-0.5 rounded-md bg-white/95 border border-slate-200 font-mono text-slate-700">#POGI</span>
-                    <span id="wsSpec" class="truncate">Spesialis Obstetri &amp; Ginekologi</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h2 id="wsDoctorName" class="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate max-w-md">-</h2>
+                      <span id="wsStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black border whitespace-nowrap">-</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap mt-1 text-[11px] text-slate-500 font-semibold">
+                      <span id="wsPogiId" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-mono text-slate-700 whitespace-nowrap">#POGI</span>
+                      <span class="text-slate-300">&bull;</span>
+                      <span id="wsSpec" class="truncate">Spesialis Obstetri &amp; Ginekologi</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Quick Inline Metadata -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-[11px] shrink-0 bg-white/75 border border-slate-200/70 rounded-2xl px-3.5 py-2.5">
-                <div class="min-w-0">
-                  <div class="text-[10px] text-slate-400 font-semibold">Cabang POGI</div>
-                  <div id="wsMetaBranch" class="font-bold text-slate-800 truncate">-</div>
+              <!-- Baris 2: Strip Metadata 4 Kolom Rapi -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px] bg-white/85 border border-slate-200/80 rounded-2xl px-4 py-3 shadow-2xs">
+                <div class="min-w-0 sm:pr-3 sm:border-r sm:border-slate-100">
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Cabang POGI</div>
+                  <div id="wsMetaBranch" class="font-bold text-slate-800 truncate mt-0.5">-</div>
                 </div>
-                <div class="min-w-0">
-                  <div class="text-[10px] text-slate-400 font-semibold">Siklus Aktif</div>
-                  <div id="wsMetaCycle" class="font-bold text-slate-800 whitespace-nowrap">-</div>
+                <div class="min-w-0 sm:px-3 sm:border-r sm:border-slate-100">
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Siklus Aktif</div>
+                  <div id="wsMetaCycle" class="font-bold text-slate-800 whitespace-nowrap mt-0.5">-</div>
                 </div>
-                <div class="min-w-0">
-                  <div class="text-[10px] text-slate-400 font-semibold">Masa SIP</div>
-                  <div id="wsMetaSipExp" class="font-bold text-slate-800 font-mono whitespace-nowrap">-</div>
+                <div class="min-w-0 sm:px-3 sm:border-r sm:border-slate-100">
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Masa SIP</div>
+                  <div id="wsMetaSipExp" class="font-bold text-slate-800 font-mono whitespace-nowrap mt-0.5">-</div>
                 </div>
-                <div class="min-w-0">
-                  <div class="text-[10px] text-slate-400 font-semibold">PIC Pengelola</div>
-                  <div id="wsMetaPic" class="font-bold text-[#16b3ac] truncate">-</div>
+                <div class="min-w-0 sm:pl-3">
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">PIC Pengelola</div>
+                  <div id="wsMetaPic" class="font-bold text-[#16b3ac] truncate mt-0.5">-</div>
                 </div>
               </div>
             </div>
