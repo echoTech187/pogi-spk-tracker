@@ -44,6 +44,257 @@ class DashboardController extends Controller
     }
 
     /**
+     * Daftar Rumah Sakit / Faskes beserta dokter binaan di dalam provinsi terpilih (Master-Detail Modal).
+     */
+    public function provinceHospitals(Request $request): JsonResponse
+    {
+        $rawProvince = trim((string) $request->query('province', ''));
+        $rawProvinceId = trim((string) $request->query('province_id', ''));
+
+        if ($rawProvince === '' && $rawProvinceId === '') {
+            return response()->json(['success' => false, 'message' => 'Parameter provinsi wajib diisi.'], 422);
+        }
+
+        $normalizeProv = static function (string $name): string {
+            $n = strtolower(trim($name));
+            $n = preg_replace('/^(provinsi|propinsi|daerah khusus ibukota|daerah istimewa)\s+/i', '', $n) ?? $n;
+            $n = str_replace(['d.i. ', 'd.i.', 'di '], '', $n);
+            $n = preg_replace('/\s+/', ' ', trim($n)) ?? $n;
+            return match ($n) {
+                'jakarta', 'jakarta raya' => 'dki jakarta',
+                'yogyakarta', 'jogjakarta' => 'di yogyakarta',
+                'bangka belitung' => 'kepulauan bangka belitung',
+                'kep. riau', 'kepulauan riau' => 'kepulauan riau',
+                default => $n,
+            };
+        };
+
+        $provinces = DB::table('provinces')->orderBy('name')->get(['id', 'name', 'region_island']);
+        $matchedProvince = null;
+        if ($rawProvinceId !== '') {
+            $matchedProvince = $provinces->firstWhere('id', $rawProvinceId);
+        }
+        if (!$matchedProvince && $rawProvince !== '') {
+            $lowerRaw = strtolower($rawProvince);
+            $normTarget = $normalizeProv($rawProvince);
+            $matchedProvince = $provinces->first(function ($p) use ($lowerRaw, $normTarget, $normalizeProv) {
+                $pLower = strtolower((string) $p->name);
+                if ($pLower === $lowerRaw) {
+                    return true;
+                }
+                return $normalizeProv((string) $p->name) === $normTarget;
+            }) ?? $provinces->first(function ($p) use ($normTarget, $normalizeProv) {
+                $pNorm = $normalizeProv((string) $p->name);
+                return $normTarget !== '' && (str_contains($pNorm, $normTarget) || str_contains($normTarget, $pNorm));
+            });
+        }
+
+        if (!$matchedProvince) {
+            return response()->json(['success' => false, 'message' => 'Provinsi tidak ditemukan.'], 404);
+        }
+
+        $user = $request->user();
+        $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+
+        $branchRow = DB::table('pogi_branches')
+            ->where('province_id', $matchedProvince->id)
+            ->orderBy('branch_name')
+            ->first(['id', 'branch_name', 'branch_code']);
+
+        $institutionsQuery = DB::table('institutions')
+            ->where('province_id', $matchedProvince->id)
+            ->orderBy('name');
+        $institutions = $institutionsQuery->get([
+            'id', 'name', 'code', 'institution_type', 'hospital_class', 'city', 'address', 'branch_id'
+        ]);
+
+        $doctorsQuery = DB::table('doctors as d')
+            ->leftJoin('doctor_skp_periods as p', function ($j) {
+                $j->on('d.id', '=', 'p.doctor_id')->where('p.is_active', true);
+            })
+            ->leftJoin('pogi_branches as b', 'd.branch_id', '=', 'b.id')
+            ->leftJoin('users as pic', 'd.assigned_pic_id', '=', 'pic.id')
+            ->whereNull('d.deleted_at')
+            ->where('d.province_id', $matchedProvince->id);
+
+        if ($roleStr === 'ADMIN_POGI') {
+            $doctorsQuery->where('d.assigned_pic_id', $user->id);
+        } elseif ($roleStr === 'ADMIN_CABANG') {
+            $doctorsQuery->where('d.branch_id', $user->branch_id);
+        }
+
+        $doctors = $doctorsQuery->orderBy('d.full_name')->get([
+            'd.id',
+            'd.full_name',
+            'd.npa_pogi',
+            'd.str_number',
+            'd.sip_number',
+            'd.whatsapp_number',
+            'd.email',
+            'd.primary_institution_id',
+            'd.status',
+            'd.kemenkes_updated_at',
+            'b.branch_name',
+            'pic.full_name as pic_name',
+            DB::raw('COALESCE(p.achieved_total_credits, 0) as total_credits'),
+            DB::raw('COALESCE(p.target_total_credits, 160) as target_total_credits'),
+            DB::raw('COALESCE(p.achieved_pembelajaran_credits, 0) as pembelajaran_credits'),
+            DB::raw('COALESCE(p.target_pembelajaran_credits, 32) as target_pembelajaran_credits'),
+            DB::raw('COALESCE(p.achieved_pelayanan_credits, 0) as pelayanan_credits'),
+            DB::raw('COALESCE(p.target_pelayanan_credits, 96) as target_pelayanan_credits'),
+            DB::raw('COALESCE(p.achieved_pengabdian_credits, 0) as pengabdian_credits'),
+            DB::raw('COALESCE(p.target_pengabdian_credits, 3.2) as target_pengabdian_credits'),
+            DB::raw('COALESCE(p.is_completed, 0) as is_completed'),
+        ]);
+
+        $doctorIds = $doctors->pluck('id')->all();
+        $pendingCounts = empty($doctorIds)
+            ? collect()
+            : DB::table('skp_entries')
+                ->whereIn('doctor_id', $doctorIds)
+                ->where('status', 'SUBMITTED')
+                ->selectRaw('doctor_id, COUNT(*) as cnt')
+                ->groupBy('doctor_id')
+                ->pluck('cnt', 'doctor_id');
+
+        $reg = \App\Models\SkpRegulationSetting::getActiveSettings();
+        $formatDoctor = static function ($d) use ($pendingCounts, $reg): array {
+            $pel = (float) $d->pelayanan_credits;
+            $pem = (float) $d->pembelajaran_credits;
+            $pen = (float) $d->pengabdian_credits;
+            $tot = (float) $d->total_credits;
+            $target = max(1.0, (float) $d->target_total_credits);
+            $isComp = $reg->isDoctorCompositionComplete($pel, $pem, $pen)
+                || strtoupper((string) $d->status) === 'COMPLETE'
+                || (bool) $d->is_completed;
+            $pendingCnt = (int) ($pendingCounts[$d->id] ?? 0);
+
+            $rawPhone = trim((string) ($d->whatsapp_number ?? ''));
+            $waDigits = preg_replace('/\D+/', '', $rawPhone);
+            if ($waDigits !== '') {
+                if (str_starts_with($waDigits, '0')) {
+                    $waDigits = '62' . substr($waDigits, 1);
+                } elseif (!str_starts_with($waDigits, '62')) {
+                    $waDigits = '62' . $waDigits;
+                }
+            }
+
+            return [
+                'id' => $d->id,
+                'name' => $d->full_name,
+                'npa_pogi' => $d->npa_pogi ?: '-',
+                'str_number' => $d->str_number ?: '-',
+                'sip_number' => $d->sip_number ?: '-',
+                'phone' => $rawPhone !== '' ? $rawPhone : null,
+                'wa_digits' => $waDigits !== '' ? $waDigits : null,
+                'email' => $d->email ?: null,
+                'branch' => $d->branch_name ?: '-',
+                'pic_name' => $d->pic_name ?: '-',
+                'status' => $isComp ? 'COMPLETE' : 'INCOMPLETE',
+                'is_complete' => $isComp,
+                'total_credits' => round($tot, 1),
+                'target_credits' => round($target, 1),
+                'completion_pct' => (int) min(100, round(($tot / $target) * 100)),
+                'pembelajaran' => round($pem, 1),
+                'target_pembelajaran' => round((float) $d->target_pembelajaran_credits, 1),
+                'pelayanan' => round($pel, 1),
+                'target_pelayanan' => round((float) $d->target_pelayanan_credits, 1),
+                'pengabdian' => round($pen, 1),
+                'target_pengabdian' => round((float) $d->target_pengabdian_credits, 1),
+                'pending_docs_count' => $pendingCnt,
+            ];
+        };
+
+        $doctorsByInst = $doctors->groupBy(fn($d) => $d->primary_institution_id ?: '__unassigned__');
+        $hospitals = [];
+
+        $buildHospitalPayload = static function (string $id, string $name, ?string $code, string $type, ?string $class, ?string $city, ?string $address, $docRows) use ($formatDoctor): array {
+            $mappedDocs = collect($docRows)->map($formatDoctor)->values()->all();
+            $totalDocs = count($mappedDocs);
+            $completeDocs = collect($mappedDocs)->where('is_complete', true)->count();
+            $incompleteDocs = $totalDocs - $completeDocs;
+            $pendingDocs = collect($mappedDocs)->sum('pending_docs_count');
+            $avgSkp = $totalDocs > 0 ? round(collect($mappedDocs)->avg('total_credits'), 1) : 0.0;
+            $rate = $totalDocs > 0 ? round(($completeDocs / $totalDocs) * 100, 1) : 0.0;
+
+            return [
+                'id' => $id,
+                'name' => $name,
+                'code' => $code ?: '-',
+                'institution_type' => $type,
+                'hospital_class' => $class ?: '-',
+                'city' => $city ?: '-',
+                'address' => $address ?: '-',
+                'total_doctors' => $totalDocs,
+                'complete_doctors' => $completeDocs,
+                'incomplete_doctors' => $incompleteDocs,
+                'pending_docs_count' => $pendingDocs,
+                'avg_skp' => $avgSkp,
+                'completion_rate' => $rate,
+                'doctors' => $mappedDocs,
+            ];
+        };
+
+        foreach ($institutions as $inst) {
+            $docRows = $doctorsByInst->get($inst->id, collect());
+            $hospitals[] = $buildHospitalPayload(
+                (string) $inst->id,
+                (string) $inst->name,
+                $inst->code,
+                (string) ($inst->institution_type ?: 'RS Jejaring'),
+                $inst->hospital_class,
+                $inst->city,
+                $inst->address,
+                $docRows
+            );
+        }
+
+        $unassignedDocs = $doctorsByInst->get('__unassigned__', collect());
+        if ($unassignedDocs->isNotEmpty()) {
+            $hospitals[] = $buildHospitalPayload(
+                '__unassigned__',
+                'Belum Terpetakan RS / Faskes',
+                '-',
+                'Non-RS',
+                '-',
+                $matchedProvince->name,
+                '-',
+                $unassignedDocs
+            );
+        }
+
+        usort($hospitals, static function (array $a, array $b): int {
+            if ($b['total_doctors'] !== $a['total_doctors']) {
+                return $b['total_doctors'] <=> $a['total_doctors'];
+            }
+            if ($b['pending_docs_count'] !== $a['pending_docs_count']) {
+                return $b['pending_docs_count'] <=> $a['pending_docs_count'];
+            }
+            return strcasecmp($a['name'], $b['name']);
+        });
+
+        $totalProvDocs = $doctors->count();
+        $completeProvDocs = collect($hospitals)->sum('complete_doctors');
+        $provRate = $totalProvDocs > 0 ? round(($completeProvDocs / $totalProvDocs) * 100, 1) : 0.0;
+
+        return response()->json([
+            'success' => true,
+            'province' => [
+                'id' => $matchedProvince->id,
+                'name' => $matchedProvince->name,
+                'region_island' => $matchedProvince->region_island ?? '-',
+                'branch_name' => $branchRow?->branch_name ?? ('POGI Cabang ' . $matchedProvince->name),
+                'total_hospitals' => $institutions->count(),
+                'total_doctors' => $totalProvDocs,
+                'complete_doctors' => $completeProvDocs,
+                'incomplete_doctors' => $totalProvDocs - $completeProvDocs,
+                'completion_rate' => $provRate,
+            ],
+            'hospitals' => $hospitals,
+        ]);
+    }
+
+    /**
      * Kirimkan follow-up pemenuhan SKP ke antrean pesan database riil (wa_blast_campaigns & wa_message_queue).
      */
     public function sendFollowUp(Request $request): JsonResponse

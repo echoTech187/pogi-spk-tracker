@@ -402,7 +402,7 @@
                   <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('{{ addslashes($item['name']) }}')"
                        onmouseleave="resetMapProvince('{{ addslashes($item['name']) }}')"
-                       onclick="window.location.href='{{ url('/doctors') }}?province={{ urlencode($item['name']) }}'">
+                       onclick="openProvinceHospitalsModal('{{ addslashes($item['name']) }}')">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full {{ $dotColor }} shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">{{ $item['name'] }}</span>
@@ -569,6 +569,71 @@
       </div>
     </div>
   </div>
+
+  <!-- MODAL MASTER-DETAIL PROVINSI -> RUMAH SAKIT & DOKTER (Gaya Panel Gambar 2) -->
+  <div id="provinceHospitalsModal" onclick="if(event.target.id === 'provinceHospitalsModal') closeProvinceHospitalsModal()" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-50 rounded-none sm:rounded-3xl max-w-6xl w-full h-full sm:h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200 animate-scale-in">
+      <!-- Sticky Top Header -->
+      <div class="px-5 py-3.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-[#16b3ac] text-white flex items-center justify-center shadow-xs shrink-0">
+            <span class="material-symbols-outlined text-xl">local_hospital</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="provModalTitle" class="font-black text-slate-900 text-sm sm:text-base truncate">Memuat Provinsi...</h3>
+              <span id="provModalRatePill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200">0% Tuntas</span>
+            </div>
+            <p id="provModalSubtitle" class="text-xs text-slate-500 truncate mt-0.5">Mengambil data rumah sakit &amp; dokter spesialis Obgyn...</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="provModalDirectoryLink" href="/provinces" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#16b3ac] border border-teal-200 text-xs font-extrabold transition">
+            <span>Buka Halaman Cabang</span>
+            <span class="material-symbols-outlined text-sm">open_in_new</span>
+          </a>
+          <button type="button" onclick="closeProvinceHospitalsModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center transition cursor-pointer" title="Tutup">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="provModalLoading" class="flex-1 flex flex-col items-center justify-center p-8 text-slate-500 gap-2">
+        <span class="material-symbols-outlined text-3xl text-[#16b3ac] animate-spin">progress_activity</span>
+        <p class="text-xs font-bold">Memuat daftar rumah sakit &amp; dokter...</p>
+      </div>
+
+      <!-- Master-Detail Two-Column Body (Mirip Gambar 2) -->
+      <div id="provModalBody" class="hidden flex-1 min-h-0 p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
+        <!-- Kiri: Daftar Rumah Sakit (Master List) -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col min-h-0 overflow-hidden">
+          <div class="p-3.5 border-b border-slate-100 space-y-2.5 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h4 class="font-extrabold text-slate-900 text-sm">Daftar Rumah Sakit</h4>
+                  <span id="provModalRsCountBadge" class="px-2 py-0.5 rounded-full bg-teal-50 text-[#16b3ac] border border-teal-200 text-[10px] font-extrabold">0 RS</span>
+                </div>
+                <p id="provModalRsShowing" class="text-[11px] text-slate-400 mt-0.5">Menampilkan 0 rumah sakit</p>
+              </div>
+            </div>
+            <div class="relative">
+              <span class="material-symbols-outlined text-slate-400 text-[16px] absolute left-3 top-2.5 pointer-events-none">search</span>
+              <input id="provModalRsSearch" type="text" oninput="renderProvinceHospitalList()" placeholder="Cari nama RS, kota, atau kode RS..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+            </div>
+          </div>
+          <div id="provModalHospitalList" class="flex-1 overflow-y-auto p-2.5 space-y-2 min-h-0"></div>
+          <div id="provModalHospitalFooter" class="px-3.5 py-2 border-t border-slate-100 text-[11px] text-slate-400 font-semibold text-center shrink-0">
+            Pilih RS untuk melihat daftar dokter
+          </div>
+        </div>
+
+        <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih -->
+        <div id="provModalDetailPanel" class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0"></div>
+      </div>
+    </div>
+  </div>
 @endsection
 
 @section('scripts')
@@ -646,7 +711,7 @@
           <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                onmouseenter="highlightMapProvince('${item.name}')"
                onmouseleave="resetMapProvince('${item.name}')"
-               onclick="window.location.href='{{ url('/doctors') }}?province=${encodeURIComponent(item.name)}'">
+               onclick="openProvinceHospitalsModal('${item.name}')">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0 shadow-2xs"></span>
               <span class="font-bold text-slate-800 truncate text-xs">${item.name}</span>
@@ -754,7 +819,8 @@
               geoJsonLayer.resetStyle(e.target);
             },
             click: function() {
-              window.location.href = '{{ url('/provinces') }}';
+              const targetProv = (stat && stat.name) ? stat.name : provName;
+              openProvinceHospitalsModal(targetProv);
             }
           });
         }
@@ -1260,5 +1326,341 @@
       if (footerEl) footerEl.innerHTML = footerHtml;
       modal.classList.remove('hidden');
     }
+
+    let ACTIVE_PROVINCE_MODAL_STATE = {
+      province: null,
+      hospitals: [],
+      selectedId: null
+    };
+
+    function getRsInitials(name) {
+      const cleaned = String(name || 'RS').replace(/^(RSUD|RSUP|RSU|RSIA|RSK|RS)\s+/i, '').trim();
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return String(name || 'RS').substring(0, 2).toUpperCase();
+    }
+
+    async function openProvinceHospitalsModal(provinceName) {
+      const modal = document.getElementById('provinceHospitalsModal');
+      const loadingEl = document.getElementById('provModalLoading');
+      const bodyEl = document.getElementById('provModalBody');
+      const titleEl = document.getElementById('provModalTitle');
+      const subEl = document.getElementById('provModalSubtitle');
+      const ratePillEl = document.getElementById('provModalRatePill');
+      const searchEl = document.getElementById('provModalRsSearch');
+      const dirLink = document.getElementById('provModalDirectoryLink');
+
+      if (!modal) return;
+      if (searchEl) searchEl.value = '';
+      if (titleEl) titleEl.innerText = provinceName || 'Detail Provinsi';
+      if (subEl) subEl.innerText = 'Memuat daftar rumah sakit & dokter binaan...';
+      if (ratePillEl) {
+        ratePillEl.innerText = 'Memuat...';
+        ratePillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200';
+      }
+      if (dirLink) dirLink.href = '/doctors?province=' + encodeURIComponent(provinceName || '');
+
+      if (loadingEl) loadingEl.classList.remove('hidden');
+      if (bodyEl) bodyEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      try {
+        const res = await fetch(`{{ route('dashboard.province_hospitals') }}?province=${encodeURIComponent(provinceName || '')}`, {
+          headers: { 'Accept': 'application/json' }
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Gagal memuat data rumah sakit provinsi.');
+        }
+
+        ACTIVE_PROVINCE_MODAL_STATE = {
+          province: data.province,
+          hospitals: Array.isArray(data.hospitals) ? data.hospitals : [],
+          selectedId: (Array.isArray(data.hospitals) && data.hospitals.length > 0) ? data.hospitals[0].id : null
+        };
+
+        const prov = data.province || {};
+        if (titleEl) titleEl.innerText = prov.name || provinceName;
+        if (subEl) {
+          subEl.innerText = `${prov.branch_name || '-'} • ${prov.total_hospitals || 0} RS/Faskes • ${prov.total_doctors || 0} Dokter (${prov.complete_doctors || 0} Tuntas)`;
+        }
+        if (dirLink) dirLink.href = '/doctors?province=' + encodeURIComponent(prov.name || provinceName || '');
+
+        const rate = Number(prov.completion_rate || 0);
+        if (ratePillEl) {
+          ratePillEl.innerText = `${rate.toFixed(0)}% Tuntas`;
+          if (rate >= 85) {
+            ratePillEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          } else if (rate >= 50) {
+            ratePillEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200';
+          } else {
+            ratePillEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200';
+          }
+        }
+
+        if (loadingEl) loadingEl.classList.add('hidden');
+        if (bodyEl) bodyEl.classList.remove('hidden');
+
+        renderProvinceHospitalList();
+        selectProvinceHospital(ACTIVE_PROVINCE_MODAL_STATE.selectedId);
+      } catch (err) {
+        if (loadingEl) loadingEl.classList.add('hidden');
+        if (typeof showToast === 'function') showToast(err.message || 'Gagal memuat detail provinsi.', 'error');
+        closeProvinceHospitalsModal();
+      }
+    }
+
+    function closeProvinceHospitalsModal() {
+      const modal = document.getElementById('provinceHospitalsModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderProvinceHospitalList() {
+      const listEl = document.getElementById('provModalHospitalList');
+      const countBadge = document.getElementById('provModalRsCountBadge');
+      const showingEl = document.getElementById('provModalRsShowing');
+      const footerEl = document.getElementById('provModalHospitalFooter');
+      const searchQ = (document.getElementById('provModalRsSearch')?.value || '').trim().toLowerCase();
+
+      const allHospitals = ACTIVE_PROVINCE_MODAL_STATE.hospitals || [];
+      const filtered = searchQ
+        ? allHospitals.filter(h =>
+            (h.name || '').toLowerCase().includes(searchQ) ||
+            (h.city || '').toLowerCase().includes(searchQ) ||
+            (h.code || '').toLowerCase().includes(searchQ) ||
+            (h.institution_type || '').toLowerCase().includes(searchQ)
+          )
+        : allHospitals;
+
+      if (countBadge) countBadge.innerText = `${allHospitals.length} RS`;
+      if (showingEl) showingEl.innerText = `Menampilkan 1–${filtered.length} dari ${allHospitals.length} RS`;
+      if (footerEl) footerEl.innerText = `Menampilkan ${filtered.length} dari ${allHospitals.length} RS / Faskes`;
+
+      if (!listEl) return;
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-6 text-center text-slate-400 text-xs">
+            <span class="material-symbols-outlined text-3xl text-slate-300 mb-1">local_hospital</span>
+            <p class="font-bold text-slate-600">Tidak ada rumah sakit ditemukan</p>
+            <p class="text-[11px] mt-0.5">Coba ubah kata kunci pencarian.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(h => {
+        const isSel = String(ACTIVE_PROVINCE_MODAL_STATE.selectedId) === String(h.id);
+        const rate = Number(h.completion_rate || 0);
+        const badgeCircle = h.total_doctors === 0
+          ? 'bg-slate-200 text-slate-600'
+          : (rate >= 85 ? 'bg-emerald-500 text-white' : (rate >= 50 ? 'bg-amber-500 text-white' : 'bg-rose-500 text-white'));
+        const pendingBadge = h.pending_docs_count > 0
+          ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold">Verifikasi ${h.pending_docs_count}</span>`
+          : (h.incomplete_doctors > 0
+              ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Belum Tuntas ${h.incomplete_doctors}</span>`
+              : `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold">${h.total_doctors} Dokter</span>`);
+
+        return `
+          <button type="button" onclick="selectProvinceHospital('${escapeFuHtml(h.id)}')"
+            class="w-full text-left p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-2.5 ${isSel ? 'bg-teal-50/70 border-[#16b3ac] ring-1 ring-[#16b3ac]' : 'bg-white border-slate-200/80 hover:border-teal-300 hover:bg-slate-50/70'}">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <div class="w-9 h-9 rounded-full ${isSel ? 'bg-[#16b3ac] text-white' : 'bg-teal-100/80 text-[#0f8b85]'} flex items-center justify-center font-black text-xs shrink-0">
+                ${escapeFuHtml(getRsInitials(h.name))}
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="font-extrabold text-slate-900 text-xs truncate">${escapeFuHtml(h.name)}</p>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeFuHtml(h.institution_type || 'RS Jejaring')} &bull; ${escapeFuHtml(h.city || '-')}</p>
+                <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                  ${pendingBadge}
+                  <span class="text-[10px] font-bold text-slate-500">${h.total_doctors} Dokter &bull; Rata-rata ${h.avg_skp} SKP</span>
+                </div>
+              </div>
+            </div>
+            <div class="w-8 h-8 rounded-full ${badgeCircle} flex items-center justify-center text-[10px] font-black shrink-0 shadow-2xs" title="Persentase ketuntasan">
+              ${h.total_doctors === 0 ? '0' : Math.round(rate) + '%'}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectProvinceHospital(instId) {
+      const allHospitals = ACTIVE_PROVINCE_MODAL_STATE.hospitals || [];
+      const h = allHospitals.find(x => String(x.id) === String(instId)) || allHospitals[0] || null;
+      ACTIVE_PROVINCE_MODAL_STATE.selectedId = h ? h.id : null;
+      renderProvinceHospitalList();
+
+      const detailEl = document.getElementById('provModalDetailPanel');
+      if (!detailEl) return;
+
+      if (!h) {
+        detailEl.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-8 text-slate-400">
+            <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">local_hospital</span>
+            <p class="text-sm font-bold text-slate-600">Belum ada data Rumah Sakit di provinsi ini</p>
+            <p class="text-xs mt-1">Tambahkan faskes melalui menu Kelola Data Induk → Fasilitas Kesehatan.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const provName = ACTIVE_PROVINCE_MODAL_STATE.province?.name || '';
+      const branchName = ACTIVE_PROVINCE_MODAL_STATE.province?.branch_name || '-';
+      const rate = Number(h.completion_rate || 0);
+      const statusBadge = h.total_doctors === 0
+        ? '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-extrabold">Belum Ada Dokter</span>'
+        : (rate >= 85
+            ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">Terpenuhi (&ge;85%)</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-extrabold">Perlu Percepatan SKP</span>');
+
+      const rateCircleCls = h.total_doctors === 0
+        ? 'bg-slate-400 text-white'
+        : (rate >= 85 ? 'bg-emerald-500 text-white' : (rate >= 50 ? 'bg-amber-500 text-white' : 'bg-rose-500 text-white'));
+
+      const doctorsHtml = (h.doctors && h.doctors.length > 0)
+        ? h.doctors.map(d => {
+            const docInitials = String(d.name || 'DR').replace(/^(dr\.|Prof\.|Dr\.)\s+/ig, '').trim().substring(0, 2).toUpperCase();
+            const isComp = Boolean(d.is_complete);
+            const waUrl = d.wa_digits
+              ? `https://wa.me/${d.wa_digits}?text=${encodeURIComponent(`Yth. ${d.name} (${d.branch}), pengingat pemenuhan 160 SKP Kemenkes (capaian saat ini ${d.total_credits} SKP).`)}`
+              : null;
+
+            return `
+              <div class="p-3.5 rounded-2xl border border-slate-200/90 hover:border-teal-300 transition bg-slate-50/40 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-[#16b3ac] text-white font-black text-xs flex items-center justify-center shrink-0">
+                      ${escapeFuHtml(docInitials)}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <p class="font-extrabold text-slate-900 text-xs sm:text-sm truncate">${escapeFuHtml(d.name)}</p>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isComp ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
+                          ${isComp ? 'Terpenuhi (160 SKP)' : 'Belum Terpenuhi'}
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-slate-500 truncate mt-0.5">
+                        ${escapeFuHtml(d.npa_pogi)} &bull; PIC: ${escapeFuHtml(d.pic_name)} &bull; SIP: ${escapeFuHtml(d.sip_number)}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${waUrl
+                      ? `<a href="${escapeFuHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center gap-1"><span>WhatsApp</span></a>`
+                      : ''}
+                    <a href="/doctor-detail?id=${encodeURIComponent(d.id)}" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-[11px] font-extrabold transition inline-flex items-center gap-1">
+                      <span>Portofolio</span>
+                      <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                  <div class="p-2 rounded-xl bg-white border border-slate-200/80">
+                    <span class="text-slate-400 font-semibold block">Total SKP</span>
+                    <span class="font-black text-slate-900">${d.total_credits} / ${d.target_credits}</span>
+                  </div>
+                  <div class="p-2 rounded-xl bg-white border border-slate-200/80">
+                    <span class="text-slate-400 font-semibold block">Pembelajaran</span>
+                    <span class="font-extrabold text-teal-700">${d.pembelajaran} / ${d.target_pembelajaran}</span>
+                  </div>
+                  <div class="p-2 rounded-xl bg-white border border-slate-200/80">
+                    <span class="text-slate-400 font-semibold block">Pelayanan</span>
+                    <span class="font-extrabold text-slate-800">${d.pelayanan} / ${d.target_pelayanan}</span>
+                  </div>
+                  <div class="p-2 rounded-xl bg-white border border-slate-200/80">
+                    <span class="text-slate-400 font-semibold block">Pengabdian</span>
+                    <span class="font-extrabold text-slate-800">${d.pengabdian} / ${d.target_pengabdian}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `
+          <div class="p-8 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 text-center text-slate-400">
+            <span class="material-symbols-outlined text-3xl text-slate-300 mb-1">stethoscope</span>
+            <p class="text-xs font-bold text-slate-600">Belum ada Dokter Spesialis Obgyn terdaftar di rumah sakit ini</p>
+            <p class="text-[11px] mt-0.5">Tambahkan atau pindahkan dokter ke ${escapeFuHtml(h.name)} melalui menu Data Dokter.</p>
+          </div>
+        `;
+
+      detailEl.innerHTML = `
+        <!-- Header RS (Gaya Profil Gambar 2) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-[#16b3ac] text-white font-black text-sm flex items-center justify-center shadow-xs shrink-0">
+              ${escapeFuHtml(getRsInitials(h.name))}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-black text-slate-900 text-base sm:text-lg leading-tight">${escapeFuHtml(h.name)}</h4>
+                ${statusBadge}
+              </div>
+              <p class="text-xs text-slate-500 mt-1 truncate">
+                <span class="font-mono font-bold text-slate-600">${escapeFuHtml(h.code)}</span>
+                &bull; ${escapeFuHtml(branchName)}
+                &bull; ${escapeFuHtml(h.institution_type)}${h.hospital_class && h.hospital_class !== '-' ? ' (Kelas ' + escapeFuHtml(h.hospital_class) + ')' : ''}
+                &bull; ${escapeFuHtml(h.city)}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <div class="px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
+              <div class="text-right">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Rata-Rata SKP</span>
+                <span class="text-sm font-black text-slate-900">${h.avg_skp} / 160 SKP</span>
+              </div>
+              <div class="w-9 h-9 rounded-full ${rateCircleCls} flex items-center justify-center text-[11px] font-black shadow-2xs">
+                ${Math.round(rate)}%
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar Ringkasan 5 Metrik (Menyerupai Pill Progress Bar Gambar 2) -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="p-3 rounded-2xl bg-[#16b3ac] text-white shadow-2xs">
+            <span class="text-[10px] font-bold opacity-90 block">Total Dokter RS</span>
+            <span class="text-base font-black">${h.total_doctors} Dokter</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+            <span class="text-[10px] font-bold text-emerald-700 block">Tuntas 160 SKP</span>
+            <span class="text-base font-black">${h.complete_doctors} Dokter</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900">
+            <span class="text-[10px] font-bold text-rose-700 block">Belum Tuntas</span>
+            <span class="text-base font-black">${h.incomplete_doctors} Dokter</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900">
+            <span class="text-[10px] font-bold text-amber-700 block">Berkas Menunggu</span>
+            <span class="text-base font-black">${h.pending_docs_count} Berkas</span>
+          </div>
+          <a href="/doctors?province=${encodeURIComponent(provName)}" class="p-3 rounded-2xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 text-slate-700 hover:text-[#16b3ac] transition flex flex-col justify-center col-span-2 sm:col-span-1">
+            <span class="text-[10px] font-bold block">Buka Workstation</span>
+            <span class="text-xs font-extrabold inline-flex items-center gap-1 mt-0.5">Anggota POGI &rarr;</span>
+          </a>
+        </div>
+
+        <!-- Daftar Dokter di RS Ini -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h5 class="font-extrabold text-slate-800 text-xs sm:text-sm flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">stethoscope</span>
+              <span>Daftar Dokter Spesialis Obgyn di ${escapeFuHtml(h.name)}</span>
+            </h5>
+            <span class="text-[11px] font-bold text-slate-500">${h.doctors ? h.doctors.length : 0} Anggota</span>
+          </div>
+          <div class="space-y-2.5">
+            ${doctorsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeProvinceHospitalsModal();
+    });
   </script>
 @endsection

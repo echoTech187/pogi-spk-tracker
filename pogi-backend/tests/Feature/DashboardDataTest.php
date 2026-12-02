@@ -142,4 +142,32 @@ class DashboardDataTest extends TestCase
             'template_type' => 'FOLLOW_UP_REMINDER'
         ]);
     }
+
+    public function test_province_hospitals_endpoint_returns_hospitals_and_doctors_for_province(): void
+    {
+        $user = new User([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'role' => SystemRole::SUPER_ADMIN,
+            'full_name' => 'Super Admin Test',
+            'email' => 'super.prov@example.com',
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($user)->getJson('/dashboard/province-hospitals?province=DKI%20Jakarta');
+        $response->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('province.name', 'DKI Jakarta');
+
+        $hospitals = $response->json('hospitals');
+        $this->assertIsArray($hospitals);
+        $this->assertNotEmpty($hospitals);
+        $this->assertArrayHasKey('total_doctors', $hospitals[0]);
+        $this->assertArrayHasKey('doctors', $hospitals[0]);
+
+        // GeoJSON alias matching check (Daerah Istimewa Yogyakarta -> DI Yogyakarta)
+        $aliasRes = $this->actingAs($user)->getJson('/dashboard/province-hospitals?province=Daerah%20Istimewa%20Yogyakarta');
+        $aliasRes->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('province.name', 'DI Yogyakarta');
+    }
 }
