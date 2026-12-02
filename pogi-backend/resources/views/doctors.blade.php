@@ -1,6 +1,32 @@
 @extends('layouts.app')
 
 @section('title', 'POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI')
+@section('styles')
+  <style>
+    #workspaceLeftColumn {
+      display: flex;
+      flex-direction: column;
+    }
+    #workspaceDoctorList {
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    @media (min-width: 1024px) {
+      #workspaceLeftColumn {
+        position: sticky;
+        top: 0;
+        height: calc(100vh - 116px);
+        max-height: 820px;
+      }
+      #workspaceDoctorList {
+        flex: 1 1 0%;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+      }
+    }
+  </style>
+@endsection
 @section('content')
 @php
   $authUser = Auth::user();
@@ -160,10 +186,10 @@
     <!-- ========================================================================= -->
     <!-- MODE 1 (DEFAULT): MASTER-DETAIL WORKSPACE (KONSEP DYNAMICS 365 ACCELERATOR) -->
     <!-- ========================================================================= -->
-    <div id="doctorsWorkspaceMode" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+    <div id="doctorsWorkspaceMode" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- LEFT COLUMN: ANTREAN KERJA DOKTER (WORKLIST CARDS) -->
-      <div class="lg:col-span-4 rounded-3xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
+      <!-- LEFT COLUMN: ANTREAN KERJA DOKTER (STICKY & LAZY-LOADED) -->
+      <div id="workspaceLeftColumn" class="lg:col-span-4 rounded-3xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
         <div class="px-4 py-3.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
           <div>
             <div class="flex items-center gap-2">
@@ -185,7 +211,7 @@
         </div>
 
         <!-- Scrollable Worklist (Lazy-Loaded on Scroll) -->
-        <div id="workspaceDoctorList" class="p-3 space-y-2.5 max-h-[460px] lg:max-h-none lg:h-0 lg:flex-1 overflow-y-auto">
+        <div id="workspaceDoctorList" class="p-3 space-y-2.5 overflow-y-auto">
           <!-- Rendered by JS -->
         </div>
 
@@ -948,11 +974,13 @@
         }
       });
 
-      // Listener scroll fallback untuk lazy-loading daftar Antrean Dokter
+      // Listener scroll untuk lazy-loading daftar Antrean Dokter (hanya saat container benar-benar digulir ke bawah)
       const wsContainer = document.getElementById('workspaceDoctorList');
       if (wsContainer) {
         wsContainer.addEventListener('scroll', () => {
-          if (wsContainer.scrollHeight - wsContainer.scrollTop - wsContainer.clientHeight < 140) {
+          if (wsContainer.scrollTop <= 0) return;
+          if (wsContainer.scrollHeight <= wsContainer.clientHeight + 20) return;
+          if (wsContainer.scrollHeight - wsContainer.scrollTop - wsContainer.clientHeight <= 80) {
             loadMoreWorkspaceDoctors();
           }
         }, { passive: true });
@@ -1113,12 +1141,17 @@
     const WORKSPACE_BATCH_SIZE = 15;
     let workspaceVisibleCount = WORKSPACE_BATCH_SIZE;
     let workspaceScrollObserver = null;
+    let workspaceLazyLock = false;
 
-    function loadMoreWorkspaceDoctors() {
+    function loadMoreWorkspaceDoctors(force = false) {
       const allDoctors = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
       if (workspaceVisibleCount >= allDoctors.length) return false;
+      if (!force && workspaceLazyLock) return false;
+
+      workspaceLazyLock = true;
       workspaceVisibleCount = Math.min(allDoctors.length, workspaceVisibleCount + WORKSPACE_BATCH_SIZE);
       renderWorkspaceListOnly();
+      setTimeout(() => { workspaceLazyLock = false; }, 160);
       return true;
     }
 
@@ -1213,9 +1246,9 @@
         const sentinelHtml = remaining > 0
           ? `
             <div id="workspaceLoadMoreSentinel" class="py-3 text-center">
-              <button type="button" onclick="loadMoreWorkspaceDoctors()" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm animate-bounce">expand_more</span>
-                <span>Memuat ${Math.min(WORKSPACE_BATCH_SIZE, remaining)} dari ${remaining} sisa...</span>
+              <button type="button" onclick="loadMoreWorkspaceDoctors(true)" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-sm">expand_more</span>
+                <span>Muat ${Math.min(WORKSPACE_BATCH_SIZE, remaining)} lagi (${remaining} tersisa)</span>
               </button>
             </div>
           `
@@ -1231,10 +1264,11 @@
         const sentinelEl = document.getElementById('workspaceLoadMoreSentinel');
         if (sentinelEl && typeof IntersectionObserver !== 'undefined') {
           workspaceScrollObserver = new IntersectionObserver((entries) => {
+            if (container.scrollTop <= 10 || container.scrollHeight <= container.clientHeight + 20) return;
             if (entries.some(entry => entry.isIntersecting)) {
               loadMoreWorkspaceDoctors();
             }
-          }, { root: container, threshold: 0.1 });
+          }, { root: container, rootMargin: '0px 0px 40px 0px', threshold: 0.1 });
           workspaceScrollObserver.observe(sentinelEl);
         }
       }

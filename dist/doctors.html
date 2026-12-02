@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="f8GWp6yIta19EMTnzU40hhqS2W99NDfpUufrmRX2">
+  <meta name="csrf-token" content="hCtEzCP50pk1DDBIfXf7iVZT9EugdHLTwPXCHpvg">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -206,7 +206,31 @@
       }
     }
   </style>
-  </head>
+    <style>
+    #workspaceLeftColumn {
+      display: flex;
+      flex-direction: column;
+    }
+    #workspaceDoctorList {
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    @media (min-width: 1024px) {
+      #workspaceLeftColumn {
+        position: sticky;
+        top: 0;
+        height: calc(100vh - 116px);
+        max-height: 820px;
+      }
+      #workspaceDoctorList {
+        flex: 1 1 0%;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+      }
+    }
+  </style>
+</head>
 <body class="h-full bg-[#f4f7f6] text-slate-800 antialiased font-sans">
   <!-- Mobile Backdrop Overlay -->
   <div id="sidebarOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden pointer-events-none transition-opacity lg:hidden"></div>
@@ -719,10 +743,10 @@
     <!-- ========================================================================= -->
     <!-- MODE 1 (DEFAULT): MASTER-DETAIL WORKSPACE (KONSEP DYNAMICS 365 ACCELERATOR) -->
     <!-- ========================================================================= -->
-    <div id="doctorsWorkspaceMode" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+    <div id="doctorsWorkspaceMode" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- LEFT COLUMN: ANTREAN KERJA DOKTER (WORKLIST CARDS) -->
-      <div class="lg:col-span-4 rounded-3xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
+      <!-- LEFT COLUMN: ANTREAN KERJA DOKTER (STICKY & LAZY-LOADED) -->
+      <div id="workspaceLeftColumn" class="lg:col-span-4 rounded-3xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
         <div class="px-4 py-3.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
           <div>
             <div class="flex items-center gap-2">
@@ -744,7 +768,7 @@
         </div>
 
         <!-- Scrollable Worklist (Lazy-Loaded on Scroll) -->
-        <div id="workspaceDoctorList" class="p-3 space-y-2.5 max-h-[460px] lg:max-h-none lg:h-0 lg:flex-1 overflow-y-auto">
+        <div id="workspaceDoctorList" class="p-3 space-y-2.5 overflow-y-auto">
           <!-- Rendered by JS -->
         </div>
 
@@ -1813,11 +1837,13 @@
         }
       });
 
-      // Listener scroll fallback untuk lazy-loading daftar Antrean Dokter
+      // Listener scroll untuk lazy-loading daftar Antrean Dokter (hanya saat container benar-benar digulir ke bawah)
       const wsContainer = document.getElementById('workspaceDoctorList');
       if (wsContainer) {
         wsContainer.addEventListener('scroll', () => {
-          if (wsContainer.scrollHeight - wsContainer.scrollTop - wsContainer.clientHeight < 140) {
+          if (wsContainer.scrollTop <= 0) return;
+          if (wsContainer.scrollHeight <= wsContainer.clientHeight + 20) return;
+          if (wsContainer.scrollHeight - wsContainer.scrollTop - wsContainer.clientHeight <= 80) {
             loadMoreWorkspaceDoctors();
           }
         }, { passive: true });
@@ -1978,12 +2004,17 @@
     const WORKSPACE_BATCH_SIZE = 15;
     let workspaceVisibleCount = WORKSPACE_BATCH_SIZE;
     let workspaceScrollObserver = null;
+    let workspaceLazyLock = false;
 
-    function loadMoreWorkspaceDoctors() {
+    function loadMoreWorkspaceDoctors(force = false) {
       const allDoctors = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
       if (workspaceVisibleCount >= allDoctors.length) return false;
+      if (!force && workspaceLazyLock) return false;
+
+      workspaceLazyLock = true;
       workspaceVisibleCount = Math.min(allDoctors.length, workspaceVisibleCount + WORKSPACE_BATCH_SIZE);
       renderWorkspaceListOnly();
+      setTimeout(() => { workspaceLazyLock = false; }, 160);
       return true;
     }
 
@@ -2078,9 +2109,9 @@
         const sentinelHtml = remaining > 0
           ? `
             <div id="workspaceLoadMoreSentinel" class="py-3 text-center">
-              <button type="button" onclick="loadMoreWorkspaceDoctors()" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm animate-bounce">expand_more</span>
-                <span>Memuat ${Math.min(WORKSPACE_BATCH_SIZE, remaining)} dari ${remaining} sisa...</span>
+              <button type="button" onclick="loadMoreWorkspaceDoctors(true)" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-sm">expand_more</span>
+                <span>Muat ${Math.min(WORKSPACE_BATCH_SIZE, remaining)} lagi (${remaining} tersisa)</span>
               </button>
             </div>
           `
@@ -2096,10 +2127,11 @@
         const sentinelEl = document.getElementById('workspaceLoadMoreSentinel');
         if (sentinelEl && typeof IntersectionObserver !== 'undefined') {
           workspaceScrollObserver = new IntersectionObserver((entries) => {
+            if (container.scrollTop <= 10 || container.scrollHeight <= container.clientHeight + 20) return;
             if (entries.some(entry => entry.isIntersecting)) {
               loadMoreWorkspaceDoctors();
             }
-          }, { root: container, threshold: 0.1 });
+          }, { root: container, rootMargin: '0px 0px 40px 0px', threshold: 0.1 });
           workspaceScrollObserver.observe(sentinelEl);
         }
       }
@@ -2703,7 +2735,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'f8GWp6yIta19EMTnzU40hhqS2W99NDfpUufrmRX2',
+          'X-CSRF-TOKEN': 'hCtEzCP50pk1DDBIfXf7iVZT9EugdHLTwPXCHpvg',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -2769,7 +2801,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'f8GWp6yIta19EMTnzU40hhqS2W99NDfpUufrmRX2'
+            'X-CSRF-TOKEN': 'hCtEzCP50pk1DDBIfXf7iVZT9EugdHLTwPXCHpvg'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2879,7 +2911,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'f8GWp6yIta19EMTnzU40hhqS2W99NDfpUufrmRX2',
+          'X-CSRF-TOKEN': 'hCtEzCP50pk1DDBIfXf7iVZT9EugdHLTwPXCHpvg',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -2999,7 +3031,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'f8GWp6yIta19EMTnzU40hhqS2W99NDfpUufrmRX2'
+            'X-CSRF-TOKEN': 'hCtEzCP50pk1DDBIfXf7iVZT9EugdHLTwPXCHpvg'
           },
           body: JSON.stringify({ target, channels, message })
         });
