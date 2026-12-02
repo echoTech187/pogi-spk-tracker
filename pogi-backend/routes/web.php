@@ -66,6 +66,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->name('kemenkes.launch');
 
     // 2.3 Direktori Dokter (Dengan Isolasi Cabang Otomatis untuk ADMIN_CABANG)
+    Route::get('/global-search', [DoctorController::class, 'globalSearch'])
+        ->name('global-search')
+        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');
     Route::get('/doctors', [DoctorController::class, 'index'])
         ->name('doctors.index')
         ->middleware(['role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG', 'branch.scope']);

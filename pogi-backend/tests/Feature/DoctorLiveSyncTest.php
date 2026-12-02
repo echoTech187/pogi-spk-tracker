@@ -473,4 +473,107 @@ class DoctorLiveSyncTest extends TestCase
             DB::table('doctors')->where('id', $docId)->delete();
         }
     }
+
+    public function test_global_search_matches_name_branch_str_sip_and_respects_rbac(): void
+    {
+        $superAdmin = $this->getSuperAdmin();
+        $adminPogi = $this->getAdminPogi();
+        $adminCabang = $this->getAdminCabang();
+        $branches = DB::table('pogi_branches')->limit(2)->get();
+        $this->assertGreaterThanOrEqual(2, $branches->count(), 'Perlu minimal 2 cabang untuk uji isolasi Global Search');
+
+        $branchA = $branches[0];
+        $branchB = $branches[1];
+
+        if ($adminCabang->branch_id !== $branchA->id) {
+            $adminCabang->branch_id = $branchA->id;
+            $adminCabang->save();
+        }
+
+        $docAId = (string) \Illuminate\Support\Str::uuid();
+        $docBId = (string) \Illuminate\Support\Str::uuid();
+        $uniq = strtoupper(substr($docAId, 0, 6));
+
+        DB::table('doctors')->insert([
+            [
+                'id' => $docAId,
+                'full_name' => "dr. Test Live Sync GlobalA {$uniq}, Sp.OG",
+                'specialization_title' => 'Sp.OG',
+                'npa_pogi' => "POGI-GS-{$uniq}",
+                'str_number' => "STR.GS.{$uniq}.01",
+                'sip_number' => "SIP.GS.{$uniq}.02",
+                'email' => "globala.{$uniq}@pogi.or.id",
+                'branch_id' => $branchA->id,
+                'province_id' => $branchA->province_id ?? '31',
+                'assigned_pic_id' => $adminPogi->id,
+                'status' => 'INCOMPLETE',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'id' => $docBId,
+                'full_name' => "dr. Test Live Sync GlobalB {$uniq}, Sp.OG",
+                'specialization_title' => 'Sp.OG',
+                'npa_pogi' => "POGI-GSB-{$uniq}",
+                'str_number' => "STR.GSB.{$uniq}.99",
+                'sip_number' => "SIP.GSB.{$uniq}.88",
+                'email' => "globalb.{$uniq}@pogi.or.id",
+                'branch_id' => $branchB->id,
+                'province_id' => $branchB->province_id ?? '32',
+                'assigned_pic_id' => $superAdmin->id,
+                'status' => 'COMPLETE',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+
+        $dokterUser = User::factory()->create([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'role' => 'DOKTER',
+            'is_active' => true,
+        ]);
+
+        try {
+            // 1. Cari berdasarkan nama dokter -> temukan docA
+            $byName = $this->actingAs($superAdmin)->getJson('/global-search?q=' . urlencode("GlobalA {$uniq}"));
+            $byName->assertStatus(200)->assertJsonPath('success', true);
+            $this->assertTrue(collect($byName->json('doctors'))->contains('id', $docAId));
+
+            // 2. Cari berdasarkan nomor STR -> temukan docA
+            $byStr = $this->actingAs($superAdmin)->getJson('/global-search?q=' . urlencode("STR.GS.{$uniq}"));
+            $byStr->assertStatus(200);
+            $this->assertTrue(collect($byStr->json('doctors'))->contains('id', $docAId));
+
+            // 3. Cari berdasarkan nomor SIP -> temukan docA
+            $bySip = $this->actingAs($superAdmin)->getJson('/global-search?q=' . urlencode("SIP.GS.{$uniq}"));
+            $bySip->assertStatus(200);
+            $this->assertTrue(collect($bySip->json('doctors'))->contains('id', $docAId));
+
+            // 4. Cari berdasarkan nama cabang POGI -> kembalikan branches dan doctors di cabang tsb
+            $byBranch = $this->actingAs($superAdmin)->getJson('/global-search?q=' . urlencode($branchA->branch_name));
+            $byBranch->assertStatus(200);
+            $this->assertTrue(collect($byBranch->json('branches'))->contains('id', (string) $branchA->id));
+
+            // 5. RBAC ADMIN_POGI: hanya lihat dokter binaannya (docA), tidak docB
+            $pogiRes = $this->actingAs($adminPogi)->getJson('/global-search?q=' . urlencode($uniq));
+            $pogiRes->assertStatus(200);
+            $pogiDocIds = collect($pogiRes->json('doctors'))->pluck('id')->all();
+            $this->assertContains($docAId, $pogiDocIds);
+            $this->assertNotContains($docBId, $pogiDocIds);
+
+            // 6. RBAC ADMIN_CABANG: hanya lihat dokter/cabang branchA, tidak branchB
+            $cabangRes = $this->actingAs($adminCabang)->getJson('/global-search?q=' . urlencode($uniq));
+            $cabangRes->assertStatus(200);
+            $cabangDocIds = collect($cabangRes->json('doctors'))->pluck('id')->all();
+            $this->assertContains($docAId, $cabangDocIds);
+            $this->assertNotContains($docBId, $cabangDocIds);
+
+            // 7. Role DOKTER tidak diizinkan mengakses endpoint B2B global search
+            $this->actingAs($dokterUser)->getJson('/global-search?q=' . urlencode($uniq))
+                ->assertStatus(403);
+        } finally {
+            DB::table('doctors')->whereIn('id', [$docAId, $docBId])->delete();
+            DB::table('users')->where('id', $dokterUser->id)->delete();
+        }
+    }
 }

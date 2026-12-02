@@ -121,23 +121,161 @@ function toggleTopUserDropdown() {
   }
 }
 
-// Global Top Search Functionality
+// Global Top Search Functionality (Live Backend + In-Memory Fallback)
+let __globalSearchDebounce = null;
+let __globalSearchAbort = null;
+
+function escapeGlobalSearchHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches) {
+  const safeQuery = escapeGlobalSearchHtml(rawQuery);
+  const encodedQuery = encodeURIComponent(rawQuery);
+  const hasBranches = Array.isArray(branches) && branches.length > 0;
+  const hasDoctors = Array.isArray(doctors) && doctors.length > 0;
+
+  if (!hasBranches && !hasDoctors) {
+    dropdown.innerHTML = `
+      <div class="px-4 py-4 text-center text-slate-400">
+        <span class="material-symbols-outlined text-2xl text-slate-300">person_search</span>
+        <div class="font-bold text-xs mt-1 text-slate-600">Data tidak ditemukan untuk "${safeQuery}"</div>
+        <div class="text-[10px] text-slate-400">Coba cari dengan nama dokter, cabang POGI, provinsi, faskes, NPA, STR, atau SIP</div>
+      </div>
+    `;
+    dropdown.classList.remove('hidden');
+    return;
+  }
+
+  let html = '';
+
+  if (hasBranches) {
+    html += `
+      <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 flex items-center justify-between">
+        <span>Cabang POGI</span>
+        <span>${branches.length} Cabang</span>
+      </div>
+      <div class="divide-y divide-slate-50 border-b border-slate-100">
+    `;
+    branches.forEach(b => {
+      const branchUrl = b.url || ('/doctors?search=' + encodeURIComponent(b.branchName || ''));
+      html += `
+        <a href="${escapeGlobalSearchHtml(branchUrl)}" class="p-2.5 px-3.5 hover:bg-slate-50 transition cursor-pointer flex items-center gap-3 block">
+          <div class="w-8 h-8 rounded-full bg-teal-50 border border-teal-200 text-[#16b3ac] flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-base">location_city</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-slate-900 text-xs truncate">${escapeGlobalSearchHtml(b.branchName)}</div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeGlobalSearchHtml(b.province || '-')}</div>
+          </div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+            ${Number(b.doctorsCount || 0)} Dokter
+          </span>
+        </a>
+      `;
+    });
+    html += '</div>';
+  }
+
+  if (hasDoctors) {
+    html += `
+      <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 flex items-center justify-between">
+        <span>Dokter Sp.OG</span>
+        <span>${doctors.length} Ditemukan</span>
+      </div>
+      <div class="divide-y divide-slate-100 max-h-[300px] overflow-y-auto">
+    `;
+    doctors.forEach(d => {
+      const initials = escapeGlobalSearchHtml(d.initials || d.avatar || 'DR');
+      const isComplete = (d.status === 'Complete' || d.status === 'COMPLETE' || Number(d.q4Credits || d.achievedCredits || 0) >= Number(d.targetCredits || 160));
+      const metaParts = [d.pogiId && d.pogiId !== '-' ? d.pogiId : null, d.branch && d.branch !== '-' ? d.branch : null, d.province && d.province !== '-' ? d.province : null].filter(Boolean);
+      const regParts = [
+        d.strNumber && d.strNumber !== '-' ? `STR: ${d.strNumber}` : null,
+        d.sipNumber && d.sipNumber !== '-' ? `SIP: ${d.sipNumber}` : null
+      ].filter(Boolean);
+      const safeId = escapeGlobalSearchHtml(d.id);
+
+      html += `
+        <div onclick="selectGlobalSearchResult('${safeId}')" class="p-3 hover:bg-slate-50 transition cursor-pointer flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-[#16b3ac] font-black text-xs flex items-center justify-center shrink-0">
+            ${initials}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-slate-900 text-xs truncate">${escapeGlobalSearchHtml(d.name)}</div>
+            <div class="text-[10px] text-slate-500 truncate mt-0.5">${escapeGlobalSearchHtml(metaParts.join(' • ') || '-')}</div>
+            ${regParts.length > 0 ? `<div class="text-[10px] text-slate-400 font-mono truncate">${escapeGlobalSearchHtml(regParts.join(' • '))}</div>` : ''}
+          </div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold ${isComplete ? 'bg-emerald-50 text-[#16b3ac] border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border shrink-0">
+            ${isComplete ? 'Complete' : 'Incomplete'}
+          </span>
+        </div>
+      `;
+    });
+    html += '</div>';
+  }
+
+  html += `
+    <div class="px-3.5 pt-2 border-t border-slate-100 text-center">
+      <a href="/doctors?search=${encodedQuery}" class="text-[#16b3ac] hover:underline font-bold text-[11px]">
+        Lihat semua hasil di Direktori Dokter &rarr;
+      </a>
+    </div>
+  `;
+
+  dropdown.innerHTML = html;
+  dropdown.classList.remove('hidden');
+}
+
+function getLocalGlobalSearchFallback(q) {
+  if (typeof PogiStore === 'undefined' || typeof PogiStore.getDoctors !== 'function') {
+    return { doctors: [], branches: [] };
+  }
+  const doctors = PogiStore.getDoctors() || [];
+  const matches = doctors.filter(d => {
+    return (d.name && d.name.toLowerCase().includes(q)) ||
+      (d.branch && d.branch.toLowerCase().includes(q)) ||
+      (d.pogiId && d.pogiId.toLowerCase().includes(q)) ||
+      (d.nik && String(d.nik).includes(q)) ||
+      (d.hospital && d.hospital.toLowerCase().includes(q)) ||
+      (d.province && d.province.toLowerCase().includes(q)) ||
+      (d.email && d.email.toLowerCase().includes(q)) ||
+      (d.strNumber && String(d.strNumber).toLowerCase().includes(q)) ||
+      (d.sipNumber && String(d.sipNumber).toLowerCase().includes(q));
+  }).slice(0, 8);
+  return { doctors: matches, branches: [] };
+}
+
 function handleGlobalTopSearch(query) {
   const dropdown = document.getElementById('topSearchResultsDropdown');
   const clearBtn = document.getElementById('clearTopSearchBtn');
   if (!dropdown) return;
 
-  const q = (query || '').trim().toLowerCase();
+  const rawQuery = (query || '').trim();
+  const q = rawQuery.toLowerCase();
   if (clearBtn) {
     if (q.length > 0) clearBtn.classList.remove('hidden');
     else clearBtn.classList.add('hidden');
   }
 
-  // If currently on doctors.html, also sync with doctors table search live
+  // If currently on /doctors, also sync with doctors table search live
   const docSearchInput = document.getElementById('searchDoctorInput');
   if (docSearchInput && typeof applyDoctorFilters === 'function') {
     docSearchInput.value = query;
     applyDoctorFilters();
+  }
+
+  if (__globalSearchDebounce) {
+    clearTimeout(__globalSearchDebounce);
+    __globalSearchDebounce = null;
+  }
+  if (__globalSearchAbort) {
+    __globalSearchAbort.abort();
+    __globalSearchAbort = null;
   }
 
   if (q.length < 2) {
@@ -146,72 +284,49 @@ function handleGlobalTopSearch(query) {
     return;
   }
 
-  if (typeof PogiStore === 'undefined' || typeof PogiStore.getDoctors !== 'function') {
-    return;
-  }
-
-  const doctors = PogiStore.getDoctors();
-  const matches = doctors.filter(d => {
-    return (d.name && d.name.toLowerCase().includes(q)) ||
-      (d.branch && d.branch.toLowerCase().includes(q)) ||
-      (d.pogiId && d.pogiId.toLowerCase().includes(q)) ||
-      (d.nik && d.nik.includes(q)) ||
-      (d.hospital && d.hospital.toLowerCase().includes(q)) ||
-      (d.province && d.province.toLowerCase().includes(q)) ||
-      (d.strNumber && String(d.strNumber).toLowerCase().includes(q)) ||
-      (d.sipNumber && String(d.sipNumber).toLowerCase().includes(q));
-  }).slice(0, 6);
-
-  if (matches.length === 0) {
-    dropdown.innerHTML = `
-      <div class="px-4 py-4 text-center text-slate-400">
-        <span class="material-symbols-outlined text-2xl text-slate-300">person_search</span>
-        <div class="font-bold text-xs mt-1 text-slate-600">Dokter tidak ditemukan</div>
-        <div class="text-[10px] text-slate-400">Coba cari dengan nama, cabang POGI, ID POGI, atau NIK</div>
-      </div>
-    `;
-    dropdown.classList.remove('hidden');
-    return;
-  }
-
-  let html = `
-    <div class="px-3.5 py-1.5 border-b border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-      <span>Hasil Pencarian (${matches.length})</span>
-      <span class="text-[#16b3ac] font-semibold">Enter untuk cari penuh</span>
-    </div>
-    <div class="divide-y divide-slate-100">
-  `;
-
-  matches.forEach(d => {
-    const initials = d.initials || d.avatar || 'DR';
-    const isComplete = (d.status === 'Complete' || d.q4Credits >= 8.0);
-    html += `
-      <div onclick="selectGlobalSearchResult('${d.id}')" class="p-3 hover:bg-slate-50 transition cursor-pointer flex items-center gap-3">
-        <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-[#16b3ac] font-black text-xs flex items-center justify-center shrink-0">
-          ${initials}
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="font-bold text-slate-900 text-xs truncate">${d.name}</div>
-          <div class="text-[10px] text-slate-400 font-mono mt-0.5">${d.pogiId} &bull; ${d.province}</div>
-        </div>
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold ${isComplete ? 'bg-emerald-50 text-[#16b3ac] border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border shrink-0">
-          ${isComplete ? 'Complete' : 'Incomplete'}
-        </span>
-      </div>
-    `;
-  });
-
-  html += `
-    </div>
-    <div class="px-3.5 pt-2 border-t border-slate-100 text-center">
-      <a href="/doctors?search=${encodeURIComponent(query)}" class="text-[#16b3ac] hover:underline font-bold text-[11px]">
-        Lihat semua dokter di Direktori &rarr;
-      </a>
+  dropdown.innerHTML = `
+    <div class="px-4 py-3 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
+      <span class="material-symbols-outlined text-base animate-spin text-[#16b3ac]">progress_activity</span>
+      <span>Mencari dokter &amp; cabang POGI...</span>
     </div>
   `;
-
-  dropdown.innerHTML = html;
   dropdown.classList.remove('hidden');
+
+  __globalSearchDebounce = setTimeout(async () => {
+    const controller = new AbortController();
+    __globalSearchAbort = controller;
+
+    try {
+      const res = await fetch('/global-search?q=' + encodeURIComponent(rawQuery), {
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        signal: controller.signal
+      });
+
+      const currentInput = document.getElementById('topGlobalSearchInput');
+      if (currentInput && currentInput.value.trim().toLowerCase() !== q) {
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error('HTTP ' + res.status);
+      }
+
+      const data = await res.json();
+      renderGlobalSearchDropdown(
+        dropdown,
+        rawQuery,
+        Array.isArray(data.doctors) ? data.doctors : [],
+        Array.isArray(data.branches) ? data.branches : []
+      );
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      const fallback = getLocalGlobalSearchFallback(q);
+      renderGlobalSearchDropdown(dropdown, rawQuery, fallback.doctors, fallback.branches);
+    }
+  }, 160);
 }
 
 function handleGlobalSearchKeydown(e) {

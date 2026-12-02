@@ -1970,4 +1970,157 @@ class DoctorController extends Controller
             'peers' => $peers,
         ]);
     }
+
+    /**
+     * Pencarian global live untuk topbar B2B (nama dokter, cabang POGI, provinsi, faskes, NPA, STR, SIP).
+     * Mengembalikan daftar cabang dan dokter sesuai cakupan RBAC pengguna.
+     */
+    public function globalSearch(Request $request): JsonResponse
+    {
+        $rawQuery = trim((string) $request->query('q', ''));
+        if (mb_strlen($rawQuery) < 2) {
+            return response()->json([
+                'success' => true,
+                'query' => $rawQuery,
+                'doctors' => [],
+                'branches' => [],
+            ]);
+        }
+
+        $user = $request->user();
+        $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+        $branchId = $roleStr === 'ADMIN_CABANG' ? $user->branch_id : null;
+        $picUserId = $roleStr === 'ADMIN_POGI' ? $user->id : null;
+
+        $escaped = addcslashes($rawQuery, '%_\\');
+        $like = '%' . $escaped . '%';
+        $cleanIdQuery = ltrim($rawQuery, '#');
+        $likeCleanId = '%' . addcslashes($cleanIdQuery, '%_\\') . '%';
+
+        // 1. Cari dokter yang sesuai kata kunci di seluruh database dalam cakupan RBAC
+        $rawDoctors = DB::table('doctors as d')
+            ->leftJoin('pogi_branches as b', 'd.branch_id', '=', 'b.id')
+            ->leftJoin('provinces as pr', 'd.province_id', '=', 'pr.id')
+            ->leftJoin('institutions as i', 'd.primary_institution_id', '=', 'i.id')
+            ->leftJoin('doctor_skp_periods as period', function ($join) {
+                $join->on('d.id', '=', 'period.doctor_id')
+                    ->where('period.is_active', '=', true);
+            })
+            ->whereNull('d.deleted_at')
+            ->when($branchId, fn($q) => $q->where('d.branch_id', $branchId))
+            ->when($picUserId, fn($q) => $q->where('d.assigned_pic_id', $picUserId))
+            ->where(function ($sub) use ($like, $likeCleanId) {
+                $sub->where('d.full_name', 'like', $like)
+                    ->orWhere('d.npa_pogi', 'like', $likeCleanId)
+                    ->orWhere('d.str_number', 'like', $like)
+                    ->orWhere('d.sip_number', 'like', $like)
+                    ->orWhere('d.email', 'like', $like)
+                    ->orWhere('d.whatsapp_number', 'like', $like)
+                    ->orWhere('b.branch_name', 'like', $like)
+                    ->orWhere('b.branch_code', 'like', $like)
+                    ->orWhere('pr.name', 'like', $like)
+                    ->orWhere('i.name', 'like', $like);
+            })
+            ->select(
+                'd.id',
+                'd.full_name',
+                'd.npa_pogi',
+                'd.str_number',
+                'd.sip_number',
+                'd.status',
+                'b.branch_name',
+                'pr.name as province_name',
+                'i.name as institution_name',
+                'period.achieved_total_credits',
+                'period.target_total_credits'
+            )
+            ->orderByRaw('CASE WHEN d.full_name LIKE ? THEN 0 ELSE 1 END', [$escaped . '%'])
+            ->orderBy('d.full_name')
+            ->limit(8)
+            ->get();
+
+        $doctors = $rawDoctors->map(function ($d) {
+            $words = explode(' ', preg_replace('/^(dr\.|drg\.|Prof\.|Sp\.OG|\,)/i', '', (string) $d->full_name));
+            $initials = '';
+            foreach ($words as $w) {
+                $trimmed = trim($w);
+                if ($trimmed !== '') {
+                    $initials .= strtoupper($trimmed[0]);
+                    if (strlen($initials) >= 2) {
+                        break;
+                    }
+                }
+            }
+            if ($initials === '') {
+                $initials = 'DR';
+            }
+
+            $achieved = (float) ($d->achieved_total_credits ?? 0);
+            $target = (float) ($d->target_total_credits ?? 160);
+            $isComplete = strtoupper((string) ($d->status ?? '')) === 'COMPLETE';
+
+            return [
+                'id' => (string) $d->id,
+                'name' => $d->full_name,
+                'initials' => $initials,
+                'pogiId' => $d->npa_pogi ? (str_starts_with($d->npa_pogi, '#') ? $d->npa_pogi : "#{$d->npa_pogi}") : '-',
+                'branch' => $d->branch_name ?: '-',
+                'province' => $d->province_name ?: '-',
+                'hospital' => $d->institution_name ?: '-',
+                'strNumber' => $d->str_number ?: '-',
+                'sipNumber' => $d->sip_number ?: '-',
+                'achievedCredits' => $achieved,
+                'targetCredits' => $target,
+                'status' => $isComplete ? 'Complete' : 'Incomplete',
+            ];
+        })->values();
+
+        // 2. Cari cabang POGI yang cocok (terbatas sesuai RBAC pengguna)
+        $branchQuery = DB::table('pogi_branches as b')
+            ->leftJoin('provinces as pr', 'b.province_id', '=', 'pr.id')
+            ->select(
+                'b.id',
+                'b.branch_name',
+                'b.branch_code',
+                'pr.name as province_name'
+            )
+            ->selectSub(function ($sub) use ($picUserId) {
+                $sub->from('doctors as d_cnt')
+                    ->whereColumn('d_cnt.branch_id', 'b.id')
+                    ->whereNull('d_cnt.deleted_at')
+                    ->when($picUserId, fn($q) => $q->where('d_cnt.assigned_pic_id', $picUserId))
+                    ->selectRaw('COUNT(*)');
+            }, 'doctors_count')
+            ->when($branchId, fn($q) => $q->where('b.id', $branchId))
+            ->where(function ($sub) use ($like) {
+                $sub->where('b.branch_name', 'like', $like)
+                    ->orWhere('b.branch_code', 'like', $like)
+                    ->orWhere('pr.name', 'like', $like);
+            })
+            ->orderBy('b.branch_name')
+            ->limit(8)
+            ->get();
+
+        if ($picUserId) {
+            $branchQuery = $branchQuery->filter(fn($b) => (int) ($b->doctors_count ?? 0) > 0);
+        }
+
+        $branches = $branchQuery->take(4)->map(function ($b) {
+            return [
+                'id' => (string) $b->id,
+                'branchName' => $b->branch_name,
+                'branchCode' => $b->branch_code ?: '-',
+                'province' => $b->province_name ?: '-',
+                'doctorsCount' => (int) ($b->doctors_count ?? 0),
+                'url' => '/doctors?search=' . urlencode((string) $b->branch_name),
+            ];
+        })->values();
+
+        return response()->json([
+            'success' => true,
+            'query' => $rawQuery,
+            'doctors' => $doctors,
+            'branches' => $branches,
+        ]);
+    }
 }
