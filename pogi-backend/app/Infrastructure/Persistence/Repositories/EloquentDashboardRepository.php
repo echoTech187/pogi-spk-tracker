@@ -338,13 +338,17 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             'pct' => (int) round($p['completionRate']),
         ], $withDoctors), 0, 5);
 
-        // Provinsi dengan kepatuhan SKP tertinggi (prioritaskan provinsi yang memiliki dokter)
-        $byCompliance = $provincesData;
+        // Provinsi dengan kepatuhan SKP tertinggi (wajib memiliki minimal 1 dokter & 1 instansi/RS)
+        $instCountByProv = DB::table('institutions')
+            ->selectRaw('province_id, COUNT(*) as cnt')
+            ->groupBy('province_id')
+            ->pluck('cnt', 'province_id');
+
+        $byCompliance = array_values(array_filter(
+            $provincesData,
+            static fn(array $p): bool => ($p['doctors'] ?? 0) > 0 && (int) ($instCountByProv[$p['id']] ?? 0) > 0
+        ));
         usort($byCompliance, static function (array $a, array $b): int {
-            $hasCmp = ($b['doctors'] > 0 ? 1 : 0) <=> ($a['doctors'] > 0 ? 1 : 0);
-            if ($hasCmp !== 0) {
-                return $hasCmp;
-            }
             $rateCmp = $b['completionRate'] <=> $a['completionRate'];
             if ($rateCmp !== 0) {
                 return $rateCmp;
