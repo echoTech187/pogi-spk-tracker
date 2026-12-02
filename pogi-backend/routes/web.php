@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminPerformanceController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DoctorController;
+use App\Http\Controllers\DoctorPortalController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\KemenkesController;
 use App\Http\Controllers\ManageController;
@@ -79,6 +80,17 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/doctor-detail', [DoctorController::class, 'show'])
         ->name('doctors.show')
         ->middleware(['role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG,USER_DOKTER,DOKTER', 'branch.scope']);
+
+    // 2.4b Portal Mandiri Dokter Sp.OG (Halaman B2C Terpisah)
+    Route::get('/portal/skp', [DoctorPortalController::class, 'overview'])
+        ->name('doctor.portal.overview')
+        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+    Route::get('/portal/documents', [DoctorPortalController::class, 'documents'])
+        ->name('doctor.portal.documents')
+        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+    Route::get('/portal/deficits', [DoctorPortalController::class, 'deficits'])
+        ->name('doctor.portal.deficits')
+        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
     Route::post('/doctors/{id}/verify-credits', [DoctorController::class, 'verifyCredits'])
         ->name('doctors.verify-credits')
         ->middleware('role:SUPER_ADMIN,ADMIN_POGI');

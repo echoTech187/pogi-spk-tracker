@@ -58,12 +58,12 @@ class DoctorPortalLoginTest extends TestCase
             $badRes->assertSessionHasErrors('password');
             $this->assertGuest();
 
-            // 2. Login via local HP number (08...) + LMS password auto-creates USER_DOKTER and links user_id
+            // 2. Login via local HP number (08...) + LMS password auto-creates DOKTER user and redirects to /portal/skp
             $phoneRes = $this->post('/doctor/login', [
                 'identifier' => $uniquePhoneLocal,
                 'password'   => $plainLmsPass,
             ]);
-            $phoneRes->assertRedirect(route('doctors.show', ['id' => $docId]));
+            $phoneRes->assertRedirect(route('doctor.portal.overview'));
             $this->assertAuthenticated();
 
             $createdUserId = Doctor::find($docId)?->user_id;
@@ -72,15 +72,22 @@ class DoctorPortalLoginTest extends TestCase
             $this->assertNotNull($portalUser);
             $this->assertTrue($portalUser->isDoctor());
 
-            // Doctor can view own portfolio with dedicated B2C sidebar & header, can view /events, blocked from /dashboard
-            $portfolioRes = $this->get('/doctor-detail?id=' . $docId);
-            $portfolioRes->assertStatus(200)
+            // 3 distinct standalone B2C pages render cleanly
+            $this->get('/portal/skp')
+                ->assertStatus(200)
+                ->assertSee('Capaian Kredit SKP Periode Berjalan')
                 ->assertSee('Ringkasan SKP Saya')
-                ->assertSee('Berkas &amp; Bukti SKP', false)
-                ->assertSee('Detektor Kekurangan')
-                ->assertSee('Kegiatan Ilmiah (SKP)')
-                ->assertSee('LMS Plataran Sehat')
                 ->assertDontSee('Cari nama dokter, cabang POGI');
+
+            $this->get('/portal/documents')
+                ->assertStatus(200)
+                ->assertSee('Berkas &amp; Bukti SKP Saya', false)
+                ->assertSee('Unggah Bukti SKP (Google Drive)');
+
+            $this->get('/portal/deficits')
+                ->assertStatus(200)
+                ->assertSee('Detektor Kekurangan SKP (KMK 1111/2026)')
+                ->assertSee('Rekomendasi Kegiatan Ilmiah Terakreditasi');
 
             $this->get('/events')->assertStatus(200);
             $this->get('/dashboard')->assertStatus(403);
@@ -95,12 +102,12 @@ class DoctorPortalLoginTest extends TestCase
             $logoutRes->assertRedirect(route('doctor.login'));
             $this->assertGuest();
 
-            // 3. Login via Nomor STR (without dots/with dots) + LMS password
+            // 3. Login via Nomor STR + LMS password
             $strRes = $this->post('/doctor/login', [
                 'identifier' => $uniqueStr,
                 'password'   => $plainLmsPass,
             ]);
-            $strRes->assertRedirect(route('doctors.show', ['id' => $docId]));
+            $strRes->assertRedirect(route('doctor.portal.overview'));
             $this->assertAuthenticatedAs($portalUser);
             $this->post('/logout');
 
@@ -109,7 +116,7 @@ class DoctorPortalLoginTest extends TestCase
                 'identifier' => $uniqueEmail,
                 'password'   => $plainLmsPass,
             ]);
-            $emailRes->assertRedirect(route('doctors.show', ['id' => $docId]));
+            $emailRes->assertRedirect(route('doctor.portal.overview'));
             $this->assertAuthenticatedAs($portalUser);
         } finally {
             DB::table('doctor_skp_periods')->where('doctor_id', $docId)->delete();

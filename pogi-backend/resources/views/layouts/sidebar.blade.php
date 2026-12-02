@@ -6,7 +6,7 @@
 <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white border-r border-slate-200/90 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-none">
   <!-- Top Brand Header -->
   <div class="px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
-    <a href="{{ $isDoctorRole ? url('/doctor-detail') : url('/dashboard') }}" class="flex items-center gap-2.5 min-w-0">
+    <a href="{{ $isDoctorRole ? route('doctor.portal.overview') : url('/dashboard') }}" class="flex items-center gap-2.5 min-w-0">
       <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-xs shrink-0">
         <img src="{{ asset('logo.png') }}" alt="Logo POGI" class="w-full h-full object-contain">
       </div>
@@ -32,15 +32,15 @@
         PORTAL MANDIRI DOKTER
       </div>
       <nav class="space-y-1">
-        <a href="{{ url('/doctor-detail') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('doctor-detail*') && !in_array(request('tab'), ['repository', 'detector']) ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+        <a href="{{ route('doctor.portal.overview') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/skp*') || Request::is('doctor-detail*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">assignment</span>
           <span>Ringkasan SKP Saya</span>
         </a>
-        <a href="{{ url('/doctor-detail?tab=repository') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('doctor-detail*') && request('tab') === 'repository' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+        <a href="{{ route('doctor.portal.documents') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/documents*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">folder_open</span>
           <span>Berkas &amp; Bukti SKP</span>
         </a>
-        <a href="{{ url('/doctor-detail?tab=detector') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('doctor-detail*') && request('tab') === 'detector' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+        <a href="{{ route('doctor.portal.deficits') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/deficits*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">fact_check</span>
           <span>Detektor Kekurangan</span>
         </a>

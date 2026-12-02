@@ -62,8 +62,7 @@ class AuthController extends Controller
             if (Auth::check()) {
                 $user = Auth::user();
                 if ($user && $user->isDoctor()) {
-                    $docId = $this->resolveDoctorPortfolioId($user);
-                    return redirect()->route('doctors.show', $docId ? ['id' => $docId] : []);
+                    return redirect()->route('doctor.portal.overview');
                 }
                 return redirect()->route('dashboard');
             }
@@ -298,7 +297,7 @@ class AuthController extends Controller
             $portalUser->update(['last_login_at' => now()]);
         } catch (\Throwable $e) {}
 
-        return redirect()->route('doctors.show', ['id' => $doctor->id])
+        return redirect()->route('doctor.portal.overview')
             ->with('success', 'Selamat datang di Portal Mandiri Dokter Sp.OG: ' . $doctor->full_name);
     }
 
