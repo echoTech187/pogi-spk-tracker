@@ -1922,7 +1922,15 @@
           if (fEl) fEl.innerText = 'Baru saja dijadwalkan';
           invalidateWorkspaceCache();
           loadWorkspaceLazyData(doc.id, true);
-          if (typeof showToast === 'function') showToast(`Pengingat untuk ${doc.name} telah dijadwalkan.`, 'success');
+          const waUrl = channel === 'wa' ? data.recipients?.[0]?.wa_url : null;
+          if (waUrl) {
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+          }
+          if (typeof showToast === 'function') {
+            showToast(waUrl
+              ? `Pengingat untuk ${doc.name} dicatat & membuka WhatsApp Web/App.`
+              : `Pengingat untuk ${doc.name} telah dicatat.`, 'success');
+          }
         } else {
           if (typeof showToast === 'function') showToast(data.message || 'Gagal menjadwalkan pengingat.', 'error');
         }
@@ -1931,13 +1939,21 @@
       }
     }
 
+    function formatWhatsAppDigits(rawPhone) {
+      let digits = String(rawPhone || '').replace(/\D+/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) return '62' + digits.substring(1);
+      if (!digits.startsWith('62')) return '62' + digits;
+      return digits;
+    }
+
     function openDirectWhatsAppChat() {
       const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId);
-      if (!doc || !doc.phone || doc.phone === '-') {
+      const cleanPhone = doc && doc.phone && doc.phone !== '-' ? formatWhatsAppDigits(doc.phone) : '';
+      if (!cleanPhone) {
         if (typeof showToast === 'function') showToast('Nomor WhatsApp anggota tidak tersedia.', 'warning');
         return;
       }
-      const cleanPhone = String(doc.phone).replace(/[^0-9]/g, '');
       const customMsg = document.getElementById('wsQuickWaMessage')?.value?.trim() || '';
       window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(customMsg)}`, '_blank', 'noopener,noreferrer');
     }
@@ -2462,11 +2478,11 @@
       const msg = `Yth. ${doc.name} (${doc.branch || doc.province || 'POGI'}), pengingat kelengkapan 160 SKP POGI (kekurangan saat ini: ${shortfall} SKP). Mohon unggah berkas bukti kegiatan sebelum cutoff akhir bulan.`;
 
       if (!IS_OPERATIONAL_ADMIN) {
-        if (channel === 'wa' && doc.phone && doc.phone !== '-') {
-          const cleanPhone = String(doc.phone).replace(/[^0-9]/g, '');
+        const cleanPhone = doc.phone && doc.phone !== '-' ? formatWhatsAppDigits(doc.phone) : '';
+        if (channel === 'wa' && cleanPhone) {
           window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
         } else if (typeof showToast === 'function') {
-          showToast(`Hanya Super Admin / Admin POGI yang dapat menjadwalkan antrean ${chLabel} otomatis.`, 'info');
+          showToast(`Hanya Super Admin / Admin POGI yang dapat mencatat antrean pengingat ${chLabel}.`, 'info');
         }
         return;
       }
@@ -2488,8 +2504,14 @@
         });
         const data = await res.json();
         if (res.ok && data.success) {
+          const waUrl = channel === 'wa' ? data.recipients?.[0]?.wa_url : null;
+          if (waUrl) {
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+          }
           if (typeof showToast === 'function') {
-            showToast(`Follow-up ${chLabel} untuk ${doc.name} berhasil masuk antrean database!`, 'success');
+            showToast(waUrl
+              ? `Pengingat ${chLabel} untuk ${doc.name} dicatat & membuka WhatsApp Web/App.`
+              : `Follow-up ${chLabel} untuk ${doc.name} berhasil dicatat!`, 'success');
           }
         } else {
           if (typeof showToast === 'function') showToast(data.message || `Gagal menjadwalkan pengingat ${chLabel}.`, 'error');

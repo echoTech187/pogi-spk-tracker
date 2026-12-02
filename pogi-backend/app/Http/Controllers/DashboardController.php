@@ -140,9 +140,10 @@ class DashboardController extends Controller
             'created_at' => Carbon::now(),
         ]);
 
-        // 2. Masukkan ke wa_message_queue riil
+        // 2. Masukkan ke wa_message_queue riil & siapkan tautan langsung wa.me
         $now = Carbon::now();
         $queueRows = [];
+        $recipientList = [];
         foreach ($targetDoctors as $doc) {
             $personalMsg = str_replace(
                 ['[Nama Dokter]', '[Provinsi]', '[Cabang]'],
@@ -150,11 +151,32 @@ class DashboardController extends Controller
                 $messageTemplate
             );
 
+            $rawPhone = trim((string) ($doc->whatsapp_number ?? ''));
+            $waDigits = preg_replace('/\D+/', '', $rawPhone);
+            if ($waDigits !== '') {
+                if (str_starts_with($waDigits, '0')) {
+                    $waDigits = '62' . substr($waDigits, 1);
+                } elseif (!str_starts_with($waDigits, '62')) {
+                    $waDigits = '62' . $waDigits;
+                }
+            }
+            $waUrl = $waDigits !== ''
+                ? ('https://wa.me/' . $waDigits . '?text=' . rawurlencode($personalMsg))
+                : null;
+
+            $recipientList[] = [
+                'id' => $doc->id,
+                'name' => $doc->full_name,
+                'phone' => $rawPhone !== '' ? $rawPhone : null,
+                'branch' => $doc->branch_name ?? ($doc->province_name ?? '-'),
+                'wa_url' => $waUrl,
+            ];
+
             $queueRows[] = [
                 'id' => (string) Str::uuid(),
                 'campaign_id' => $campaignId,
                 'doctor_id' => $doc->id,
-                'recipient_phone' => $doc->whatsapp_number ?: '+628123456789',
+                'recipient_phone' => $waDigits !== '' ? ('+' . $waDigits) : '',
                 'recipient_name' => $doc->full_name,
                 'message_body' => $personalMsg,
                 'status' => 'QUEUED',
@@ -193,7 +215,8 @@ class DashboardController extends Controller
             'campaign_id' => $campaignId,
             'recipients_count' => $totalRecipients,
             'target_label' => $targetLabel,
-            'message' => "Notifikasi berhasil dijadwalkan ke antrean database untuk {$totalRecipients} dokter.",
+            'recipients' => $recipientList,
+            'message' => "Pengingat berhasil dicatat untuk {$totalRecipients} dokter dan siap dibuka di WhatsApp Web/App.",
         ]);
     }
 }

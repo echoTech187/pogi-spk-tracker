@@ -132,6 +132,12 @@ class DashboardDataTest extends TestCase
         $response->assertJson([
             'success' => true,
         ]);
+        $recipients = $response->json('recipients');
+        $this->assertIsArray($recipients);
+        $this->assertNotEmpty($recipients);
+        $hasValidWaUrl = collect($recipients)->contains(fn($r) => !empty($r['wa_url']) && str_starts_with($r['wa_url'], 'https://wa.me/62'));
+        $this->assertTrue($hasValidWaUrl, 'Response recipients harus menyediakan tautan https://wa.me/62... yang valid.');
+
         $this->assertDatabaseHas('wa_blast_campaigns', [
             'template_type' => 'FOLLOW_UP_REMINDER'
         ]);

@@ -471,7 +471,7 @@
           </div>
           <div>
             <h3 class="font-black text-slate-900 text-sm">Kirim Follow-Up (FU) Pemenuhan SKP</h3>
-            <p class="text-xs text-slate-500">Notifikasi otomatis ke Rumah Sakit Jejaring &amp; Admin Cabang POGI</p>
+            <p class="text-xs text-slate-500">Pengiriman pengingat langsung via WhatsApp Web/App &amp; pencatatan riwayat sistem</p>
           </div>
         </div>
         <button type="button" onclick="closeFollowUpModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
@@ -499,7 +499,7 @@
           <div class="grid grid-cols-2 gap-2">
             <label class="p-2.5 rounded-xl border border-teal-300 bg-teal-50/50 flex items-center gap-2 cursor-pointer">
               <input type="checkbox" id="fuChannelWa" checked class="rounded text-[#16b3ac] focus:ring-[#16b3ac]" />
-              <span class="font-bold text-slate-800">WhatsApp Gateway</span>
+              <span class="font-bold text-slate-800">WhatsApp (Buka WhatsApp Web/App)</span>
             </label>
             <label class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 cursor-pointer">
               <input type="checkbox" id="fuChannelEmail" checked class="rounded text-[#16b3ac] focus:ring-[#16b3ac]" />
@@ -511,6 +511,18 @@
         <div>
           <label class="font-bold text-slate-700 block mb-1">Pesan Pengingat Standar POGI:</label>
           <textarea id="fuMessage" rows="3" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">Yth. Pengurus Cabang POGI & Direksi RS Jejaring. Berdasarkan pemantauan sistem kepatuhan SKP terkini, mohon bantuan percepatan pengajuan logbook Pelayanan, Pengabdian, dan Pembelajaran dokter spesialis Obgyn agar memenuhi standar wajib 160 SKP Kemenkes RI.</textarea>
+        </div>
+
+        <div id="fuWaResultBox" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-emerald-800 font-extrabold text-xs">
+              <span class="material-symbols-outlined text-base text-emerald-600">chat</span>
+              <span>Daftar Tautan WhatsApp Siap Kirim</span>
+            </div>
+            <span id="fuWaResultCount" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">0 Dokter</span>
+          </div>
+          <p class="text-[11px] text-emerald-700 leading-relaxed">Riwayat pengingat telah dicatat ke sistem. Klik tombol <strong>Buka WhatsApp &rarr;</strong> pada dokter tujuan untuk mengirim pesan langsung melalui WhatsApp Web/App:</p>
+          <div id="fuWaResultList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
         </div>
       </div>
 
@@ -782,12 +794,25 @@
           const t = document.getElementById('fuTarget');
           if (t) t.value = 'lowest_5';
         }
+        const resBox = document.getElementById('fuWaResultBox');
+        const resList = document.getElementById('fuWaResultList');
+        if (resBox) resBox.classList.add('hidden');
+        if (resList) resList.innerHTML = '';
       }
     }
 
     function closeFollowUpModal() {
       const m = document.getElementById('fuModal');
       if (m) m.classList.add('hidden');
+    }
+
+    function escapeFuHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     async function sendFollowUpAction() {
@@ -810,7 +835,7 @@
       const btn = document.getElementById('btnSendFuSubmit');
       const originalText = btn.innerHTML;
       btn.setAttribute('disabled', 'true');
-      btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">refresh</span><span>Menyimpan ke Antrean Database...</span>';
+      btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">refresh</span><span>Menyiapkan Pengingat...</span>';
 
       try {
         const res = await fetch('{{ route("dashboard.followup") }}', {
@@ -825,13 +850,42 @@
 
         const data = await res.json();
         if (res.ok && data.success) {
-          closeFollowUpModal();
-          showToast(`Sukses: ${data.recipients_count} notifikasi berhasil dijadwalkan di antrean database (${data.target_label})!`, 'success');
+          const recipients = Array.isArray(data.recipients) ? data.recipients : [];
+          if (waChecked && recipients.length > 0) {
+            const resBox = document.getElementById('fuWaResultBox');
+            const resList = document.getElementById('fuWaResultList');
+            const resCount = document.getElementById('fuWaResultCount');
+            if (resCount) resCount.innerText = `${recipients.length} Dokter`;
+            if (resList) {
+              resList.innerHTML = recipients.map(r => `
+                <div class="p-2 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="font-bold text-slate-800 text-[11px] truncate">${escapeFuHtml(r.name)}</p>
+                    <p class="text-[10px] text-slate-500 truncate">${escapeFuHtml(r.branch || '-')} &bull; ${escapeFuHtml(r.phone || 'Belum ada nomor WA')}</p>
+                  </div>
+                  ${r.wa_url
+                    ? `<a href="${escapeFuHtml(r.wa_url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#16b3ac] hover:bg-[#129993] text-white text-[10px] font-extrabold transition inline-flex items-center gap-1"><span>Buka WhatsApp &rarr;</span></a>`
+                    : `<span class="shrink-0 px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold">No. WA belum diisi</span>`
+                  }
+                </div>
+              `).join('');
+            }
+            if (resBox) resBox.classList.remove('hidden');
+
+            const validRecipients = recipients.filter(r => Boolean(r.wa_url));
+            if (recipients.length === 1 && validRecipients.length === 1) {
+              window.open(validRecipients[0].wa_url, '_blank', 'noopener,noreferrer');
+            }
+            showToast(`Riwayat follow-up dicatat & tautan WhatsApp Web/App siap untuk ${recipients.length} dokter (${data.target_label}).`, 'success');
+          } else {
+            closeFollowUpModal();
+            showToast(`Sukses: ${data.recipients_count} notifikasi berhasil dicatat (${data.target_label})!`, 'success');
+          }
         } else {
           showToast(data.message || 'Gagal mengirimkan notifikasi follow-up.', 'error');
         }
       } catch (err) {
-        showToast('Terjadi kesalahan jaringan saat menyimpan ke antrean.', 'error');
+        showToast('Terjadi kesalahan jaringan saat menyimpan riwayat pengingat.', 'error');
       } finally {
         btn.removeAttribute('disabled');
         btn.innerHTML = originalText;
