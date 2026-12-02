@@ -101,6 +101,59 @@ class RulesComplianceTest extends TestCase
         $this->assertNull(DB::table('doctors')->where('id', $doctor->id)->value('plataran_sehat_pass_encrypted'));
     }
 
+    public function test_manage_store_and_update_preserve_and_return_decrypted_lms_password(): void
+    {
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->first();
+        $this->assertNotNull($superAdmin);
+
+        $plainPass = 'LmsPlataran#2026';
+        $province = DB::table('provinces')->first();
+        $provName = $province ? $province->name : 'Banten';
+
+        $storeRes = $this->actingAs($superAdmin)->postJson('/manage/store', [
+            'entity_type' => 'doctor',
+            'name' => 'dr. Uji Enkripsi LMS, Sp.OG',
+            'province' => $provName,
+            'email' => 'uji.lms.' . uniqid() . '@pogi.or.id',
+            'phone' => '081299988877',
+            'plataran_sehat_username' => 'uji_lms_user',
+            'plataran_sehat_password' => $plainPass,
+        ]);
+
+        $storeRes->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('item.plataran_sehat_password', $plainPass);
+
+        $docId = $storeRes->json('item.id');
+        $this->assertNotEmpty($docId);
+
+        try {
+            // Raw DB column must stay encrypted (not plaintext)
+            $rawDbValue = DB::table('doctors')->where('id', $docId)->value('plataran_sehat_pass_encrypted');
+            $this->assertNotEquals($plainPass, $rawDbValue);
+            $this->assertStringStartsWith('eyJ', (string) $rawDbValue);
+
+            // Eloquent accessor decrypts it cleanly
+            $docModel = \App\Models\Doctor::find($docId);
+            $this->assertEquals($plainPass, $docModel->plataran_sehat_pass_encrypted);
+
+            // Updating doctor with empty/null password must NOT wipe the stored encrypted password
+            $updateRes = $this->actingAs($superAdmin)->postJson("/manage/doctor/{$docId}/update", [
+                'name' => 'dr. Uji Enkripsi LMS Updated, Sp.OG',
+                'province' => $provName,
+                'plataran_sehat_username' => 'uji_lms_user',
+                'plataran_sehat_password' => null,
+            ]);
+            $updateRes->assertStatus(200)->assertJsonPath('success', true);
+
+            $docModel->refresh();
+            $this->assertEquals($plainPass, $docModel->plataran_sehat_pass_encrypted);
+        } finally {
+            DB::table('doctor_skp_periods')->where('doctor_id', $docId)->delete();
+            DB::table('doctors')->where('id', $docId)->delete();
+        }
+    }
+
     public function test_super_admin_can_update_skp_regulation_settings(): void
     {
         $superAdmin = User::where('role', 'SUPER_ADMIN')->first();

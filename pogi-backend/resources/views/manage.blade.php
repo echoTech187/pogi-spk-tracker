@@ -3660,7 +3660,13 @@
           elPEnd.value = pEnd;
         }
         const elUser = document.getElementById('editDocPlataranUser'); if (elUser) elUser.value = item.plataran_sehat_username || '';
-        const elPass = document.getElementById('editDocPlataranPass'); if (elPass) elPass.value = item.plataran_sehat_password || item.plataran_sehat_pass_encrypted || '';
+        const elPass = document.getElementById('editDocPlataranPass');
+        if (elPass) {
+          elPass.value = item.plataran_sehat_password || item.plataran_sehat_pass_encrypted || '';
+          elPass.type = 'password';
+          const eyeIcon = elPass.parentElement?.querySelector('button .material-symbols-outlined');
+          if (eyeIcon) eyeIcon.textContent = 'visibility';
+        }
 
         docModal.classList.remove('hidden');
         const bodyEl = document.getElementById('manageDoctorEditModalBody');
@@ -3926,7 +3932,11 @@
             showToast(errMsg, 'error');
             return;
           }
+          const prevLmsPass = docs[docIdx].plataran_sehat_password || '';
           Object.assign(docs[docIdx], payload);
+          docs[docIdx].plataran_sehat_password = (data.item && data.item.plataran_sehat_password !== undefined)
+            ? data.item.plataran_sehat_password
+            : (payload.plataran_sehat_password ? payload.plataran_sehat_password : prevLmsPass);
           docs[docIdx].assigned_pic_id = payload.assigned_pic_id;
           docs[docIdx].assigned_to = payload.assigned_to;
           docs[docIdx].assigned_pic_name = payload.assigned_to;

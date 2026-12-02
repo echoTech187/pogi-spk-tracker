@@ -401,6 +401,7 @@ class EloquentManageRepository
                 'hospital' => $instRow->name ?? (!empty($v['institution']) ? $v['institution'] : '-'),
                 'phone' => $docPhone,
                 'plataran_sehat_username' => $plataranUser,
+                'plataran_sehat_password' => $plataranPass ?? '',
                 'period_start' => $pStart,
                 'period_end' => $pEnd,
                 'qTarget' => 8.0,
@@ -620,8 +621,8 @@ class EloquentManageRepository
             if (array_key_exists('plataran_sehat_username', $v)) {
                 $upd['plataran_sehat_username'] = !empty($v['plataran_sehat_username']) ? trim($v['plataran_sehat_username']) : null;
             }
-            if (array_key_exists('plataran_sehat_password', $v)) {
-                $upd['plataran_sehat_pass_encrypted'] = !empty($v['plataran_sehat_password']) ? trim($v['plataran_sehat_password']) : null;
+            if (array_key_exists('plataran_sehat_password', $v) && trim((string) ($v['plataran_sehat_password'] ?? '')) !== '') {
+                $upd['plataran_sehat_pass_encrypted'] = trim((string) $v['plataran_sehat_password']);
             }
 
             if (!empty($v['status'])) {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="AYfp20MNjlQ4alqAlvexjqXQlb2Avf99RduAFlT4">
+  <meta name="csrf-token" content="VORtpj6QwUC4i16aL5dWfsrZhx3zkE3ZXw8rHd4e">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -383,7 +383,7 @@
           <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
             <div class="font-bold text-slate-900 flex items-center gap-1.5">
               <span>Pemberitahuan Sistem</span>
-              <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#16b3ac] text-[10px] font-extrabold">174 Perlu FU</span>
+              <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#16b3ac] text-[10px] font-extrabold">1 Perlu FU</span>
             </div>
             <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer">
               Tandai Dibaca
@@ -396,8 +396,8 @@
               </div>
               <div class="min-w-0 flex-1">
                 <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">174 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                <div class="text-[9px] text-slate-400 mt-1 font-mono">30 detik yang lalu</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
+                <div class="text-[9px] text-slate-400 mt-1 font-mono">8 menit yang lalu</div>
               </div>
             </div>
           </div>
@@ -464,12 +464,12 @@
         <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
           <div id="doctorAvatar"
             class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-[#16b3ac] text-white font-black text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-emerald-50">
-            YS
+            BS
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
               <span id="doctorPogiId"
-                class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-xs font-black">##POGI-2026-1050</span>
+                class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-xs font-black">##POGI-2026-3975</span>
               <span id="doctorStatusBadge"
                 class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
                 <span class="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -485,19 +485,17 @@
                 </button>
                               </div>
             </div>
-            <h1 id="doctorName" class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">dr. Yohana Suryani, Sp.OG(K)</h1>
+            <h1 id="doctorName" class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">dr. Budi Santoso, Sp.OG</h1>
             <p id="doctorSpecialty" class="text-xs text-slate-500 font-semibold mt-0.5">Sp.OG</p>
           </div>
         </div>
 
         <!-- Action Buttons -->
         <div id="doctorActionButtonsContainer" class="flex items-center gap-2.5 flex-wrap shrink-0 w-full md:w-auto">
-                                <button type="button" onclick="approveDoctorCredits()"
-              class="w-full md:w-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational cursor-pointer"
-              title="Validasi kesesuaian dokumen & verifikasi kredit SKP dokter">
-              <span class="material-symbols-outlined text-base">verified</span>
-              <span>Verifikasi Kredit (+3.5 SKP)</span>
-            </button>
+                                <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
+              <span class="material-symbols-outlined text-base text-slate-400">task_alt</span>
+              <span>Tidak Ada Kredit Pending</span>
+            </div>
                   </div>
       </div>
 
@@ -505,17 +503,17 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
         <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
           <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Nomor STR (Kemenkes)</div>
-          <div id="doctorStr" class="font-extrabold text-slate-900 mt-1 font-mono break-all text-xs sm:text-sm">32.73.100.2.21.0050</div>
-          <div class="text-[10px] text-emerald-600 font-semibold mt-0.5">&bull; Habis: 04 Oct 2031</div>
+          <div id="doctorStr" class="font-extrabold text-slate-900 mt-1 font-mono break-all text-xs sm:text-sm">32.73.100.2.21.0883</div>
+          <div class="text-[10px] text-emerald-600 font-semibold mt-0.5">&bull; Habis: 02 Dec 2031</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
           <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Cabang POGI</div>
-          <div id="doctorProvince" class="font-extrabold text-slate-900 mt-1 text-xs sm:text-sm break-words">Jawa Tengah</div>
+          <div id="doctorProvince" class="font-extrabold text-slate-900 mt-1 text-xs sm:text-sm break-words">Banten</div>
           <div class="text-[10px] text-slate-500 font-semibold mt-0.5">Cabang Terdaftar</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
           <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">RS Jejaring Praktik</div>
-          <div id="doctorHospital" class="font-extrabold text-slate-900 mt-1 text-xs sm:text-sm break-words leading-tight">RS Panti Wilasa</div>
+          <div id="doctorHospital" class="font-extrabold text-slate-900 mt-1 text-xs sm:text-sm break-words leading-tight">RS Bethsaida Serpong</div>
           <div class="text-[10px] text-[#16b3ac] font-semibold mt-0.5">SIP Terbit Aktif</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100 flex flex-col justify-between">
@@ -553,11 +551,11 @@
           class="grid grid-cols-1 sm:grid-cols-2 md:flex md:items-center gap-2.5 sm:gap-4 text-[11px] border-t md:border-t-0 md:border-l border-slate-100 pt-3 md:pt-0 md:pl-5 shrink-0">
           <div class="p-2.5 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border sm:border-0 border-slate-100">
             <span class="block text-slate-400 font-bold text-[9px] uppercase tracking-wider">Internal Updated (Energi Cipta)</span>
-            <span id="tsInternal" class="font-mono font-bold text-slate-800 break-words">30 Nov 2026, 10.10 WIB</span>
+            <span id="tsInternal" class="font-mono font-bold text-slate-800 break-words">02 Dec 2026, 11.15 WIB</span>
           </div>
           <div class="p-2.5 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border sm:border-0 border-slate-100">
             <span class="block text-slate-400 font-bold text-[9px] uppercase tracking-wider">Kemenkes Synced (Portal Plataran)</span>
-            <span id="tsKemenkes" class="font-mono font-bold text-emerald-700 break-words">30 Nov 2026, 10.10 WIB</span>
+            <span id="tsKemenkes" class="font-mono font-bold text-emerald-700 break-words">Menunggu Sinkronisasi</span>
           </div>
         </div>
       </div>
@@ -570,20 +568,20 @@
           <div class="flex items-center gap-2 flex-wrap">
             <span class="w-2.5 h-2.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
             <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Ritme &amp; Proyeksi Pemenuhan 5 Tahun (Target 160 SKP)</h2>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
-              ● On-Track (Sesuai Ritme)
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200">
+              ✕ Kritis / Butuh Percepatan
             </span>
           </div>
           <p class="text-xs text-slate-500">
-            Siklus Periode: <strong class="text-slate-700">04 Oct 2026 s/d 04 Oct 2031</strong> &bull; Posisi Saat Ini: <strong class="text-[#16b3ac]">Tahun ke-1</strong> (Sisa &lt; 11 Bulan).
+            Siklus Periode: <strong class="text-slate-700">01 Dec 2026 s/d 30 Nov 2031</strong> &bull; Posisi Saat Ini: <strong class="text-[#16b3ac]">Tahun ke-1</strong> (Sisa &lt; 12 Bulan).
           </p>
         </div>
         <div class="flex items-center gap-2 self-start md:self-auto bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
           <span class="text-slate-500">Target Prorata Saat Ini:</span>
-          <strong class="text-slate-900 font-extrabold">5.2 SKP</strong>
+          <strong class="text-slate-900 font-extrabold">0.1 SKP</strong>
           <span class="text-slate-300">|</span>
           <span class="text-slate-500">Realisasi:</span>
-          <strong class="text-emerald-700 font-black">19 SKP</strong>
+          <strong class="text-rose-600 font-black">0 SKP</strong>
         </div>
       </div>
 
@@ -601,10 +599,10 @@
               32 <span class="text-xs font-normal text-slate-400">SKP</span>
             </div>
             <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-              <div class="h-1.5 rounded-full bg-[#16b3ac]" style="width: 59%"></div>
+              <div class="h-1.5 rounded-full bg-[#16b3ac]" style="width: 0%"></div>
             </div>
             <div class="text-[10px] text-slate-500 flex items-center justify-between pt-0.5">
-              <span>Progress: 59%</span>
+              <span>Progress: 0%</span>
               <span class="text-[9px] font-bold text-[#16b3ac] opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5">Filter Logbook &darr;</span>
             </div>
           </div>
@@ -715,7 +713,7 @@
           </div>
           <div class="text-left sm:text-right">
             <strong id="doctorQ4TargetText" class="text-xs font-black text-[#16b3ac]">
-              <span class="text-slate-400 font-normal">Target Periode:</span> 160 SKP <span class="text-slate-400 font-normal">| Realisasi:</span> <span class="text-rose-600 font-black">19 SKP</span>
+              <span class="text-slate-400 font-normal">Target Periode:</span> 160 SKP <span class="text-slate-400 font-normal">| Realisasi:</span> <span class="text-rose-600 font-black">0 SKP</span>
             </strong>
           </div>
         </div>
@@ -737,16 +735,16 @@
               </div>
             </div>
             <span id="badgePembelajaran"
-              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">19%</span>
+              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">0%</span>
           </div>
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
-            <span class="text-base font-black text-emerald-950"><span id="valPembelajaran">6</span> <span
+            <span class="text-base font-black text-emerald-950"><span id="valPembelajaran">0</span> <span
                 id="denomPembelajaran" class="text-xs font-normal text-slate-400">/ 32–64 SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div id="barPembelajaran" class="bg-emerald-500 h-2 rounded-full transition-all duration-500"
-              style="width: 19%"></div>
+              style="width: 0%"></div>
           </div>
           <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
             <span class="truncate">Simposium PIT POGI, Workshop USG.</span>
@@ -767,16 +765,16 @@
               </div>
             </div>
             <span id="badgePelayanan"
-              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200">13%</span>
+              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200">0%</span>
           </div>
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
-            <span class="text-base font-black text-sky-950"><span id="valPelayanan">12</span> <span
+            <span class="text-base font-black text-sky-950"><span id="valPelayanan">0</span> <span
                 id="denomPelayanan" class="text-xs font-normal text-slate-400">/ 96–128 SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div id="barPelayanan" class="bg-sky-500 h-2 rounded-full transition-all duration-500"
-              style="width: 13%"></div>
+              style="width: 0%"></div>
           </div>
           <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
             <span class="truncate">IGD PONEK, Bedah SC, Rawat Jalan Poli.</span>
@@ -798,16 +796,16 @@
               </div>
             </div>
             <span id="badgePengabdian"
-              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">31%</span>
+              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">0%</span>
           </div>
           <div class="flex items-baseline justify-between text-xs">
             <span class="text-slate-500 text-[11px]">Realisasi:</span>
-            <span class="text-base font-black text-amber-950"><span id="valPengabdian">1</span> <span
+            <span class="text-base font-black text-amber-950"><span id="valPengabdian">0</span> <span
                 id="denomPengabdian" class="text-xs font-normal text-slate-400">/ 3.2–16 SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div id="barPengabdian" class="bg-amber-500 h-2 rounded-full transition-all duration-500"
-              style="width: 31%"></div>
+              style="width: 0%"></div>
           </div>
           <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
             <span class="truncate">Baksos Kanker Serviks, KIA, Edukasi KB.</span>
@@ -856,12 +854,11 @@
           <div class="inline-flex items-center gap-1 p-1 bg-slate-100/90 rounded-xl text-xs font-bold text-slate-600 shrink-0 overflow-x-auto no-scrollbar">
             <button type="button" onclick="filterActivitiesByYear(null)" id="btnFilterYear-all"
               class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900">
-              Semua (4)
+              Semua (0)
             </button>
                                         <button type="button" onclick="filterActivitiesByYear(1)" id="btnFilterYear-1"
                 class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap bg-[#16b3ac] text-white shadow-2xs">
                 Tahun 1 (Berjalan)
-                                  <span class="text-[10px] opacity-80 font-normal">(4)</span>
                               </button>
                                         <button type="button" onclick="filterActivitiesByYear(2)" id="btnFilterYear-2"
                 class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900">
@@ -1293,7 +1290,7 @@
         <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100/80 space-y-2.5 text-xs">
           <div class="flex items-center justify-between pb-2 border-b border-emerald-100">
             <span class="text-slate-600">Dokter Sasaran:</span>
-            <span id="modalVerifDocName" class="font-black text-slate-900">dr. Yohana Suryani, Sp.OG(K)</span>
+            <span id="modalVerifDocName" class="font-black text-slate-900">dr. Budi Santoso, Sp.OG</span>
           </div>
           <div class="flex items-center justify-between pb-2 border-b border-emerald-100">
             <span class="text-slate-600">Kredit Disetujui:</span>
@@ -1349,11 +1346,11 @@
   <script src="/js/navigation.js"></script>
   <script src="/js/pdf_exporter.js"></script>
   <script>
-    const LIVE_SERVER_DOCTOR = {"id":"012eb9b4-7667-4b47-9e9d-a48738f3385f","user_id":null,"npa_pogi":"#POGI-2026-1050","full_name":"dr. Yohana Suryani, Sp.OG(K)","specialization_title":"Sp.OG","nik_encrypted":"ENC_3273100000039735","nik_hash":"d5327cf335ebfec871f67b91e53c41cb4c26dc09b24809d372e8645f08b10b6e","str_number":"32.73.100.2.21.0050","sip_number":"SIP.01.2024\/0050","sip_expiry_date":"2031-10-04","email":"dr.yohana.suryani.sp.og.k.@pogi.or.id","whatsapp_number":"+62 812-2665-1855","branch_id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","province_id":"33","primary_institution_id":"b6d81434-c857-47bf-a600-35b9bc214e54","assigned_pic_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","plataran_sehat_username":"user_50","plataran_sehat_pass_encrypted":null,"status":"INCOMPLETE","dashboard_updated_at":"2026-11-30 10:10:42","kemenkes_updated_at":"2026-11-30 10:10:42","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 16:20:08","deleted_at":null,"branch_name":"POGI Cabang Jawa Tengah","branch_code":"POGI-33","province_name":"Jawa Tengah","institution_name":"RS Panti Wilasa","institution_city":"Jawa Tengah","assigned_pic_name":"Vivi","assigned_pic_email":"vivi@pogi.or.id","assigned_pic_phone":"081200000005","pending_credits":3.5};
-    const LIVE_SERVER_DOCUMENTS = [{"id":"436870ff-74c5-4b0c-acfc-01340471d3fc","filename":"Sertifikat_Webinar_Pending_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Sertifikat_Webinar_Pending_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pembelajaran","domain":"Pembelajaran","cycle_year":1,"skpValue":3.5,"status":"SUBMITTED","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pend0xyz\/view?usp=sharing","size":"1.8 MB","uploadedInternal":"28 Nov 2026, 10.10 WIB","uploadedKemenkes":"Menunggu Sinkronisasi","createdAt":"28 Nov 2026"},{"id":"8adf314e-3cec-417f-ae55-328874aa7853","filename":"SuratTugas_Baksos_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"SuratTugas_Baksos_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pengabdian","domain":"Pengabdian","cycle_year":1,"skpValue":1,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1peng0yr1qwe\/view?usp=sharing","size":"1 MB","uploadedInternal":"21 Nov 2026, 00.00 WIB","uploadedKemenkes":"21 Nov 2026, 00.00 WIB","createdAt":"21 Nov 2026"},{"id":"13996a9b-248a-4e35-858c-b414e7f1c9f1","filename":"Sertifikat_Simposium_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Sertifikat_Simposium_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pembelajaran","domain":"Pembelajaran","cycle_year":1,"skpValue":6,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pemb0yr1xyz\/view?usp=sharing","size":"2.2 MB","uploadedInternal":"30 Oct 2026, 00.00 WIB","uploadedKemenkes":"30 Oct 2026, 00.00 WIB","createdAt":"30 Oct 2026"},{"id":"62ad4d17-42ec-43a0-aca0-2d09b877911b","filename":"Logbook_Klinis_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","name":"Logbook_Klinis_Thn1_012eb9b4-7667-4b47-9e9d-a48738f3385f.pdf","category":"Pelayanan","domain":"Pelayanan","cycle_year":1,"skpValue":12,"status":"DONE","driveUrl":"https:\/\/drive.google.com\/file\/d\/1pel0yr1abc\/view?usp=sharing","size":"2.8 MB","uploadedInternal":"24 Oct 2026, 00.00 WIB","uploadedKemenkes":"24 Oct 2026, 00.00 WIB","createdAt":"24 Oct 2026"}];
-    const LIVE_SERVER_PERIOD = {"id":"72a9c068-bf25-418d-85fb-630a61008d4e","doctor_id":"012eb9b4-7667-4b47-9e9d-a48738f3385f","cycle_number":1,"start_date":"2026-10-04","end_date":"2031-10-04","target_total_credits":"160.00","target_pembelajaran_credits":"32.00","target_pelayanan_credits":"96.00","target_pengabdian_credits":"3.20","target_flexibility_credits":"0.00","achieved_pembelajaran_credits":"6.00","achieved_pelayanan_credits":"12.00","achieved_pengabdian_credits":"1.00","achieved_total_credits":"19.00","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-11-30 10:10:42","updated_at":"2026-12-01 16:20:02"};
-    const LIVE_SERVER_ENTRIES = [{"id":"41e567b2-d044-402b-8e74-ea11dcfd7175","title":"Pengajuan Verifikasi Bukti Fisik Webinar Obgyn (Tahun Berjalan)","category":"Pembelajaran","domain":"Pembelajaran","date":"28 Nov 2026","raw_date":"2026-11-28","cycle_year":1,"credit":3.5,"credits":3.5,"organizer":"RS Panti Wilasa","status":"PENDING","rawStatus":"SUBMITTED","statusLabel":"Menunggu Verifikasi","statusClass":"bg-amber-50 text-amber-700 border border-amber-200","has_document":true,"eventId":"5dd05a54"},{"id":"0ffd0ce2-f504-4d3d-ac05-9ab3110732bd","title":"Penyuluhan Program KB \u0026 Deteksi Dini Kanker Serviks (Thn-1)","category":"Pengabdian","domain":"Pengabdian","date":"21 Nov 2026","raw_date":"2026-11-21","cycle_year":1,"credit":1,"credits":1,"organizer":"RS Panti Wilasa","status":"DONE","rawStatus":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"6d88a936"},{"id":"d8f1c273-73b8-424a-9e8d-5d86340748fb","title":"Workshop USG Fetomaternal \u0026 Deteksi Dini Anomali Janin (Thn-1)","category":"Pembelajaran","domain":"Pembelajaran","date":"30 Oct 2026","raw_date":"2026-10-30","cycle_year":1,"credit":6,"credits":6,"organizer":"RS Panti Wilasa","status":"DONE","rawStatus":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"02fe4db4"},{"id":"cc213c98-0d72-4cb3-a4b8-2ce506741ed8","title":"Pelayanan Rawat Jalan \u0026 Poli Kebidanan (Thn-1)","category":"Pelayanan","domain":"Pelayanan","date":"24 Oct 2026","raw_date":"2026-10-24","cycle_year":1,"credit":12,"credits":12,"organizer":"RS Panti Wilasa","status":"DONE","rawStatus":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"a1259655"}];
-    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":false,"hasShortfall":true,"missingCount":3,"summary":"Terdeteksi 3 kekurangan kredit SKP ranah wajib terhadap standar KMK No. HK.01.07\/MENKES\/1111\/2026. Silakan unggah berkas bukti tambahan.","items":[{"code":"DOC-SKP-01","name":"Tambahan Bukti Pelayanan Klinis (Kurang 84 SKP)","domain":"Pelayanan","isHardMissing":false,"shortfall":84,"status":"Kurang SKP (12\/96)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pelayanan terverifikasi baru 12 dari minimal 96\u2013128 SKP."},{"code":"DOC-SKP-02","name":"Tambahan Sertifikat Pembelajaran Ilmiah (Kurang 26 SKP)","domain":"Pembelajaran","isHardMissing":false,"shortfall":26,"status":"Kurang SKP (6\/32)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru 6 dari minimal 32\u201364 SKP."},{"code":"DOC-SKP-03","name":"Tambahan Bukti Pengabdian Masyarakat (Kurang 2.2 SKP)","domain":"Pengabdian","isHardMissing":false,"shortfall":2.2,"status":"Kurang SKP (1\/3.2)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pengabdian terverifikasi baru 1 dari minimal 3.2\u201316 SKP."}]};
+    const LIVE_SERVER_DOCTOR = {"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","user_id":null,"npa_pogi":"#POGI-2026-3975","full_name":"dr. Budi Santoso, Sp.OG","specialization_title":"Sp.OG","nik_encrypted":"GCM1:fR8WLMTMirjhF2nVL+k07yo76rgdGv0yyyk8P8QRMXwtp60SaE6MUwQ7oQ==","nik_hash":"dbd885d226765ee000369810d2f6c301bdae24c45450476e0a8650a5c5bf927d","str_number":"32.73.100.2.21.0883","sip_number":"446\/129\/SIP\/2026","sip_expiry_date":"2031-12-02","email":"ekosuesanto25@gmail.com","whatsapp_number":"+6287875856918","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","province_id":"36","primary_institution_id":"31e2617a-bf1b-484a-a602-bb11b77b7372","assigned_pic_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","plataran_sehat_username":"user_1","plataran_sehat_pass_encrypted":"eyJpdiI6ImFRUkozbkZiNzZ6cmNmTEp1dUxRcVE9PSIsInZhbHVlIjoiaXRQMXM2MUxqbFJVU0MvK0xtMzFnUT09IiwibWFjIjoiMmE4Y2M0ODRjMDNiYzBlOGMyZTZlMmJiZTA0NTQ2ZTIyOWE1ZTNkZGQwZjM5ZjJjNDc2NzdlYjU0NmExYjExYSIsInRhZyI6IiJ9","status":"INCOMPLETE","dashboard_updated_at":"2026-12-02 11:15:49","kemenkes_updated_at":null,"created_at":"2026-12-02 11:15:49","updated_at":"2026-12-02 11:15:49","deleted_at":null,"branch_name":"POGI Cabang Banten","branch_code":"POGI-36","province_name":"Banten","institution_name":"RS Bethsaida Serpong","institution_city":"Banten","assigned_pic_name":"Vivi","assigned_pic_email":"vivi@pogi.or.id","assigned_pic_phone":"081200000005","pending_credits":0};
+    const LIVE_SERVER_DOCUMENTS = [];
+    const LIVE_SERVER_PERIOD = {"id":"5bc5cce4-262b-4221-9430-fc7ecc404b69","doctor_id":"6b673c7a-ea59-4832-a958-a65e5be7df29","cycle_number":1,"start_date":"2026-12-01","end_date":"2031-11-30","target_total_credits":"160.00","target_pembelajaran_credits":"32.00","target_pelayanan_credits":"96.00","target_pengabdian_credits":"3.20","target_flexibility_credits":"0.00","achieved_pembelajaran_credits":"0.00","achieved_pelayanan_credits":"0.00","achieved_pengabdian_credits":"0.00","achieved_total_credits":"0.00","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-12-02 11:15:49","updated_at":"2026-12-02 11:15:49"};
+    const LIVE_SERVER_ENTRIES = [];
+    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"hasShortfall":false,"missingCount":3,"summary":"Terdeteksi 3 kategori berkas wajib belum memiliki dokumen bukti di repositori cloud (KMK No. HK.01.07\/MENKES\/1111\/2026).","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal 96 SKP (KMK No. HK.01.07\/MENKES\/1111\/2026)."},{"code":"DOC-REQ-02","name":"Sertifikat PIT POGI \/ Simposium Terakreditasi","domain":"Pembelajaran","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada bukti sertifikat simposium\/workshop terakreditasi untuk memenuhi minimal 32 SKP (KMK No. HK.01.07\/MENKES\/1111\/2026)."},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","isHardMissing":true,"status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal 3.2 SKP)."}]};
     const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"pct_pelayanan":60,"target_pelayanan_credits":96,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pct_pelayanan":80,"max_pelayanan_credits":128,"max_pct_pembelajaran":40,"max_pembelajaran_credits":64,"max_pct_pengabdian":10,"max_pengabdian_credits":16};
 
     let activeDoctor = null;
@@ -1383,9 +1380,9 @@
         initials: initials,
         avatar: initials,
         province: rawDoc.province_name || 'Nasional',
-        hospital: rawDoc.institution_name || 'RS Jejaring POGI',
-        institution: rawDoc.institution_name || 'RS Jejaring POGI',
-        nik: rawDoc.nik_hash ? '32' + String(rawDoc.nik_hash).substring(0, 14) : (rawDoc.str_number || '-'),
+        hospital: rawDoc.institution_name || '-',
+        institution: rawDoc.institution_name || '-',
+        nik: rawDoc.str_number || '-',
         strNumber: rawDoc.str_number || '-',
         sipNumber: rawDoc.sip_number || '-',
         validUntilLabel: rawDoc.sip_expiry_date ? `Siklus: Habis ${rawDoc.sip_expiry_date}` : 'Siklus 5 Thn: Aktif',
@@ -2908,7 +2905,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'AYfp20MNjlQ4alqAlvexjqXQlb2Avf99RduAFlT4',
+          'X-CSRF-TOKEN': 'VORtpj6QwUC4i16aL5dWfsrZhx3zkE3ZXw8rHd4e',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3039,7 +3036,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'AYfp20MNjlQ4alqAlvexjqXQlb2Avf99RduAFlT4',
+          'X-CSRF-TOKEN': 'VORtpj6QwUC4i16aL5dWfsrZhx3zkE3ZXw8rHd4e',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3073,7 +3070,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'AYfp20MNjlQ4alqAlvexjqXQlb2Avf99RduAFlT4',
+          'X-CSRF-TOKEN': 'VORtpj6QwUC4i16aL5dWfsrZhx3zkE3ZXw8rHd4e',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4026,7 +4023,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'AYfp20MNjlQ4alqAlvexjqXQlb2Avf99RduAFlT4',
+          'X-CSRF-TOKEN': 'VORtpj6QwUC4i16aL5dWfsrZhx3zkE3ZXw8rHd4e',
           'Accept': 'application/json'
         }
       })

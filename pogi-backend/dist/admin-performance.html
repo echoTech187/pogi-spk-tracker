@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="GSuJcVxRrHzRI3UnTu98ITgrHzt9PiSRttb0I2fp">
+  <meta name="csrf-token" content="VORtpj6QwUC4i16aL5dWfsrZhx3zkE3ZXw8rHd4e">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -383,7 +383,7 @@
           <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
             <div class="font-bold text-slate-900 flex items-center gap-1.5">
               <span>Pemberitahuan Sistem</span>
-              <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#16b3ac] text-[10px] font-extrabold">0 Perlu FU</span>
+              <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#16b3ac] text-[10px] font-extrabold">1 Perlu FU</span>
             </div>
             <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer">
               Tandai Dibaca
@@ -396,8 +396,8 @@
               </div>
               <div class="min-w-0 flex-1">
                 <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">0 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                <div class="text-[9px] text-slate-400 mt-1 font-mono">Baru saja</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
+                <div class="text-[9px] text-slate-400 mt-1 font-mono">8 menit yang lalu</div>
               </div>
             </div>
           </div>
@@ -546,7 +546,7 @@
           <span class="material-symbols-outlined text-amber-600 text-xl">medical_services</span>
         </div>
         <div class="flex items-baseline gap-2">
-          <span id="kpiTeamComplete" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono">0 / 0</span>
+          <span id="kpiTeamComplete" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono">0 / 1</span>
           <span id="kpiTeamRate" class="text-xs text-slate-500 font-bold font-mono">(0%)</span>
         </div>
         <div class="mt-2 flex items-center gap-1.5 flex-wrap">
@@ -583,7 +583,7 @@
             <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Kapasitas &amp; Beban Kerja</h3>
             <span class="material-symbols-outlined text-amber-600 text-lg">pie_chart</span>
           </div>
-          <p class="text-xs text-slate-500">Distribusi 0 dokter binaan ke dalam tim admin operasional.</p>
+          <p class="text-xs text-slate-500">Distribusi 1 dokter binaan ke dalam tim admin operasional.</p>
 
           <div class="mt-4 p-3 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
@@ -933,9 +933,9 @@
     <!-- Shared Scripts -->
   <script>
     const IS_SUPER_ADMIN = true;
-    const LIVE_SERVER_ADMINS = [{"id":"03bbce59-7dc4-4dc2-bce7-11e893ef4068","name":"Anna","displayName":"Anna","avatar":"AN","avatarBg":"bg-[#16b3ac] text-white","initials":"AN","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"622b9c53-db7f-44b1-939d-2b1721bee869","name":"Dewi Lestari","displayName":"Dewi","avatar":"DL","avatarBg":"bg-emerald-600 text-white","initials":"DL","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"66340565-af3f-43d4-bdcf-79a84de7c99b","name":"Fikri Ramadhan","displayName":"Fikri","avatar":"FR","avatarBg":"bg-teal-600 text-white","initials":"FR","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"32b2b767-5289-4957-8fb1-3647ab88d42d","name":"Lily","displayName":"Lily","avatar":"LI","avatarBg":"bg-sky-700 text-white","initials":"LI","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","name":"Vivi","displayName":"Vivi","avatar":"VI","avatarBg":"bg-indigo-600 text-white","initials":"VI","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"}];
-    const LIVE_SERVER_SUMMARY = {"avgTeamSla":0,"avgTeamApproval":0,"totalProcessedDocs":0,"totalAssignedDocs":0,"totalCompleteDocs":0,"teamComplianceRate":0};
-    const LIVE_SERVER_DOCTORS = [];
+    const LIVE_SERVER_ADMINS = [{"id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","name":"Vivi","displayName":"Vivi","avatar":"VI","avatarBg":"bg-indigo-600 text-white","initials":"VI","role":"Admin POGI","doctorCount":1,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":1,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Under Capacity (3%)","workloadClass":"bg-sky-50 text-sky-700 border-sky-200"},{"id":"03bbce59-7dc4-4dc2-bce7-11e893ef4068","name":"Anna","displayName":"Anna","avatar":"AN","avatarBg":"bg-[#16b3ac] text-white","initials":"AN","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"622b9c53-db7f-44b1-939d-2b1721bee869","name":"Dewi Lestari","displayName":"Dewi","avatar":"DL","avatarBg":"bg-emerald-600 text-white","initials":"DL","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"66340565-af3f-43d4-bdcf-79a84de7c99b","name":"Fikri Ramadhan","displayName":"Fikri","avatar":"FR","avatarBg":"bg-teal-600 text-white","initials":"FR","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"32b2b767-5289-4957-8fb1-3647ab88d42d","name":"Lily","displayName":"Lily","avatar":"LI","avatarBg":"bg-sky-700 text-white","initials":"LI","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"}];
+    const LIVE_SERVER_SUMMARY = {"avgTeamSla":0,"avgTeamApproval":0,"totalProcessedDocs":0,"totalAssignedDocs":1,"totalCompleteDocs":0,"teamComplianceRate":0};
+    const LIVE_SERVER_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Budi Santoso, Sp.OG","strNumber":"32.73.100.2.21.0883","hospital":"RS Bethsaida Serpong","status":"INCOMPLETE","assignedPicId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","assignedTo":"Vivi","q4Credits":"0.00"}];
     const LIVE_SERVER_ACTIVITIES = [];
     window.LIVE_SERVER_DOCTORS = LIVE_SERVER_DOCTORS;
     window.LIVE_SERVER_ACTIVITIES = LIVE_SERVER_ACTIVITIES;
@@ -1426,7 +1426,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'GSuJcVxRrHzRI3UnTu98ITgrHzt9PiSRttb0I2fp';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'VORtpj6QwUC4i16aL5dWfsrZhx3zkE3ZXw8rHd4e';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1580,7 +1580,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'GSuJcVxRrHzRI3UnTu98ITgrHzt9PiSRttb0I2fp';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'VORtpj6QwUC4i16aL5dWfsrZhx3zkE3ZXw8rHd4e';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -1761,7 +1761,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'GSuJcVxRrHzRI3UnTu98ITgrHzt9PiSRttb0I2fp';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'VORtpj6QwUC4i16aL5dWfsrZhx3zkE3ZXw8rHd4e';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);
