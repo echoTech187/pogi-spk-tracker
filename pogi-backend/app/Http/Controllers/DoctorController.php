@@ -1224,6 +1224,7 @@ class DoctorController extends Controller
             'google_drive_url' => 'required|url',
             'doc_req_code' => 'nullable|string|max:50',
             'doc_req_name' => 'nullable|string|max:255',
+            'skp_entry_id' => 'nullable|string|max:36',
             'submit_now' => 'nullable|boolean',
         ], [
             'google_drive_url.required' => 'Tautan Google Drive wajib diisi sesuai kebijakan Anti-Storage Bloat (RULES.md Bab 8).',
@@ -1235,11 +1236,30 @@ class DoctorController extends Controller
         $skpValue = (float) ($request->input('skp_value') ?: 0);
         $docReqCode = $request->input('doc_req_code');
         $docReqName = $request->input('doc_req_name');
-        $entryStatus = $request->boolean('submit_now') ? 'SUBMITTED' : 'NOT_SUBMITTED';
-        
-        $entryTitle = $docReqCode 
-            ? "[{$docReqCode}] " . ($docReqName ?: 'Pemenuhan Dokumen') . ": " . $request->input('filename')
-            : 'Pengajuan Bukti Fisik: ' . $request->input('filename');
+        $reqEntryId = trim((string) $request->input('skp_entry_id', ''));
+
+        $existingEntry = null;
+        if ($reqEntryId !== '') {
+            $existingEntry = DB::table('skp_entries')
+                ->where('id', $reqEntryId)
+                ->where('doctor_id', $id)
+                ->first();
+
+            if (!$existingEntry) {
+                return response()->json([
+                    'success' => false,
+                    'status' => 'error',
+                    'message' => 'Entri kegiatan SKP tidak ditemukan untuk dokter ini.',
+                ], 404);
+            }
+        }
+
+        $entryStatus = $request->boolean('submit_now', $existingEntry !== null) ? 'SUBMITTED' : 'NOT_SUBMITTED';
+        $entryTitle = $existingEntry
+            ? (string) $existingEntry->title
+            : ($docReqCode
+                ? "[{$docReqCode}] " . ($docReqName ?: 'Pemenuhan Dokumen') . ': ' . $request->input('filename')
+                : 'Pengajuan Bukti Fisik: ' . $request->input('filename'));
         
         $period = DB::table('doctor_skp_periods')->where('doctor_id', $id)->where('is_active', true)->first();
         if (!$period) {
@@ -1275,30 +1295,56 @@ class DoctorController extends Controller
             ?? DB::table('event_categories')->first();
         $categoryId = $categoryRow?->id ?? (string) Str::uuid();
 
-        // 1. Insert SKP Entry
-        $entryId = (string) Str::uuid();
-        DB::table('skp_entries')->insert([
-            'id' => $entryId,
-            'doctor_id' => $id,
-            'period_id' => $period->id,
-            'event_id' => null,
-            'category_id' => $categoryId,
-            'domain' => in_array($domain, ['PEMBELAJARAN', 'PELAYANAN', 'PENGABDIAN']) ? $domain : 'PEMBELAJARAN',
-            'title' => $entryTitle,
-            'activity_date' => $now->toDateString(),
-            'credit_amount' => $skpValue,
-            'status' => $entryStatus,
-            'verified_by_user_id' => null,
-            'verified_at' => null,
-            'rejection_reason' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        $resolvedDomain = $existingEntry
+            ? (string) ($existingEntry->domain ?: (in_array($domain, ['PEMBELAJARAN', 'PELAYANAN', 'PENGABDIAN']) ? $domain : 'PEMBELAJARAN'))
+            : (in_array($domain, ['PEMBELAJARAN', 'PELAYANAN', 'PENGABDIAN']) ? $domain : 'PEMBELAJARAN');
+        $resolvedSkpValue = ($existingEntry && $skpValue <= 0)
+            ? (float) ($existingEntry->credit_amount ?? 0)
+            : $skpValue;
+
+        if ($existingEntry && !empty($existingEntry->period_id)) {
+            $entryPeriod = DB::table('doctor_skp_periods')->where('id', $existingEntry->period_id)->first();
+            if ($entryPeriod) {
+                $period = $entryPeriod;
+            }
+        }
+
+        // 1. Attach to existing SKP Entry OR Insert a new SKP Entry
+        if ($existingEntry) {
+            $entryId = (string) $existingEntry->id;
+            DB::table('skp_entries')->where('id', $entryId)->update([
+                'credit_amount' => $resolvedSkpValue,
+                'status' => $entryStatus,
+                'rejection_reason' => null,
+                'verified_by_user_id' => null,
+                'verified_at' => null,
+                'updated_at' => $now,
+            ]);
+        } else {
+            $entryId = (string) Str::uuid();
+            DB::table('skp_entries')->insert([
+                'id' => $entryId,
+                'doctor_id' => $id,
+                'period_id' => $period->id,
+                'event_id' => null,
+                'category_id' => $categoryId,
+                'domain' => $resolvedDomain,
+                'title' => $entryTitle,
+                'activity_date' => $now->toDateString(),
+                'credit_amount' => $resolvedSkpValue,
+                'status' => $entryStatus,
+                'verified_by_user_id' => null,
+                'verified_at' => null,
+                'rejection_reason' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
 
         // 2. Insert Doctor Document (URL-only storage; binary metadata remains null)
         $docId = (string) Str::uuid();
         $driveUrl = (string) $request->input('google_drive_url');
-        $docType = $docReqCode ?: ('SERTIFIKAT_' . $domain);
+        $docType = $docReqCode ?: ('SERTIFIKAT_' . $resolvedDomain);
         DB::table('doctor_documents')->insert([
             'id' => $docId,
             'doctor_id' => $id,
@@ -1336,9 +1382,10 @@ class DoctorController extends Controller
             'entity_id' => $docId,
             'new_values' => json_encode([
                 'doctor_id' => $id,
+                'skp_entry_id' => $entryId,
                 'file_name' => $request->input('filename'),
-                'domain' => $domain,
-                'credit_amount' => $skpValue,
+                'domain' => $resolvedDomain,
+                'credit_amount' => $resolvedSkpValue,
                 'google_drive_url' => $driveUrl,
                 'status' => $entryStatus,
             ]),
@@ -1348,16 +1395,21 @@ class DoctorController extends Controller
         ]);
 
         $cycleYearNow = 1;
+        $targetDate = ($existingEntry && !empty($existingEntry->activity_date))
+            ? Carbon::parse($existingEntry->activity_date)
+            : $now;
         if (!empty($period->start_date)) {
             $periodStart = Carbon::parse($period->start_date);
-            if ($now->gte($periodStart)) {
-                $cycleYearNow = min(5, max(1, (int) floor($periodStart->diffInMonths($now) / 12) + 1));
+            if ($targetDate->gte($periodStart)) {
+                $cycleYearNow = min(5, max(1, (int) floor($periodStart->diffInMonths($targetDate) / 12) + 1));
             }
         }
 
         return response()->json([
             'success' => true,
             'status' => 'success',
+            'skp_entry_id' => $entryId,
+            'entry_status' => $entryStatus,
             'message' => $entryStatus === 'SUBMITTED'
                 ? 'Tautan bukti SKP berhasil disimpan dan diajukan untuk verifikasi.'
                 : 'Tautan bukti SKP berhasil disimpan sebagai draf.',
@@ -1367,18 +1419,19 @@ class DoctorController extends Controller
                 'category' => $request->input('category'),
                 'domain' => $request->input('category'),
                 'cycle_year' => $cycleYearNow,
-                'credit' => $skpValue,
-                'credits' => $skpValue,
+                'credit' => $resolvedSkpValue,
+                'credits' => $resolvedSkpValue,
                 'status' => $entryStatus,
             ],
             'document' => [
                 'id' => $docId,
+                'skp_entry_id' => $entryId,
                 'filename' => $request->input('filename'),
                 'name' => $request->input('filename'),
                 'category' => $request->input('category'),
                 'domain' => $request->input('category'),
                 'cycle_year' => $cycleYearNow,
-                'skpValue' => $skpValue,
+                'skpValue' => $resolvedSkpValue,
                 'driveUrl' => $driveUrl,
                 'size' => null,
                 'status' => $entryStatus,

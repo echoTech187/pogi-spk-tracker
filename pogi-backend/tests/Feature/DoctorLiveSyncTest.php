@@ -342,4 +342,68 @@ class DoctorLiveSyncTest extends TestCase
         ]);
         $response2->assertStatus(403);
     }
+
+    public function test_attach_document_to_existing_not_submitted_skp_entry(): void
+    {
+        $adminPogi = $this->getAdminPogi();
+        $doctor = DB::table('doctors')->first();
+        $this->assertNotNull($doctor);
+
+        $period = DB::table('doctor_skp_periods')->where('doctor_id', $doctor->id)->first();
+        $category = DB::table('event_categories')->first();
+
+        $entryId = (string) \Illuminate\Support\Str::uuid();
+        DB::table('skp_entries')->insert([
+            'id' => $entryId,
+            'doctor_id' => $doctor->id,
+            'period_id' => $period ? $period->id : (string) \Illuminate\Support\Str::uuid(),
+            'category_id' => $category ? $category->id : (string) \Illuminate\Support\Str::uuid(),
+            'title' => 'Simposium Akhir Tahun Kardiologi Klinis',
+            'domain' => 'PEMBELAJARAN',
+            'activity_date' => now()->toDateString(),
+            'credit_amount' => 1.5,
+            'status' => 'NOT_SUBMITTED',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $countBefore = DB::table('skp_entries')->where('doctor_id', $doctor->id)->count();
+
+        $response = $this->actingAs($adminPogi)->postJson("/doctors/{$doctor->id}/documents", [
+            'filename' => 'Sertifikat_Simposium_Akhir_Tahun.pdf',
+            'category' => 'Pembelajaran',
+            'skp_value' => 1.5,
+            'google_drive_url' => 'https://drive.google.com/file/d/manual-event-cert/view',
+            'skp_entry_id' => $entryId,
+            'submit_now' => true,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+            'skp_entry_id' => $entryId,
+            'entry_status' => 'SUBMITTED',
+        ]);
+
+        $countAfter = DB::table('skp_entries')->where('doctor_id', $doctor->id)->count();
+        $this->assertEquals($countBefore, $countAfter, 'Harus melampirkan ke entri SKP yang sudah ada tanpa membuat duplikat.');
+
+        $updatedEntry = DB::table('skp_entries')->where('id', $entryId)->first();
+        $this->assertEquals('SUBMITTED', $updatedEntry->status);
+
+        $docId = $response->json('document.id');
+        $dbDoc = DB::table('doctor_documents')->where('id', $docId)->first();
+        $this->assertNotNull($dbDoc);
+        $this->assertEquals($entryId, $dbDoc->skp_entry_id);
+
+        // Reject invalid / foreign skp_entry_id
+        $notFound = $this->actingAs($adminPogi)->postJson("/doctors/{$doctor->id}/documents", [
+            'filename' => 'Invalid_Entry.pdf',
+            'category' => 'Pembelajaran',
+            'skp_value' => 1.0,
+            'google_drive_url' => 'https://drive.google.com/file/d/invalid-entry/view',
+            'skp_entry_id' => (string) \Illuminate\Support\Str::uuid(),
+        ]);
+        $notFound->assertStatus(404);
+    }
 }

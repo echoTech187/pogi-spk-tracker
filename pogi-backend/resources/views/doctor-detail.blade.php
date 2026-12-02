@@ -1675,6 +1675,13 @@
         return;
       }
 
+      @php
+        $evUploadRoleRaw = Auth::user()?->role;
+        $evUploadRoleStr = $evUploadRoleRaw instanceof \App\Domain\Entities\SystemRole ? $evUploadRoleRaw->value : strtoupper((string) ($evUploadRoleRaw ?? ''));
+        $canUploadEventDoc = in_array($evUploadRoleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
+      @endphp
+      const CAN_UPLOAD_EVENT_DOC = @json($canUploadEventDoc);
+
       if (mList) {
         mList.innerHTML = activities.map(act => {
           let catBadge = '';
@@ -1708,13 +1715,19 @@
               ${act.statusLabel || '✓ Terverifikasi Kemenkes'}
             </span>
           ` : (isRejected ? `
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-              ${act.statusLabel || '✕ Ditolak'}
-            </span>
+            <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                ${act.statusLabel || '✕ Ditolak'}
+              </span>
+              ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+            </div>
           ` : `
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-              Belum Ada Berkas
-            </span>
+            <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                Belum Ada Berkas
+              </span>
+              ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+            </div>
           `));
 
           return `
@@ -1795,15 +1808,21 @@
                   `;
                 } else if (isRejected) {
                   return `
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                      ${act.statusLabel || '✕ Ditolak'}
-                    </span>
+                    <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        ${act.statusLabel || '✕ Ditolak'}
+                      </span>
+                      ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" title="Unggah berkas bukti kegiatan secara manual oleh Admin POGI" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+                    </div>
                   `;
                 } else {
                   return `
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                      Belum Ada Berkas
-                    </span>
+                    <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                        Belum Ada Berkas
+                      </span>
+                      ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" title="Unggah berkas bukti kegiatan secara manual oleh Admin POGI" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+                    </div>
                   `;
                 }
               })()}
@@ -2296,8 +2315,47 @@
     }
 
     let currentFulfillingDocReq = null;
+    let currentAttachingEntryId = null;
+
+    function openUploadForLogbookEntry(entryId) {
+      const act = (LIVE_SERVER_ENTRIES || []).find(e => String(e.id) === String(entryId));
+      if (!act) return;
+
+      let cat = 'Pembelajaran';
+      const rawCat = (act.category || act.domain || '').toLowerCase();
+      if (rawCat.includes('pelayanan')) cat = 'Pelayanan';
+      else if (rawCat.includes('pengabdian')) cat = 'Pengabdian';
+      else if (rawCat.includes('administrasi')) cat = 'Administrasi';
+
+      openUploadDoctorDocModal(cat, act.title || 'Kegiatan SKP', null);
+      currentAttachingEntryId = act.id;
+
+      const banner = document.getElementById('uploadContextBanner');
+      const bannerDocName = document.getElementById('bannerDocName');
+      const bannerDocCode = document.getElementById('bannerDocCode');
+      const bannerDocDomain = document.getElementById('bannerDocDomain');
+      if (banner) {
+        banner.classList.remove('hidden');
+        if (bannerDocName) bannerDocName.innerText = act.title || 'Kegiatan SKP';
+        if (bannerDocCode) bannerDocCode.innerText = act.eventId ? `EVENT #${act.eventId}` : 'LOGBOOK';
+        if (bannerDocDomain) bannerDocDomain.innerText = cat;
+      }
+
+      const filenameInput = document.getElementById('newDocFilename');
+      if (filenameInput) {
+        const cleanTitle = (act.title || 'Sertifikat_Kegiatan').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+        filenameInput.value = `Sertifikat_${cleanTitle}.pdf`;
+      }
+
+      const skpInput = document.getElementById('newDocSkpValue');
+      if (skpInput) {
+        const val = act.credits !== undefined ? act.credits : (act.credit || 0);
+        skpInput.value = val;
+      }
+    }
 
     function openUploadDoctorDocModal(targetCategory, targetTitle, targetCode) {
+      currentAttachingEntryId = null;
       currentFulfillingDocReq = targetCode ? {
         code: targetCode,
         title: targetTitle || 'Dokumen Wajib',
@@ -2368,6 +2426,7 @@
 
     function closeUploadDoctorDocModal() {
       currentFulfillingDocReq = null;
+      currentAttachingEntryId = null;
       const modal = document.getElementById('uploadDoctorDocModal');
       if (modal) modal.classList.add('hidden');
     }
@@ -2400,13 +2459,16 @@
 
       if (!activeDoctor) return;
 
+      const attachingEntryId = currentAttachingEntryId;
       const payload = {
         filename: filename,
         category: category,
         skp_value: skpValue,
         google_drive_url: driveUrl,
         doc_req_code: currentFulfillingDocReq ? currentFulfillingDocReq.code : null,
-        doc_req_name: currentFulfillingDocReq ? currentFulfillingDocReq.title : null
+        doc_req_name: currentFulfillingDocReq ? currentFulfillingDocReq.title : null,
+        skp_entry_id: attachingEntryId || null,
+        submit_now: attachingEntryId ? true : undefined
       };
 
       fetch(`/doctors/${activeDoctor.id}/documents`, {
@@ -2446,32 +2508,53 @@
             if (badge) badge.innerText = LIVE_SERVER_MISSING_DOCS.missingCount;
           }
 
-          // 3. Catat ke Logbook Kegiatan SKP dengan judul kontekstual
+          // 3. Perbarui entri Logbook yang dilampiri berkas ATAU catat entri baru ke Logbook
+          let prevCredits = 0;
           if (typeof LIVE_SERVER_ENTRIES !== 'undefined') {
-            const entryTitle = fulfilledCode 
-              ? `[${fulfilledCode}] ${fulfilledTitle}: ${filename}`
-              : ('Pengajuan Bukti Fisik: ' + filename);
+            if (attachingEntryId) {
+              const targetIdx = LIVE_SERVER_ENTRIES.findIndex(e => String(e.id) === String(attachingEntryId));
+              if (targetIdx !== -1) {
+                const targetEntry = LIVE_SERVER_ENTRIES[targetIdx];
+                prevCredits = Number(targetEntry.credits !== undefined ? targetEntry.credits : (targetEntry.credit || 0));
+                targetEntry.status = 'SUBMITTED';
+                targetEntry.statusLabel = 'Menunggu Verifikasi';
+                targetEntry.statusClass = 'bg-amber-50 text-amber-700 border border-amber-200';
+                targetEntry.has_document = true;
+                targetEntry.hasDocument = true;
+                if (skpValue > 0) {
+                  targetEntry.credit = skpValue;
+                  targetEntry.credits = skpValue;
+                }
+              }
+            } else {
+              const entryTitle = fulfilledCode 
+                ? `[${fulfilledCode}] ${fulfilledTitle}: ${filename}`
+                : ('Pengajuan Bukti Fisik: ' + filename);
 
-            LIVE_SERVER_ENTRIES.unshift({
-              id: (data.entry && data.entry.id) || ('entry-' + Date.now()),
-              title: entryTitle,
-              category: category,
-              domain: category,
-              cycle_year: (data.entry && data.entry.cycle_year) || currentDoctorCycleYear,
-              date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
-              credit: skpValue,
-              credits: skpValue,
-              organizer: activeDoctor.hospital || 'PP POGI / RS Jejaring',
-              status: 'PENDING',
-              statusLabel: 'Menunggu Verifikasi',
-              statusClass: 'bg-amber-50 text-amber-700 border border-amber-200',
-              eventId: null
-            });
+              LIVE_SERVER_ENTRIES.unshift({
+                id: (data.entry && data.entry.id) || ('entry-' + Date.now()),
+                title: entryTitle,
+                category: category,
+                domain: category,
+                cycle_year: (data.entry && data.entry.cycle_year) || currentDoctorCycleYear,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+                credit: skpValue,
+                credits: skpValue,
+                organizer: activeDoctor.hospital || 'PP POGI / RS Jejaring',
+                status: 'PENDING',
+                statusLabel: 'Menunggu Verifikasi',
+                statusClass: 'bg-amber-50 text-amber-700 border border-amber-200',
+                has_document: true,
+                hasDocument: true,
+                eventId: null
+              });
+            }
           }
 
           // 4. Update Pending Credits & Tombol Verifikasi
           if (activeDoctor) {
-            activeDoctor.pendingCredits = (Number(activeDoctor.pendingCredits) || 0) + Number(skpValue);
+            const addedPending = attachingEntryId ? (Number(skpValue) || prevCredits) : Number(skpValue);
+            activeDoctor.pendingCredits = (Number(activeDoctor.pendingCredits) || 0) + addedPending;
             renderDoctorDetails(activeDoctor);
           }
 
@@ -2479,9 +2562,11 @@
           renderDoctorRepositoryAndDetector(activeDoctor.id);
           closeUploadDoctorDocModal();
           
-          const successMsg = fulfilledCode 
-            ? `Dokumen [${fulfilledCode}] ${fulfilledTitle} berhasil dilengkapi dan dicatat ke logbook untuk verifikasi!`
-            : `Berkas "${filename}" (${skpValue > 0 ? '+' + skpValue + ' SKP' : 'Tersimpan'}) berhasil disimpan ke Object Storage Cloud!`;
+          const successMsg = attachingEntryId
+            ? `Berkas "${filename}" berhasil dilampirkan ke kegiatan logbook dan siap diverifikasi!`
+            : (fulfilledCode 
+              ? `Dokumen [${fulfilledCode}] ${fulfilledTitle} berhasil dilengkapi dan dicatat ke logbook untuk verifikasi!`
+              : `Berkas "${filename}" (${skpValue > 0 ? '+' + skpValue + ' SKP' : 'Tersimpan'}) berhasil disimpan ke Object Storage Cloud!`);
           showToast(successMsg, 'success');
         } else {
           showToast(data.message || 'Gagal mengunggah berkas ke server', 'error');
