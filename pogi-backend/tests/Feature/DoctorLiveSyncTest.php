@@ -406,4 +406,71 @@ class DoctorLiveSyncTest extends TestCase
         ]);
         $notFound->assertStatus(404);
     }
+
+    public function test_cumulative_milestone_years_mark_completed_when_achieved_reaches_target(): void
+    {
+        $admin = $this->getSuperAdmin();
+        $branch = DB::table('pogi_branches')->first();
+        $docId = (string) \Illuminate\Support\Str::uuid();
+        $periodId = (string) \Illuminate\Support\Str::uuid();
+
+        $startDate = now()->subYears(3)->subMonths(3)->toDateString();
+        $endDate = now()->addYears(1)->addMonths(9)->toDateString();
+
+        DB::table('doctors')->insert([
+            'id' => $docId,
+            'full_name' => 'dr. Milestone Kumulatif Test, Sp.OG',
+            'specialization_title' => 'Sp.OG',
+            'npa_pogi' => 'POGI-MS-' . rand(100, 999),
+            'str_number' => '32.73.555.2.26.' . rand(1000, 9999),
+            'email' => 'milestone.' . substr($docId, 0, 8) . '@pogi.or.id',
+            'branch_id' => $branch?->id,
+            'province_id' => $branch?->province_id ?? '31',
+            'status' => 'INCOMPLETE',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('doctor_skp_periods')->insert([
+            'id' => $periodId,
+            'doctor_id' => $docId,
+            'cycle_number' => 1,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'target_total_credits' => 160.0,
+            'target_pembelajaran_credits' => 32.0,
+            'target_pelayanan_credits' => 96.0,
+            'target_pengabdian_credits' => 3.2,
+            'target_flexibility_credits' => 0.0,
+            'achieved_pembelajaran_credits' => 32.0,
+            'achieved_pelayanan_credits' => 90.0,
+            'achieved_pengabdian_credits' => 6.0,
+            'achieved_total_credits' => 128.0,
+            'is_active' => true,
+            'is_completed' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        try {
+            $res = $this->actingAs($admin)->get('/doctor-detail?id=' . $docId);
+            $res->assertStatus(200);
+            $ms = $res->viewData('milestoneTracker');
+            $this->assertEquals(4, $ms['current_year']);
+
+            foreach ($ms['years'] as $yr) {
+                if ($yr['year_num'] <= 4) {
+                    $this->assertTrue($yr['is_complete'], "Tahun {$yr['year_num']} harus Terpenuhi saat kumulatif 128 SKP.");
+                    $this->assertEquals(100, $yr['progress_pct']);
+                    $this->assertEquals('✓ Terpenuhi', $yr['status_label']);
+                } else {
+                    $this->assertFalse($yr['is_complete']);
+                    $this->assertEquals('Mendatang', $yr['status_label']);
+                }
+            }
+        } finally {
+            DB::table('doctor_skp_periods')->where('doctor_id', $docId)->delete();
+            DB::table('doctors')->where('id', $docId)->delete();
+        }
+    }
 }

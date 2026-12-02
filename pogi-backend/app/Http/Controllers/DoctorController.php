@@ -789,7 +789,7 @@ class DoctorController extends Controller
             $isCur = ($i === $currentCycleYear);
 
             // Akumulasi riil dari logbook sampai akhir tahun ke-$i
-            $cumAchievedForYear = (float) collect($formattedEntries)
+            $entriesCumForYear = (float) collect($formattedEntries)
                 ->filter(function ($e) use ($yEndDate) {
                     if ($e['status'] !== 'DONE') return false;
                     if (empty($e['raw_date'])) return false;
@@ -798,23 +798,24 @@ class DoctorController extends Controller
                 ->sum('credit');
 
             if ($i > $currentCycleYear) {
-                $cumAchievedForYear = 0;
-                $isComplete = false;
-                $statusLabel = 'Mendatang';
-                $progPct = 0;
+                $cumAchievedForYear = ($achievedTotal + 0.0001 >= $yearTarget) ? $achievedTotal : 0;
+                $isComplete = ($achievedTotal + 0.0001 >= $yearTarget);
+                $statusLabel = $isComplete ? '✓ Terpenuhi' : 'Mendatang';
+                $progPct = $isComplete ? 100 : 0;
             } elseif ($i === $currentCycleYear) {
-                $cumAchievedForYear = $achievedTotal;
-                $isComplete = ($achievedTotal >= $yearTarget);
+                $cumAchievedForYear = max($entriesCumForYear, $achievedTotal);
+                $isComplete = ($cumAchievedForYear + 0.0001 >= $yearTarget);
                 $statusLabel = $isComplete ? '✓ Terpenuhi' : 'Sedang Berjalan';
-                $progPct = min(100, round(($achievedTotal / max(1, $yearTarget)) * 100));
+                $rawPct = ($cumAchievedForYear / max(1, $yearTarget)) * 100;
+                $progPct = $isComplete ? 100 : min(99, (int) floor($rawPct));
             } else {
-                // Tahun lalu yang sudah lewat
-                if ($cumAchievedForYear <= 0) {
-                    $cumAchievedForYear = round(($achievedTotal / $currentCycleYear) * $i, 1);
-                }
-                $isComplete = ($cumAchievedForYear >= $yearTarget);
+                // Target kartu adalah Target Kumulatif s/d Tahun ke-i:
+                // Jika total realisasi kumulatif saat ini sudah mencapai target tahun ke-i, maka target tersebut sudah Terpenuhi.
+                $cumAchievedForYear = max($entriesCumForYear, $achievedTotal);
+                $isComplete = ($cumAchievedForYear + 0.0001 >= $yearTarget);
                 $statusLabel = $isComplete ? '✓ Terpenuhi' : '⚠️ Tertinggal';
-                $progPct = min(100, round(($cumAchievedForYear / max(1, $yearTarget)) * 100));
+                $rawPct = ($cumAchievedForYear / max(1, $yearTarget)) * 100;
+                $progPct = $isComplete ? 100 : min(99, (int) floor($rawPct));
             }
 
             $milestoneYears[] = [
