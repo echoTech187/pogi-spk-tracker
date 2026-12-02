@@ -76,26 +76,25 @@
           </div>
         </div>
 
-        <!-- Quartal Filter -->
+        <!-- PIC Pengelola Filter (Real DB Admin POGI) -->
         <div class="{{ !$isCabangUser ? 'lg:col-span-2' : 'lg:col-span-1' }}">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Kuartal</label>
-          <select id="quarterFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
-            <option value="ALL" selected>Semua Kuartal</option>
-            <option value="Q4">Q4</option>
-            <option value="Q3">Q3</option>
-            <option value="Q2">Q2</option>
-            <option value="Q1">Q1</option>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">PIC Pengelola</label>
+          <select id="picFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+            <option value="ALL" selected>Semua PIC</option>
+            @foreach($adminPogiList ?? [] as $pic)
+              <option value="{{ $pic->id }}">{{ $pic->full_name }}</option>
+            @endforeach
           </select>
         </div>
 
-        <!-- Tahun Filter -->
+        <!-- Status SIP Filter -->
         <div class="{{ !$isCabangUser ? 'lg:col-span-1' : 'lg:col-span-2' }}">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Tahun</label>
-          <select id="yearFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Masa SIP</label>
+          <select id="sipStatusFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL" selected>Semua</option>
-            <option value="2026">2026</option>
-            <option value="2025">2025</option>
-            <option value="2024">2024</option>
+            <option value="AKTIF">Aktif (&gt; 6 Bln)</option>
+            <option value="AKAN_HABIS">&le; 6 Bln</option>
+            <option value="EXPIRED">Expired</option>
           </select>
         </div>
 
@@ -167,7 +166,10 @@
       <div class="lg:col-span-4 rounded-3xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
         <div class="px-4 py-3.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
           <div>
-            <h2 class="text-sm font-black text-slate-900 tracking-tight">Antrean Dokter</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-black text-slate-900 tracking-tight">Antrean Dokter</h2>
+              <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-100 text-[9px] font-mono font-bold text-slate-500 border border-slate-200/80" title="Gunakan tombol panah atas/bawah di keyboard">&uarr;&darr; Navigasi</span>
+            </div>
             <p class="text-[11px] text-slate-500">
               Menampilkan <span id="workspaceRangeLabel" class="font-bold text-slate-800">0</span> dari <span id="workspaceTotalLabel" class="font-bold text-slate-800">0</span> anggota
             </p>
@@ -214,24 +216,18 @@
                 <span class="material-symbols-outlined text-sm">open_in_new</span>
                 <span>Portofolio Lengkap</span>
               </button>
-              @if($isOperationalAdmin)
-                <button type="button" onclick="openSelectedDoctorVerifyModal()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition inline-flex items-center gap-1 cursor-pointer">
-                  <span class="material-symbols-outlined text-sm text-[#16b3ac]">verified</span>
-                  <span>Verifikasi SKP</span>
-                </button>
-              @endif
+              <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition inline-flex items-center gap-1 cursor-pointer">
+                <span class="material-symbols-outlined text-sm text-[#16b3ac]">verified</span>
+                <span>Verifikasi Berkas</span>
+              </button>
               <button type="button" onclick="sendSelectedDoctorReminder('wa')" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition inline-flex items-center gap-1 cursor-pointer">
                 <span class="material-symbols-outlined text-sm text-emerald-700">chat</span>
-                <span>Kirim WA</span>
+                <span>Follow-Up WA</span>
               </button>
               <a href="{{ url('/sip') }}" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition inline-flex items-center gap-1">
                 <span class="material-symbols-outlined text-sm text-sky-700">verified_user</span>
                 <span>Alur SIP</span>
               </a>
-              <button type="button" onclick="exportDoctorsPdf()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition inline-flex items-center gap-1 cursor-pointer">
-                <span class="material-symbols-outlined text-sm text-rose-600">picture_as_pdf</span>
-                <span>To PDF</span>
-              </button>
             </div>
             <button type="button" onclick="refreshSelectedWorkspace()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
               <span class="material-symbols-outlined text-sm">refresh</span>
@@ -903,6 +899,14 @@
             if (matchedStatus) statusSelect.value = matchedStatus.value;
           }
         }
+        if (params.get('pic')) {
+          const picSel = document.getElementById('picFilter');
+          if (picSel) picSel.value = params.get('pic');
+        }
+        if (params.get('sip')) {
+          const sipSel = document.getElementById('sipStatusFilter');
+          if (sipSel) sipSel.value = params.get('sip').toUpperCase();
+        }
         if (params.get('filter') === 'pending') {
           currentPipelineFilter = 'pending';
         }
@@ -910,11 +914,42 @@
 
       initDoctorSelect2();
       applyDoctorFilters();
+
+      // Navigasi keyboard ↑ / ↓ di daftar antrean dokter
+      document.addEventListener('keydown', (e) => {
+        if (workspaceMode !== 'workspace') return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+
+        const allDoctors = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
+        const start = (doctorPagination.page - 1) * doctorPagination.limit;
+        const end = Math.min(start + doctorPagination.limit, doctorPagination.total);
+        const pageDoctors = allDoctors.slice(start, end);
+        if (pageDoctors.length === 0) return;
+
+        e.preventDefault();
+        const curIdx = pageDoctors.findIndex(d => d.id === selectedDoctorId);
+        let nextIdx = curIdx;
+        if (e.key === 'ArrowDown') {
+          nextIdx = curIdx < pageDoctors.length - 1 ? curIdx + 1 : 0;
+        } else {
+          nextIdx = curIdx > 0 ? curIdx - 1 : pageDoctors.length - 1;
+        }
+        const targetDoc = pageDoctors[nextIdx];
+        if (targetDoc) {
+          selectWorkspaceDoctor(targetDoc.id);
+          const cardEl = document.querySelector(`[data-doc-card="${targetDoc.id}"]`);
+          if (cardEl) cardEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      });
     });
+
+    const IS_OPERATIONAL_ADMIN = @json($isOperationalAdmin);
 
     function initDoctorSelect2() {
       if (window.jQuery && $.fn.select2) {
-        $('#quarterFilter, #yearFilter, #statusFilter, #institutionFilter, #provinceFilter').select2({
+        $('#picFilter, #sipStatusFilter, #statusFilter, #institutionFilter, #provinceFilter').select2({
           width: '100%'
         }).on('change', function() {
           applyDoctorFilters();
@@ -1096,7 +1131,7 @@
             : (stats.pct >= 75 ? 'bg-emerald-500 text-white' : (stats.pct >= 45 ? 'bg-amber-400 text-slate-900' : 'bg-rose-400 text-white'));
 
           return `
-            <div onclick="selectWorkspaceDoctor('${escapeHtml(d.id)}')"
+            <div onclick="selectWorkspaceDoctor('${escapeHtml(d.id)}')" data-doc-card="${escapeHtml(d.id)}"
               class="p-3.5 rounded-2xl border transition cursor-pointer ${isSelected
                 ? 'bg-gradient-to-br from-emerald-50 via-teal-50/60 to-amber-50/40 border-[#16b3ac] ring-2 ring-[#16b3ac]/25 shadow-xs'
                 : 'bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/70'}">
@@ -1434,6 +1469,12 @@
       if (selectedDoctorId) openDoctorDetail(selectedDoctorId);
     }
 
+    function openSelectedDoctorVerifyDocs() {
+      if (selectedDoctorId) {
+        window.location.href = '/doctor-detail?id=' + encodeURIComponent(selectedDoctorId) + '&tab=repository';
+      }
+    }
+
     function openSelectedDoctorVerifyModal() {
       if (selectedDoctorId) openDoctorDetailModal(selectedDoctorId);
     }
@@ -1571,6 +1612,8 @@
 
     function applyDoctorFilters() {
       const q = (document.getElementById('searchDoctorInput') ? document.getElementById('searchDoctorInput').value : '').toLowerCase().trim();
+      const picVal = document.getElementById('picFilter') ? document.getElementById('picFilter').value : 'ALL';
+      const sipVal = document.getElementById('sipStatusFilter') ? document.getElementById('sipStatusFilter').value : 'ALL';
       const prov = document.getElementById('provinceFilter') ? document.getElementById('provinceFilter').value : 'ALL';
       const inst = document.getElementById('institutionFilter') ? document.getElementById('institutionFilter').value : 'ALL';
       const status = document.getElementById('statusFilter') ? document.getElementById('statusFilter').value : 'ALL';
@@ -1598,6 +1641,14 @@
         );
       }
 
+      if (picVal && picVal !== 'ALL') {
+        list = list.filter(d => (d.assignedPicId && d.assignedPicId === picVal) || (d.assignedTo && d.assignedTo === picVal));
+      }
+
+      if (sipVal && sipVal !== 'ALL') {
+        list = list.filter(d => (d.sipStatus || 'AKTIF') === sipVal);
+      }
+
       if (prov && prov !== 'ALL') {
         const provNorm = prov.trim().toLowerCase();
         list = list.filter(d => d.province && d.province.trim().toLowerCase() === provNorm);
@@ -1620,15 +1671,15 @@
     function resetDoctorFilters() {
       if (document.getElementById('searchDoctorInput')) document.getElementById('searchDoctorInput').value = '';
       if (document.getElementById('topGlobalSearchInput')) document.getElementById('topGlobalSearchInput').value = '';
-      if (document.getElementById('quarterFilter')) document.getElementById('quarterFilter').value = 'ALL';
-      if (document.getElementById('yearFilter')) document.getElementById('yearFilter').value = 'ALL';
+      if (document.getElementById('picFilter')) document.getElementById('picFilter').value = 'ALL';
+      if (document.getElementById('sipStatusFilter')) document.getElementById('sipStatusFilter').value = 'ALL';
       if (document.getElementById('institutionFilter')) document.getElementById('institutionFilter').value = 'ALL';
       if (document.getElementById('provinceFilter') && !document.getElementById('provinceFilter').disabled) {
         document.getElementById('provinceFilter').value = 'ALL';
       }
       if (document.getElementById('statusFilter')) document.getElementById('statusFilter').value = 'ALL';
       if (window.jQuery && $.fn.select2) {
-        $('#quarterFilter, #yearFilter, #statusFilter, #institutionFilter, #provinceFilter').trigger('change.select2');
+        $('#picFilter, #sipStatusFilter, #statusFilter, #institutionFilter, #provinceFilter').trigger('change.select2');
       }
       setDoctorStatusPipeline('all');
     }
@@ -1742,9 +1793,56 @@
       });
     }
 
-    function sendDoctorReminder(channel) {
-      const type = channel === 'wa' ? 'WhatsApp' : 'Email';
-      showToast('Pengingat kelengkapan 160 SKP terkirim ke dokter via ' + type, 'success');
+    async function sendDoctorReminder(channel) {
+      const targetId = selectedDoctorId || activeDoctorId;
+      const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === targetId);
+      const ch = channel === 'wa' ? 'whatsapp' : 'email';
+      const chLabel = channel === 'wa' ? 'WhatsApp' : 'Email';
+
+      if (!doc) {
+        if (typeof showToast === 'function') showToast('Pilih dokter terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const shortfall = Math.max(0, Number(doc.targetCredits || 160) - Number(doc.achievedCredits || 0)).toFixed(1);
+      const msg = `Yth. ${doc.name} (${doc.branch || doc.province || 'POGI'}), pengingat kelengkapan 160 SKP POGI (kekurangan saat ini: ${shortfall} SKP). Mohon unggah berkas bukti kegiatan sebelum cutoff akhir bulan.`;
+
+      if (!IS_OPERATIONAL_ADMIN) {
+        if (channel === 'wa' && doc.phone && doc.phone !== '-') {
+          const cleanPhone = String(doc.phone).replace(/[^0-9]/g, '');
+          window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        } else if (typeof showToast === 'function') {
+          showToast(`Hanya Super Admin / Admin POGI yang dapat menjadwalkan antrean ${chLabel} otomatis.`, 'info');
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch('/dashboard/send-follow-up', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+          },
+          body: JSON.stringify({
+            doctor_id: doc.id,
+            target: doc.branch || doc.province || 'all_incomplete',
+            channels: [ch],
+            message: msg
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          if (typeof showToast === 'function') {
+            showToast(`Follow-up ${chLabel} untuk ${doc.name} berhasil masuk antrean database!`, 'success');
+          }
+        } else {
+          if (typeof showToast === 'function') showToast(data.message || `Gagal menjadwalkan pengingat ${chLabel}.`, 'error');
+        }
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Gagal terhubung ke server untuk mengirim pengingat.', 'error');
+      }
     }
 
     const exportDoctorData = exportDoctorsPdf;

@@ -50,12 +50,14 @@ class DashboardController extends Controller
     {
         $validated = $request->validate([
             'target' => 'required|string',
+            'doctor_id' => 'nullable|string',
             'channels' => 'nullable|array',
             'message' => 'required|string',
         ]);
 
         $user = $request->user();
         $target = $validated['target'];
+        $doctorId = $validated['doctor_id'] ?? null;
         $messageTemplate = $validated['message'];
         $channels = $validated['channels'] ?? ['whatsapp'];
 
@@ -63,8 +65,7 @@ class DashboardController extends Controller
         $query = DB::table('doctors')
             ->leftJoin('pogi_branches', 'doctors.branch_id', '=', 'pogi_branches.id')
             ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
-            ->whereNull('doctors.deleted_at')
-            ->where('doctors.status', '!=', 'COMPLETE');
+            ->whereNull('doctors.deleted_at');
 
         // Admin POGI hanya mengirim blast ke dokter binaan PIC-nya sendiri
         $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
@@ -74,34 +75,41 @@ class DashboardController extends Controller
 
         $targetLabel = 'Semua Dokter Incomplete';
 
-        if ($target === 'lowest_5') {
-            // Ambil 5 cabang dengan kepatuhan terendah
-            $lowestBranches = DB::table('pogi_branches')
-                ->leftJoin('doctors', 'pogi_branches.id', '=', 'doctors.branch_id')
-                ->select(
-                    'pogi_branches.id',
-                    DB::raw('COUNT(doctors.id) as total_docs'),
-                    DB::raw('SUM(CASE WHEN doctors.status = "COMPLETE" THEN 1 ELSE 0 END) as complete_docs')
-                )
-                ->groupBy('pogi_branches.id')
-                ->havingRaw('COUNT(doctors.id) > 0')
-                ->orderByRaw('(SUM(CASE WHEN doctors.status = "COMPLETE" THEN 1 ELSE 0 END) / COUNT(doctors.id)) ASC')
-                ->limit(5)
-                ->pluck('id')
-                ->all();
+        if ($doctorId) {
+            $query->where('doctors.id', $doctorId);
+            $docName = DB::table('doctors')->where('id', $doctorId)->value('full_name');
+            $targetLabel = $docName ?: 'Dokter Terpilih';
+        } else {
+            $query->where('doctors.status', '!=', 'COMPLETE');
+            if ($target === 'lowest_5') {
+                // Ambil 5 cabang dengan kepatuhan terendah
+                $lowestBranches = DB::table('pogi_branches')
+                    ->leftJoin('doctors', 'pogi_branches.id', '=', 'doctors.branch_id')
+                    ->select(
+                        'pogi_branches.id',
+                        DB::raw('COUNT(doctors.id) as total_docs'),
+                        DB::raw('SUM(CASE WHEN doctors.status = "COMPLETE" THEN 1 ELSE 0 END) as complete_docs')
+                    )
+                    ->groupBy('pogi_branches.id')
+                    ->havingRaw('COUNT(doctors.id) > 0')
+                    ->orderByRaw('(SUM(CASE WHEN doctors.status = "COMPLETE" THEN 1 ELSE 0 END) / COUNT(doctors.id)) ASC')
+                    ->limit(5)
+                    ->pluck('id')
+                    ->all();
 
-            $query->whereIn('doctors.branch_id', $lowestBranches);
-            $targetLabel = '5 Cabang Kepatuhan Terendah';
-        } elseif ($target !== 'all_incomplete') {
-            $matchedBranch = DB::table('pogi_branches')
-                ->where('branch_code', $target)
-                ->orWhere('id', $target)
-                ->orWhere('branch_name', 'like', "%{$target}%")
-                ->first();
+                $query->whereIn('doctors.branch_id', $lowestBranches);
+                $targetLabel = '5 Cabang Kepatuhan Terendah';
+            } elseif ($target !== 'all_incomplete') {
+                $matchedBranch = DB::table('pogi_branches')
+                    ->where('branch_code', $target)
+                    ->orWhere('id', $target)
+                    ->orWhere('branch_name', 'like', "%{$target}%")
+                    ->first();
 
-            if ($matchedBranch) {
-                $query->where('doctors.branch_id', $matchedBranch->id);
-                $targetLabel = "Cabang {$matchedBranch->branch_name}";
+                if ($matchedBranch) {
+                    $query->where('doctors.branch_id', $matchedBranch->id);
+                    $targetLabel = "Cabang {$matchedBranch->branch_name}";
+                }
             }
         }
 

@@ -200,6 +200,18 @@ class DoctorController extends Controller
             $isDocComplete = ($achieved >= $targetTot) && ($pendingCredits <= 0.001) && $is3Ranah100;
             $cleanStatus = $isDocComplete ? 'Complete' : 'Incomplete';
 
+            // Hitung status masa berlaku SIP (AKTIF | AKAN_HABIS | EXPIRED)
+            $sipExpiryStr = $d->sip_expiry_date ? Carbon::parse($d->sip_expiry_date)->toDateString() : null;
+            $todayStr = $now->toDateString();
+            $threshold6m = $now->copy()->addMonths(6)->toDateString();
+            if (!$sipExpiryStr || $sipExpiryStr < $todayStr) {
+                $sipStatus = 'EXPIRED';
+            } elseif ($sipExpiryStr <= $threshold6m) {
+                $sipStatus = 'AKAN_HABIS';
+            } else {
+                $sipStatus = 'AKTIF';
+            }
+
             return [
                 'id' => (string) $d->id,
                 'pogiId' => $d->npa_pogi ? (str_starts_with($d->npa_pogi, '#') ? $d->npa_pogi : "#{$d->npa_pogi}") : "#POGI-" . substr($d->id, 0, 8),
@@ -211,6 +223,7 @@ class DoctorController extends Controller
                 'sipNumber' => $d->sip_number ?: '-',
                 'sipExpiry' => $d->sip_expiry_date ? Carbon::parse($d->sip_expiry_date)->format('d M Y') : '-',
                 'rawSipExpiry' => $d->sip_expiry_date,
+                'sipStatus' => $sipStatus,
                 'email' => $d->email ?: '-',
                 'phone' => $d->whatsapp_number ?: '-',
                 'hospital' => $d->institution_name ?: 'RS Jejaring POGI',

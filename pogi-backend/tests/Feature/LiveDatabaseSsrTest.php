@@ -170,16 +170,37 @@ class LiveDatabaseSsrTest extends TestCase
             ->assertSee('doctorsWorkspaceMode', false)
             ->assertSee('workspaceDetailPane', false)
             ->assertSee('wsProcessSteps', false)
+            ->assertSee('picFilter', false)
+            ->assertSee('sipStatusFilter', false)
+            ->assertDontSee('quarterFilter', false)
             ->assertSee("params.get('province')", false)
             ->assertSee('d.province.trim().toLowerCase() === provNorm', false);
 
         $firstDoc = collect($response->viewData('doctors'))->first();
         if ($firstDoc) {
+            $this->assertArrayHasKey('sipStatus', $firstDoc);
             $this->actingAs($superAdmin)
                 ->getJson("/doctors/{$firstDoc['id']}/workspace")
                 ->assertStatus(200)
                 ->assertJsonPath('success', true)
                 ->assertJsonStructure(['entries', 'documents', 'peers']);
+
+            $followRes = $this->actingAs($superAdmin)->postJson('/dashboard/send-follow-up', [
+                'doctor_id' => $firstDoc['id'],
+                'target' => $firstDoc['branch'] ?? 'all_incomplete',
+                'channels' => ['whatsapp'],
+                'message' => 'Pengujian single-doctor follow-up PHPUnit',
+            ]);
+            $followRes->assertStatus(200)
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('recipients_count', 1);
+
+            $cid = $followRes->json('campaign_id');
+            if ($cid) {
+                DB::table('wa_message_queue')->where('campaign_id', $cid)->delete();
+                DB::table('wa_blast_campaigns')->where('id', $cid)->delete();
+                DB::table('audit_logs')->where('entity_id', $cid)->delete();
+            }
         }
     }
 }
