@@ -212,6 +212,10 @@ class DoctorController extends Controller
                 $sipStatus = 'AKTIF';
             }
 
+            $sipDaysLeft = $sipExpiryStr
+                ? (int) $now->copy()->startOfDay()->diffInDays(Carbon::parse($sipExpiryStr)->startOfDay(), false)
+                : null;
+
             return [
                 'id' => (string) $d->id,
                 'pogiId' => $d->npa_pogi ? (str_starts_with($d->npa_pogi, '#') ? $d->npa_pogi : "#{$d->npa_pogi}") : "#POGI-" . substr($d->id, 0, 8),
@@ -224,6 +228,7 @@ class DoctorController extends Controller
                 'sipExpiry' => $d->sip_expiry_date ? Carbon::parse($d->sip_expiry_date)->format('d M Y') : '-',
                 'rawSipExpiry' => $d->sip_expiry_date,
                 'sipStatus' => $sipStatus,
+                'sipDaysLeft' => $sipDaysLeft,
                 'email' => $d->email ?: '-',
                 'phone' => $d->whatsapp_number ?: '-',
                 'hospital' => $d->institution_name ?: 'RS Jejaring POGI',
@@ -276,9 +281,21 @@ class DoctorController extends Controller
             'compliance_rate' => $total > 0 ? round(($complete / $total) * 100, 1) : 0,
         ];
 
+        $myWorkStats = [
+            'actions_today' => $user ? (int) DB::table('verifier_performance_logs')
+                ->where('verifier_user_id', $user->id)
+                ->where('created_at', '>=', $now->copy()->startOfDay())
+                ->count() : 0,
+            'actions_this_month' => $user ? (int) DB::table('verifier_performance_logs')
+                ->where('verifier_user_id', $user->id)
+                ->where('created_at', '>=', $now->copy()->startOfMonth())
+                ->count() : 0,
+        ];
+
         return view('doctors', [
             'doctors' => $formattedDoctors,
             'metrics' => $metrics,
+            'myWorkStats' => $myWorkStats,
             'branches' => $branches,
             'provinces' => $provinces,
             'institutions' => $institutions,
@@ -1620,12 +1637,38 @@ class DoctorController extends Controller
                 'uploaded_at' => $p->doc_created_at ? Carbon::parse($p->doc_created_at)->format('d M Y') : '-',
             ]);
 
+        $latestFollowUp = DB::table('wa_message_queue')
+            ->where('doctor_id', $id)
+            ->orderByDesc('created_at')
+            ->first();
+
+        $adminLogs = DB::table('verifier_performance_logs as vpl')
+            ->leftJoin('users as u', 'vpl.verifier_user_id', '=', 'u.id')
+            ->where('vpl.doctor_id', $id)
+            ->select('vpl.action_type', 'vpl.created_at', 'u.full_name as actor_name')
+            ->orderByDesc('vpl.created_at')
+            ->limit(5)
+            ->get()
+            ->map(fn($l) => [
+                'action' => $l->action_type,
+                'actor' => $l->actor_name ?: 'Admin POGI',
+                'date' => $l->created_at ? Carbon::parse($l->created_at)->format('d M Y, H:i') : '-',
+            ]);
+
         return response()->json([
             'success' => true,
             'doctor_id' => $id,
             'entries' => $entries,
             'documents' => $documents,
             'pending_items' => $pendingItems,
+            'last_kemenkes_check' => $doctor->kemenkes_updated_at
+                ? Carbon::parse($doctor->kemenkes_updated_at)->format('d M Y, H:i') . ' WIB'
+                : 'Belum pernah dicek',
+            'last_followup' => $latestFollowUp ? [
+                'date' => Carbon::parse($latestFollowUp->created_at)->format('d M Y, H:i') . ' WIB',
+                'status' => $latestFollowUp->status,
+            ] : null,
+            'admin_logs' => $adminLogs,
             'sip_application' => $latestSipApp ? [
                 'code' => $latestSipApp->application_code,
                 'stage' => $latestSipApp->stage,

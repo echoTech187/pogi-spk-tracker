@@ -165,6 +165,7 @@ class LiveDatabaseSsrTest extends TestCase
         $response->assertStatus(200)
             ->assertViewHas('doctors')
             ->assertViewHas('metrics')
+            ->assertViewHas('myWorkStats')
             ->assertViewHas('provinces')
             ->assertViewHas('institutions')
             ->assertSee('doctorsWorkspaceMode', false)
@@ -173,6 +174,8 @@ class LiveDatabaseSsrTest extends TestCase
             ->assertSee('adminWorkAgendaStrip', false)
             ->assertSee('wsInlinePendingBox', false)
             ->assertSee('handleInlineDocVerify', false)
+            ->assertSee('quickUploadSkpModal', false)
+            ->assertSee('trackAndOpenKemenkesForSelected', false)
             ->assertSee('loadMoreWorkspaceDoctors', false)
             ->assertSee('workspaceLoadMoreSentinel', false)
             ->assertSee('picFilter', false)
@@ -188,7 +191,7 @@ class LiveDatabaseSsrTest extends TestCase
                 ->getJson("/doctors/{$firstDoc['id']}/workspace")
                 ->assertStatus(200)
                 ->assertJsonPath('success', true)
-                ->assertJsonStructure(['entries', 'documents', 'pending_items', 'peers']);
+                ->assertJsonStructure(['entries', 'documents', 'pending_items', 'last_kemenkes_check', 'last_followup', 'admin_logs', 'peers']);
 
             $followRes = $this->actingAs($superAdmin)->postJson('/dashboard/send-follow-up', [
                 'doctor_id' => $firstDoc['id'],
