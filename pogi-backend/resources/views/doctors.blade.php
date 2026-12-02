@@ -66,20 +66,20 @@
 
     <!-- Filter & Search Toolbar -->
     <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 {{ !$isCabangUser ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }} gap-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 {{ !$isCabangUser ? 'lg:grid-cols-12' : 'lg:grid-cols-10' }} gap-3 text-xs items-end">
         <!-- Search -->
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Cari Nama Dokter / Cabang / No POGI</label>
+        <div class="{{ !$isCabangUser ? 'lg:col-span-3' : 'lg:col-span-3' }}">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap truncate">Cari Nama Dokter / Cabang / No POGI</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
-            <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Ketik nama dokter, cabang POGI, atau STR..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+            <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Ketik nama dokter, cabang POGI, atau STR..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
           </div>
         </div>
 
         <!-- Quartal Filter -->
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Kuartal</label>
-          <select id="quarterFilter" onchange="applyDoctorFilters()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+        <div class="{{ !$isCabangUser ? 'lg:col-span-2' : 'lg:col-span-1' }}">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Kuartal</label>
+          <select id="quarterFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL" selected>Semua Kuartal</option>
             <option value="Q4">Q4</option>
             <option value="Q3">Q3</option>
@@ -89,10 +89,10 @@
         </div>
 
         <!-- Tahun Filter -->
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Tahun</label>
-          <select id="yearFilter" onchange="applyDoctorFilters()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
-            <option value="ALL" selected>Semua Tahun</option>
+        <div class="{{ !$isCabangUser ? 'lg:col-span-1' : 'lg:col-span-2' }}">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Tahun</label>
+          <select id="yearFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+            <option value="ALL" selected>Semua</option>
             <option value="2026">2026</option>
             <option value="2025">2025</option>
             <option value="2024">2024</option>
@@ -100,9 +100,9 @@
         </div>
 
         <!-- Status Filter -->
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Status Kepatuhan SKP</label>
-          <select id="statusFilter" onchange="applyDoctorFilters()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Status Kepatuhan SKP</label>
+          <select id="statusFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL">Semua Status</option>
             <option value="Complete">Complete</option>
             <option value="Incomplete">Incomplete</option>
@@ -110,9 +110,9 @@
         </div>
 
         <!-- Institusi Filter -->
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Institusi / RS Jejaring</label>
-          <select id="institutionFilter" onchange="applyDoctorFilters()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Institusi / RS Jejaring</label>
+          <select id="institutionFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL">Semua RS Jejaring</option>
             @if(!empty($institutions))
               @foreach($institutions as $inst)
@@ -124,10 +124,10 @@
 
         @if(!$isCabangUser)
         <!-- Provinsi Filter -->
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Cabang POGI / Provinsi</label>
-          <select id="provinceFilter" onchange="applyDoctorFilters()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
-            <option value="ALL">Semua Provinsi (38 Cabang)</option>
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Cabang POGI / Provinsi</label>
+          <select id="provinceFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+            <option value="ALL">Semua Provinsi (38)</option>
             @if(!empty($provinces))
               @foreach($provinces as $p)
                 <option value="{{ $p->name }}">{{ $p->name }}</option>
@@ -161,11 +161,11 @@
     <!-- ========================================================================= -->
     <!-- MODE 1 (DEFAULT): MASTER-DETAIL WORKSPACE (KONSEP DYNAMICS 365 ACCELERATOR) -->
     <!-- ========================================================================= -->
-    <div id="doctorsWorkspaceMode" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <div id="doctorsWorkspaceMode" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
       <!-- LEFT COLUMN: ANTREAN KERJA DOKTER (WORKLIST CARDS) -->
-      <div class="lg:col-span-4 rounded-2xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
-        <div class="px-4 py-3.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+      <div class="lg:col-span-4 rounded-3xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
+        <div class="px-4 py-3.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
           <div>
             <h2 class="text-sm font-black text-slate-900 tracking-tight">Antrean Dokter</h2>
             <p class="text-[11px] text-slate-500">
@@ -183,19 +183,19 @@
         </div>
 
         <!-- Scrollable Worklist -->
-        <div id="workspaceDoctorList" class="p-3 space-y-2.5 max-h-[760px] overflow-y-auto">
+        <div id="workspaceDoctorList" class="p-3 space-y-2.5 flex-1 max-h-[820px] overflow-y-auto">
           <!-- Rendered by JS -->
         </div>
 
         <!-- Compact Queue Pagination -->
-        <div id="workspacePagination" class="px-3 py-3 bg-white border-t border-slate-200/80 text-xs"></div>
+        <div id="workspacePagination" class="px-3.5 py-3 bg-white border-t border-slate-200/80 text-xs shrink-0"></div>
       </div>
 
       <!-- RIGHT COLUMN: ACTIVE DOCTOR MASTER-DETAIL CANVAS -->
-      <div id="workspaceDetailPane" class="lg:col-span-8 space-y-4">
+      <div id="workspaceDetailPane" class="lg:col-span-8 flex flex-col">
 
         <!-- Empty State (shown if 0 matches) -->
-        <div id="workspaceEmptyState" class="hidden rounded-2xl bg-white border border-slate-200/90 p-10 text-center space-y-3">
+        <div id="workspaceEmptyState" class="hidden rounded-3xl bg-white border border-slate-200/90 p-10 text-center space-y-3 flex-1 flex flex-col items-center justify-center">
           <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
             <span class="material-symbols-outlined text-2xl">person_search</span>
           </div>
@@ -205,12 +205,12 @@
         </div>
 
         <!-- Active Canvas -->
-        <div id="workspaceActiveContent" class="rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden bg-gradient-to-br from-emerald-50/50 via-white to-amber-50/35">
+        <div id="workspaceActiveContent" class="rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden bg-gradient-to-br from-emerald-50/45 via-white to-amber-50/30 flex-1 flex flex-col">
 
           <!-- 1. TOP COMMAND PILL BAR -->
-          <div class="px-4 sm:px-5 py-3 border-b border-slate-200/70 bg-white/75 backdrop-blur-xs flex items-center justify-between gap-2 flex-wrap">
+          <div class="px-4 sm:px-5 py-3 border-b border-slate-200/70 bg-white/80 backdrop-blur-xs flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-1.5 flex-wrap text-[11px] font-bold">
-              <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1.5 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white transition inline-flex items-center gap-1 shadow-2xs cursor-pointer">
+              <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3.5 py-1.5 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
                 <span class="material-symbols-outlined text-sm">open_in_new</span>
                 <span>Portofolio Lengkap</span>
               </button>
@@ -233,99 +233,102 @@
                 <span>To PDF</span>
               </button>
             </div>
-            <button type="button" onclick="refreshSelectedWorkspace()" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
+            <button type="button" onclick="refreshSelectedWorkspace()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
               <span class="material-symbols-outlined text-sm">refresh</span>
               <span>Refresh</span>
             </button>
           </div>
 
           <!-- 2. HERO PROFILE BANNER -->
-          <div class="p-4 sm:p-5 space-y-4">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="p-4 sm:p-5 space-y-4 flex-1">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
               <div class="flex items-center gap-3.5 min-w-0">
-                <div id="wsAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-emerald-700 text-white font-black text-lg flex items-center justify-center shadow-sm shrink-0">
+                <div id="wsAvatar" class="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-emerald-700 text-white font-black text-base flex items-center justify-center shadow-sm shrink-0">
                   DR
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <h2 id="wsDoctorName" class="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate">-</h2>
-                    <span id="wsStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black border">-</span>
+                    <span id="wsStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black border whitespace-nowrap">-</span>
                   </div>
                   <div class="flex items-center gap-2 flex-wrap mt-1 text-[11px] text-slate-500 font-semibold">
-                    <span id="wsPogiId" class="px-2 py-0.5 rounded-md bg-white/90 border border-slate-200 font-mono text-slate-700">#POGI</span>
+                    <span id="wsPogiId" class="px-2 py-0.5 rounded-md bg-white/95 border border-slate-200 font-mono text-slate-700">#POGI</span>
                     <span id="wsSpec" class="truncate">Spesialis Obstetri &amp; Ginekologi</span>
                   </div>
                 </div>
               </div>
 
-              <!-- Quick Inline Metadata (matching Lead Source / Rating / Status / Owner) -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px] shrink-0">
-                <div>
-                  <div class="text-slate-400 font-semibold">Cabang POGI</div>
-                  <div id="wsMetaBranch" class="font-bold text-slate-800 truncate max-w-[130px]">-</div>
+              <!-- Quick Inline Metadata -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-[11px] shrink-0 bg-white/75 border border-slate-200/70 rounded-2xl px-3.5 py-2.5">
+                <div class="min-w-0">
+                  <div class="text-[10px] text-slate-400 font-semibold">Cabang POGI</div>
+                  <div id="wsMetaBranch" class="font-bold text-slate-800 truncate">-</div>
                 </div>
-                <div>
-                  <div class="text-slate-400 font-semibold">Siklus Aktif</div>
-                  <div id="wsMetaCycle" class="font-bold text-slate-800">-</div>
+                <div class="min-w-0">
+                  <div class="text-[10px] text-slate-400 font-semibold">Siklus Aktif</div>
+                  <div id="wsMetaCycle" class="font-bold text-slate-800 whitespace-nowrap">-</div>
                 </div>
-                <div>
-                  <div class="text-slate-400 font-semibold">Masa SIP</div>
-                  <div id="wsMetaSipExp" class="font-bold text-slate-800 font-mono">-</div>
+                <div class="min-w-0">
+                  <div class="text-[10px] text-slate-400 font-semibold">Masa SIP</div>
+                  <div id="wsMetaSipExp" class="font-bold text-slate-800 font-mono whitespace-nowrap">-</div>
                 </div>
-                <div>
-                  <div class="text-slate-400 font-semibold">PIC Pengelola</div>
-                  <div id="wsMetaPic" class="font-bold text-[#16b3ac] truncate max-w-[130px]">-</div>
+                <div class="min-w-0">
+                  <div class="text-[10px] text-slate-400 font-semibold">PIC Pengelola</div>
+                  <div id="wsMetaPic" class="font-bold text-[#16b3ac] truncate">-</div>
                 </div>
               </div>
             </div>
 
             <!-- 3. 5-STAGE COMPLIANCE STEPPER BAR -->
-            <div class="rounded-2xl bg-white/85 border border-slate-200/80 p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 overflow-x-auto">
+            <div class="rounded-2xl bg-white/90 border border-slate-200/80 p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <div class="px-3.5 py-2 rounded-xl bg-[#16b3ac] text-white shrink-0 flex flex-col justify-center">
-                <div class="text-[11px] font-black leading-tight">Standar 160 SKP</div>
-                <div id="wsProcessSub" class="text-[10px] text-emerald-100 font-semibold">Siklus 5 Tahun</div>
+                <div class="text-[11px] font-black leading-tight whitespace-nowrap">Standar 160 SKP</div>
+                <div id="wsProcessSub" class="text-[10px] text-emerald-100 font-semibold whitespace-nowrap">Siklus 5 Tahun</div>
               </div>
               <div id="wsProcessSteps" class="flex-1 grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px]">
                 <!-- Rendered by JS -->
               </div>
             </div>
 
-            <!-- 4. INNER SUB-TABS (matching black active pill "Summary" in screenshot) -->
-            <div class="flex items-center gap-2 flex-wrap pt-1">
+            <!-- 4. INNER SUB-TABS -->
+            <div class="flex items-center gap-2 flex-wrap pt-0.5">
               <button type="button" id="wsTabBtn-summary" onclick="switchWorkspaceTab('summary')" class="px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
                 Ringkasan
               </button>
-              <button type="button" id="wsTabBtn-domains" onclick="switchWorkspaceTab('domains')" class="px-4 py-1.5 rounded-full bg-white/90 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
+              <button type="button" id="wsTabBtn-domains" onclick="switchWorkspaceTab('domains')" class="px-4 py-1.5 rounded-full bg-white/95 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
                 Komposisi 3 Ranah
               </button>
-              <button type="button" id="wsTabBtn-timeline" onclick="switchWorkspaceTab('timeline')" class="px-4 py-1.5 rounded-full bg-white/90 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
+              <button type="button" id="wsTabBtn-timeline" onclick="switchWorkspaceTab('timeline')" class="px-4 py-1.5 rounded-full bg-white/95 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
                 Berkas &amp; Logbook
               </button>
-              <button type="button" id="wsTabBtn-network" onclick="switchWorkspaceTab('network')" class="px-4 py-1.5 rounded-full bg-white/90 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
+              <button type="button" id="wsTabBtn-network" onclick="switchWorkspaceTab('network')" class="px-4 py-1.5 rounded-full bg-white/95 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
                 Faskes &amp; Jejaring
               </button>
             </div>
 
             <!-- TAB 1: SUMMARY BENTO GRID (3 COLS TOP + 3 COLS BOTTOM) -->
-            <div id="wsTab-summary" class="space-y-4">
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div id="wsTab-summary" class="space-y-3.5">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-stretch">
 
-                <!-- Bento Card 1: Profil & Kredensial (Contact) -->
-                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-3">
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-black text-slate-900">Profil &amp; Kontak</h3>
+                <!-- Bento Card 1: Profil & Kontak -->
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between h-full space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-[13px] font-black text-slate-900">Profil &amp; Kontak</h3>
                     <span class="material-symbols-outlined text-slate-400 text-base">badge</span>
                   </div>
-                  <div class="space-y-2.5 text-xs">
+                  <div class="space-y-3 text-xs flex-1">
                     <div>
                       <div class="text-[10px] text-slate-400 font-semibold">Nomor STR</div>
-                      <div id="wsCardStr" class="font-mono font-bold text-slate-800">-</div>
+                      <div id="wsCardStr" class="font-mono font-bold text-slate-800 mt-0.5">-</div>
                     </div>
                     <div>
-                      <div class="text-[10px] text-slate-400 font-semibold">Nomor SIP &amp; Berlaku</div>
-                      <div id="wsCardSip" class="font-mono font-bold text-slate-800">-</div>
+                      <div class="text-[10px] text-slate-400 font-semibold">Nomor SIP &amp; Masa Berlaku</div>
+                      <div id="wsCardSip" class="font-mono font-bold text-slate-800 mt-0.5">-</div>
+                      <div id="wsCardSipExp" class="text-[10px] text-slate-500 mt-0.5">-</div>
                     </div>
-                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                  </div>
+                  <div class="space-y-2.5 pt-2.5 border-t border-slate-100 text-xs">
+                    <div class="flex items-center justify-between gap-2">
                       <div class="min-w-0">
                         <div class="text-[10px] text-slate-400 font-semibold">WhatsApp Anggota</div>
                         <div id="wsCardPhone" class="font-mono font-semibold text-slate-800 truncate">-</div>
@@ -346,24 +349,24 @@
                   </div>
                 </div>
 
-                <!-- Bento Card 2: Up Next (Rencana Tindak Lanjut) -->
-                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-3 flex flex-col justify-between">
+                <!-- Bento Card 2: Tindak Lanjut -->
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between h-full space-y-3">
                   <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                      <h3 class="text-sm font-black text-slate-900">Tindak Lanjut</h3>
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Urutan Kerja PIC</span>
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="text-[13px] font-black text-slate-900">Tindak Lanjut</h3>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">Kerja PIC</span>
                     </div>
 
-                    <!-- Highlighted Primary Action Card (matching green/lime box in screenshot) -->
+                    <!-- Highlighted Primary Action Card -->
                     <div id="wsUpNextPrimary" class="p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200/90 space-y-2.5">
                       <div class="flex items-start gap-2">
-                        <span class="material-symbols-outlined text-base text-[#16b3ac] mt-0.5">bolt</span>
+                        <span class="material-symbols-outlined text-base text-[#16b3ac] mt-0.5 shrink-0">bolt</span>
                         <div class="min-w-0">
-                          <div id="wsUpNextTitle" class="font-black text-xs text-slate-900">Meninjau Kecukupan SKP</div>
-                          <div id="wsUpNextDesc" class="text-[11px] text-slate-600 mt-0.5 leading-snug">-</div>
+                          <div id="wsUpNextTitle" class="font-black text-xs text-slate-900 leading-snug">Meninjau Kecukupan SKP</div>
+                          <div id="wsUpNextDesc" class="text-[11px] text-slate-600 mt-1 leading-snug">-</div>
                         </div>
                       </div>
-                      <div class="flex items-center gap-1.5 flex-wrap">
+                      <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
                         <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
                           <span class="material-symbols-outlined text-xs">folder_open</span>
                           <span>Buka Berkas</span>
@@ -376,15 +379,15 @@
                   </div>
 
                   <!-- Subsequent Sequence Items -->
-                  <div class="space-y-2 pt-1">
-                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-[11px]">
+                  <div class="space-y-2">
+                    <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-[11px]">
                       <div class="min-w-0">
                         <div class="font-bold text-slate-800 truncate">Pemantauan Masa SIP</div>
                         <div id="wsUpNextSipSub" class="text-[10px] text-slate-500 truncate">-</div>
                       </div>
-                      <a href="{{ url('/sip') }}" class="text-[#16b3ac] font-extrabold shrink-0 hover:underline">SIP &rarr;</a>
+                      <a href="{{ url('/sip') }}" class="text-[#16b3ac] font-extrabold shrink-0 hover:underline whitespace-nowrap">SIP &rarr;</a>
                     </div>
-                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-[11px]">
+                    <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-[11px]">
                       <div class="min-w-0">
                         <div class="font-bold text-slate-800 truncate">Cutoff Akhir Bulan (H-7 &amp; H-2)</div>
                         <div id="wsUpNextActSub" class="text-[10px] text-slate-500 truncate">-</div>
@@ -394,29 +397,33 @@
                   </div>
                 </div>
 
-                <!-- Bento Card 3: Skor Kecukupan SKP Gauge (matching Lead Score 90 Grade A!) -->
-                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-3">
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-black text-slate-900">Skor Kecukupan SKP</h3>
-                    <span id="wsGaugeGradePill" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-[#16b3ac] border border-emerald-200">-</span>
+                <!-- Bento Card 3: Skor Kecukupan SKP Gauge -->
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between h-full space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-[13px] font-black text-slate-900 whitespace-nowrap">Skor Kecukupan</h3>
+                    <span id="wsGaugeGradePill" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-[#16b3ac] border border-emerald-200 whitespace-nowrap">-</span>
                   </div>
 
-                  <!-- Pill Progress Gauge -->
-                  <div class="relative rounded-3xl border-4 border-slate-100 bg-slate-50/70 p-3 flex items-center justify-center">
-                    <div id="wsGaugeRing" class="w-full rounded-2xl p-3 bg-white border-2 border-[#16b3ac]/30 flex items-center justify-between gap-3">
-                      <div>
-                        <div id="wsGaugePct" class="text-3xl font-black text-slate-900 font-mono leading-none">0%</div>
-                        <div id="wsGaugeCredits" class="text-[10px] font-bold text-slate-500 mt-1">0 / 160 SKP</div>
+                  <!-- Clean Arc SVG Gauge -->
+                  <div class="rounded-2xl bg-slate-50/80 border border-slate-200/70 px-3 py-2.5 flex flex-col items-center justify-center text-center">
+                    <div class="relative w-36 h-20 flex items-end justify-center">
+                      <svg viewBox="0 0 160 88" class="w-36 h-20 overflow-visible">
+                        <path d="M 16 78 A 64 64 0 0 1 144 78" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round" stroke-dasharray="4 6" />
+                        <path id="wsGaugeArcPath" d="M 16 78 A 64 64 0 0 1 144 78" fill="none" stroke="#16b3ac" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="35" />
+                      </svg>
+                      <div class="absolute inset-x-0 bottom-1 flex flex-col items-center leading-none">
+                        <span id="wsGaugePct" class="text-2xl font-black text-slate-900 font-mono">0%</span>
                       </div>
-                      <div class="text-right">
-                        <div id="wsGaugeTier" class="text-xs font-black text-slate-800">Evaluasi</div>
-                        <span id="wsGaugeTrend" class="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">KMK 1111/2026</span>
-                      </div>
+                    </div>
+                    <div class="mt-1 flex items-center justify-center gap-1.5 flex-wrap">
+                      <span id="wsGaugeCredits" class="text-[11px] font-bold text-slate-700 font-mono">0 / 160 SKP</span>
+                      <span class="text-slate-300">&bull;</span>
+                      <span id="wsGaugeTier" class="text-[10px] font-extrabold text-[#16b3ac]">Evaluasi</span>
                     </div>
                   </div>
 
-                  <!-- 4 Concise Triangle Bullet Reasons -->
-                  <div id="wsScoreBullets" class="space-y-1.5 text-[11px] text-slate-700 pt-1">
+                  <!-- 4 Concise Bullet Metrics -->
+                  <div id="wsScoreBullets" class="space-y-1.5 text-[11px] text-slate-700 pt-1 border-t border-slate-100">
                     <!-- Populated via JS -->
                   </div>
                 </div>
@@ -424,48 +431,50 @@
               </div>
 
               <!-- BOTTOM BENTO ROW: INSTITUSI | TIMELINE | JEJARING CABANG -->
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-2.5 text-xs">
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-black text-slate-900">Institusi &amp; Wilayah</h3>
-                    <span class="material-symbols-outlined text-slate-400 text-base">local_hospital</span>
-                  </div>
-                  <div>
-                    <div class="text-[10px] text-slate-400 font-semibold">RS Jejaring / Faskes Utama</div>
-                    <div id="wsBottomHospital" class="font-bold text-slate-900 mt-0.5">-</div>
-                  </div>
-                  <div class="grid grid-cols-2 gap-2 pt-1">
-                    <div>
-                      <div class="text-[10px] text-slate-400 font-semibold">Cabang POGI</div>
-                      <div id="wsBottomBranch" class="font-semibold text-slate-700">-</div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-stretch">
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between h-full space-y-2.5 text-xs">
+                  <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="text-[13px] font-black text-slate-900">Institusi &amp; Wilayah</h3>
+                      <span class="material-symbols-outlined text-slate-400 text-base">local_hospital</span>
                     </div>
-                    <div>
-                      <div class="text-[10px] text-slate-400 font-semibold">Provinsi</div>
-                      <div id="wsBottomProvince" class="font-semibold text-slate-700">-</div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <div class="text-[10px] text-slate-400 font-semibold">RS Jejaring / Faskes Utama</div>
+                      <div id="wsBottomHospital" class="font-bold text-slate-900 mt-0.5 leading-snug">-</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="text-[10px] text-slate-400 font-semibold">Cabang POGI</div>
+                        <div id="wsBottomBranch" class="font-semibold text-slate-800 mt-0.5 leading-snug">-</div>
+                      </div>
+                      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="text-[10px] text-slate-400 font-semibold">Provinsi</div>
+                        <div id="wsBottomProvince" class="font-semibold text-slate-800 mt-0.5 leading-snug">-</div>
+                      </div>
                     </div>
                   </div>
-                  <div>
+                  <div class="pt-2 border-t border-slate-100">
                     <div class="text-[10px] text-slate-400 font-semibold">Periode Siklus 5 Tahun</div>
-                    <div id="wsBottomPeriod" class="font-mono text-[11px] text-slate-700 mt-0.5">-</div>
+                    <div id="wsBottomPeriod" class="font-mono text-[11px] font-bold text-slate-700 mt-0.5">-</div>
                   </div>
                 </div>
 
-                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-2.5 text-xs">
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-black text-slate-900">Timeline SKP Terbaru</h3>
-                    <button type="button" onclick="openSelectedDoctorFullDetail()" class="text-[11px] text-[#16b3ac] font-bold hover:underline cursor-pointer">Semua &rarr;</button>
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between h-full space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-[13px] font-black text-slate-900">Timeline SKP Terbaru</h3>
+                    <button type="button" onclick="openSelectedDoctorFullDetail()" class="text-[11px] text-[#16b3ac] font-bold hover:underline cursor-pointer whitespace-nowrap">Semua &rarr;</button>
                   </div>
-                  <div id="wsMiniTimeline" class="space-y-2 text-[11px]">
+                  <div id="wsMiniTimeline" class="space-y-2 text-[11px] flex-1">
                     <div class="text-slate-400 py-3 text-center">Memuat riwayat SKP...</div>
                   </div>
                 </div>
 
-                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-2.5 text-xs">
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-black text-slate-900">PIC &amp; Rekan Cabang</h3>
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between h-full space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-[13px] font-black text-slate-900">PIC &amp; Rekan Cabang</h3>
                     <span class="material-symbols-outlined text-slate-400 text-base">groups</span>
                   </div>
-                  <div id="wsPeersList" class="space-y-2 text-[11px]">
+                  <div id="wsPeersList" class="space-y-2 text-[11px] flex-1">
                     <div class="text-slate-400 py-3 text-center">Memuat jejaring cabang...</div>
                   </div>
                 </div>
@@ -1197,7 +1206,8 @@
 
       // Profile & Contact Card
       document.getElementById('wsCardStr').innerText = doc.strNumber || '-';
-      document.getElementById('wsCardSip').innerText = `${doc.sipNumber || '-'} (s.d. ${doc.sipExpiry || '-'})`;
+      document.getElementById('wsCardSip').innerText = doc.sipNumber || '-';
+      document.getElementById('wsCardSipExp').innerText = `Berlaku s.d. ${doc.sipExpiry || '-'}`;
       document.getElementById('wsCardPhone').innerText = doc.phone || '-';
       document.getElementById('wsCardEmail').innerText = doc.email || '-';
 
@@ -1222,14 +1232,19 @@
         document.getElementById('wsUpNextTitle').innerText = 'Kecukupan 160 SKP Memenuhi Syarat';
         document.getElementById('wsUpNextDesc').innerText = 'Siap untuk penerbitan surat rekomendasi perpanjangan SIP POGI.';
       }
-      document.getElementById('wsUpNextSipSub').innerText = `SIP ${doc.sipNumber || '-'} • Berlaku s.d. ${doc.sipExpiry || '-'}`;
-      document.getElementById('wsUpNextActSub').innerText = `Update terakhir: ${stats.lastActivity}`;
+      document.getElementById('wsUpNextSipSub').innerText = `${doc.sipNumber || 'Belum Terdata'} • s.d. ${doc.sipExpiry || '-'}`;
+      document.getElementById('wsUpNextActSub').innerText = `Update: ${stats.lastActivity}`;
 
       // Score Gauge Card
       document.getElementById('wsGaugePct').innerText = `${stats.pct}%`;
       document.getElementById('wsGaugeCredits').innerText = `${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP`;
+      const arcEl = document.getElementById('wsGaugeArcPath');
+      if (arcEl) {
+        arcEl.style.strokeDashoffset = String(Math.max(0, 100 - stats.pct));
+        arcEl.style.stroke = stats.isComplete ? '#16b3ac' : (stats.pct >= 75 ? '#10b981' : (stats.pct >= 45 ? '#f59e0b' : '#f43f5e'));
+      }
       const tier = stats.isComplete ? 'Grade A • Tuntas' : (stats.pct >= 75 ? 'Grade B • Hampir Tuntas' : 'Grade C • Follow-Up');
-      const tierPill = stats.isComplete ? 'Tuntas 160 SKP' : `Kurang ${formatNumberID(gapTot.toFixed(1))} SKP`;
+      const tierPill = stats.isComplete ? 'Tuntas' : `-${formatNumberID(gapTot.toFixed(1))} SKP`;
       document.getElementById('wsGaugeTier').innerText = tier;
       document.getElementById('wsGaugeGradePill').innerText = tierPill;
 
