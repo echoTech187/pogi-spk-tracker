@@ -272,7 +272,6 @@ class DoctorPortalController extends Controller
         $hasRegStart = Schema::hasColumn('skp_events', 'registration_start_date');
         $hasRegEnd = Schema::hasColumn('skp_events', 'registration_end_date');
         $hasEventTime = Schema::hasColumn('skp_events', 'event_time');
-        $endDateExpr = $hasRegEnd ? 'COALESCE(e.registration_end_date, e.event_date)' : 'e.event_date';
 
         $eventsQuery = DB::table('skp_events as e')
             ->leftJoin('event_categories as c', 'e.category_id', '=', 'c.id')
@@ -283,18 +282,25 @@ class DoctorPortalController extends Controller
             )
             ->when(Schema::hasColumn('skp_events', 'is_active'), fn($q) => $q->where('e.is_active', true))
             ->when($hasRegStart, function ($q) use ($today) {
-                $q->where(function ($sub) use ($today) {
-                    $sub->whereNull('e.registration_start_date')
-                        ->orWhereDate('e.registration_start_date', '<=', $today);
-                });
+                $q->whereNotNull('e.registration_start_date')
+                    ->whereDate('e.registration_start_date', '<=', $today);
             })
-            ->where(function ($sub) use ($endDateExpr, $hasEventTime, $nowDateTime, $today) {
-                $sub->whereRaw("{$endDateExpr} IS NULL");
+            ->when($hasRegEnd, function ($q) use ($hasEventTime, $nowDateTime, $today) {
+                $q->whereNotNull('e.registration_end_date');
                 if ($hasEventTime) {
-                    $sub->orWhereRaw("CONCAT(DATE({$endDateExpr}), ' ', COALESCE(e.event_time, '00:00:00')) > ?", [$nowDateTime]);
+                    $q->whereRaw("CONCAT(DATE(e.registration_end_date), ' ', COALESCE(e.event_time, '00:00:00')) > ?", [$nowDateTime]);
                 } else {
-                    $sub->orWhereRaw("DATE({$endDateExpr}) >= ?", [$today]);
+                    $q->whereDate('e.registration_end_date', '>=', $today);
                 }
+            }, function ($q) use ($hasEventTime, $nowDateTime, $today) {
+                $q->where(function ($sub) use ($hasEventTime, $nowDateTime, $today) {
+                    $sub->whereNull('e.event_date');
+                    if ($hasEventTime) {
+                        $sub->orWhereRaw("CONCAT(DATE(e.event_date), ' ', COALESCE(e.event_time, '00:00:00')) > ?", [$nowDateTime]);
+                    } else {
+                        $sub->orWhereDate('e.event_date', '>=', $today);
+                    }
+                });
             })
             ->orderBy('e.event_date', 'asc');
 

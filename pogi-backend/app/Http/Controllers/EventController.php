@@ -76,24 +76,27 @@ class EventController extends Controller
             $hasEventTime = Schema::hasColumn('skp_events', 'event_time');
 
             if ($hasRegStart) {
-                $eventsQuery->where(function ($q) use ($today) {
-                    $q->whereNull('skp_events.registration_start_date')
-                        ->orWhereDate('skp_events.registration_start_date', '<=', $today);
-                });
+                $eventsQuery->whereNotNull('skp_events.registration_start_date')
+                    ->whereDate('skp_events.registration_start_date', '<=', $today);
             }
 
-            $endDateExpr = $hasRegEnd
-                ? 'COALESCE(skp_events.registration_end_date, skp_events.event_date)'
-                : 'skp_events.event_date';
-
-            $eventsQuery->where(function ($q) use ($endDateExpr, $hasEventTime, $nowDateTime, $today) {
-                $q->whereRaw("{$endDateExpr} IS NULL");
+            if ($hasRegEnd) {
+                $eventsQuery->whereNotNull('skp_events.registration_end_date');
                 if ($hasEventTime) {
-                    $q->orWhereRaw("CONCAT(DATE({$endDateExpr}), ' ', COALESCE(skp_events.event_time, '00:00:00')) > ?", [$nowDateTime]);
+                    $eventsQuery->whereRaw("CONCAT(DATE(skp_events.registration_end_date), ' ', COALESCE(skp_events.event_time, '00:00:00')) > ?", [$nowDateTime]);
                 } else {
-                    $q->orWhereRaw("DATE({$endDateExpr}) >= ?", [$today]);
+                    $eventsQuery->whereDate('skp_events.registration_end_date', '>=', $today);
                 }
-            });
+            } else {
+                $eventsQuery->where(function ($q) use ($hasEventTime, $nowDateTime, $today) {
+                    $q->whereNull('skp_events.event_date');
+                    if ($hasEventTime) {
+                        $q->orWhereRaw("CONCAT(DATE(skp_events.event_date), ' ', COALESCE(skp_events.event_time, '00:00:00')) > ?", [$nowDateTime]);
+                    } else {
+                        $q->orWhereDate('skp_events.event_date', '>=', $today);
+                    }
+                });
+            }
             $eventsQuery->orderBy('skp_events.event_date', 'asc');
         } else {
             $eventsQuery->orderBy('skp_events.event_date', 'desc');
@@ -144,14 +147,16 @@ class EventController extends Controller
             $nowCarbon = Carbon::now();
             $todayCarbon = $nowCarbon->copy()->startOfDay();
             $regStart = $e->registration_start_date ?? null;
-            $effectiveEnd = ($e->registration_end_date ?? null) ?: $e->event_date;
+            $regEnd = $e->registration_end_date ?? null;
             $eventTimeStr = !empty($e->event_time) ? substr((string) $e->event_time, 0, 5) : null;
-            $cutoffAt = !empty($effectiveEnd)
-                ? Carbon::parse($effectiveEnd . ' ' . (!empty($e->event_time) ? $e->event_time : '00:00:00'))
+            $cutoffAt = !empty($regEnd)
+                ? Carbon::parse($regEnd . ' ' . (!empty($e->event_time) ? $e->event_time : '00:00:00'))
                 : null;
             $isRegOpen = (bool) ($e->is_active ?? true)
-                && (empty($regStart) || Carbon::parse($regStart)->startOfDay()->lte($todayCarbon))
-                && (!$cutoffAt || $nowCarbon->lt($cutoffAt));
+                && !empty($regStart)
+                && !empty($regEnd)
+                && Carbon::parse($regStart)->startOfDay()->lte($todayCarbon)
+                && ($cutoffAt && $nowCarbon->lt($cutoffAt));
             $dateText = $e->event_date ? Carbon::parse($e->event_date)->format('d M Y') : '-';
             if ($dateText !== '-' && $eventTimeStr) {
                 $dateText .= ' • ' . $eventTimeStr . ' WIB';
@@ -258,18 +263,20 @@ class EventController extends Controller
         $now = Carbon::now();
         $todayCarbon = $now->copy()->startOfDay();
         $regStart = $event->registration_start_date ?? null;
-        $effectiveEnd = ($event->registration_end_date ?? null) ?: $event->event_date;
-        $cutoffAt = !empty($effectiveEnd)
-            ? Carbon::parse($effectiveEnd . ' ' . (!empty($event->event_time) ? $event->event_time : '00:00:00'))
+        $regEnd = $event->registration_end_date ?? null;
+        $cutoffAt = !empty($regEnd)
+            ? Carbon::parse($regEnd . ' ' . (!empty($event->event_time) ? $event->event_time : '00:00:00'))
             : null;
         $isInactive = (isset($event->is_active) && !$event->is_active)
-            || (!empty($regStart) && Carbon::parse($regStart)->startOfDay()->gt($todayCarbon))
+            || empty($regStart)
+            || empty($regEnd)
+            || Carbon::parse($regStart)->startOfDay()->gt($todayCarbon)
             || ($cutoffAt && $now->gte($cutoffAt));
 
         if ($isInactive) {
             return response()->json([
                 'success' => false,
-                'message' => 'Pendaftaran belum dibuka atau sudah berakhir untuk kegiatan ini.',
+                'message' => 'Pendaftaran tidak tersedia: kegiatan nonaktif, jadwal pendaftaran belum ditetapkan, belum dibuka, atau sudah berakhir.',
             ], 422);
         }
 

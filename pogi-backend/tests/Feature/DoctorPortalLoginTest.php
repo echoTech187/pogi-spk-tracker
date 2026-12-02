@@ -90,13 +90,29 @@ class DoctorPortalLoginTest extends TestCase
                 ->assertSee('Detektor Kekurangan SKP (KMK 1111/2026)')
                 ->assertSee('Rekomendasi Kegiatan Ilmiah Terakreditasi');
 
+            $portalCat = DB::table('event_categories')->first();
+            $sampleEventId = (string) Str::uuid();
+            DB::table('skp_events')->insert([
+                'id' => $sampleEventId,
+                'category_id' => $portalCat?->id,
+                'title' => 'Simposium Uji Portal Mandiri Dokter',
+                'organizer' => 'PP POGI',
+                'event_date' => Carbon::today()->addDays(15)->toDateString(),
+                'event_time' => '09:00:00',
+                'registration_start_date' => Carbon::today()->subDay()->toDateString(),
+                'registration_end_date' => Carbon::today()->addDays(10)->toDateString(),
+                'is_active' => true,
+                'credit_value' => 2.0,
+                'created_at' => Carbon::now(),
+            ]);
+
             // Doctor sees Card Grid & Daftar Kegiatan CTA on /events and can self-register
             $eventsRes = $this->get('/events');
             $eventsRes->assertStatus(200)
                 ->assertSee('eventsDoctorCardsGrid', false)
                 ->assertSee('Daftar Kegiatan');
 
-            $sampleEvent = DB::table('skp_events')->first();
+            $sampleEvent = DB::table('skp_events')->where('id', $sampleEventId)->first();
             if ($sampleEvent) {
                 $regRes = $this->postJson('/events/' . $sampleEvent->id . '/register');
                 $regRes->assertStatus(200)
@@ -156,6 +172,9 @@ class DoctorPortalLoginTest extends TestCase
             $this->assertAuthenticatedAs($portalUser);
         } finally {
             DB::table('skp_entries')->where('doctor_id', $docId)->delete();
+            if (!empty($sampleEventId)) {
+                DB::table('skp_events')->where('id', $sampleEventId)->delete();
+            }
             DB::table('doctor_skp_periods')->where('doctor_id', $docId)->delete();
             DB::table('doctors')->where('id', $docId)->delete();
             if ($createdUserId) {
@@ -240,6 +259,8 @@ class DoctorPortalLoginTest extends TestCase
         $closedRegId = $pastId;
         $sameDayOpenId = (string) Str::uuid();
         $sameDayPastId = (string) Str::uuid();
+        $missingRegStartId = (string) Str::uuid();
+        $missingRegEndId = (string) Str::uuid();
 
         $todayStr = $now->toDateString();
         $pastMinuteToday = $now->copy()->subMinutes(2);
@@ -327,6 +348,32 @@ class DoctorPortalLoginTest extends TestCase
                 'credit_value' => 1.5,
                 'created_at' => $now,
             ],
+            [
+                'id' => $missingRegStartId,
+                'category_id' => $category->id,
+                'title' => 'Event Tanpa Tanggal Mulai Pendaftaran Test',
+                'organizer' => 'PP POGI',
+                'event_date' => $today->copy()->addDays(15)->toDateString(),
+                'event_time' => '08:00:00',
+                'registration_start_date' => null,
+                'registration_end_date' => $today->copy()->addDays(5)->toDateString(),
+                'is_active' => true,
+                'credit_value' => 1.5,
+                'created_at' => $now,
+            ],
+            [
+                'id' => $missingRegEndId,
+                'category_id' => $category->id,
+                'title' => 'Event Tanpa Tanggal Berakhir Pendaftaran Test',
+                'organizer' => 'PP POGI',
+                'event_date' => $today->copy()->addDays(15)->toDateString(),
+                'event_time' => '08:00:00',
+                'registration_start_date' => $today->copy()->subDays(2)->toDateString(),
+                'registration_end_date' => null,
+                'is_active' => true,
+                'credit_value' => 1.5,
+                'created_at' => $now,
+            ],
         ]);
 
         try {
@@ -341,8 +388,10 @@ class DoctorPortalLoginTest extends TestCase
             $this->assertNotContains($futureRegId, $docEventIds);
             $this->assertNotContains($closedRegId, $docEventIds);
             $this->assertNotContains($deactivatedId, $docEventIds);
+            $this->assertNotContains($missingRegStartId, $docEventIds);
+            $this->assertNotContains($missingRegEndId, $docEventIds);
 
-            // 2. Doctor deficit recommendations exclude closed/past-time/future/deactivated events
+            // 2. Doctor deficit recommendations exclude closed/past-time/future/deactivated/incomplete-schedule events
             $deficitsRes = $this->actingAs($doctorUser)->get('/portal/deficits');
             $deficitsRes->assertStatus(200);
             $recIds = collect($deficitsRes->viewData('recommendedEvents'))->pluck('id')->all();
@@ -350,14 +399,18 @@ class DoctorPortalLoginTest extends TestCase
             $this->assertNotContains($futureRegId, $recIds);
             $this->assertNotContains($closedRegId, $recIds);
             $this->assertNotContains($deactivatedId, $recIds);
+            $this->assertNotContains($missingRegStartId, $recIds);
+            $this->assertNotContains($missingRegEndId, $recIds);
 
-            // 3. Doctor registration blocked (422) for passed time today, not-yet-open, closed, or deactivated events
+            // 3. Doctor registration blocked (422) for missing dates, passed time today, not-yet-open, closed, or deactivated events
+            $this->actingAs($doctorUser)->postJson("/events/{$missingRegStartId}/register")->assertStatus(422);
+            $this->actingAs($doctorUser)->postJson("/events/{$missingRegEndId}/register")->assertStatus(422);
             $this->actingAs($doctorUser)->postJson("/events/{$sameDayPastId}/register")->assertStatus(422);
             $this->actingAs($doctorUser)->postJson("/events/{$futureRegId}/register")->assertStatus(422);
             $this->actingAs($doctorUser)->postJson("/events/{$closedRegId}/register")->assertStatus(422);
             $this->actingAs($doctorUser)->postJson("/events/{$deactivatedId}/register")->assertStatus(422);
 
-            // 4. Super Admin still sees all 6 events in B2B view
+            // 4. Super Admin still sees all events in B2B view
             $adminEventsRes = $this->actingAs($superAdmin)->get('/events');
             $adminEventsRes->assertStatus(200);
             $adminEventIds = collect($adminEventsRes->viewData('events'))->pluck('id')->all();
@@ -367,6 +420,8 @@ class DoctorPortalLoginTest extends TestCase
             $this->assertContains($futureRegId, $adminEventIds);
             $this->assertContains($closedRegId, $adminEventIds);
             $this->assertContains($deactivatedId, $adminEventIds);
+            $this->assertContains($missingRegStartId, $adminEventIds);
+            $this->assertContains($missingRegEndId, $adminEventIds);
 
             // 5. Manage Store rejects event_date < registration_end_date (422)
             $this->actingAs($superAdmin)->postJson('/manage/store', [
@@ -436,6 +491,8 @@ class DoctorPortalLoginTest extends TestCase
                 $pastId,
                 $sameDayOpenId,
                 $sameDayPastId,
+                $missingRegStartId,
+                $missingRegEndId,
                 $deactivatedId,
                 $managedEventId,
             ]))->delete();

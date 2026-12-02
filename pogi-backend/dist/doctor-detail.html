@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="417U0ALti8Whc5xaOJUrzdo8NQQkeqN8alnhabFx">
+  <meta name="csrf-token" content="nogNuMozi9iF4xygRXLsvk1gB27mfErnndZaLP1F">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -399,7 +399,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[9px] text-slate-400 mt-1 font-mono">37 menit yang lalu</div>
+                  <div class="text-[9px] text-slate-400 mt-1 font-mono">20 detik yang lalu</div>
                 </div>
               </div>
             </div>
@@ -494,10 +494,12 @@
 
         <!-- Action Buttons -->
         <div id="doctorActionButtonsContainer" class="flex items-center gap-2.5 flex-wrap shrink-0 w-full md:w-auto">
-                                <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
-              <span class="material-symbols-outlined text-base text-slate-400">task_alt</span>
-              <span>Tidak Ada Kredit Pending</span>
-            </div>
+                                <button type="button" onclick="showMissingDocsAlert()"
+              class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
+              title="Dokumen wajib KMK belum lengkap (3 berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.">
+              <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
+              <span>Berkas Belum Lengkap (+1.5 SKP)</span>
+            </button>
                   </div>
       </div>
 
@@ -553,11 +555,11 @@
           class="grid grid-cols-1 sm:grid-cols-2 md:flex md:items-center gap-2.5 sm:gap-4 text-[11px] border-t md:border-t-0 md:border-l border-slate-100 pt-3 md:pt-0 md:pl-5 shrink-0">
           <div class="p-2.5 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border sm:border-0 border-slate-100">
             <span class="block text-slate-400 font-bold text-[9px] uppercase tracking-wider">Internal Updated (Energi Cipta)</span>
-            <span id="tsInternal" class="font-mono font-bold text-slate-800 break-words">02 Dec 2026, 11.15 WIB</span>
+            <span id="tsInternal" class="font-mono font-bold text-slate-800 break-words">02 Dec 2026, 15.43 WIB</span>
           </div>
           <div class="p-2.5 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border sm:border-0 border-slate-100">
             <span class="block text-slate-400 font-bold text-[9px] uppercase tracking-wider">Kemenkes Synced (Portal Plataran)</span>
-            <span id="tsKemenkes" class="font-mono font-bold text-emerald-700 break-words">02 Dec 2026, 13.28 WIB</span>
+            <span id="tsKemenkes" class="font-mono font-bold text-emerald-700 break-words">02 Dec 2026, 15.43 WIB</span>
           </div>
         </div>
       </div>
@@ -1331,11 +1333,11 @@
   <script src="/js/navigation.js"></script>
   <script src="/js/pdf_exporter.js"></script>
   <script>
-    const LIVE_SERVER_DOCTOR = {"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","user_id":"855108d1-f0be-4e20-bbe2-0b037df5a6f5","npa_pogi":"#POGI-2026-3975","full_name":"dr. Budi Santoso, Sp.OG","specialization_title":"Sp.OG","nik_encrypted":"GCM1:fR8WLMTMirjhF2nVL+k07yo76rgdGv0yyyk8P8QRMXwtp60SaE6MUwQ7oQ==","nik_hash":"dbd885d226765ee000369810d2f6c301bdae24c45450476e0a8650a5c5bf927d","str_number":"32.73.100.2.21.0883","sip_number":"446\/129\/SIP\/2026","sip_expiry_date":"2031-12-02","email":"ekosuesanto25@gmail.com","whatsapp_number":"+6287875856918","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","province_id":"36","primary_institution_id":"31e2617a-bf1b-484a-a602-bb11b77b7372","assigned_pic_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","plataran_sehat_username":"user_1","plataran_sehat_pass_encrypted":"eyJpdiI6ImFRUkozbkZiNzZ6cmNmTEp1dUxRcVE9PSIsInZhbHVlIjoiaXRQMXM2MUxqbFJVU0MvK0xtMzFnUT09IiwibWFjIjoiMmE4Y2M0ODRjMDNiYzBlOGMyZTZlMmJiZTA0NTQ2ZTIyOWE1ZTNkZGQwZjM5ZjJjNDc2NzdlYjU0NmExYjExYSIsInRhZyI6IiJ9","status":"INCOMPLETE","dashboard_updated_at":"2026-12-02 11:15:49","kemenkes_updated_at":"2026-12-02 13:28:50","created_at":"2026-12-02 11:15:49","updated_at":"2026-12-02 13:28:50","deleted_at":null,"branch_name":"POGI Cabang Banten","branch_code":"POGI-36","province_name":"Banten","institution_name":"RS Bethsaida Serpong","institution_city":"Banten","assigned_pic_name":"Vivi","assigned_pic_email":"vivi@pogi.or.id","assigned_pic_phone":"081200000005","pending_credits":0};
-    const LIVE_SERVER_DOCUMENTS = [];
-    const LIVE_SERVER_PERIOD = {"id":"5bc5cce4-262b-4221-9430-fc7ecc404b69","doctor_id":"6b673c7a-ea59-4832-a958-a65e5be7df29","cycle_number":1,"start_date":"2026-12-01","end_date":"2031-11-30","target_total_credits":"160.00","target_pembelajaran_credits":"32.00","target_pelayanan_credits":"96.00","target_pengabdian_credits":"3.20","target_flexibility_credits":"0.00","achieved_pembelajaran_credits":"0.00","achieved_pelayanan_credits":"0.00","achieved_pengabdian_credits":"0.00","achieved_total_credits":"0.00","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-12-02 11:15:49","updated_at":"2026-12-02 11:15:49"};
-    const LIVE_SERVER_ENTRIES = [{"id":"2faf18e0-11f4-4849-bcd1-eba01af4d6ba","title":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal","category":"Pembelajaran","domain":"Pembelajaran","date":"19 Dec 2026","raw_date":"2026-12-19","cycle_year":1,"credit":1.5,"credits":1.5,"organizer":"RS Bethsaida Serpong","status":"NOT_SUBMITTED","rawStatus":"NOT_SUBMITTED","statusLabel":"Belum Ada Berkas","statusClass":"bg-slate-100 text-slate-600 border border-slate-200","has_document":false,"eventId":"02fe4db4"}];
-    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"hasShortfall":false,"missingCount":3,"summary":"Terdeteksi 3 kategori berkas wajib belum memiliki dokumen bukti di repositori cloud (KMK No. HK.01.07\/MENKES\/1111\/2026).","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal 96 SKP (KMK No. HK.01.07\/MENKES\/1111\/2026)."},{"code":"DOC-REQ-02","name":"Sertifikat PIT POGI \/ Simposium Terakreditasi","domain":"Pembelajaran","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada bukti sertifikat simposium\/workshop terakreditasi untuk memenuhi minimal 32 SKP (KMK No. HK.01.07\/MENKES\/1111\/2026)."},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","isHardMissing":true,"status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal 3.2 SKP)."}]};
+    const LIVE_SERVER_DOCTOR = {"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","user_id":"855108d1-f0be-4e20-bbe2-0b037df5a6f5","npa_pogi":"#POGI-2026-3975","full_name":"dr. Budi Santoso, Sp.OG","specialization_title":"Sp.OG","nik_encrypted":"GCM1:fR8WLMTMirjhF2nVL+k07yo76rgdGv0yyyk8P8QRMXwtp60SaE6MUwQ7oQ==","nik_hash":"dbd885d226765ee000369810d2f6c301bdae24c45450476e0a8650a5c5bf927d","str_number":"32.73.100.2.21.0883","sip_number":"446\/129\/SIP\/2026","sip_expiry_date":"2031-12-02","email":"ekosuesanto25@gmail.com","whatsapp_number":"+6287875856918","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","province_id":"36","primary_institution_id":"31e2617a-bf1b-484a-a602-bb11b77b7372","assigned_pic_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","plataran_sehat_username":"user_1","plataran_sehat_pass_encrypted":"eyJpdiI6ImFRUkozbkZiNzZ6cmNmTEp1dUxRcVE9PSIsInZhbHVlIjoiaXRQMXM2MUxqbFJVU0MvK0xtMzFnUT09IiwibWFjIjoiMmE4Y2M0ODRjMDNiYzBlOGMyZTZlMmJiZTA0NTQ2ZTIyOWE1ZTNkZGQwZjM5ZjJjNDc2NzdlYjU0NmExYjExYSIsInRhZyI6IiJ9","status":"INCOMPLETE","dashboard_updated_at":"2026-12-02 15:43:26","kemenkes_updated_at":"2026-12-02 15:43:26","created_at":"2026-12-02 11:15:49","updated_at":"2026-12-02 15:43:26","deleted_at":null,"branch_name":"POGI Cabang Banten","branch_code":"POGI-36","province_name":"Banten","institution_name":"RS Bethsaida Serpong","institution_city":"Banten","assigned_pic_name":"Vivi","assigned_pic_email":"vivi@pogi.or.id","assigned_pic_phone":"081200000005","pending_credits":1.5};
+    const LIVE_SERVER_DOCUMENTS = [{"id":"7ae60192-47b3-42dd-b4a8-c6dec9a74330","filename":"Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf","name":"Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf","category":"Pembelajaran","domain":"Pembelajaran","cycle_year":1,"skpValue":1.5,"status":"SUBMITTED","driveUrl":"https:\/\/drive.google.com\/file\/d\/1-iixxLQyIWwhHT-iNM6P1hO45ioEmH_F\/view?usp=sharing","size":"Tautan Google Drive","uploadedInternal":"02 Dec 2026, 15.43 WIB","uploadedKemenkes":"Menunggu Sinkronisasi","createdAt":"02 Dec 2026"},{"id":"6303c565-85e2-4ed9-8f6a-6f7140c68e5f","filename":"Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf","name":"Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf","category":"Pembelajaran","domain":"Pembelajaran","cycle_year":1,"skpValue":1.5,"status":"SUBMITTED","driveUrl":"https:\/\/drive.google.com\/file\/d\/1-iixxLQyIWwhHT-iNM6P1hO45ioEmH_F\/view?usp=sharing","size":"Tautan Google Drive","uploadedInternal":"02 Dec 2026, 14.52 WIB","uploadedKemenkes":"Menunggu Sinkronisasi","createdAt":"02 Dec 2026"}];
+    const LIVE_SERVER_PERIOD = {"id":"5bc5cce4-262b-4221-9430-fc7ecc404b69","doctor_id":"6b673c7a-ea59-4832-a958-a65e5be7df29","cycle_number":1,"start_date":"2026-12-01","end_date":"2031-11-30","target_total_credits":"160.00","target_pembelajaran_credits":"32.00","target_pelayanan_credits":"96.00","target_pengabdian_credits":"3.20","target_flexibility_credits":"0.00","achieved_pembelajaran_credits":"0.00","achieved_pelayanan_credits":"0.00","achieved_pengabdian_credits":"0.00","achieved_total_credits":"0.00","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-12-02 11:15:49","updated_at":"2026-12-02 15:43:26"};
+    const LIVE_SERVER_ENTRIES = [{"id":"2faf18e0-11f4-4849-bcd1-eba01af4d6ba","title":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal","category":"Pembelajaran","domain":"Pembelajaran","date":"19 Dec 2026","raw_date":"2026-12-19","cycle_year":1,"credit":1.5,"credits":1.5,"organizer":"RS Bethsaida Serpong","status":"PENDING","rawStatus":"SUBMITTED","statusLabel":"Menunggu Verifikasi","statusClass":"bg-amber-50 text-amber-700 border border-amber-200","has_document":true,"eventId":"02fe4db4"}];
+    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"hasShortfall":true,"missingCount":3,"summary":"Terdeteksi 2 kategori berkas wajib belum memiliki dokumen bukti di repositori cloud (KMK No. HK.01.07\/MENKES\/1111\/2026).","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal 96 SKP (KMK No. HK.01.07\/MENKES\/1111\/2026)."},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","isHardMissing":true,"status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal 3.2 SKP)."},{"code":"DOC-SKP-02","name":"Tambahan Sertifikat Pembelajaran Ilmiah (Kurang 32 SKP)","domain":"Pembelajaran","isHardMissing":false,"shortfall":32,"status":"Kurang SKP (0\/32)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru 0 dari minimal 32\u201364 SKP."}]};
     const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"pct_pelayanan":60,"target_pelayanan_credits":96,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pct_pelayanan":80,"max_pelayanan_credits":128,"max_pct_pembelajaran":40,"max_pembelajaran_credits":64,"max_pct_pengabdian":10,"max_pengabdian_credits":16};
 
     let activeDoctor = null;
@@ -2852,7 +2854,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '417U0ALti8Whc5xaOJUrzdo8NQQkeqN8alnhabFx',
+          'X-CSRF-TOKEN': 'nogNuMozi9iF4xygRXLsvk1gB27mfErnndZaLP1F',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3006,7 +3008,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '417U0ALti8Whc5xaOJUrzdo8NQQkeqN8alnhabFx',
+          'X-CSRF-TOKEN': 'nogNuMozi9iF4xygRXLsvk1gB27mfErnndZaLP1F',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3040,7 +3042,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '417U0ALti8Whc5xaOJUrzdo8NQQkeqN8alnhabFx',
+          'X-CSRF-TOKEN': 'nogNuMozi9iF4xygRXLsvk1gB27mfErnndZaLP1F',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -3993,7 +3995,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '417U0ALti8Whc5xaOJUrzdo8NQQkeqN8alnhabFx',
+          'X-CSRF-TOKEN': 'nogNuMozi9iF4xygRXLsvk1gB27mfErnndZaLP1F',
           'Accept': 'application/json'
         }
       })
