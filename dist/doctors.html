@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="3BbchI367eqXDQtJsYu8aJkyjQ7LYEnTLY2pe99c">
+  <meta name="csrf-token" content="f8GWp6yIta19EMTnzU40hhqS2W99NDfpUufrmRX2">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -744,7 +744,7 @@
         </div>
 
         <!-- Scrollable Worklist (Lazy-Loaded on Scroll) -->
-        <div id="workspaceDoctorList" class="p-3 space-y-2.5 flex-1 max-h-[820px] overflow-y-auto">
+        <div id="workspaceDoctorList" class="p-3 space-y-2.5 max-h-[460px] lg:max-h-none lg:h-0 lg:flex-1 overflow-y-auto">
           <!-- Rendered by JS -->
         </div>
 
@@ -2703,7 +2703,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '3BbchI367eqXDQtJsYu8aJkyjQ7LYEnTLY2pe99c',
+          'X-CSRF-TOKEN': 'f8GWp6yIta19EMTnzU40hhqS2W99NDfpUufrmRX2',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -2769,7 +2769,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '3BbchI367eqXDQtJsYu8aJkyjQ7LYEnTLY2pe99c'
+            'X-CSRF-TOKEN': 'f8GWp6yIta19EMTnzU40hhqS2W99NDfpUufrmRX2'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2879,7 +2879,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '3BbchI367eqXDQtJsYu8aJkyjQ7LYEnTLY2pe99c',
+          'X-CSRF-TOKEN': 'f8GWp6yIta19EMTnzU40hhqS2W99NDfpUufrmRX2',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -2999,7 +2999,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '3BbchI367eqXDQtJsYu8aJkyjQ7LYEnTLY2pe99c'
+            'X-CSRF-TOKEN': 'f8GWp6yIta19EMTnzU40hhqS2W99NDfpUufrmRX2'
           },
           body: JSON.stringify({ target, channels, message })
         });

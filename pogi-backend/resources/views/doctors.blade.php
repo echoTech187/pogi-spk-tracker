@@ -185,7 +185,7 @@
         </div>
 
         <!-- Scrollable Worklist (Lazy-Loaded on Scroll) -->
-        <div id="workspaceDoctorList" class="p-3 space-y-2.5 flex-1 max-h-[820px] overflow-y-auto">
+        <div id="workspaceDoctorList" class="p-3 space-y-2.5 max-h-[460px] lg:max-h-none lg:h-0 lg:flex-1 overflow-y-auto">
           <!-- Rendered by JS -->
         </div>
 
