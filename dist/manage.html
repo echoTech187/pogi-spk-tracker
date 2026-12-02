@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="ksfx9wNDsG47w9k6MLlj3qcy9BWEgvIVfKhBYeYz">
+  <meta name="csrf-token" content="pFka1tXK4pyxlm7zvdC8QL30vwbSivPXuaAFLRQy">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -1046,7 +1046,7 @@
         </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="ksfx9wNDsG47w9k6MLlj3qcy9BWEgvIVfKhBYeYz" autocomplete="off">
+          <input type="hidden" name="_token" value="pFka1tXK4pyxlm7zvdC8QL30vwbSivPXuaAFLRQy" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -1436,7 +1436,7 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
     <div>
       <label class="block font-bold text-slate-700 mb-1.5">Provinsi / Wilayah Cabang <span class="text-rose-500 font-extrabold">*</span></label>
-      <select id="addDocProv" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
+      <select id="addDocProv" required onchange="window.filterDoctorFormInstitutions && window.filterDoctorFormInstitutions('addDoc')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
         <option value="">Pilih provinsi...</option>
                             <option value="Aceh">Aceh</option>
                             <option value="Bali">Bali</option>
@@ -1482,97 +1482,97 @@
       <label class="block font-bold text-slate-700 mb-1.5">RS / Faskes Utama <span class="text-rose-500 font-extrabold">*</span></label>
       <select id="addDocInstId" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
         <option value="">Pilih RS / Faskes Utama...</option>
-                            <option value="7a3fce70-442b-467a-b84d-1e41e6b9f0a6">Klinik Pratama Sehat Sentosa</option>
-                            <option value="c0cdb519-43fc-4211-bedc-00df9967569d">Puskesmas Banyumas</option>
-                            <option value="ff54e2e3-0519-4791-8f61-f9c369f178ee">Puskesmas Kecamatan Tebet</option>
-                            <option value="bce4f89f-5e27-408f-b59b-8b966679d6e5">Puskesmas Waingapu</option>
-                            <option value="3c162ef2-635c-4e36-9053-554a62df7ad6">RS Antonius Pontianak</option>
-                            <option value="6a7df80c-28aa-4f22-b017-6972195ba976">RS Awal Bros Batam</option>
-                            <option value="f0463f50-5493-4ef8-a847-e6ded4ddfb0f">RS Awal Bros Makassar</option>
-                            <option value="61605703-4969-4031-a5e6-83b27b0703f8">RS Awal Bros Pekanbaru</option>
-                            <option value="31e2617a-bf1b-484a-a602-bb11b77b7372">RS Bethsaida Serpong</option>
-                            <option value="79ff66fb-86e6-4331-9713-6d2c8f4cbfd0">RS Dian Harapan Jayapura</option>
-                            <option value="ca756c6b-220d-4e41-9982-15639b2d7587">RS Fatmawati</option>
-                            <option value="c4ef27b4-88af-473f-b382-7e56c83901a8">RS Harapan Keluarga</option>
-                            <option value="bbf734da-3faf-4825-bbf9-5db164b50e98">RS Husada Utama</option>
-                            <option value="291e83b9-218c-4f8a-bb07-7cd82247391e">RS Ibu dan Anak Aceh</option>
-                            <option value="d6130462-5ee7-4ba7-974a-c5992043640b">RS Ibu dan Anak Harapan Kita</option>
-                            <option value="8e43cde4-4ae0-408b-a6df-5aaa628f1bd1">RS Imanuel Bandar Lampung</option>
-                            <option value="fccf960b-8f10-4fbd-9304-ff7cb75ac921">RS Murni Teguh Memorial</option>
-                            <option value="02d1a9ba-6970-40f9-9f00-f65f35fef714">RS Panti Rapih</option>
-                            <option value="b6d81434-c857-47bf-a600-35b9bc214e54">RS Panti Wilasa</option>
-                            <option value="df51cf65-2f7c-4622-bf72-1e9b1e5a69e5">RS PKU Muhammadiyah</option>
-                            <option value="79453a37-6b54-403a-846d-f063cbba8e72">RS PKU Muhammadiyah Yogyakarta</option>
-                            <option value="c1420f5d-6e39-4fbd-8270-411518f58d0b">RS Pondok Indah</option>
-                            <option value="6808ef6a-834c-4a00-ae8f-cca4fcfb8da1">RS Premier Surabaya</option>
-                            <option value="a1051561-afee-495f-bd75-3dc97a5b45aa">RS Santosa Bandung</option>
-                            <option value="b2f2dab8-ca5d-4977-9736-b4c54f669834">RS Sari Mulia Banjarmasin</option>
-                            <option value="ec57653e-3dbf-4a22-9a76-f5534b49a6f2">RS Siloam Jambi</option>
-                            <option value="86dca2aa-596f-42b4-9c90-db78f4f1082f">RS Siloam Kupang</option>
-                            <option value="b2b4aa2b-159f-4758-aacb-61f2b951d327">RS Siloam Lippo Village</option>
-                            <option value="49ef23d8-256c-4184-b6bb-e752257e8433">RS Siloam Manado</option>
-                            <option value="7a783342-66ca-481d-b043-02a4d805b4ec">RS Siloam Semanggi</option>
-                            <option value="e978e254-0bfa-46c4-8d58-fe338f6295f0">RS Siti Khadijah Palembang</option>
-                            <option value="bb26e4e2-b532-4fda-b089-3223c9154350">RS Stella Maris Makassar</option>
-                            <option value="e983f26c-ebb1-4be5-a9d3-ccdb552e57a4">RS Surya Husadha Denpasar</option>
-                            <option value="9e5652e2-630f-4a82-bb3d-1731c6fc9c17">RS Universitas Airlangga</option>
-                            <option value="f022723b-85d4-47ca-a216-d828981a373a">RS Yos Sudarso Padang</option>
-                            <option value="9fae2a65-1259-4efe-92a2-d5b00a5dec3c">RSIA Pertiwi Makassar</option>
-                            <option value="b297ceda-80fc-49e5-bf16-a9dbd7c09488">RSUD Abdul Wahab Sjahranie</option>
-                            <option value="066ddbdd-ccda-4297-8dd1-1b3626975345">RSUD Abdul Wahab Sjahranie Samarinda</option>
-                            <option value="d2946854-0212-41ba-87c9-56620bc413fe">RSUD Al-Ihsan</option>
-                            <option value="0728b098-c8c8-45a5-a649-69427ac31f80">RSUD Arifin Achmad Pekanbaru</option>
-                            <option value="995ff0d2-5332-4d86-8518-0ba6ba288b41">RSUD Bahteramas Kendari</option>
-                            <option value="8b3330bd-baa1-41dd-88c4-5a247e5e7353">RSUD Bali Mandara</option>
-                            <option value="a56bef9e-f053-4089-b587-e95874482e25">RSUD Banten</option>
-                            <option value="b3d6d3db-397c-46a6-bc03-4b3b17eafc7d">RSUD Banyumas</option>
-                            <option value="f0821c3b-997d-4db3-ba3a-09f43988e06f">RSUD Dr. (H.C.) Ir. Soekarno Bangka</option>
-                            <option value="601830c0-3291-40a7-8790-d8be4cec6e07">RSUD dr. Doris Sylvanus Palangka Raya</option>
-                            <option value="539586dc-c41f-4fb5-8582-0ff98d3148ee">RSUD Dr. H. Abdul Moeloek Bandar Lampung</option>
-                            <option value="977e1c35-738e-4cf1-93aa-2f5f36a51015">RSUD Dr. H. Chasan Boesoirie Ternate</option>
-                            <option value="df0b6423-daf9-43cc-9f27-dd7809d6682e">RSUD Dr. H. Soemarno Sosroatmodjo Bulungan</option>
-                            <option value="8ed310a0-10fa-40de-b516-968939fa5912">RSUD Dr. M. Haulussy Ambon</option>
-                            <option value="157818e1-29e8-4e4e-ad9d-6aaac01851a9">RSUD Dr. Moewardi Solo</option>
-                            <option value="901d0228-46df-4ed6-9553-bc0ee0fd4c2b">RSUD Dr. Pirngadi</option>
-                            <option value="3874691f-c646-47d6-994e-00b17f35c925">RSUD Dr. Soedarso Pontianak</option>
-                            <option value="a1a3ba91-2250-4313-afaf-a6d51936f2c3">RSUD Dr. Soetomo</option>
-                            <option value="dbe1d041-661d-4932-a8d6-6cc1a63008cc">RSUD Dr. Soetomo Surabaya</option>
-                            <option value="c2eb3dea-8372-4254-bfd1-302476e09696">RSUD Dr. Zainoel Abidin Banda Aceh</option>
-                            <option value="3b28a6fc-4806-4fde-892e-055fd3ad4e66">RSUD Embung Fatimah Batam</option>
-                            <option value="bddcba45-4583-4cd0-8cdd-4ce565dfc531">RSUD Jayapura</option>
-                            <option value="a18a62b2-f052-4a3c-89e5-a8da69cbbf53">RSUD Kabupaten Tangerang</option>
-                            <option value="684794b4-c331-4e3d-aa4a-53832677d654">RSUD Kanujoso Djatiwibowo Balikpapan</option>
-                            <option value="5f4ca142-3872-438a-95fd-68215cd56190">RSUD Kota Bogor</option>
-                            <option value="3021a69b-55e9-47af-ae37-b27492a93107">RSUD Labuang Baji</option>
-                            <option value="2c0cd9ca-5ddc-42fe-a97f-c2c9579237bf">RSUD M. Yunus Bengkulu</option>
-                            <option value="a9b4d16e-d97d-4939-80e4-c9932e155e65">RSUD Manokwari</option>
-                            <option value="4cb4829f-6a9e-4987-989a-4a6edb72af90">RSUD Merauke</option>
-                            <option value="26dac8d8-6859-48fa-99d0-a4ef275b3e3b">RSUD Nabire</option>
-                            <option value="97f05a62-3023-4c4b-9f61-db1d03ece4ae">RSUD Prof. Dr. H. Aloei Saboe Gorontalo</option>
-                            <option value="41be7949-38e3-4ea5-8c96-d163b39d5044">RSUD Prof. Dr. W. Z. Johannes Kupang</option>
-                            <option value="07f69fcc-182b-4e34-acf3-ff05b5b4f1e3">RSUD Provinsi NTB Mataram</option>
-                            <option value="0f96331d-7ded-4539-883f-99684b683ca7">RSUD Raden Mattaher Jambi</option>
-                            <option value="1d7ba765-cd16-44e6-80fe-a7e6f35457a5">RSUD Regional Sulawesi Barat Mamuju</option>
-                            <option value="a05a6375-009b-455a-aa23-1f3f6a0063bd">RSUD Saiful Anwar Malang</option>
-                            <option value="13a82dab-85d1-442d-bb48-d9b8722c9443">RSUD Sele Be Solu Sorong</option>
-                            <option value="138b9704-54c4-4457-b596-2163df872b57">RSUD Tarakan</option>
-                            <option value="0cb8c423-a7af-4a12-a41a-24784061772e">RSUD Ulin Banjarmasin</option>
-                            <option value="c3bdf7c0-c06b-4f84-9672-d670291e6d99">RSUD Undata Palu</option>
-                            <option value="4b833110-0812-4162-8548-ff66f2625403">RSUD Wamena</option>
-                            <option value="7a4771ca-8003-41c2-9fe7-8d64c9b7bade">RSUP Dr. Cipto Mangunkusumo</option>
-                            <option value="d451f0a5-0ad7-465a-b2bc-cb522604d90d">RSUP Dr. Hasan Sadikin</option>
-                            <option value="033fb33d-dc52-4c06-ba3c-ded627e206a2">RSUP Dr. Hasan Sadikin Bandung</option>
-                            <option value="9457f6f0-7224-45c8-937d-09414dd8edc2">RSUP Dr. Kariadi Semarang</option>
-                            <option value="64003399-45c6-4d80-b750-82dab0631fd2">RSUP Dr. M. Djamil Padang</option>
-                            <option value="c59cdaf1-65a9-4aa0-a947-09348fb26856">RSUP Dr. Mohammad Hoesin Palembang</option>
-                            <option value="5c218926-6a4f-481e-86b9-12281de973d4">RSUP Dr. Sardjito Yogyakarta</option>
-                            <option value="39c89ab2-44ec-4e34-a0f5-e7f919de8f49">RSUP Dr. Wahidin Sudirohusodo</option>
-                            <option value="a4f3a287-973a-4698-bcf0-2be724ab27a8">RSUP Fatmawati</option>
-                            <option value="e5da29a5-7978-402d-9739-addfaf38e4cf">RSUP H. Adam Malik Medan</option>
-                            <option value="643b19ff-18f7-4d9f-9228-c870dd40c8eb">RSUP Persahabatan</option>
-                            <option value="690a07c4-481c-4f76-8357-1c40f4029e6e">RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah)</option>
-                            <option value="bae7b869-46dc-42e2-bbc9-ce25576b72ca">RSUP Prof. Dr. R. D. Kandou Manado</option>
-                            <option value="303c0686-8799-432c-8429-a55ef7d10344">RSUPN Dr. Cipto Mangunkusumo</option>
+                            <option value="7a3fce70-442b-467a-b84d-1e41e6b9f0a6" data-province="Jawa Barat">Klinik Pratama Sehat Sentosa</option>
+                            <option value="c0cdb519-43fc-4211-bedc-00df9967569d" data-province="Jawa Tengah">Puskesmas Banyumas</option>
+                            <option value="ff54e2e3-0519-4791-8f61-f9c369f178ee" data-province="DKI Jakarta">Puskesmas Kecamatan Tebet</option>
+                            <option value="bce4f89f-5e27-408f-b59b-8b966679d6e5" data-province="Nusa Tenggara Timur">Puskesmas Waingapu</option>
+                            <option value="3c162ef2-635c-4e36-9053-554a62df7ad6" data-province="Kalimantan Barat">RS Antonius Pontianak</option>
+                            <option value="6a7df80c-28aa-4f22-b017-6972195ba976" data-province="Kepulauan Riau">RS Awal Bros Batam</option>
+                            <option value="f0463f50-5493-4ef8-a847-e6ded4ddfb0f" data-province="Sulawesi Selatan">RS Awal Bros Makassar</option>
+                            <option value="61605703-4969-4031-a5e6-83b27b0703f8" data-province="Riau">RS Awal Bros Pekanbaru</option>
+                            <option value="31e2617a-bf1b-484a-a602-bb11b77b7372" data-province="Banten">RS Bethsaida Serpong</option>
+                            <option value="79ff66fb-86e6-4331-9713-6d2c8f4cbfd0" data-province="Papua">RS Dian Harapan Jayapura</option>
+                            <option value="ca756c6b-220d-4e41-9982-15639b2d7587" data-province="DKI Jakarta">RS Fatmawati</option>
+                            <option value="c4ef27b4-88af-473f-b382-7e56c83901a8" data-province="Nusa Tenggara Barat">RS Harapan Keluarga</option>
+                            <option value="bbf734da-3faf-4825-bbf9-5db164b50e98" data-province="Jawa Timur">RS Husada Utama</option>
+                            <option value="291e83b9-218c-4f8a-bb07-7cd82247391e" data-province="Aceh">RS Ibu dan Anak Aceh</option>
+                            <option value="d6130462-5ee7-4ba7-974a-c5992043640b" data-province="DKI Jakarta">RS Ibu dan Anak Harapan Kita</option>
+                            <option value="8e43cde4-4ae0-408b-a6df-5aaa628f1bd1" data-province="Lampung">RS Imanuel Bandar Lampung</option>
+                            <option value="fccf960b-8f10-4fbd-9304-ff7cb75ac921" data-province="Sumatera Utara">RS Murni Teguh Memorial</option>
+                            <option value="02d1a9ba-6970-40f9-9f00-f65f35fef714" data-province="DI Yogyakarta">RS Panti Rapih</option>
+                            <option value="b6d81434-c857-47bf-a600-35b9bc214e54" data-province="Jawa Tengah">RS Panti Wilasa</option>
+                            <option value="df51cf65-2f7c-4622-bf72-1e9b1e5a69e5" data-province="DI Yogyakarta">RS PKU Muhammadiyah</option>
+                            <option value="79453a37-6b54-403a-846d-f063cbba8e72" data-province="DI Yogyakarta">RS PKU Muhammadiyah Yogyakarta</option>
+                            <option value="c1420f5d-6e39-4fbd-8270-411518f58d0b" data-province="DKI Jakarta">RS Pondok Indah</option>
+                            <option value="6808ef6a-834c-4a00-ae8f-cca4fcfb8da1" data-province="Jawa Timur">RS Premier Surabaya</option>
+                            <option value="a1051561-afee-495f-bd75-3dc97a5b45aa" data-province="Jawa Barat">RS Santosa Bandung</option>
+                            <option value="b2f2dab8-ca5d-4977-9736-b4c54f669834" data-province="Kalimantan Selatan">RS Sari Mulia Banjarmasin</option>
+                            <option value="ec57653e-3dbf-4a22-9a76-f5534b49a6f2" data-province="Jambi">RS Siloam Jambi</option>
+                            <option value="86dca2aa-596f-42b4-9c90-db78f4f1082f" data-province="Nusa Tenggara Timur">RS Siloam Kupang</option>
+                            <option value="b2b4aa2b-159f-4758-aacb-61f2b951d327" data-province="Banten">RS Siloam Lippo Village</option>
+                            <option value="49ef23d8-256c-4184-b6bb-e752257e8433" data-province="Sulawesi Utara">RS Siloam Manado</option>
+                            <option value="7a783342-66ca-481d-b043-02a4d805b4ec" data-province="DKI Jakarta">RS Siloam Semanggi</option>
+                            <option value="e978e254-0bfa-46c4-8d58-fe338f6295f0" data-province="Sumatera Selatan">RS Siti Khadijah Palembang</option>
+                            <option value="bb26e4e2-b532-4fda-b089-3223c9154350" data-province="Sulawesi Selatan">RS Stella Maris Makassar</option>
+                            <option value="e983f26c-ebb1-4be5-a9d3-ccdb552e57a4" data-province="Bali">RS Surya Husadha Denpasar</option>
+                            <option value="9e5652e2-630f-4a82-bb3d-1731c6fc9c17" data-province="Jawa Timur">RS Universitas Airlangga</option>
+                            <option value="f022723b-85d4-47ca-a216-d828981a373a" data-province="Sumatera Barat">RS Yos Sudarso Padang</option>
+                            <option value="9fae2a65-1259-4efe-92a2-d5b00a5dec3c" data-province="Sulawesi Selatan">RSIA Pertiwi Makassar</option>
+                            <option value="b297ceda-80fc-49e5-bf16-a9dbd7c09488" data-province="Kalimantan Timur">RSUD Abdul Wahab Sjahranie</option>
+                            <option value="066ddbdd-ccda-4297-8dd1-1b3626975345" data-province="Kalimantan Timur">RSUD Abdul Wahab Sjahranie Samarinda</option>
+                            <option value="d2946854-0212-41ba-87c9-56620bc413fe" data-province="Jawa Barat">RSUD Al-Ihsan</option>
+                            <option value="0728b098-c8c8-45a5-a649-69427ac31f80" data-province="Riau">RSUD Arifin Achmad Pekanbaru</option>
+                            <option value="995ff0d2-5332-4d86-8518-0ba6ba288b41" data-province="Sulawesi Tenggara">RSUD Bahteramas Kendari</option>
+                            <option value="8b3330bd-baa1-41dd-88c4-5a247e5e7353" data-province="Bali">RSUD Bali Mandara</option>
+                            <option value="a56bef9e-f053-4089-b587-e95874482e25" data-province="Banten">RSUD Banten</option>
+                            <option value="b3d6d3db-397c-46a6-bc03-4b3b17eafc7d" data-province="Jawa Tengah">RSUD Banyumas</option>
+                            <option value="f0821c3b-997d-4db3-ba3a-09f43988e06f" data-province="Kepulauan Bangka Belitung">RSUD Dr. (H.C.) Ir. Soekarno Bangka</option>
+                            <option value="601830c0-3291-40a7-8790-d8be4cec6e07" data-province="Kalimantan Tengah">RSUD dr. Doris Sylvanus Palangka Raya</option>
+                            <option value="539586dc-c41f-4fb5-8582-0ff98d3148ee" data-province="Lampung">RSUD Dr. H. Abdul Moeloek Bandar Lampung</option>
+                            <option value="977e1c35-738e-4cf1-93aa-2f5f36a51015" data-province="Maluku Utara">RSUD Dr. H. Chasan Boesoirie Ternate</option>
+                            <option value="df0b6423-daf9-43cc-9f27-dd7809d6682e" data-province="Kalimantan Utara">RSUD Dr. H. Soemarno Sosroatmodjo Bulungan</option>
+                            <option value="8ed310a0-10fa-40de-b516-968939fa5912" data-province="Maluku">RSUD Dr. M. Haulussy Ambon</option>
+                            <option value="157818e1-29e8-4e4e-ad9d-6aaac01851a9" data-province="Jawa Tengah">RSUD Dr. Moewardi Solo</option>
+                            <option value="901d0228-46df-4ed6-9553-bc0ee0fd4c2b" data-province="Sumatera Utara">RSUD Dr. Pirngadi</option>
+                            <option value="3874691f-c646-47d6-994e-00b17f35c925" data-province="Kalimantan Barat">RSUD Dr. Soedarso Pontianak</option>
+                            <option value="a1a3ba91-2250-4313-afaf-a6d51936f2c3" data-province="Jawa Timur">RSUD Dr. Soetomo</option>
+                            <option value="dbe1d041-661d-4932-a8d6-6cc1a63008cc" data-province="Jawa Timur">RSUD Dr. Soetomo Surabaya</option>
+                            <option value="c2eb3dea-8372-4254-bfd1-302476e09696" data-province="Aceh">RSUD Dr. Zainoel Abidin Banda Aceh</option>
+                            <option value="3b28a6fc-4806-4fde-892e-055fd3ad4e66" data-province="Kepulauan Riau">RSUD Embung Fatimah Batam</option>
+                            <option value="bddcba45-4583-4cd0-8cdd-4ce565dfc531" data-province="Papua">RSUD Jayapura</option>
+                            <option value="a18a62b2-f052-4a3c-89e5-a8da69cbbf53" data-province="Banten">RSUD Kabupaten Tangerang</option>
+                            <option value="684794b4-c331-4e3d-aa4a-53832677d654" data-province="Kalimantan Timur">RSUD Kanujoso Djatiwibowo Balikpapan</option>
+                            <option value="5f4ca142-3872-438a-95fd-68215cd56190" data-province="Jawa Barat">RSUD Kota Bogor</option>
+                            <option value="3021a69b-55e9-47af-ae37-b27492a93107" data-province="Sulawesi Selatan">RSUD Labuang Baji</option>
+                            <option value="2c0cd9ca-5ddc-42fe-a97f-c2c9579237bf" data-province="Bengkulu">RSUD M. Yunus Bengkulu</option>
+                            <option value="a9b4d16e-d97d-4939-80e4-c9932e155e65" data-province="Papua Barat">RSUD Manokwari</option>
+                            <option value="4cb4829f-6a9e-4987-989a-4a6edb72af90" data-province="Papua Selatan">RSUD Merauke</option>
+                            <option value="26dac8d8-6859-48fa-99d0-a4ef275b3e3b" data-province="Papua Tengah">RSUD Nabire</option>
+                            <option value="97f05a62-3023-4c4b-9f61-db1d03ece4ae" data-province="Gorontalo">RSUD Prof. Dr. H. Aloei Saboe Gorontalo</option>
+                            <option value="41be7949-38e3-4ea5-8c96-d163b39d5044" data-province="Nusa Tenggara Timur">RSUD Prof. Dr. W. Z. Johannes Kupang</option>
+                            <option value="07f69fcc-182b-4e34-acf3-ff05b5b4f1e3" data-province="Nusa Tenggara Barat">RSUD Provinsi NTB Mataram</option>
+                            <option value="0f96331d-7ded-4539-883f-99684b683ca7" data-province="Jambi">RSUD Raden Mattaher Jambi</option>
+                            <option value="1d7ba765-cd16-44e6-80fe-a7e6f35457a5" data-province="Sulawesi Barat">RSUD Regional Sulawesi Barat Mamuju</option>
+                            <option value="a05a6375-009b-455a-aa23-1f3f6a0063bd" data-province="Jawa Timur">RSUD Saiful Anwar Malang</option>
+                            <option value="13a82dab-85d1-442d-bb48-d9b8722c9443" data-province="Papua Barat Daya">RSUD Sele Be Solu Sorong</option>
+                            <option value="138b9704-54c4-4457-b596-2163df872b57" data-province="DKI Jakarta">RSUD Tarakan</option>
+                            <option value="0cb8c423-a7af-4a12-a41a-24784061772e" data-province="Kalimantan Selatan">RSUD Ulin Banjarmasin</option>
+                            <option value="c3bdf7c0-c06b-4f84-9672-d670291e6d99" data-province="Sulawesi Tengah">RSUD Undata Palu</option>
+                            <option value="4b833110-0812-4162-8548-ff66f2625403" data-province="Papua Pegunungan">RSUD Wamena</option>
+                            <option value="7a4771ca-8003-41c2-9fe7-8d64c9b7bade" data-province="DKI Jakarta">RSUP Dr. Cipto Mangunkusumo</option>
+                            <option value="d451f0a5-0ad7-465a-b2bc-cb522604d90d" data-province="Jawa Barat">RSUP Dr. Hasan Sadikin</option>
+                            <option value="033fb33d-dc52-4c06-ba3c-ded627e206a2" data-province="Jawa Barat">RSUP Dr. Hasan Sadikin Bandung</option>
+                            <option value="9457f6f0-7224-45c8-937d-09414dd8edc2" data-province="Jawa Tengah">RSUP Dr. Kariadi Semarang</option>
+                            <option value="64003399-45c6-4d80-b750-82dab0631fd2" data-province="Sumatera Barat">RSUP Dr. M. Djamil Padang</option>
+                            <option value="c59cdaf1-65a9-4aa0-a947-09348fb26856" data-province="Sumatera Selatan">RSUP Dr. Mohammad Hoesin Palembang</option>
+                            <option value="5c218926-6a4f-481e-86b9-12281de973d4" data-province="DI Yogyakarta">RSUP Dr. Sardjito Yogyakarta</option>
+                            <option value="39c89ab2-44ec-4e34-a0f5-e7f919de8f49" data-province="Sulawesi Selatan">RSUP Dr. Wahidin Sudirohusodo</option>
+                            <option value="a4f3a287-973a-4698-bcf0-2be724ab27a8" data-province="DKI Jakarta">RSUP Fatmawati</option>
+                            <option value="e5da29a5-7978-402d-9739-addfaf38e4cf" data-province="Sumatera Utara">RSUP H. Adam Malik Medan</option>
+                            <option value="643b19ff-18f7-4d9f-9228-c870dd40c8eb" data-province="DKI Jakarta">RSUP Persahabatan</option>
+                            <option value="690a07c4-481c-4f76-8357-1c40f4029e6e" data-province="Bali">RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah)</option>
+                            <option value="bae7b869-46dc-42e2-bbc9-ce25576b72ca" data-province="Sulawesi Utara">RSUP Prof. Dr. R. D. Kandou Manado</option>
+                            <option value="303c0686-8799-432c-8429-a55ef7d10344" data-province="DKI Jakarta">RSUPN Dr. Cipto Mangunkusumo</option>
               </select>
     </div>
   </div>
@@ -1652,6 +1652,66 @@
     </div>
   </div>
 </div>
+
+<script>
+  window.filterDoctorFormInstitutions = function (prefix, preserveValue) {
+    const provEl = document.getElementById(prefix + 'Prov');
+    const instEl = document.getElementById(prefix + 'InstId');
+    if (!instEl) return;
+
+    if (!instEl._allInstOptions) {
+      instEl._allInstOptions = Array.from(instEl.options)
+        .filter(opt => opt.value !== '')
+        .map(opt => ({
+          value: opt.value,
+          text: opt.textContent.trim(),
+          province: (opt.dataset.province || '').trim()
+        }));
+    }
+
+    const prevVal = preserveValue !== undefined ? String(preserveValue ?? '') : String(instEl.value || '');
+    const selectedProv = (provEl ? provEl.value : '').trim().toLowerCase();
+    const filtered = selectedProv
+      ? instEl._allInstOptions.filter(o => o.province.toLowerCase() === selectedProv)
+      : instEl._allInstOptions;
+
+    instEl.innerHTML = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = (selectedProv && filtered.length === 0)
+      ? 'Belum ada RS/Faskes di provinsi ini'
+      : 'Pilih RS / Faskes Utama...';
+    instEl.appendChild(placeholder);
+
+    filtered.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o.value;
+      opt.textContent = o.text;
+      opt.dataset.province = o.province;
+      instEl.appendChild(opt);
+    });
+
+    const canKeep = prevVal !== '' && filtered.some(o => o.value === prevVal);
+    instEl.value = canKeep ? prevVal : '';
+
+    if (window.jQuery && $.fn && $.fn.select2) {
+      $(instEl).val(instEl.value).trigger('change.select2');
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const prefixes = ['addDoc', 'editDoc', 'newDoc'];
+    prefixes.forEach(p => window.filterDoctorFormInstitutions(p));
+
+    if (window.jQuery) {
+      $(document).on('change', '#addDocProv, #editDocProv, #newDocProv', function (e) {
+        if (e && e.namespace === 'select2') return;
+        const p = String(this.id || '').replace(/Prov$/, '');
+        if (p) window.filterDoctorFormInstitutions(p);
+      });
+    }
+  });
+</script>
         </div>
 
         <!-- Modal Footer (Sticky) -->
@@ -1720,7 +1780,7 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
     <div>
       <label class="block font-bold text-slate-700 mb-1.5">Provinsi / Wilayah Cabang <span class="text-rose-500 font-extrabold">*</span></label>
-      <select id="editDocProv" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
+      <select id="editDocProv" required onchange="window.filterDoctorFormInstitutions && window.filterDoctorFormInstitutions('editDoc')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
         <option value="">Pilih provinsi...</option>
                             <option value="Aceh">Aceh</option>
                             <option value="Bali">Bali</option>
@@ -1766,97 +1826,97 @@
       <label class="block font-bold text-slate-700 mb-1.5">RS / Faskes Utama <span class="text-rose-500 font-extrabold">*</span></label>
       <select id="editDocInstId" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
         <option value="">Pilih RS / Faskes Utama...</option>
-                            <option value="7a3fce70-442b-467a-b84d-1e41e6b9f0a6">Klinik Pratama Sehat Sentosa</option>
-                            <option value="c0cdb519-43fc-4211-bedc-00df9967569d">Puskesmas Banyumas</option>
-                            <option value="ff54e2e3-0519-4791-8f61-f9c369f178ee">Puskesmas Kecamatan Tebet</option>
-                            <option value="bce4f89f-5e27-408f-b59b-8b966679d6e5">Puskesmas Waingapu</option>
-                            <option value="3c162ef2-635c-4e36-9053-554a62df7ad6">RS Antonius Pontianak</option>
-                            <option value="6a7df80c-28aa-4f22-b017-6972195ba976">RS Awal Bros Batam</option>
-                            <option value="f0463f50-5493-4ef8-a847-e6ded4ddfb0f">RS Awal Bros Makassar</option>
-                            <option value="61605703-4969-4031-a5e6-83b27b0703f8">RS Awal Bros Pekanbaru</option>
-                            <option value="31e2617a-bf1b-484a-a602-bb11b77b7372">RS Bethsaida Serpong</option>
-                            <option value="79ff66fb-86e6-4331-9713-6d2c8f4cbfd0">RS Dian Harapan Jayapura</option>
-                            <option value="ca756c6b-220d-4e41-9982-15639b2d7587">RS Fatmawati</option>
-                            <option value="c4ef27b4-88af-473f-b382-7e56c83901a8">RS Harapan Keluarga</option>
-                            <option value="bbf734da-3faf-4825-bbf9-5db164b50e98">RS Husada Utama</option>
-                            <option value="291e83b9-218c-4f8a-bb07-7cd82247391e">RS Ibu dan Anak Aceh</option>
-                            <option value="d6130462-5ee7-4ba7-974a-c5992043640b">RS Ibu dan Anak Harapan Kita</option>
-                            <option value="8e43cde4-4ae0-408b-a6df-5aaa628f1bd1">RS Imanuel Bandar Lampung</option>
-                            <option value="fccf960b-8f10-4fbd-9304-ff7cb75ac921">RS Murni Teguh Memorial</option>
-                            <option value="02d1a9ba-6970-40f9-9f00-f65f35fef714">RS Panti Rapih</option>
-                            <option value="b6d81434-c857-47bf-a600-35b9bc214e54">RS Panti Wilasa</option>
-                            <option value="df51cf65-2f7c-4622-bf72-1e9b1e5a69e5">RS PKU Muhammadiyah</option>
-                            <option value="79453a37-6b54-403a-846d-f063cbba8e72">RS PKU Muhammadiyah Yogyakarta</option>
-                            <option value="c1420f5d-6e39-4fbd-8270-411518f58d0b">RS Pondok Indah</option>
-                            <option value="6808ef6a-834c-4a00-ae8f-cca4fcfb8da1">RS Premier Surabaya</option>
-                            <option value="a1051561-afee-495f-bd75-3dc97a5b45aa">RS Santosa Bandung</option>
-                            <option value="b2f2dab8-ca5d-4977-9736-b4c54f669834">RS Sari Mulia Banjarmasin</option>
-                            <option value="ec57653e-3dbf-4a22-9a76-f5534b49a6f2">RS Siloam Jambi</option>
-                            <option value="86dca2aa-596f-42b4-9c90-db78f4f1082f">RS Siloam Kupang</option>
-                            <option value="b2b4aa2b-159f-4758-aacb-61f2b951d327">RS Siloam Lippo Village</option>
-                            <option value="49ef23d8-256c-4184-b6bb-e752257e8433">RS Siloam Manado</option>
-                            <option value="7a783342-66ca-481d-b043-02a4d805b4ec">RS Siloam Semanggi</option>
-                            <option value="e978e254-0bfa-46c4-8d58-fe338f6295f0">RS Siti Khadijah Palembang</option>
-                            <option value="bb26e4e2-b532-4fda-b089-3223c9154350">RS Stella Maris Makassar</option>
-                            <option value="e983f26c-ebb1-4be5-a9d3-ccdb552e57a4">RS Surya Husadha Denpasar</option>
-                            <option value="9e5652e2-630f-4a82-bb3d-1731c6fc9c17">RS Universitas Airlangga</option>
-                            <option value="f022723b-85d4-47ca-a216-d828981a373a">RS Yos Sudarso Padang</option>
-                            <option value="9fae2a65-1259-4efe-92a2-d5b00a5dec3c">RSIA Pertiwi Makassar</option>
-                            <option value="b297ceda-80fc-49e5-bf16-a9dbd7c09488">RSUD Abdul Wahab Sjahranie</option>
-                            <option value="066ddbdd-ccda-4297-8dd1-1b3626975345">RSUD Abdul Wahab Sjahranie Samarinda</option>
-                            <option value="d2946854-0212-41ba-87c9-56620bc413fe">RSUD Al-Ihsan</option>
-                            <option value="0728b098-c8c8-45a5-a649-69427ac31f80">RSUD Arifin Achmad Pekanbaru</option>
-                            <option value="995ff0d2-5332-4d86-8518-0ba6ba288b41">RSUD Bahteramas Kendari</option>
-                            <option value="8b3330bd-baa1-41dd-88c4-5a247e5e7353">RSUD Bali Mandara</option>
-                            <option value="a56bef9e-f053-4089-b587-e95874482e25">RSUD Banten</option>
-                            <option value="b3d6d3db-397c-46a6-bc03-4b3b17eafc7d">RSUD Banyumas</option>
-                            <option value="f0821c3b-997d-4db3-ba3a-09f43988e06f">RSUD Dr. (H.C.) Ir. Soekarno Bangka</option>
-                            <option value="601830c0-3291-40a7-8790-d8be4cec6e07">RSUD dr. Doris Sylvanus Palangka Raya</option>
-                            <option value="539586dc-c41f-4fb5-8582-0ff98d3148ee">RSUD Dr. H. Abdul Moeloek Bandar Lampung</option>
-                            <option value="977e1c35-738e-4cf1-93aa-2f5f36a51015">RSUD Dr. H. Chasan Boesoirie Ternate</option>
-                            <option value="df0b6423-daf9-43cc-9f27-dd7809d6682e">RSUD Dr. H. Soemarno Sosroatmodjo Bulungan</option>
-                            <option value="8ed310a0-10fa-40de-b516-968939fa5912">RSUD Dr. M. Haulussy Ambon</option>
-                            <option value="157818e1-29e8-4e4e-ad9d-6aaac01851a9">RSUD Dr. Moewardi Solo</option>
-                            <option value="901d0228-46df-4ed6-9553-bc0ee0fd4c2b">RSUD Dr. Pirngadi</option>
-                            <option value="3874691f-c646-47d6-994e-00b17f35c925">RSUD Dr. Soedarso Pontianak</option>
-                            <option value="a1a3ba91-2250-4313-afaf-a6d51936f2c3">RSUD Dr. Soetomo</option>
-                            <option value="dbe1d041-661d-4932-a8d6-6cc1a63008cc">RSUD Dr. Soetomo Surabaya</option>
-                            <option value="c2eb3dea-8372-4254-bfd1-302476e09696">RSUD Dr. Zainoel Abidin Banda Aceh</option>
-                            <option value="3b28a6fc-4806-4fde-892e-055fd3ad4e66">RSUD Embung Fatimah Batam</option>
-                            <option value="bddcba45-4583-4cd0-8cdd-4ce565dfc531">RSUD Jayapura</option>
-                            <option value="a18a62b2-f052-4a3c-89e5-a8da69cbbf53">RSUD Kabupaten Tangerang</option>
-                            <option value="684794b4-c331-4e3d-aa4a-53832677d654">RSUD Kanujoso Djatiwibowo Balikpapan</option>
-                            <option value="5f4ca142-3872-438a-95fd-68215cd56190">RSUD Kota Bogor</option>
-                            <option value="3021a69b-55e9-47af-ae37-b27492a93107">RSUD Labuang Baji</option>
-                            <option value="2c0cd9ca-5ddc-42fe-a97f-c2c9579237bf">RSUD M. Yunus Bengkulu</option>
-                            <option value="a9b4d16e-d97d-4939-80e4-c9932e155e65">RSUD Manokwari</option>
-                            <option value="4cb4829f-6a9e-4987-989a-4a6edb72af90">RSUD Merauke</option>
-                            <option value="26dac8d8-6859-48fa-99d0-a4ef275b3e3b">RSUD Nabire</option>
-                            <option value="97f05a62-3023-4c4b-9f61-db1d03ece4ae">RSUD Prof. Dr. H. Aloei Saboe Gorontalo</option>
-                            <option value="41be7949-38e3-4ea5-8c96-d163b39d5044">RSUD Prof. Dr. W. Z. Johannes Kupang</option>
-                            <option value="07f69fcc-182b-4e34-acf3-ff05b5b4f1e3">RSUD Provinsi NTB Mataram</option>
-                            <option value="0f96331d-7ded-4539-883f-99684b683ca7">RSUD Raden Mattaher Jambi</option>
-                            <option value="1d7ba765-cd16-44e6-80fe-a7e6f35457a5">RSUD Regional Sulawesi Barat Mamuju</option>
-                            <option value="a05a6375-009b-455a-aa23-1f3f6a0063bd">RSUD Saiful Anwar Malang</option>
-                            <option value="13a82dab-85d1-442d-bb48-d9b8722c9443">RSUD Sele Be Solu Sorong</option>
-                            <option value="138b9704-54c4-4457-b596-2163df872b57">RSUD Tarakan</option>
-                            <option value="0cb8c423-a7af-4a12-a41a-24784061772e">RSUD Ulin Banjarmasin</option>
-                            <option value="c3bdf7c0-c06b-4f84-9672-d670291e6d99">RSUD Undata Palu</option>
-                            <option value="4b833110-0812-4162-8548-ff66f2625403">RSUD Wamena</option>
-                            <option value="7a4771ca-8003-41c2-9fe7-8d64c9b7bade">RSUP Dr. Cipto Mangunkusumo</option>
-                            <option value="d451f0a5-0ad7-465a-b2bc-cb522604d90d">RSUP Dr. Hasan Sadikin</option>
-                            <option value="033fb33d-dc52-4c06-ba3c-ded627e206a2">RSUP Dr. Hasan Sadikin Bandung</option>
-                            <option value="9457f6f0-7224-45c8-937d-09414dd8edc2">RSUP Dr. Kariadi Semarang</option>
-                            <option value="64003399-45c6-4d80-b750-82dab0631fd2">RSUP Dr. M. Djamil Padang</option>
-                            <option value="c59cdaf1-65a9-4aa0-a947-09348fb26856">RSUP Dr. Mohammad Hoesin Palembang</option>
-                            <option value="5c218926-6a4f-481e-86b9-12281de973d4">RSUP Dr. Sardjito Yogyakarta</option>
-                            <option value="39c89ab2-44ec-4e34-a0f5-e7f919de8f49">RSUP Dr. Wahidin Sudirohusodo</option>
-                            <option value="a4f3a287-973a-4698-bcf0-2be724ab27a8">RSUP Fatmawati</option>
-                            <option value="e5da29a5-7978-402d-9739-addfaf38e4cf">RSUP H. Adam Malik Medan</option>
-                            <option value="643b19ff-18f7-4d9f-9228-c870dd40c8eb">RSUP Persahabatan</option>
-                            <option value="690a07c4-481c-4f76-8357-1c40f4029e6e">RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah)</option>
-                            <option value="bae7b869-46dc-42e2-bbc9-ce25576b72ca">RSUP Prof. Dr. R. D. Kandou Manado</option>
-                            <option value="303c0686-8799-432c-8429-a55ef7d10344">RSUPN Dr. Cipto Mangunkusumo</option>
+                            <option value="7a3fce70-442b-467a-b84d-1e41e6b9f0a6" data-province="Jawa Barat">Klinik Pratama Sehat Sentosa</option>
+                            <option value="c0cdb519-43fc-4211-bedc-00df9967569d" data-province="Jawa Tengah">Puskesmas Banyumas</option>
+                            <option value="ff54e2e3-0519-4791-8f61-f9c369f178ee" data-province="DKI Jakarta">Puskesmas Kecamatan Tebet</option>
+                            <option value="bce4f89f-5e27-408f-b59b-8b966679d6e5" data-province="Nusa Tenggara Timur">Puskesmas Waingapu</option>
+                            <option value="3c162ef2-635c-4e36-9053-554a62df7ad6" data-province="Kalimantan Barat">RS Antonius Pontianak</option>
+                            <option value="6a7df80c-28aa-4f22-b017-6972195ba976" data-province="Kepulauan Riau">RS Awal Bros Batam</option>
+                            <option value="f0463f50-5493-4ef8-a847-e6ded4ddfb0f" data-province="Sulawesi Selatan">RS Awal Bros Makassar</option>
+                            <option value="61605703-4969-4031-a5e6-83b27b0703f8" data-province="Riau">RS Awal Bros Pekanbaru</option>
+                            <option value="31e2617a-bf1b-484a-a602-bb11b77b7372" data-province="Banten">RS Bethsaida Serpong</option>
+                            <option value="79ff66fb-86e6-4331-9713-6d2c8f4cbfd0" data-province="Papua">RS Dian Harapan Jayapura</option>
+                            <option value="ca756c6b-220d-4e41-9982-15639b2d7587" data-province="DKI Jakarta">RS Fatmawati</option>
+                            <option value="c4ef27b4-88af-473f-b382-7e56c83901a8" data-province="Nusa Tenggara Barat">RS Harapan Keluarga</option>
+                            <option value="bbf734da-3faf-4825-bbf9-5db164b50e98" data-province="Jawa Timur">RS Husada Utama</option>
+                            <option value="291e83b9-218c-4f8a-bb07-7cd82247391e" data-province="Aceh">RS Ibu dan Anak Aceh</option>
+                            <option value="d6130462-5ee7-4ba7-974a-c5992043640b" data-province="DKI Jakarta">RS Ibu dan Anak Harapan Kita</option>
+                            <option value="8e43cde4-4ae0-408b-a6df-5aaa628f1bd1" data-province="Lampung">RS Imanuel Bandar Lampung</option>
+                            <option value="fccf960b-8f10-4fbd-9304-ff7cb75ac921" data-province="Sumatera Utara">RS Murni Teguh Memorial</option>
+                            <option value="02d1a9ba-6970-40f9-9f00-f65f35fef714" data-province="DI Yogyakarta">RS Panti Rapih</option>
+                            <option value="b6d81434-c857-47bf-a600-35b9bc214e54" data-province="Jawa Tengah">RS Panti Wilasa</option>
+                            <option value="df51cf65-2f7c-4622-bf72-1e9b1e5a69e5" data-province="DI Yogyakarta">RS PKU Muhammadiyah</option>
+                            <option value="79453a37-6b54-403a-846d-f063cbba8e72" data-province="DI Yogyakarta">RS PKU Muhammadiyah Yogyakarta</option>
+                            <option value="c1420f5d-6e39-4fbd-8270-411518f58d0b" data-province="DKI Jakarta">RS Pondok Indah</option>
+                            <option value="6808ef6a-834c-4a00-ae8f-cca4fcfb8da1" data-province="Jawa Timur">RS Premier Surabaya</option>
+                            <option value="a1051561-afee-495f-bd75-3dc97a5b45aa" data-province="Jawa Barat">RS Santosa Bandung</option>
+                            <option value="b2f2dab8-ca5d-4977-9736-b4c54f669834" data-province="Kalimantan Selatan">RS Sari Mulia Banjarmasin</option>
+                            <option value="ec57653e-3dbf-4a22-9a76-f5534b49a6f2" data-province="Jambi">RS Siloam Jambi</option>
+                            <option value="86dca2aa-596f-42b4-9c90-db78f4f1082f" data-province="Nusa Tenggara Timur">RS Siloam Kupang</option>
+                            <option value="b2b4aa2b-159f-4758-aacb-61f2b951d327" data-province="Banten">RS Siloam Lippo Village</option>
+                            <option value="49ef23d8-256c-4184-b6bb-e752257e8433" data-province="Sulawesi Utara">RS Siloam Manado</option>
+                            <option value="7a783342-66ca-481d-b043-02a4d805b4ec" data-province="DKI Jakarta">RS Siloam Semanggi</option>
+                            <option value="e978e254-0bfa-46c4-8d58-fe338f6295f0" data-province="Sumatera Selatan">RS Siti Khadijah Palembang</option>
+                            <option value="bb26e4e2-b532-4fda-b089-3223c9154350" data-province="Sulawesi Selatan">RS Stella Maris Makassar</option>
+                            <option value="e983f26c-ebb1-4be5-a9d3-ccdb552e57a4" data-province="Bali">RS Surya Husadha Denpasar</option>
+                            <option value="9e5652e2-630f-4a82-bb3d-1731c6fc9c17" data-province="Jawa Timur">RS Universitas Airlangga</option>
+                            <option value="f022723b-85d4-47ca-a216-d828981a373a" data-province="Sumatera Barat">RS Yos Sudarso Padang</option>
+                            <option value="9fae2a65-1259-4efe-92a2-d5b00a5dec3c" data-province="Sulawesi Selatan">RSIA Pertiwi Makassar</option>
+                            <option value="b297ceda-80fc-49e5-bf16-a9dbd7c09488" data-province="Kalimantan Timur">RSUD Abdul Wahab Sjahranie</option>
+                            <option value="066ddbdd-ccda-4297-8dd1-1b3626975345" data-province="Kalimantan Timur">RSUD Abdul Wahab Sjahranie Samarinda</option>
+                            <option value="d2946854-0212-41ba-87c9-56620bc413fe" data-province="Jawa Barat">RSUD Al-Ihsan</option>
+                            <option value="0728b098-c8c8-45a5-a649-69427ac31f80" data-province="Riau">RSUD Arifin Achmad Pekanbaru</option>
+                            <option value="995ff0d2-5332-4d86-8518-0ba6ba288b41" data-province="Sulawesi Tenggara">RSUD Bahteramas Kendari</option>
+                            <option value="8b3330bd-baa1-41dd-88c4-5a247e5e7353" data-province="Bali">RSUD Bali Mandara</option>
+                            <option value="a56bef9e-f053-4089-b587-e95874482e25" data-province="Banten">RSUD Banten</option>
+                            <option value="b3d6d3db-397c-46a6-bc03-4b3b17eafc7d" data-province="Jawa Tengah">RSUD Banyumas</option>
+                            <option value="f0821c3b-997d-4db3-ba3a-09f43988e06f" data-province="Kepulauan Bangka Belitung">RSUD Dr. (H.C.) Ir. Soekarno Bangka</option>
+                            <option value="601830c0-3291-40a7-8790-d8be4cec6e07" data-province="Kalimantan Tengah">RSUD dr. Doris Sylvanus Palangka Raya</option>
+                            <option value="539586dc-c41f-4fb5-8582-0ff98d3148ee" data-province="Lampung">RSUD Dr. H. Abdul Moeloek Bandar Lampung</option>
+                            <option value="977e1c35-738e-4cf1-93aa-2f5f36a51015" data-province="Maluku Utara">RSUD Dr. H. Chasan Boesoirie Ternate</option>
+                            <option value="df0b6423-daf9-43cc-9f27-dd7809d6682e" data-province="Kalimantan Utara">RSUD Dr. H. Soemarno Sosroatmodjo Bulungan</option>
+                            <option value="8ed310a0-10fa-40de-b516-968939fa5912" data-province="Maluku">RSUD Dr. M. Haulussy Ambon</option>
+                            <option value="157818e1-29e8-4e4e-ad9d-6aaac01851a9" data-province="Jawa Tengah">RSUD Dr. Moewardi Solo</option>
+                            <option value="901d0228-46df-4ed6-9553-bc0ee0fd4c2b" data-province="Sumatera Utara">RSUD Dr. Pirngadi</option>
+                            <option value="3874691f-c646-47d6-994e-00b17f35c925" data-province="Kalimantan Barat">RSUD Dr. Soedarso Pontianak</option>
+                            <option value="a1a3ba91-2250-4313-afaf-a6d51936f2c3" data-province="Jawa Timur">RSUD Dr. Soetomo</option>
+                            <option value="dbe1d041-661d-4932-a8d6-6cc1a63008cc" data-province="Jawa Timur">RSUD Dr. Soetomo Surabaya</option>
+                            <option value="c2eb3dea-8372-4254-bfd1-302476e09696" data-province="Aceh">RSUD Dr. Zainoel Abidin Banda Aceh</option>
+                            <option value="3b28a6fc-4806-4fde-892e-055fd3ad4e66" data-province="Kepulauan Riau">RSUD Embung Fatimah Batam</option>
+                            <option value="bddcba45-4583-4cd0-8cdd-4ce565dfc531" data-province="Papua">RSUD Jayapura</option>
+                            <option value="a18a62b2-f052-4a3c-89e5-a8da69cbbf53" data-province="Banten">RSUD Kabupaten Tangerang</option>
+                            <option value="684794b4-c331-4e3d-aa4a-53832677d654" data-province="Kalimantan Timur">RSUD Kanujoso Djatiwibowo Balikpapan</option>
+                            <option value="5f4ca142-3872-438a-95fd-68215cd56190" data-province="Jawa Barat">RSUD Kota Bogor</option>
+                            <option value="3021a69b-55e9-47af-ae37-b27492a93107" data-province="Sulawesi Selatan">RSUD Labuang Baji</option>
+                            <option value="2c0cd9ca-5ddc-42fe-a97f-c2c9579237bf" data-province="Bengkulu">RSUD M. Yunus Bengkulu</option>
+                            <option value="a9b4d16e-d97d-4939-80e4-c9932e155e65" data-province="Papua Barat">RSUD Manokwari</option>
+                            <option value="4cb4829f-6a9e-4987-989a-4a6edb72af90" data-province="Papua Selatan">RSUD Merauke</option>
+                            <option value="26dac8d8-6859-48fa-99d0-a4ef275b3e3b" data-province="Papua Tengah">RSUD Nabire</option>
+                            <option value="97f05a62-3023-4c4b-9f61-db1d03ece4ae" data-province="Gorontalo">RSUD Prof. Dr. H. Aloei Saboe Gorontalo</option>
+                            <option value="41be7949-38e3-4ea5-8c96-d163b39d5044" data-province="Nusa Tenggara Timur">RSUD Prof. Dr. W. Z. Johannes Kupang</option>
+                            <option value="07f69fcc-182b-4e34-acf3-ff05b5b4f1e3" data-province="Nusa Tenggara Barat">RSUD Provinsi NTB Mataram</option>
+                            <option value="0f96331d-7ded-4539-883f-99684b683ca7" data-province="Jambi">RSUD Raden Mattaher Jambi</option>
+                            <option value="1d7ba765-cd16-44e6-80fe-a7e6f35457a5" data-province="Sulawesi Barat">RSUD Regional Sulawesi Barat Mamuju</option>
+                            <option value="a05a6375-009b-455a-aa23-1f3f6a0063bd" data-province="Jawa Timur">RSUD Saiful Anwar Malang</option>
+                            <option value="13a82dab-85d1-442d-bb48-d9b8722c9443" data-province="Papua Barat Daya">RSUD Sele Be Solu Sorong</option>
+                            <option value="138b9704-54c4-4457-b596-2163df872b57" data-province="DKI Jakarta">RSUD Tarakan</option>
+                            <option value="0cb8c423-a7af-4a12-a41a-24784061772e" data-province="Kalimantan Selatan">RSUD Ulin Banjarmasin</option>
+                            <option value="c3bdf7c0-c06b-4f84-9672-d670291e6d99" data-province="Sulawesi Tengah">RSUD Undata Palu</option>
+                            <option value="4b833110-0812-4162-8548-ff66f2625403" data-province="Papua Pegunungan">RSUD Wamena</option>
+                            <option value="7a4771ca-8003-41c2-9fe7-8d64c9b7bade" data-province="DKI Jakarta">RSUP Dr. Cipto Mangunkusumo</option>
+                            <option value="d451f0a5-0ad7-465a-b2bc-cb522604d90d" data-province="Jawa Barat">RSUP Dr. Hasan Sadikin</option>
+                            <option value="033fb33d-dc52-4c06-ba3c-ded627e206a2" data-province="Jawa Barat">RSUP Dr. Hasan Sadikin Bandung</option>
+                            <option value="9457f6f0-7224-45c8-937d-09414dd8edc2" data-province="Jawa Tengah">RSUP Dr. Kariadi Semarang</option>
+                            <option value="64003399-45c6-4d80-b750-82dab0631fd2" data-province="Sumatera Barat">RSUP Dr. M. Djamil Padang</option>
+                            <option value="c59cdaf1-65a9-4aa0-a947-09348fb26856" data-province="Sumatera Selatan">RSUP Dr. Mohammad Hoesin Palembang</option>
+                            <option value="5c218926-6a4f-481e-86b9-12281de973d4" data-province="DI Yogyakarta">RSUP Dr. Sardjito Yogyakarta</option>
+                            <option value="39c89ab2-44ec-4e34-a0f5-e7f919de8f49" data-province="Sulawesi Selatan">RSUP Dr. Wahidin Sudirohusodo</option>
+                            <option value="a4f3a287-973a-4698-bcf0-2be724ab27a8" data-province="DKI Jakarta">RSUP Fatmawati</option>
+                            <option value="e5da29a5-7978-402d-9739-addfaf38e4cf" data-province="Sumatera Utara">RSUP H. Adam Malik Medan</option>
+                            <option value="643b19ff-18f7-4d9f-9228-c870dd40c8eb" data-province="DKI Jakarta">RSUP Persahabatan</option>
+                            <option value="690a07c4-481c-4f76-8357-1c40f4029e6e" data-province="Bali">RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah)</option>
+                            <option value="bae7b869-46dc-42e2-bbc9-ce25576b72ca" data-province="Sulawesi Utara">RSUP Prof. Dr. R. D. Kandou Manado</option>
+                            <option value="303c0686-8799-432c-8429-a55ef7d10344" data-province="DKI Jakarta">RSUPN Dr. Cipto Mangunkusumo</option>
               </select>
     </div>
   </div>
@@ -2897,7 +2957,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'ksfx9wNDsG47w9k6MLlj3qcy9BWEgvIVfKhBYeYz';
+      const token = document.querySelector('input[name="_token"]')?.value || 'pFka1tXK4pyxlm7zvdC8QL30vwbSivPXuaAFLRQy';
 
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,
@@ -4582,11 +4642,15 @@
           elProv.value = item.province || '';
           $('#editDocProv').val(item.province || '').trigger('change.select2');
         }
-        const elInst = document.getElementById('editDocInstId');
-        if (elInst) {
-          const instId = item.primary_institution_id || item.institution_id || '';
-          elInst.value = instId;
-          $('#editDocInstId').val(instId).trigger('change.select2');
+        const instId = item.primary_institution_id || item.institution_id || '';
+        if (typeof window.filterDoctorFormInstitutions === 'function') {
+          window.filterDoctorFormInstitutions('editDoc', instId);
+        } else {
+          const elInst = document.getElementById('editDocInstId');
+          if (elInst) {
+            elInst.value = instId;
+            $('#editDocInstId').val(instId).trigger('change.select2');
+          }
         }
         const elPic = document.getElementById('editDocAssignedTo');
         if (elPic) {
@@ -5116,10 +5180,14 @@
           elProv.value = 'DKI Jakarta';
           $('#addDocProv').val('DKI Jakarta').trigger('change.select2');
         }
-        const elInst = document.getElementById('addDocInstId');
-        if (elInst) {
-          elInst.value = '';
-          $('#addDocInstId').val('').trigger('change.select2');
+        if (typeof window.filterDoctorFormInstitutions === 'function') {
+          window.filterDoctorFormInstitutions('addDoc', '');
+        } else {
+          const elInst = document.getElementById('addDocInstId');
+          if (elInst) {
+            elInst.value = '';
+            $('#addDocInstId').val('').trigger('change.select2');
+          }
         }
         const elPic = document.getElementById('addDocAssignedTo');
         if (elPic) {

@@ -38,7 +38,7 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
     <div>
       <label class="block font-bold text-slate-700 mb-1.5">Provinsi / Wilayah Cabang <span class="text-rose-500 font-extrabold">*</span></label>
-      <select id="{{ $prefix }}Prov" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
+      <select id="{{ $prefix }}Prov" required onchange="window.filterDoctorFormInstitutions && window.filterDoctorFormInstitutions('{{ $prefix }}')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
         <option value="">Pilih provinsi...</option>
         @foreach($provinces ?? [] as $prov)
           @php
@@ -56,9 +56,9 @@
           @php
             $iId = is_object($inst) ? $inst->id : (is_array($inst) ? $inst['id'] : $inst);
             $iName = is_object($inst) ? $inst->name : (is_array($inst) ? $inst['name'] : $inst);
-            $iProv = is_object($inst) ? ($inst->province ?? '') : (is_array($inst) ? ($inst['province'] ?? '') : '');
+            $iProv = is_object($inst) ? ($inst->province ?? ($inst->province_name ?? '')) : (is_array($inst) ? ($inst['province'] ?? ($inst['province_name'] ?? '')) : '');
           @endphp
-          <option value="{{ $iId }}">{{ $iName }}</option>
+          <option value="{{ $iId }}" data-province="{{ $iProv }}">{{ $iName }}</option>
         @endforeach
       </select>
     </div>
@@ -144,3 +144,65 @@
     </div>
   </div>
 </div>
+
+@once
+<script>
+  window.filterDoctorFormInstitutions = function (prefix, preserveValue) {
+    const provEl = document.getElementById(prefix + 'Prov');
+    const instEl = document.getElementById(prefix + 'InstId');
+    if (!instEl) return;
+
+    if (!instEl._allInstOptions) {
+      instEl._allInstOptions = Array.from(instEl.options)
+        .filter(opt => opt.value !== '')
+        .map(opt => ({
+          value: opt.value,
+          text: opt.textContent.trim(),
+          province: (opt.dataset.province || '').trim()
+        }));
+    }
+
+    const prevVal = preserveValue !== undefined ? String(preserveValue ?? '') : String(instEl.value || '');
+    const selectedProv = (provEl ? provEl.value : '').trim().toLowerCase();
+    const filtered = selectedProv
+      ? instEl._allInstOptions.filter(o => o.province.toLowerCase() === selectedProv)
+      : instEl._allInstOptions;
+
+    instEl.innerHTML = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = (selectedProv && filtered.length === 0)
+      ? 'Belum ada RS/Faskes di provinsi ini'
+      : 'Pilih RS / Faskes Utama...';
+    instEl.appendChild(placeholder);
+
+    filtered.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o.value;
+      opt.textContent = o.text;
+      opt.dataset.province = o.province;
+      instEl.appendChild(opt);
+    });
+
+    const canKeep = prevVal !== '' && filtered.some(o => o.value === prevVal);
+    instEl.value = canKeep ? prevVal : '';
+
+    if (window.jQuery && $.fn && $.fn.select2) {
+      $(instEl).val(instEl.value).trigger('change.select2');
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const prefixes = ['addDoc', 'editDoc', 'newDoc'];
+    prefixes.forEach(p => window.filterDoctorFormInstitutions(p));
+
+    if (window.jQuery) {
+      $(document).on('change', '#addDocProv, #editDocProv, #newDocProv', function (e) {
+        if (e && e.namespace === 'select2') return;
+        const p = String(this.id || '').replace(/Prov$/, '');
+        if (p) window.filterDoctorFormInstitutions(p);
+      });
+    }
+  });
+</script>
+@endonce

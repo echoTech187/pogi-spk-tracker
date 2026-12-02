@@ -1082,7 +1082,7 @@
           applyDoctorFilters();
         });
 
-        $('#newDocProv, #newDocInst, #newDocAssignedTo, #newDocStatus').select2({
+        $('#newDocProv, #newDocInstId, #newDocAssignedTo, #newDocStatus').select2({
           dropdownParent: $('#addDoctorModal'),
           width: '100%'
         });
@@ -2507,6 +2507,9 @@
         modal.classList.remove('hidden');
         const bodyEl = document.getElementById('addDoctorModalBody');
         if (bodyEl) bodyEl.scrollTop = 0;
+        if (typeof window.filterDoctorFormInstitutions === 'function') {
+          window.filterDoctorFormInstitutions('newDoc', '');
+        }
         if (window.jQuery && $.fn.select2) {
           $('#newDocProv, #newDocInstId, #newDocAssignedTo, #newDocStatus').trigger('change.select2');
         }

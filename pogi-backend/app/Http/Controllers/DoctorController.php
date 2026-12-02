@@ -275,7 +275,11 @@ class DoctorController extends Controller
         // Ambil data referensi filter
         $branches = DB::table('pogi_branches')->orderBy('branch_name')->get();
         $provinces = DB::table('provinces')->orderBy('name')->get();
-        $institutions = DB::table('institutions')->orderBy('name')->get();
+        $institutions = DB::table('institutions')
+            ->leftJoin('provinces', 'institutions.province_id', '=', 'provinces.id')
+            ->select('institutions.*', 'provinces.name as province')
+            ->orderBy('institutions.name')
+            ->get();
         $adminPogiList = DB::table('users')->where('role', 'ADMIN_POGI')->where('is_active', true)->orderBy('full_name')->get();
 
         $metrics = [

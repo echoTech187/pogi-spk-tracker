@@ -3619,11 +3619,15 @@
           elProv.value = item.province || '';
           $('#editDocProv').val(item.province || '').trigger('change.select2');
         }
-        const elInst = document.getElementById('editDocInstId');
-        if (elInst) {
-          const instId = item.primary_institution_id || item.institution_id || '';
-          elInst.value = instId;
-          $('#editDocInstId').val(instId).trigger('change.select2');
+        const instId = item.primary_institution_id || item.institution_id || '';
+        if (typeof window.filterDoctorFormInstitutions === 'function') {
+          window.filterDoctorFormInstitutions('editDoc', instId);
+        } else {
+          const elInst = document.getElementById('editDocInstId');
+          if (elInst) {
+            elInst.value = instId;
+            $('#editDocInstId').val(instId).trigger('change.select2');
+          }
         }
         const elPic = document.getElementById('editDocAssignedTo');
         if (elPic) {
@@ -4153,10 +4157,14 @@
           elProv.value = 'DKI Jakarta';
           $('#addDocProv').val('DKI Jakarta').trigger('change.select2');
         }
-        const elInst = document.getElementById('addDocInstId');
-        if (elInst) {
-          elInst.value = '';
-          $('#addDocInstId').val('').trigger('change.select2');
+        if (typeof window.filterDoctorFormInstitutions === 'function') {
+          window.filterDoctorFormInstitutions('addDoc', '');
+        } else {
+          const elInst = document.getElementById('addDocInstId');
+          if (elInst) {
+            elInst.value = '';
+            $('#addDocInstId').val('').trigger('change.select2');
+          }
         }
         const elPic = document.getElementById('addDocAssignedTo');
         if (elPic) {
