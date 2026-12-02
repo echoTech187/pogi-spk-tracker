@@ -17,7 +17,7 @@
         </div>
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Katalog Event &amp; Kegiatan SKP</span>
-          <span class="text-xs font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 rounded-full">10 Terakreditasi</span>
+          <span class="text-xs font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 rounded-full">{{ $metrics['total_events'] ?? count($events ?? []) }} Terakreditasi</span>
         </h1>
         <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
           Daftar kegiatan ilmiah, simposium, workshop, dan pelayanan klinis ber-SKP yang telah terverifikasi Kemenkes Plataran Sehat terintegrasi PP POGI.
@@ -49,38 +49,49 @@
           </div>
         </div>
 
-        
-        <!-- Event Table Container (Table Row View persis halaman lainnya) -->
-        <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
-          <div class="hidden md:block overflow-x-auto">
-            <table class="w-full text-left text-xs whitespace-nowrap">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
-                <tr>
-                  <th class="py-3.5 px-4">Nama Kegiatan &amp; Tanggal</th>
-                  <th class="py-3.5 px-4">Subbidang</th>
-                  <th class="py-3.5 px-4">Penyelenggara / Lokasi</th>
-                  <th class="py-3.5 px-4 text-center">Nilai SKP</th>
-                  <th class="py-3.5 px-4 text-center">Peserta Tuntas</th>
-                  <th class="py-3.5 px-4 text-center">Status</th>
-                  <th class="py-3.5 px-4 text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="eventsTableBody" class="divide-y divide-slate-100 font-medium">
-                <!-- Rendered dynamically by JavaScript -->
-              </tbody>
-            </table>
+        @if(!empty($isDoctor))
+          <!-- Portal Mandiri Dokter (B2C): Card Grid & Pendaftaran Mandiri -->
+          <div class="space-y-4">
+            <div id="eventsDoctorCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <!-- Rendered dynamically by JavaScript -->
+            </div>
+            <div id="eventsGridPagination" class="px-4 py-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+              <!-- Rendered dynamically -->
+            </div>
           </div>
+        @else
+          <!-- Event Table Container (B2B Admin / Pengurus) -->
+          <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left text-xs whitespace-nowrap">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
+                  <tr>
+                    <th class="py-3.5 px-4">Nama Kegiatan &amp; Tanggal</th>
+                    <th class="py-3.5 px-4">Subbidang</th>
+                    <th class="py-3.5 px-4">Penyelenggara / Lokasi</th>
+                    <th class="py-3.5 px-4 text-center">Nilai SKP</th>
+                    <th class="py-3.5 px-4 text-center">Peserta Tuntas</th>
+                    <th class="py-3.5 px-4 text-center">Status</th>
+                    <th class="py-3.5 px-4 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTableBody" class="divide-y divide-slate-100 font-medium">
+                  <!-- Rendered dynamically by JavaScript -->
+                </tbody>
+              </table>
+            </div>
 
-          <!-- Mobile Cards (< md) -->
-          <div id="eventsMobileCards" class="md:hidden divide-y divide-slate-100 p-2 sm:p-3 space-y-3">
-            <!-- Rendered dynamically for mobile -->
-          </div>
+            <!-- Mobile Cards (< md) -->
+            <div id="eventsMobileCards" class="md:hidden divide-y divide-slate-100 p-2 sm:p-3 space-y-3">
+              <!-- Rendered dynamically for mobile -->
+            </div>
 
-          <!-- MedCred Pagination Footer -->
-          <div id="eventsGridPagination" class="px-4 py-3.5 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-            <!-- Rendered dynamically -->
+            <!-- MedCred Pagination Footer -->
+            <div id="eventsGridPagination" class="px-4 py-3.5 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+              <!-- Rendered dynamically -->
+            </div>
           </div>
-        </div>
+        @endif
 
   </div>
 @endsection
@@ -263,13 +274,80 @@
       renderEventsGrid(true);
     }
 
+    const IS_DOCTOR_PORTAL = @json($isDoctor ?? false);
     const LIVE_SERVER_EVENTS = @json($events ?? []);
     const LIVE_SERVER_DOCTORS = @json($doctors ?? []);
     window.LIVE_SERVER_EVENTS = LIVE_SERVER_EVENTS;
     window.LIVE_SERVER_DOCTORS = LIVE_SERVER_DOCTORS;
     let activeFilter = 'ALL';
-    let eventPagination = { page: 1, limit: 10, total: LIVE_SERVER_EVENTS.length || 0 };
+    let eventPagination = { page: 1, limit: IS_DOCTOR_PORTAL ? 9 : 10, total: LIVE_SERVER_EVENTS.length || 0 };
     let currentFilteredEvents = null;
+
+    function escapeEvHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getEventBadgeMeta(type) {
+      const typeUpper = String(type || '').toUpperCase();
+      if (typeUpper === 'PEMBELAJARAN') {
+        return { badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200', typeLabel: 'Pembelajaran' };
+      }
+      if (typeUpper === 'PENGABDIAN') {
+        return { badgeColor: 'bg-amber-100 text-amber-800 border-amber-200', typeLabel: 'Pengabdian' };
+      }
+      return { badgeColor: 'bg-sky-100 text-sky-800 border-sky-200', typeLabel: 'Pelayanan' };
+    }
+
+    async function registerForEvent(eventId, btn) {
+      if (!eventId) return;
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">progress_activity</span><span>Mendaftar...</span>';
+      }
+
+      try {
+        const res = await fetch('/events/' + encodeURIComponent(eventId) + '/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+          },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          const ev = (LIVE_SERVER_EVENTS || []).find(x => String(x.id) === String(eventId));
+          if (ev) {
+            ev.registrationStatus = data.status || 'NOT_SUBMITTED';
+          }
+          renderEventsGrid(false);
+          if (typeof showToast === 'function') {
+            showToast(data.message || 'Pendaftaran kegiatan berhasil dicatat!', 'success');
+          }
+        } else {
+          if (typeof showToast === 'function') {
+            showToast(data.message || 'Gagal mendaftar kegiatan.', 'error');
+          }
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+          }
+        }
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan saat mendaftar.', 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
       renderEventsGrid();
@@ -295,9 +373,10 @@
       const events = (LIVE_SERVER_EVENTS && LIVE_SERVER_EVENTS.length > 0)
         ? LIVE_SERVER_EVENTS
         : [];
+      const doctorCardsGrid = document.getElementById('eventsDoctorCardsGrid');
       const tbody = document.getElementById('eventsTableBody');
       const mobileContainer = document.getElementById('eventsMobileCards');
-      if (!tbody && !mobileContainer) return;
+      if (!doctorCardsGrid && !tbody && !mobileContainer) return;
 
       const filtered = activeFilter === 'ALL' ? events : events.filter(e => (e.type || '').toUpperCase() === activeFilter.toUpperCase());
       currentFilteredEvents = filtered;
@@ -310,6 +389,124 @@
       const start = (eventPagination.page - 1) * eventPagination.limit;
       const end = Math.min(start + eventPagination.limit, eventPagination.total);
       const pageEvents = filtered.slice(start, end);
+
+      if (IS_DOCTOR_PORTAL && doctorCardsGrid) {
+        if (pageEvents.length === 0) {
+          doctorCardsGrid.innerHTML = `
+            <div class="col-span-full py-14 px-4 rounded-2xl bg-white border border-slate-200/90 text-center">
+              <div class="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">
+                <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
+                  <span class="material-symbols-outlined text-2xl">event_busy</span>
+                </div>
+                <div class="font-bold text-sm text-slate-800">Tidak Ada Kegiatan SKP</div>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  Belum ada kegiatan ilmiah terakreditasi pada subbidang ini.
+                </p>
+              </div>
+            </div>
+          `;
+        } else {
+          doctorCardsGrid.innerHTML = pageEvents.map(e => {
+            const meta = getEventBadgeMeta(e.type);
+            const eventTitle = e.title || e.name || 'Kegiatan Ilmiah & Pelayanan POGI';
+            const eventVenue = e.venue || e.category || 'PP POGI & Kolegium Obgyn';
+            const creditsVal = e.creditsDisplay || (e.credits ? e.credits.toString().replace('.', ',') : '1');
+            const regStatus = (e.registrationStatus || '').toUpperCase();
+
+            let actionHtml = `
+              <button type="button" onclick="registerForEvent('${escapeEvHtml(e.id)}', this)"
+                class="w-full py-2.5 px-3.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-sm">how_to_reg</span>
+                <span>Daftar Kegiatan</span>
+              </button>
+            `;
+
+            if (regStatus === 'DONE') {
+              actionHtml = `
+                <div class="w-full py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm">verified</span>
+                  <span>Tuntas &amp; Disahkan</span>
+                </div>
+              `;
+            } else if (regStatus === 'SUBMITTED' || regStatus === 'PENDING') {
+              actionHtml = `
+                <div class="w-full py-2 px-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm">hourglass_top</span>
+                  <span>Menunggu Verifikasi Admin</span>
+                </div>
+              `;
+            } else if (regStatus === 'NOT_SUBMITTED') {
+              actionHtml = `
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-2 rounded-xl bg-teal-50 border border-teal-200 text-[#0f8b85] text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0">
+                    <span class="material-symbols-outlined text-sm">check_circle</span>
+                    <span>Terdaftar</span>
+                  </span>
+                  <a href="{{ route('doctor.portal.documents') }}?upload=1&category=${encodeURIComponent(meta.typeLabel)}"
+                    class="flex-1 py-2 px-3 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1">
+                    <span>Unggah Bukti</span>
+                    <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                  </a>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-[#16b3ac]/60 hover:shadow-md transition flex flex-col justify-between gap-4">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${meta.badgeColor} border">
+                      ${escapeEvHtml(meta.typeLabel)}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-xl bg-[#16b3ac] text-white font-black text-xs shadow-2xs shrink-0">
+                      +${escapeEvHtml(creditsVal)} SKP
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 class="font-extrabold text-slate-900 text-sm leading-snug">${escapeEvHtml(eventTitle)}</h3>
+                    <div class="text-[11px] text-slate-500 mt-1.5 space-y-1">
+                      <div class="flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-xs text-slate-400 shrink-0">calendar_month</span>
+                        <span>${escapeEvHtml(e.date || 'Periode Q4 2026')}</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-xs text-slate-400 shrink-0">location_on</span>
+                        <span class="truncate">${escapeEvHtml(eventVenue)}</span>
+                      </div>
+                      ${e.accreditation ? `
+                        <div class="flex items-center gap-1.5">
+                          <span class="material-symbols-outlined text-xs text-emerald-600 shrink-0">verified_user</span>
+                          <span class="font-mono text-[10px] text-emerald-700 font-bold truncate">${escapeEvHtml(e.accreditation)}</span>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100">
+                  ${actionHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        renderMedCredPaginationControls({
+          containerId: 'eventsGridPagination',
+          currentPage: eventPagination.page,
+          totalPages: totalPages,
+          totalItems: eventPagination.total,
+          startIdx: eventPagination.total === 0 ? 0 : start + 1,
+          endIdx: end,
+          itemLabel: 'kegiatan ber-SKP terakreditasi PP POGI',
+          onPageChangeFn: 'changeEventPage',
+          onLimitChangeFn: 'setEventPageLimit',
+          currentLimit: eventPagination.limit,
+          limits: [9, 18, 36]
+        });
+        return;
+      }
 
       if (pageEvents.length === 0) {
         if (tbody) {

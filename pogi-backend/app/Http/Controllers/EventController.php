@@ -3,13 +3,38 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Entities\SystemRole;
+use App\Models\SkpRegulationSetting;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class EventController extends Controller
 {
+    /**
+     * Resolve profil dokter aktif milik user yang sedang login.
+     */
+    private function resolveAuthenticatedDoctor($user): ?object
+    {
+        if (!$user) {
+            return null;
+        }
+
+        $q = DB::table('doctors')->whereNull('deleted_at');
+        if ($user->isDoctor()) {
+            $q->where(function ($sub) use ($user) {
+                $sub->where('user_id', $user->id);
+                if (!empty($user->email)) {
+                    $sub->orWhereRaw('LOWER(email) = ?', [strtolower(trim((string) $user->email))]);
+                }
+            });
+        }
+
+        return $q->first();
+    }
+
     /**
      * Tampilkan agenda acara ilmiah & kategori SKP secara live dari basis data MySQL.
      */
@@ -17,8 +42,18 @@ class EventController extends Controller
     {
         $user = $request->user();
         $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+        $isDoctor = $user?->isDoctor() ?? false;
         $branchId = $roleStr === 'ADMIN_CABANG' ? $user->branch_id : null;
         $picUserId = $roleStr === 'ADMIN_POGI' ? $user->id : null;
+
+        $authDoctor = $isDoctor ? $this->resolveAuthenticatedDoctor($user) : null;
+        $registeredMap = $authDoctor
+            ? DB::table('skp_entries')
+                ->where('doctor_id', $authDoctor->id)
+                ->whereNotNull('event_id')
+                ->pluck('status', 'event_id')
+                ->all()
+            : [];
 
         $rawEvents = DB::table('skp_events')
             ->leftJoin('event_categories', 'skp_events.category_id', '=', 'event_categories.id')
@@ -61,7 +96,7 @@ class EventController extends Controller
 
         $participantsByEvent = $participantRows->groupBy('event_id');
 
-        $events = $rawEvents->map(function ($e) use ($participantsByEvent) {
+        $events = $rawEvents->map(function ($e) use ($participantsByEvent, $registeredMap) {
             $domain = ucfirst(strtolower($e->category_domain ?: 'Pembelajaran'));
             $evParticipants = $participantsByEvent->get($e->id, collect());
             $doneCount = $evParticipants->count();
@@ -74,6 +109,9 @@ class EventController extends Controller
                 'creditsDisplay' => (string) $e->credit_value,
                 'date' => $e->event_date ? Carbon::parse($e->event_date)->format('d M Y') : '-',
                 'venue' => $e->organizer ?: 'PP POGI / Daring',
+                'accreditation' => $e->kemenkes_accreditation_number ?: null,
+                'course_id' => $e->plataran_sehat_course_id ?: null,
+                'registrationStatus' => $registeredMap[$e->id] ?? null,
                 'doneCount' => $doneCount,
                 'doctors' => "{$doneCount} selesai",
                 'participants' => $evParticipants->map(fn($p) => [
@@ -124,6 +162,124 @@ class EventController extends Controller
             'categories' => $categories,
             'metrics' => $metrics,
             'doctors' => $doctors,
+            'isDoctor' => $isDoctor,
+        ]);
+    }
+
+    /**
+     * Pendaftaran mandiri dokter ke salah satu Event SKP Terakreditasi (Portal B2C).
+     */
+    public function register(Request $request, string $eventId): JsonResponse
+    {
+        $user = $request->user();
+        $doctor = $this->resolveAuthenticatedDoctor($user);
+        if (!$doctor) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Profil dokter aktif tidak ditemukan untuk akun ini.',
+            ], 404);
+        }
+
+        $event = DB::table('skp_events as e')
+            ->leftJoin('event_categories as c', 'e.category_id', '=', 'c.id')
+            ->where('e.id', $eventId)
+            ->select('e.*', 'c.domain as category_domain')
+            ->first();
+
+        if (!$event) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kegiatan / Event SKP tidak ditemukan.',
+            ], 404);
+        }
+
+        $existing = DB::table('skp_entries')
+            ->where('doctor_id', $doctor->id)
+            ->where('event_id', $event->id)
+            ->first();
+
+        if ($existing) {
+            return response()->json([
+                'success' => true,
+                'already_registered' => true,
+                'status' => $existing->status,
+                'entry_id' => $existing->id,
+                'message' => 'Anda sudah terdaftar pada kegiatan "' . $event->title . '".',
+            ]);
+        }
+
+        $period = DB::table('doctor_skp_periods')
+            ->where('doctor_id', $doctor->id)
+            ->where('is_active', true)
+            ->first()
+            ?? DB::table('doctor_skp_periods')
+                ->where('doctor_id', $doctor->id)
+                ->first();
+
+        $now = Carbon::now();
+        if (!$period) {
+            $periodId = (string) Str::uuid();
+            $reg = SkpRegulationSetting::getActiveSettings();
+            DB::table('doctor_skp_periods')->insert([
+                'id' => $periodId,
+                'doctor_id' => $doctor->id,
+                'cycle_number' => 1,
+                'start_date' => $now->copy()->startOfYear()->toDateString(),
+                'end_date' => $now->copy()->addYears(5)->subDay()->toDateString(),
+                'target_total_credits' => (float) $reg->target_total_credits,
+                'target_pembelajaran_credits' => (float) $reg->target_pembelajaran_credits,
+                'target_pelayanan_credits' => (float) $reg->target_pelayanan_credits,
+                'target_pengabdian_credits' => (float) $reg->target_pengabdian_credits,
+                'target_flexibility_credits' => 0.00,
+                'is_active' => true,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        } else {
+            $periodId = $period->id;
+        }
+
+        $entryId = (string) Str::uuid();
+        $domain = strtoupper((string) ($event->category_domain ?: 'PEMBELAJARAN'));
+
+        DB::table('skp_entries')->insert([
+            'id' => $entryId,
+            'doctor_id' => $doctor->id,
+            'period_id' => $periodId,
+            'event_id' => $event->id,
+            'category_id' => $event->category_id,
+            'domain' => $domain,
+            'title' => $event->title,
+            'activity_date' => $event->event_date ?: $now->toDateString(),
+            'credit_amount' => (float) $event->credit_value,
+            'status' => 'NOT_SUBMITTED',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $user?->id,
+            'action' => 'DOCTOR_REGISTER_EVENT',
+            'entity_name' => 'skp_entries',
+            'entity_id' => $entryId,
+            'new_values' => json_encode([
+                'doctor_id' => $doctor->id,
+                'event_id' => $event->id,
+                'title' => $event->title,
+                'credit_amount' => (float) $event->credit_value,
+            ]),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => $now,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'already_registered' => false,
+            'status' => 'NOT_SUBMITTED',
+            'entry_id' => $entryId,
+            'message' => 'Berhasil mendaftar ke kegiatan "' . $event->title . '".',
         ]);
     }
 }

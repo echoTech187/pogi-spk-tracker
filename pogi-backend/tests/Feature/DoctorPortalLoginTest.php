@@ -89,7 +89,33 @@ class DoctorPortalLoginTest extends TestCase
                 ->assertSee('Detektor Kekurangan SKP (KMK 1111/2026)')
                 ->assertSee('Rekomendasi Kegiatan Ilmiah Terakreditasi');
 
-            $this->get('/events')->assertStatus(200);
+            // Doctor sees Card Grid & Daftar Kegiatan CTA on /events and can self-register
+            $eventsRes = $this->get('/events');
+            $eventsRes->assertStatus(200)
+                ->assertSee('eventsDoctorCardsGrid', false)
+                ->assertSee('Daftar Kegiatan');
+
+            $sampleEvent = DB::table('skp_events')->first();
+            if ($sampleEvent) {
+                $regRes = $this->postJson('/events/' . $sampleEvent->id . '/register');
+                $regRes->assertStatus(200)
+                    ->assertJsonPath('success', true)
+                    ->assertJsonPath('already_registered', false)
+                    ->assertJsonPath('status', 'NOT_SUBMITTED');
+
+                $this->assertDatabaseHas('skp_entries', [
+                    'doctor_id' => $docId,
+                    'event_id'  => $sampleEvent->id,
+                    'status'    => 'NOT_SUBMITTED',
+                ]);
+
+                // Idempotent second registration
+                $repeatRes = $this->postJson('/events/' . $sampleEvent->id . '/register');
+                $repeatRes->assertStatus(200)
+                    ->assertJsonPath('success', true)
+                    ->assertJsonPath('already_registered', true);
+            }
+
             $this->get('/dashboard')->assertStatus(403);
 
             $otherDoc = DB::table('doctors')->where('id', '!=', $docId)->whereNull('deleted_at')->first();
@@ -119,6 +145,7 @@ class DoctorPortalLoginTest extends TestCase
             $emailRes->assertRedirect(route('doctor.portal.overview'));
             $this->assertAuthenticatedAs($portalUser);
         } finally {
+            DB::table('skp_entries')->where('doctor_id', $docId)->delete();
             DB::table('doctor_skp_periods')->where('doctor_id', $docId)->delete();
             DB::table('doctors')->where('id', $docId)->delete();
             if ($createdUserId) {
