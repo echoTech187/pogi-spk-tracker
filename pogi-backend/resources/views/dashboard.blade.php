@@ -343,13 +343,13 @@
           </div>
 
           <!-- Map & Top Provinces Layout -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
             <!-- Left/Center Interactive Leaflet Vector Map Visualization -->
-            <div class="lg:col-span-8 flex flex-col p-3 rounded-2xl bg-slate-50/60 border border-slate-100 relative">
-              <div id="interactiveIndonesiaMap" class="w-full h-72 sm:h-80 md:h-96 rounded-xl bg-transparent"></div>
+            <div class="lg:col-span-8 flex flex-col p-1.5 sm:p-2 rounded-2xl bg-slate-50/60 border border-slate-100 relative overflow-hidden">
+              <div id="interactiveIndonesiaMap" class="w-full h-72 sm:h-80 md:h-[22rem] rounded-xl bg-transparent"></div>
 
               <!-- Map Legend (Sesuai Permintaan Pengguna: Merah, Hijau, Kuning) -->
-              <div class="pt-3 border-t border-slate-200/80 mt-3 flex flex-wrap items-center justify-between text-[11px] text-slate-600 gap-3">
+              <div class="px-2 pt-2.5 pb-1 border-t border-slate-200/80 mt-2 flex flex-wrap items-center justify-between text-[11px] text-slate-600 gap-3">
                 <div class="flex flex-wrap items-center gap-3">
                   <div class="flex items-center gap-1.5 font-semibold">
                     <span class="w-3.5 h-3.5 rounded-full bg-[#dc2626] inline-block shadow-2xs"></span>
@@ -734,8 +734,10 @@
       leafletMap = L.map('interactiveIndonesiaMap', {
         center: [-2.5, 118.0],
         zoom: 4.8,
-        minZoom: 4,
+        minZoom: 3.5,
         maxZoom: 7,
+        zoomSnap: 0.05,
+        zoomDelta: 0.25,
         zoomControl: false,
         scrollWheelZoom: false,
         doubleClickZoom: false,
@@ -826,8 +828,20 @@
         }
       }).addTo(leafletMap);
 
-      // Fit map bounds neatly to Indonesia bounds
-      leafletMap.fitBounds(geoJsonLayer.getBounds(), { padding: [10, 10] });
+      // Fit map bounds edge-to-edge (Aceh to Papua) using fractional zoomSnap
+      const fitIndonesiaBounds = () => {
+        if (!leafletMap || !geoJsonLayer) return;
+        leafletMap.invalidateSize({ animate: false });
+        leafletMap.fitBounds(geoJsonLayer.getBounds(), { padding: [2, 2], animate: false });
+      };
+      fitIndonesiaBounds();
+      setTimeout(fitIndonesiaBounds, 180);
+
+      let mapResizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(mapResizeTimer);
+        mapResizeTimer = setTimeout(fitIndonesiaBounds, 150);
+      });
     }
 
     function highlightMapProvince(name) {
