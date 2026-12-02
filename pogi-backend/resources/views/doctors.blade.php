@@ -1,18 +1,27 @@
 @extends('layouts.app')
 
-@section('title', 'POGI SKP Tracker - Dashboard Pemantauan SKP Nasional')
+@section('title', 'POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI')
 @section('content')
+@php
+  $authUser = Auth::user();
+  $authRole = $authUser?->role instanceof \App\Domain\Entities\SystemRole
+    ? $authUser->role->value
+    : strtoupper((string) ($authUser?->role ?? ''));
+  $isOperationalAdmin = in_array($authRole, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
+  $isCabangUser = $authUser?->isAdminCabang() ?? false;
+  $reg = $regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
+@endphp
 
   <!-- Main Body -->
-  <div class="space-y-5">
+  <div class="space-y-4">
 
-    <!-- Clean Page Header (Modern Enterprise Standard matching Activity Log) -->
+    <!-- Clean Executive Header + Workspace View Switcher -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
       <div class="space-y-1.5 min-w-0">
         <div class="whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-black uppercase tracking-wider">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           <span>Direktori Anggota POGI</span>
-          <span class="hidden sm:inline text-slate-300">•</span>
+          <span class="hidden sm:inline text-slate-300">&bull;</span>
           <span class="hidden sm:inline text-slate-500 font-semibold normal-case">Integrasi SATUSEHAT</span>
         </div>
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
@@ -23,19 +32,41 @@
           Direktori kredensialing dokter spesialis Obgyn (Sp.OG), pemantauan status SIP &amp; rekomendasi, serta pemenuhan kredit 160 SKP (Pembelajaran 20–40%, Pelayanan 60–80%, Pengabdian 2–10%) terintegrasi SATUSEHAT.
         </p>
       </div>
-      @if(in_array(Auth::user()?->role, ['SUPER_ADMIN', 'ADMIN_POGI']))
-      <div class="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap w-full sm:w-auto">
-        <button type="button" onclick="openWaBlastModal()" id="btnWaBlastMassal" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs rbac-write rbac-operational cursor-pointer active:scale-95">
-          <span class="material-symbols-outlined text-base">campaign</span>
-          <span>Kirim WA Blast Massal</span>
+
+      <div class="flex items-center gap-2 shrink-0 flex-wrap">
+        <!-- View Switcher: Workspace Split vs Tabel Klasik -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-xs font-bold">
+          <button type="button" id="viewBtnWorkspace" onclick="setDoctorsViewMode('workspace')" class="px-3 py-1.5 rounded-lg bg-[#16b3ac] text-white shadow-2xs transition inline-flex items-center gap-1 cursor-pointer">
+            <span class="material-symbols-outlined text-sm">vertical_split</span>
+            <span>Workspace</span>
+          </button>
+          <button type="button" id="viewBtnTable" onclick="setDoctorsViewMode('table')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1 cursor-pointer">
+            <span class="material-symbols-outlined text-sm">table_rows</span>
+            <span>Tabel</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="exportDoctorsPdf()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
+          <span class="material-symbols-outlined text-base text-[#16b3ac]">picture_as_pdf</span>
+          <span>PDF</span>
         </button>
+
+        @if($isOperationalAdmin)
+          <button type="button" onclick="openAddDoctorModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
+            <span class="material-symbols-outlined text-base text-[#16b3ac]">person_add</span>
+            <span>Tambah</span>
+          </button>
+          <button type="button" onclick="openWaBlastModal()" id="btnWaBlastMassal" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write rbac-operational cursor-pointer active:scale-95">
+            <span class="material-symbols-outlined text-base">campaign</span>
+            <span>WA Blast</span>
+          </button>
+        @endif
       </div>
-      @endif
     </div>
 
-    <!-- Filter & Search Toolbar (Sesuai Screenshot Klien) -->
-    <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 {{ !Auth::user()?->isAdminCabang() ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }} gap-3 text-xs">
+    <!-- Filter & Search Toolbar -->
+    <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 {{ !$isCabangUser ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }} gap-3 text-xs">
         <!-- Search -->
         <div>
           <label class="block font-bold text-slate-700 mb-1">Cari Nama Dokter / Cabang / No POGI</label>
@@ -45,7 +76,7 @@
           </div>
         </div>
 
-        <!-- Quartal Filter (Dipisah sesuai permintaan) -->
+        <!-- Quartal Filter -->
         <div>
           <label class="block font-bold text-slate-700 mb-1">Kuartal</label>
           <select id="quarterFilter" onchange="applyDoctorFilters()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
@@ -54,11 +85,10 @@
             <option value="Q3">Q3</option>
             <option value="Q2">Q2</option>
             <option value="Q1">Q1</option>
-            
           </select>
         </div>
 
-        <!-- Tahun Filter (Dipisah sesuai permintaan) -->
+        <!-- Tahun Filter -->
         <div>
           <label class="block font-bold text-slate-700 mb-1">Tahun</label>
           <select id="yearFilter" onchange="applyDoctorFilters()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
@@ -66,7 +96,6 @@
             <option value="2026">2026</option>
             <option value="2025">2025</option>
             <option value="2024">2024</option>
-            
           </select>
         </div>
 
@@ -80,7 +109,7 @@
           </select>
         </div>
 
-        <!-- Institusi Filter (All Institutions) -->
+        <!-- Institusi Filter -->
         <div>
           <label class="block font-bold text-slate-700 mb-1">Institusi / RS Jejaring</label>
           <select id="institutionFilter" onchange="applyDoctorFilters()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
@@ -92,39 +121,402 @@
             @endif
           </select>
         </div>
-        @if(!Auth::user()?->isAdminCabang())  
-        <!-- Provinsi Filter (38 Cabang POGI) -->
+
+        @if(!$isCabangUser)
+        <!-- Provinsi Filter -->
         <div>
           <label class="block font-bold text-slate-700 mb-1">Cabang POGI / Provinsi</label>
-          @if(Auth::user()?->isAdminCabang())
-            @php
-              $userBranch = \Illuminate\Support\Facades\DB::table('pogi_branches')->where('id', Auth::user()?->branch_id)->first();
-              $userProvince = $userBranch ? \Illuminate\Support\Facades\DB::table('provinces')->where('id', $userBranch->province_id)->first() : null;
-            @endphp
-            <select id="provinceFilter" disabled class="w-full py-2 px-3 bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 cursor-not-allowed">
-              <option value="{{ $userProvince?->name ?? 'Cabang Anda' }}">{{ $userBranch?->branch_name ?? 'Cabang Wilayah Anda' }} (Terkunci)</option>
-            </select>
-          @else
-            <select id="provinceFilter" onchange="applyDoctorFilters()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
-              <option value="ALL">Semua Provinsi (38 Cabang)</option>
-              @if(!empty($provinces))
-                @foreach($provinces as $p)
-                  <option value="{{ $p->name }}">{{ $p->name }}</option>
-                @endforeach
-              @endif
-            </select>
-          @endif
+          <select id="provinceFilter" onchange="applyDoctorFilters()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+            <option value="ALL">Semua Provinsi (38 Cabang)</option>
+            @if(!empty($provinces))
+              @foreach($provinces as $p)
+                <option value="{{ $p->name }}">{{ $p->name }}</option>
+              @endforeach
+            @endif
+          </select>
         </div>
         @endif
       </div>
 
-      <div class="flex items-center justify-end text-xs pt-1 border-t border-slate-100 text-slate-500">
-        <button type="button" onclick="resetDoctorFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
+      <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-2 border-t border-slate-100 text-slate-500">
+        <!-- Quick Pipeline Status Filter Pills -->
+        <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 text-[11px]">
+          <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-3 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer">
+            Semua ({{ $metrics['total'] ?? 0 }})
+          </button>
+          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold cursor-pointer">
+            Incomplete ({{ $metrics['incomplete'] ?? 0 }})
+          </button>
+          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold cursor-pointer">
+            Complete ({{ $metrics['complete'] ?? 0 }})
+          </button>
+          <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold cursor-pointer">
+            Pending Review ({{ $metrics['pending_review'] ?? 0 }})
+          </button>
+        </div>
+        <button type="button" onclick="resetDoctorFilters()" class="text-[#16b3ac] font-bold hover:underline cursor-pointer">Reset Filter</button>
       </div>
     </div>
 
-    <!-- Tabel Dokter Utama (Sesuai Kolom Screenshot Asli) -->
-    <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
+    <!-- ========================================================================= -->
+    <!-- MODE 1 (DEFAULT): MASTER-DETAIL WORKSPACE (KONSEP DYNAMICS 365 ACCELERATOR) -->
+    <!-- ========================================================================= -->
+    <div id="doctorsWorkspaceMode" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT COLUMN: ANTREAN KERJA DOKTER (WORKLIST CARDS) -->
+      <div class="lg:col-span-4 rounded-2xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
+        <div class="px-4 py-3.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-black text-slate-900 tracking-tight">Antrean Dokter</h2>
+            <p class="text-[11px] text-slate-500">
+              Menampilkan <span id="workspaceRangeLabel" class="font-bold text-slate-800">0</span> dari <span id="workspaceTotalLabel" class="font-bold text-slate-800">0</span> anggota
+            </p>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="applyDoctorFilters()" title="Segarkan Daftar" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+              <span class="material-symbols-outlined text-base">refresh</span>
+            </button>
+            <button type="button" onclick="document.getElementById('searchDoctorInput')?.focus()" title="Fokus Pencarian" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+              <span class="material-symbols-outlined text-base">search</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Worklist -->
+        <div id="workspaceDoctorList" class="p-3 space-y-2.5 max-h-[760px] overflow-y-auto">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Compact Queue Pagination -->
+        <div id="workspacePagination" class="px-3 py-3 bg-white border-t border-slate-200/80 text-xs"></div>
+      </div>
+
+      <!-- RIGHT COLUMN: ACTIVE DOCTOR MASTER-DETAIL CANVAS -->
+      <div id="workspaceDetailPane" class="lg:col-span-8 space-y-4">
+
+        <!-- Empty State (shown if 0 matches) -->
+        <div id="workspaceEmptyState" class="hidden rounded-2xl bg-white border border-slate-200/90 p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+            <span class="material-symbols-outlined text-2xl">person_search</span>
+          </div>
+          <div class="font-black text-sm text-slate-800">Tidak Ada Dokter Terpilih</div>
+          <p class="text-xs text-slate-500 max-w-sm mx-auto">Sesuaikan filter pencarian, cabang POGI, atau reset filter untuk melihat detail anggota.</p>
+          <button type="button" onclick="resetDoctorFilters()" class="px-4 py-2 rounded-xl bg-[#16b3ac] text-white text-xs font-bold cursor-pointer">Reset Filter</button>
+        </div>
+
+        <!-- Active Canvas -->
+        <div id="workspaceActiveContent" class="rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden bg-gradient-to-br from-emerald-50/50 via-white to-amber-50/35">
+
+          <!-- 1. TOP COMMAND PILL BAR -->
+          <div class="px-4 sm:px-5 py-3 border-b border-slate-200/70 bg-white/75 backdrop-blur-xs flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap text-[11px] font-bold">
+              <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1.5 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white transition inline-flex items-center gap-1 shadow-2xs cursor-pointer">
+                <span class="material-symbols-outlined text-sm">open_in_new</span>
+                <span>Portofolio Lengkap</span>
+              </button>
+              @if($isOperationalAdmin)
+                <button type="button" onclick="openSelectedDoctorVerifyModal()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition inline-flex items-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-sm text-[#16b3ac]">verified</span>
+                  <span>Verifikasi SKP</span>
+                </button>
+              @endif
+              <button type="button" onclick="sendSelectedDoctorReminder('wa')" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition inline-flex items-center gap-1 cursor-pointer">
+                <span class="material-symbols-outlined text-sm text-emerald-700">chat</span>
+                <span>Kirim WA</span>
+              </button>
+              <a href="{{ url('/sip') }}" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm text-sky-700">verified_user</span>
+                <span>Alur SIP</span>
+              </a>
+              <button type="button" onclick="exportDoctorsPdf()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition inline-flex items-center gap-1 cursor-pointer">
+                <span class="material-symbols-outlined text-sm text-rose-600">picture_as_pdf</span>
+                <span>To PDF</span>
+              </button>
+            </div>
+            <button type="button" onclick="refreshSelectedWorkspace()" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
+              <span class="material-symbols-outlined text-sm">refresh</span>
+              <span>Refresh</span>
+            </button>
+          </div>
+
+          <!-- 2. HERO PROFILE BANNER -->
+          <div class="p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div id="wsAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-emerald-700 text-white font-black text-lg flex items-center justify-center shadow-sm shrink-0">
+                  DR
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h2 id="wsDoctorName" class="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate">-</h2>
+                    <span id="wsStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black border">-</span>
+                  </div>
+                  <div class="flex items-center gap-2 flex-wrap mt-1 text-[11px] text-slate-500 font-semibold">
+                    <span id="wsPogiId" class="px-2 py-0.5 rounded-md bg-white/90 border border-slate-200 font-mono text-slate-700">#POGI</span>
+                    <span id="wsSpec" class="truncate">Spesialis Obstetri &amp; Ginekologi</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Inline Metadata (matching Lead Source / Rating / Status / Owner) -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px] shrink-0">
+                <div>
+                  <div class="text-slate-400 font-semibold">Cabang POGI</div>
+                  <div id="wsMetaBranch" class="font-bold text-slate-800 truncate max-w-[130px]">-</div>
+                </div>
+                <div>
+                  <div class="text-slate-400 font-semibold">Siklus Aktif</div>
+                  <div id="wsMetaCycle" class="font-bold text-slate-800">-</div>
+                </div>
+                <div>
+                  <div class="text-slate-400 font-semibold">Masa SIP</div>
+                  <div id="wsMetaSipExp" class="font-bold text-slate-800 font-mono">-</div>
+                </div>
+                <div>
+                  <div class="text-slate-400 font-semibold">PIC Pengelola</div>
+                  <div id="wsMetaPic" class="font-bold text-[#16b3ac] truncate max-w-[130px]">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. 5-STAGE COMPLIANCE STEPPER BAR -->
+            <div class="rounded-2xl bg-white/85 border border-slate-200/80 p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 overflow-x-auto">
+              <div class="px-3.5 py-2 rounded-xl bg-[#16b3ac] text-white shrink-0 flex flex-col justify-center">
+                <div class="text-[11px] font-black leading-tight">Standar 160 SKP</div>
+                <div id="wsProcessSub" class="text-[10px] text-emerald-100 font-semibold">Siklus 5 Tahun</div>
+              </div>
+              <div id="wsProcessSteps" class="flex-1 grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px]">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- 4. INNER SUB-TABS (matching black active pill "Summary" in screenshot) -->
+            <div class="flex items-center gap-2 flex-wrap pt-1">
+              <button type="button" id="wsTabBtn-summary" onclick="switchWorkspaceTab('summary')" class="px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
+                Ringkasan
+              </button>
+              <button type="button" id="wsTabBtn-domains" onclick="switchWorkspaceTab('domains')" class="px-4 py-1.5 rounded-full bg-white/90 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
+                Komposisi 3 Ranah
+              </button>
+              <button type="button" id="wsTabBtn-timeline" onclick="switchWorkspaceTab('timeline')" class="px-4 py-1.5 rounded-full bg-white/90 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
+                Berkas &amp; Logbook
+              </button>
+              <button type="button" id="wsTabBtn-network" onclick="switchWorkspaceTab('network')" class="px-4 py-1.5 rounded-full bg-white/90 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
+                Faskes &amp; Jejaring
+              </button>
+            </div>
+
+            <!-- TAB 1: SUMMARY BENTO GRID (3 COLS TOP + 3 COLS BOTTOM) -->
+            <div id="wsTab-summary" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+
+                <!-- Bento Card 1: Profil & Kredensial (Contact) -->
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-black text-slate-900">Profil &amp; Kontak</h3>
+                    <span class="material-symbols-outlined text-slate-400 text-base">badge</span>
+                  </div>
+                  <div class="space-y-2.5 text-xs">
+                    <div>
+                      <div class="text-[10px] text-slate-400 font-semibold">Nomor STR</div>
+                      <div id="wsCardStr" class="font-mono font-bold text-slate-800">-</div>
+                    </div>
+                    <div>
+                      <div class="text-[10px] text-slate-400 font-semibold">Nomor SIP &amp; Berlaku</div>
+                      <div id="wsCardSip" class="font-mono font-bold text-slate-800">-</div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                      <div class="min-w-0">
+                        <div class="text-[10px] text-slate-400 font-semibold">WhatsApp Anggota</div>
+                        <div id="wsCardPhone" class="font-mono font-semibold text-slate-800 truncate">-</div>
+                      </div>
+                      <button type="button" onclick="sendSelectedDoctorReminder('wa')" class="w-7 h-7 rounded-lg bg-emerald-50 text-[#16b3ac] hover:bg-emerald-100 flex items-center justify-center shrink-0 cursor-pointer" title="Kirim Pengingat WA">
+                        <span class="material-symbols-outlined text-sm">call</span>
+                      </button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-[10px] text-slate-400 font-semibold">Email Terdaftar</div>
+                        <div id="wsCardEmail" class="font-semibold text-slate-800 truncate">-</div>
+                      </div>
+                      <button type="button" onclick="sendSelectedDoctorReminder('email')" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center shrink-0 cursor-pointer" title="Kirim Email">
+                        <span class="material-symbols-outlined text-sm">mail</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bento Card 2: Up Next (Rencana Tindak Lanjut) -->
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-3 flex flex-col justify-between">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <h3 class="text-sm font-black text-slate-900">Tindak Lanjut</h3>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Urutan Kerja PIC</span>
+                    </div>
+
+                    <!-- Highlighted Primary Action Card (matching green/lime box in screenshot) -->
+                    <div id="wsUpNextPrimary" class="p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200/90 space-y-2.5">
+                      <div class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-base text-[#16b3ac] mt-0.5">bolt</span>
+                        <div class="min-w-0">
+                          <div id="wsUpNextTitle" class="font-black text-xs text-slate-900">Meninjau Kecukupan SKP</div>
+                          <div id="wsUpNextDesc" class="text-[11px] text-slate-600 mt-0.5 leading-snug">-</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
+                          <span class="material-symbols-outlined text-xs">folder_open</span>
+                          <span>Buka Berkas</span>
+                        </button>
+                        <button type="button" onclick="sendSelectedDoctorReminder('wa')" class="px-3 py-1 rounded-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-[11px] font-bold cursor-pointer">
+                          Follow-Up WA
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Subsequent Sequence Items -->
+                  <div class="space-y-2 pt-1">
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-[11px]">
+                      <div class="min-w-0">
+                        <div class="font-bold text-slate-800 truncate">Pemantauan Masa SIP</div>
+                        <div id="wsUpNextSipSub" class="text-[10px] text-slate-500 truncate">-</div>
+                      </div>
+                      <a href="{{ url('/sip') }}" class="text-[#16b3ac] font-extrabold shrink-0 hover:underline">SIP &rarr;</a>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-[11px]">
+                      <div class="min-w-0">
+                        <div class="font-bold text-slate-800 truncate">Cutoff Akhir Bulan (H-7 &amp; H-2)</div>
+                        <div id="wsUpNextActSub" class="text-[10px] text-slate-500 truncate">-</div>
+                      </div>
+                      <span class="material-symbols-outlined text-slate-400 text-sm shrink-0">schedule</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bento Card 3: Skor Kecukupan SKP Gauge (matching Lead Score 90 Grade A!) -->
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-black text-slate-900">Skor Kecukupan SKP</h3>
+                    <span id="wsGaugeGradePill" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-[#16b3ac] border border-emerald-200">-</span>
+                  </div>
+
+                  <!-- Pill Progress Gauge -->
+                  <div class="relative rounded-3xl border-4 border-slate-100 bg-slate-50/70 p-3 flex items-center justify-center">
+                    <div id="wsGaugeRing" class="w-full rounded-2xl p-3 bg-white border-2 border-[#16b3ac]/30 flex items-center justify-between gap-3">
+                      <div>
+                        <div id="wsGaugePct" class="text-3xl font-black text-slate-900 font-mono leading-none">0%</div>
+                        <div id="wsGaugeCredits" class="text-[10px] font-bold text-slate-500 mt-1">0 / 160 SKP</div>
+                      </div>
+                      <div class="text-right">
+                        <div id="wsGaugeTier" class="text-xs font-black text-slate-800">Evaluasi</div>
+                        <span id="wsGaugeTrend" class="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">KMK 1111/2026</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 4 Concise Triangle Bullet Reasons -->
+                  <div id="wsScoreBullets" class="space-y-1.5 text-[11px] text-slate-700 pt-1">
+                    <!-- Populated via JS -->
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- BOTTOM BENTO ROW: INSTITUSI | TIMELINE | JEJARING CABANG -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-black text-slate-900">Institusi &amp; Wilayah</h3>
+                    <span class="material-symbols-outlined text-slate-400 text-base">local_hospital</span>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-slate-400 font-semibold">RS Jejaring / Faskes Utama</div>
+                    <div id="wsBottomHospital" class="font-bold text-slate-900 mt-0.5">-</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div>
+                      <div class="text-[10px] text-slate-400 font-semibold">Cabang POGI</div>
+                      <div id="wsBottomBranch" class="font-semibold text-slate-700">-</div>
+                    </div>
+                    <div>
+                      <div class="text-[10px] text-slate-400 font-semibold">Provinsi</div>
+                      <div id="wsBottomProvince" class="font-semibold text-slate-700">-</div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-slate-400 font-semibold">Periode Siklus 5 Tahun</div>
+                    <div id="wsBottomPeriod" class="font-mono text-[11px] text-slate-700 mt-0.5">-</div>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-black text-slate-900">Timeline SKP Terbaru</h3>
+                    <button type="button" onclick="openSelectedDoctorFullDetail()" class="text-[11px] text-[#16b3ac] font-bold hover:underline cursor-pointer">Semua &rarr;</button>
+                  </div>
+                  <div id="wsMiniTimeline" class="space-y-2 text-[11px]">
+                    <div class="text-slate-400 py-3 text-center">Memuat riwayat SKP...</div>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-black text-slate-900">PIC &amp; Rekan Cabang</h3>
+                    <span class="material-symbols-outlined text-slate-400 text-base">groups</span>
+                  </div>
+                  <div id="wsPeersList" class="space-y-2 text-[11px]">
+                    <div class="text-slate-400 py-3 text-center">Memuat jejaring cabang...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: KOMPOSISI 3 RANAH -->
+            <div id="wsTab-domains" class="hidden rounded-2xl bg-white/95 border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <h3 class="text-sm font-black text-slate-900">Rincian Komposisi 3 Ranah KMK No. HK.01.07/MENKES/1111/2026</h3>
+                  <p class="text-[11px] text-slate-500">Pembelajaran 20–40% ({{ (float)$reg->target_pembelajaran_credits }}–{{ (float)$reg->max_pembelajaran_credits }} SKP) &bull; Pelayanan 60–80% ({{ (float)$reg->target_pelayanan_credits }}–{{ (float)$reg->max_pelayanan_credits }} SKP) &bull; Pengabdian 2–10% ({{ (float)$reg->target_pengabdian_credits }}–{{ (float)$reg->max_pengabdian_credits }} SKP)</p>
+                </div>
+                <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-xs font-bold cursor-pointer">Kelola di Portofolio &rarr;</button>
+              </div>
+              <div id="wsDomainsDetailGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+            </div>
+
+            <!-- TAB 3: BERKAS & LOGBOOK -->
+            <div id="wsTab-timeline" class="hidden rounded-2xl bg-white/95 border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <h3 class="text-sm font-black text-slate-900">Logbook Kegiatan &amp; Repositori Cloud Dokter</h3>
+                  <p class="text-[11px] text-slate-500">Data live terbaru langsung dari database SKP dan Google Drive bukti fisik</p>
+                </div>
+                <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] text-white text-xs font-bold cursor-pointer">Unggah / Verifikasi Berkas &rarr;</button>
+              </div>
+              <div id="wsFullTimelineContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+            </div>
+
+            <!-- TAB 4: FASKES & JEJARING -->
+            <div id="wsTab-network" class="hidden rounded-2xl bg-white/95 border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4 text-xs">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <h3 class="text-sm font-black text-slate-900">Status Perizinan Praktik (STR / SIP) &amp; Faskes</h3>
+                  <p class="text-[11px] text-slate-500">Integrasi data izin praktik aktif dengan alur pengurusan SIP POGI Cabang</p>
+                </div>
+                <a href="{{ url('/sip') }}" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-bold">Buka Dashboard SIP &rarr;</a>
+              </div>
+              <div id="wsNetworkDetailContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODE 2 (TOGGLEABLE): TABEL KLASIK DIREKTORI DOKTER                      -->
+    <!-- ========================================================================= -->
+    <div id="doctorsTableMode" class="hidden rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
       <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left text-xs whitespace-nowrap">
           <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
@@ -155,6 +547,7 @@
       <!-- Interactive MedCred Pagination Footer -->
       <div id="doctorsDirectoryPagination" class="px-4 py-3.5 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
     </div>
+
   </div>
 @endsection
 
@@ -170,9 +563,6 @@
     avatarText="DR"
     closeAction="closeDoctorModal()"
   >
-    @php
-      $reg = $regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
-    @endphp
     <!-- 3 Ranah Komposisi Dokter & Dokter Spesialis in Modal (KMK 1111/2026) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
       <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100/90 shadow-2xs">
@@ -346,7 +736,7 @@
 
       <div class="space-y-2">
         <label class="font-extrabold text-slate-800 text-xs block">3. Template Pesan Pengingat</label>
-        <textarea id="waBlastMessageInput" rows="4" class="w-full p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 leading-relaxed shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">Yth. [Nama Dokter] (Cabang [Cabang] - [Provinsi]), kami mengingatkan agar segera melengkapi bukti berkas SKP (tautan Google Drive) pada portal POGI SKP Tracker sebelum jadwal cutoff bulanan.</textarea>
+        <textarea id="waBlastMessageInput" rows="4" class="w-full p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 leading-relaxed shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">Yth. [Nama Dokter] (Cabang [Cabang] - [Provinsi]), kami mengingatkan agar segera melengkapi bukti berkas SKP (tautan Google Drive) pada portal POGI SKP Tracker sebelum jadwal cutoff akhir bulan.</textarea>
       </div>
     </div>
 
@@ -363,7 +753,14 @@
 @section('scripts')
   <script src="/js/pdf_exporter.js"></script>
   <script>
-    
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     // MedCred Standard Pagination Component
     function renderMedCredPaginationControls({ containerId, currentPage, totalPages, totalItems, startIdx, endIdx, itemLabel, onPageChangeFn, onLimitChangeFn, currentLimit, limits = [10, 25, 50] }) {
       const el = document.getElementById(containerId);
@@ -375,55 +772,35 @@
       }
 
       let btnsHtml = '';
-
-      // Prev Button
       const isFirst = currentPage <= 1;
       btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage - 1})" ${isFirst ? 'disabled class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
+        <button type="button" onclick="${onPageChangeFn}(${currentPage - 1})" ${isFirst ? 'disabled class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
           <span class="material-symbols-outlined text-sm">chevron_left</span>
-          <span class="hidden sm:inline">Sebelumnya</span>
-          <span class="sm:hidden">Prev</span>
+          <span class="hidden sm:inline">Prev</span>
         </button>
       `;
 
-      // Page numbers with smart responsive window
       const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-      const maxButtons = isMobile ? 3 : 5;
+      const maxButtons = isMobile ? 3 : 4;
       let startP = Math.max(1, currentPage - Math.floor(maxButtons / 2));
       let endP = Math.min(totalPages, startP + maxButtons - 1);
       if (endP - startP < maxButtons - 1) {
         startP = Math.max(1, endP - maxButtons + 1);
       }
 
-      if (startP > 1) {
-        btnsHtml += `<button type="button" onclick="${onPageChangeFn}(1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
-        if (startP > 2) {
-          btnsHtml += `<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>`;
-        }
-      }
-
       for (let p = startP; p <= endP; p++) {
         const isActive = (p === currentPage);
         btnsHtml += `
-          <button type="button" onclick="${onPageChangeFn}(${p})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+          <button type="button" onclick="${onPageChangeFn}(${p})" class="w-7 h-7 rounded-lg text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
             ${p}
           </button>
         `;
       }
 
-      if (endP < totalPages) {
-        if (endP < totalPages - 1) {
-          btnsHtml += `<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>`;
-        }
-        btnsHtml += `<button type="button" onclick="${onPageChangeFn}(${totalPages})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
-      }
-
-      // Next Button
       const isLast = currentPage >= totalPages;
       btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage + 1})" ${isLast ? 'disabled class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-          <span class="hidden sm:inline">Selanjutnya</span>
-          <span class="sm:hidden">Next</span>
+        <button type="button" onclick="${onPageChangeFn}(${currentPage + 1})" ${isLast ? 'disabled class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
+          <span class="hidden sm:inline">Next</span>
           <span class="material-symbols-outlined text-sm">chevron_right</span>
         </button>
       `;
@@ -432,29 +809,25 @@
       if (onLimitChangeFn && limits && limits.length > 0) {
         limitSelectorHtml = `
           <div class="flex items-center gap-1 shrink-0">
-            <span class="text-slate-400 text-[11px]">Tampilkan:</span>
-            <select onchange="${onLimitChangeFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-xs font-bold focus:outline-none">
-              ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${l}</option>`).join('')}
+            <select onchange="${onLimitChangeFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-[11px] font-bold focus:outline-none">
+              ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${l}/hal</option>`).join('')}
             </select>
           </div>
         `;
       }
 
       el.innerHTML = `
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-2 w-full sm:w-auto text-slate-500 font-medium text-xs">
-            <div class="text-[11px] sm:text-xs text-slate-600 text-center sm:text-left">
-              Menampilkan <strong class="text-slate-900">${startIdx} — ${endIdx}</strong> dari <strong class="text-slate-900">${totalItems}</strong> <span class="hidden sm:inline">${itemLabel}</span><span class="sm:hidden">data</span>
-            </div>
-            ${limitSelectorHtml ? `<div class="self-center sm:self-auto">${limitSelectorHtml}</div>` : ''}
+        <div class="flex items-center justify-between gap-2 flex-wrap w-full">
+          <div class="text-[11px] text-slate-500">
+            <strong class="text-slate-900">${startIdx}–${endIdx}</strong> / <strong class="text-slate-900">${totalItems}</strong> ${itemLabel}
           </div>
-          <div class="flex items-center justify-center gap-1 sm:gap-1.5 flex-nowrap w-full sm:w-auto overflow-x-auto no-scrollbar py-0.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${limitSelectorHtml}
             ${btnsHtml}
           </div>
         </div>
       `;
     }
-
 
     const LIVE_DATABASE_DOCTORS = @json($doctors ?? []);
     const LIVE_SERVER_PROVINCES = @json($provinces ?? []);
@@ -465,13 +838,18 @@
     window.LIVE_SERVER_PROVINCES = LIVE_SERVER_PROVINCES;
     window.LIVE_SERVER_INSTITUTIONS = LIVE_SERVER_INSTITUTIONS;
     window.ACTIVE_REGULATION_SETTINGS = ACTIVE_REGULATION_SETTINGS;
+
     let activeDoctorId = null;
+    let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
+    let workspaceMode = 'workspace';
+    let currentWorkspaceTab = 'summary';
+    const workspaceCache = {};
+
     let doctorPagination = { page: 1, limit: 10, total: LIVE_DATABASE_DOCTORS.length || 0 };
     let currentFilteredDoctors = null;
     let currentPipelineFilter = 'all';
 
     document.addEventListener('DOMContentLoaded', () => {
-      // Inisialisasi dataset dokter langsung dari basis data live
       const allDoctors = LIVE_DATABASE_DOCTORS || [];
       const instSelect = document.getElementById('institutionFilter');
       if (instSelect && instSelect.options.length <= 1) {
@@ -489,9 +867,7 @@
             const matchedOpt = Array.from(provSelect.options).find(
               opt => opt.value.toLowerCase() === cleanProv || opt.value.toLowerCase() === provParam.trim().toLowerCase()
             );
-            if (matchedOpt) {
-              provSelect.value = matchedOpt.value;
-            }
+            if (matchedOpt) provSelect.value = matchedOpt.value;
           }
         }
         const instParam = params.get('institution');
@@ -545,6 +921,37 @@
       }
     }
 
+    function setDoctorsViewMode(mode) {
+      workspaceMode = mode === 'table' ? 'table' : 'workspace';
+      document.getElementById('doctorsWorkspaceMode').classList.toggle('hidden', workspaceMode !== 'workspace');
+      document.getElementById('doctorsTableMode').classList.toggle('hidden', workspaceMode !== 'table');
+
+      const wsBtn = document.getElementById('viewBtnWorkspace');
+      const tblBtn = document.getElementById('viewBtnTable');
+      if (wsBtn && tblBtn) {
+        wsBtn.className = workspaceMode === 'workspace'
+          ? 'px-3 py-1.5 rounded-lg bg-[#16b3ac] text-white shadow-2xs transition inline-flex items-center gap-1 cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1 cursor-pointer';
+        tblBtn.className = workspaceMode === 'table'
+          ? 'px-3 py-1.5 rounded-lg bg-[#16b3ac] text-white shadow-2xs transition inline-flex items-center gap-1 cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1 cursor-pointer';
+      }
+    }
+
+    function switchWorkspaceTab(tab) {
+      currentWorkspaceTab = tab;
+      ['summary', 'domains', 'timeline', 'network'].forEach(key => {
+        const panel = document.getElementById('wsTab-' + key);
+        const btn = document.getElementById('wsTabBtn-' + key);
+        if (panel) panel.classList.toggle('hidden', key !== tab);
+        if (btn) {
+          btn.className = key === tab
+            ? 'px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer'
+            : 'px-4 py-1.5 rounded-full bg-white/90 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer';
+        }
+      });
+    }
+
     function populateInstitutionFilter(doctors) {
       const select = document.getElementById('institutionFilter');
       if (!select) return;
@@ -557,7 +964,7 @@
       const sorted = Array.from(instSet).filter(Boolean).sort((a, b) => a.localeCompare(b));
       let html = '<option value="ALL">Semua RS Jejaring</option>';
       sorted.forEach(name => {
-        html += `<option value="${name}">${name}</option>`;
+        html += `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
       });
       select.innerHTML = html;
       if (currentVal && Array.from(select.options).some(o => o.value === currentVal)) {
@@ -573,11 +980,9 @@
       ['all', 'complete', 'incomplete', 'pending'].forEach(tab => {
         const btn = document.getElementById('pipe-tab-' + tab);
         if (btn) {
-          if (tab === status) {
-            btn.className = 'px-3 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold';
-          } else {
-            btn.className = 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold';
-          }
+          btn.className = tab === status
+            ? 'px-3 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer'
+            : 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold cursor-pointer';
         }
       });
       applyDoctorFilters();
@@ -590,8 +995,6 @@
       if (p > totalPages) p = totalPages;
       doctorPagination.page = p;
       renderDoctorTable(currentFilteredDoctors, false);
-      const el = document.getElementById('doctorsDirectoryTableWrapper') || document.getElementById('doctorsDirectoryTableBody');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function setDoctorPageLimit(limit) {
@@ -630,21 +1033,12 @@
       const tgtPeng = Number(d.targetPengabdianCredits || reg.target_pengabdian_credits || 3.2);
       const pemb = Number(d.pembelajaranCredits || 0);
       const tgtPemb = Number(d.targetPembelajaranCredits || reg.target_pembelajaran_credits || 32.0);
-
-      let redWidth = 0;
-      let yellowWidth = 0;
-      if (!isComp) {
-        const tgt = Math.max(0.1, target);
-        redWidth = Math.min(100, Math.round((achieved / tgt) * 100));
-        yellowWidth = Math.min(100 - redWidth, Math.round((pending / tgt) * 100));
-      }
+      const pct = target > 0 ? Math.min(100, Math.round((achieved / target) * 100)) : 0;
 
       return {
         achieved,
         target,
-        redPercent: redWidth,
-        yellowPercent: yellowWidth,
-        isGreen: isComp,
+        pct,
         isComplete: isComp,
         pendingCredits: pending,
         pengabdian: { achieved: peng, target: tgtPeng },
@@ -652,6 +1046,381 @@
         pembelajaran: { achieved: pemb, target: tgtPemb },
         lastActivity: d.lastActivity || 'Baru saja'
       };
+    }
+
+    function selectWorkspaceDoctor(docId) {
+      selectedDoctorId = docId;
+      renderWorkspaceListOnly();
+      renderSelectedDoctorCanvas();
+    }
+
+    function renderWorkspaceListOnly() {
+      const container = document.getElementById('workspaceDoctorList');
+      if (!container) return;
+
+      const allDoctors = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
+      const start = (doctorPagination.page - 1) * doctorPagination.limit;
+      const end = Math.min(start + doctorPagination.limit, doctorPagination.total);
+      const pageDoctors = allDoctors.slice(start, end);
+
+      const wsRangeEl = document.getElementById('workspaceRangeLabel');
+      const wsTotalEl = document.getElementById('workspaceTotalLabel');
+      if (wsRangeEl) wsRangeEl.innerText = doctorPagination.total === 0 ? '0' : `${start + 1}–${end}`;
+      if (wsTotalEl) wsTotalEl.innerText = doctorPagination.total;
+
+      if (pageDoctors.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 px-4 text-center text-slate-400 text-xs">
+            Tidak ada dokter pada hasil filter saat ini.
+          </div>
+        `;
+      } else {
+        container.innerHTML = pageDoctors.map(d => {
+          const stats = calculateDoctorStats(d);
+          const isSelected = d.id === selectedDoctorId;
+          const ringColor = stats.isComplete
+            ? 'bg-slate-900 text-white'
+            : (stats.pct >= 75 ? 'bg-emerald-500 text-white' : (stats.pct >= 45 ? 'bg-amber-400 text-slate-900' : 'bg-rose-400 text-white'));
+
+          return `
+            <div onclick="selectWorkspaceDoctor('${escapeHtml(d.id)}')"
+              class="p-3.5 rounded-2xl border transition cursor-pointer ${isSelected
+                ? 'bg-gradient-to-br from-emerald-50 via-teal-50/60 to-amber-50/40 border-[#16b3ac] ring-2 ring-[#16b3ac]/25 shadow-xs'
+                : 'bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/70'}">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-full ${isSelected ? 'bg-[#16b3ac] text-white' : 'bg-slate-100 text-[#16b3ac] border border-slate-200'} font-black text-xs flex items-center justify-center shrink-0">
+                    ${escapeHtml(d.initials || 'DR')}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 text-xs truncate">${escapeHtml(d.name)}</div>
+                    <div class="text-[10px] text-slate-500 truncate">${escapeHtml(d.branch || '-')} &bull; ${escapeHtml(d.hospital || '-')}</div>
+                  </div>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); openDoctorDetail('${escapeHtml(d.id)}')" title="Buka Portofolio Penuh"
+                  class="w-7 h-7 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 cursor-pointer">
+                  <span class="material-symbols-outlined text-sm">open_in_new</span>
+                </button>
+              </div>
+              <div class="mt-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-black border ${stats.isComplete ? 'bg-emerald-50 text-[#16b3ac] border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">
+                    ${stats.isComplete ? 'Complete' : 'Incomplete'}
+                  </span>
+                  <span class="text-[10px] text-slate-400 font-mono">Thn ${d.currentYear || 5} &bull; ${formatNumberID(stats.achieved)} SKP</span>
+                </div>
+                <div class="w-8 h-8 rounded-full ${ringColor} font-mono font-black text-[11px] flex items-center justify-center shrink-0 shadow-2xs" title="${stats.pct}% tercapai">
+                  ${stats.pct}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderMedCredPaginationControls({
+        containerId: 'workspacePagination',
+        currentPage: doctorPagination.page,
+        totalPages: Math.max(1, Math.ceil(doctorPagination.total / doctorPagination.limit)),
+        totalItems: doctorPagination.total,
+        startIdx: doctorPagination.total === 0 ? 0 : start + 1,
+        endIdx: end,
+        itemLabel: 'dokter',
+        onPageChangeFn: 'changeDoctorPage',
+        onLimitChangeFn: 'setDoctorPageLimit',
+        currentLimit: doctorPagination.limit,
+        limits: [10, 25, 50]
+      });
+    }
+
+    function renderSelectedDoctorCanvas() {
+      const list = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
+      const doc = list.find(x => x.id === selectedDoctorId) || list[0] || null;
+      const emptyEl = document.getElementById('workspaceEmptyState');
+      const activeEl = document.getElementById('workspaceActiveContent');
+
+      if (!doc) {
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        if (activeEl) activeEl.classList.add('hidden');
+        return;
+      }
+
+      selectedDoctorId = doc.id;
+      if (emptyEl) emptyEl.classList.add('hidden');
+      if (activeEl) activeEl.classList.remove('hidden');
+
+      const stats = calculateDoctorStats(doc);
+      document.getElementById('wsAvatar').innerText = doc.initials || 'DR';
+      document.getElementById('wsDoctorName').innerText = doc.name;
+      document.getElementById('wsPogiId').innerText = doc.pogiId || '#POGI';
+      document.getElementById('wsSpec').innerText = doc.specialization || 'Spesialis Obstetri & Ginekologi';
+
+      const statusBadge = document.getElementById('wsStatusBadge');
+      statusBadge.innerText = stats.isComplete ? 'COMPLETE 160 SKP' : 'INCOMPLETE';
+      statusBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-black border ${stats.isComplete ? 'bg-emerald-50 text-[#16b3ac] border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`;
+
+      document.getElementById('wsMetaBranch').innerText = doc.branch || '-';
+      document.getElementById('wsMetaCycle').innerText = doc.currentYearLabel || 'Tahun ke-5';
+      document.getElementById('wsMetaSipExp').innerText = doc.sipExpiry || '-';
+      document.getElementById('wsMetaPic').innerText = doc.assignedTo || 'Belum Ditentukan';
+      document.getElementById('wsProcessSub').innerText = `${doc.currentYearLabel || 'Thn 5'} (${doc.remainingMonthsLabel || 'Aktif'})`;
+
+      // 5-Stage Compliance Stepper
+      const pelOk = stats.pelayanan.achieved >= stats.pelayanan.target;
+      const pembOk = stats.pembelajaran.achieved >= stats.pembelajaran.target;
+      const pengOk = stats.pengabdian.achieved >= stats.pengabdian.target;
+      const totOk = stats.achieved >= stats.target;
+      const steps = [
+        { label: 'Pembelajaran', done: pembOk, sub: `${formatNumberID(stats.pembelajaran.achieved)}/${formatNumberID(stats.pembelajaran.target)}` },
+        { label: 'Pelayanan', done: pelOk, sub: `${formatNumberID(stats.pelayanan.achieved)}/${formatNumberID(stats.pelayanan.target)}` },
+        { label: 'Pengabdian', done: pengOk, sub: `${formatNumberID(stats.pengabdian.achieved)}/${formatNumberID(stats.pengabdian.target)}` },
+        { label: 'Total 160 SKP', done: totOk, sub: `${formatNumberID(stats.achieved)}/${formatNumberID(stats.target)}` },
+        { label: 'Final & SIP', done: stats.isComplete, sub: stats.pendingCredits > 0 ? 'Pending Ada' : (stats.isComplete ? 'Siap SIP' : 'Verifikasi') },
+      ];
+      let firstOpenIdx = steps.findIndex(s => !s.done);
+      document.getElementById('wsProcessSteps').innerHTML = steps.map((st, idx) => {
+        const isCurrent = idx === firstOpenIdx;
+        const cls = st.done
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          : (isCurrent ? 'bg-teal-50/90 border-[#16b3ac] text-[#16b3ac] ring-1 ring-[#16b3ac]/30' : 'bg-slate-50 border-slate-200 text-slate-400');
+        const ic = st.done ? 'check_circle' : (isCurrent ? 'pending' : 'lock');
+        return `
+          <div class="px-2.5 py-1.5 rounded-xl border ${cls} flex items-center gap-1.5 min-w-0">
+            <span class="material-symbols-outlined text-sm shrink-0">${ic}</span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-[10px] truncate">${st.label}</div>
+              <div class="text-[9px] font-mono truncate opacity-85">${st.sub}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Profile & Contact Card
+      document.getElementById('wsCardStr').innerText = doc.strNumber || '-';
+      document.getElementById('wsCardSip').innerText = `${doc.sipNumber || '-'} (s.d. ${doc.sipExpiry || '-'})`;
+      document.getElementById('wsCardPhone').innerText = doc.phone || '-';
+      document.getElementById('wsCardEmail').innerText = doc.email || '-';
+
+      // Up Next Card
+      const gapPel = Math.max(0, stats.pelayanan.target - stats.pelayanan.achieved);
+      const gapPemb = Math.max(0, stats.pembelajaran.target - stats.pembelajaran.achieved);
+      const gapPeng = Math.max(0, stats.pengabdian.target - stats.pengabdian.achieved);
+      const gapTot = Math.max(0, stats.target - stats.achieved);
+
+      if (stats.pendingCredits > 0) {
+        document.getElementById('wsUpNextTitle').innerText = `Verifikasi ${formatNumberID(stats.pendingCredits)} SKP Tertunda`;
+        document.getElementById('wsUpNextDesc').innerText = `Terdapat dokumen SKP menunggu validasi admin POGI (${doc.assignedTo || 'PIC'}).`;
+      } else if (!stats.isComplete) {
+        const deficits = [];
+        if (gapPel > 0) deficits.push(`Pelayanan -${formatNumberID(gapPel.toFixed(1))}`);
+        if (gapPemb > 0) deficits.push(`Pembelajaran -${formatNumberID(gapPemb.toFixed(1))}`);
+        if (gapPeng > 0) deficits.push(`Pengabdian -${formatNumberID(gapPeng.toFixed(1))}`);
+        if (deficits.length === 0 && gapTot > 0) deficits.push(`Total -${formatNumberID(gapTot.toFixed(1))} SKP`);
+        document.getElementById('wsUpNextTitle').innerText = 'Lengkapi Kekurangan Ranah SKP';
+        document.getElementById('wsUpNextDesc').innerText = deficits.join(' • ') || 'Perlu pemenuhan bukti berkas SKP tambahan.';
+      } else {
+        document.getElementById('wsUpNextTitle').innerText = 'Kecukupan 160 SKP Memenuhi Syarat';
+        document.getElementById('wsUpNextDesc').innerText = 'Siap untuk penerbitan surat rekomendasi perpanjangan SIP POGI.';
+      }
+      document.getElementById('wsUpNextSipSub').innerText = `SIP ${doc.sipNumber || '-'} • Berlaku s.d. ${doc.sipExpiry || '-'}`;
+      document.getElementById('wsUpNextActSub').innerText = `Update terakhir: ${stats.lastActivity}`;
+
+      // Score Gauge Card
+      document.getElementById('wsGaugePct').innerText = `${stats.pct}%`;
+      document.getElementById('wsGaugeCredits').innerText = `${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP`;
+      const tier = stats.isComplete ? 'Grade A • Tuntas' : (stats.pct >= 75 ? 'Grade B • Hampir Tuntas' : 'Grade C • Follow-Up');
+      const tierPill = stats.isComplete ? 'Tuntas 160 SKP' : `Kurang ${formatNumberID(gapTot.toFixed(1))} SKP`;
+      document.getElementById('wsGaugeTier').innerText = tier;
+      document.getElementById('wsGaugeGradePill').innerText = tierPill;
+
+      document.getElementById('wsScoreBullets').innerHTML = [
+        { label: 'Pembelajaran (20–40%)', val: `${formatNumberID(stats.pembelajaran.achieved)} / ${formatNumberID(stats.pembelajaran.target)} SKP`, ok: pembOk },
+        { label: 'Pelayanan (60–80%)', val: `${formatNumberID(stats.pelayanan.achieved)} / ${formatNumberID(stats.pelayanan.target)} SKP`, ok: pelOk },
+        { label: 'Pengabdian (2–10%)', val: `${formatNumberID(stats.pengabdian.achieved)} / ${formatNumberID(stats.pengabdian.target)} SKP`, ok: pengOk },
+        { label: 'Pending Review', val: `${formatNumberID(stats.pendingCredits)} SKP`, ok: stats.pendingCredits <= 0 },
+      ].map(b => `
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 text-slate-600 truncate">
+            <span class="w-2 h-2 rounded-full ${b.ok ? 'bg-[#16b3ac]' : 'bg-amber-500'} shrink-0"></span>
+            <span class="truncate">${b.label}</span>
+          </span>
+          <span class="font-mono font-bold ${b.ok ? 'text-slate-900' : 'text-rose-700'} shrink-0">${b.val}</span>
+        </div>
+      `).join('');
+
+      // Bottom & Sub-tab Static Info
+      document.getElementById('wsBottomHospital').innerText = doc.hospital || '-';
+      document.getElementById('wsBottomBranch').innerText = doc.branch || '-';
+      document.getElementById('wsBottomProvince').innerText = doc.province || '-';
+      document.getElementById('wsBottomPeriod').innerText = `${doc.startDate || '-'} s.d. ${doc.endDate || '-'} (${doc.cyclePeriodLabel || ''})`;
+
+      // Tab 2: Komposisi 3 Ranah cards
+      const reg = window.ACTIVE_REGULATION_SETTINGS || {};
+      const domains = [
+        { title: '1. Pembelajaran', ach: stats.pembelajaran.achieved, min: stats.pembelajaran.target, max: Number(reg.max_pembelajaran_credits || 64), tone: 'emerald' },
+        { title: '2. Pelayanan', ach: stats.pelayanan.achieved, min: stats.pelayanan.target, max: Number(reg.max_pelayanan_credits || 128), tone: 'sky' },
+        { title: '3. Pengabdian', ach: stats.pengabdian.achieved, min: stats.pengabdian.target, max: Number(reg.max_pengabdian_credits || 16), tone: 'amber' },
+      ];
+      document.getElementById('wsDomainsDetailGrid').innerHTML = domains.map(dom => {
+        const pct = dom.min > 0 ? Math.min(100, Math.round((dom.ach / dom.min) * 100)) : 100;
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-slate-800">${dom.title}</span>
+              <span class="font-mono font-black text-${dom.tone}-700">${pct}%</span>
+            </div>
+            <div class="text-lg font-black font-mono text-slate-900">${formatNumberID(dom.ach)} <span class="text-xs font-semibold text-slate-400">/ min ${formatNumberID(dom.min)} SKP</span></div>
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-full bg-[#16b3ac] rounded-full" style="width:${pct}%"></div>
+            </div>
+            <div class="text-[10px] text-slate-500">Plafon maksimal: ${formatNumberID(dom.max)} SKP</div>
+          </div>
+        `;
+      }).join('');
+
+      // Tab 4: Network / Faskes Card
+      document.getElementById('wsNetworkDetailContainer').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Lokasi Praktik Utama</div>
+          <div class="font-black text-slate-900">${escapeHtml(doc.hospital || '-')}</div>
+          <div class="text-slate-600">${escapeHtml(doc.branch || '-')} &bull; ${escapeHtml(doc.province || '-')}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Identitas STR &amp; SIP Aktif</div>
+          <div class="font-mono font-bold text-slate-900">STR: ${escapeHtml(doc.strNumber || '-')}</div>
+          <div class="font-mono text-slate-700">SIP: ${escapeHtml(doc.sipNumber || '-')} (s.d. ${escapeHtml(doc.sipExpiry || '-')})</div>
+        </div>
+      `;
+
+      loadWorkspaceLazyData(doc.id);
+    }
+
+    async function loadWorkspaceLazyData(docId, force = false) {
+      if (!docId) return;
+      if (!force && workspaceCache[docId]) {
+        applyWorkspaceRemoteData(docId, workspaceCache[docId]);
+        return;
+      }
+
+      document.getElementById('wsMiniTimeline').innerHTML = '<div class="text-slate-400 py-3 text-center">Memuat riwayat SKP...</div>';
+      document.getElementById('wsPeersList').innerHTML = '<div class="text-slate-400 py-3 text-center">Memuat rekan cabang...</div>';
+
+      try {
+        const res = await fetch(`/doctors/${encodeURIComponent(docId)}/workspace`, {
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        workspaceCache[docId] = data;
+        if (selectedDoctorId === docId) {
+          applyWorkspaceRemoteData(docId, data);
+        }
+      } catch (err) {
+        if (selectedDoctorId === docId) {
+          document.getElementById('wsMiniTimeline').innerHTML = '<div class="text-slate-400 py-3 text-center">Riwayat SKP tersedia di Portofolio Lengkap.</div>';
+          document.getElementById('wsPeersList').innerHTML = '<div class="text-slate-400 py-3 text-center">Data rekan cabang tidak tersedia.</div>';
+        }
+      }
+    }
+
+    function applyWorkspaceRemoteData(docId, data) {
+      const entries = Array.isArray(data.entries) ? data.entries : [];
+      const docs = Array.isArray(data.documents) ? data.documents : [];
+      const peers = Array.isArray(data.peers) ? data.peers : [];
+      const sipApp = data.sip_application || null;
+
+      const miniEl = document.getElementById('wsMiniTimeline');
+      if (miniEl) {
+        miniEl.innerHTML = entries.length === 0
+          ? '<div class="text-slate-400 py-3 text-center">Belum ada catatan aktivitas SKP.</div>'
+          : entries.slice(0, 3).map(e => `
+              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-800 truncate">${escapeHtml(e.title)}</div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(e.domain)} &bull; ${escapeHtml(e.date)}</div>
+                </div>
+                <span class="font-mono font-black ${e.status === 'DONE' ? 'text-[#16b3ac]' : 'text-amber-600'} shrink-0">+${formatNumberID(e.credit)}</span>
+              </div>
+            `).join('');
+      }
+
+      const peersEl = document.getElementById('wsPeersList');
+      if (peersEl) {
+        const sipHtml = sipApp
+          ? `<div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200/80 mb-2">
+               <div class="text-[10px] font-black text-[#16b3ac]">Pengajuan SIP: ${escapeHtml(sipApp.code)}</div>
+               <div class="text-[10px] text-slate-600">Tahap: <strong>${escapeHtml(sipApp.stage)}</strong> (${escapeHtml(sipApp.updated_at)})</div>
+             </div>`
+          : '';
+        peersEl.innerHTML = sipHtml + (peers.length === 0
+          ? '<div class="text-slate-400 py-2 text-center">Belum ada anggota lain di cabang yang sama.</div>'
+          : peers.slice(0, 3).map(p => `
+              <div onclick="selectWorkspaceDoctor('${escapeHtml(p.id)}')" class="p-2 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200/70 flex items-center justify-between gap-2 cursor-pointer transition">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-800 truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${escapeHtml(p.hospital)}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${p.status === 'COMPLETE' ? 'bg-emerald-50 text-[#16b3ac]' : 'bg-slate-200 text-slate-700'} shrink-0">${escapeHtml(p.status)}</span>
+              </div>
+            `).join(''));
+      }
+
+      const fullTimelineEl = document.getElementById('wsFullTimelineContainer');
+      if (fullTimelineEl) {
+        const entriesHtml = entries.length === 0
+          ? '<div class="text-slate-400">Belum ada logbook SKP.</div>'
+          : entries.map(e => `
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 truncate">${escapeHtml(e.title)}</div>
+                  <div class="text-[10px] text-slate-500">${escapeHtml(e.domain)} &bull; ${escapeHtml(e.date)} &bull; ${escapeHtml(e.status)}</div>
+                </div>
+                <span class="font-mono font-black text-[#16b3ac] shrink-0">+${formatNumberID(e.credit)} SKP</span>
+              </div>
+            `).join('');
+
+        const docsHtml = docs.length === 0
+          ? '<div class="text-slate-400">Belum ada berkas Google Drive terunggah.</div>'
+          : docs.map(d => `
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 truncate">${escapeHtml(d.file_name)}</div>
+                  <div class="text-[10px] text-slate-500">Diunggah: ${escapeHtml(d.uploaded_at)} &bull; ${escapeHtml(d.sync_status)}</div>
+                </div>
+                <a href="${escapeHtml(d.drive_url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#16b3ac] font-bold text-[10px] shrink-0 hover:bg-emerald-50">Drive &rarr;</a>
+              </div>
+            `).join('');
+
+        fullTimelineEl.innerHTML = `
+          <div class="space-y-2">
+            <div class="font-black text-slate-700 uppercase text-[10px]">Logbook Kegiatan SKP (${entries.length})</div>
+            ${entriesHtml}
+          </div>
+          <div class="space-y-2">
+            <div class="font-black text-slate-700 uppercase text-[10px]">Repositori Berkas Cloud (${docs.length})</div>
+            ${docsHtml}
+          </div>
+        `;
+      }
+    }
+
+    function refreshSelectedWorkspace() {
+      if (selectedDoctorId) {
+        loadWorkspaceLazyData(selectedDoctorId, true);
+        if (typeof showToast === 'function') showToast('Data dokter disegarkan dari database live.', 'info');
+      }
+    }
+
+    function openSelectedDoctorFullDetail() {
+      if (selectedDoctorId) openDoctorDetail(selectedDoctorId);
+    }
+
+    function openSelectedDoctorVerifyModal() {
+      if (selectedDoctorId) openDoctorDetailModal(selectedDoctorId);
+    }
+
+    function sendSelectedDoctorReminder(channel) {
+      sendDoctorReminder(channel);
     }
 
     function renderDoctorTable(customList, resetPage = true) {
@@ -668,32 +1437,21 @@
       const end = Math.min(start + doctorPagination.limit, doctorPagination.total);
       const pageDoctors = allDoctors.slice(start, end);
 
+      const headingTotalCount = document.getElementById('headingTotalCount');
+      if (headingTotalCount) headingTotalCount.innerText = `${doctorPagination.total} Terdaftar`;
+
+      // Pastikan selectedDoctorId selalu valid dalam daftar terfilter
+      if (pageDoctors.length > 0 && !pageDoctors.some(d => d.id === selectedDoctorId)) {
+        selectedDoctorId = pageDoctors[0].id;
+      }
+
+      // Render Master-Detail Workspace View
+      renderWorkspaceListOnly();
+      renderSelectedDoctorCanvas();
+
+      // Render Classic Table View & Mobile Cards
       const tbody = document.getElementById('doctorsDirectoryTableBody') || document.getElementById('doctorsTableBody');
       const mobileContainer = document.getElementById('doctorsDirectoryMobileCards');
-      
-      const filterSummaryRange = document.getElementById('filterSummaryRange');
-      const filterSummaryTotal = document.getElementById('filterSummaryTotal');
-      const headingTotalCount = document.getElementById('headingTotalCount');
-      const doctorFilteredCount = document.getElementById('doctorFilteredCount');
-      const doctorTotalFilteredCount = document.getElementById('doctorTotalFilteredCount');
-      if (filterSummaryRange) filterSummaryRange.innerText = (doctorPagination.total === 0 ? '0' : `${start + 1} — ${end}`);
-      if (filterSummaryTotal) filterSummaryTotal.innerText = doctorPagination.total;
-      if (headingTotalCount) headingTotalCount.innerText = `${doctorPagination.total} Terdaftar`;
-      if (doctorFilteredCount) doctorFilteredCount.innerText = pageDoctors.length;
-      if (doctorTotalFilteredCount) doctorTotalFilteredCount.innerText = doctorPagination.total;
-
-      const qVal = document.getElementById('quarterFilter') ? document.getElementById('quarterFilter').value : 'ALL';
-      const yVal = document.getElementById('yearFilter') ? document.getElementById('yearFilter').value : 'ALL';
-      let activePeriod = 'Q4 2026';
-      if (qVal === 'ALL' && yVal === 'ALL') {
-        activePeriod = 'Q4 2026';
-      } else if (qVal === 'ALL' && yVal !== 'ALL') {
-        activePeriod = yVal;
-      } else if (qVal !== 'ALL' && yVal === 'ALL') {
-        activePeriod = `${qVal} 2026`;
-      } else {
-        activePeriod = `${qVal} ${yVal}`;
-      }
 
       if (pageDoctors.length === 0) {
         if (tbody) {
@@ -705,172 +1463,71 @@
                     <span class="material-symbols-outlined text-2xl">person_off</span>
                   </div>
                   <div class="font-bold text-sm text-slate-800">Tidak Ada Data Dokter</div>
-                  <p class="text-xs text-slate-500 leading-relaxed">
-                    Tidak ditemukan dokter yang sesuai dengan kriteria filter atau pencarian saat ini.
-                  </p>
-                  <button type="button" onclick="openAddDoctorModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
-                    <span class="material-symbols-outlined text-sm">person_add</span>
-                    <span>Tambah Dokter Baru</span>
-                  </button>
+                  <p class="text-xs text-slate-500 leading-relaxed">Tidak ditemukan dokter yang sesuai dengan kriteria filter atau pencarian saat ini.</p>
                 </div>
               </td>
             </tr>
           `;
         }
         if (mobileContainer) {
-          mobileContainer.innerHTML = `
-            <div class="py-12 px-4 text-center">
-              <div class="flex flex-col items-center justify-center gap-2.5 max-w-xs mx-auto">
-                <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 flex items-center justify-center shadow-2xs">
-                  <span class="material-symbols-outlined text-xl">person_off</span>
-                </div>
-                <div class="font-bold text-xs text-slate-800">Tidak Ada Data Dokter</div>
-                <p class="text-[11px] text-slate-500">Tidak ada dokter yang cocok dengan filter saat ini.</p>
-                <button type="button" onclick="openAddDoctorModal()" class="mt-1 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1 shadow-2xs cursor-pointer rbac-write">
-                  <span class="material-symbols-outlined text-xs">person_add</span>
-                  <span>Tambah Dokter Baru</span>
-                </button>
-              </div>
-            </div>
-          `;
+          mobileContainer.innerHTML = `<div class="py-8 px-4 text-center text-xs text-slate-500">Tidak Ada Data Dokter</div>`;
         }
       } else {
-        // Desktop / Tablet Rows (9 Kolom sesuai referensi gambar)
         if (tbody) {
           tbody.innerHTML = pageDoctors.map(d => {
             const stats = calculateDoctorStats(d);
-            const redWidth = stats.redPercent;
-            const yellowWidth = stats.yellowPercent;
             const pendingVal = stats.pendingCredits;
             const lastAct = stats.lastActivity;
-
             return `
               <tr class="hover:bg-slate-50/90 transition cursor-pointer" onclick="openDoctorDetail('${d.id}')">
-                <!-- 1. Name -->
                 <td class="py-3 px-4">
-                  <div class="font-bold text-slate-900 text-xs">${d.name}</div>
+                  <div class="font-bold text-slate-900 text-xs">${escapeHtml(d.name)}</div>
                   <div class="text-[10px] text-slate-400 font-mono mt-0.5 flex items-center gap-1.5">
-                    <span>STR: ${d.strNumber || '-'}</span>
+                    <span>STR: ${escapeHtml(d.strNumber || '-')}</span>
                     <span class="text-slate-300">&bull;</span>
-                    <span class="text-indigo-600 font-semibold font-sans" title="PIC Admin Binaan">PIC: ${d.assignedTo || 'Belum Ditentukan'}</span>
+                    <span class="text-indigo-600 font-semibold font-sans">PIC: ${escapeHtml(d.assignedTo || 'Belum Ditentukan')}</span>
                   </div>
                 </td>
-                <!-- 2. SKP -->
                 <td class="py-3 px-4">
-                  <div class="text-xs font-semibold text-slate-800">
-                    ${formatNumberID(stats.achieved)} <span class="text-slate-400 font-normal">/</span> ${formatNumberID(stats.target)}
-                  </div>
+                  <div class="text-xs font-semibold text-slate-800">${formatNumberID(stats.achieved)} <span class="text-slate-400 font-normal">/</span> ${formatNumberID(stats.target)}</div>
                 </td>
-                <!-- 3. Pending -->
-                <td class="py-3 px-4">
-                  ${pendingVal > 0
-                    ? `<span class="text-amber-500 font-bold">${formatNumberID(pendingVal)}</span>`
-                    : `<span class="text-slate-400">—</span>`
-                  }
-                </td>
-                <!-- 4. Tahun Berjalan -->
+                <td class="py-3 px-4">${pendingVal > 0 ? `<span class="text-amber-500 font-bold">${formatNumberID(pendingVal)}</span>` : `<span class="text-slate-400">—</span>`}</td>
                 <td class="py-3 px-4 text-center">
-                  <div class="inline-flex flex-col items-center">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-tight ${
-                      (d.currentYear || 5) >= 5 
-                        ? 'bg-purple-50 text-purple-700 border border-purple-200' 
-                        : 'bg-sky-50 text-sky-700 border border-sky-200'
-                    }">
-                      <span class="w-1.5 h-1.5 rounded-full ${(d.currentYear || 5) >= 5 ? 'bg-purple-500' : 'bg-sky-500'}"></span>
-                      <span>Tahun ke-${d.currentYear || 5}</span>
-                    </span>
-                    <span class="text-[9px] font-mono text-slate-400 mt-0.5">${d.cyclePeriodLabel || 'Siklus 5 Thn'}</span>
-                  </div>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-tight ${(d.currentYear || 5) >= 5 ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-sky-50 text-sky-700 border border-sky-200'}">
+                    <span>Tahun ke-${d.currentYear || 5}</span>
+                  </span>
                 </td>
-                <!-- 5. Pengabdian -->
-                <td class="py-3 px-4">
-                  ${renderDomainCell(stats.pengabdian.achieved, stats.pengabdian.target)}
-                </td>
-                <!-- 5. Pelayanan -->
-                <td class="py-3 px-4">
-                  ${renderDomainCell(stats.pelayanan.achieved, stats.pelayanan.target)}
-                </td>
-                <!-- 6. Pembelajaran -->
-                <td class="py-3 px-4">
-                  ${renderDomainCell(stats.pembelajaran.achieved, stats.pembelajaran.target)}
-                </td>
-                <!-- 7. Status -->
+                <td class="py-3 px-4">${renderDomainCell(stats.pengabdian.achieved, stats.pengabdian.target)}</td>
+                <td class="py-3 px-4">${renderDomainCell(stats.pelayanan.achieved, stats.pelayanan.target)}</td>
+                <td class="py-3 px-4">${renderDomainCell(stats.pembelajaran.achieved, stats.pembelajaran.target)}</td>
                 <td class="py-3 px-4 text-center">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${stats.isComplete ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
                     ${stats.isComplete ? 'Complete' : 'Incomplete'}
                   </span>
                 </td>
-                <!-- 8. Last Activity -->
-                <td class="py-3 px-4 text-slate-600 text-xs">
-                  ${lastAct}
-                </td>
-                <!-- 9. Aksi -->
+                <td class="py-3 px-4 text-slate-600 text-xs">${escapeHtml(lastAct)}</td>
                 <td class="py-3 px-4 text-center">
-                  <button type="button" onclick="event.stopPropagation(); openDoctorDetail('${d.id}')" title="Detail Dokter" class="text-slate-400 hover:text-slate-700 font-extrabold text-base tracking-widest px-2 py-1 rounded hover:bg-slate-100 transition">
-                    &hellip;
-                  </button>
+                  <button type="button" onclick="event.stopPropagation(); openDoctorDetail('${d.id}')" title="Detail Dokter" class="text-slate-400 hover:text-slate-700 font-extrabold text-base tracking-widest px-2 py-1 rounded hover:bg-slate-100 transition">&hellip;</button>
                 </td>
               </tr>
             `;
           }).join('');
         }
-
-        // Mobile Touch Cards (< md)
         if (mobileContainer) {
           mobileContainer.innerHTML = pageDoctors.map(d => {
             const stats = calculateDoctorStats(d);
-            const pendingVal = stats.pendingCredits;
-            const lastAct = stats.lastActivity;
-
             return `
-              <div onclick="openDoctorDetail('${d.id}')" class="p-3.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs space-y-3 cursor-pointer hover:border-emerald-300 transition">
+              <div onclick="openDoctorDetail('${d.id}')" class="p-3.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs space-y-2 cursor-pointer">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <div class="font-bold text-slate-900 text-xs leading-snug">${d.name}</div>
-                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">STR: ${d.strNumber || '-'}</div>
+                    <div class="font-bold text-slate-900 text-xs">${escapeHtml(d.name)}</div>
+                    <div class="text-[10px] text-slate-400 font-mono">STR: ${escapeHtml(d.strNumber || '-')}</div>
                   </div>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${stats.isComplete ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'} shrink-0">
-                    ${stats.isComplete ? 'Complete' : 'Incomplete'}
-                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stats.isComplete ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${stats.isComplete ? 'Complete' : 'Incomplete'}</span>
                 </div>
-
-                <!-- Domain Credits Grid -->
-                <div class="grid grid-cols-3 gap-2 p-2 rounded-lg bg-slate-50 border border-slate-100 text-[11px]">
-                  <div>
-                    <span class="block text-[9px] text-slate-400 uppercase font-bold">Pengabdian</span>
-                    ${renderDomainCell(stats.pengabdian.achieved, stats.pengabdian.target)}
-                  </div>
-                  <div>
-                    <span class="block text-[9px] text-slate-400 uppercase font-bold">Pelayanan</span>
-                    ${renderDomainCell(stats.pelayanan.achieved, stats.pelayanan.target)}
-                  </div>
-                  <div>
-                    <span class="block text-[9px] text-slate-400 uppercase font-bold">Pembelajaran</span>
-                    ${renderDomainCell(stats.pembelajaran.achieved, stats.pembelajaran.target)}
-                  </div>
-                </div>
-
-                <!-- SKP, Pending & Tahun Berjalan -->
-                <div class="flex items-center justify-between text-xs pt-1">
-                  <div>
-                    <span class="text-[10px] text-slate-400">SKP:</span>
-                    <span class="font-bold text-slate-800 ml-1">${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)}</span>
-                  </div>
-                  <div class="flex items-center gap-2.5">
-                    <div>
-                      <span class="text-[10px] text-slate-400">Tahun:</span>
-                      <span class="font-bold text-slate-700 ml-1">Ke-${d.currentYear || 5}</span>
-                    </div>
-                    <div>
-                      <span class="text-[10px] text-slate-400">Pending:</span>
-                      <span class="font-bold text-amber-500 ml-1">${pendingVal > 0 ? formatNumberID(pendingVal) : '—'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="text-[10px] text-slate-400 pt-1 border-t border-slate-100 flex items-center justify-between">
-                  <span>Last Activity: ${lastAct}</span>
-                  <span class="text-emerald-700 font-bold flex items-center gap-0.5">Detail &rarr;</span>
+                <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                  <span class="font-bold text-slate-800">${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP</span>
+                  <span class="text-emerald-700 font-bold">Detail &rarr;</span>
                 </div>
               </div>
             `;
@@ -878,7 +1535,6 @@
         }
       }
 
-      // Render Pagination
       renderMedCredPaginationControls({
         containerId: 'doctorsDirectoryPagination',
         currentPage: doctorPagination.page,
@@ -899,47 +1555,9 @@
       const prov = document.getElementById('provinceFilter') ? document.getElementById('provinceFilter').value : 'ALL';
       const inst = document.getElementById('institutionFilter') ? document.getElementById('institutionFilter').value : 'ALL';
       const status = document.getElementById('statusFilter') ? document.getElementById('statusFilter').value : 'ALL';
-      const qVal = document.getElementById('quarterFilter') ? document.getElementById('quarterFilter').value : 'ALL';
-      const yVal = document.getElementById('yearFilter') ? document.getElementById('yearFilter').value : 'ALL';
-      let activePeriod = 'Q4 2026';
-      if (qVal === 'ALL' && yVal === 'ALL') {
-        activePeriod = 'Q4 2026';
-      } else if (qVal === 'ALL' && yVal !== 'ALL') {
-        activePeriod = yVal;
-      } else if (qVal !== 'ALL' && yVal === 'ALL') {
-        activePeriod = `${qVal} 2026`;
-      } else {
-        activePeriod = `${qVal} ${yVal}`;
-      }
 
       let list = [...(LIVE_DATABASE_DOCTORS || [])];
 
-      const currentUser = (typeof PogiStore !== 'undefined') ? PogiStore.getCurrentUser() : null;
-      if (currentUser && currentUser.role === 'ADMIN_CABANG' && currentUser.branch && currentUser.branch !== 'Nasional') {
-        const provFilter = document.getElementById('provinceFilter');
-        if (provFilter) {
-          provFilter.value = currentUser.branch;
-          provFilter.setAttribute('disabled', 'true');
-        }
-        const headCount = document.getElementById('headingTotalCount');
-        if (headCount) {
-          headCount.innerText = `${list.length} Terdaftar (Cabang ${currentUser.branch})`;
-        }
-      } else if (currentUser && (currentUser.role === 'DOKTER' || currentUser.role === 'USER/DOKTER' || currentUser.role === 'USER')) {
-        const provFilter = document.getElementById('provinceFilter');
-        if (provFilter) provFilter.setAttribute('disabled', 'true');
-        const headCount = document.getElementById('headingTotalCount');
-        if (headCount) {
-          headCount.innerText = `1 Dokter (Portofolio Mandiri Saya)`;
-        }
-      } else if (currentUser && (currentUser.role === 'ADMIN_PUSAT' || currentUser.role === 'ADMIN PUSAT')) {
-        const headCount = document.getElementById('headingTotalCount');
-        if (headCount) {
-          headCount.innerText = `${list.length} Terdaftar (Mode Audit Nasional)`;
-        }
-      }
-
-      // Pipeline status filter
       if (currentPipelineFilter === 'complete') {
         list = list.filter(d => (d.status === 'Complete' || d.status === 'COMPLETE' || d.rawStatus === 'COMPLETE'));
       } else if (currentPipelineFilter === 'incomplete') {
@@ -948,7 +1566,6 @@
         list = list.filter(d => Number(d.pendingCredits || 0) > 0);
       }
 
-      // Toolbar filters
       if (q) {
         list = list.filter(d =>
           d.name.toLowerCase().includes(q) ||
@@ -994,13 +1611,21 @@
       if (window.jQuery && $.fn.select2) {
         $('#quarterFilter, #yearFilter, #statusFilter, #institutionFilter, #provinceFilter').trigger('change.select2');
       }
-      currentPipelineFilter = 'all';
       setDoctorStatusPipeline('all');
     }
 
     function exportDoctorsPdf() {
-      if (typeof window.PogiPdfExporter !== 'undefined') {
+      if (typeof window.PogiPdfExporter !== 'undefined' && typeof window.exportDoctorsPdf === 'function' && exportDoctorsPdf !== window.exportDoctorsPdf) {
         window.exportDoctorsPdf(currentFilteredDoctors);
+      } else if (typeof PogiPdfExporter !== 'undefined') {
+        const list = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
+        PogiPdfExporter.printDocument({
+          title: 'Direktori Kecukupan SKP Anggota POGI',
+          subtitle: 'Standar 160 SKP / 5 Tahun (KMK 1111/2026)',
+          orientation: 'landscape',
+          columns: ['Nama Dokter', 'Cabang POGI', 'RS Jejaring', 'Capaian SKP', 'Pembelajaran', 'Pelayanan', 'Pengabdian', 'Status'],
+          rows: list.map(d => [d.name, d.branch, d.hospital, `${d.achievedCredits} / ${d.targetCredits}`, d.pembelajaranCredits, d.pelayananCredits, d.pengabdianCredits, d.status]),
+        });
       }
     }
     const exportDoctorsCsv = exportDoctorsPdf;
@@ -1159,7 +1784,6 @@
         return;
       }
 
-      // Format Telepon: Numbers starting with 0 are saved as +62
       if (phone.startsWith('0')) {
         phone = '+62' + phone.substring(1);
       } else if (phone && !phone.startsWith('+')) {
@@ -1174,14 +1798,14 @@
       const periodLabel = `${periodStart} - ${periodEnd}`;
 
       const payload = {
-        name: name,
-        str: str,
-        phone: phone,
+        name,
+        str,
+        phone,
         province: prov,
         institution: inst,
         assigned_to: assignedTo,
-        email: email,
-        status: status,
+        email,
+        status,
         period_start: periodStart,
         period_end: periodEnd,
         plataran_sehat_username: lmsUser,
@@ -1205,24 +1829,24 @@
             id: created.id,
             pogiId: created.pogiId,
             name: created.name,
-            initials: initials,
+            initials,
             nik: created.nik || created.strNumber || str,
             strNumber: created.strNumber || str,
             sipNumber: created.sipNumber || '-',
+            sipExpiry: '-',
             province: created.province || prov,
             hospital: created.hospital || inst,
             institution: created.hospital || inst,
-            phone: phone,
+            branch: created.branch || prov,
+            phone,
             assignedTo: created.assignedTo || assignedTo,
             status: 'Incomplete',
             rawStatus: 'INCOMPLETE',
-            validUntilLabel: 'Siklus 5 Thn: Habis ' + endYear,
-            avatar: initials,
             lastActivity: 'Baru didaftarkan (Live Database)',
-            periodLabel: periodLabel,
+            periodLabel,
             currentYear: 1,
             currentYearLabel: 'Tahun ke-1',
-            cyclePeriodLabel: new Date().getFullYear() + '–' + (new Date().getFullYear() + 5),
+            cyclePeriodLabel: new Date().getFullYear() + '–' + endYear,
             achievedCredits: 0,
             targetCredits: 160,
             pendingCredits: 0,
@@ -1240,6 +1864,7 @@
             LIVE_DATABASE_DOCTORS.unshift(newDocItem);
           }
 
+          selectedDoctorId = created.id;
           closeAddDoctorModal();
           applyDoctorFilters();
           showToast('Dokter baru ' + name + ' berhasil didaftarkan ke sistem & database!', 'success');
@@ -1252,9 +1877,6 @@
       });
     }
 
-    // -------------------------------------------------------------
-    // WA BLAST MASSAL (Terhubung ke /dashboard/send-follow-up)
-    // -------------------------------------------------------------
     function openWaBlastModal() {
       const sel = document.getElementById('waBlastTargetSelect');
       if (sel && sel.options.length <= 2 && typeof LIVE_SERVER_PROVINCES !== 'undefined') {

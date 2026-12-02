@@ -68,6 +68,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
 
     // 2.4 Portofolio Detail Dokter & Mutasi Data Live
+    Route::get('/doctors/{id}/workspace', [DoctorController::class, 'workspaceSummary'])
+        ->name('doctors.workspace')
+        ->middleware(['role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG', 'branch.scope']);
     Route::get('/doctor-detail', [DoctorController::class, 'show'])
         ->name('doctors.show')
         ->middleware(['role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG,USER_DOKTER,DOKTER', 'branch.scope']);

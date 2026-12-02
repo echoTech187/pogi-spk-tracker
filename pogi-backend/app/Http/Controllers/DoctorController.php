@@ -1436,4 +1436,112 @@ class DoctorController extends Controller
             ],
         ]);
     }
+
+    /**
+     * Ringkasan cepat timeline SKP, berkas cloud, status SIP, & rekan cabang
+     * untuk panel kanan Master-Detail di halaman Direktori Dokter.
+     */
+    public function workspaceSummary(Request $request, string $id): JsonResponse
+    {
+        $user = $request->user();
+        $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+
+        $doctor = DB::table('doctors')
+            ->where('id', $id)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!$doctor) {
+            return response()->json(['success' => false, 'message' => 'Dokter tidak ditemukan.'], 404);
+        }
+
+        if ($roleStr === 'ADMIN_CABANG' && $doctor->branch_id !== $user->branch_id) {
+            return response()->json(['success' => false, 'message' => 'Akses cabang ditolak.'], 403);
+        }
+        if ($roleStr === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
+            return response()->json(['success' => false, 'message' => 'Akses PIC binaan ditolak.'], 403);
+        }
+
+        $entries = DB::table('skp_entries')
+            ->leftJoin('event_categories', 'skp_entries.category_id', '=', 'event_categories.id')
+            ->where('skp_entries.doctor_id', $id)
+            ->select(
+                'skp_entries.id',
+                'skp_entries.title',
+                'skp_entries.credit_amount',
+                'skp_entries.status',
+                'skp_entries.activity_date',
+                'event_categories.domain'
+            )
+            ->orderByDesc('skp_entries.activity_date')
+            ->orderByDesc('skp_entries.created_at')
+            ->limit(8)
+            ->get()
+            ->map(fn($e) => [
+                'id' => $e->id,
+                'title' => $e->title,
+                'credit' => (float) $e->credit_amount,
+                'status' => $e->status,
+                'domain' => $e->domain ?: 'PEMBELAJARAN',
+                'date' => $e->activity_date ? Carbon::parse($e->activity_date)->format('d M Y') : '-',
+            ]);
+
+        $documents = DB::table('doctor_documents')
+            ->where('doctor_id', $id)
+            ->whereNull('deleted_at')
+            ->select('id', 'file_name', 'google_drive_url', 'is_verified', 'created_at')
+            ->orderByDesc('created_at')
+            ->limit(6)
+            ->get()
+            ->map(fn($d) => [
+                'id' => $d->id,
+                'file_name' => $d->file_name,
+                'drive_url' => $d->google_drive_url,
+                'sync_status' => $d->is_verified ? 'TERVERIFIKASI' : 'MENUNGGU VERIFIKASI',
+                'uploaded_at' => $d->created_at ? Carbon::parse($d->created_at)->format('d M Y') : '-',
+            ]);
+
+        $latestSipApp = DB::table('sip_applications')
+            ->where('doctor_id', $id)
+            ->orderByDesc('updated_at')
+            ->first();
+
+        $peersQuery = DB::table('doctors')
+            ->leftJoin('institutions', 'doctors.primary_institution_id', '=', 'institutions.id')
+            ->whereNull('doctors.deleted_at')
+            ->where('doctors.id', '!=', $id);
+
+        if ($doctor->branch_id) {
+            $peersQuery->where('doctors.branch_id', $doctor->branch_id);
+        } elseif ($doctor->province_id) {
+            $peersQuery->where('doctors.province_id', $doctor->province_id);
+        }
+
+        $peers = $peersQuery
+            ->select('doctors.id', 'doctors.full_name', 'doctors.status', 'institutions.name as hospital')
+            ->orderBy('doctors.full_name')
+            ->limit(4)
+            ->get()
+            ->map(fn($p) => [
+                'id' => $p->id,
+                'name' => $p->full_name,
+                'status' => $p->status,
+                'hospital' => $p->hospital ?: 'RS Jejaring POGI',
+            ]);
+
+        return response()->json([
+            'success' => true,
+            'doctor_id' => $id,
+            'entries' => $entries,
+            'documents' => $documents,
+            'sip_application' => $latestSipApp ? [
+                'code' => $latestSipApp->application_code,
+                'stage' => $latestSipApp->stage,
+                'type' => $latestSipApp->application_type,
+                'recommendation_number' => $latestSipApp->recommendation_letter_number,
+                'updated_at' => $latestSipApp->updated_at ? Carbon::parse($latestSipApp->updated_at)->format('d M Y') : '-',
+            ] : null,
+            'peers' => $peers,
+        ]);
+    }
 }

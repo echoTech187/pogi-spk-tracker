@@ -167,7 +167,19 @@ class LiveDatabaseSsrTest extends TestCase
             ->assertViewHas('metrics')
             ->assertViewHas('provinces')
             ->assertViewHas('institutions')
+            ->assertSee('doctorsWorkspaceMode', false)
+            ->assertSee('workspaceDetailPane', false)
+            ->assertSee('wsProcessSteps', false)
             ->assertSee("params.get('province')", false)
             ->assertSee('d.province.trim().toLowerCase() === provNorm', false);
+
+        $firstDoc = collect($response->viewData('doctors'))->first();
+        if ($firstDoc) {
+            $this->actingAs($superAdmin)
+                ->getJson("/doctors/{$firstDoc['id']}/workspace")
+                ->assertStatus(200)
+                ->assertJsonPath('success', true)
+                ->assertJsonStructure(['entries', 'documents', 'peers']);
+        }
     }
 }
