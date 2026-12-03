@@ -83,7 +83,8 @@ class DoctorPortalLoginTest extends TestCase
             $this->get('/portal/documents')
                 ->assertStatus(200)
                 ->assertSee('Berkas &amp; Bukti SKP Saya', false)
-                ->assertSee('Unggah Bukti SKP (Google Drive)');
+                ->assertSee('Mode Hanya-Lihat')
+                ->assertDontSee('Unggah Bukti SKP (Google Drive)');
 
             $this->get('/portal/deficits')
                 ->assertStatus(200)
@@ -106,31 +107,17 @@ class DoctorPortalLoginTest extends TestCase
                 'created_at' => Carbon::now(),
             ]);
 
-            // Doctor sees Card Grid & Daftar Kegiatan CTA on /events and can self-register
+            // Doctor sees Card Grid in read-only mode (without Daftar Kegiatan button) and POST /events/{id}/register is 403
             $eventsRes = $this->get('/events');
             $eventsRes->assertStatus(200)
                 ->assertSee('eventsDoctorCardsGrid', false)
-                ->assertSee('Daftar Kegiatan');
+                ->assertSee('Katalog Aktif (Hanya-Lihat)')
+                ->assertDontSee('Daftar Kegiatan');
 
             $sampleEvent = DB::table('skp_events')->where('id', $sampleEventId)->first();
             if ($sampleEvent) {
-                $regRes = $this->postJson('/events/' . $sampleEvent->id . '/register');
-                $regRes->assertStatus(200)
-                    ->assertJsonPath('success', true)
-                    ->assertJsonPath('already_registered', false)
-                    ->assertJsonPath('status', 'NOT_SUBMITTED');
-
-                $this->assertDatabaseHas('skp_entries', [
-                    'doctor_id' => $docId,
-                    'event_id'  => $sampleEvent->id,
-                    'status'    => 'NOT_SUBMITTED',
-                ]);
-
-                // Idempotent second registration
-                $repeatRes = $this->postJson('/events/' . $sampleEvent->id . '/register');
-                $repeatRes->assertStatus(200)
-                    ->assertJsonPath('success', true)
-                    ->assertJsonPath('already_registered', true);
+                $this->postJson('/events/' . $sampleEvent->id . '/register')
+                    ->assertStatus(403);
             }
 
             $this->get('/dashboard')->assertStatus(403);
@@ -145,12 +132,12 @@ class DoctorPortalLoginTest extends TestCase
             $logoutRes->assertRedirect(route('doctor.login'));
             $this->assertGuest();
 
-            // Admin (B2B) viewing /events must see the registered doctor in participants
+            // Admin (B2B) viewing /events sees the active event catalog
             if ($sampleEvent) {
                 $superAdmin = User::where('role', 'SUPER_ADMIN')->first();
                 $adminEventsRes = $this->actingAs($superAdmin)->get('/events');
                 $adminEventsRes->assertStatus(200)
-                    ->assertSee('dr. B2C Portal Uji, Sp.OG');
+                    ->assertSee('Simposium Uji Portal Mandiri Dokter');
                 $this->post('/logout');
             }
 
@@ -402,13 +389,15 @@ class DoctorPortalLoginTest extends TestCase
             $this->assertNotContains($missingRegStartId, $recIds);
             $this->assertNotContains($missingRegEndId, $recIds);
 
-            // 3. Doctor registration blocked (422) for missing dates, passed time today, not-yet-open, closed, or deactivated events
-            $this->actingAs($doctorUser)->postJson("/events/{$missingRegStartId}/register")->assertStatus(422);
-            $this->actingAs($doctorUser)->postJson("/events/{$missingRegEndId}/register")->assertStatus(422);
-            $this->actingAs($doctorUser)->postJson("/events/{$sameDayPastId}/register")->assertStatus(422);
-            $this->actingAs($doctorUser)->postJson("/events/{$futureRegId}/register")->assertStatus(422);
-            $this->actingAs($doctorUser)->postJson("/events/{$closedRegId}/register")->assertStatus(422);
-            $this->actingAs($doctorUser)->postJson("/events/{$deactivatedId}/register")->assertStatus(422);
+            // 3. Doctor role is strictly view-only on /events (POST blocked with 403), while SUPER_ADMIN validation rejects incomplete/closed/deactivated events with 422
+            $this->actingAs($doctorUser)->postJson("/events/{$openRegId}/register")->assertStatus(403);
+            $this->actingAs($doctorUser)->postJson("/events/{$missingRegStartId}/register")->assertStatus(403);
+            $this->actingAs($superAdmin)->postJson("/events/{$missingRegStartId}/register")->assertStatus(422);
+            $this->actingAs($superAdmin)->postJson("/events/{$missingRegEndId}/register")->assertStatus(422);
+            $this->actingAs($superAdmin)->postJson("/events/{$sameDayPastId}/register")->assertStatus(422);
+            $this->actingAs($superAdmin)->postJson("/events/{$futureRegId}/register")->assertStatus(422);
+            $this->actingAs($superAdmin)->postJson("/events/{$closedRegId}/register")->assertStatus(422);
+            $this->actingAs($superAdmin)->postJson("/events/{$deactivatedId}/register")->assertStatus(422);
 
             // 4. Super Admin still sees all events in B2B view
             $adminEventsRes = $this->actingAs($superAdmin)->get('/events');

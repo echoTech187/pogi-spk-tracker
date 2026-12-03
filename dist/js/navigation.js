@@ -695,6 +695,17 @@ function applyRbacEnforcement() {
   // 5. Page Guarding for Restricted Pages
   const currentPath = window.location.pathname.toLowerCase();
 
+  const isViewOnlyRole = (roleKey === 'ADMIN_PUSAT' || roleKey === 'ADMIN_CABANG' || roleKey === 'DOKTER');
+  document.querySelectorAll('.rbac-write, .rbac-operational').forEach(el => {
+    if (isViewOnlyRole) {
+      el.classList.add('hidden');
+      el.style.display = 'none';
+    } else {
+      el.classList.remove('hidden');
+      el.style.display = '';
+    }
+  });
+
   // Guard: admin-performance.html — Hanya untuk Super Admin & Admin Pusat
   if (currentPath.includes('admin-performance') && !(roleKey === 'SUPER_ADMIN' || roleKey === 'ADMIN_PUSAT')) {
     const mainEl = document.querySelector('main');

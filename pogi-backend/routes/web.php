@@ -121,7 +121,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
     Route::post('/doctors/{id}/documents', [DoctorController::class, 'uploadDocument'])
         ->name('doctors.upload-doc')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,USER_DOKTER,DOKTER');
+        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
     Route::post('/doctors/{id}/documents/{docId}/status', [DoctorController::class, 'updateDocumentStatus'])
         ->name('doctors.update-doc-status')
         ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
@@ -140,10 +140,10 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');
     Route::post('/sip/applications', [SipController::class, 'store'])
         ->name('sip.store')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');
+        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
     Route::post('/sip/applications/{id}/stage', [SipController::class, 'advanceStage'])
         ->name('sip.advance-stage')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI');
+        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
 
     Route::get('/provinces', [ProvinceController::class, 'index'])
         ->name('provinces')
@@ -154,7 +154,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG,DOKTER,USER_DOKTER');
     Route::post('/events/{eventId}/register', [EventController::class, 'register'])
         ->name('events.register')
-        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+        ->middleware('role:SUPER_ADMIN');
 
     // 2.7 Laporan Bulanan (Super Admin, POGI Pusat, Admin Cabang)
     Route::get('/reports', [ReportController::class, 'index'])
@@ -166,15 +166,15 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->name('admin-performance')
         ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI');
 
-    // 2.9 Log Aktivitas & Jejak Audit (Super Admin & POGI Pusat)
+    // 2.9 Log Aktivitas & Jejak Audit (Super Admin & POGI Pusat View-Only)
     Route::get('/activity', [ActivityController::class, 'index'])
         ->name('activity')
         ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
     Route::post('/activity/cron-simulation', [ActivityController::class, 'simulateCron'])
         ->name('activity.cron-simulation')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
+        ->middleware('role:SUPER_ADMIN');
 
-    // 2.10 Pengaturan Master Data (Super Admin & Admin Pusat)
+    // 2.10 Pengaturan Master Data (Super Admin Edit, Admin Pusat View-Only)
     Route::get('/manage', [ManageController::class, 'index'])
         ->name('manage')
         ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
@@ -183,23 +183,26 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
     Route::post('/manage/settings', [ManageController::class, 'updateSettings'])
         ->name('manage.settings.update')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
-    Route::match(['get', 'post'], '/api/settings/skp-regulation', [ManageController::class, 'handleRegulationSettingsApi'])
+        ->middleware('role:SUPER_ADMIN');
+    Route::get('/api/settings/skp-regulation', [ManageController::class, 'handleRegulationSettingsApi'])
         ->name('api.settings.skp-regulation')
         ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
+    Route::post('/api/settings/skp-regulation', [ManageController::class, 'handleRegulationSettingsApi'])
+        ->name('api.settings.skp-regulation.post')
+        ->middleware('role:SUPER_ADMIN');
     Route::post('/manage/store', [ManageController::class, 'store'])
         ->name('manage.store')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
+        ->middleware('role:SUPER_ADMIN');
     Route::post('/manage/import', [ManageController::class, 'import'])
         ->name('manage.import')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
+        ->middleware('role:SUPER_ADMIN');
     Route::post('/manage/users/{id}/status', [ManageController::class, 'updateUserStatus'])
         ->name('manage.users.status')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
+        ->middleware('role:SUPER_ADMIN');
     Route::post('/manage/{type}/{id}/update', [ManageController::class, 'update'])
         ->name('manage.update')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
+        ->middleware('role:SUPER_ADMIN');
     Route::delete('/manage/{type}/{id}', [ManageController::class, 'destroy'])
         ->name('manage.destroy')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
+        ->middleware('role:SUPER_ADMIN');
 });

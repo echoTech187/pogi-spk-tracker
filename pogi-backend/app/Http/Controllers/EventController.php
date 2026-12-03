@@ -239,6 +239,14 @@ class EventController extends Controller
     public function register(Request $request, string $eventId): JsonResponse
     {
         $user = $request->user();
+        $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+        if ($roleStr !== 'SUPER_ADMIN') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak: Pendaftaran kegiatan mandiri dinonaktifkan untuk peran view-only.',
+            ], 403);
+        }
+
         $doctor = $this->resolveAuthenticatedDoctor($user);
         if (!$doctor) {
             return response()->json([

@@ -257,4 +257,64 @@ class AuthAndRbacMiddlewareTest extends TestCase
         $this->assertStringContainsString('#16b3ac', $cssContent);
         $this->assertStringNotContainsString('#006948', $cssContent);
     }
+
+    public function test_view_only_roles_enforce_strict_read_only_backend_and_ui_policy(): void
+    {
+        $doctor = \Illuminate\Support\Facades\DB::table('doctors')->whereNull('deleted_at')->first();
+        $event = \Illuminate\Support\Facades\DB::table('skp_events')->first();
+        $this->assertNotNull($doctor);
+
+        $adminPusat = $this->makeUser('ADMIN_PUSAT');
+        $adminCabang = $this->makeUser('ADMIN_CABANG', $doctor->branch_id ?? null);
+        $doctorUser = User::where('role', 'DOKTER')
+            ->where('is_active', true)
+            ->whereIn('id', \Illuminate\Support\Facades\DB::table('doctors')->whereNotNull('user_id')->whereNull('deleted_at')->pluck('user_id'))
+            ->first();
+        if (!$doctorUser) {
+            $doctorUser = $this->makeUser('DOKTER');
+            \Illuminate\Support\Facades\DB::table('doctors')->where('id', $doctor->id)->update(['user_id' => $doctorUser->id]);
+        }
+
+        // 1. ADMIN_PUSAT: bisa GET halaman audit/master view, tombol mutasi hilang, seluruh POST/DELETE/mutasi ditolak 403
+        $manageRes = $this->actingAs($adminPusat)->get('/manage');
+        $manageRes->assertStatus(200)
+            ->assertDontSee('onclick="openActiveAddModal()"', false)
+            ->assertDontSee('id="btnSaveSkpSettings"', false)
+            ->assertDontSee('id="rowActionMenu"', false)
+            ->assertDontSee('onclick="resetSkpSettingsToDefault()"', false)
+            ->assertSee('Perubahan Regulasi hanya oleh Super Admin')
+            ->assertSee('CAN_MUTATE_MASTER = false', false);
+
+        $this->actingAs($adminPusat)->postJson('/manage/store', ['entity_type' => 'category', 'name' => 'Blocked', 'type' => 'PEMBELAJARAN'])->assertStatus(403);
+        $this->actingAs($adminPusat)->postJson('/manage/settings', ['regulation_name' => 'Blocked'])->assertStatus(403);
+        $this->actingAs($adminPusat)->postJson('/api/settings/skp-regulation', ['regulation_name' => 'Blocked'])->assertStatus(403);
+        $this->actingAs($adminPusat)->postJson('/activity/cron-simulation', ['trigger' => 'H-7'])->assertStatus(403);
+        $this->actingAs($adminPusat)->postJson('/sip/applications', ['doctor_id' => $doctor->id])->assertStatus(403);
+        $this->actingAs($adminPusat)->postJson("/doctors/{$doctor->id}/verify-credits")->assertStatus(403);
+
+        // 2. ADMIN_CABANG: bisa GET /sip wilayah cabang tanpa tombol buat pengajuan, mutasi SIP ditolak 403
+        $sipRes = $this->actingAs($adminCabang)->get('/sip');
+        $sipRes->assertStatus(200)
+            ->assertDontSee('onclick="openCreateSipModal()"', false)
+            ->assertSee('const CAN_CREATE_SIP = false;', false)
+            ->assertSee('const CAN_MANAGE_SIP = false;', false)
+            ->assertSee('Mode Hanya-Lihat');
+        $this->actingAs($adminCabang)->postJson('/sip/applications', ['doctor_id' => $doctor->id])->assertStatus(403);
+
+        // 3. DOKTER: hanya bisa /portal/consent/* & /profile/*, mutasi dokumen & daftar event ditolak 403
+        if ($doctorUser) {
+            $this->actingAs($doctorUser)->get('/portal/consent')->assertStatus(200);
+            $this->actingAs($doctorUser)->get('/profile')->assertStatus(200);
+            $this->actingAs($doctorUser)->postJson("/doctors/{$doctor->id}/documents", [
+                'filename' => 'BlockedDokter.pdf',
+                'category' => 'Pembelajaran',
+                'skp_value' => 2.0,
+                'google_drive_url' => 'https://drive.google.com/file/d/BlockedDoc/view',
+            ])->assertStatus(403);
+
+            if ($event) {
+                $this->actingAs($doctorUser)->postJson("/events/{$event->id}/register")->assertStatus(403);
+            }
+        }
+    }
 }

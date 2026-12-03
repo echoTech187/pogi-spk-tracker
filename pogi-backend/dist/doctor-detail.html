@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa">
+  <meta name="csrf-token" content="N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -399,7 +399,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[9px] text-slate-400 mt-1 font-mono">31 menit yang lalu</div>
+                  <div class="text-[9px] text-slate-400 mt-1 font-mono">1 jam yang lalu</div>
                 </div>
               </div>
             </div>
@@ -1077,7 +1077,7 @@
     
   </main>
 
-  <!-- Modal Unggah Berkas Baru ke Cloud Internal (RULES.md Bab 1.2) -->
+    <!-- Modal Unggah Berkas Baru ke Cloud Internal (RULES.md Bab 1.2) -->
   <div id="uploadDoctorDocModal"
     class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10">
@@ -1176,7 +1176,7 @@
       </div>
     </div>
   </div>
-
+  
   <!-- Modal Pratinjau Dokumen PDF Realistis (Full-Screen Document Viewer) -->
   <div id="doctorDocPreviewModal"
     class="fixed inset-0 z-[9999] bg-slate-950 hidden flex flex-col w-screen h-screen overflow-hidden">
@@ -1699,12 +1699,12 @@
             </div>
           `;
         } else if (rawRole === 'DOKTER' || rawRole === 'USER/DOKTER' || rawRole === 'USER') {
-          // 5. User/Dokter: Mode Mandiri — Unggah Berkas Bukti Mandiri
+          // 5. User/Dokter: Mode Lihat Portofolio (Aksi tulis hanya pada Surat Pernyataan & Kredensial Kemenkes)
           actionContainer.innerHTML = `
-            <button type="button" onclick="openUploadDoctorDocModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer" title="Unggah berkas bukti pemenuhan SKP untuk diverifikasi">
-              <span class="material-symbols-outlined text-base">upload_file</span>
-              <span>Unggah Berkas Bukti Mandiri</span>
-            </button>
+            <span class="px-3.5 py-2 rounded-xl bg-teal-50 text-[#0f8b85] border border-teal-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">visibility</span>
+              <span>Portofolio SKP Anda (Mode Lihat)</span>
+            </span>
           `;
         } else if (rawRole === 'ADMIN_PUSAT' || rawRole === 'ADMIN PUSAT') {
           // 2. Admin Pusat: Memantau setiap aktifitas dan performance dari Admin POGI (Audit/Monitoring Mode)
@@ -1715,7 +1715,7 @@
             </span>
           `;
         } else if (rawRole === 'ADMIN_CABANG' || rawRole === 'ADMIN CABANG') {
-          // 4. Admin Cabang: Memverifikasi dokter wilayah cabang sendiri
+          // 4. Admin Cabang: Monitoring cabang wilayah sendiri (Hanya-Lihat)
           const userBranch = (currentUser.branch || '').toLowerCase().trim();
           const docBranch = (doc.province || '').toLowerCase().trim();
           const isSameBranch = !userBranch || userBranch === 'nasional' || (docBranch && docBranch === userBranch);
@@ -1727,26 +1727,12 @@
                 <span>Dokter Cabang ${doc.province} (Hanya Lihat)</span>
               </span>
             `;
-          } else if (docPending > 0 && !hasMissing) {
-            actionContainer.innerHTML = `
-              <button type="button" onclick="approveDoctorCredits()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer rbac-operational" title="Verifikasi dan setujui pemenuhan kredit SKP dokter cabang ${doc.province}">
-                <span class="material-symbols-outlined text-base">verified</span>
-                <span>Verifikasi Kredit (+${docPending.toFixed(1)} SKP)</span>
-              </button>
-            `;
-          } else if (docPending > 0 && hasMissing) {
-            actionContainer.innerHTML = `
-              <button type="button" onclick="showMissingDocsAlert()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer" title="Dokumen wajib KMK belum lengkap (${missingCount} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.">
-                <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
-                <span>Berkas Wajib Belum Lengkap (+${docPending.toFixed(1)} SKP)</span>
-              </button>
-            `;
           } else {
             actionContainer.innerHTML = `
-              <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center gap-1.5 shadow-2xs">
-                <span class="material-symbols-outlined text-base text-slate-400">task_alt</span>
-                <span>Tidak Ada Kredit Pending</span>
-              </div>
+              <span class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-900 border border-indigo-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs" title="Mode Monitoring Wilayah Cabang (Hanya-Lihat)">
+                <span class="material-symbols-outlined text-base text-indigo-600">visibility</span>
+                <span>Mode Monitoring Cabang (Hanya-Lihat)</span>
+              </span>
             `;
           }
         } else {
@@ -2989,7 +2975,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa',
+          'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3143,7 +3129,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa',
+          'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3177,7 +3163,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa',
+          'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4164,7 +4150,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa',
+          'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE',
           'Accept': 'application/json'
         }
       })

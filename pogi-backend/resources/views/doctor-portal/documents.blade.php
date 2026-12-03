@@ -12,14 +12,13 @@
       </div>
       <div>
         <h1 class="text-lg sm:text-xl font-black text-slate-900">Berkas &amp; Bukti SKP Saya</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Kelola pengajuan tautan Google Drive sertifikat pembelajaran, logbook pelayanan, dan pengabdian untuk diverifikasi Admin POGI.</p>
+        <p class="text-xs text-slate-500 mt-0.5">Pantau daftar tautan Google Drive sertifikat pembelajaran, logbook pelayanan, dan pengabdian Anda beserta status verifikasi Admin POGI (Hanya-Lihat).</p>
       </div>
     </div>
-    <button type="button" onclick="openPortalUploadModal()"
-      class="px-4 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
-      <span class="material-symbols-outlined text-base">cloud_upload</span>
-      <span>Unggah Bukti SKP (Google Drive)</span>
-    </button>
+    <span class="px-3.5 py-2 rounded-xl bg-teal-50 text-[#0f8b85] border border-teal-200 text-xs font-bold inline-flex items-center gap-1.5 shrink-0">
+      <span class="material-symbols-outlined text-base">visibility</span>
+      <span>Mode Hanya-Lihat</span>
+    </span>
   </div>
 
   <!-- 4 Kartu Ringkasan Status Berkas -->
@@ -70,8 +69,8 @@
     @if($documents->isEmpty())
       <div class="p-10 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 text-center space-y-2">
         <span class="material-symbols-outlined text-4xl text-slate-300">cloud_off</span>
-        <p class="text-sm font-bold text-slate-700">Belum ada berkas bukti SKP yang diunggah</p>
-        <p class="text-xs text-slate-500 max-w-md mx-auto">Siapkan tautan Google Drive sertifikat atau logbook Anda, lalu klik tombol <strong>Unggah Bukti SKP</strong> di kanan atas.</p>
+        <p class="text-sm font-bold text-slate-700">Belum ada berkas bukti SKP yang tercatat</p>
+        <p class="text-xs text-slate-500 max-w-md mx-auto">Berkas bukti SKP dan verifikasi kredit dikelola oleh Admin PIC POGI pendamping Anda.</p>
       </div>
     @else
       <div class="overflow-x-auto rounded-2xl border border-slate-200">
@@ -151,90 +150,8 @@
 </div>
 @endsection
 
-@section('modals')
-  <!-- Modal Unggah Bukti SKP Mandiri (Google Drive) -->
-  <div id="portalUploadModal" onclick="if(event.target.id === 'portalUploadModal') closePortalUploadModal()" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-none sm:rounded-3xl max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-scale-in">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#16b3ac] flex items-center justify-center">
-            <span class="material-symbols-outlined">cloud_upload</span>
-          </div>
-          <div>
-            <h3 class="font-black text-slate-900 text-sm">Unggah Bukti SKP Mandiri</h3>
-            <p class="text-[11px] text-slate-500">Kirim tautan Google Drive bukti kegiatan Anda ke Admin POGI.</p>
-          </div>
-        </div>
-        <button type="button" onclick="closePortalUploadModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <div class="p-5 sm:p-6 flex-1 overflow-y-auto space-y-4 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Nama Dokumen / Sertifikat <span class="text-rose-500">*</span></label>
-          <input type="text" id="portalDocName" placeholder="Contoh: Sertifikat_PIT_POGI_2026.pdf" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Ranah SKP <span class="text-rose-500">*</span></label>
-            <select id="portalDocCategory" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#16b3ac]">
-              <option value="Pembelajaran">Pembelajaran</option>
-              <option value="Pelayanan">Pelayanan</option>
-              <option value="Pengabdian">Pengabdian</option>
-              <option value="Administrasi">Administrasi</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Estimasi Kredit SKP <span class="text-rose-500">*</span></label>
-            <input type="number" step="0.5" min="0" id="portalDocCredits" value="4.0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">URL / Tautan Google Drive Berkas Bukti <span class="text-rose-500">*</span></label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">link</span>
-            <input type="url" id="portalDocDriveUrl" required placeholder="https://drive.google.com/file/d/..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
-          </div>
-          <p class="text-[10px] text-slate-400 mt-1">Pastikan akses tautan Google Drive diatur agar dapat dilihat oleh tim verifikator POGI.</p>
-        </div>
-
-        <label class="p-3 rounded-xl bg-teal-50/70 border border-teal-200 flex items-center gap-2.5 cursor-pointer">
-          <input type="checkbox" id="portalDocSubmitNow" checked class="rounded text-[#16b3ac] focus:ring-[#16b3ac]" />
-          <span class="font-bold text-slate-800">Ajukan langsung ke Admin POGI untuk verifikasi</span>
-        </label>
-      </div>
-
-      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
-        <button type="button" onclick="closePortalUploadModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
-        <button type="button" id="portalDocSubmitBtn" onclick="submitPortalDocument()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
-          <span class="material-symbols-outlined text-sm">send</span>
-          <span>Kirim Berkas Bukti</span>
-        </button>
-      </div>
-    </div>
-  </div>
-@endsection
-
 @section('scripts')
   <script>
-    function openPortalUploadModal(defaultCategory) {
-      const m = document.getElementById('portalUploadModal');
-      if (!m) return;
-      if (defaultCategory) {
-        const catEl = document.getElementById('portalDocCategory');
-        if (catEl) catEl.value = defaultCategory;
-      }
-      m.classList.remove('hidden');
-    }
-
-    function closePortalUploadModal() {
-      const m = document.getElementById('portalUploadModal');
-      if (m) m.classList.add('hidden');
-    }
-
     function filterPortalDocuments() {
       const dom = document.getElementById('portalDocDomainFilter')?.value || '';
       const st = document.getElementById('portalDocStatusFilter')?.value || '';
@@ -248,69 +165,5 @@
         row.classList.toggle('hidden', !show);
       });
     }
-
-    async function submitPortalDocument() {
-      const filename = (document.getElementById('portalDocName')?.value || '').trim();
-      const category = document.getElementById('portalDocCategory')?.value || 'Pembelajaran';
-      const skpValue = parseFloat(document.getElementById('portalDocCredits')?.value || '0');
-      const driveUrl = (document.getElementById('portalDocDriveUrl')?.value || '').trim();
-      const submitNow = Boolean(document.getElementById('portalDocSubmitNow')?.checked);
-
-      if (!filename) {
-        if (typeof showToast === 'function') showToast('Nama dokumen wajib diisi.', 'warning');
-        return;
-      }
-      if (!driveUrl) {
-        if (typeof showToast === 'function') showToast('Tautan Google Drive wajib diisi.', 'warning');
-        return;
-      }
-
-      const btn = document.getElementById('portalDocSubmitBtn');
-      const origHtml = btn ? btn.innerHTML : '';
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">progress_activity</span><span>Menyimpan...</span>';
-      }
-
-      try {
-        const res = await fetch('{{ route("doctors.upload-doc", ["id" => $doctor->id]) }}', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-          },
-          body: JSON.stringify({
-            filename: filename.toLowerCase().endsWith('.pdf') ? filename : (filename + '.pdf'),
-            category: category,
-            skp_value: isNaN(skpValue) ? 0 : skpValue,
-            google_drive_url: driveUrl,
-            submit_now: submitNow
-          })
-        });
-        const data = await res.json();
-        if (res.ok && data.success) {
-          if (typeof showToast === 'function') showToast('Bukti SKP berhasil dikirim untuk verifikasi.', 'success');
-          window.location.href = '{{ route("doctor.portal.documents") }}';
-        } else {
-          const errMsg = data.message || 'Gagal mengunggah berkas SKP.';
-          if (typeof showToast === 'function') showToast(errMsg, 'error');
-        }
-      } catch (err) {
-        if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan saat mengirim berkas.', 'error');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = origHtml;
-        }
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('upload') === '1') {
-        openPortalUploadModal(params.get('category') || '');
-      }
-    });
   </script>
 @endsection

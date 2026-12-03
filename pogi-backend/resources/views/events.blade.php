@@ -25,7 +25,7 @@
         </h1>
         <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
           @if(!empty($isDoctor))
-            Menampilkan event &amp; kegiatan SKP yang sedang aktif dan terbuka untuk pendaftaran mandiri melalui Portal Dokter.
+            Menampilkan katalog event &amp; kegiatan SKP terakreditasi Kemenkes dalam mode hanya-lihat melalui Portal Dokter.
           @else
             Daftar kegiatan ilmiah, simposium, workshop, dan pelayanan klinis ber-SKP yang telah terverifikasi Kemenkes Plataran Sehat terintegrasi PP POGI.
           @endif
@@ -311,52 +311,6 @@
       return { badgeColor: 'bg-sky-100 text-sky-800 border-sky-200', typeLabel: 'Pelayanan' };
     }
 
-    async function registerForEvent(eventId, btn) {
-      if (!eventId) return;
-      const origHtml = btn ? btn.innerHTML : '';
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">progress_activity</span><span>Mendaftar...</span>';
-      }
-
-      try {
-        const res = await fetch('/events/' + encodeURIComponent(eventId) + '/register', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-          },
-          body: JSON.stringify({})
-        });
-        const data = await res.json();
-        if (res.ok && data.success) {
-          const ev = (LIVE_SERVER_EVENTS || []).find(x => String(x.id) === String(eventId));
-          if (ev) {
-            ev.registrationStatus = data.status || 'NOT_SUBMITTED';
-          }
-          renderEventsGrid(false);
-          if (typeof showToast === 'function') {
-            showToast(data.message || 'Pendaftaran kegiatan berhasil dicatat!', 'success');
-          }
-        } else {
-          if (typeof showToast === 'function') {
-            showToast(data.message || 'Gagal mendaftar kegiatan.', 'error');
-          }
-          if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = origHtml;
-          }
-        }
-      } catch (err) {
-        if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan saat mendaftar.', 'error');
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = origHtml;
-        }
-      }
-    }
-
     document.addEventListener('DOMContentLoaded', () => {
       renderEventsGrid();
     });
@@ -422,11 +376,10 @@
             const regStatus = (e.registrationStatus || '').toUpperCase();
 
             let actionHtml = `
-              <button type="button" onclick="registerForEvent('${escapeEvHtml(e.id)}', this)"
-                class="w-full py-2.5 px-3.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm">how_to_reg</span>
-                <span>Daftar Kegiatan</span>
-              </button>
+              <div class="w-full py-2 px-3 rounded-xl bg-teal-50/70 border border-teal-200/80 text-[#0f8b85] text-xs font-bold flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">visibility</span>
+                <span>Katalog Aktif (Hanya-Lihat)</span>
+              </div>
             `;
 
             if (regStatus === 'DONE') {
@@ -445,16 +398,9 @@
               `;
             } else if (regStatus === 'NOT_SUBMITTED') {
               actionHtml = `
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-2 rounded-xl bg-teal-50 border border-teal-200 text-[#0f8b85] text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0">
-                    <span class="material-symbols-outlined text-sm">check_circle</span>
-                    <span>Terdaftar</span>
-                  </span>
-                  <a href="{{ route('doctor.portal.documents') }}?upload=1&category=${encodeURIComponent(meta.typeLabel)}"
-                    class="flex-1 py-2 px-3 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1">
-                    <span>Unggah Bukti</span>
-                    <span class="material-symbols-outlined text-xs">arrow_forward</span>
-                  </a>
+                <div class="w-full py-2 px-3 rounded-xl bg-teal-50 border border-teal-200 text-[#0f8b85] text-xs font-extrabold flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm">check_circle</span>
+                  <span>Terdaftar (Dipantau Admin POGI)</span>
                 </div>
               `;
             }

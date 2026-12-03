@@ -1285,8 +1285,12 @@ class DoctorController extends Controller
     {
         $user = Auth::user();
         $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
-        if (!$user || !in_array($roleVal, ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_POGI', 'USER_DOKTER', 'DOKTER'])) {
-            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak.'], 403);
+        if (!$user || !in_array($roleVal, ['SUPER_ADMIN', 'ADMIN_POGI'], true)) {
+            return response()->json([
+                'success' => false,
+                'status' => 'error',
+                'message' => 'Akses ditolak: Hanya Super Admin dan Admin POGI yang berwenang mengunggah berkas SKP dokter.',
+            ], 403);
         }
 
         $doctor = DB::table('doctors')->where('id', $id)->first();

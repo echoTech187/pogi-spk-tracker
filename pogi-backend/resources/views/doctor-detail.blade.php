@@ -129,8 +129,15 @@
               }
             }
             $isDocComp = ($doctor->status ?? '') === 'COMPLETE' || ($doctor->status ?? '') === 'Complete';
+            $ssrRoleStr = auth()->check() ? strtoupper(auth()->user()->role instanceof \BackedEnum ? auth()->user()->role->value : (string) auth()->user()->role) : '';
+            $canOperateDocDetail = in_array($ssrRoleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
           @endphp
-          @if($isComplete)
+          @if(!$canOperateDocDetail)
+            <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
+              <span class="material-symbols-outlined text-base text-slate-500">visibility</span>
+              <span>Mode Monitoring (Hanya-Lihat)</span>
+            </div>
+          @elseif($isComplete)
             <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16b3ac] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
               <span class="material-symbols-outlined text-base text-emerald-600">check_circle</span>
               <span>Seluruh Kredit Terverifikasi</span>
@@ -645,7 +652,7 @@
         @php
           $uRoleRaw = Auth::user()?->role;
           $uRoleStr = $uRoleRaw instanceof \App\Domain\Entities\SystemRole ? $uRoleRaw->value : strtoupper((string) ($uRoleRaw ?? ''));
-          $canUploadDocs = in_array($uRoleStr, ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_POGI', 'USER_DOKTER', 'DOKTER']);
+          $canUploadDocs = in_array($uRoleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
         @endphp
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
           <div id="repoFilterSummaryCount" class="text-xs font-semibold text-slate-600"></div>
@@ -734,6 +741,7 @@
 
   </main>
 
+  @if($canUploadDocs)
   <!-- Modal Unggah Berkas Baru ke Cloud Internal (RULES.md Bab 1.2) -->
   <div id="uploadDoctorDocModal"
     class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
@@ -833,6 +841,7 @@
       </div>
     </div>
   </div>
+  @endif
 
   <!-- Modal Pratinjau Dokumen PDF Realistis (Full-Screen Document Viewer) -->
   <div id="doctorDocPreviewModal"
@@ -1369,12 +1378,12 @@
             </div>
           `;
         } else if (rawRole === 'DOKTER' || rawRole === 'USER/DOKTER' || rawRole === 'USER') {
-          // 5. User/Dokter: Mode Mandiri — Unggah Berkas Bukti Mandiri
+          // 5. User/Dokter: Mode Lihat Portofolio (Aksi tulis hanya pada Surat Pernyataan & Kredensial Kemenkes)
           actionContainer.innerHTML = `
-            <button type="button" onclick="openUploadDoctorDocModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer" title="Unggah berkas bukti pemenuhan SKP untuk diverifikasi">
-              <span class="material-symbols-outlined text-base">upload_file</span>
-              <span>Unggah Berkas Bukti Mandiri</span>
-            </button>
+            <span class="px-3.5 py-2 rounded-xl bg-teal-50 text-[#0f8b85] border border-teal-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">visibility</span>
+              <span>Portofolio SKP Anda (Mode Lihat)</span>
+            </span>
           `;
         } else if (rawRole === 'ADMIN_PUSAT' || rawRole === 'ADMIN PUSAT') {
           // 2. Admin Pusat: Memantau setiap aktifitas dan performance dari Admin POGI (Audit/Monitoring Mode)
@@ -1385,7 +1394,7 @@
             </span>
           `;
         } else if (rawRole === 'ADMIN_CABANG' || rawRole === 'ADMIN CABANG') {
-          // 4. Admin Cabang: Memverifikasi dokter wilayah cabang sendiri
+          // 4. Admin Cabang: Monitoring cabang wilayah sendiri (Hanya-Lihat)
           const userBranch = (currentUser.branch || '').toLowerCase().trim();
           const docBranch = (doc.province || '').toLowerCase().trim();
           const isSameBranch = !userBranch || userBranch === 'nasional' || (docBranch && docBranch === userBranch);
@@ -1397,26 +1406,12 @@
                 <span>Dokter Cabang ${doc.province} (Hanya Lihat)</span>
               </span>
             `;
-          } else if (docPending > 0 && !hasMissing) {
-            actionContainer.innerHTML = `
-              <button type="button" onclick="approveDoctorCredits()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer rbac-operational" title="Verifikasi dan setujui pemenuhan kredit SKP dokter cabang ${doc.province}">
-                <span class="material-symbols-outlined text-base">verified</span>
-                <span>Verifikasi Kredit (+${docPending.toFixed(1)} SKP)</span>
-              </button>
-            `;
-          } else if (docPending > 0 && hasMissing) {
-            actionContainer.innerHTML = `
-              <button type="button" onclick="showMissingDocsAlert()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer" title="Dokumen wajib KMK belum lengkap (${missingCount} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.">
-                <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
-                <span>Berkas Wajib Belum Lengkap (+${docPending.toFixed(1)} SKP)</span>
-              </button>
-            `;
           } else {
             actionContainer.innerHTML = `
-              <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center gap-1.5 shadow-2xs">
-                <span class="material-symbols-outlined text-base text-slate-400">task_alt</span>
-                <span>Tidak Ada Kredit Pending</span>
-              </div>
+              <span class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-900 border border-indigo-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs" title="Mode Monitoring Wilayah Cabang (Hanya-Lihat)">
+                <span class="material-symbols-outlined text-base text-indigo-600">visibility</span>
+                <span>Mode Monitoring Cabang (Hanya-Lihat)</span>
+              </span>
             `;
           }
         } else {

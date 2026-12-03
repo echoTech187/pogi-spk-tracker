@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa">
+  <meta name="csrf-token" content="N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -423,7 +423,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[9px] text-slate-400 mt-1 font-mono">31 menit yang lalu</div>
+                  <div class="text-[9px] text-slate-400 mt-1 font-mono">1 jam yang lalu</div>
                 </div>
               </div>
             </div>
@@ -1026,19 +1026,19 @@
                       <code id="wsInviteOtpCode" class="font-mono text-xs font-black tracking-wider text-slate-900">------</code>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                      <button type="button" onclick="sendCustomDoctorFollowUp('wa')" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                        <span class="material-symbols-outlined text-sm">send</span>
-                        <span>Kirim Pengingat</span>
+                                              <button type="button" onclick="sendCustomDoctorFollowUp('wa')" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1.5 cursor-pointer rbac-operational">
+                          <span class="material-symbols-outlined text-sm">send</span>
+                          <span>Kirim Pengingat</span>
+                        </button>
+                        <button type="button" onclick="openDirectWhatsAppChat()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1 cursor-pointer rbac-operational">
+                          <span>Buka WhatsApp &rarr;</span>
+                        </button>
+                                          </div>
+                                          <button type="button" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken & OTP untuk TTD Surat Akses Kemenkes">
+                        <span class="material-symbols-outlined text-sm">draw</span>
+                        <span>Buat Tautan &amp; OTP TTD Kemenkes</span>
                       </button>
-                      <button type="button" onclick="openDirectWhatsAppChat()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1 cursor-pointer">
-                        <span>Buka WhatsApp &rarr;</span>
-                      </button>
-                    </div>
-                    <button type="button" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken & OTP untuk TTD Surat Akses Kemenkes">
-                      <span class="material-symbols-outlined text-sm">draw</span>
-                      <span>Buat Tautan &amp; OTP TTD Kemenkes</span>
-                    </button>
-                  </div>
+                                      </div>
                 </div>
 
                 <!-- LANGKAH 4: STATUS & REKOMENDASI SIP -->
@@ -2805,7 +2805,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa'
+            'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2874,7 +2874,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa'
+            'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE'
           },
           body: JSON.stringify({
             filename: filename,
@@ -2922,7 +2922,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa'
+            'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2990,7 +2990,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa'
+            'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE'
           }
         });
         const data = await res.json();
@@ -3299,7 +3299,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa'
+            'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE'
           },
           body: JSON.stringify(payload)
         });
@@ -3500,7 +3500,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa',
+          'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3566,7 +3566,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa'
+            'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3694,7 +3694,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa',
+          'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3814,7 +3814,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'YTM8XKBY6etR7K1OZkNXMaVx2VD3hwuIJ2WMjmOa'
+            'X-CSRF-TOKEN': 'N1gpNoQcxlX8IEQYz6BeCPqxLUkCpR0S08TTpKbE'
           },
           body: JSON.stringify({ target, channels, message })
         });

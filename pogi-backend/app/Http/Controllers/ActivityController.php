@@ -335,8 +335,18 @@ class ActivityController extends Controller
      */
     public function simulateCron(Request $request): JsonResponse
     {
-        $triggerType = $request->input('trigger', 'H-7');
         $user = Auth::user();
+        $roleVal = $user?->role instanceof \App\Domain\Entities\SystemRole
+            ? $user->role->value
+            : strtoupper((string) ($user?->role ?? ''));
+        if ($roleVal !== 'SUPER_ADMIN') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Akun Anda berada pada mode hanya-lihat.',
+            ], 403);
+        }
+
+        $triggerType = $request->input('trigger', 'H-7');
 
         $incompleteCount = DB::table('doctors')->whereNull('deleted_at')->where('status', '!=', 'COMPLETE')->count();
 

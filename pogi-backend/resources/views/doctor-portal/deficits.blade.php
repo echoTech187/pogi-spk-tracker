@@ -25,14 +25,9 @@
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <a href="{{ route('doctor.portal.documents', ['upload' => 1]) }}"
-        class="px-4 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-base">cloud_upload</span>
-        <span>Unggah Bukti SKP</span>
-      </a>
       <a href="{{ route('events') }}"
-        class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1">
-        <span>Cari Kegiatan</span>
+        class="px-3.5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1">
+        <span>Lihat Katalog Kegiatan</span>
         <span class="material-symbols-outlined text-sm">arrow_forward</span>
       </a>
     </div>
@@ -85,12 +80,6 @@
 
           <p class="text-xs text-slate-500 leading-relaxed">{{ $d['desc'] }}</p>
         </div>
-
-        <a href="{{ route('doctor.portal.documents', ['upload' => 1, 'category' => $d['category_param']]) }}"
-          class="w-full py-2.5 px-3.5 rounded-xl {{ $hasGap ? 'bg-[#16b3ac] hover:bg-[#129993] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }} text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-          <span class="material-symbols-outlined text-sm">add_circle</span>
-          <span>Unggah Bukti {{ $d['category_param'] }}</span>
-        </a>
       </div>
     @endforeach
   </div>

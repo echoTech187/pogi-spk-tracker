@@ -474,18 +474,26 @@
                       <code id="wsInviteOtpCode" class="font-mono text-xs font-black tracking-wider text-slate-900">------</code>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                      <button type="button" onclick="sendCustomDoctorFollowUp('wa')" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                        <span class="material-symbols-outlined text-sm">send</span>
-                        <span>Kirim Pengingat</span>
-                      </button>
-                      <button type="button" onclick="openDirectWhatsAppChat()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1 cursor-pointer">
-                        <span>Buka WhatsApp &rarr;</span>
-                      </button>
+                      @if($isOperationalAdmin)
+                        <button type="button" onclick="sendCustomDoctorFollowUp('wa')" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1.5 cursor-pointer rbac-operational">
+                          <span class="material-symbols-outlined text-sm">send</span>
+                          <span>Kirim Pengingat</span>
+                        </button>
+                        <button type="button" onclick="openDirectWhatsAppChat()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1 cursor-pointer rbac-operational">
+                          <span>Buka WhatsApp &rarr;</span>
+                        </button>
+                      @else
+                        <div class="col-span-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-500 text-center">
+                          Mode Hanya-Lihat (Pengingat dikirim oleh Admin POGI / Super Admin)
+                        </div>
+                      @endif
                     </div>
-                    <button type="button" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken & OTP untuk TTD Surat Akses Kemenkes">
-                      <span class="material-symbols-outlined text-sm">draw</span>
-                      <span>Buat Tautan &amp; OTP TTD Kemenkes</span>
-                    </button>
+                    @if($isOperationalAdmin)
+                      <button type="button" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken & OTP untuk TTD Surat Akses Kemenkes">
+                        <span class="material-symbols-outlined text-sm">draw</span>
+                        <span>Buat Tautan &amp; OTP TTD Kemenkes</span>
+                      </button>
+                    @endif
                   </div>
                 </div>
 

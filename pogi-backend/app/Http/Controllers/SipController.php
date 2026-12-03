@@ -256,8 +256,8 @@ class SipController extends Controller
             'priorityDoctors' => $priorityDoctors,
             'doctorOptions' => $doctorOptions,
             'branches' => $branches,
-            'canManageSip' => in_array($roleStr, ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_POGI'], true),
-            'canCreateSip' => in_array($roleStr, ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_POGI', 'ADMIN_CABANG'], true),
+            'canManageSip' => in_array($roleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true),
+            'canCreateSip' => in_array($roleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true),
         ]);
     }
 
@@ -265,6 +265,12 @@ class SipController extends Controller
     {
         $user = $request->user();
         $roleStr = $this->resolveRole($user);
+        if (!in_array($roleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak: Peran Anda bersifat hanya-lihat (view-only) pada modul SIP.',
+            ], 403);
+        }
 
         $validated = $request->validate([
             'doctor_id' => ['required', 'string', 'exists:doctors,id'],
@@ -345,6 +351,12 @@ class SipController extends Controller
     {
         $user = $request->user();
         $roleStr = $this->resolveRole($user);
+        if (!in_array($roleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak: Peran Anda bersifat hanya-lihat (view-only) pada modul SIP.',
+            ], 403);
+        }
 
         $app = DB::table('sip_applications')->where('id', $id)->first();
         if (!$app) {

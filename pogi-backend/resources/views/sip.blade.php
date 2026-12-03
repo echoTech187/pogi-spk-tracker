@@ -47,6 +47,11 @@
           <span class="material-symbols-outlined text-base">add_circle</span>
           <span>Ajukan Pengurusan SIP</span>
         </button>
+      @else
+        <span class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs">
+          <span class="material-symbols-outlined text-base text-slate-500">visibility</span>
+          <span>Mode Hanya-Lihat</span>
+        </span>
       @endif
     </div>
   </div>

@@ -22,7 +22,31 @@ class ManageController extends Controller
      */
     public function index(Request $request): View
     {
-        return view('manage', $this->manageRepo->getAllMasterData());
+        $data = $this->manageRepo->getAllMasterData();
+        $user = Auth::user();
+        $roleVal = $user?->role instanceof \App\Domain\Entities\SystemRole
+            ? $user->role->value
+            : strtoupper((string) ($user?->role ?? ''));
+        $data['canMutateMasterData'] = $roleVal === 'SUPER_ADMIN';
+
+        return view('manage', $data);
+    }
+
+    private function denyUnlessSuperAdmin(): ?JsonResponse
+    {
+        $user = Auth::user();
+        $roleVal = $user?->role instanceof \App\Domain\Entities\SystemRole
+            ? $user->role->value
+            : strtoupper((string) ($user?->role ?? ''));
+
+        if ($roleVal !== 'SUPER_ADMIN') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Akun Anda berada pada mode hanya-lihat (view-only).',
+            ], 403);
+        }
+
+        return null;
     }
 
     /**
@@ -30,6 +54,9 @@ class ManageController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
+        if ($denied = $this->denyUnlessSuperAdmin()) {
+            return $denied;
+        }
         try {
             $entityType = (string) $request->input('entity_type');
             $v = $this->validateStore($request, $entityType);
@@ -62,6 +89,9 @@ class ManageController extends Controller
      */
     public function import(Request $request): JsonResponse
     {
+        if ($denied = $this->denyUnlessSuperAdmin()) {
+            return $denied;
+        }
         $validated = $request->validate([
             'entity_type' => ['required', 'string', 'in:doctor,institution,event,category'],
             'rows' => ['required', 'array', 'min:1'],
@@ -227,6 +257,9 @@ class ManageController extends Controller
      */
     public function updateUserStatus(Request $request, string $id): JsonResponse
     {
+        if ($denied = $this->denyUnlessSuperAdmin()) {
+            return $denied;
+        }
         $v = $request->validate([
             'name' => ['nullable', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
@@ -247,6 +280,9 @@ class ManageController extends Controller
      */
     public function update(Request $request, string $type, string $id): JsonResponse
     {
+        if ($denied = $this->denyUnlessSuperAdmin()) {
+            return $denied;
+        }
         try {
             $v = $this->validateUpdate($request, $type, $id);
             if ($v === null) {
@@ -278,6 +314,9 @@ class ManageController extends Controller
      */
     public function destroy(Request $request, string $type, string $id): JsonResponse
     {
+        if ($denied = $this->denyUnlessSuperAdmin()) {
+            return $denied;
+        }
         try {
             if (!in_array($type, ['doctor', 'institution', 'event', 'category', 'user'], true)) {
                 return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
@@ -500,6 +539,9 @@ class ManageController extends Controller
      */
     public function updateSettings(Request $request): JsonResponse
     {
+        if ($denied = $this->denyUnlessSuperAdmin()) {
+            return $denied;
+        }
         $validated = $request->validate([
             'regulation_name' => 'required|string|max:150',
             'target_total_credits' => 'required|numeric|min:1',

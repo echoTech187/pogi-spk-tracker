@@ -98,11 +98,12 @@ class DoctorLiveSyncTest extends TestCase
             $this->assertNotEmpty($incMissing['items']);
         }
 
-        // ADMIN_PUSAT juga berhak melihat tombol Unggah Berkas Baru
+        // ADMIN_PUSAT bersifat hanya-lihat pada /doctor-detail (tidak melihat tombol Unggah Berkas Baru)
         $adminPusat = User::where('role', 'ADMIN_PUSAT')->first();
         if ($adminPusat) {
             $pusatRes = $this->actingAs($adminPusat)->get('/doctor-detail?id=' . $doctor->id);
-            $pusatRes->assertStatus(200)->assertSee('Unggah Berkas Baru');
+            $pusatRes->assertStatus(200)
+                ->assertDontSee('Unggah Berkas Baru');
         }
     }
 
@@ -289,7 +290,7 @@ class DoctorLiveSyncTest extends TestCase
         $this->assertNull($dbDoc->file_size_bytes);
         $this->assertNull($dbDoc->storage_object_key);
 
-        // ADMIN_PUSAT juga dapat mengunggah berkas bukti dokter
+        // ADMIN_PUSAT bersifat hanya-lihat sehingga tidak dapat mengunggah berkas bukti dokter
         $adminPusat = User::where('role', 'ADMIN_PUSAT')->first();
         if ($adminPusat) {
             $pusatUpload = $this->actingAs($adminPusat)->postJson("/doctors/{$doctor->id}/documents", [
@@ -298,7 +299,7 @@ class DoctorLiveSyncTest extends TestCase
                 'skp_value' => 2.5,
                 'google_drive_url' => 'https://drive.google.com/file/d/test-pusat/view',
             ]);
-            $pusatUpload->assertStatus(200)->assertJson(['success' => true]);
+            $pusatUpload->assertStatus(403);
         }
     }
 

@@ -48,10 +48,10 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap shrink-0">
-        <a href="{{ route('doctor.portal.documents', ['upload' => 1]) }}"
-          class="px-4 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-base">cloud_upload</span>
-          <span>Unggah Bukti SKP</span>
+        <a href="{{ route('doctor.portal.documents') }}"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base text-[#16b3ac]">folder_open</span>
+          <span>Lihat Berkas SKP</span>
         </a>
         <a href="{{ route('doctor.portal.deficits') }}"
           class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5">
@@ -186,20 +186,14 @@
           <h3 class="text-sm font-extrabold text-slate-900">Riwayat Kegiatan SKP Terbaru</h3>
           <p class="text-xs text-slate-500 mt-0.5">Catatan kegiatan yang tercatat di sistem POGI.</p>
         </div>
-        <a href="{{ route('doctor.portal.documents') }}" class="text-xs font-extrabold text-[#16b3ac] hover:underline shrink-0">Kelola Berkas &rarr;</a>
+        <a href="{{ route('doctor.portal.documents') }}" class="text-xs font-extrabold text-[#16b3ac] hover:underline shrink-0">Lihat Semua Berkas &rarr;</a>
       </div>
 
       @if($entries->isEmpty())
         <div class="p-8 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 text-center space-y-2">
           <span class="material-symbols-outlined text-3xl text-slate-300">history_edu</span>
-          <p class="text-xs font-bold text-slate-700">Belum ada catatan kegiatan SKP yang diajukan</p>
-          <p class="text-[11px] text-slate-500">Unggah tautan Google Drive sertifikat atau logbook Anda agar dapat diverifikasi oleh Admin POGI.</p>
-          <div class="pt-1">
-            <a href="{{ route('doctor.portal.documents', ['upload' => 1]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition">
-              <span class="material-symbols-outlined text-sm">cloud_upload</span>
-              <span>Unggah Bukti Pertama</span>
-            </a>
-          </div>
+          <p class="text-xs font-bold text-slate-700">Belum ada catatan kegiatan SKP yang tercatat</p>
+          <p class="text-[11px] text-slate-500">Data berkas dan perolehan kredit SKP Anda dikelola oleh Admin PIC POGI pendamping.</p>
         </div>
       @else
         <div class="divide-y divide-slate-100">
