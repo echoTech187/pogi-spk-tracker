@@ -2533,6 +2533,9 @@
     function openAddDoctorModal() {
       const modal = document.getElementById('addDoctorModal');
       if (modal) {
+        const bp = document.getElementById('newDocBirthPlace'); if (bp) bp.value = '';
+        const bd = document.getElementById('newDocBirthDate'); if (bd) bd.value = '';
+        const ad = document.getElementById('newDocAddress'); if (ad) ad.value = '';
         modal.classList.remove('hidden');
         const bodyEl = document.getElementById('addDoctorModalBody');
         if (bodyEl) bodyEl.scrollTop = 0;
@@ -2565,6 +2568,9 @@
 
     function submitNewDoctorForm() {
       const name = (document.getElementById('newDocName')?.value || '').trim();
+      const birthPlace = (document.getElementById('newDocBirthPlace')?.value || '').trim();
+      const birthDate = (document.getElementById('newDocBirthDate')?.value || '').trim();
+      const address = (document.getElementById('newDocAddress')?.value || '').trim();
       const str = (document.getElementById('newDocStr')?.value || '').trim();
       let phone = (document.getElementById('newDocPhone')?.value || '').trim();
       const prov = document.getElementById('newDocProv')?.value || 'DKI Jakarta';
@@ -2602,6 +2608,9 @@
 
       const payload = {
         name,
+        birth_place: birthPlace || null,
+        birth_date: birthDate || null,
+        address: address || null,
         str,
         phone,
         province: prov,

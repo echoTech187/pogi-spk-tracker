@@ -21,6 +21,23 @@
     <input id="{{ $prefix }}Name" type="text" required placeholder="dr. Budi Santoso, Sp.OG" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
   </div>
 
+  <!-- Birth Place, Birth Date & Address (Untuk Kelengkapan Surat Pernyataan Akses Kemenkes) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+    <div>
+      <label class="block font-bold text-slate-700 mb-1.5">Tempat Lahir</label>
+      <input id="{{ $prefix }}BirthPlace" type="text" placeholder="Contoh: Surabaya" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
+    </div>
+    <div>
+      <label class="block font-bold text-slate-700 mb-1.5">Tanggal Lahir</label>
+      <input id="{{ $prefix }}BirthDate" type="date" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
+    </div>
+  </div>
+
+  <div>
+    <label class="block font-bold text-slate-700 mb-1.5">Alamat Domisili / Praktik</label>
+    <textarea id="{{ $prefix }}Address" rows="2" placeholder="Contoh: Jl. Dharmahusada No. 10, Surabaya" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15"></textarea>
+  </div>
+
   <!-- STR & Phone (2 Cols) -->
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
     <div>

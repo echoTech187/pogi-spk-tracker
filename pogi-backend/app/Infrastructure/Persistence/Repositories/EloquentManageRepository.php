@@ -116,6 +116,9 @@ class EloquentManageRepository
                     'pogiId' => $doc->npa_pogi,
                     'name' => $doc->full_name,
                     'specialization_title' => $doc->specialization_title,
+                    'birth_place' => $doc->birth_place ?? null,
+                    'birth_date' => !empty($doc->birth_date) ? Carbon::parse($doc->birth_date)->format('Y-m-d') : null,
+                    'address' => $doc->address ?? null,
                     'nik' => ($doc->nik_hash ? ('3171' . substr($doc->nik_hash, 0, 8) . '0001') : '3171xxxxxxxx0001'),
                     'str_number' => $doc->str_number,
                     'sip_number' => $doc->sip_number,
@@ -361,6 +364,15 @@ class EloquentManageRepository
                 'plataran_sehat_pass_encrypted' => $plataranPass,
                 'status' => 'INCOMPLETE',
             ];
+            if (Schema::hasColumn('doctors', 'birth_place')) {
+                $docData['birth_place'] = !empty($v['birth_place']) ? trim((string) $v['birth_place']) : null;
+            }
+            if (Schema::hasColumn('doctors', 'birth_date')) {
+                $docData['birth_date'] = !empty($v['birth_date']) ? Carbon::parse($v['birth_date'])->toDateString() : null;
+            }
+            if (Schema::hasColumn('doctors', 'address')) {
+                $docData['address'] = !empty($v['address']) ? trim((string) $v['address']) : null;
+            }
             if (Schema::hasColumn('doctors', 'is_active')) {
                 $docData['is_active'] = $isActive;
             }
@@ -406,6 +418,9 @@ class EloquentManageRepository
                 'id' => $doc->id,
                 'name' => $v['name'],
                 'specialization_title' => $specTitle,
+                'birth_place' => $doc->birth_place ?? null,
+                'birth_date' => !empty($doc->birth_date) ? Carbon::parse($doc->birth_date)->format('Y-m-d') : null,
+                'address' => $doc->address ?? null,
                 'npa_pogi' => $npa,
                 'nik' => !empty($v['nik']) ? (strlen($v['nik']) >= 8 ? substr($v['nik'], 0, 4) . 'xxxxxxxx' . substr($v['nik'], -4) : $v['nik']) : '-',
                 'pogiId' => $npa,
@@ -650,6 +665,15 @@ class EloquentManageRepository
 
             $upd = ['full_name' => $v['name']];
             if (!empty($v['specialization_title'])) $upd['specialization_title'] = trim($v['specialization_title']);
+            if (array_key_exists('birth_place', $v) && Schema::hasColumn('doctors', 'birth_place')) {
+                $upd['birth_place'] = !empty($v['birth_place']) ? trim((string) $v['birth_place']) : null;
+            }
+            if (array_key_exists('birth_date', $v) && Schema::hasColumn('doctors', 'birth_date')) {
+                $upd['birth_date'] = !empty($v['birth_date']) ? Carbon::parse($v['birth_date'])->toDateString() : null;
+            }
+            if (array_key_exists('address', $v) && Schema::hasColumn('doctors', 'address')) {
+                $upd['address'] = !empty($v['address']) ? trim((string) $v['address']) : null;
+            }
             if (!empty($v['npa_pogi'])) $upd['npa_pogi'] = trim($v['npa_pogi']);
             if (!empty($v['str_number'])) $upd['str_number'] = trim($v['str_number']);
             if (array_key_exists('sip_number', $v)) $upd['sip_number'] = !empty($v['sip_number']) ? trim($v['sip_number']) : null;

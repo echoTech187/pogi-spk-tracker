@@ -44,14 +44,6 @@
           </p>
         </div>
 
-        <!-- Supported Identifiers Chips -->
-        <div class="mt-4 flex flex-wrap items-center gap-1.5">
-          <span class="px-2.5 py-1 rounded-full bg-white/20 lg:bg-teal-50 text-white lg:text-[#0f8b85] border border-white/30 lg:border-teal-200 text-[10px] font-extrabold">No. HP / WhatsApp</span>
-          <span class="px-2.5 py-1 rounded-full bg-white/20 lg:bg-teal-50 text-white lg:text-[#0f8b85] border border-white/30 lg:border-teal-200 text-[10px] font-extrabold">Nomor STR</span>
-          <span class="px-2.5 py-1 rounded-full bg-white/20 lg:bg-teal-50 text-white lg:text-[#0f8b85] border border-white/30 lg:border-teal-200 text-[10px] font-extrabold">Email Terdaftar</span>
-          <span class="px-2.5 py-1 rounded-full bg-white/20 lg:bg-teal-50 text-white lg:text-[#0f8b85] border border-white/30 lg:border-teal-200 text-[10px] font-extrabold">Username LMS</span>
-        </div>
-
         <form id="pogiDoctorLoginForm" action="{{ route('doctor.login.post') }}" method="POST" class="space-y-4 mt-5">
           @csrf
           @if ($errors->any())
@@ -122,18 +114,6 @@
             <span class="material-symbols-outlined text-base">arrow_forward</span>
           </button>
         </form>
-
-        <!-- B2B Admin Portal Switcher -->
-        <div class="mt-5 p-3.5 rounded-2xl bg-white/15 lg:bg-slate-50 border border-white/25 lg:border-slate-200 flex items-center justify-between gap-3">
-          <div class="text-[11px] text-white lg:text-slate-600">
-            <span class="font-bold block lg:text-slate-800">Pengurus / Admin POGI (B2B)?</span>
-            <span class="opacity-90">Masuk ke konsol monitoring cabang &amp; verifikasi.</span>
-          </div>
-          <a href="{{ route('login') }}" class="shrink-0 px-3 py-1.5 rounded-xl bg-white lg:bg-white hover:bg-slate-100 text-[#0f8b85] lg:text-slate-700 border border-white/40 lg:border-slate-200 text-[11px] font-extrabold transition shadow-2xs inline-flex items-center gap-1">
-            <span>Login Pengurus</span>
-            <span class="material-symbols-outlined text-xs">admin_panel_settings</span>
-          </a>
-        </div>
       </div>
 
       <!-- Footer -->

@@ -141,6 +141,9 @@ class ManageController extends Controller
             return [
                 'name' => $name,
                 'specialization_title' => $find(['specialization_title', 'gelar', 'gelarspesialis', 'spesialisasi', 'title']) ?? 'Sp.OG',
+                'birth_place' => $find(['birth_place', 'tempatlahir', 'kotalahir']),
+                'birth_date' => $find(['birth_date', 'tanggallahir', 'tgllahir']),
+                'address' => $find(['address', 'alamat', 'alamatdomisili', 'alamatpraktik']),
                 'npa_pogi' => $find(['npa_pogi', 'npa', 'noanggota', 'idpogi', 'pogiid']),
                 'nik' => $find(['nik', 'noktp']),
                 'str_number' => $find(['str_number', 'str', 'nostr', 'nomorstr']),
@@ -303,6 +306,9 @@ class ManageController extends Controller
             'doctor' => $request->validate([
                 'name' => ['required', 'string', 'max:200'],
                 'specialization_title' => ['nullable', 'string', 'max:100'],
+                'birth_place' => ['nullable', 'string', 'max:120'],
+                'birth_date' => ['nullable', 'date'],
+                'address' => ['nullable', 'string', 'max:500'],
                 'npa_pogi' => ['nullable', 'string', 'max:50'],
                 'nik' => ['nullable', 'string', 'max:64'],
                 'str_number' => ['nullable', 'string', 'max:50'],
@@ -392,6 +398,9 @@ class ManageController extends Controller
             'doctor' => $request->validate([
                 'name' => ['required', 'string', 'max:200'],
                 'specialization_title' => ['nullable', 'string', 'max:100'],
+                'birth_place' => ['nullable', 'string', 'max:120'],
+                'birth_date' => ['nullable', 'date'],
+                'address' => ['nullable', 'string', 'max:500'],
                 'npa_pogi' => ['nullable', 'string', 'max:50'],
                 'nik' => ['nullable', 'string', 'max:64'],
                 'str_number' => ['nullable', 'string', 'max:50'],

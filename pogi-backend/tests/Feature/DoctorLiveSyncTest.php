@@ -115,6 +115,9 @@ class DoctorLiveSyncTest extends TestCase
 
         $response = $this->actingAs($admin)->postJson('/doctors', [
             'name' => $name,
+            'birth_place' => 'Bandung',
+            'birth_date' => '1986-08-17',
+            'address' => 'Jl. Pasteur No. 38, Bandung',
             'str' => $str,
             'phone' => '+6281299999999',
             'province' => 'DKI Jakarta',
@@ -137,6 +140,9 @@ class DoctorLiveSyncTest extends TestCase
         $dbDoctor = DB::table('doctors')->where('id', $doctorId)->first();
         $this->assertNotNull($dbDoctor);
         $this->assertEquals($name, $dbDoctor->full_name);
+        $this->assertEquals('Bandung', $dbDoctor->birth_place);
+        $this->assertEquals('1986-08-17', $dbDoctor->birth_date);
+        $this->assertEquals('Jl. Pasteur No. 38, Bandung', $dbDoctor->address);
         $this->assertNull($dbDoctor->npa_pogi);
         $this->assertNull($dbDoctor->sip_number);
         $this->assertNull($dbDoctor->kemenkes_updated_at);
@@ -155,12 +161,18 @@ class DoctorLiveSyncTest extends TestCase
 
         $origName = $doctor->full_name;
         $origStr = $doctor->str_number;
+        $origBirthPlace = $doctor->birth_place ?? null;
+        $origBirthDate = $doctor->birth_date ?? null;
+        $origAddress = $doctor->address ?? null;
 
         $updatedName = 'dr. Test Live Sync Updated, Sp.OG';
         $uniqueStr = '99.73.100.2.21.' . rand(1000, 9999);
         $response = $this->actingAs($admin)->postJson('/manage/doctor/' . $doctor->id . '/update', [
             'name' => $updatedName,
             'specialization_title' => 'Sp.OG',
+            'birth_place' => 'Semarang',
+            'birth_date' => '1984-03-21',
+            'address' => 'Jl. Pemuda No. 55, Semarang',
             'str_number' => $uniqueStr,
             'phone' => '+6281238492463',
             'email' => 'updated.doctor@test.com',
@@ -182,11 +194,30 @@ class DoctorLiveSyncTest extends TestCase
         $dbDoctor = DB::table('doctors')->where('id', $doctor->id)->first();
         $this->assertNotNull($dbDoctor);
         $this->assertEquals($updatedName, $dbDoctor->full_name);
+        $this->assertEquals('Semarang', $dbDoctor->birth_place);
+        $this->assertEquals('1984-03-21', $dbDoctor->birth_date);
+        $this->assertEquals('Jl. Pemuda No. 55, Semarang', $dbDoctor->address);
+
+        // Modal tambah & edit di /doctors dan /manage harus menampilkan field baru
+        $this->actingAs($admin)->get('/doctors')
+            ->assertStatus(200)
+            ->assertSee('newDocBirthPlace', false)
+            ->assertSee('newDocBirthDate', false)
+            ->assertSee('newDocAddress', false);
+        $this->actingAs($admin)->get('/manage')
+            ->assertStatus(200)
+            ->assertSee('addDocBirthPlace', false)
+            ->assertSee('editDocBirthPlace', false)
+            ->assertSee('editDocBirthDate', false)
+            ->assertSee('editDocAddress', false);
 
         // Restore original doctor data so tearDown does not delete the seeded doctor
         DB::table('doctors')->where('id', $doctor->id)->update([
             'full_name' => $origName,
             'str_number' => $origStr,
+            'birth_place' => $origBirthPlace,
+            'birth_date' => $origBirthDate,
+            'address' => $origAddress,
         ]);
     }
 

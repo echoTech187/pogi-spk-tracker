@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="7nxAptyFIAkvVzsJSuwd4hQfTBq49COmfFKQSR6P">
+  <meta name="csrf-token" content="xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -1351,6 +1351,23 @@
   <div>
     <label class="block font-bold text-slate-700 mb-1.5">Nama Lengkap Dokter <span class="text-rose-500 font-extrabold">*</span></label>
     <input id="newDocName" type="text" required placeholder="dr. Budi Santoso, Sp.OG" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
+  </div>
+
+  <!-- Birth Place, Birth Date & Address (Untuk Kelengkapan Surat Pernyataan Akses Kemenkes) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+    <div>
+      <label class="block font-bold text-slate-700 mb-1.5">Tempat Lahir</label>
+      <input id="newDocBirthPlace" type="text" placeholder="Contoh: Surabaya" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
+    </div>
+    <div>
+      <label class="block font-bold text-slate-700 mb-1.5">Tanggal Lahir</label>
+      <input id="newDocBirthDate" type="date" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15" />
+    </div>
+  </div>
+
+  <div>
+    <label class="block font-bold text-slate-700 mb-1.5">Alamat Domisili / Praktik</label>
+    <textarea id="newDocAddress" rows="2" placeholder="Contoh: Jl. Dharmahusada No. 10, Surabaya" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15"></textarea>
   </div>
 
   <!-- STR & Phone (2 Cols) -->
@@ -2767,7 +2784,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '7nxAptyFIAkvVzsJSuwd4hQfTBq49COmfFKQSR6P'
+            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2836,7 +2853,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '7nxAptyFIAkvVzsJSuwd4hQfTBq49COmfFKQSR6P'
+            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
           },
           body: JSON.stringify({
             filename: filename,
@@ -2884,7 +2901,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '7nxAptyFIAkvVzsJSuwd4hQfTBq49COmfFKQSR6P'
+            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3206,7 +3223,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '7nxAptyFIAkvVzsJSuwd4hQfTBq49COmfFKQSR6P'
+            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
           },
           body: JSON.stringify(payload)
         });
@@ -3407,7 +3424,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '7nxAptyFIAkvVzsJSuwd4hQfTBq49COmfFKQSR6P',
+          'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3473,7 +3490,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '7nxAptyFIAkvVzsJSuwd4hQfTBq49COmfFKQSR6P'
+            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3506,6 +3523,9 @@
     function openAddDoctorModal() {
       const modal = document.getElementById('addDoctorModal');
       if (modal) {
+        const bp = document.getElementById('newDocBirthPlace'); if (bp) bp.value = '';
+        const bd = document.getElementById('newDocBirthDate'); if (bd) bd.value = '';
+        const ad = document.getElementById('newDocAddress'); if (ad) ad.value = '';
         modal.classList.remove('hidden');
         const bodyEl = document.getElementById('addDoctorModalBody');
         if (bodyEl) bodyEl.scrollTop = 0;
@@ -3538,6 +3558,9 @@
 
     function submitNewDoctorForm() {
       const name = (document.getElementById('newDocName')?.value || '').trim();
+      const birthPlace = (document.getElementById('newDocBirthPlace')?.value || '').trim();
+      const birthDate = (document.getElementById('newDocBirthDate')?.value || '').trim();
+      const address = (document.getElementById('newDocAddress')?.value || '').trim();
       const str = (document.getElementById('newDocStr')?.value || '').trim();
       let phone = (document.getElementById('newDocPhone')?.value || '').trim();
       const prov = document.getElementById('newDocProv')?.value || 'DKI Jakarta';
@@ -3575,6 +3598,9 @@
 
       const payload = {
         name,
+        birth_place: birthPlace || null,
+        birth_date: birthDate || null,
+        address: address || null,
         str,
         phone,
         province: prov,
@@ -3592,7 +3618,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '7nxAptyFIAkvVzsJSuwd4hQfTBq49COmfFKQSR6P',
+          'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3712,7 +3738,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '7nxAptyFIAkvVzsJSuwd4hQfTBq49COmfFKQSR6P'
+            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
           },
           body: JSON.stringify({ target, channels, message })
         });

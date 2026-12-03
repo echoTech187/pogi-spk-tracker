@@ -3617,6 +3617,9 @@
         if (tEl) tEl.innerText = 'Edit Data Dokter: ' + (item.name || '');
 
         const elName = document.getElementById('editDocName'); if (elName) elName.value = item.name || '';
+        const elBirthPlace = document.getElementById('editDocBirthPlace'); if (elBirthPlace) elBirthPlace.value = item.birth_place || '';
+        const elBirthDate = document.getElementById('editDocBirthDate'); if (elBirthDate) elBirthDate.value = item.birth_date || '';
+        const elAddress = document.getElementById('editDocAddress'); if (elAddress) elAddress.value = item.address || '';
         const elStr = document.getElementById('editDocStr'); if (elStr) elStr.value = item.str_number || item.str || '';
         const elPhone = document.getElementById('editDocPhone'); if (elPhone) elPhone.value = item.phone || item.whatsapp_number || '';
         const elProv = document.getElementById('editDocProv');
@@ -3914,6 +3917,9 @@
           const payload = {
             name: name,
             specialization_title: 'Sp.OG',
+            birth_place: (document.getElementById('editDocBirthPlace')?.value || '').trim() || null,
+            birth_date: document.getElementById('editDocBirthDate')?.value || null,
+            address: (document.getElementById('editDocAddress')?.value || '').trim() || null,
             str_number: document.getElementById('editDocStr')?.value || '',
             phone: phone,
             email: email,
@@ -4193,6 +4199,9 @@
         const docModal = document.getElementById('manageDoctorAddModal');
         if (!docModal) return;
         const elName = document.getElementById('addDocName'); if (elName) elName.value = '';
+        const elBirthPlace = document.getElementById('addDocBirthPlace'); if (elBirthPlace) elBirthPlace.value = '';
+        const elBirthDate = document.getElementById('addDocBirthDate'); if (elBirthDate) elBirthDate.value = '';
+        const elAddress = document.getElementById('addDocAddress'); if (elAddress) elAddress.value = '';
         const elStr = document.getElementById('addDocStr'); if (elStr) elStr.value = '';
         const elPhone = document.getElementById('addDocPhone'); if (elPhone) elPhone.value = '';
         const elProv = document.getElementById('addDocProv');
@@ -4414,6 +4423,9 @@
         const validAddPicId = isUuidAdd(rawAddPicId) ? rawAddPicId : null;
 
         payload.name = name;
+        payload.birth_place = (document.getElementById('addDocBirthPlace')?.value || '').trim() || null;
+        payload.birth_date = document.getElementById('addDocBirthDate')?.value || null;
+        payload.address = (document.getElementById('addDocAddress')?.value || '').trim() || null;
         payload.str_number = document.getElementById('addDocStr')?.value || '';
         payload.phone = phone;
         payload.province = provName;

@@ -904,6 +904,9 @@ class DoctorController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
+            'birth_place' => 'nullable|string|max:120',
+            'birth_date' => 'nullable|date',
+            'address' => 'nullable|string|max:500',
             'str' => 'required|string|max:100',
             'npa_pogi' => 'nullable|string|max:50',
             'nik' => 'nullable|string|max:64',
@@ -990,7 +993,18 @@ class DoctorController extends Controller
         $lmsUser = $request->input('plataran_sehat_username') ?: $request->input('lms_username');
         $lmsPass = $request->input('plataran_sehat_password') ?: $request->input('lms_password');
 
-        DB::table('doctors')->insert([
+        $birthPlace = $request->filled('birth_place') ? trim((string) $request->input('birth_place')) : null;
+        $birthDate = null;
+        if ($request->filled('birth_date')) {
+            try {
+                $birthDate = Carbon::parse($request->input('birth_date'))->toDateString();
+            } catch (\Throwable $e) {
+                $birthDate = null;
+            }
+        }
+        $address = $request->filled('address') ? trim((string) $request->input('address')) : null;
+
+        $insertData = [
             'id' => $doctorId,
             'user_id' => null,
             'npa_pogi' => $npaPogi,
@@ -1014,7 +1028,18 @@ class DoctorController extends Controller
             'kemenkes_updated_at' => null,
             'created_at' => $now,
             'updated_at' => $now,
-        ]);
+        ];
+        if (Schema::hasColumn('doctors', 'birth_place')) {
+            $insertData['birth_place'] = $birthPlace;
+        }
+        if (Schema::hasColumn('doctors', 'birth_date')) {
+            $insertData['birth_date'] = $birthDate;
+        }
+        if (Schema::hasColumn('doctors', 'address')) {
+            $insertData['address'] = $address;
+        }
+
+        DB::table('doctors')->insert($insertData);
 
         // Parse period dates
         $periodStartVal = $request->input('period_start');
