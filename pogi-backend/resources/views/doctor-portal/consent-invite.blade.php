@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-[#f4f7f6]">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Persetujuan Pemberian Akses Kemenkes - POGI SKP Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#f4f7f6] text-slate-800 antialiased font-sans">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+          <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+        </div>
+        <div class="min-w-0">
+          <div class="font-black text-xs sm:text-sm text-[#16b3ac] tracking-tight leading-none">POGI SKP TRACKER</div>
+          <div class="text-[10px] text-slate-500 font-bold truncate mt-0.5">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
+        </div>
+      </div>
+      <a href="{{ route('doctor.login') }}" class="text-xs font-bold text-slate-600 hover:text-[#16b3ac] inline-flex items-center gap-1 shrink-0">
+        <span class="material-symbols-outlined text-base">login</span>
+        <span>Login Portal Dokter</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+    @if(!empty($inviteInvalid))
+      <div class="max-w-lg mx-auto p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-2xs text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+          <span class="material-symbols-outlined text-3xl">link_off</span>
+        </div>
+        <div class="space-y-1.5">
+          <h1 class="text-lg font-black text-slate-900">Tautan Tidak Valid atau Sudah Berakhir</h1>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Tautan persetujuan ini mungkin sudah digunakan untuk aktivasi akun, sudah dicabut, atau melewati batas masa berlaku (7 hari).
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+          <a href="{{ route('doctor.login') }}" class="px-5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition">
+            Masuk ke Portal Dokter
+          </a>
+        </div>
+      </div>
+    @elseif(empty($isVerified))
+      <div class="max-w-md mx-auto p-6 sm:p-7 rounded-3xl bg-white border border-slate-200 shadow-2xs space-y-5">
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-teal-50 text-[#16b3ac] border border-teal-200 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-2xl">verified_user</span>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-black text-slate-900">Verifikasi Identitas Dokter</h1>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+              Undangan resmi untuk <strong class="text-slate-800">{{ $doctor->full_name }}</strong>. Masukkan <strong>Nomor HP (WhatsApp)</strong> atau <strong>Nomor STR</strong> Anda yang terdaftar di POGI untuk membuka formulir surat pernyataan.
+            </p>
+          </div>
+        </div>
+
+        <div id="inviteVerifyError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+
+        <form onsubmit="submitInviteVerification(event)" class="space-y-4">
+          <div>
+            <label for="inviteVerificationInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+              Nomor HP (WhatsApp) atau Nomor STR Terdaftar <span class="text-rose-500">*</span>
+            </label>
+            <input id="inviteVerificationInput" type="text" required autofocus
+              placeholder="Contoh: 08123456789 atau 32.73.100..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+          </div>
+          <button type="submit" id="btnVerifyInviteSubmit"
+            class="w-full py-3 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-2 cursor-pointer">
+            <span>Verifikasi &amp; Buka Surat Pernyataan</span>
+            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </button>
+        </form>
+      </div>
+    @else
+      @php
+        $consentSource = $activeConsent ?? null;
+        $defaultValidUntil = $activeConsent?->valid_until
+            ? \Carbon\Carbon::parse($activeConsent->valid_until)->toDateString()
+            : ($period?->end_date ? \Carbon\Carbon::parse($period->end_date)->toDateString() : \Carbon\Carbon::now()->addYear()->toDateString());
+        $defaultBirthDate = $doctor->birth_date ? \Carbon\Carbon::parse($doctor->birth_date)->toDateString() : '';
+        $defaultBirthPlace = $doctor->birth_place ?? '';
+        $defaultAddress = $doctor->address ?? ($doctor->institution_city ?? '');
+        $defaultMembershipId = $activeConsent?->kemenkes_membership_id ?? ($doctor->plataran_sehat_username ?? '');
+        $defaultPurpose = $activeConsent?->purpose ?? 'Pendataan, verifikasi, dan pemantauan kecukupan SKP serta pemenuhan regulasi Kemenkes pada Sistem Plataran Sehat / SKP POGI.';
+        $defaultLocation = $activeConsent?->signed_location ?? ($doctor->institution_city ?: ($doctor->province_name ?: 'Jakarta'));
+        $phoneEmailDisplay = implode(' / ', array_values(array_filter([$doctor->whatsapp_number ?? null, $doctor->email ?? null]))) ?: '-';
+      @endphp
+
+      <div class="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 class="text-base sm:text-xl font-black text-slate-900">Surat Pernyataan &amp; Pemberian Akses Kemenkes</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Identitas Anda sudah terisi otomatis. Lengkapi data yang diperlukan, tandatangani di layar, lalu isi kata sandi pada Langkah 2 untuk mengaktifkan Portal Dokter.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="invStepTab1" class="p-3 rounded-xl border bg-teal-50/70 border-[#16b3ac] flex items-center gap-3">
+            <span id="invStepBadge1" class="w-7 h-7 rounded-full bg-[#16b3ac] text-white text-xs font-black flex items-center justify-center shrink-0">1</span>
+            <div>
+              <div class="text-xs font-black text-slate-900">Langkah 1: Formulir &amp; Tanda Tangan</div>
+              <div class="text-[11px] text-slate-500">ID Kepesertaan, TTL, Alamat &amp; Signature Pad</div>
+            </div>
+          </div>
+          <div id="invStepTab2" class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex items-center gap-3">
+            <span id="invStepBadge2" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-black flex items-center justify-center shrink-0">2</span>
+            <div>
+              <div class="text-xs font-black text-slate-900">Langkah 2: Kata Sandi &amp; Aktivasi Portal</div>
+              <div class="text-[11px] text-slate-500">Password Kemenkes terenkripsi &amp; Unduh PDF</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="invToastBanner" class="hidden p-3.5 rounded-2xl text-xs font-bold"></div>
+
+      <!-- STEP 1 -->
+      <div id="invStep1Panel">
+        <form onsubmit="submitInviteStep1(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-2xs space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs">
+              <div><span class="text-[10px] font-bold uppercase text-slate-400 block">Nama Lengkap</span><span class="font-extrabold text-slate-900">{{ $doctor->full_name }}</span></div>
+              <div><span class="text-[10px] font-bold uppercase text-slate-400 block">Nomor STR</span><span class="font-mono font-bold text-slate-800">{{ $doctor->str_number ?: '-' }}</span></div>
+              <div><span class="text-[10px] font-bold uppercase text-slate-400 block">Telepon / Email</span><span class="font-semibold text-slate-700 break-all">{{ $phoneEmailDisplay }}</span></div>
+              <div><span class="text-[10px] font-bold uppercase text-slate-400 block">Instansi / Cabang</span><span class="font-semibold text-slate-800">{{ $doctor->institution_name ?: '-' }} &bull; {{ $doctor->branch_name ?: 'POGI' }}</span></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">ID Kepesertaan Kemenkes / Username Plataran Sehat <span class="text-rose-500">*</span></label>
+                <input id="invMembershipId" type="text" required value="{{ $defaultMembershipId }}" placeholder="Contoh: NIK / Email / ID Akun SATUSEHAT"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Tempat Lahir <span class="text-rose-500">*</span></label>
+                <input id="invBirthPlace" type="text" required value="{{ $defaultBirthPlace }}" placeholder="Contoh: Surabaya"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Tanggal Lahir <span class="text-rose-500">*</span></label>
+                <input id="invBirthDate" type="date" required value="{{ $defaultBirthDate }}"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Alamat Domisili / Praktik <span class="text-rose-500">*</span></label>
+                <textarea id="invAddress" rows="2" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]">{{ $defaultAddress }}</textarea>
+              </div>
+              <div class="sm:col-span-2 p-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs">
+                <div class="text-[10px] font-bold uppercase text-sky-700">Penerima Akses (PIC Admin POGI)</div>
+                <div class="font-extrabold text-slate-900">{{ $recipientInfo['name'] }}</div>
+                <div class="text-[11px] text-slate-600">{{ $recipientInfo['title'] }} &bull; {{ $recipientInfo['contact'] }}</div>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Tujuan Pemberian Akses <span class="text-rose-500">*</span></label>
+                <textarea id="invPurpose" rows="2" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]">{{ $defaultPurpose }}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Berlaku Sampai Dengan <span class="text-rose-500">*</span></label>
+                <input id="invValidUntil" type="date" required min="{{ date('Y-m-d') }}" value="{{ $defaultValidUntil }}"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Kota Penandatanganan</label>
+                <input id="invLocation" type="text" value="{{ $defaultLocation }}"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-5 rounded-3xl bg-white border border-slate-200 shadow-2xs space-y-3 text-xs">
+              <div class="font-black text-slate-900">Ruang Lingkup &amp; Ketentuan Resmi</div>
+              <ul class="text-[11px] text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+                <li>Menggunakan ID Kepesertaan Kemenkes hanya untuk pendataan/verifikasi SKP sesuai tujuan di samping.</li>
+                <li><strong>Tidak mengubah kata sandi, mengambil alih akun, atau mencantumkan kata sandi, PIN, dan OTP di dalam surat PDF.</strong></li>
+                <li>Penerima akses wajib menjaga kerahasiaan data; persetujuan berlaku sampai tanggal tertera dan dapat dicabut secara tertulis.</li>
+              </ul>
+              <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+                <input type="checkbox" required class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#16b3ac]" />
+                <span class="text-[11px] font-semibold text-amber-950">Saya menyatakan data benar dan menyetujui ketentuan di atas.</span>
+              </label>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-white border border-slate-200 shadow-2xs space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-slate-900">Tanda Tangan Dokter (Signature Pad) *</span>
+                <button type="button" onclick="clearInvSignaturePad()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">Hapus</button>
+              </div>
+              <div class="relative rounded-2xl border-2 border-dashed border-slate-300 bg-white overflow-hidden">
+                <canvas id="invSignatureCanvas" class="w-full h-44 block touch-none cursor-crosshair"></canvas>
+                <div id="invSigHint" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-slate-300 text-[11px] font-bold">
+                  <span class="material-symbols-outlined text-3xl">gesture</span>
+                  <span>Tanda tangani di area ini</span>
+                </div>
+              </div>
+              <button type="submit" id="btnInvStep1Submit"
+                class="w-full py-3 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-2 cursor-pointer">
+                <span>Setujui, Tandatangani &amp; Selanjutnya</span>
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="invStep2Panel" class="hidden">
+        <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-2xs space-y-5">
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs">
+              <div class="font-black text-emerald-950">Surat Pernyataan Berhasil Ditandatangani!</div>
+              <div class="text-emerald-800">Nomor Surat: <strong id="invLetterNo" class="font-mono">-</strong> &bull; PDF 2 halaman siap diunduh.</div>
+            </div>
+            <button type="button" onclick="downloadInvConsentPdf()"
+              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-base">picture_as_pdf</span>
+              <span>Unduh PDF Surat</span>
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
+            <strong>Langkah Terakhir:</strong> Masukkan kata sandi akun Kemenkes / Plataran Sehat Anda untuk disimpan secara terenkripsi AES-256 (tidak tercetak di PDF) sekaligus mengaktifkan login otomatis ke Portal Mandiri Dokter POGI Anda.
+          </div>
+
+          <form onsubmit="submitInviteStep2(event)" class="max-w-lg space-y-4">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">ID Kepesertaan Kemenkes / Username LMS</label>
+              <input id="invStep2Username" type="text" required value="{{ $defaultMembershipId }}"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Kata Sandi Akun Kemenkes / Plataran Sehat <span class="text-rose-500">*</span></label>
+              <input id="invStep2Password" type="password" required minlength="4" placeholder="Masukkan kata sandi LMS Kemenkes Anda"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+            </div>
+            <button type="submit" id="btnInvStep2Submit"
+              class="px-5 py-3 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-2 cursor-pointer">
+              <span class="material-symbols-outlined text-base">check_circle</span>
+              <span>Simpan Kata Sandi &amp; Masuk Portal Dokter</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    @endif
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>if (!window.jspdf) { document.write('<script src="/js/vendor/jspdf.umd.min.js"><\/script>'); }</script>
+  <script src="/js/kemenkes_consent_pdf.js"></script>
+  <script>
+    const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    let INV_CONSENT_OBJ = @json($activeConsent ?? null);
+    let invCanvas = null, invCtx = null, invDrawing = false, invHasInk = false;
+
+    function showInvBanner(msg, type = 'success') {
+      const el = document.getElementById('invToastBanner');
+      if (!el) return;
+      el.className = 'p-3.5 rounded-2xl text-xs font-bold ' + (type === 'success' ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-rose-50 border border-rose-200 text-rose-700');
+      el.innerText = msg;
+      el.classList.remove('hidden');
+    }
+
+    async function submitInviteVerification(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('inviteVerifyError');
+      const val = document.getElementById('inviteVerificationInput')?.value?.trim() || '';
+      const btn = document.getElementById('btnVerifyInviteSubmit');
+      if (errEl) errEl.classList.add('hidden');
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch('{{ route("consent.invite.verify", ["token" => $token]) }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+          body: JSON.stringify({ verification_input: val })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          window.location.reload();
+        } else {
+          if (errEl) { errEl.innerText = data.message || 'Verifikasi gagal.'; errEl.classList.remove('hidden'); }
+        }
+      } catch (err) {
+        if (errEl) { errEl.innerText = 'Gagal menghubungi server.'; errEl.classList.remove('hidden'); }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    @if(empty($inviteInvalid) && !empty($isVerified))
+    function initInvSigPad() {
+      invCanvas = document.getElementById('invSignatureCanvas');
+      if (!invCanvas) return;
+      const resize = () => {
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        const r = invCanvas.getBoundingClientRect();
+        if (!r.width) return;
+        invCanvas.width = Math.floor(r.width * ratio);
+        invCanvas.height = Math.floor(r.height * ratio);
+        invCtx = invCanvas.getContext('2d');
+        invCtx.scale(ratio, ratio);
+        invCtx.lineWidth = 2.2;
+        invCtx.lineCap = 'round';
+        invCtx.lineJoin = 'round';
+        invCtx.strokeStyle = '#0f172a';
+      };
+      resize();
+      window.addEventListener('resize', resize);
+      const pos = (e) => { const r = invCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      invCanvas.addEventListener('pointerdown', (e) => {
+        if (!invCtx) resize();
+        invDrawing = true;
+        const p = pos(e);
+        invCtx.beginPath();
+        invCtx.moveTo(p.x, p.y);
+      });
+      invCanvas.addEventListener('pointermove', (e) => {
+        if (!invDrawing || !invCtx) return;
+        const p = pos(e);
+        invCtx.lineTo(p.x, p.y);
+        invCtx.stroke();
+        if (!invHasInk) {
+          invHasInk = true;
+          document.getElementById('invSigHint')?.classList.add('hidden');
+        }
+      });
+      ['pointerup', 'pointercancel'].forEach(ev => invCanvas.addEventListener(ev, () => { invDrawing = false; }));
+    }
+
+    function clearInvSignaturePad() {
+      if (!invCanvas || !invCtx) return;
+      invCtx.clearRect(0, 0, invCanvas.width, invCanvas.height);
+      invHasInk = false;
+      document.getElementById('invSigHint')?.classList.remove('hidden');
+    }
+
+    async function submitInviteStep1(e) {
+      e.preventDefault();
+      if (!invHasInk || !invCanvas) {
+        showInvBanner('Mohon bubuhkan tanda tangan Anda pada kotak Signature Pad terlebih dahulu.', 'error');
+        return;
+      }
+      const btn = document.getElementById('btnInvStep1Submit');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('{{ route("consent.invite.sign", ["token" => $token]) }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+          body: JSON.stringify({
+            kemenkes_membership_id: document.getElementById('invMembershipId')?.value?.trim() || '',
+            birth_place: document.getElementById('invBirthPlace')?.value?.trim() || '',
+            birth_date: document.getElementById('invBirthDate')?.value || '',
+            address: document.getElementById('invAddress')?.value?.trim() || '',
+            purpose: document.getElementById('invPurpose')?.value?.trim() || '',
+            valid_until: document.getElementById('invValidUntil')?.value || '',
+            signed_location: document.getElementById('invLocation')?.value?.trim() || 'Jakarta',
+            signature_data_url: invCanvas.toDataURL('image/png'),
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showInvBanner(data.message || 'Gagal menyimpan surat pernyataan.', 'error');
+          return;
+        }
+        INV_CONSENT_OBJ = data.consent;
+        document.getElementById('invLetterNo').innerText = data.consent?.letter_number || '-';
+        document.getElementById('invStep2Username').value = data.consent?.kemenkes_membership_id || '';
+        document.getElementById('invStep1Panel')?.classList.add('hidden');
+        document.getElementById('invStep2Panel')?.classList.remove('hidden');
+        document.getElementById('invStepBadge1').className = 'w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-black flex items-center justify-center shrink-0';
+        document.getElementById('invStepBadge1').innerText = '✓';
+        document.getElementById('invStepTab2').className = 'p-3 rounded-xl border bg-teal-50/70 border-[#16b3ac] flex items-center gap-3';
+        document.getElementById('invStepBadge2').className = 'w-7 h-7 rounded-full bg-[#16b3ac] text-white text-xs font-black flex items-center justify-center shrink-0';
+        showInvBanner('Surat Pernyataan tersimpan! Silakan lanjutkan mengisi kata sandi Kemenkes pada Langkah 2.', 'success');
+      } catch (err) {
+        showInvBanner('Terjadi kesalahan jaringan.', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function submitInviteStep2(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnInvStep2Submit');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('{{ route("consent.invite.credentials", ["token" => $token]) }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+          body: JSON.stringify({
+            plataran_sehat_username: document.getElementById('invStep2Username')?.value?.trim() || '',
+            plataran_sehat_password: document.getElementById('invStep2Password')?.value || '',
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showInvBanner(data.message || 'Gagal menyimpan kata sandi.', 'error');
+          return;
+        }
+        showInvBanner(data.message || 'Akun aktif! Mengalihkan ke Portal Mandiri Dokter...', 'success');
+        setTimeout(() => { window.location.href = data.redirect_url || '/portal/skp'; }, 900);
+      } catch (err) {
+        showInvBanner('Gagal menghubungi server.', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function downloadInvConsentPdf() {
+      if (INV_CONSENT_OBJ && window.PogiConsentPdf) {
+        window.PogiConsentPdf.download(INV_CONSENT_OBJ);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initInvSigPad);
+    @endif
+  </script>
+</body>
+</html>

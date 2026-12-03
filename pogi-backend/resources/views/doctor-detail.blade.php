@@ -225,69 +225,83 @@
       @php
         $consentItem = $kemenkesConsent ?? null;
         $consentIsActive = !empty($hasActiveConsent);
-        $docPhoneDigits = preg_replace('/\D+/', '', (string) ($doctor->whatsapp_number ?? ''));
-        if ($docPhoneDigits !== '') {
-          if (str_starts_with($docPhoneDigits, '0')) $docPhoneDigits = '62' . substr($docPhoneDigits, 1);
-          elseif (!str_starts_with($docPhoneDigits, '62')) $docPhoneDigits = '62' . $docPhoneDigits;
-        }
-        $portalConsentUrl = url('/doctor/login');
-        $consentWaText = "Yth. {$doctor->full_name}, mohon berkenan login ke Portal Mandiri Dokter POGI ({$portalConsentUrl}) lalu buka menu \"Surat Akses Kemenkes\" untuk menandatangani persetujuan pemberian akses verifikasi SKP & melengkapi kredensial Kemenkes Anda. Terima kasih.";
+        $canSendConsentInvite = in_array(
+          strtoupper((string) (Auth::user()?->role instanceof \App\Domain\Entities\SystemRole ? Auth::user()->role->value : (Auth::user()?->role ?? ''))),
+          ['SUPER_ADMIN', 'ADMIN_POGI'],
+          true
+        );
       @endphp
-      <div class="p-4 rounded-2xl border {{ $consentIsActive ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/50 border-amber-200' }} flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
-        <div class="flex items-start gap-3">
-          <div class="w-9 h-9 rounded-xl {{ $consentIsActive ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800' }} flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-lg">{{ $consentIsActive ? 'verified_user' : 'draw' }}</span>
-          </div>
-          <div class="space-y-0.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-black text-slate-900">Surat Pernyataan Pemberian Akses ID Kemenkes</span>
-              @if($consentIsActive)
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                  &#10003; Aktif (No. {{ $consentItem->letter_number }})
-                </span>
-              @elseif($consentItem && strtoupper((string) $consentItem->status) === 'REVOKED')
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200">
-                  Dicabut
-                </span>
-              @else
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-200">
-                  Belum Ditandatangani Dokter
-                </span>
-              @endif
+      <div class="p-4 rounded-2xl border {{ $consentIsActive ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/50 border-amber-200' }} space-y-3 text-xs">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl {{ $consentIsActive ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800' }} flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">{{ $consentIsActive ? 'verified_user' : 'draw' }}</span>
             </div>
-            @if($consentIsActive)
-              <div class="text-[11px] text-slate-600">
-                ID Kepesertaan: <strong class="font-mono text-slate-900">{{ $consentItem->kemenkes_membership_id }}</strong> &bull;
-                Berlaku s/d <strong>{{ \Carbon\Carbon::parse($consentItem->valid_until)->format('d M Y') }}</strong>
-                @if(!empty($decryptedLmsPass))
-                  &bull; Kata Sandi:
-                  <code id="detailLmsPassMask" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono text-slate-800" data-plain="{{ e($decryptedLmsPass) }}" data-shown="0">••••••••</code>
-                  <button type="button" onclick="toggleDetailLmsPassword()" class="text-[11px] text-[#16b3ac] font-bold hover:underline ml-1 cursor-pointer">Tampilkan</button>
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-black text-slate-900">Surat Pernyataan Pemberian Akses ID Kemenkes</span>
+                @if($consentIsActive)
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    &#10003; Aktif (No. {{ $consentItem->letter_number }})
+                  </span>
+                @elseif($consentItem && strtoupper((string) $consentItem->status) === 'REVOKED')
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200">
+                    Dicabut
+                  </span>
+                @else
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-200">
+                    Belum Ditandatangani Dokter
+                  </span>
                 @endif
               </div>
-            @else
-              <div class="text-[11px] text-slate-600">
-                Dokter belum menandatangani surat persetujuan pemberian akses ID Kepesertaan Kemenkes di Portal Mandiri Dokter.
-              </div>
+              @if($consentIsActive)
+                <div class="text-[11px] text-slate-600">
+                  ID Kepesertaan: <strong class="font-mono text-slate-900">{{ $consentItem->kemenkes_membership_id }}</strong> &bull;
+                  Berlaku s/d <strong>{{ \Carbon\Carbon::parse($consentItem->valid_until)->format('d M Y') }}</strong>
+                  @if(!empty($decryptedLmsPass))
+                    &bull; Kata Sandi:
+                    <code id="detailLmsPassMask" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono text-slate-800" data-plain="{{ e($decryptedLmsPass) }}" data-shown="0">••••••••</code>
+                    <button type="button" onclick="toggleDetailLmsPassword()" class="text-[11px] text-[#16b3ac] font-bold hover:underline ml-1 cursor-pointer">Tampilkan</button>
+                  @endif
+                </div>
+              @else
+                <div class="text-[11px] text-slate-600">
+                  Dokter belum menandatangani surat persetujuan akses Kemenkes. Kirimkan tautan undangan khusus via WhatsApp agar dokter dapat langsung TTD &amp; mengisi kredensial tanpa login terlebih dahulu.
+                </div>
+              @endif
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            @if($consentItem && !empty($consentItem->signature_data_url))
+              <button type="button" onclick="downloadDoctorDetailConsentPdf()"
+                class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
+                <span>Unduh PDF Surat</span>
+              </button>
+            @endif
+            @if($canSendConsentInvite)
+              <button type="button" id="btnSendConsentInviteWa" onclick="generateAndSendConsentInvite('{{ $doctor->id }}')"
+                class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-sm">chat</span>
+                <span>{{ $consentIsActive ? 'Kirim Ulang Tautan TTD WA' : 'Kirim Tautan TTD via WA' }}</span>
+              </button>
             @endif
           </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap shrink-0">
-          @if($consentItem && !empty($consentItem->signature_data_url))
-            <button type="button" onclick="downloadDoctorDetailConsentPdf()"
-              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
-              <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
-              <span>Unduh PDF Surat</span>
-            </button>
-          @endif
-          @if($docPhoneDigits !== '' && Auth::user()?->role !== 'ADMIN_CABANG')
-            <a href="https://wa.me/{{ $docPhoneDigits }}?text={{ rawurlencode($consentWaText) }}" target="_blank" rel="noopener noreferrer"
-              class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-sm">chat</span>
-              <span>{{ $consentIsActive ? 'Hubungi via WA' : 'Kirim Arahan TTD via WA' }}</span>
+        <div id="detailConsentInviteBox" class="hidden pt-2.5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/90 p-3 rounded-xl">
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="text-[10px] font-bold uppercase text-emerald-700">Tautan Undangan Khusus Dokter (<span id="detailInviteExpiry">-</span>)</div>
+            <input id="detailInviteUrlInput" type="text" readonly class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800" />
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="copyDetailInviteUrl()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer">Salin Link</button>
+            <a id="detailInviteWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs">open_in_new</span>
+              <span>Buka WhatsApp</span>
             </a>
-          @endif
+          </div>
         </div>
       </div>
     </div>
@@ -3856,6 +3870,60 @@
         el.innerText = el.getAttribute('data-plain') || '-';
         el.setAttribute('data-shown', '1');
       }
+    }
+
+    async function generateAndSendConsentInvite(doctorId) {
+      const btn = document.getElementById('btnSendConsentInviteWa');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/doctors/' + encodeURIComponent(doctorId) + '/consent-invite', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+          }
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (typeof showToast === 'function') showToast(data.message || 'Gagal membuat tautan undangan TTD.', 'error');
+          return;
+        }
+        const box = document.getElementById('detailConsentInviteBox');
+        const urlInp = document.getElementById('detailInviteUrlInput');
+        const expEl = document.getElementById('detailInviteExpiry');
+        const waBtn = document.getElementById('detailInviteWaBtn');
+        if (urlInp) urlInp.value = data.invite_url || '';
+        if (expEl) expEl.innerText = 'Berlaku s/d ' + (data.expires_at || '7 hari');
+        if (waBtn) {
+          if (data.wa_url) {
+            waBtn.href = data.wa_url;
+            waBtn.classList.remove('hidden');
+          } else {
+            waBtn.classList.add('hidden');
+          }
+        }
+        if (box) box.classList.remove('hidden');
+        if (data.wa_url) {
+          window.open(data.wa_url, '_blank', 'noopener,noreferrer');
+        }
+        if (typeof showToast === 'function') showToast('Tautan undangan khusus dokter berhasil dibuat!', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Gagal menghubungi server.', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function copyDetailInviteUrl() {
+      const inp = document.getElementById('detailInviteUrlInput');
+      if (!inp || !inp.value) return;
+      navigator.clipboard?.writeText(inp.value).then(() => {
+        if (typeof showToast === 'function') showToast('Tautan undangan disalin ke clipboard.', 'success');
+      }).catch(() => {
+        inp.select();
+        document.execCommand('copy');
+        if (typeof showToast === 'function') showToast('Tautan undangan disalin.', 'success');
+      });
     }
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>

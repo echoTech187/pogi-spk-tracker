@@ -467,6 +467,10 @@
                       <span class="material-symbols-outlined text-sm">send</span>
                       <span>Kirim Pengingat</span>
                     </button>
+                    <button type="button" onclick="sendConsentInviteFromWorkspace()" class="py-1.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition inline-flex items-center gap-1 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken untuk TTD Surat Akses Kemenkes">
+                      <span class="material-symbols-outlined text-sm">draw</span>
+                      <span>Tautan TTD Kemenkes</span>
+                    </button>
                     <button type="button" onclick="openDirectWhatsAppChat()" class="py-1.5 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
                       <span>Buka WhatsApp &rarr;</span>
                     </button>
@@ -1961,6 +1965,35 @@
       }
       const customMsg = document.getElementById('wsQuickWaMessage')?.value?.trim() || '';
       window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(customMsg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    async function sendConsentInviteFromWorkspace() {
+      if (!selectedDoctorId) return;
+      try {
+        const res = await fetch('/doctors/' + encodeURIComponent(selectedDoctorId) + '/consent-invite', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+          }
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (typeof showToast === 'function') showToast(data.message || 'Gagal membuat tautan TTD.', 'error');
+          return;
+        }
+        const msgBox = document.getElementById('wsQuickWaMessage');
+        if (msgBox && data.wa_message) msgBox.value = data.wa_message;
+        if (data.invite_url) {
+          try { await navigator.clipboard?.writeText(data.invite_url); } catch (e) {}
+        }
+        if (data.wa_url) {
+          window.open(data.wa_url, '_blank', 'noopener,noreferrer');
+        }
+        if (typeof showToast === 'function') showToast('Tautan khusus TTD Kemenkes dibuat & pesan WA siap dikirim!', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Gagal menghubungi server.', 'error');
+      }
     }
 
     function refreshSelectedWorkspace() {

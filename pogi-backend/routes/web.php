@@ -31,6 +31,10 @@ Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:15,1')->name('login.post');
 Route::get('/doctor/login', [AuthController::class, 'showDoctorLoginForm'])->name('doctor.login');
 Route::post('/doctor/login', [AuthController::class, 'doctorLogin'])->middleware('throttle:15,1')->name('doctor.login.post');
+Route::get('/consent-akses/{token}', [DoctorPortalController::class, 'showInvite'])->name('consent.invite.show');
+Route::post('/consent-akses/{token}/verify', [DoctorPortalController::class, 'verifyInvite'])->middleware('throttle:15,1')->name('consent.invite.verify');
+Route::post('/consent-akses/{token}/sign', [DoctorPortalController::class, 'signInviteConsent'])->middleware('throttle:15,1')->name('consent.invite.sign');
+Route::post('/consent-akses/{token}/credentials', [DoctorPortalController::class, 'completeInviteCredentials'])->middleware('throttle:15,1')->name('consent.invite.credentials');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/switch-role', [AuthController::class, 'switchRole'])->middleware(['auth', 'role:SUPER_ADMIN'])->name('switch-role');
 
@@ -106,6 +110,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/portal/consent/revoke', [DoctorPortalController::class, 'revokeConsent'])
         ->name('doctor.portal.consent.revoke')
         ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+    Route::post('/doctors/{id}/consent-invite', [DoctorPortalController::class, 'generateInvite'])
+        ->name('doctors.consent-invite')
+        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
     Route::post('/doctors/{id}/verify-credits', [DoctorController::class, 'verifyCredits'])
         ->name('doctors.verify-credits')
         ->middleware('role:SUPER_ADMIN,ADMIN_POGI');

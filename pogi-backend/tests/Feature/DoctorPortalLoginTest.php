@@ -744,4 +744,142 @@ class DoctorPortalLoginTest extends TestCase
             DB::table('users')->where('id', $doctorUser->id)->delete();
         }
     }
+
+    public function test_tokenized_consent_invite_solves_pre_login_onboarding_and_auto_activates_portal(): void
+    {
+        $docId = (string) Str::uuid();
+        $branch = DB::table('pogi_branches')->first();
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->first();
+        $cabangUser = User::where('role', 'ADMIN_CABANG')->first();
+        $picAdmin = User::where('role', 'ADMIN_POGI')->first();
+        $this->assertNotNull($superAdmin);
+
+        $strNo = '32.73.555.2.26.' . rand(1000, 9999);
+        $email = 'invite.doc.' . substr($docId, 0, 8) . '@pogi.or.id';
+        Doctor::create([
+            'id' => $docId,
+            'user_id' => null,
+            'full_name' => 'dr. Undangan WA PreLogin, Sp.OG',
+            'specialization_title' => 'Spesialis Obstetri dan Ginekologi (Sp.OG)',
+            'npa_pogi' => 'POGI-INV-' . rand(100, 999),
+            'str_number' => $strNo,
+            'email' => $email,
+            'whatsapp_number' => '+6281377778888',
+            'branch_id' => $branch?->id,
+            'province_id' => $branch?->province_id ?? '31',
+            'assigned_pic_id' => $picAdmin?->id,
+            'plataran_sehat_username' => null,
+            'plataran_sehat_pass_encrypted' => null,
+            'status' => 'INCOMPLETE',
+        ]);
+
+        // Valid PNG signature
+        $img = imagecreatetruecolor(120, 40);
+        $bg = imagecolorallocate($img, 255, 255, 255);
+        $ink = imagecolorallocate($img, 15, 23, 42);
+        imagefill($img, 0, 0, $bg);
+        imageline($img, 12, 18, 98, 26, $ink);
+        ob_start();
+        imagepng($img);
+        $pngBytes = ob_get_clean();
+        imagedestroy($img);
+        $sigDataUrl = 'data:image/png;base64,' . base64_encode($pngBytes);
+
+        $createdPortalUserId = null;
+
+        try {
+            // 1. Admin Cabang tidak berwenang membuat tautan undangan
+            if ($cabangUser) {
+                $this->actingAs($cabangUser)->postJson("/doctors/{$docId}/consent-invite")->assertStatus(403);
+            }
+
+            // 2. Super Admin membuat tautan undangan WA untuk dokter yang belum punya password
+            $invRes = $this->actingAs($superAdmin)->postJson("/doctors/{$docId}/consent-invite");
+            $invRes->assertStatus(200)
+                ->assertJsonPath('success', true);
+            $inviteUrl = $invRes->json('invite_url');
+            $this->assertNotEmpty($inviteUrl);
+            $this->assertStringContainsString('/consent-akses/', $inviteUrl);
+            $this->assertStringContainsString('https://wa.me/6281377778888', (string) $invRes->json('wa_url'));
+
+            $token = basename(parse_url($inviteUrl, PHP_URL_PATH));
+            $this->post('/logout');
+            $this->assertGuest();
+
+            // 3. Guest membuka tautan -> melihat gerbang verifikasi (bukan form langsung)
+            $this->get("/consent-akses/{$token}")
+                ->assertStatus(200)
+                ->assertSee('Verifikasi Identitas Dokter')
+                ->assertDontSee('invSignatureCanvas');
+
+            // 4. Submit Step 1 sebelum verifikasi ditolak (403)
+            $this->postJson("/consent-akses/{$token}/sign", [])->assertStatus(403);
+
+            // 5. Verifikasi nomor HP salah ditolak (422)
+            $this->postJson("/consent-akses/{$token}/verify", [
+                'verification_input' => '089999999999',
+            ])->assertStatus(422);
+
+            // 6. Verifikasi menggunakan Nomor HP terdaftar berhasil
+            $this->postJson("/consent-akses/{$token}/verify", [
+                'verification_input' => '081377778888',
+            ])->assertStatus(200)->assertJsonPath('success', true);
+
+            // Setelah verifikasi, form 2 langkah tampil
+            $this->get("/consent-akses/{$token}")
+                ->assertStatus(200)
+                ->assertSee('invSignatureCanvas', false);
+
+            // 7. Dokter isi Langkah 1 (TTD Signature Pad) -> sukses lanjut Langkah 2
+            $signRes = $this->postJson("/consent-akses/{$token}/sign", [
+                'kemenkes_membership_id' => 'KEMENKES-WA-' . substr($docId, 0, 6),
+                'birth_place' => 'Yogyakarta',
+                'birth_date' => '1989-11-12',
+                'address' => 'Jl. Kesehatan No. 9, Sleman',
+                'purpose' => 'Pemberian akses verifikasi SKP POGI',
+                'valid_until' => Carbon::today()->addYear()->toDateString(),
+                'signed_location' => 'Yogyakarta',
+                'signature_data_url' => $sigDataUrl,
+            ]);
+            $signRes->assertStatus(200)
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('next_step', 2);
+
+            // 8. Dokter isi Langkah 2 (Password Kemenkes) -> Portal otomatis aktif & auto-login
+            $newLmsPass = 'AktivasiMandiri2026!';
+            $credRes = $this->postJson("/consent-akses/{$token}/credentials", [
+                'plataran_sehat_username' => 'KEMENKES-WA-' . substr($docId, 0, 6),
+                'plataran_sehat_password' => $newLmsPass,
+            ]);
+            $credRes->assertStatus(200)
+                ->assertJsonPath('success', true);
+
+            $this->assertAuthenticated();
+            $freshDoc = Doctor::find($docId);
+            $this->assertNotNull($freshDoc->user_id);
+            $createdPortalUserId = $freshDoc->user_id;
+            $this->assertEquals($newLmsPass, $freshDoc->plataran_sehat_pass_encrypted);
+
+            // 9. Tautan bersifat sekali pakai: dibuka ulang menampilkan status tidak valid/berakhir
+            $this->get("/consent-akses/{$token}")
+                ->assertStatus(200)
+                ->assertSee('Tautan Tidak Valid atau Sudah Berakhir');
+
+            // 10. Logout lalu login rutin lewat /doctor/login menggunakan STR + password yang baru dibuat berhasil
+            $this->post('/logout');
+            $this->post('/doctor/login', [
+                'identifier' => $strNo,
+                'password' => $newLmsPass,
+            ])->assertRedirect(route('doctor.portal.overview'));
+            $this->assertAuthenticated();
+        } finally {
+            DB::table('doctor_kemenkes_consent_invites')->where('doctor_id', $docId)->delete();
+            DB::table('doctor_kemenkes_consents')->where('doctor_id', $docId)->delete();
+            DB::table('audit_logs')->where('entity_id', $docId)->delete();
+            DB::table('doctors')->where('id', $docId)->delete();
+            if ($createdPortalUserId) {
+                DB::table('users')->where('id', $createdPortalUserId)->delete();
+            }
+        }
+    }
 }

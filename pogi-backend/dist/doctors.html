@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J">
+  <meta name="csrf-token" content="1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -1018,6 +1018,10 @@
                     <button type="button" onclick="sendCustomDoctorFollowUp('wa')" class="flex-1 py-1.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1 cursor-pointer">
                       <span class="material-symbols-outlined text-sm">send</span>
                       <span>Kirim Pengingat</span>
+                    </button>
+                    <button type="button" onclick="sendConsentInviteFromWorkspace()" class="py-1.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition inline-flex items-center gap-1 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken untuk TTD Surat Akses Kemenkes">
+                      <span class="material-symbols-outlined text-sm">draw</span>
+                      <span>Tautan TTD Kemenkes</span>
                     </button>
                     <button type="button" onclick="openDirectWhatsAppChat()" class="py-1.5 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
                       <span>Buka WhatsApp &rarr;</span>
@@ -2784,7 +2788,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
+            'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2853,7 +2857,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
+            'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq'
           },
           body: JSON.stringify({
             filename: filename,
@@ -2901,7 +2905,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
+            'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2951,6 +2955,35 @@
       }
       const customMsg = document.getElementById('wsQuickWaMessage')?.value?.trim() || '';
       window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(customMsg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    async function sendConsentInviteFromWorkspace() {
+      if (!selectedDoctorId) return;
+      try {
+        const res = await fetch('/doctors/' + encodeURIComponent(selectedDoctorId) + '/consent-invite', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq'
+          }
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (typeof showToast === 'function') showToast(data.message || 'Gagal membuat tautan TTD.', 'error');
+          return;
+        }
+        const msgBox = document.getElementById('wsQuickWaMessage');
+        if (msgBox && data.wa_message) msgBox.value = data.wa_message;
+        if (data.invite_url) {
+          try { await navigator.clipboard?.writeText(data.invite_url); } catch (e) {}
+        }
+        if (data.wa_url) {
+          window.open(data.wa_url, '_blank', 'noopener,noreferrer');
+        }
+        if (typeof showToast === 'function') showToast('Tautan khusus TTD Kemenkes dibuat & pesan WA siap dikirim!', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Gagal menghubungi server.', 'error');
+      }
     }
 
     function refreshSelectedWorkspace() {
@@ -3223,7 +3256,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
+            'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq'
           },
           body: JSON.stringify(payload)
         });
@@ -3424,7 +3457,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J',
+          'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3490,7 +3523,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
+            'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3618,7 +3651,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J',
+          'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3738,7 +3771,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xZCh4yeIJFilWaodR7bLnbzt6eI1YII6A8oBMW6J'
+            'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq'
           },
           body: JSON.stringify({ target, channels, message })
         });
