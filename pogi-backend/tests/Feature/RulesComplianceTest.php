@@ -228,4 +228,76 @@ class RulesComplianceTest extends TestCase
             ])->assertStatus(403);
         }
     }
+
+    public function test_credentials_and_secrets_hygiene_fail_closed_and_config_cache_safe(): void
+    {
+        // 1. Sesi terenkripsi aktif di aplikasi & vercel.json
+        $this->assertTrue((bool) config('session.encrypt'));
+        $vercel = json_decode((string) file_get_contents(base_path('vercel.json')), true);
+        $this->assertEquals('true', $vercel['env']['SESSION_ENCRYPT'] ?? null);
+
+        // 2. Config services whatsapp & encryption_master_key terdaftar + terdokumentasi di .env.example
+        $this->assertArrayHasKey('whatsapp', config('services'));
+        $this->assertArrayHasKey('encryption_master_key', config('app'));
+        $envExample = (string) file_get_contents(base_path('.env.example'));
+        $this->assertStringContainsString('ENCRYPTION_MASTER_KEY=', $envExample);
+        $this->assertStringContainsString('APP_PREVIOUS_KEYS=', $envExample);
+        $this->assertStringContainsString('WHATSAPP_GATEWAY_URL=', $envExample);
+        $this->assertStringContainsString('WHATSAPP_GATEWAY_TOKEN=', $envExample);
+        $this->assertStringContainsString('SESSION_ENCRYPT=true', $envExample);
+
+        // 3. Tidak ada pemanggilan env() langsung di dalam folder app/
+        $appIterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path()));
+        foreach ($appIterator as $file) {
+            if (!$file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+            $src = (string) file_get_contents($file->getPathname());
+            $this->assertDoesNotMatchRegularExpression('/\benv\s*\(/', $src, 'Direct env() call found in ' . $file->getFilename());
+        }
+
+        // 4. NikCipher terpisah dari APP_KEY, mendukung transisi APP_KEY lama, dan fail-closed jika semua kunci kosong
+        $origAppKey = config('app.key');
+        $origMasterKey = config('app.encryption_master_key');
+        $origPrev = config('app.previous_keys');
+        try {
+            config([
+                'app.key' => 'base64:' . base64_encode(str_repeat('A', 32)),
+                'app.encryption_master_key' => null,
+                'app.previous_keys' => [],
+            ]);
+            $legacyCiphertext = NikCipher::encrypt('3171012345670001');
+
+            $masterKeyA = 'base64:' . base64_encode(str_repeat('B', 32));
+            config([
+                'app.key' => 'base64:' . base64_encode(str_repeat('C', 32)),
+                'app.encryption_master_key' => $masterKeyA,
+                'app.previous_keys' => ['base64:' . base64_encode(str_repeat('A', 32))],
+            ]);
+            // Dekripsi data lama tetap berhasil selama masa transisi
+            $this->assertEquals('3171012345670001', NikCipher::decrypt($legacyCiphertext));
+
+            // Hash & enkripsi baru mengikuti ENCRYPTION_MASTER_KEY meski APP_KEY berubah lagi
+            $newCipher = NikCipher::encrypt('3171012345670001');
+            $hash1 = NikCipher::hash('3171012345670001');
+            config(['app.key' => 'base64:' . base64_encode(str_repeat('D', 32))]);
+            $this->assertEquals('3171012345670001', NikCipher::decrypt($newCipher));
+            $this->assertEquals($hash1, NikCipher::hash('3171012345670001'));
+
+            // Fail-closed tanpa hardcoded fallback jika semua kunci kosong
+            config([
+                'app.key' => null,
+                'app.encryption_master_key' => null,
+                'app.previous_keys' => [],
+            ]);
+            $this->expectException(\RuntimeException::class);
+            NikCipher::encrypt('3171012345670001');
+        } finally {
+            config([
+                'app.key' => $origAppKey,
+                'app.encryption_master_key' => $origMasterKey,
+                'app.previous_keys' => $origPrev,
+            ]);
+        }
+    }
 }

@@ -15,8 +15,8 @@ class ProcessWaQueueCommand extends Command
     public function handle(): int
     {
         $limit = min(15, max(1, (int) $this->option('limit')));
-        $gatewayUrl = env('WHATSAPP_GATEWAY_URL');
-        $gatewayToken = env('WHATSAPP_GATEWAY_TOKEN');
+        $gatewayUrl = config('services.whatsapp.gateway_url');
+        $gatewayToken = config('services.whatsapp.gateway_token');
 
         $messages = DB::table('wa_message_queue')
             ->where('status', 'QUEUED')

@@ -105,6 +105,8 @@ return [
         ),
     ],
 
+    'encryption_master_key' => env('ENCRYPTION_MASTER_KEY'),
+
     /*
     |--------------------------------------------------------------------------
     | Maintenance Mode Driver

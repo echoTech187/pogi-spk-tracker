@@ -10,19 +10,60 @@ class NikCipher
     private const CIPHER = 'aes-256-gcm';
 
     /**
-     * Ambil kunci 32-byte dari APP_KEY / ENCRYPTION_MASTER_KEY.
+     * Turunkan kunci AES-256 32-byte dari secret base64/string secara fail-closed (tanpa hardcoded fallback).
      */
-    private static function key(): string
+    private static function deriveKey(string $raw): string
     {
-        $raw = (string) (env('ENCRYPTION_MASTER_KEY') ?: config('app.key', 'pogi-skp-tracker-default-key'));
-        if (str_starts_with($raw, 'base64:')) {
-            $decoded = base64_decode(substr($raw, 7), true);
-            if ($decoded !== false) {
-                $raw = $decoded;
+        $trimmed = trim($raw);
+        if (str_starts_with($trimmed, 'base64:')) {
+            $decoded = base64_decode(substr($trimmed, 7), true);
+            if ($decoded !== false && $decoded !== '') {
+                $trimmed = $decoded;
             }
         }
 
-        return hash('sha256', $raw, true);
+        return hash('sha256', $trimmed, true);
+    }
+
+    /**
+     * Ambil kunci utama 32-byte dari config('app.encryption_master_key') atau config('app.key').
+     */
+    private static function key(): string
+    {
+        $raw = (string) (config('app.encryption_master_key') ?: config('app.key'));
+        if (trim($raw) === '') {
+            throw new \RuntimeException('Kunci enkripsi NIK (ENCRYPTION_MASTER_KEY / APP_KEY) belum dikonfigurasi.');
+        }
+
+        return self::deriveKey($raw);
+    }
+
+    /**
+     * Daftar kandidat kunci untuk dekripsi aman saat masa transisi/rotasi kunci.
+     *
+     * @return array<int, string>
+     */
+    private static function decryptCandidateKeys(): array
+    {
+        $candidates = [];
+        foreach ([config('app.encryption_master_key'), config('app.key')] as $raw) {
+            if (is_string($raw) && trim($raw) !== '') {
+                $candidates[] = self::deriveKey($raw);
+            }
+        }
+        $prevKeys = config('app.previous_keys', []);
+        if (is_array($prevKeys)) {
+            foreach ($prevKeys as $raw) {
+                if (is_string($raw) && trim($raw) !== '') {
+                    $candidates[] = self::deriveKey($raw);
+                }
+            }
+        }
+        if (empty($candidates)) {
+            throw new \RuntimeException('Kunci enkripsi NIK (ENCRYPTION_MASTER_KEY / APP_KEY) belum dikonfigurasi.');
+        }
+
+        return array_values(array_unique($candidates));
     }
 
     /**
@@ -42,7 +83,7 @@ class NikCipher
     }
 
     /**
-     * Dekripsi payload AES-256-GCM.
+     * Dekripsi payload AES-256-GCM (mendukung kunci utama maupun kunci transisi/rotasi).
      */
     public static function decrypt(string $payload): ?string
     {
@@ -59,9 +100,14 @@ class NikCipher
         $tag = substr($bin, 12, 16);
         $ciphertext = substr($bin, 28);
 
-        $plain = openssl_decrypt($ciphertext, self::CIPHER, self::key(), OPENSSL_RAW_DATA, $iv, $tag);
+        foreach (self::decryptCandidateKeys() as $candidateKey) {
+            $plain = openssl_decrypt($ciphertext, self::CIPHER, $candidateKey, OPENSSL_RAW_DATA, $iv, $tag);
+            if ($plain !== false) {
+                return $plain;
+            }
+        }
 
-        return $plain === false ? null : $plain;
+        return null;
     }
 
     /**

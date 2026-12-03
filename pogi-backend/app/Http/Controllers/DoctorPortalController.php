@@ -1038,11 +1038,15 @@ class DoctorPortalController extends Controller
     }
 
     /**
-     * Hitung HMAC-SHA256 per undangan & APP_KEY agar hash OTP tahan terhadap brute-force offline.
+     * Hitung HMAC-SHA256 per undangan dengan kunci khusus (ENCRYPTION_MASTER_KEY / APP_KEY) secara fail-closed.
      */
     private function computeInviteOtpHmac(string $inviteId, string $doctorId, string $tokenHash, string $plainOtp): string
     {
-        $secretKey = (string) config('app.key');
+        $secretKey = (string) (config('app.encryption_master_key') ?: config('app.key'));
+        if (trim($secretKey) === '') {
+            throw new \RuntimeException('Kunci HMAC OTP belum dikonfigurasi.');
+        }
+
         return hash_hmac('sha256', "{$inviteId}|{$doctorId}|{$tokenHash}|{$plainOtp}", $secretKey);
     }
 

@@ -39,4 +39,9 @@ return [
         'portal_url' => env('KEMENKES_PORTAL_URL', 'https://satusehat.kemkes.go.id/sdmk/login'),
     ],
 
+    'whatsapp' => [
+        'gateway_url' => env('WHATSAPP_GATEWAY_URL'),
+        'gateway_token' => env('WHATSAPP_GATEWAY_TOKEN'),
+    ],
+
 ];

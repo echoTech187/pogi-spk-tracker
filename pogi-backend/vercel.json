@@ -35,6 +35,7 @@
     "APP_URL": "https://console-pogi.vercel.app",
     "LOG_CHANNEL": "stderr",
     "SESSION_DRIVER": "cookie",
+    "SESSION_ENCRYPT": "true",
     "CACHE_STORE": "array"
   }
 }
