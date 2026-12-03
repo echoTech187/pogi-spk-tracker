@@ -15,7 +15,7 @@ class ActivityController extends Controller
     /**
      * Tampilkan jejak audit permanen (Audit Logs) secara live dari basis data MySQL.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         // 1. Pastikan log otomasi cron dasar ada jika belum tercatat di sistem
         $cronCount = DB::table('audit_logs')
@@ -136,6 +136,9 @@ class ActivityController extends Controller
                 str_contains($actionUpper, 'AUTH') ||
                 str_contains($actionUpper, 'KEMENKES') ||
                 str_contains($actionUpper, 'SATUSEHAT') ||
+                str_contains($actionUpper, 'CONSENT_INVITE') ||
+                str_contains($actionUpper, 'OTP') ||
+                str_contains($actionUpper, 'SESSION_HIJACK') ||
                 str_contains($actionUpper, 'SECURITY') ||
                 str_contains($actionUpper, 'PASSWORD') ||
                 str_contains($actionUpper, 'ROLE') ||
@@ -169,6 +172,16 @@ class ActivityController extends Controller
             // Nama Aksi Friendly Human-Readable
             $actionName = $l->action;
             if ($actionUpper === 'KEMENKES_PORTAL_ACCESS') $actionName = 'Akses Portal SATUSEHAT';
+            elseif ($actionUpper === 'GENERATE_KEMENKES_CONSENT_INVITE') $actionName = 'Kirim Tautan & OTP TTD Dokter';
+            elseif ($actionUpper === 'CONSENT_INVITE_OTP_VERIFIED') $actionName = 'Verifikasi OTP TTD Dokter Berhasil';
+            elseif ($actionUpper === 'CONSENT_INVITE_OTP_FAILED') $actionName = 'Percobaan OTP TTD Dokter Gagal';
+            elseif ($actionUpper === 'CONSENT_INVITE_OTP_LOCKED') $actionName = 'Tautan & OTP Dikunci (5x Gagal)';
+            elseif ($actionUpper === 'CONSENT_INVITE_SESSION_HIJACK_BLOCKED') $actionName = 'Blokir Akses Ulang OTP Sesi/Perangkat Lain';
+            elseif ($actionUpper === 'SIGN_KEMENKES_ACCESS_CONSENT') $actionName = 'Tanda Tangan Surat Akses Kemenkes';
+            elseif ($actionUpper === 'UPDATE_KEMENKES_ACCESS_CREDENTIALS') $actionName = 'Simpan Kredensial Terenkripsi Kemenkes';
+            elseif ($actionUpper === 'REVOKE_KEMENKES_ACCESS_CONSENT') $actionName = 'Pencabutan Surat Akses Kemenkes';
+            elseif ($actionUpper === 'VERIFY_KEMENKES_CONSENT') $actionName = 'Verifikasi Surat TTD Kemenkes Benar';
+            elseif ($actionUpper === 'REQUEST_KEMENKES_CONSENT_REVISION') $actionName = 'Permintaan Perbaikan Surat TTD Kemenkes';
             elseif ($actionUpper === 'VERIFY_DOCTOR_CREDITS') $actionName = 'Verifikasi Kredit SKP';
             elseif ($actionUpper === 'APPROVE_CREDITS') $actionName = 'Persetujuan Kredit SKP';
             elseif ($actionUpper === 'REJECT_CREDITS') $actionName = 'Penolakan Kredit SKP';
@@ -207,6 +220,17 @@ class ActivityController extends Controller
                         $details = $parsed['message'];
                     } elseif (!empty($parsed['event']) && !empty($parsed['doctor_context'])) {
                         $details = "{$parsed['event']} — {$parsed['doctor_context']}";
+                    } elseif (!empty($parsed['letter_number'])) {
+                        $statusNote = $parsed['admin_verification_status'] ?? ($parsed['status'] ?? 'ACTIVE');
+                        $notePart = !empty($parsed['notes']) ? (' • Catatan: ' . $parsed['notes']) : '';
+                        $details = "No. Surat: {$parsed['letter_number']} ({$statusNote}){$notePart}";
+                    } elseif (isset($parsed['attempts'], $parsed['max_attempts'])) {
+                        $lockedNote = !empty($parsed['locked']) ? ' [TERKUNCI]' : '';
+                        $details = "Percobaan OTP: {$parsed['attempts']}/{$parsed['max_attempts']}{$lockedNote}";
+                    } elseif (!empty($parsed['stage'])) {
+                        $details = "Tahap Keamanan: {$parsed['stage']} (Dokter ID: " . ($parsed['doctor_id'] ?? '-') . ")";
+                    } elseif (!empty($parsed['doctor_name']) && !empty($parsed['otp_expires_at'])) {
+                        $details = "Undangan WA & OTP untuk {$parsed['doctor_name']} (OTP s/d {$parsed['otp_expires_at']})";
                     } elseif (!empty($parsed['doctor_name']) && isset($parsed['total_credits'])) {
                         $newStatus = $parsed['new_status'] ?? 'Diproses';
                         $details = "{$parsed['doctor_name']} — Total: {$parsed['total_credits']} SKP ({$newStatus})";
@@ -240,10 +264,12 @@ class ActivityController extends Controller
                 }
             }
 
+            $isConsentGuest = !$l->user_name && in_array($entityUpper, ['DOCTOR_KEMENKES_CONSENT_INVITES', 'DOCTOR_KEMENKES_CONSENTS'], true);
+
             return [
                 'id' => (string) $l->id,
-                'user_name' => $l->user_name ?: ($cat === 'Automation' ? 'Sistem Otomasi (Cron Worker)' : 'System Auto'),
-                'user_role' => $l->user_role ?: ($cat === 'Automation' ? 'SYSTEM' : 'ADMIN'),
+                'user_name' => $l->user_name ?: ($cat === 'Automation' ? 'Sistem Otomasi (Cron Worker)' : ($isConsentGuest ? 'Dokter (Pra-Login WA)' : 'System Auto')),
+                'user_role' => $l->user_role ?: ($cat === 'Automation' ? 'SYSTEM' : ($isConsentGuest ? 'DOKTER' : 'ADMIN')),
                 'action' => $l->action,
                 'action_name' => $actionName,
                 'details_text' => $details,
@@ -258,7 +284,23 @@ class ActivityController extends Controller
         $todayActions = DB::table('audit_logs')->where('created_at', '>=', $todayStart)->count();
         $uniqueUsers = DB::table('audit_logs')->distinct('user_id')->count('user_id');
         $securityActions = DB::table('audit_logs')
-            ->whereIn('action', ['REASSIGN_DOCTOR_PIC', 'KEMENKES_PORTAL_ACCESS', 'LOGIN', 'LOGOUT', 'UPDATE_STATUS'])
+            ->whereIn('action', [
+                'REASSIGN_DOCTOR_PIC',
+                'KEMENKES_PORTAL_ACCESS',
+                'LOGIN',
+                'LOGOUT',
+                'UPDATE_STATUS',
+                'GENERATE_KEMENKES_CONSENT_INVITE',
+                'CONSENT_INVITE_OTP_VERIFIED',
+                'CONSENT_INVITE_OTP_FAILED',
+                'CONSENT_INVITE_OTP_LOCKED',
+                'CONSENT_INVITE_SESSION_HIJACK_BLOCKED',
+                'SIGN_KEMENKES_ACCESS_CONSENT',
+                'UPDATE_KEMENKES_ACCESS_CREDENTIALS',
+                'REVOKE_KEMENKES_ACCESS_CONSENT',
+                'VERIFY_KEMENKES_CONSENT',
+                'REQUEST_KEMENKES_CONSENT_REVISION',
+            ])
             ->count();
 
         $incompleteDoctors = DB::table('doctors')

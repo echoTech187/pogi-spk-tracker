@@ -1159,6 +1159,26 @@ class DoctorPortalLoginTest extends TestCase
             $this->get("/consent-akses/{$token2}")
                 ->assertStatus(200)
                 ->assertSee('Kode OTP Sudah Kedaluwarsa');
+
+            // 4. Pastikan halaman /activity (SSR & JSON) menampilkan seluruh jejak audit OTP sebagai kategori Security dengan label ramah
+            $this->actingAs($superAdmin)->get('/activity')
+                ->assertStatus(200)
+                ->assertSee('GENERATE_KEMENKES_CONSENT_INVITE')
+                ->assertSee('CONSENT_INVITE_OTP_LOCKED')
+                ->assertSee('Dokter (Pra-Login WA)');
+
+            $actJson = $this->actingAs($superAdmin)->getJson('/activity?format=json');
+            $actJson->assertStatus(200)->assertJsonPath('success', true);
+            $logsCol = collect($actJson->json('logs'));
+            $inviteLog = $logsCol->firstWhere('action', 'GENERATE_KEMENKES_CONSENT_INVITE');
+            $lockLog = $logsCol->firstWhere('action', 'CONSENT_INVITE_OTP_LOCKED');
+            $this->assertNotNull($inviteLog);
+            $this->assertEquals('Security', $inviteLog['category']);
+            $this->assertEquals('Kirim Tautan & OTP TTD Dokter', $inviteLog['action_name']);
+            $this->assertNotNull($lockLog);
+            $this->assertEquals('Security', $lockLog['category']);
+            $this->assertEquals('Tautan & OTP Dikunci (5x Gagal)', $lockLog['action_name']);
+            $this->assertEquals('Dokter (Pra-Login WA)', $lockLog['user_name']);
         } finally {
             DB::table('audit_logs')->whereIn('entity_id', $inviteIds)->delete();
             DB::table('doctor_kemenkes_consent_invites')->where('doctor_id', $docId)->delete();
