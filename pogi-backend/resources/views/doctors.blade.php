@@ -446,33 +446,45 @@
                 <!-- LANGKAH 3: PENGIRIMAN PENGINGAT KE DOKTER -->
                 <div class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-2xs flex flex-col justify-between gap-3">
                   <div class="space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-800 font-black text-xs flex items-center justify-center">3</span>
-                        <h3 class="text-xs font-black text-slate-900">Pengiriman Pengingat ke Dokter</h3>
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-800 font-black text-xs flex items-center justify-center shrink-0">3</span>
+                        <h3 class="text-xs font-black text-slate-900 truncate">Pengiriman Pengingat</h3>
                       </div>
-                      <span id="wsStep3LastFollowup" class="text-[10px] font-semibold text-slate-500">Belum pernah dikirim</span>
+                      <span id="wsStep3LastFollowup" class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-600 whitespace-nowrap shrink-0">Belum pernah dikirim</span>
                     </div>
 
-                    <div class="text-[11px] text-slate-600 flex items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/70">
-                      <span id="wsCardPhone" class="font-mono font-bold text-slate-800 truncate">-</span>
-                      <span id="wsCardEmail" class="text-[10px] text-slate-500 truncate">-</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70 text-[11px] text-slate-600">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="material-symbols-outlined text-xs text-emerald-600 shrink-0">call</span>
+                        <span id="wsCardPhone" class="font-mono font-bold text-slate-800 truncate">-</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 min-w-0 sm:justify-end">
+                        <span class="material-symbols-outlined text-xs text-slate-400 shrink-0">mail</span>
+                        <span id="wsCardEmail" class="text-[10px] text-slate-600 truncate">-</span>
+                      </div>
                     </div>
 
-                    <textarea id="wsQuickWaMessage" rows="2" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-800 leading-snug focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]"></textarea>
+                    <textarea id="wsQuickWaMessage" rows="4" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-800 leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac] resize-y"></textarea>
                   </div>
 
-                  <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100">
-                    <button type="button" onclick="sendCustomDoctorFollowUp('wa')" class="flex-1 py-1.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1 cursor-pointer">
-                      <span class="material-symbols-outlined text-sm">send</span>
-                      <span>Kirim Pengingat</span>
-                    </button>
-                    <button type="button" onclick="sendConsentInviteFromWorkspace()" class="py-1.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition inline-flex items-center gap-1 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken untuk TTD Surat Akses Kemenkes">
+                  <div class="space-y-2 pt-2 border-t border-slate-100">
+                    <div id="wsInviteOtpPill" class="hidden px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-[10px] font-bold text-teal-800 flex items-center justify-between gap-2">
+                      <span>Tautan WA tersalin &bull; Kode OTP:</span>
+                      <code id="wsInviteOtpCode" class="font-mono text-xs font-black tracking-wider text-slate-900">------</code>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button type="button" onclick="sendCustomDoctorFollowUp('wa')" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-sm">send</span>
+                        <span>Kirim Pengingat</span>
+                      </button>
+                      <button type="button" onclick="openDirectWhatsAppChat()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1 cursor-pointer">
+                        <span>Buka WhatsApp &rarr;</span>
+                      </button>
+                    </div>
+                    <button type="button" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken & OTP untuk TTD Surat Akses Kemenkes">
                       <span class="material-symbols-outlined text-sm">draw</span>
-                      <span>Tautan TTD Kemenkes</span>
-                    </button>
-                    <button type="button" onclick="openDirectWhatsAppChat()" class="py-1.5 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
-                      <span>Buka WhatsApp &rarr;</span>
+                      <span>Buat Tautan &amp; OTP TTD Kemenkes</span>
                     </button>
                   </div>
                 </div>
@@ -1544,7 +1556,10 @@
       const waTextarea = document.getElementById('wsQuickWaMessage');
       if (waTextarea) {
         waTextarea.value = buildDefaultWaFollowUpMessage(doc, stats, gapPemb, gapPel, gapPeng);
+        waTextarea.scrollTop = 0;
       }
+      const otpPillReset = document.getElementById('wsInviteOtpPill');
+      if (otpPillReset) otpPillReset.classList.add('hidden');
 
       // LANGKAH 4: Status & Rekomendasi SIP
       setTxt('wsCardSip', doc.sipNumber || '-');
@@ -1967,8 +1982,17 @@
       window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(customMsg)}`, '_blank', 'noopener,noreferrer');
     }
 
+    let isGeneratingWsConsentInvite = false;
+
     async function sendConsentInviteFromWorkspace() {
-      if (!selectedDoctorId) return;
+      if (!selectedDoctorId || isGeneratingWsConsentInvite) return;
+      isGeneratingWsConsentInvite = true;
+      const btn = document.getElementById('wsBtnSendConsentInvite');
+      const originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">progress_activity</span><span>Membuat Tautan &amp; OTP...</span>';
+      }
       try {
         const res = await fetch('/doctors/' + encodeURIComponent(selectedDoctorId) + '/consent-invite', {
           method: 'POST',
@@ -1983,16 +2007,33 @@
           return;
         }
         const msgBox = document.getElementById('wsQuickWaMessage');
-        if (msgBox && data.wa_message) msgBox.value = data.wa_message;
+        if (msgBox && data.wa_message) {
+          msgBox.value = data.wa_message;
+          msgBox.scrollTop = 0;
+        }
+        const otpPill = document.getElementById('wsInviteOtpPill');
+        const otpCodeEl = document.getElementById('wsInviteOtpCode');
+        if (otpPill && otpCodeEl && data.otp_code) {
+          otpCodeEl.innerText = data.otp_code;
+          otpPill.classList.remove('hidden');
+        }
         if (data.invite_url) {
           try { await navigator.clipboard?.writeText(data.invite_url); } catch (e) {}
         }
         if (data.wa_url) {
           window.open(data.wa_url, '_blank', 'noopener,noreferrer');
         }
-        if (typeof showToast === 'function') showToast('Tautan khusus TTD Kemenkes dibuat & pesan WA siap dikirim!', 'success');
+        if (typeof showToast === 'function') showToast('Tautan khusus & Kode OTP TTD Kemenkes siap dikirim!', 'success');
       } catch (err) {
         if (typeof showToast === 'function') showToast('Gagal menghubungi server.', 'error');
+      } finally {
+        setTimeout(() => {
+          isGeneratingWsConsentInvite = false;
+          if (btn) {
+            btn.disabled = false;
+            if (originalHtml) btn.innerHTML = originalHtml;
+          }
+        }, 2500);
       }
     }
 
