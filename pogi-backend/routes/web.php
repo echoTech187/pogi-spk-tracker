@@ -94,6 +94,18 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/portal/deficits', [DoctorPortalController::class, 'deficits'])
         ->name('doctor.portal.deficits')
         ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+    Route::get('/portal/consent', [DoctorPortalController::class, 'consent'])
+        ->name('doctor.portal.consent')
+        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+    Route::post('/portal/consent/sign', [DoctorPortalController::class, 'signConsent'])
+        ->name('doctor.portal.consent.sign')
+        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+    Route::post('/portal/consent/credentials', [DoctorPortalController::class, 'saveKemenkesCredentials'])
+        ->name('doctor.portal.consent.credentials')
+        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+    Route::post('/portal/consent/revoke', [DoctorPortalController::class, 'revokeConsent'])
+        ->name('doctor.portal.consent.revoke')
+        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
     Route::post('/doctors/{id}/verify-credits', [DoctorController::class, 'verifyCredits'])
         ->name('doctors.verify-credits')
         ->middleware('role:SUPER_ADMIN,ADMIN_POGI');

@@ -44,6 +44,10 @@
           <span class="material-symbols-outlined text-[19px]">fact_check</span>
           <span>Detektor Kekurangan</span>
         </a>
+        <a href="{{ route('doctor.portal.consent') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/consent*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+          <span class="material-symbols-outlined text-[19px]">draw</span>
+          <span>Surat Akses Kemenkes</span>
+        </a>
         <a href="{{ url('/events') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('events*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">event</span>
           <span>Kegiatan Ilmiah (SKP)</span>

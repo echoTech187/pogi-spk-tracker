@@ -628,4 +628,120 @@ class DoctorPortalLoginTest extends TestCase
             DB::table('users')->where('id', $doctorUser->id)->delete();
         }
     }
+
+    public function test_doctor_portal_kemenkes_consent_two_step_sign_credentials_and_admin_view(): void
+    {
+        $docId = (string) Str::uuid();
+        $branch = DB::table('pogi_branches')->first();
+        $picAdmin = User::where('role', 'ADMIN_POGI')->first();
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->first();
+
+        $doctorUser = User::create([
+            'id' => (string) Str::uuid(),
+            'full_name' => 'dr. Uji Consent Kemenkes, Sp.OG',
+            'email' => 'consent.test.' . substr($docId, 0, 8) . '@pogi.or.id',
+            'password_hash' => bcrypt('InitialPass123!'),
+            'role' => 'DOKTER',
+            'is_active' => true,
+        ]);
+
+        Doctor::create([
+            'id' => $docId,
+            'user_id' => $doctorUser->id,
+            'full_name' => 'dr. Uji Consent Kemenkes, Sp.OG',
+            'specialization_title' => 'Spesialis Obstetri dan Ginekologi (Sp.OG)',
+            'npa_pogi' => 'POGI-CON-' . rand(100, 999),
+            'str_number' => '32.73.444.2.26.' . rand(1000, 9999),
+            'email' => $doctorUser->email,
+            'whatsapp_number' => '081234567890',
+            'branch_id' => $branch?->id,
+            'province_id' => $branch?->province_id ?? '31',
+            'assigned_pic_id' => $picAdmin?->id,
+            'status' => 'INCOMPLETE',
+        ]);
+
+        // Valid minimal 1x1 PNG (padded slightly > 100 bytes for signature validator)
+        $img = imagecreatetruecolor(120, 40);
+        $bg = imagecolorallocate($img, 255, 255, 255);
+        $ink = imagecolorallocate($img, 15, 23, 42);
+        imagefill($img, 0, 0, $bg);
+        imageline($img, 10, 20, 100, 25, $ink);
+        ob_start();
+        imagepng($img);
+        $pngBytes = ob_get_clean();
+        imagedestroy($img);
+        $sigDataUrl = 'data:image/png;base64,' . base64_encode($pngBytes);
+
+        try {
+            // 1. Halaman /portal/consent tampil untuk dokter
+            $this->actingAs($doctorUser)->get('/portal/consent')
+                ->assertStatus(200)
+                ->assertSee('Surat Pernyataan &amp; Pemberian Akses Kemenkes', false)
+                ->assertSee('consentSignatureCanvas', false);
+
+            // 2. Step 2 tidak boleh disimpan sebelum Step 1 ditandatangani
+            $this->actingAs($doctorUser)->postJson('/portal/consent/credentials', [
+                'plataran_sehat_username' => 'kemenkes.uji@pogi.or.id',
+                'plataran_sehat_password' => 'RahasiaKemenkes99!',
+            ])->assertStatus(422);
+
+            // 3. Step 1: Tandatangani formulir & simpan biodata TTL + alamat
+            $validUntil = Carbon::today()->addMonths(6)->toDateString();
+            $signRes = $this->actingAs($doctorUser)->postJson('/portal/consent/sign', [
+                'kemenkes_membership_id' => 'KEMENKES-ID-' . substr($docId, 0, 6),
+                'birth_place' => 'Surabaya',
+                'birth_date' => '1988-05-14',
+                'address' => 'Jl. Dharmahusada No. 10, Surabaya',
+                'purpose' => 'Verifikasi SKP POGI dan pemantauan Kemenkes',
+                'valid_until' => $validUntil,
+                'signed_location' => 'Surabaya',
+                'signature_data_url' => $sigDataUrl,
+            ]);
+
+            $signRes->assertStatus(200)
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('next_step', 2);
+
+            $consentId = $signRes->json('consent.id');
+            $this->assertNotNull($consentId);
+
+            $updatedDoc = DB::table('doctors')->where('id', $docId)->first();
+            $this->assertEquals('Surabaya', $updatedDoc->birth_place);
+            $this->assertEquals('1988-05-14', $updatedDoc->birth_date);
+            $this->assertEquals('Jl. Dharmahusada No. 10, Surabaya', $updatedDoc->address);
+            $this->assertEquals('KEMENKES-ID-' . substr($docId, 0, 6), $updatedDoc->plataran_sehat_username);
+
+            // 4. Step 2: Setelah klik selanjutnya, dokter mengisi password Kemenkes (disimpan terenkripsi)
+            $credRes = $this->actingAs($doctorUser)->postJson('/portal/consent/credentials', [
+                'plataran_sehat_username' => 'KEMENKES-ID-' . substr($docId, 0, 6),
+                'plataran_sehat_password' => 'RahasiaKemenkes99!',
+            ]);
+            $credRes->assertStatus(200)->assertJsonPath('success', true);
+
+            $rawEncrypted = DB::table('doctors')->where('id', $docId)->value('plataran_sehat_pass_encrypted');
+            $this->assertNotEquals('RahasiaKemenkes99!', $rawEncrypted);
+            $this->assertStringStartsWith('eyJ', (string) $rawEncrypted);
+            $this->assertEquals('RahasiaKemenkes99!', Doctor::find($docId)->plataran_sehat_pass_encrypted);
+
+            // 5. Admin PIC / Super Admin dapat melihat status persetujuan aktif & unduh PDF di /doctor-detail
+            if ($superAdmin) {
+                $detailRes = $this->actingAs($superAdmin)->get('/doctor-detail?id=' . $docId);
+                $detailRes->assertStatus(200)
+                    ->assertViewHas('hasActiveConsent', true)
+                    ->assertViewHas('decryptedLmsPass', 'RahasiaKemenkes99!')
+                    ->assertSee('Unduh PDF Surat');
+            }
+
+            // 6. Dokter mencabut persetujuan -> status REVOKED & password terhapus
+            $revokeRes = $this->actingAs($doctorUser)->postJson('/portal/consent/revoke');
+            $revokeRes->assertStatus(200)->assertJsonPath('success', true);
+            $this->assertEquals('REVOKED', DB::table('doctor_kemenkes_consents')->where('id', $consentId)->value('status'));
+            $this->assertNull(DB::table('doctors')->where('id', $docId)->value('plataran_sehat_pass_encrypted'));
+        } finally {
+            DB::table('doctor_kemenkes_consents')->where('doctor_id', $docId)->delete();
+            DB::table('audit_logs')->where('entity_id', $docId)->delete();
+            DB::table('doctors')->where('id', $docId)->delete();
+            DB::table('users')->where('id', $doctorUser->id)->delete();
+        }
+    }
 }

@@ -4,14 +4,68 @@ namespace App\Http\Controllers;
 
 use App\Models\SkpRegulationSetting;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class DoctorPortalController extends Controller
 {
+    /**
+     * Pastikan kolom biodata dokter & tabel persetujuan Kemenkes tersedia di runtime serverless.
+     */
+    private function ensureConsentSchema(): void
+    {
+        if (Schema::hasTable('doctors')) {
+            if (!Schema::hasColumn('doctors', 'birth_place') || !Schema::hasColumn('doctors', 'birth_date') || !Schema::hasColumn('doctors', 'address')) {
+                Schema::table('doctors', function ($table) {
+                    if (!Schema::hasColumn('doctors', 'birth_place')) {
+                        $table->string('birth_place', 120)->nullable()->after('specialization_title');
+                    }
+                    if (!Schema::hasColumn('doctors', 'birth_date')) {
+                        $table->date('birth_date')->nullable()->after('birth_place');
+                    }
+                    if (!Schema::hasColumn('doctors', 'address')) {
+                        $table->text('address')->nullable()->after('whatsapp_number');
+                    }
+                });
+            }
+        }
+
+        if (!Schema::hasTable('doctor_kemenkes_consents')) {
+            Schema::create('doctor_kemenkes_consents', function ($table) {
+                $table->char('id', 36)->primary();
+                $table->char('doctor_id', 36)->index();
+                $table->char('recipient_user_id', 36)->nullable()->index();
+                $table->string('letter_number', 80)->index();
+                $table->string('doctor_name', 180);
+                $table->string('specialization', 180);
+                $table->string('str_number', 120)->nullable();
+                $table->string('kemenkes_membership_id', 150);
+                $table->string('birth_place', 120)->nullable();
+                $table->date('birth_date')->nullable();
+                $table->text('address')->nullable();
+                $table->string('phone_email', 180)->nullable();
+                $table->string('recipient_name', 180);
+                $table->string('recipient_title', 180);
+                $table->string('recipient_contact', 180)->nullable();
+                $table->text('purpose');
+                $table->longText('signature_data_url');
+                $table->string('signed_location', 120)->nullable();
+                $table->timestamp('signed_at');
+                $table->date('valid_from');
+                $table->date('valid_until');
+                $table->string('status', 30)->default('ACTIVE')->index();
+                $table->timestamp('revoked_at')->nullable();
+                $table->timestamps();
+            });
+        }
+    }
+
     /**
      * Ambil seluruh konteks data dokter yang sedang login untuk Portal Mandiri B2C.
      */
@@ -36,7 +90,8 @@ class DoctorPortalController extends Controller
                 'inst.city as institution_city',
                 'pic.full_name as assigned_pic_name',
                 'pic.email as assigned_pic_email',
-                'pic.phone_number as assigned_pic_phone'
+                'pic.phone_number as assigned_pic_phone',
+                'pic.role as assigned_pic_role'
             )
             ->whereNull('d.deleted_at');
 
@@ -219,6 +274,39 @@ class DoctorPortalController extends Controller
             }
         }
 
+        $activeConsent = null;
+        $latestConsent = null;
+        if (Schema::hasTable('doctor_kemenkes_consents')) {
+            $latestConsent = DB::table('doctor_kemenkes_consents')
+                ->where('doctor_id', $doctor->id)
+                ->orderByDesc('signed_at')
+                ->first();
+
+            $activeConsent = DB::table('doctor_kemenkes_consents')
+                ->where('doctor_id', $doctor->id)
+                ->where('status', 'ACTIVE')
+                ->whereDate('valid_until', '>=', Carbon::today()->toDateString())
+                ->orderByDesc('signed_at')
+                ->first();
+        }
+
+        $picRoleLabel = match (strtoupper((string) ($doctor->assigned_pic_role ?? ''))) {
+            'SUPER_ADMIN' => 'Koordinator Pusat / PP POGI',
+            'ADMIN_PUSAT' => 'Sekretariat Pusat / PP POGI',
+            'ADMIN_CABANG' => 'Admin Cabang / ' . ($doctor->branch_name ?: 'POGI Cabang'),
+            default => 'Admin Pendamping / ' . ($doctor->branch_name ?: 'PP POGI'),
+        };
+        $recipientContactParts = array_values(array_filter([
+            $doctor->assigned_pic_email ?: null,
+            $doctor->assigned_pic_phone ?: null,
+        ]));
+        $recipientInfo = [
+            'user_id' => $doctor->assigned_pic_id ?? null,
+            'name' => $doctor->assigned_pic_name ?: 'Sekretariat Pusat PP POGI',
+            'title' => $picRoleLabel,
+            'contact' => !empty($recipientContactParts) ? implode(' / ', $recipientContactParts) : 'sekretariat@pogi.or.id',
+        ];
+
         return [
             'user' => $user,
             'doctor' => $doctor,
@@ -228,6 +316,10 @@ class DoctorPortalController extends Controller
             'documents' => $documents,
             'latestSip' => $latestSip,
             'picWaDigits' => $picWaDigits,
+            'activeConsent' => $activeConsent,
+            'latestConsent' => $latestConsent,
+            'hasLmsPassword' => !empty($doctor->plataran_sehat_pass_encrypted),
+            'recipientInfo' => $recipientInfo,
             'metrics' => [
                 'target_total' => $targetTotal,
                 'counted_total' => round($countedTotal, 1),
@@ -246,6 +338,7 @@ class DoctorPortalController extends Controller
                 'verified_docs' => $documents->where('computed_status', 'DONE')->count(),
                 'pending_docs' => $documents->whereIn('computed_status', ['SUBMITTED', 'PENDING'])->count(),
                 'rejected_docs' => $documents->where('computed_status', 'REJECTED')->count(),
+                'has_active_consent' => (bool) $activeConsent,
             ],
             'deficits' => $deficits,
         ];
@@ -337,5 +430,290 @@ class DoctorPortalController extends Controller
         $ctx['recommendedEvents'] = $eventsQuery->limit(8)->get();
 
         return view('doctor-portal.deficits', $ctx);
+    }
+
+    /**
+     * Halaman 4 B2C Dokter: Surat Pernyataan & Pemberian Akses Kemenkes (/portal/consent)
+     */
+    public function consent(Request $request): View|RedirectResponse
+    {
+        $this->ensureConsentSchema();
+        $ctx = $this->resolvePortalContext($request);
+        if (!$ctx) {
+            return redirect()->route('profile')->with('error', 'Profil dokter tidak ditemukan.');
+        }
+
+        return view('doctor-portal.consent', $ctx);
+    }
+
+    /**
+     * Langkah 1: Simpan formulir & tanda tangan Surat Pernyataan Pemberian Akses Kemenkes.
+     */
+    public function signConsent(Request $request): JsonResponse
+    {
+        $this->ensureConsentSchema();
+        $ctx = $this->resolvePortalContext($request);
+        if (!$ctx) {
+            return response()->json(['success' => false, 'message' => 'Profil dokter tidak ditemukan.'], 404);
+        }
+
+        $doctor = $ctx['doctor'];
+        $user = $ctx['user'];
+
+        $validated = $request->validate([
+            'kemenkes_membership_id' => ['required', 'string', 'max:150'],
+            'birth_place' => ['required', 'string', 'max:120'],
+            'birth_date' => ['required', 'date', 'before:today'],
+            'address' => ['required', 'string', 'max:500'],
+            'purpose' => ['required', 'string', 'max:500'],
+            'valid_until' => ['required', 'date', 'after_or_equal:today'],
+            'signed_location' => ['nullable', 'string', 'max:120'],
+            'signature_data_url' => ['required', 'string', 'max:700000'],
+        ], [
+            'kemenkes_membership_id.required' => 'ID Kepesertaan Kemenkes / Plataran Sehat wajib diisi.',
+            'birth_place.required' => 'Tempat lahir wajib diisi.',
+            'birth_date.required' => 'Tanggal lahir wajib diisi.',
+            'address.required' => 'Alamat domisili/praktik wajib diisi.',
+            'purpose.required' => 'Tujuan pemberian akses wajib diisi.',
+            'valid_until.required' => 'Tanggal masa berlaku persetujuan wajib diisi.',
+            'signature_data_url.required' => 'Tanda tangan dokter pada Signature Pad wajib diisi.',
+        ]);
+
+        $sigUrl = trim((string) $validated['signature_data_url']);
+        if (!preg_match('/^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/', $sigUrl, $matches)) {
+            return response()->json(['success' => false, 'message' => 'Format tanda tangan harus berupa gambar PNG yang sah.'], 422);
+        }
+        $decodedSig = base64_decode($matches[1], true);
+        if ($decodedSig === false || strlen($decodedSig) < 100 || strlen($decodedSig) > 512000) {
+            return response()->json(['success' => false, 'message' => 'Tanda tangan tidak valid atau melebihi batas ukuran.'], 422);
+        }
+
+        $now = Carbon::now();
+        $romanMonths = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        $romanMonth = $romanMonths[max(0, min(11, $now->month - 1))];
+        $seqCount = DB::table('doctor_kemenkes_consents')
+            ->whereYear('created_at', $now->year)
+            ->count() + 1;
+        $letterNumber = sprintf('%03d/POGI-AKSES/%s/%d', $seqCount, $romanMonth, $now->year);
+
+        $phoneEmail = implode(' / ', array_values(array_filter([
+            $doctor->whatsapp_number ?: null,
+            $doctor->email ?: null,
+        ])));
+        $addressCombined = trim((string) $validated['address'])
+            . (!empty($doctor->institution_name) ? ' — ' . $doctor->institution_name : '');
+
+        $recipient = $ctx['recipientInfo'];
+        $consentId = (string) Str::uuid();
+        $signedLocation = trim((string) ($validated['signed_location'] ?? ($doctor->institution_city ?: $doctor->province_name ?: 'Jakarta')));
+
+        DB::transaction(function () use (
+            $doctor,
+            $user,
+            $validated,
+            $sigUrl,
+            $now,
+            $letterNumber,
+            $phoneEmail,
+            $addressCombined,
+            $recipient,
+            $consentId,
+            $signedLocation
+        ) {
+            DB::table('doctor_kemenkes_consents')
+                ->where('doctor_id', $doctor->id)
+                ->where('status', 'ACTIVE')
+                ->update([
+                    'status' => 'REVOKED',
+                    'revoked_at' => $now,
+                    'updated_at' => $now,
+                ]);
+
+            DB::table('doctors')
+                ->where('id', $doctor->id)
+                ->update([
+                    'birth_place' => trim((string) $validated['birth_place']),
+                    'birth_date' => $validated['birth_date'],
+                    'address' => trim((string) $validated['address']),
+                    'plataran_sehat_username' => trim((string) $validated['kemenkes_membership_id']),
+                    'updated_at' => $now,
+                ]);
+
+            DB::table('doctor_kemenkes_consents')->insert([
+                'id' => $consentId,
+                'doctor_id' => $doctor->id,
+                'recipient_user_id' => $recipient['user_id'],
+                'letter_number' => $letterNumber,
+                'doctor_name' => $doctor->full_name,
+                'specialization' => $doctor->specialization_title ?: 'Spesialis Obstetri dan Ginekologi (Sp.OG)',
+                'str_number' => $doctor->str_number ?: '-',
+                'kemenkes_membership_id' => trim((string) $validated['kemenkes_membership_id']),
+                'birth_place' => trim((string) $validated['birth_place']),
+                'birth_date' => $validated['birth_date'],
+                'address' => $addressCombined,
+                'phone_email' => $phoneEmail ?: '-',
+                'recipient_name' => $recipient['name'],
+                'recipient_title' => $recipient['title'],
+                'recipient_contact' => $recipient['contact'],
+                'purpose' => trim((string) $validated['purpose']),
+                'signature_data_url' => $sigUrl,
+                'signed_location' => $signedLocation,
+                'signed_at' => $now,
+                'valid_from' => $now->toDateString(),
+                'valid_until' => $validated['valid_until'],
+                'status' => 'ACTIVE',
+                'revoked_at' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            DB::table('audit_logs')->insert([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user->id,
+                'action' => 'SIGN_KEMENKES_ACCESS_CONSENT',
+                'entity_name' => 'doctor_kemenkes_consents',
+                'entity_id' => $consentId,
+                'old_values' => null,
+                'new_values' => json_encode([
+                    'doctor_id' => $doctor->id,
+                    'letter_number' => $letterNumber,
+                    'kemenkes_membership_id' => trim((string) $validated['kemenkes_membership_id']),
+                    'recipient_name' => $recipient['name'],
+                    'valid_until' => $validated['valid_until'],
+                ]),
+                'ip_address' => request()->ip(),
+                'user_agent' => substr((string) request()->userAgent(), 0, 250),
+                'created_at' => $now,
+            ]);
+        });
+
+        $savedConsent = DB::table('doctor_kemenkes_consents')->where('id', $consentId)->first();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Surat Pernyataan dan Persetujuan berhasil ditandatangani. Silakan lanjutkan mengisi kata sandi akses Kemenkes.',
+            'next_step' => 2,
+            'consent' => $savedConsent,
+        ]);
+    }
+
+    /**
+     * Langkah 2: Simpan kredensial kata sandi Kemenkes/Plataran Sehat secara terenkripsi setelah formulir ditandatangani.
+     */
+    public function saveKemenkesCredentials(Request $request): JsonResponse
+    {
+        $this->ensureConsentSchema();
+        $ctx = $this->resolvePortalContext($request);
+        if (!$ctx) {
+            return response()->json(['success' => false, 'message' => 'Profil dokter tidak ditemukan.'], 404);
+        }
+
+        $doctor = $ctx['doctor'];
+        $user = $ctx['user'];
+        $activeConsent = $ctx['activeConsent'];
+
+        if (!$activeConsent) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Harap isi dan tandatangani Surat Pernyataan dan Persetujuan pada Langkah 1 terlebih dahulu.',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'plataran_sehat_username' => ['nullable', 'string', 'max:150'],
+            'plataran_sehat_password' => ['required', 'string', 'min:4', 'max:255'],
+        ], [
+            'plataran_sehat_password.required' => 'Kata sandi akun Kemenkes / Plataran Sehat wajib diisi.',
+            'plataran_sehat_password.min' => 'Kata sandi minimal 4 karakter.',
+        ]);
+
+        $now = Carbon::now();
+        $username = trim((string) ($validated['plataran_sehat_username'] ?: $activeConsent->kemenkes_membership_id ?: $doctor->plataran_sehat_username));
+        $encryptedPass = Crypt::encryptString(trim((string) $validated['plataran_sehat_password']));
+
+        DB::table('doctors')
+            ->where('id', $doctor->id)
+            ->update([
+                'plataran_sehat_username' => $username,
+                'plataran_sehat_pass_encrypted' => $encryptedPass,
+                'updated_at' => $now,
+            ]);
+
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $user->id,
+            'action' => 'UPDATE_KEMENKES_ACCESS_CREDENTIALS',
+            'entity_name' => 'doctors',
+            'entity_id' => $doctor->id,
+            'old_values' => null,
+            'new_values' => json_encode([
+                'consent_id' => $activeConsent->id,
+                'plataran_sehat_username' => $username,
+                'password_updated' => true,
+            ]),
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 250),
+            'created_at' => $now,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kata sandi akses Kemenkes berhasil disimpan secara terenkripsi dan siap digunakan PIC POGI.',
+        ]);
+    }
+
+    /**
+     * Cabut persetujuan pemberian akses Kemenkes secara tertulis.
+     */
+    public function revokeConsent(Request $request): JsonResponse
+    {
+        $this->ensureConsentSchema();
+        $ctx = $this->resolvePortalContext($request);
+        if (!$ctx) {
+            return response()->json(['success' => false, 'message' => 'Profil dokter tidak ditemukan.'], 404);
+        }
+
+        $doctor = $ctx['doctor'];
+        $user = $ctx['user'];
+        $activeConsent = $ctx['activeConsent'];
+        if (!$activeConsent) {
+            return response()->json(['success' => false, 'message' => 'Tidak ada persetujuan aktif untuk dicabut.'], 422);
+        }
+
+        $now = Carbon::now();
+        DB::transaction(function () use ($doctor, $user, $activeConsent, $now, $request) {
+            DB::table('doctor_kemenkes_consents')
+                ->where('id', $activeConsent->id)
+                ->update([
+                    'status' => 'REVOKED',
+                    'revoked_at' => $now,
+                    'updated_at' => $now,
+                ]);
+
+            DB::table('doctors')
+                ->where('id', $doctor->id)
+                ->update([
+                    'plataran_sehat_pass_encrypted' => null,
+                    'updated_at' => $now,
+                ]);
+
+            DB::table('audit_logs')->insert([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user->id,
+                'action' => 'REVOKE_KEMENKES_ACCESS_CONSENT',
+                'entity_name' => 'doctor_kemenkes_consents',
+                'entity_id' => $activeConsent->id,
+                'old_values' => json_encode(['status' => 'ACTIVE']),
+                'new_values' => json_encode(['status' => 'REVOKED', 'letter_number' => $activeConsent->letter_number]),
+                'ip_address' => $request->ip(),
+                'user_agent' => substr((string) $request->userAgent(), 0, 250),
+                'created_at' => $now,
+            ]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Persetujuan akses Kemenkes telah dicabut dan kredensial kata sandi telah dihapus dari sistem.',
+        ]);
     }
 }

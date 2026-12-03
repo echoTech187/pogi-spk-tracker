@@ -58,6 +58,11 @@
           <span class="material-symbols-outlined text-base text-[#16b3ac]">fact_check</span>
           <span>Cek Kekurangan</span>
         </a>
+        <a href="{{ route('doctor.portal.consent') }}"
+          class="px-3.5 py-2.5 rounded-xl {{ !empty($metrics['has_active_consent']) ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100' }} text-xs font-extrabold transition inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base">draw</span>
+          <span>{{ !empty($metrics['has_active_consent']) ? 'Surat Akses Kemenkes Aktif' : 'TTD Surat Akses Kemenkes' }}</span>
+        </a>
       </div>
     </div>
 

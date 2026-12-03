@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -845,6 +846,36 @@ class DoctorController extends Controller
             'years' => $milestoneYears,
         ];
 
+        $kemenkesConsent = null;
+        $hasActiveConsent = false;
+        if ($doctorRow && Schema::hasTable('doctor_kemenkes_consents')) {
+            $activeConsent = DB::table('doctor_kemenkes_consents')
+                ->where('doctor_id', $doctorRow->id)
+                ->where('status', 'ACTIVE')
+                ->whereDate('valid_until', '>=', Carbon::today()->toDateString())
+                ->orderByDesc('signed_at')
+                ->first();
+            $hasActiveConsent = (bool) $activeConsent;
+            $kemenkesConsent = $activeConsent ?? DB::table('doctor_kemenkes_consents')
+                ->where('doctor_id', $doctorRow->id)
+                ->orderByDesc('signed_at')
+                ->first();
+        }
+
+        $decryptedLmsPass = null;
+        $canViewLmsPass = $doctorRow && !empty($doctorRow->plataran_sehat_pass_encrypted) && (
+            $showRoleStr === 'SUPER_ADMIN'
+            || ($showRoleStr === 'ADMIN_POGI' && $doctorRow->assigned_pic_id === $user?->id)
+            || ($user && method_exists($user, 'isDoctor') && $user->isDoctor() && ($doctorRow->user_id === $user->id || strcasecmp((string) $doctorRow->email, (string) $user->email) === 0))
+        );
+        if ($canViewLmsPass) {
+            try {
+                $decryptedLmsPass = Crypt::decryptString($doctorRow->plataran_sehat_pass_encrypted);
+            } catch (\Throwable) {
+                $decryptedLmsPass = (string) $doctorRow->plataran_sehat_pass_encrypted;
+            }
+        }
+
         return view('doctor-detail', [
             'doctor' => $doctorRow,
             'period' => $period,
@@ -855,6 +886,9 @@ class DoctorController extends Controller
             'adminPogiList' => $adminPogiList,
             'regulationSettings' => $regulationSettings,
             'milestoneTracker' => $milestoneTracker,
+            'kemenkesConsent' => $kemenkesConsent,
+            'hasActiveConsent' => $hasActiveConsent,
+            'decryptedLmsPass' => $decryptedLmsPass,
         ]);
     }
 
