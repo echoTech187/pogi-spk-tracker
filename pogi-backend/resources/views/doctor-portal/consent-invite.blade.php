@@ -220,10 +220,10 @@
               <div class="font-black text-emerald-950">Surat Pernyataan Berhasil Ditandatangani!</div>
               <div class="text-emerald-800">Nomor Surat: <strong id="invLetterNo" class="font-mono">-</strong> &bull; PDF 2 halaman siap diunduh.</div>
             </div>
-            <button type="button" onclick="downloadInvConsentPdf()"
+            <button type="button" onclick="openInvConsentPreviewModal()"
               class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer shrink-0">
               <span class="material-symbols-outlined text-base">picture_as_pdf</span>
-              <span>Unduh PDF Surat</span>
+              <span>Pratinjau PDF Surat</span>
             </button>
           </div>
 
@@ -415,6 +415,29 @@
       }
     }
 
+    function openInvConsentPreviewModal() {
+      if (!INV_CONSENT_OBJ || !INV_CONSENT_OBJ.signature_data_url) return;
+      if (!window.PogiConsentPdf || typeof window.PogiConsentPdf.getBlobUrl !== 'function') return;
+      const blobUrl = window.PogiConsentPdf.getBlobUrl(INV_CONSENT_OBJ);
+      const frame = document.getElementById('invConsentPdfFrame');
+      if (frame && blobUrl) {
+        frame.src = blobUrl + '#toolbar=1&navpanes=0';
+      }
+      const meta = document.getElementById('invConsentPreviewMeta');
+      if (meta) {
+        meta.textContent = `No. ${INV_CONSENT_OBJ.letter_number || '-'} • ID Kepesertaan: ${INV_CONSENT_OBJ.kemenkes_membership_id || '-'}`;
+      }
+      const modal = document.getElementById('invConsentPdfPreviewModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeInvConsentPreviewModal() {
+      const modal = document.getElementById('invConsentPdfPreviewModal');
+      if (modal) modal.classList.add('hidden');
+      const frame = document.getElementById('invConsentPdfFrame');
+      if (frame) frame.src = 'about:blank';
+    }
+
     function downloadInvConsentPdf() {
       if (INV_CONSENT_OBJ && window.PogiConsentPdf) {
         window.PogiConsentPdf.download(INV_CONSENT_OBJ);
@@ -424,5 +447,41 @@
     document.addEventListener('DOMContentLoaded', initInvSigPad);
     @endif
   </script>
+
+  <!-- Modal Pratinjau PDF Surat Pernyataan (Tautan Undangan Dokter) -->
+  <div id="invConsentPdfPreviewModal"
+    class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-none sm:rounded-2xl shadow-xl border-0 sm:border border-slate-200 w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[#0d9488]">picture_as_pdf</span>
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Pratinjau Surat Pernyataan Akses Kemenkes</h3>
+            <p id="invConsentPreviewMeta" class="text-[11px] text-slate-500">Surat pernyataan resmi yang telah Anda tandatangani.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeInvConsentPreviewModal()"
+          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <div class="rounded-xl border border-slate-200 bg-slate-100 overflow-hidden">
+          <iframe id="invConsentPdfFrame" class="w-full h-[58vh] sm:h-[64vh] bg-slate-100" title="Pratinjau PDF Surat Pernyataan"></iframe>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="downloadInvConsentPdf()"
+          class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-sm">download</span>
+          <span>Unduh PDF</span>
+        </button>
+        <button type="button" onclick="closeInvConsentPreviewModal()"
+          class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

@@ -45,10 +45,10 @@
       </div>
     </div>
     @if($hasActive)
-      <button type="button" onclick="downloadActiveConsentPdf()"
+      <button type="button" onclick="openPortalConsentPreviewModal()"
         class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
         <span class="material-symbols-outlined text-base">picture_as_pdf</span>
-        <span>Unduh PDF Surat</span>
+        <span>Pratinjau PDF Surat</span>
       </button>
     @endif
   </div>
@@ -82,20 +82,51 @@
   <!-- LANGKAH 1: FORMULIR & SIGNATURE PAD -->
   <div id="consentStep1Panel" class="{{ $showStep2Initial ? 'hidden' : '' }} space-y-5">
     @if($hasActive)
-      <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="space-y-0.5 text-xs">
-          <div class="font-extrabold text-emerald-900">Surat Pernyataan Pemberian Akses Anda Sedang Aktif</div>
-          <div class="text-emerald-800">
+      @php
+        $portalAdminVerif = strtoupper((string) ($activeConsent->admin_verification_status ?? 'PENDING_REVIEW'));
+      @endphp
+      <div class="p-4 sm:p-5 rounded-2xl {{ $portalAdminVerif === 'REVISION_REQUIRED' ? 'bg-rose-50/70 border-rose-200' : 'bg-emerald-50/70 border-emerald-200' }} border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1 text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-extrabold {{ $portalAdminVerif === 'REVISION_REQUIRED' ? 'text-rose-900' : 'text-emerald-900' }}">Surat Pernyataan Pemberian Akses Anda Sedang Aktif</span>
+            @if($portalAdminVerif === 'VERIFIED')
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800 border border-teal-200">
+                &#10003; Terverifikasi Admin POGI
+              </span>
+            @elseif($portalAdminVerif === 'REVISION_REQUIRED')
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200">
+                Perlu Perbaikan
+              </span>
+            @else
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-200">
+                Menunggu Pemeriksaan Admin POGI
+              </span>
+            @endif
+          </div>
+          <div class="{{ $portalAdminVerif === 'REVISION_REQUIRED' ? 'text-rose-800' : 'text-emerald-800' }}">
             Nomor: <strong class="font-mono">{{ $activeConsent->letter_number }}</strong> &bull;
             Berlaku s/d <strong>{{ \Carbon\Carbon::parse($activeConsent->valid_until)->format('d M Y') }}</strong> &bull;
             Penerima Akses: <strong>{{ $activeConsent->recipient_name }}</strong>
           </div>
+          @if(!empty($activeConsent->admin_verified_by_name) || !empty($activeConsent->admin_verification_notes))
+            <div class="text-[11px] {{ $portalAdminVerif === 'REVISION_REQUIRED' ? 'text-rose-800' : 'text-emerald-900/80' }}">
+              @if(!empty($activeConsent->admin_verified_by_name))
+                Pemeriksa: <strong>{{ $activeConsent->admin_verified_by_name }}</strong>
+                @if(!empty($activeConsent->admin_verified_at))
+                  ({{ \Carbon\Carbon::parse($activeConsent->admin_verified_at)->format('d M Y H:i') }})
+                @endif
+              @endif
+              @if(!empty($activeConsent->admin_verification_notes))
+                <span class="ml-1">&bull; Catatan: <em>{{ $activeConsent->admin_verification_notes }}</em></span>
+              @endif
+            </div>
+          @endif
         </div>
         <div class="flex items-center gap-2 flex-wrap shrink-0">
-          <button type="button" onclick="downloadActiveConsentPdf()"
+          <button type="button" onclick="openPortalConsentPreviewModal()"
             class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
-            <span class="material-symbols-outlined text-sm">download</span>
-            <span>Unduh PDF Surat</span>
+            <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
+            <span>Pratinjau PDF Surat</span>
           </button>
           <button type="button" onclick="goToConsentStep(2)"
             class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-emerald-300 text-emerald-800 text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
@@ -312,10 +343,10 @@
             </div>
           </div>
         </div>
-        <button type="button" onclick="downloadActiveConsentPdf()"
+        <button type="button" onclick="openPortalConsentPreviewModal()"
           class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer shrink-0">
           <span class="material-symbols-outlined text-base">picture_as_pdf</span>
-          <span>Unduh PDF Surat Pernyataan</span>
+          <span>Pratinjau PDF Surat Pernyataan</span>
         </button>
       </div>
 
@@ -376,6 +407,44 @@
     </div>
   </div>
 </div>
+@endsection
+
+@section('modals')
+  <!-- Modal Pratinjau PDF Surat Pernyataan (Portal Dokter) -->
+  <div id="portalConsentPdfPreviewModal"
+    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-none sm:rounded-2xl shadow-xl border-0 sm:border border-slate-200 w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[#0d9488]">picture_as_pdf</span>
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Pratinjau Surat Pernyataan Akses Kemenkes</h3>
+            <p id="portalConsentPreviewMeta" class="text-[11px] text-slate-500">Surat pernyataan resmi yang telah Anda tandatangani.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePortalConsentPreviewModal()"
+          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <div class="rounded-xl border border-slate-200 bg-slate-100 overflow-hidden">
+          <iframe id="portalConsentPdfFrame" class="w-full h-[58vh] sm:h-[64vh] bg-slate-100" title="Pratinjau PDF Surat Pernyataan"></iframe>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="downloadActiveConsentPdf()"
+          class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-sm">download</span>
+          <span>Unduh PDF</span>
+        </button>
+        <button type="button" onclick="closePortalConsentPreviewModal()"
+          class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
 @endsection
 
 @section('scripts')
@@ -665,6 +734,35 @@
     } catch (err) {
       if (typeof showToast === 'function') showToast('Gagal menghubungi server.', 'warning');
     }
+  }
+
+  function openPortalConsentPreviewModal() {
+    if (!LIVE_ACTIVE_CONSENT || !LIVE_ACTIVE_CONSENT.signature_data_url) {
+      if (typeof showToast === 'function') showToast('Belum ada surat pernyataan yang ditandatangani.', 'warning');
+      return;
+    }
+    if (!window.PogiConsentPdf || typeof window.PogiConsentPdf.getBlobUrl !== 'function') {
+      if (typeof showToast === 'function') showToast('Modul pratinjau PDF belum siap.', 'error');
+      return;
+    }
+    const blobUrl = window.PogiConsentPdf.getBlobUrl(LIVE_ACTIVE_CONSENT);
+    const frame = document.getElementById('portalConsentPdfFrame');
+    if (frame && blobUrl) {
+      frame.src = blobUrl + '#toolbar=1&navpanes=0';
+    }
+    const meta = document.getElementById('portalConsentPreviewMeta');
+    if (meta) {
+      meta.textContent = `No. ${LIVE_ACTIVE_CONSENT.letter_number || '-'} • ID Kepesertaan: ${LIVE_ACTIVE_CONSENT.kemenkes_membership_id || '-'}`;
+    }
+    const modal = document.getElementById('portalConsentPdfPreviewModal');
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  function closePortalConsentPreviewModal() {
+    const modal = document.getElementById('portalConsentPdfPreviewModal');
+    if (modal) modal.classList.add('hidden');
+    const frame = document.getElementById('portalConsentPdfFrame');
+    if (frame) frame.src = 'about:blank';
   }
 
   function downloadActiveConsentPdf() {

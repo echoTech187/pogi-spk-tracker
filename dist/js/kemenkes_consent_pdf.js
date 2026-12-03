@@ -25,14 +25,16 @@ window.PogiConsentPdf = {
     return p || d || '-';
   },
 
-  download(consentData) {
+  _lastBlobUrl: null,
+
+  buildDoc(consentData) {
     if (!window.jspdf || !window.jspdf.jsPDF) {
       if (typeof showToast === 'function') {
         showToast('Library PDF sedang dimuat, silakan coba beberapa detik lagi.', 'warning');
       } else {
         alert('Library PDF belum siap. Silakan muat ulang halaman.');
       }
-      return false;
+      return null;
     }
 
     const { jsPDF } = window.jspdf;
@@ -221,6 +223,23 @@ window.PogiConsentPdf = {
     doc.setFont('helvetica', 'normal');
     doc.text(noteLines, marginL, y2);
 
+    return doc;
+  },
+
+  getBlobUrl(consentData) {
+    const doc = this.buildDoc(consentData);
+    if (!doc) return null;
+    if (this._lastBlobUrl && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+      try { URL.revokeObjectURL(this._lastBlobUrl); } catch (e) {}
+    }
+    const blob = doc.output('blob');
+    this._lastBlobUrl = URL.createObjectURL(blob);
+    return this._lastBlobUrl;
+  },
+
+  download(consentData) {
+    const doc = this.buildDoc(consentData);
+    if (!doc) return false;
     const safeName = String(consentData.doctor_name || 'Dokter').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
     doc.save(`Surat_Pernyataan_Akses_Kemenkes_${safeName}.pdf`);
     return true;

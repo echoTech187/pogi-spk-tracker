@@ -65,9 +65,22 @@ class DoctorPortalController extends Controller
                 $table->date('valid_from');
                 $table->date('valid_until');
                 $table->string('status', 30)->default('ACTIVE')->index();
+                $table->string('admin_verification_status', 30)->default('PENDING_REVIEW')->index();
+                $table->char('admin_verified_by_user_id', 36)->nullable()->index();
+                $table->timestamp('admin_verified_at')->nullable();
+                $table->text('admin_verification_notes')->nullable();
                 $table->timestamp('revoked_at')->nullable();
                 $table->timestamps();
             });
+        } else {
+            if (!Schema::hasColumn('doctor_kemenkes_consents', 'admin_verification_status')) {
+                Schema::table('doctor_kemenkes_consents', function ($table) {
+                    $table->string('admin_verification_status', 30)->default('PENDING_REVIEW')->index()->after('status');
+                    $table->char('admin_verified_by_user_id', 36)->nullable()->index()->after('admin_verification_status');
+                    $table->timestamp('admin_verified_at')->nullable()->after('admin_verified_by_user_id');
+                    $table->text('admin_verification_notes')->nullable()->after('admin_verified_at');
+                });
+            }
         }
 
         if (!Schema::hasTable('doctor_kemenkes_consent_invites')) {
@@ -340,16 +353,20 @@ class DoctorPortalController extends Controller
         $activeConsent = null;
         $latestConsent = null;
         if (Schema::hasTable('doctor_kemenkes_consents')) {
-            $latestConsent = DB::table('doctor_kemenkes_consents')
-                ->where('doctor_id', $doctor->id)
-                ->orderByDesc('signed_at')
+            $latestConsent = DB::table('doctor_kemenkes_consents as c')
+                ->leftJoin('users as av', 'c.admin_verified_by_user_id', '=', 'av.id')
+                ->where('c.doctor_id', $doctor->id)
+                ->select('c.*', 'av.full_name as admin_verified_by_name')
+                ->orderByDesc('c.signed_at')
                 ->first();
 
-            $activeConsent = DB::table('doctor_kemenkes_consents')
-                ->where('doctor_id', $doctor->id)
-                ->where('status', 'ACTIVE')
-                ->whereDate('valid_until', '>=', Carbon::today()->toDateString())
-                ->orderByDesc('signed_at')
+            $activeConsent = DB::table('doctor_kemenkes_consents as c')
+                ->leftJoin('users as av', 'c.admin_verified_by_user_id', '=', 'av.id')
+                ->where('c.doctor_id', $doctor->id)
+                ->where('c.status', 'ACTIVE')
+                ->whereDate('c.valid_until', '>=', Carbon::today()->toDateString())
+                ->select('c.*', 'av.full_name as admin_verified_by_name')
+                ->orderByDesc('c.signed_at')
                 ->first();
         }
 
@@ -615,6 +632,10 @@ class DoctorPortalController extends Controller
                 'valid_from' => $now->toDateString(),
                 'valid_until' => $validated['valid_until'],
                 'status' => 'ACTIVE',
+                'admin_verification_status' => 'PENDING_REVIEW',
+                'admin_verified_by_user_id' => null,
+                'admin_verified_at' => null,
+                'admin_verification_notes' => null,
                 'revoked_at' => null,
                 'created_at' => $now,
                 'updated_at' => $now,

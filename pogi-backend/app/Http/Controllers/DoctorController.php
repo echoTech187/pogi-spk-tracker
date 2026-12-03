@@ -849,16 +849,20 @@ class DoctorController extends Controller
         $kemenkesConsent = null;
         $hasActiveConsent = false;
         if ($doctorRow && Schema::hasTable('doctor_kemenkes_consents')) {
-            $activeConsent = DB::table('doctor_kemenkes_consents')
-                ->where('doctor_id', $doctorRow->id)
-                ->where('status', 'ACTIVE')
-                ->whereDate('valid_until', '>=', Carbon::today()->toDateString())
-                ->orderByDesc('signed_at')
+            $activeConsent = DB::table('doctor_kemenkes_consents as c')
+                ->leftJoin('users as av', 'c.admin_verified_by_user_id', '=', 'av.id')
+                ->where('c.doctor_id', $doctorRow->id)
+                ->where('c.status', 'ACTIVE')
+                ->whereDate('c.valid_until', '>=', Carbon::today()->toDateString())
+                ->select('c.*', 'av.full_name as admin_verified_by_name')
+                ->orderByDesc('c.signed_at')
                 ->first();
             $hasActiveConsent = (bool) $activeConsent;
-            $kemenkesConsent = $activeConsent ?? DB::table('doctor_kemenkes_consents')
-                ->where('doctor_id', $doctorRow->id)
-                ->orderByDesc('signed_at')
+            $kemenkesConsent = $activeConsent ?? DB::table('doctor_kemenkes_consents as c')
+                ->leftJoin('users as av', 'c.admin_verified_by_user_id', '=', 'av.id')
+                ->where('c.doctor_id', $doctorRow->id)
+                ->select('c.*', 'av.full_name as admin_verified_by_name')
+                ->orderByDesc('c.signed_at')
                 ->first();
         }
 
@@ -2246,6 +2250,118 @@ class DoctorController extends Controller
             'doctors' => $doctors,
             'branches' => $branches,
             'institutions' => $institutions,
+        ]);
+    }
+
+    /**
+     * Verifikasi dan konfirmasi keabsahan Surat Pernyataan Pemberian Akses Kemenkes oleh Admin POGI / Super Admin.
+     */
+    public function verifyConsent(Request $request, string $id, string $consentId): JsonResponse
+    {
+        $user = Auth::user();
+        $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+        if (!in_array($roleVal, ['SUPER_ADMIN', 'ADMIN_POGI'], true)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak: Hanya Super Admin atau Admin POGI yang dapat memverifikasi dokumen surat persetujuan.'], 403);
+        }
+
+        $doctor = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
+        if (!$doctor) {
+            return response()->json(['success' => false, 'message' => 'Dokter tidak ditemukan.'], 404);
+        }
+        if ($roleVal === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak: Anda hanya berwenang memverifikasi surat milik dokter binaan Anda.'], 403);
+        }
+
+        if (!Schema::hasTable('doctor_kemenkes_consents')) {
+            return response()->json(['success' => false, 'message' => 'Tabel persetujuan belum tersedia.'], 422);
+        }
+        if (!Schema::hasColumn('doctor_kemenkes_consents', 'admin_verification_status')) {
+            Schema::table('doctor_kemenkes_consents', function ($table) {
+                $table->string('admin_verification_status', 30)->default('PENDING_REVIEW')->index()->after('status');
+                $table->char('admin_verified_by_user_id', 36)->nullable()->index()->after('admin_verification_status');
+                $table->timestamp('admin_verified_at')->nullable()->after('admin_verified_by_user_id');
+                $table->text('admin_verification_notes')->nullable()->after('admin_verified_at');
+            });
+        }
+
+        $consent = DB::table('doctor_kemenkes_consents')
+            ->where('id', $consentId)
+            ->where('doctor_id', $id)
+            ->first();
+        if (!$consent) {
+            return response()->json(['success' => false, 'message' => 'Dokumen surat pernyataan tidak ditemukan.'], 404);
+        }
+        if (strtoupper((string) $consent->status) !== 'ACTIVE') {
+            return response()->json(['success' => false, 'message' => 'Hanya surat pernyataan yang berstatus Aktif yang dapat diverifikasi.'], 422);
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:VERIFIED,REVISION_REQUIRED'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $newVerStatus = strtoupper((string) $validated['status']);
+        $notes = trim((string) ($validated['notes'] ?? ''));
+        if ($newVerStatus === 'REVISION_REQUIRED' && $notes === '') {
+            $notes = 'Mohon dokter meninjau ulang dan menandatangani kembali surat pernyataan akses Kemenkes.';
+        } elseif ($newVerStatus === 'VERIFIED' && $notes === '') {
+            $notes = 'Dokumen PDF Surat Pernyataan dan tanda tangan dokter telah dicek dan dikonfirmasi benar.';
+        }
+
+        $now = Carbon::now();
+        DB::transaction(function () use ($id, $consentId, $consent, $user, $newVerStatus, $notes, $now, $request) {
+            DB::table('doctor_kemenkes_consents')
+                ->where('id', $consentId)
+                ->update([
+                    'admin_verification_status' => $newVerStatus,
+                    'admin_verified_by_user_id' => $user->id,
+                    'admin_verified_at' => $now,
+                    'admin_verification_notes' => $notes,
+                    'updated_at' => $now,
+                ]);
+
+            $turnaroundSeconds = max(1, (int) Carbon::parse($consent->signed_at ?? $now)->diffInSeconds($now));
+            DB::table('verifier_performance_logs')->insert([
+                'id' => (string) Str::uuid(),
+                'verifier_user_id' => $user->id,
+                'doctor_id' => $id,
+                'document_id' => null,
+                'action_type' => $newVerStatus === 'VERIFIED' ? 'KEMENKES_CONSENT_VERIFIED' : 'KEMENKES_CONSENT_REVISION',
+                'turnaround_time_seconds' => $turnaroundSeconds,
+                'created_at' => $now,
+            ]);
+
+            DB::table('audit_logs')->insert([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user->id,
+                'action' => $newVerStatus === 'VERIFIED' ? 'VERIFY_KEMENKES_CONSENT' : 'REQUEST_KEMENKES_CONSENT_REVISION',
+                'entity_name' => 'doctor_kemenkes_consents',
+                'entity_id' => $consentId,
+                'old_values' => json_encode(['admin_verification_status' => $consent->admin_verification_status ?? 'PENDING_REVIEW']),
+                'new_values' => json_encode([
+                    'doctor_id' => $id,
+                    'letter_number' => $consent->letter_number,
+                    'admin_verification_status' => $newVerStatus,
+                    'notes' => $notes,
+                ]),
+                'ip_address' => $request->ip(),
+                'user_agent' => substr((string) $request->userAgent(), 0, 250),
+                'created_at' => $now,
+            ]);
+        });
+
+        $updatedConsent = DB::table('doctor_kemenkes_consents as c')
+            ->leftJoin('users as av', 'c.admin_verified_by_user_id', '=', 'av.id')
+            ->where('c.id', $consentId)
+            ->select('c.*', 'av.full_name as admin_verified_by_name')
+            ->first();
+
+        return response()->json([
+            'success' => true,
+            'message' => $newVerStatus === 'VERIFIED'
+                ? 'Dokumen Surat Pernyataan berhasil diverifikasi dan dikonfirmasi benar.'
+                : 'Permintaan perbaikan surat pernyataan telah dicatat.',
+            'consent' => $updatedConsent,
         ]);
     }
 }

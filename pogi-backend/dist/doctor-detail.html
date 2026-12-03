@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq">
+  <meta name="csrf-token" content="HfTRNeK34FBA11qtMi6h5JvnAR9KHtx7VPy8jxPd">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -1288,6 +1288,48 @@
         <button type="button" onclick="submitChangePic()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
           <span class="material-symbols-outlined text-sm">check</span>
           <span>Simpan &amp; Alihkan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pratinjau PDF & Verifikasi Surat Pernyataan Akses Kemenkes -->
+  <div id="consentPdfPreviewModal"
+    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-none sm:rounded-2xl shadow-xl border-0 sm:border border-slate-200 w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70 shrink-0">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="material-symbols-outlined text-[#0d9488]">picture_as_pdf</span>
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Pratinjau Surat Pernyataan Akses Kemenkes</h3>
+            <p id="consentPreviewMeta" class="text-[11px] text-slate-500">Periksa isi dokumen yang telah ditandatangani dokter sebelum konfirmasi verifikasi.</p>
+          </div>
+          <span id="consentPreviewStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border bg-amber-100 text-amber-900 border-amber-200">
+            Menunggu Verifikasi Admin
+          </span>
+        </div>
+        <button type="button" onclick="closeDoctorConsentPreviewModal()"
+          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="rounded-xl border border-slate-200 bg-slate-100 overflow-hidden">
+          <iframe id="consentPdfPreviewFrame" class="w-full h-[52vh] sm:h-[58vh] bg-slate-100" title="Pratinjau PDF Surat Pernyataan"></iframe>
+        </div>
+
+              </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="downloadDoctorDetailConsentPdf()"
+          class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-sm">download</span>
+          <span>Unduh PDF</span>
+        </button>
+        <button type="button" onclick="closeDoctorConsentPreviewModal()"
+          class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
+          Tutup
         </button>
       </div>
     </div>
@@ -2904,7 +2946,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq',
+          'X-CSRF-TOKEN': 'HfTRNeK34FBA11qtMi6h5JvnAR9KHtx7VPy8jxPd',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3058,7 +3100,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq',
+          'X-CSRF-TOKEN': 'HfTRNeK34FBA11qtMi6h5JvnAR9KHtx7VPy8jxPd',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3092,7 +3134,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq',
+          'X-CSRF-TOKEN': 'HfTRNeK34FBA11qtMi6h5JvnAR9KHtx7VPy8jxPd',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4076,7 +4118,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '1oQwmhXfW8brGzOScpj0ZSA95gRsFaghn5o8Silq',
+          'X-CSRF-TOKEN': 'HfTRNeK34FBA11qtMi6h5JvnAR9KHtx7VPy8jxPd',
           'Accept': 'application/json'
         }
       })
@@ -4179,7 +4221,123 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    const LIVE_DOCTOR_KEMENKES_CONSENT = null;
+    const CONSENT_DOCTOR_ID = "6b673c7a-ea59-4832-a958-a65e5be7df29";
+    let LIVE_DOCTOR_KEMENKES_CONSENT = null;
+
+    function applyConsentAdminVerifBadge(badgeEl, status) {
+      if (!badgeEl) return;
+      const st = String(status || 'PENDING_REVIEW').toUpperCase();
+      badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ' + (
+        st === 'VERIFIED'
+          ? 'bg-teal-100 text-teal-800 border-teal-200'
+          : (st === 'REVISION_REQUIRED'
+            ? 'bg-rose-100 text-rose-800 border-rose-200'
+            : 'bg-amber-100 text-amber-900 border-amber-200')
+      );
+      badgeEl.textContent = st === 'VERIFIED'
+        ? '✓ Terverifikasi Benar'
+        : (st === 'REVISION_REQUIRED' ? 'Perlu Perbaikan' : 'Menunggu Verifikasi Admin');
+    }
+
+    function openDoctorConsentPreviewModal() {
+      if (!LIVE_DOCTOR_KEMENKES_CONSENT || !LIVE_DOCTOR_KEMENKES_CONSENT.signature_data_url) {
+        if (typeof showToast === 'function') showToast('Surat pernyataan belum tersedia untuk dipratinjau.', 'warning');
+        return;
+      }
+      if (!window.PogiConsentPdf || typeof window.PogiConsentPdf.getBlobUrl !== 'function') {
+        if (typeof showToast === 'function') showToast('Modul pratinjau PDF belum siap. Muat ulang halaman.', 'error');
+        return;
+      }
+      const blobUrl = window.PogiConsentPdf.getBlobUrl(LIVE_DOCTOR_KEMENKES_CONSENT);
+      const frame = document.getElementById('consentPdfPreviewFrame');
+      if (frame && blobUrl) {
+        frame.src = blobUrl + '#toolbar=1&navpanes=0';
+      }
+      const metaEl = document.getElementById('consentPreviewMeta');
+      if (metaEl) {
+        metaEl.textContent = `No. ${LIVE_DOCTOR_KEMENKES_CONSENT.letter_number || '-'} • ID Kepesertaan: ${LIVE_DOCTOR_KEMENKES_CONSENT.kemenkes_membership_id || '-'}`;
+      }
+      applyConsentAdminVerifBadge(
+        document.getElementById('consentPreviewStatusBadge'),
+        LIVE_DOCTOR_KEMENKES_CONSENT.admin_verification_status
+      );
+      const notesInput = document.getElementById('consentVerifyNotesInput');
+      if (notesInput && LIVE_DOCTOR_KEMENKES_CONSENT.admin_verification_notes !== undefined) {
+        notesInput.value = LIVE_DOCTOR_KEMENKES_CONSENT.admin_verification_notes || '';
+      }
+      const modal = document.getElementById('consentPdfPreviewModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeDoctorConsentPreviewModal() {
+      const modal = document.getElementById('consentPdfPreviewModal');
+      if (modal) modal.classList.add('hidden');
+      const frame = document.getElementById('consentPdfPreviewFrame');
+      if (frame) frame.src = 'about:blank';
+    }
+
+    async function verifyDoctorConsent(status) {
+      if (!LIVE_DOCTOR_KEMENKES_CONSENT || !LIVE_DOCTOR_KEMENKES_CONSENT.id) {
+        if (typeof showToast === 'function') showToast('Data surat pernyataan tidak ditemukan.', 'error');
+        return;
+      }
+      const notesInput = document.getElementById('consentVerifyNotesInput');
+      const notes = notesInput ? notesInput.value.trim() : '';
+      if (status === 'REVISION_REQUIRED' && !notes) {
+        if (typeof showToast === 'function') showToast('Tuliskan catatan perbaikan agar dokter mengetahui bagian yang perlu diperbaiki.', 'warning');
+        if (notesInput) notesInput.focus();
+        return;
+      }
+
+      const btnOk = document.getElementById('btnConsentConfirmVerified');
+      const btnRev = document.getElementById('btnConsentRequestRevision');
+      if (btnOk) btnOk.disabled = true;
+      if (btnRev) btnRev.disabled = true;
+
+      try {
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const res = await fetch(`/doctors/${encodeURIComponent(CONSENT_DOCTOR_ID)}/consents/${encodeURIComponent(LIVE_DOCTOR_KEMENKES_CONSENT.id)}/verify`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': csrf
+          },
+          body: JSON.stringify({ status, notes })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Gagal memperbarui status verifikasi surat pernyataan.');
+        }
+
+        if (data.consent) {
+          LIVE_DOCTOR_KEMENKES_CONSENT = Object.assign({}, LIVE_DOCTOR_KEMENKES_CONSENT, data.consent);
+        }
+        applyConsentAdminVerifBadge(document.getElementById('detailConsentAdminVerifBadge'), status);
+        applyConsentAdminVerifBadge(document.getElementById('consentPreviewStatusBadge'), status);
+
+        const metaDiv = document.getElementById('detailConsentAdminVerifMeta');
+        if (metaDiv && LIVE_DOCTOR_KEMENKES_CONSENT) {
+          const verifierName = LIVE_DOCTOR_KEMENKES_CONSENT.admin_verified_by_name || 'Admin POGI';
+          const verifNotes = LIVE_DOCTOR_KEMENKES_CONSENT.admin_verification_notes || '';
+          metaDiv.innerHTML = `Diperiksa oleh: <strong class="text-slate-800">${verifierName}</strong>` +
+            (verifNotes ? ` <span class="ml-1 text-slate-700">&bull; Catatan: <em>${verifNotes.replace(/</g, '&lt;')}</em></span>` : '');
+          metaDiv.classList.remove('hidden');
+        }
+
+        if (typeof showToast === 'function') {
+          showToast(data.message || 'Status verifikasi surat pernyataan diperbarui.', 'success');
+        }
+        if (status === 'VERIFIED') {
+          closeDoctorConsentPreviewModal();
+        }
+      } catch (err) {
+        if (typeof showToast === 'function') showToast(err.message || 'Terjadi kesalahan saat memverifikasi.', 'error');
+      } finally {
+        if (btnOk) btnOk.disabled = false;
+        if (btnRev) btnRev.disabled = false;
+      }
+    }
 
     function downloadDoctorDetailConsentPdf() {
       if (!LIVE_DOCTOR_KEMENKES_CONSENT) {

@@ -723,13 +723,14 @@ class DoctorPortalLoginTest extends TestCase
             $this->assertStringStartsWith('eyJ', (string) $rawEncrypted);
             $this->assertEquals('RahasiaKemenkes99!', Doctor::find($docId)->plataran_sehat_pass_encrypted);
 
-            // 5. Admin PIC / Super Admin dapat melihat status persetujuan aktif & unduh PDF di /doctor-detail
+            // 5. Admin PIC / Super Admin dapat melihat status persetujuan aktif & tombol pratinjau PDF di /doctor-detail
             if ($superAdmin) {
                 $detailRes = $this->actingAs($superAdmin)->get('/doctor-detail?id=' . $docId);
                 $detailRes->assertStatus(200)
                     ->assertViewHas('hasActiveConsent', true)
                     ->assertViewHas('decryptedLmsPass', 'RahasiaKemenkes99!')
-                    ->assertSee('Unduh PDF Surat');
+                    ->assertSee('Pratinjau & Verifikasi PDF')
+                    ->assertSee('openDoctorConsentPreviewModal()', false);
             }
 
             // 6. Dokter mencabut persetujuan -> status REVOKED & password terhapus
@@ -880,6 +881,159 @@ class DoctorPortalLoginTest extends TestCase
             if ($createdPortalUserId) {
                 DB::table('users')->where('id', $createdPortalUserId)->delete();
             }
+        }
+    }
+
+    public function test_admin_pogi_and_super_admin_can_verify_and_confirm_kemenkes_consent_document(): void
+    {
+        $docId = (string) Str::uuid();
+        $consentId = (string) Str::uuid();
+        $branch = DB::table('pogi_branches')->first();
+        $cabangUser = User::where('role', 'ADMIN_CABANG')->first();
+        $picAdmins = User::where('role', 'ADMIN_POGI')->orderBy('id')->get();
+        $assignedPic = $picAdmins->first();
+        $otherPic = $picAdmins->count() > 1 ? $picAdmins->last() : null;
+
+        $this->assertNotNull($assignedPic, 'ADMIN_POGI seed user must exist');
+
+        $doctorUser = User::create([
+            'id' => (string) Str::uuid(),
+            'full_name' => 'dr. Verifikasi Consent, Sp.OG',
+            'email' => 'verify.consent.' . substr($docId, 0, 8) . '@pogi.or.id',
+            'password_hash' => bcrypt('Secret123!'),
+            'role' => 'DOKTER',
+            'is_active' => true,
+        ]);
+
+        Doctor::create([
+            'id' => $docId,
+            'user_id' => $doctorUser->id,
+            'assigned_pic_id' => $assignedPic->id,
+            'full_name' => 'dr. Verifikasi Consent, Sp.OG',
+            'specialization_title' => 'Spesialis Obstetri dan Ginekologi (Sp.OG)',
+            'npa_pogi' => 'POGI-VER-' . rand(100, 999),
+            'str_number' => '32.73.888.2.26.' . rand(1000, 9999),
+            'email' => $doctorUser->email,
+            'whatsapp_number' => '081234567891',
+            'branch_id' => $branch?->id,
+            'province_id' => $branch?->province_id ?? '31',
+            'status' => 'INCOMPLETE',
+            'plataran_sehat_username' => 'ID-VER-' . substr($docId, 0, 6),
+        ]);
+
+        try {
+            $img = imagecreatetruecolor(120, 40);
+            $bg = imagecolorallocate($img, 255, 255, 255);
+            $ink = imagecolorallocate($img, 15, 23, 42);
+            imagefill($img, 0, 0, $bg);
+            imageline($img, 10, 20, 100, 25, $ink);
+            ob_start();
+            imagepng($img);
+            $pngBytes = ob_get_clean();
+            imagedestroy($img);
+            $sigDataUrl = 'data:image/png;base64,' . base64_encode($pngBytes);
+            $signRes = $this->actingAs($doctorUser)->postJson('/portal/consent/sign', [
+                'kemenkes_membership_id' => 'ID-VER-' . substr($docId, 0, 6),
+                'birth_place' => 'Bandung',
+                'birth_date' => '1986-04-12',
+                'address' => 'Jl. Pasteur No. 38, Bandung',
+                'purpose' => 'Verifikasi kecukupan SKP Dokter POGI',
+                'valid_until' => now()->addYears(4)->toDateString(),
+                'signed_location' => 'Bandung',
+                'signature_data_url' => $sigDataUrl,
+            ]);
+            $signRes->assertStatus(200)->assertJsonPath('success', true);
+            $signedConsentId = $signRes->json('consent.id');
+            $this->assertNotNull($signedConsentId);
+
+            // Default verification status is PENDING_REVIEW
+            $this->assertEquals(
+                'PENDING_REVIEW',
+                DB::table('doctor_kemenkes_consents')->where('id', $signedConsentId)->value('admin_verification_status')
+            );
+
+            // ADMIN_CABANG is forbidden from verifying consent documents
+            if ($cabangUser) {
+                $this->actingAs($cabangUser)
+                    ->postJson("/doctors/{$docId}/consents/{$signedConsentId}/verify", ['status' => 'VERIFIED'])
+                    ->assertStatus(403);
+            }
+
+            // Unassigned ADMIN_POGI is forbidden from verifying another PIC doctor's consent
+            if ($otherPic && $otherPic->id !== $assignedPic->id) {
+                $this->actingAs($otherPic)
+                    ->postJson("/doctors/{$docId}/consents/{$signedConsentId}/verify", ['status' => 'VERIFIED'])
+                    ->assertStatus(403);
+            }
+
+            // /doctor-detail shows pending review badge and preview/verify button
+            $this->actingAs($assignedPic)
+                ->get('/doctor-detail?id=' . $docId)
+                ->assertStatus(200)
+                ->assertSee('Menunggu Verifikasi Admin')
+                ->assertSee('Pratinjau &amp; Verifikasi PDF', false)
+                ->assertSee('Konfirmasi &amp; Verifikasi Benar', false);
+
+            // Assigned ADMIN_POGI requests revision with note
+            $revRes = $this->actingAs($assignedPic)
+                ->postJson("/doctors/{$docId}/consents/{$signedConsentId}/verify", [
+                    'status' => 'REVISION_REQUIRED',
+                    'notes' => 'Mohon tanda tangan lebih jelas sesuai nama.',
+                ]);
+            $revRes->assertStatus(200)
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('consent.admin_verification_status', 'REVISION_REQUIRED')
+                ->assertJsonPath('consent.admin_verification_notes', 'Mohon tanda tangan lebih jelas sesuai nama.');
+
+            // Portal Dokter reflects revision note & preview button
+            $this->actingAs($doctorUser)
+                ->get('/portal/consent')
+                ->assertStatus(200)
+                ->assertSee('Perlu Perbaikan')
+                ->assertSee('Mohon tanda tangan lebih jelas sesuai nama.')
+                ->assertSee('Pratinjau PDF Surat');
+
+            // Assigned ADMIN_POGI verifies and confirms the document as correct
+            $verRes = $this->actingAs($assignedPic)
+                ->postJson("/doctors/{$docId}/consents/{$signedConsentId}/verify", [
+                    'status' => 'VERIFIED',
+                    'notes' => 'Dokumen PDF dan TTD sudah sesuai.',
+                ]);
+            $verRes->assertStatus(200)
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('consent.admin_verification_status', 'VERIFIED')
+                ->assertJsonPath('consent.admin_verified_by_name', $assignedPic->full_name);
+
+            $row = DB::table('doctor_kemenkes_consents')->where('id', $signedConsentId)->first();
+            $this->assertEquals('VERIFIED', $row->admin_verification_status);
+            $this->assertEquals($assignedPic->id, $row->admin_verified_by_user_id);
+            $this->assertNotNull($row->admin_verified_at);
+
+            $perfExists = DB::table('verifier_performance_logs')
+                ->where('verifier_user_id', $assignedPic->id)
+                ->where('doctor_id', $docId)
+                ->where('action_type', 'KEMENKES_CONSENT_VERIFIED')
+                ->exists();
+            $this->assertTrue($perfExists);
+
+            $auditExists = DB::table('audit_logs')
+                ->where('entity_id', $signedConsentId)
+                ->where('action', 'VERIFY_KEMENKES_CONSENT')
+                ->exists();
+            $this->assertTrue($auditExists);
+
+            // Portal Dokter reflects verified status
+            $this->actingAs($doctorUser)
+                ->get('/portal/consent')
+                ->assertStatus(200)
+                ->assertSee('Terverifikasi Admin POGI')
+                ->assertSee('Dokumen PDF dan TTD sudah sesuai.');
+        } finally {
+            DB::table('verifier_performance_logs')->where('doctor_id', $docId)->delete();
+            DB::table('audit_logs')->whereIn('entity_id', array_filter([$docId, $signedConsentId ?? null]))->delete();
+            DB::table('doctor_kemenkes_consents')->where('doctor_id', $docId)->delete();
+            DB::table('doctors')->where('id', $docId)->delete();
+            DB::table('users')->where('id', $doctorUser->id)->delete();
         }
     }
 }

@@ -113,6 +113,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/doctors/{id}/consent-invite', [DoctorPortalController::class, 'generateInvite'])
         ->name('doctors.consent-invite')
         ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
+    Route::post('/doctors/{id}/consents/{consentId}/verify', [DoctorController::class, 'verifyConsent'])
+        ->name('doctors.verify-consent')
+        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
     Route::post('/doctors/{id}/verify-credits', [DoctorController::class, 'verifyCredits'])
         ->name('doctors.verify-credits')
         ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
