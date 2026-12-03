@@ -794,36 +794,44 @@ class DoctorPortalLoginTest extends TestCase
                 $this->actingAs($cabangUser)->postJson("/doctors/{$docId}/consent-invite")->assertStatus(403);
             }
 
-            // 2. Super Admin membuat tautan undangan WA untuk dokter yang belum punya password
+            // 2. Super Admin membuat tautan undangan WA untuk dokter yang belum punya password (tautan + OTP 6 digit acak)
             $invRes = $this->actingAs($superAdmin)->postJson("/doctors/{$docId}/consent-invite");
             $invRes->assertStatus(200)
                 ->assertJsonPath('success', true);
             $inviteUrl = $invRes->json('invite_url');
+            $otpCode = (string) $invRes->json('otp_code');
+            $waMessage = (string) $invRes->json('wa_message');
             $this->assertNotEmpty($inviteUrl);
+            $this->assertMatchesRegularExpression('/^\d{6}$/', $otpCode);
             $this->assertStringContainsString('/consent-akses/', $inviteUrl);
+            $this->assertStringContainsString($inviteUrl, $waMessage);
+            $this->assertStringContainsString($otpCode, $waMessage);
             $this->assertStringContainsString('https://wa.me/6281377778888', (string) $invRes->json('wa_url'));
+            $this->assertStringContainsString(rawurlencode($otpCode), (string) $invRes->json('wa_url'));
 
             $token = basename(parse_url($inviteUrl, PHP_URL_PATH));
             $this->post('/logout');
             $this->assertGuest();
 
-            // 3. Guest membuka tautan -> melihat gerbang verifikasi (bukan form langsung)
+            // 3. Guest membuka tautan -> melihat gerbang verifikasi OTP (bukan form langsung)
             $this->get("/consent-akses/{$token}")
                 ->assertStatus(200)
-                ->assertSee('Verifikasi Identitas Dokter')
+                ->assertSee('Verifikasi Kode OTP')
+                ->assertSee('inviteOtpInput', false)
                 ->assertDontSee('invSignatureCanvas');
 
-            // 4. Submit Step 1 sebelum verifikasi ditolak (403)
+            // 4. Submit Step 1 sebelum verifikasi OTP ditolak (403)
             $this->postJson("/consent-akses/{$token}/sign", [])->assertStatus(403);
 
-            // 5. Verifikasi nomor HP salah ditolak (422)
+            // 5. Verifikasi Kode OTP salah ditolak (422)
+            $wrongOtp = $otpCode === '123456' ? '654321' : '123456';
             $this->postJson("/consent-akses/{$token}/verify", [
-                'verification_input' => '089999999999',
+                'otp_code' => $wrongOtp,
             ])->assertStatus(422);
 
-            // 6. Verifikasi menggunakan Nomor HP terdaftar berhasil
+            // 6. Verifikasi menggunakan Kode OTP 6 digit dari WhatsApp berhasil
             $this->postJson("/consent-akses/{$token}/verify", [
-                'verification_input' => '081377778888',
+                'otp_code' => $otpCode,
             ])->assertStatus(200)->assertJsonPath('success', true);
 
             // Setelah verifikasi, form 2 langkah tampil

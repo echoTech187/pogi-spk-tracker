@@ -56,9 +56,9 @@
             <span class="material-symbols-outlined text-2xl">verified_user</span>
           </div>
           <div>
-            <h1 class="text-base sm:text-lg font-black text-slate-900">Verifikasi Identitas Dokter</h1>
+            <h1 class="text-base sm:text-lg font-black text-slate-900">Verifikasi Kode OTP</h1>
             <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-              Undangan resmi untuk <strong class="text-slate-800">{{ $doctor->full_name }}</strong>. Masukkan <strong>Nomor HP (WhatsApp)</strong> atau <strong>Nomor STR</strong> Anda yang terdaftar di POGI untuk membuka formulir surat pernyataan.
+              Undangan resmi untuk <strong class="text-slate-800">{{ $doctor->full_name }}</strong>. Masukkan <strong>6 digit Kode OTP</strong> yang tercantum pada pesan WhatsApp dari Admin POGI untuk membuka formulir surat pernyataan.
             </p>
           </div>
         </div>
@@ -67,16 +67,16 @@
 
         <form onsubmit="submitInviteVerification(event)" class="space-y-4">
           <div>
-            <label for="inviteVerificationInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
-              Nomor HP (WhatsApp) atau Nomor STR Terdaftar <span class="text-rose-500">*</span>
+            <label for="inviteOtpInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+              Kode OTP (6 Digit dari WhatsApp) <span class="text-rose-500">*</span>
             </label>
-            <input id="inviteVerificationInput" type="text" required autofocus
-              placeholder="Contoh: 08123456789 atau 32.73.100..."
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+            <input id="inviteOtpInput" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus
+              placeholder="Contoh: 482915"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono font-extrabold tracking-[0.3em] text-center text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
           </div>
           <button type="submit" id="btnVerifyInviteSubmit"
             class="w-full py-3 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-2 cursor-pointer">
-            <span>Verifikasi &amp; Buka Surat Pernyataan</span>
+            <span>Verifikasi Kode OTP &amp; Buka Surat Pernyataan</span>
             <span class="material-symbols-outlined text-base">arrow_forward</span>
           </button>
         </form>
@@ -272,22 +272,29 @@
     async function submitInviteVerification(e) {
       e.preventDefault();
       const errEl = document.getElementById('inviteVerifyError');
-      const val = document.getElementById('inviteVerificationInput')?.value?.trim() || '';
+      const val = (document.getElementById('inviteOtpInput')?.value || '').replace(/\D+/g, '').trim();
       const btn = document.getElementById('btnVerifyInviteSubmit');
       if (errEl) errEl.classList.add('hidden');
+      if (val.length !== 6) {
+        if (errEl) {
+          errEl.innerText = 'Masukkan 6 digit angka Kode OTP dari pesan WhatsApp.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
       if (btn) btn.disabled = true;
 
       try {
         const res = await fetch('{{ route("consent.invite.verify", ["token" => $token]) }}', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
-          body: JSON.stringify({ verification_input: val })
+          body: JSON.stringify({ otp_code: val })
         });
         const data = await res.json();
         if (res.ok && data.success) {
           window.location.reload();
         } else {
-          if (errEl) { errEl.innerText = data.message || 'Verifikasi gagal.'; errEl.classList.remove('hidden'); }
+          if (errEl) { errEl.innerText = data.message || 'Kode OTP tidak sesuai.'; errEl.classList.remove('hidden'); }
         }
       } catch (err) {
         if (errEl) { errEl.innerText = 'Gagal menghubungi server.'; errEl.classList.remove('hidden'); }

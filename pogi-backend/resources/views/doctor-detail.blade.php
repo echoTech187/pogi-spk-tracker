@@ -312,8 +312,13 @@
         </div>
 
         <div id="detailConsentInviteBox" class="hidden pt-2.5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/90 p-3 rounded-xl">
-          <div class="min-w-0 flex-1 space-y-0.5">
-            <div class="text-[10px] font-bold uppercase text-emerald-700">Tautan Undangan Khusus Dokter (<span id="detailInviteExpiry">-</span>)</div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-bold uppercase text-emerald-700">Tautan Undangan Khusus Dokter (<span id="detailInviteExpiry">-</span>)</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[10px] font-extrabold text-teal-800">
+                Kode OTP: <code id="detailInviteOtpCode" class="font-mono tracking-wider text-slate-900">------</code>
+              </span>
+            </div>
             <input id="detailInviteUrlInput" type="text" readonly class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800" />
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -4097,9 +4102,11 @@
         const box = document.getElementById('detailConsentInviteBox');
         const urlInp = document.getElementById('detailInviteUrlInput');
         const expEl = document.getElementById('detailInviteExpiry');
+        const otpEl = document.getElementById('detailInviteOtpCode');
         const waBtn = document.getElementById('detailInviteWaBtn');
         if (urlInp) urlInp.value = data.invite_url || '';
         if (expEl) expEl.innerText = 'Berlaku s/d ' + (data.expires_at || '7 hari');
+        if (otpEl) otpEl.innerText = data.otp_code || '------';
         if (waBtn) {
           if (data.wa_url) {
             waBtn.href = data.wa_url;

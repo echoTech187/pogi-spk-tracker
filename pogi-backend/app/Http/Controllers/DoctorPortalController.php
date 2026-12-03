@@ -89,11 +89,18 @@ class DoctorPortalController extends Controller
                 $table->char('doctor_id', 36)->index();
                 $table->char('created_by_user_id', 36)->nullable()->index();
                 $table->string('token_hash', 64)->unique();
+                $table->string('otp_hash', 64)->nullable();
                 $table->timestamp('expires_at')->index();
                 $table->timestamp('verified_at')->nullable();
                 $table->timestamp('used_at')->nullable();
                 $table->timestamps();
             });
+        } else {
+            if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'otp_hash')) {
+                Schema::table('doctor_kemenkes_consent_invites', function ($table) {
+                    $table->string('otp_hash', 64)->nullable()->after('token_hash');
+                });
+            }
         }
     }
 
@@ -886,9 +893,10 @@ class DoctorPortalController extends Controller
         $now = Carbon::now();
         $expiresAt = $now->copy()->addDays(7);
         $plainToken = Str::random(48);
+        $plainOtp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $inviteId = (string) Str::uuid();
 
-        DB::transaction(function () use ($doctor, $user, $plainToken, $inviteId, $now, $expiresAt, $request) {
+        DB::transaction(function () use ($doctor, $user, $plainToken, $plainOtp, $inviteId, $now, $expiresAt, $request) {
             DB::table('doctor_kemenkes_consent_invites')
                 ->where('doctor_id', $doctor->id)
                 ->whereNull('used_at')
@@ -903,6 +911,7 @@ class DoctorPortalController extends Controller
                 'doctor_id' => $doctor->id,
                 'created_by_user_id' => $user->id,
                 'token_hash' => hash('sha256', $plainToken),
+                'otp_hash' => hash('sha256', $plainOtp),
                 'expires_at' => $expiresAt,
                 'verified_at' => null,
                 'used_at' => null,
@@ -929,7 +938,7 @@ class DoctorPortalController extends Controller
         });
 
         $inviteUrl = route('consent.invite.show', ['token' => $plainToken]);
-        $waMessage = "Yth. {$doctor->full_name}, mohon berkenan membuka tautan khusus berikut (berlaku 7 hari, tanpa perlu login terlebih dahulu) untuk menandatangani Surat Pernyataan Pemberian Akses Kemenkes dan mengaktifkan Portal Mandiri Dokter POGI Anda:\n{$inviteUrl}\n\nSaat membuka tautan, cukup masukkan Nomor HP (WhatsApp) atau Nomor STR Anda yang terdaftar. Terima kasih.";
+        $waMessage = "Yth. {$doctor->full_name}, mohon berkenan membuka tautan khusus berikut (berlaku 7 hari, tanpa perlu login terlebih dahulu) untuk menandatangani Surat Pernyataan Pemberian Akses Kemenkes dan mengaktifkan Portal Mandiri Dokter POGI Anda:\n{$inviteUrl}\n\nKode OTP Akses Anda: *{$plainOtp}*\nMasukkan 6 digit kode OTP di atas setelah membuka tautan untuk melanjutkan ke formulir TTD. Terima kasih.";
 
         $waDigits = preg_replace('/\D+/', '', (string) ($doctor->whatsapp_number ?? ''));
         if ($waDigits !== '') {
@@ -944,6 +953,7 @@ class DoctorPortalController extends Controller
         return response()->json([
             'success' => true,
             'invite_url' => $inviteUrl,
+            'otp_code' => $plainOtp,
             'expires_at' => $expiresAt->format('d M Y, H.i') . ' WIB',
             'wa_message' => $waMessage,
             'wa_url' => $waUrl,
@@ -966,7 +976,7 @@ class DoctorPortalController extends Controller
     }
 
     /**
-     * Halaman publik bertoken untuk Dokter (Verifikasi No. HP/STR -> TTD -> Input Password -> Auto-Login Portal).
+     * Halaman publik bertoken untuk Dokter (Verifikasi Kode OTP WA -> TTD -> Input Password -> Auto-Login Portal).
      */
     public function showInvite(Request $request, string $token): View
     {
@@ -1013,7 +1023,7 @@ class DoctorPortalController extends Controller
     }
 
     /**
-     * Verifikasi ringan identitas Dokter (No. HP WhatsApp atau Nomor STR) sebelum membuka formulir surat.
+     * Verifikasi Kode OTP acak yang dikirim via WhatsApp sebelum membuka formulir surat TTD.
      */
     public function verifyInvite(Request $request, string $token): JsonResponse
     {
@@ -1030,14 +1040,15 @@ class DoctorPortalController extends Controller
             $seconds = RateLimiter::availableIn($throttleKey);
             return response()->json([
                 'success' => false,
-                'message' => "Terlalu banyak percobaan verifikasi. Coba lagi dalam {$seconds} detik.",
+                'message' => "Terlalu banyak percobaan verifikasi OTP. Coba lagi dalam {$seconds} detik.",
             ], 429);
         }
 
-        $validated = $request->validate([
-            'verification_input' => ['required', 'string', 'max:120'],
+        $request->validate([
+            'otp_code' => ['required_without:verification_input', 'nullable', 'string', 'max:20'],
+            'verification_input' => ['nullable', 'string', 'max:20'],
         ], [
-            'verification_input.required' => 'Masukkan Nomor HP (WhatsApp) atau Nomor STR Anda.',
+            'otp_code.required_without' => 'Masukkan 6 digit Kode OTP dari pesan WhatsApp Anda.',
         ]);
 
         $doctor = $this->loadDoctorWithRelationsById($invite->doctor_id);
@@ -1045,34 +1056,18 @@ class DoctorPortalController extends Controller
             return response()->json(['success' => false, 'message' => 'Profil dokter tidak ditemukan.'], 404);
         }
 
-        $inputRaw = trim((string) $validated['verification_input']);
-        $inputDigits = preg_replace('/\D+/', '', $inputRaw) ?? '';
-        $inputAlnum = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $inputRaw) ?? '');
+        $rawOtp = trim((string) ($request->input('otp_code') ?? $request->input('verification_input') ?? ''));
+        $otpDigits = preg_replace('/\D+/', '', $rawOtp) ?? '';
 
-        $matched = false;
-
-        // 1. Cocokkan Nomor HP / WhatsApp (mendukung awalan 0, 62, atau +62)
-        $storedDigits = preg_replace('/\D+/', '', (string) ($doctor->whatsapp_number ?? '')) ?? '';
-        if (strlen($inputDigits) >= 7 && strlen($storedDigits) >= 7) {
-            $norm = fn(string $d) => str_starts_with($d, '0')
-                ? ('62' . substr($d, 1))
-                : (str_starts_with($d, '62') ? $d : ('62' . $d));
-            if (hash_equals($norm($storedDigits), $norm($inputDigits))) {
-                $matched = true;
-            }
-        }
-
-        // 2. Cocokkan Nomor STR (titik, spasi, dan strip diabaikan)
-        $storedStr = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', (string) ($doctor->str_number ?? '')) ?? '');
-        if (!$matched && strlen($inputAlnum) >= 6 && $storedStr !== '' && hash_equals($storedStr, $inputAlnum)) {
-            $matched = true;
-        }
+        $matched = strlen($otpDigits) === 6
+            && !empty($invite->otp_hash)
+            && hash_equals((string) $invite->otp_hash, hash('sha256', $otpDigits));
 
         if (!$matched) {
             RateLimiter::hit($throttleKey, 60);
             return response()->json([
                 'success' => false,
-                'message' => 'Nomor HP (WhatsApp) atau Nomor STR tidak sesuai dengan data dokter yang terdaftar.',
+                'message' => 'Kode OTP tidak sesuai. Pastikan Anda memasukkan 6 digit kode OTP yang tercantum pada pesan WhatsApp.',
             ], 422);
         }
 
@@ -1086,7 +1081,7 @@ class DoctorPortalController extends Controller
 
         $request->session()->put('verified_consent_invite_' . $invite->id, true);
 
-        return response()->json(['success' => true, 'message' => 'Verifikasi berhasil.']);
+        return response()->json(['success' => true, 'message' => 'Verifikasi Kode OTP berhasil.']);
     }
 
     /**
