@@ -317,6 +317,7 @@
               <span class="text-[10px] font-bold uppercase text-emerald-700">Tautan Undangan Khusus Dokter (<span id="detailInviteExpiry">-</span>)</span>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[10px] font-extrabold text-teal-800">
                 Kode OTP: <code id="detailInviteOtpCode" class="font-mono tracking-wider text-slate-900">------</code>
+                <span class="text-slate-400 font-normal">&bull; <span id="detailInviteOtpExpiry">24 jam</span></span>
               </span>
             </div>
             <input id="detailInviteUrlInput" type="text" readonly class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800" />
@@ -4103,10 +4104,12 @@
         const urlInp = document.getElementById('detailInviteUrlInput');
         const expEl = document.getElementById('detailInviteExpiry');
         const otpEl = document.getElementById('detailInviteOtpCode');
+        const otpExpEl = document.getElementById('detailInviteOtpExpiry');
         const waBtn = document.getElementById('detailInviteWaBtn');
         if (urlInp) urlInp.value = data.invite_url || '';
         if (expEl) expEl.innerText = 'Berlaku s/d ' + (data.expires_at || '7 hari');
         if (otpEl) otpEl.innerText = data.otp_code || '------';
+        if (otpExpEl) otpExpEl.innerText = 'OTP s/d ' + (data.otp_expires_at || '24 jam');
         if (waBtn) {
           if (data.wa_url) {
             waBtn.href = data.wa_url;

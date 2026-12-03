@@ -90,17 +90,61 @@ class DoctorPortalController extends Controller
                 $table->char('created_by_user_id', 36)->nullable()->index();
                 $table->string('token_hash', 64)->unique();
                 $table->string('otp_hash', 64)->nullable();
+                $table->timestamp('otp_expires_at')->nullable();
+                $table->unsignedSmallInteger('otp_attempts')->default(0);
+                $table->unsignedSmallInteger('max_otp_attempts')->default(5);
+                $table->timestamp('otp_consumed_at')->nullable();
+                $table->timestamp('locked_at')->nullable()->index();
+                $table->timestamp('last_failed_at')->nullable();
+                $table->string('last_failed_ip', 45)->nullable();
                 $table->timestamp('expires_at')->index();
                 $table->timestamp('verified_at')->nullable();
+                $table->string('verified_session_hash', 64)->nullable();
+                $table->string('verified_ua_hash', 64)->nullable();
+                $table->string('verified_ip', 45)->nullable();
+                $table->timestamp('verified_expires_at')->nullable();
                 $table->timestamp('used_at')->nullable();
                 $table->timestamps();
             });
         } else {
-            if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'otp_hash')) {
-                Schema::table('doctor_kemenkes_consent_invites', function ($table) {
+            Schema::table('doctor_kemenkes_consent_invites', function ($table) {
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'otp_hash')) {
                     $table->string('otp_hash', 64)->nullable()->after('token_hash');
-                });
-            }
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'otp_expires_at')) {
+                    $table->timestamp('otp_expires_at')->nullable()->after('otp_hash');
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'otp_attempts')) {
+                    $table->unsignedSmallInteger('otp_attempts')->default(0)->after('otp_expires_at');
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'max_otp_attempts')) {
+                    $table->unsignedSmallInteger('max_otp_attempts')->default(5)->after('otp_attempts');
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'otp_consumed_at')) {
+                    $table->timestamp('otp_consumed_at')->nullable()->after('max_otp_attempts');
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'locked_at')) {
+                    $table->timestamp('locked_at')->nullable()->index()->after('otp_consumed_at');
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'last_failed_at')) {
+                    $table->timestamp('last_failed_at')->nullable()->after('locked_at');
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'last_failed_ip')) {
+                    $table->string('last_failed_ip', 45)->nullable()->after('last_failed_at');
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'verified_session_hash')) {
+                    $table->string('verified_session_hash', 64)->nullable()->after('verified_at');
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'verified_ua_hash')) {
+                    $table->string('verified_ua_hash', 64)->nullable()->after('verified_session_hash');
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'verified_ip')) {
+                    $table->string('verified_ip', 45)->nullable()->after('verified_ua_hash');
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'verified_expires_at')) {
+                    $table->timestamp('verified_expires_at')->nullable()->after('verified_ip');
+                }
+            });
         }
     }
 
@@ -892,17 +936,21 @@ class DoctorPortalController extends Controller
 
         $now = Carbon::now();
         $expiresAt = $now->copy()->addDays(7);
+        $otpExpiresAt = $now->copy()->addHours(24);
         $plainToken = Str::random(48);
-        $plainOtp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $tokenHash = hash('sha256', $plainToken);
+        $plainOtp = $this->generateSecureOtpCode();
         $inviteId = (string) Str::uuid();
+        $otpHmac = $this->computeInviteOtpHmac($inviteId, (string) $doctor->id, $tokenHash, $plainOtp);
 
-        DB::transaction(function () use ($doctor, $user, $plainToken, $plainOtp, $inviteId, $now, $expiresAt, $request) {
+        DB::transaction(function () use ($doctor, $user, $tokenHash, $otpHmac, $inviteId, $now, $expiresAt, $otpExpiresAt, $request) {
             DB::table('doctor_kemenkes_consent_invites')
                 ->where('doctor_id', $doctor->id)
                 ->whereNull('used_at')
                 ->where('expires_at', '>', $now)
                 ->update([
                     'expires_at' => $now,
+                    'otp_hash' => null,
                     'updated_at' => $now,
                 ]);
 
@@ -910,35 +958,43 @@ class DoctorPortalController extends Controller
                 'id' => $inviteId,
                 'doctor_id' => $doctor->id,
                 'created_by_user_id' => $user->id,
-                'token_hash' => hash('sha256', $plainToken),
-                'otp_hash' => hash('sha256', $plainOtp),
+                'token_hash' => $tokenHash,
+                'otp_hash' => $otpHmac,
+                'otp_expires_at' => $otpExpiresAt,
+                'otp_attempts' => 0,
+                'max_otp_attempts' => 5,
+                'otp_consumed_at' => null,
+                'locked_at' => null,
+                'last_failed_at' => null,
+                'last_failed_ip' => null,
                 'expires_at' => $expiresAt,
                 'verified_at' => null,
+                'verified_session_hash' => null,
+                'verified_ua_hash' => null,
+                'verified_ip' => null,
+                'verified_expires_at' => null,
                 'used_at' => null,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
 
-            DB::table('audit_logs')->insert([
-                'id' => (string) Str::uuid(),
-                'user_id' => $user->id,
-                'action' => 'GENERATE_KEMENKES_CONSENT_INVITE',
-                'entity_name' => 'doctor_kemenkes_consent_invites',
-                'entity_id' => $inviteId,
-                'old_values' => null,
-                'new_values' => json_encode([
+            $this->recordInviteSecurityAudit(
+                'GENERATE_KEMENKES_CONSENT_INVITE',
+                $inviteId,
+                [
                     'doctor_id' => $doctor->id,
                     'doctor_name' => $doctor->full_name,
                     'expires_at' => $expiresAt->toDateTimeString(),
-                ]),
-                'ip_address' => $request->ip(),
-                'user_agent' => substr((string) $request->userAgent(), 0, 250),
-                'created_at' => $now,
-            ]);
+                    'otp_expires_at' => $otpExpiresAt->toDateTimeString(),
+                ],
+                $request,
+                $user->id
+            );
         });
 
         $inviteUrl = route('consent.invite.show', ['token' => $plainToken]);
-        $waMessage = "Yth. {$doctor->full_name}, mohon berkenan membuka tautan khusus berikut (berlaku 7 hari, tanpa perlu login terlebih dahulu) untuk menandatangani Surat Pernyataan Pemberian Akses Kemenkes dan mengaktifkan Portal Mandiri Dokter POGI Anda:\n{$inviteUrl}\n\nKode OTP Akses Anda: *{$plainOtp}*\nMasukkan 6 digit kode OTP di atas setelah membuka tautan untuk melanjutkan ke formulir TTD. Terima kasih.";
+        $otpExpLabel = $otpExpiresAt->format('d M Y, H.i') . ' WIB';
+        $waMessage = "Yth. {$doctor->full_name}, mohon berkenan membuka tautan khusus berikut (berlaku 7 hari, tanpa perlu login terlebih dahulu) untuk menandatangani Surat Pernyataan Pemberian Akses Kemenkes dan mengaktifkan Portal Mandiri Dokter POGI Anda:\n{$inviteUrl}\n\nKode OTP Rahasia Anda: *{$plainOtp}*\n(Berlaku s/d {$otpExpLabel}, hanya 1x pakai, maks. 5x salah input. Jangan bagikan kode OTP ini kepada siapa pun.)\nMasukkan 6 digit kode OTP di atas setelah membuka tautan untuk melanjutkan ke formulir TTD. Terima kasih.";
 
         $waDigits = preg_replace('/\D+/', '', (string) ($doctor->whatsapp_number ?? ''));
         if ($waDigits !== '') {
@@ -954,13 +1010,64 @@ class DoctorPortalController extends Controller
             'success' => true,
             'invite_url' => $inviteUrl,
             'otp_code' => $plainOtp,
+            'otp_expires_at' => $otpExpLabel,
+            'max_attempts' => 5,
             'expires_at' => $expiresAt->format('d M Y, H.i') . ' WIB',
             'wa_message' => $waMessage,
             'wa_url' => $waUrl,
         ]);
     }
 
-    private function resolveActiveInvite(string $token): ?object
+    /**
+     * Hasilkan 6 digit OTP acak CSPRNG dan hindari pola lemah/berulang/berurutan.
+     */
+    private function generateSecureOtpCode(): string
+    {
+        $weakSequences = [
+            '012345', '123456', '234567', '345678', '456789',
+            '987654', '876543', '765432', '654321', '543210',
+            '121212', '123123', '654654', '112233',
+        ];
+
+        do {
+            $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            $allSame = count(array_unique(str_split($code))) <= 2;
+        } while ($allSame || in_array($code, $weakSequences, true));
+
+        return $code;
+    }
+
+    /**
+     * Hitung HMAC-SHA256 per undangan & APP_KEY agar hash OTP tahan terhadap brute-force offline.
+     */
+    private function computeInviteOtpHmac(string $inviteId, string $doctorId, string $tokenHash, string $plainOtp): string
+    {
+        $secretKey = (string) config('app.key');
+        return hash_hmac('sha256', "{$inviteId}|{$doctorId}|{$tokenHash}|{$plainOtp}", $secretKey);
+    }
+
+    private function recordInviteSecurityAudit(
+        string $action,
+        string $inviteId,
+        array $details,
+        Request $request,
+        ?string $actorUserId = null
+    ): void {
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $actorUserId,
+            'action' => $action,
+            'entity_name' => 'doctor_kemenkes_consent_invites',
+            'entity_id' => $inviteId,
+            'old_values' => null,
+            'new_values' => json_encode($details),
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 250),
+            'created_at' => Carbon::now(),
+        ]);
+    }
+
+    private function resolveInviteRow(string $token): ?object
     {
         $this->ensureConsentSchema();
         $clean = trim($token);
@@ -970,20 +1077,115 @@ class DoctorPortalController extends Controller
 
         return DB::table('doctor_kemenkes_consent_invites')
             ->where('token_hash', hash('sha256', $clean))
-            ->whereNull('used_at')
-            ->where('expires_at', '>=', Carbon::now())
             ->first();
     }
 
     /**
-     * Halaman publik bertoken untuk Dokter (Verifikasi Kode OTP WA -> TTD -> Input Password -> Auto-Login Portal).
+     * Evaluasi berlapis status keamanan tautan & OTP sebelum memproses permintaan.
+     */
+    private function resolveInviteSecurityState(?object $invite): array
+    {
+        if (!$invite) {
+            return [
+                'valid' => false,
+                'reason' => 'invalid',
+                'http_status' => 410,
+                'title' => 'Tautan Tidak Valid atau Sudah Berakhir',
+                'message' => 'Tautan undangan tidak ditemukan atau tidak valid. Silakan minta Admin POGI mengirim tautan baru.',
+            ];
+        }
+
+        if (!empty($invite->used_at)) {
+            return [
+                'valid' => false,
+                'reason' => 'used',
+                'http_status' => 410,
+                'title' => 'Tautan Tidak Valid atau Sudah Berakhir',
+                'message' => 'Tautan persetujuan ini sudah selesai digunakan untuk menandatangani surat dan aktivasi Portal Dokter.',
+            ];
+        }
+
+        if (!empty($invite->locked_at)) {
+            return [
+                'valid' => false,
+                'reason' => 'locked',
+                'http_status' => 423,
+                'title' => 'Tautan & OTP Dikunci Demi Keamanan',
+                'message' => 'Akses tautan ini telah dikunci otomatis karena melewati batas maksimal kesalahan Kode OTP (5 kali). Silakan hubungi Admin POGI untuk meminta tautan & Kode OTP baru.',
+            ];
+        }
+
+        $now = Carbon::now();
+        if (!empty($invite->expires_at) && $now->gt(Carbon::parse($invite->expires_at))) {
+            return [
+                'valid' => false,
+                'reason' => 'expired_link',
+                'http_status' => 410,
+                'title' => 'Tautan Tidak Valid atau Sudah Berakhir',
+                'message' => 'Masa berlaku tautan undangan (7 hari) telah berakhir. Silakan minta Admin POGI mengirim tautan baru.',
+            ];
+        }
+
+        if (empty($invite->verified_at) && !empty($invite->otp_expires_at) && $now->gt(Carbon::parse($invite->otp_expires_at))) {
+            return [
+                'valid' => false,
+                'reason' => 'expired_otp',
+                'http_status' => 410,
+                'title' => 'Kode OTP Sudah Kedaluwarsa',
+                'message' => 'Masa berlaku Kode OTP (24 jam) telah habis sebelum diverifikasi. Silakan minta Admin POGI mengirim tautan & Kode OTP baru.',
+            ];
+        }
+
+        return [
+            'valid' => true,
+            'reason' => 'valid',
+            'http_status' => 200,
+            'title' => '',
+            'message' => '',
+        ];
+    }
+
+    /**
+     * Verifikasi ikatan sesi & perangkat (session nonce + User-Agent + TTL 2 jam) setelah OTP berhasil dipakai.
+     */
+    private function hasValidInviteSession(Request $request, object $invite): bool
+    {
+        if (empty($invite->verified_at) || !empty($invite->locked_at) || !empty($invite->used_at)) {
+            return false;
+        }
+        if (!empty($invite->verified_expires_at) && Carbon::now()->gt(Carbon::parse($invite->verified_expires_at))) {
+            return false;
+        }
+
+        $nonce = (string) $request->session()->get('verified_consent_invite_nonce_' . $invite->id, '');
+        if ($nonce === '' || empty($invite->verified_session_hash)) {
+            return false;
+        }
+        if (!hash_equals((string) $invite->verified_session_hash, hash('sha256', $nonce))) {
+            return false;
+        }
+
+        $uaHash = hash('sha256', substr((string) $request->userAgent(), 0, 250));
+        if (empty($invite->verified_ua_hash) || !hash_equals((string) $invite->verified_ua_hash, $uaHash)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Halaman publik bertoken untuk Dokter (Verifikasi Berlapis Kode OTP WA -> TTD -> Input Password -> Auto-Login Portal).
      */
     public function showInvite(Request $request, string $token): View
     {
-        $invite = $this->resolveActiveInvite($token);
-        if (!$invite) {
+        $invite = $this->resolveInviteRow($token);
+        $sec = $this->resolveInviteSecurityState($invite);
+        if (!$sec['valid']) {
             return view('doctor-portal.consent-invite', [
                 'inviteInvalid' => true,
+                'inviteErrorReason' => $sec['reason'],
+                'inviteErrorTitle' => $sec['title'],
+                'inviteErrorMessage' => $sec['message'],
                 'token' => $token,
             ]);
         }
@@ -992,11 +1194,34 @@ class DoctorPortalController extends Controller
         if (!$doctor) {
             return view('doctor-portal.consent-invite', [
                 'inviteInvalid' => true,
+                'inviteErrorReason' => 'invalid',
+                'inviteErrorTitle' => 'Profil Dokter Tidak Ditemukan',
+                'inviteErrorMessage' => 'Data dokter terkait tautan ini tidak ditemukan.',
                 'token' => $token,
             ]);
         }
 
-        $isVerified = (bool) $request->session()->get('verified_consent_invite_' . $invite->id, false);
+        $isVerified = false;
+        if (!empty($invite->verified_at)) {
+            if ($this->hasValidInviteSession($request, $invite)) {
+                $isVerified = true;
+            } else {
+                $this->recordInviteSecurityAudit(
+                    'CONSENT_INVITE_SESSION_HIJACK_BLOCKED',
+                    $invite->id,
+                    ['doctor_id' => $doctor->id, 'stage' => 'show_invite'],
+                    $request
+                );
+                return view('doctor-portal.consent-invite', [
+                    'inviteInvalid' => true,
+                    'inviteErrorReason' => 'session_mismatch',
+                    'inviteErrorTitle' => 'Kode OTP Sudah Terpakai di Perangkat/Sesi Lain',
+                    'inviteErrorMessage' => 'Demi keamanan, Kode OTP bersifat sekali pakai dan terikat pada browser/sesi yang pertama kali memverifikasinya. Jika sesi berakhir atau ingin membuka dari perangkat lain, minta Admin POGI mengirim tautan & OTP baru.',
+                    'token' => $token,
+                ]);
+            }
+        }
+
         $period = DB::table('doctor_skp_periods')
             ->where('doctor_id', $doctor->id)
             ->where('is_active', true)
@@ -1010,11 +1235,19 @@ class DoctorPortalController extends Controller
             ->orderByDesc('signed_at')
             ->first();
 
+        $maxAttempts = (int) ($invite->max_otp_attempts ?? 5);
+        $usedAttempts = (int) ($invite->otp_attempts ?? 0);
+
         return view('doctor-portal.consent-invite', [
             'inviteInvalid' => false,
             'invite' => $invite,
             'token' => $token,
             'isVerified' => $isVerified,
+            'otpRemainingAttempts' => max(0, $maxAttempts - $usedAttempts),
+            'otpMaxAttempts' => $maxAttempts,
+            'otpExpiresAtLabel' => !empty($invite->otp_expires_at) ? Carbon::parse($invite->otp_expires_at)->format('d M Y, H.i') . ' WIB' : null,
+            'verifiedExpiresAtLabel' => !empty($invite->verified_expires_at) ? Carbon::parse($invite->verified_expires_at)->format('d M Y, H.i') . ' WIB' : null,
+            'verifiedIp' => $invite->verified_ip ?? null,
             'doctor' => $doctor,
             'period' => $period,
             'recipientInfo' => $this->buildRecipientInfo($doctor),
@@ -1023,65 +1256,202 @@ class DoctorPortalController extends Controller
     }
 
     /**
-     * Verifikasi Kode OTP acak yang dikirim via WhatsApp sebelum membuka formulir surat TTD.
+     * Verifikasi berlapis Kode OTP 6 digit: HMAC-SHA256, batas 5x gagal lintas IP + lock otomatis,
+     * proteksi race condition (lockForUpdate), single-use OTP burn, & pengikatan sesi/perangkat.
      */
     public function verifyInvite(Request $request, string $token): JsonResponse
     {
-        $invite = $this->resolveActiveInvite($token);
-        if (!$invite) {
+        $invite = $this->resolveInviteRow($token);
+        $sec = $this->resolveInviteSecurityState($invite);
+        if (!$sec['valid']) {
             return response()->json([
                 'success' => false,
-                'message' => 'Tautan undangan tidak valid atau sudah kedaluwarsa. Silakan minta Admin POGI mengirim tautan baru.',
-            ], 410);
+                'reason' => $sec['reason'],
+                'message' => $sec['message'],
+            ], $sec['http_status']);
         }
 
+        // Lapis 1: Jika sudah diverifikasi sebelumnya, hanya izinkan sesi yang sama (anti-replay OTP)
+        if (!empty($invite->verified_at)) {
+            if ($this->hasValidInviteSession($request, $invite)) {
+                return response()->json(['success' => true, 'message' => 'Sesi verifikasi OTP Anda masih aktif.']);
+            }
+            $this->recordInviteSecurityAudit(
+                'CONSENT_INVITE_SESSION_HIJACK_BLOCKED',
+                $invite->id,
+                ['doctor_id' => $invite->doctor_id, 'stage' => 'verify_invite'],
+                $request
+            );
+            return response()->json([
+                'success' => false,
+                'reason' => 'session_mismatch',
+                'message' => 'Kode OTP sudah digunakan dan terikat pada perangkat/sesi lain. Silakan minta Admin POGI mengirim tautan & Kode OTP baru.',
+            ], 403);
+        }
+
+        // Lapis 2: Rate limiter berbasis IP + invite untuk menahan serangan burst
         $throttleKey = 'consent_invite_verify|' . $invite->id . '|' . $request->ip();
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+        if (RateLimiter::tooManyAttempts($throttleKey, 8)) {
             $seconds = RateLimiter::availableIn($throttleKey);
             return response()->json([
                 'success' => false,
-                'message' => "Terlalu banyak percobaan verifikasi OTP. Coba lagi dalam {$seconds} detik.",
+                'message' => "Terlalu banyak permintaan dari alamat IP ini. Coba lagi dalam {$seconds} detik.",
             ], 429);
         }
 
-        $request->validate([
-            'otp_code' => ['required_without:verification_input', 'nullable', 'string', 'max:20'],
-            'verification_input' => ['nullable', 'string', 'max:20'],
-        ], [
-            'otp_code.required_without' => 'Masukkan 6 digit Kode OTP dari pesan WhatsApp Anda.',
-        ]);
+        // Lapis 3: Validasi format ketat tepat 6 digit angka
+        $rawOtp = trim((string) ($request->input('otp_code') ?? $request->input('verification_input') ?? ''));
+        if (!preg_match('/^\d{6}$/', $rawOtp)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kode OTP wajib berupa tepat 6 digit angka dari pesan WhatsApp.',
+            ], 422);
+        }
 
         $doctor = $this->loadDoctorWithRelationsById($invite->doctor_id);
         if (!$doctor) {
             return response()->json(['success' => false, 'message' => 'Profil dokter tidak ditemukan.'], 404);
         }
 
-        $rawOtp = trim((string) ($request->input('otp_code') ?? $request->input('verification_input') ?? ''));
-        $otpDigits = preg_replace('/\D+/', '', $rawOtp) ?? '';
+        $now = Carbon::now();
+        $uaHash = hash('sha256', substr((string) $request->userAgent(), 0, 250));
+        $nonce = Str::random(40);
+        $nonceHash = hash('sha256', $nonce);
+        $verifiedExpiresAt = $now->copy()->addHours(2);
 
-        $matched = strlen($otpDigits) === 6
-            && !empty($invite->otp_hash)
-            && hash_equals((string) $invite->otp_hash, hash('sha256', $otpDigits));
+        // Lapis 4-7: Evaluasi & update atomik dengan row lock (cegah race condition & hitung percobaan gagal lintas IP)
+        $outcome = DB::transaction(function () use ($invite, $doctor, $rawOtp, $now, $uaHash, $nonceHash, $verifiedExpiresAt, $request) {
+            $lockedInvite = DB::table('doctor_kemenkes_consent_invites')
+                ->where('id', $invite->id)
+                ->lockForUpdate()
+                ->first();
 
-        if (!$matched) {
+            $innerSec = $this->resolveInviteSecurityState($lockedInvite);
+            if (!$innerSec['valid']) {
+                return [
+                    'ok' => false,
+                    'status' => $innerSec['http_status'],
+                    'reason' => $innerSec['reason'],
+                    'message' => $innerSec['message'],
+                ];
+            }
+
+            if (!empty($lockedInvite->verified_at) || !empty($lockedInvite->otp_consumed_at)) {
+                $this->recordInviteSecurityAudit(
+                    'CONSENT_INVITE_SESSION_HIJACK_BLOCKED',
+                    $lockedInvite->id,
+                    ['doctor_id' => $doctor->id, 'stage' => 'verify_race_or_replay'],
+                    $request
+                );
+                return [
+                    'ok' => false,
+                    'status' => 403,
+                    'reason' => 'otp_already_consumed',
+                    'message' => 'Kode OTP sudah digunakan sebelumnya. Minta Admin POGI mengirim tautan & Kode OTP baru.',
+                ];
+            }
+
+            $expectedHmac = $this->computeInviteOtpHmac(
+                (string) $lockedInvite->id,
+                (string) $lockedInvite->doctor_id,
+                (string) $lockedInvite->token_hash,
+                $rawOtp
+            );
+            $matched = !empty($lockedInvite->otp_hash) && hash_equals((string) $lockedInvite->otp_hash, $expectedHmac);
+
+            if (!$matched) {
+                $maxAttempts = max(1, (int) ($lockedInvite->max_otp_attempts ?? 5));
+                $newAttempts = ((int) ($lockedInvite->otp_attempts ?? 0)) + 1;
+                $remaining = max(0, $maxAttempts - $newAttempts);
+                $shouldLock = $newAttempts >= $maxAttempts;
+
+                DB::table('doctor_kemenkes_consent_invites')
+                    ->where('id', $lockedInvite->id)
+                    ->update([
+                        'otp_attempts' => $newAttempts,
+                        'last_failed_at' => $now,
+                        'last_failed_ip' => $request->ip(),
+                        'locked_at' => $shouldLock ? $now : null,
+                        'otp_hash' => $shouldLock ? null : $lockedInvite->otp_hash,
+                        'updated_at' => $now,
+                    ]);
+
+                $this->recordInviteSecurityAudit(
+                    $shouldLock ? 'CONSENT_INVITE_OTP_LOCKED' : 'CONSENT_INVITE_OTP_FAILED',
+                    $lockedInvite->id,
+                    [
+                        'doctor_id' => $doctor->id,
+                        'attempts' => $newAttempts,
+                        'max_attempts' => $maxAttempts,
+                        'locked' => $shouldLock,
+                    ],
+                    $request
+                );
+
+                if ($shouldLock) {
+                    return [
+                        'ok' => false,
+                        'status' => 423,
+                        'reason' => 'locked',
+                        'remaining_attempts' => 0,
+                        'message' => 'Batas maksimal 5 kali kesalahan Kode OTP terlampaui. Tautan & OTP dikunci otomatis demi keamanan. Hubungi Admin POGI untuk tautan baru.',
+                    ];
+                }
+
+                return [
+                    'ok' => false,
+                    'status' => 422,
+                    'reason' => 'invalid_otp',
+                    'remaining_attempts' => $remaining,
+                    'message' => "Kode OTP tidak sesuai. Sisa percobaan: {$remaining} kali sebelum tautan dikunci otomatis.",
+                ];
+            }
+
+            // OTP valid: hanguskan OTP (single-use burn) dan ikat ke sesi + browser saat ini
+            DB::table('doctor_kemenkes_consent_invites')
+                ->where('id', $lockedInvite->id)
+                ->update([
+                    'verified_at' => $now,
+                    'otp_consumed_at' => $now,
+                    'otp_hash' => null,
+                    'verified_session_hash' => $nonceHash,
+                    'verified_ua_hash' => $uaHash,
+                    'verified_ip' => $request->ip(),
+                    'verified_expires_at' => $verifiedExpiresAt,
+                    'updated_at' => $now,
+                ]);
+
+            $this->recordInviteSecurityAudit(
+                'CONSENT_INVITE_OTP_VERIFIED',
+                $lockedInvite->id,
+                [
+                    'doctor_id' => $doctor->id,
+                    'verified_expires_at' => $verifiedExpiresAt->toDateTimeString(),
+                ],
+                $request
+            );
+
+            return ['ok' => true];
+        });
+
+        if (empty($outcome['ok'])) {
             RateLimiter::hit($throttleKey, 60);
             return response()->json([
                 'success' => false,
-                'message' => 'Kode OTP tidak sesuai. Pastikan Anda memasukkan 6 digit kode OTP yang tercantum pada pesan WhatsApp.',
-            ], 422);
+                'reason' => $outcome['reason'] ?? 'error',
+                'remaining_attempts' => $outcome['remaining_attempts'] ?? null,
+                'message' => $outcome['message'] ?? 'Verifikasi Kode OTP gagal.',
+            ], $outcome['status'] ?? 422);
         }
 
         RateLimiter::clear($throttleKey);
-        DB::table('doctor_kemenkes_consent_invites')
-            ->where('id', $invite->id)
-            ->update([
-                'verified_at' => Carbon::now(),
-                'updated_at' => Carbon::now(),
-            ]);
+        $request->session()->regenerate();
+        $request->session()->put('verified_consent_invite_nonce_' . $invite->id, $nonce);
 
-        $request->session()->put('verified_consent_invite_' . $invite->id, true);
-
-        return response()->json(['success' => true, 'message' => 'Verifikasi Kode OTP berhasil.']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Verifikasi Kode OTP berhasil. Sesi aman aktif selama 2 jam.',
+        ]);
     }
 
     /**
@@ -1089,12 +1459,19 @@ class DoctorPortalController extends Controller
      */
     public function signInviteConsent(Request $request, string $token): JsonResponse
     {
-        $invite = $this->resolveActiveInvite($token);
-        if (!$invite) {
-            return response()->json(['success' => false, 'message' => 'Tautan undangan tidak valid atau kedaluwarsa.'], 410);
+        $invite = $this->resolveInviteRow($token);
+        $sec = $this->resolveInviteSecurityState($invite);
+        if (!$sec['valid']) {
+            return response()->json(['success' => false, 'message' => $sec['message']], $sec['http_status']);
         }
-        if (!$request->session()->get('verified_consent_invite_' . $invite->id, false)) {
-            return response()->json(['success' => false, 'message' => 'Harap verifikasi identitas Anda terlebih dahulu.'], 403);
+        if (!$this->hasValidInviteSession($request, $invite)) {
+            $this->recordInviteSecurityAudit(
+                'CONSENT_INVITE_SESSION_HIJACK_BLOCKED',
+                $invite->id,
+                ['doctor_id' => $invite->doctor_id, 'stage' => 'sign_consent'],
+                $request
+            );
+            return response()->json(['success' => false, 'message' => 'Harap verifikasi Kode OTP pada sesi/perangkat ini terlebih dahulu.'], 403);
         }
 
         $doctor = $this->loadDoctorWithRelationsById($invite->doctor_id);
@@ -1121,12 +1498,19 @@ class DoctorPortalController extends Controller
      */
     public function completeInviteCredentials(Request $request, string $token): JsonResponse
     {
-        $invite = $this->resolveActiveInvite($token);
-        if (!$invite) {
-            return response()->json(['success' => false, 'message' => 'Tautan undangan tidak valid atau kedaluwarsa.'], 410);
+        $invite = $this->resolveInviteRow($token);
+        $sec = $this->resolveInviteSecurityState($invite);
+        if (!$sec['valid']) {
+            return response()->json(['success' => false, 'message' => $sec['message']], $sec['http_status']);
         }
-        if (!$request->session()->get('verified_consent_invite_' . $invite->id, false)) {
-            return response()->json(['success' => false, 'message' => 'Harap verifikasi identitas Anda terlebih dahulu.'], 403);
+        if (!$this->hasValidInviteSession($request, $invite)) {
+            $this->recordInviteSecurityAudit(
+                'CONSENT_INVITE_SESSION_HIJACK_BLOCKED',
+                $invite->id,
+                ['doctor_id' => $invite->doctor_id, 'stage' => 'complete_credentials'],
+                $request
+            );
+            return response()->json(['success' => false, 'message' => 'Harap verifikasi Kode OTP pada sesi/perangkat ini terlebih dahulu.'], 403);
         }
 
         $doctor = $this->loadDoctorWithRelationsById($invite->doctor_id);
@@ -1166,7 +1550,7 @@ class DoctorPortalController extends Controller
                 'used_at' => $now,
                 'updated_at' => $now,
             ]);
-        $request->session()->forget('verified_consent_invite_' . $invite->id);
+        $request->session()->forget('verified_consent_invite_nonce_' . $invite->id);
 
         if ($portalUser && $portalUser->is_active) {
             Auth::login($portalUser, true);

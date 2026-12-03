@@ -823,21 +823,44 @@ class DoctorPortalLoginTest extends TestCase
             // 4. Submit Step 1 sebelum verifikasi OTP ditolak (403)
             $this->postJson("/consent-akses/{$token}/sign", [])->assertStatus(403);
 
-            // 5. Verifikasi Kode OTP salah ditolak (422)
-            $wrongOtp = $otpCode === '123456' ? '654321' : '123456';
+            // 5a. Format OTP bukan 6 digit angka ditolak (422)
             $this->postJson("/consent-akses/{$token}/verify", [
-                'otp_code' => $wrongOtp,
+                'otp_code' => '12AB',
             ])->assertStatus(422);
 
-            // 6. Verifikasi menggunakan Kode OTP 6 digit dari WhatsApp berhasil
+            // 5b. Verifikasi Kode OTP salah ditolak (422) & mengurangi sisa percobaan
+            $wrongOtp = $otpCode === '847291' ? '395174' : '847291';
+            $this->postJson("/consent-akses/{$token}/verify", [
+                'otp_code' => $wrongOtp,
+            ])->assertStatus(422)->assertJsonPath('remaining_attempts', 4);
+
+            // 6. Verifikasi menggunakan Kode OTP 6 digit dari WhatsApp berhasil & langsung menghanguskan OTP
             $this->postJson("/consent-akses/{$token}/verify", [
                 'otp_code' => $otpCode,
             ])->assertStatus(200)->assertJsonPath('success', true);
 
-            // Setelah verifikasi, form 2 langkah tampil
-            $this->get("/consent-akses/{$token}")
+            $verifiedRow = DB::table('doctor_kemenkes_consent_invites')
+                ->where('token_hash', hash('sha256', $token))
+                ->first();
+            $this->assertNull($verifiedRow->otp_hash);
+            $this->assertNotNull($verifiedRow->otp_consumed_at);
+            $this->assertNotNull($verifiedRow->verified_session_hash);
+
+            // 6b. Perangkat/User-Agent lain yang mencoba replay OTP atau sign langsung diblokir (403)
+            $this->withHeaders(['User-Agent' => 'AttackerBrowser/1.0'])
+                ->postJson("/consent-akses/{$token}/verify", ['otp_code' => $otpCode])
+                ->assertStatus(403)
+                ->assertJsonPath('reason', 'session_mismatch');
+            $this->withHeaders(['User-Agent' => 'AttackerBrowser/1.0'])
+                ->postJson("/consent-akses/{$token}/sign", [])
+                ->assertStatus(403);
+
+            // Setelah verifikasi di sesi/perangkat asli, form 2 langkah tampil
+            $this->withHeaders(['User-Agent' => 'Symfony'])
+                ->get("/consent-akses/{$token}")
                 ->assertStatus(200)
-                ->assertSee('invSignatureCanvas', false);
+                ->assertSee('invSignatureCanvas', false)
+                ->assertSee('Sesi OTP Terikat Perangkat Ini');
 
             // 7. Dokter isi Langkah 1 (TTD Signature Pad) -> sukses lanjut Langkah 2
             $signRes = $this->postJson("/consent-akses/{$token}/sign", [
@@ -1042,6 +1065,104 @@ class DoctorPortalLoginTest extends TestCase
             DB::table('doctor_kemenkes_consents')->where('doctor_id', $docId)->delete();
             DB::table('doctors')->where('id', $docId)->delete();
             DB::table('users')->where('id', $doctorUser->id)->delete();
+        }
+    }
+
+    public function test_consent_invite_otp_multilayer_lockout_and_expiry_protection(): void
+    {
+        $docId = (string) Str::uuid();
+        $branch = DB::table('pogi_branches')->first();
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->first();
+        $this->assertNotNull($superAdmin);
+
+        Doctor::create([
+            'id' => $docId,
+            'user_id' => null,
+            'full_name' => 'dr. Uji Keamanan OTP Berlapis, Sp.OG',
+            'specialization_title' => 'Spesialis Obstetri dan Ginekologi (Sp.OG)',
+            'npa_pogi' => 'POGI-OTP-' . rand(100, 999),
+            'str_number' => '32.73.999.2.26.' . rand(1000, 9999),
+            'email' => 'otp.sec.' . substr($docId, 0, 8) . '@pogi.or.id',
+            'whatsapp_number' => '081388889999',
+            'branch_id' => $branch?->id,
+            'province_id' => $branch?->province_id ?? '31',
+            'status' => 'INCOMPLETE',
+        ]);
+
+        $inviteIds = [];
+
+        try {
+            // 1. Buat undangan 1 -> pastikan hash memakai HMAC-SHA256 kunci aplikasi (bukan sha256 mentah)
+            $invRes = $this->actingAs($superAdmin)->postJson("/doctors/{$docId}/consent-invite");
+            $invRes->assertStatus(200)->assertJsonPath('success', true);
+            $inviteUrl = (string) $invRes->json('invite_url');
+            $otpCode = (string) $invRes->json('otp_code');
+            $token = basename(parse_url($inviteUrl, PHP_URL_PATH));
+
+            $row = DB::table('doctor_kemenkes_consent_invites')->where('token_hash', hash('sha256', $token))->first();
+            $this->assertNotNull($row);
+            $inviteIds[] = $row->id;
+            $this->assertNotEquals(hash('sha256', $otpCode), $row->otp_hash);
+
+            $this->post('/logout');
+
+            // 2. Uji 5x salah input OTP dari IP berbeda-beda -> pada kesalahan ke-5, tautan dikunci permanen (HTTP 423)
+            $wrongCandidate = $otpCode === '839204' ? '472915' : '839204';
+            for ($attempt = 1; $attempt <= 4; $attempt++) {
+                $res = $this->withServerVariables(['REMOTE_ADDR' => "10.20.30.{$attempt}"])
+                    ->postJson("/consent-akses/{$token}/verify", ['otp_code' => $wrongCandidate]);
+                $res->assertStatus(422)
+                    ->assertJsonPath('reason', 'invalid_otp')
+                    ->assertJsonPath('remaining_attempts', 5 - $attempt);
+            }
+
+            $lockRes = $this->withServerVariables(['REMOTE_ADDR' => '10.20.30.5'])
+                ->postJson("/consent-akses/{$token}/verify", ['otp_code' => $wrongCandidate]);
+            $lockRes->assertStatus(423)
+                ->assertJsonPath('reason', 'locked')
+                ->assertJsonPath('remaining_attempts', 0);
+
+            $lockedRow = DB::table('doctor_kemenkes_consent_invites')->where('id', $row->id)->first();
+            $this->assertNotNull($lockedRow->locked_at);
+            $this->assertNull($lockedRow->otp_hash);
+            $this->assertEquals(5, (int) $lockedRow->otp_attempts);
+            $this->assertTrue(
+                DB::table('audit_logs')
+                    ->where('entity_id', $row->id)
+                    ->where('action', 'CONSENT_INVITE_OTP_LOCKED')
+                    ->exists()
+            );
+
+            // OTP asli pun tidak lagi diterima setelah terkunci (423) & halaman menampilkan layar terkunci
+            $this->postJson("/consent-akses/{$token}/verify", ['otp_code' => $otpCode])
+                ->assertStatus(423);
+            $this->get("/consent-akses/{$token}")
+                ->assertStatus(200)
+                ->assertSee('Dikunci Demi Keamanan');
+
+            // 3. Buat undangan 2 -> uji masa berlaku OTP 24 jam berakhir (walaupun tautan 7 hari masih aktif)
+            $invRes2 = $this->actingAs($superAdmin)->postJson("/doctors/{$docId}/consent-invite");
+            $invRes2->assertStatus(200);
+            $token2 = basename(parse_url((string) $invRes2->json('invite_url'), PHP_URL_PATH));
+            $otp2 = (string) $invRes2->json('otp_code');
+            $row2 = DB::table('doctor_kemenkes_consent_invites')->where('token_hash', hash('sha256', $token2))->first();
+            $inviteIds[] = $row2->id;
+
+            DB::table('doctor_kemenkes_consent_invites')
+                ->where('id', $row2->id)
+                ->update(['otp_expires_at' => Carbon::now()->subMinute()]);
+
+            $this->post('/logout');
+            $this->postJson("/consent-akses/{$token2}/verify", ['otp_code' => $otp2])
+                ->assertStatus(410)
+                ->assertJsonPath('reason', 'expired_otp');
+            $this->get("/consent-akses/{$token2}")
+                ->assertStatus(200)
+                ->assertSee('Kode OTP Sudah Kedaluwarsa');
+        } finally {
+            DB::table('audit_logs')->whereIn('entity_id', $inviteIds)->delete();
+            DB::table('doctor_kemenkes_consent_invites')->where('doctor_id', $docId)->delete();
+            DB::table('doctors')->where('id', $docId)->delete();
         }
     }
 }

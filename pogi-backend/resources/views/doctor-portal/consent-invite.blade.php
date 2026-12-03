@@ -33,14 +33,20 @@
 
   <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
     @if(!empty($inviteInvalid))
+      @php
+        $errReason = $inviteErrorReason ?? 'invalid';
+        $errIcon = in_array($errReason, ['locked', 'session_mismatch'], true)
+            ? 'lock'
+            : (in_array($errReason, ['expired_otp', 'expired_link'], true) ? 'timer_off' : 'link_off');
+      @endphp
       <div class="max-w-lg mx-auto p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-2xs text-center space-y-4">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
-          <span class="material-symbols-outlined text-3xl">link_off</span>
+          <span class="material-symbols-outlined text-3xl">{{ $errIcon }}</span>
         </div>
         <div class="space-y-1.5">
-          <h1 class="text-lg font-black text-slate-900">Tautan Tidak Valid atau Sudah Berakhir</h1>
+          <h1 class="text-lg font-black text-slate-900">{{ $inviteErrorTitle ?? 'Tautan Tidak Valid atau Sudah Berakhir' }}</h1>
           <p class="text-xs text-slate-500 leading-relaxed">
-            Tautan persetujuan ini mungkin sudah digunakan untuk aktivasi akun, sudah dicabut, atau melewati batas masa berlaku (7 hari).
+            {{ $inviteErrorMessage ?? 'Tautan persetujuan ini mungkin sudah digunakan untuk aktivasi akun, sudah dicabut, atau melewati batas masa berlaku (7 hari).' }}
           </p>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
@@ -63,6 +69,17 @@
           </div>
         </div>
 
+        <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px]">
+          <div>
+            <span class="text-slate-400 font-bold block text-[10px] uppercase">Batas Percobaan</span>
+            <span class="font-extrabold text-slate-800">Sisa <span id="otpRemainingLabel">{{ $otpRemainingAttempts ?? 5 }}</span> / {{ $otpMaxAttempts ?? 5 }} kali</span>
+          </div>
+          <div>
+            <span class="text-slate-400 font-bold block text-[10px] uppercase">Berlaku OTP</span>
+            <span class="font-bold text-slate-700">{{ $otpExpiresAtLabel ?? '24 Jam' }}</span>
+          </div>
+        </div>
+
         <div id="inviteVerifyError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
 
         <form onsubmit="submitInviteVerification(event)" class="space-y-4">
@@ -79,6 +96,9 @@
             <span>Verifikasi Kode OTP &amp; Buka Surat Pernyataan</span>
             <span class="material-symbols-outlined text-base">arrow_forward</span>
           </button>
+          <p class="text-[10px] text-slate-400 text-center leading-relaxed">
+            Demi keamanan, Kode OTP bersifat sekali pakai, terikat pada sesi perangkat ini, dan tautan terkunci otomatis jika salah 5 kali berturut-turut.
+          </p>
         </form>
       </div>
     @else
@@ -102,6 +122,10 @@
             <h1 class="text-base sm:text-xl font-black text-slate-900">Surat Pernyataan &amp; Pemberian Akses Kemenkes</h1>
             <p class="text-xs text-slate-500 mt-0.5">Identitas Anda sudah terisi otomatis. Lengkapi data yang diperlukan, tandatangani di layar, lalu isi kata sandi pada Langkah 2 untuk mengaktifkan Portal Dokter.</p>
           </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-extrabold text-emerald-800 inline-flex items-center gap-1 shrink-0">
+            <span class="material-symbols-outlined text-xs">shield_lock</span>
+            <span>Sesi OTP Terikat Perangkat Ini &bull; Berlaku s/d {{ $verifiedExpiresAtLabel ?? '2 Jam' }}</span>
+          </span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div id="invStepTab1" class="p-3 rounded-xl border bg-teal-50/70 border-[#16b3ac] flex items-center gap-3">
@@ -294,7 +318,14 @@
         if (res.ok && data.success) {
           window.location.reload();
         } else {
+          if (typeof data.remaining_attempts === 'number') {
+            const remEl = document.getElementById('otpRemainingLabel');
+            if (remEl) remEl.innerText = String(data.remaining_attempts);
+          }
           if (errEl) { errEl.innerText = data.message || 'Kode OTP tidak sesuai.'; errEl.classList.remove('hidden'); }
+          if (res.status === 423 || res.status === 410 || res.status === 403) {
+            setTimeout(() => window.location.reload(), 1600);
+          }
         }
       } catch (err) {
         if (errEl) { errEl.innerText = 'Gagal menghubungi server.'; errEl.classList.remove('hidden'); }
