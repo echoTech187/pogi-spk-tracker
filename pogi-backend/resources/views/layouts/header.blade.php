@@ -37,7 +37,9 @@
     @if($isDoctorHeader)
       <div class="flex-1 flex items-center justify-center sm:justify-start min-w-0 mx-2 sm:mx-4">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-teal-50/80 border border-teal-200/80 text-xs font-bold text-[#0f8b85] truncate max-w-full">
-          <span class="w-2 h-2 rounded-full bg-[#16b3ac] animate-pulse shrink-0"></span>
+          <span class="w-4 h-4 aspect-square shrink-0 inline-flex items-center justify-center" data-lottie="/assets/lottie/pogi-sync-wave.json" data-lottie-trigger="autoplay" aria-hidden="true">
+            <span data-lottie-fallback class="w-2 h-2 rounded-full bg-[#16b3ac] animate-pulse"></span>
+          </span>
           <span class="truncate">Portal Mandiri Dokter Sp.OG &bull; Akun LMS Plataran Sehat</span>
         </div>
       </div>

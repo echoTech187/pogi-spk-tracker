@@ -1049,8 +1049,9 @@
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold">
-            <span class="material-symbols-outlined text-xl">verified</span>
+          <div id="modalVerifiedCheckLottie" class="w-11 h-11 aspect-square rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shrink-0 p-1"
+            data-lottie="/assets/lottie/pogi-verified-check.json" data-lottie-trigger="once" aria-hidden="true">
+            <span data-lottie-fallback class="material-symbols-outlined text-xl text-[#16b3ac]">verified</span>
           </div>
           <div>
             <h3 class="font-black text-slate-900 text-sm">Verifikasi Kredit Berhasil!</h3>
@@ -3795,6 +3796,9 @@
       if (scrollContainer) scrollContainer.scrollTop = 0;
 
       modal.classList.remove('hidden');
+      if (window.PogiLottie) {
+        window.PogiLottie.replay('modalVerifiedCheckLottie');
+      }
     }
 
     function closeDoctorDocPreviewModal() {
@@ -3936,6 +3940,9 @@
         }
       }
       modal.classList.remove('hidden');
+      if (window.PogiLottie) {
+        window.PogiLottie.replay('modalVerifiedCheckLottie');
+      }
     }
 
     function closeDoctorVerificationModal() {

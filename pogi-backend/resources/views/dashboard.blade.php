@@ -4,15 +4,21 @@
 
 @section('content')
         <!-- Welcome Banner -->
-        <div class="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-[#16b3ac] via-[#16b3ac] to-[#16b3ac] text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[11px] font-bold border border-white/10">
-              <span class="material-symbols-outlined text-xs">verified</span> Standardisasi Mandatori 160 SKP / 5 Tahun
+        <div class="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-[#16b3ac] via-[#16b3ac] to-[#129b95] text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-4 min-w-0">
+            <div class="hidden sm:flex w-16 h-16 aspect-square rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs items-center justify-center shrink-0 p-1.5"
+              data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
+              <span data-lottie-fallback class="material-symbols-outlined text-3xl text-white">monitoring</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black tracking-tight">Monitoring Pemenuhan SKP Dokter Spesialis Obgyn</h1>
-            <p class="text-xs text-emerald-100/80 max-w-2xl leading-relaxed">
-              Memantau ketercapaian kredit SKP di 3 Subbidang (Pelayanan, Pengabdian, Pembelajaran) untuk dokter Obgyn se-Indonesia. Lakukan tindak lanjut (FU) kepada Rumah Sakit jejaring dan Pengurus Cabang di daerah.
-            </p>
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[11px] font-bold border border-white/10">
+                <span class="material-symbols-outlined text-xs">verified</span> Standardisasi Mandatori 160 SKP / 5 Tahun
+              </div>
+              <h1 class="text-xl sm:text-2xl font-black tracking-tight">Monitoring Pemenuhan SKP Dokter Spesialis Obgyn</h1>
+              <p class="text-xs text-emerald-100/80 max-w-2xl leading-relaxed">
+                Memantau ketercapaian kredit SKP di 3 Subbidang (Pelayanan, Pengabdian, Pembelajaran) untuk dokter Obgyn se-Indonesia. Lakukan tindak lanjut (FU) kepada Rumah Sakit jejaring dan Pengurus Cabang di daerah.
+              </p>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
             <button type="button" onclick="launchKemenkesPortal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5 border border-emerald-400/40 cursor-pointer" title="Otomatis catat jam kerja/sesi Kemenkes ke log kinerja admin">
@@ -33,7 +39,9 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1">
           <div class="flex items-center gap-2 flex-wrap text-xs">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-[11px] font-bold">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
+              <span class="w-4 h-4 aspect-square shrink-0 inline-flex items-center justify-center" data-lottie="/assets/lottie/pogi-sync-wave.json" data-lottie-trigger="autoplay" aria-hidden="true">
+                <span data-lottie-fallback class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
+              </span>
               <span>Database Live &bull; Per {{ $summary->syncedAt ?: now()->format('d M Y, H.i') . ' WIB' }}</span>
             </span>
             <span class="text-[11px] text-slate-500 font-medium hidden md:inline">Klik salah satu dari 4 kartu metrik di bawah untuk membuka rincian audit &amp; rumus data.</span>

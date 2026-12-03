@@ -241,6 +241,8 @@
     ]) !!};
   </script>
   <!-- Core Scripts -->
+  <script src="{{ asset('js/vendor/lottie.min.js') }}"></script>
+  <script src="{{ asset('js/pogi_lottie.js') }}"></script>
   <script src="{{ asset('js/navigation.js') }}"></script>
   @yield('scripts')
 </body>

@@ -58,8 +58,9 @@
     @elseif(empty($isVerified))
       <div class="max-w-md mx-auto p-6 sm:p-7 rounded-3xl bg-white border border-slate-200 shadow-2xs space-y-5">
         <div class="flex items-start gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-teal-50 text-[#16b3ac] border border-teal-200 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-2xl">verified_user</span>
+          <div class="w-12 h-12 aspect-square rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center shrink-0 p-1"
+            data-lottie="/assets/lottie/pogi-pulse-shield.json" data-lottie-trigger="autoplay" aria-hidden="true">
+            <span data-lottie-fallback class="material-symbols-outlined text-2xl text-[#16b3ac]">verified_user</span>
           </div>
           <div>
             <h1 class="text-base sm:text-lg font-black text-slate-900">Verifikasi Kode OTP</h1>
@@ -240,9 +241,15 @@
       <div id="invStep2Panel" class="hidden">
         <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-2xs space-y-5">
           <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="text-xs">
-              <div class="font-black text-emerald-950">Surat Pernyataan Berhasil Ditandatangani!</div>
-              <div class="text-emerald-800">Nomor Surat: <strong id="invLetterNo" class="font-mono">-</strong> &bull; PDF 2 halaman siap diunduh.</div>
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="invStep2VerifiedLottie" class="w-11 h-11 aspect-square rounded-xl bg-white border border-emerald-200 flex items-center justify-center shrink-0 p-1"
+                data-lottie="/assets/lottie/pogi-verified-check.json" data-lottie-trigger="once" aria-hidden="true">
+                <span data-lottie-fallback class="material-symbols-outlined text-2xl text-emerald-700">verified</span>
+              </div>
+              <div class="text-xs">
+                <div class="font-black text-emerald-950">Surat Pernyataan Berhasil Ditandatangani!</div>
+                <div class="text-emerald-800">Nomor Surat: <strong id="invLetterNo" class="font-mono">-</strong> &bull; PDF 2 halaman siap dipratinjau.</div>
+              </div>
             </div>
             <button type="button" onclick="openInvConsentPreviewModal()"
               class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer shrink-0">
@@ -277,6 +284,8 @@
     @endif
   </main>
 
+  <script src="/js/vendor/lottie.min.js"></script>
+  <script src="/js/pogi_lottie.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>if (!window.jspdf) { document.write('<script src="/js/vendor/jspdf.umd.min.js"><\/script>'); }</script>
   <script src="/js/kemenkes_consent_pdf.js"></script>
@@ -414,6 +423,9 @@
         document.getElementById('invStep2Username').value = data.consent?.kemenkes_membership_id || '';
         document.getElementById('invStep1Panel')?.classList.add('hidden');
         document.getElementById('invStep2Panel')?.classList.remove('hidden');
+        if (window.PogiLottie) {
+          window.PogiLottie.replay('invStep2VerifiedLottie');
+        }
         document.getElementById('invStepBadge1').className = 'w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-black flex items-center justify-center shrink-0';
         document.getElementById('invStepBadge1').innerText = '✓';
         document.getElementById('invStepTab2').className = 'p-3 rounded-xl border bg-teal-50/70 border-[#16b3ac] flex items-center gap-3';

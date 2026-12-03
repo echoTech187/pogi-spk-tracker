@@ -300,4 +300,43 @@ class RulesComplianceTest extends TestCase
             ]);
         }
     }
+
+    public function test_lottie_motion_assets_and_views_are_properly_wired(): void
+    {
+        $this->assertFileExists(public_path('js/vendor/lottie.min.js'));
+        $this->assertFileExists(public_path('js/pogi_lottie.js'));
+        foreach ([
+            'pogi-pulse-shield.json',
+            'pogi-verified-check.json',
+            'pogi-telemetry-orbit.json',
+            'pogi-sync-wave.json',
+        ] as $asset) {
+            $path = public_path('assets/lottie/' . $asset);
+            $this->assertFileExists($path);
+            $decoded = json_decode((string) file_get_contents($path), true);
+            $this->assertIsArray($decoded);
+            $this->assertNotEmpty($decoded['layers'] ?? []);
+        }
+
+        $this->get('/login')
+            ->assertStatus(200)
+            ->assertSee('/js/vendor/lottie.min.js', false)
+            ->assertSee('/js/pogi_lottie.js', false)
+            ->assertSee('pogi-telemetry-orbit.json', false);
+
+        $this->get('/doctor/login')
+            ->assertStatus(200)
+            ->assertSee('/js/vendor/lottie.min.js', false)
+            ->assertSee('/js/pogi_lottie.js', false)
+            ->assertSee('pogi-sync-wave.json', false);
+
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->first();
+        if ($superAdmin) {
+            $this->actingAs($superAdmin)->get('/dashboard')
+                ->assertStatus(200)
+                ->assertSee('pogi_lottie.js', false)
+                ->assertSee('pogi-telemetry-orbit.json', false)
+                ->assertSee('pogi-sync-wave.json', false);
+        }
+    }
 }
