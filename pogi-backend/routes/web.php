@@ -11,6 +11,7 @@ use App\Http\Controllers\KemenkesController;
 use App\Http\Controllers\ManageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProvinceController;
+use App\Http\Controllers\RbacController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SipController;
 use Illuminate\Support\Facades\Route;
@@ -52,16 +53,16 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/profile', [ProfileController::class, 'updateProfile'])->name('profile.update');
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
-    // 2.1 Dashboard Nasional (Dapat diakses oleh Super Admin, Pusat, Verifikator, & Cabang)
+    // 2.1 Dashboard Nasional
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');
+        ->middleware('perm:menu.dashboard');
     Route::get('/dashboard/province-hospitals', [DashboardController::class, 'provinceHospitals'])
         ->name('dashboard.province_hospitals')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');
+        ->middleware('perm:menu.dashboard');
     Route::post('/dashboard/send-follow-up', [DashboardController::class, 'sendFollowUp'])
         ->name('dashboard.followup')
-        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
+        ->middleware('perm:btn.dashboard.follow_up|btn.doctors.wa_blast|btn.doctors.send_reminder');
 
     // 2.2 Sesi Kemenkes Tracker (Auto-Log Aktivitas Kinerja Admin ke DB)
     Route::post('/kemenkes/track-access', [KemenkesController::class, 'trackAccess'])
@@ -72,137 +73,169 @@ Route::middleware(['auth', 'active'])->group(function () {
     // 2.3 Direktori Dokter (Dengan Isolasi Cabang Otomatis untuk ADMIN_CABANG)
     Route::get('/global-search', [DoctorController::class, 'globalSearch'])
         ->name('global-search')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');
+        ->middleware('perm:menu.doctors');
     Route::get('/doctors', [DoctorController::class, 'index'])
         ->name('doctors.index')
-        ->middleware(['role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG', 'branch.scope']);
+        ->middleware(['perm:menu.doctors', 'branch.scope']);
     Route::post('/doctors', [DoctorController::class, 'store'])
         ->name('doctors.store')
-        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
+        ->middleware('perm:btn.doctors.add|btn.manage.create');
 
     // 2.4 Portofolio Detail Dokter & Mutasi Data Live
     Route::get('/doctors/{id}/workspace', [DoctorController::class, 'workspaceSummary'])
         ->name('doctors.workspace')
-        ->middleware(['role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG', 'branch.scope']);
+        ->middleware(['perm:menu.doctors', 'branch.scope']);
     Route::get('/doctor-detail', [DoctorController::class, 'show'])
         ->name('doctors.show')
-        ->middleware(['role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG,USER_DOKTER,DOKTER', 'branch.scope']);
+        ->middleware(['perm:menu.doctor_detail', 'branch.scope']);
 
     // 2.4b Portal Mandiri Dokter Sp.OG (Halaman B2C Terpisah)
     Route::get('/portal/skp', [DoctorPortalController::class, 'overview'])
         ->name('doctor.portal.overview')
-        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+        ->middleware('perm:menu.portal_skp');
     Route::get('/portal/documents', [DoctorPortalController::class, 'documents'])
         ->name('doctor.portal.documents')
-        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+        ->middleware('perm:menu.portal_documents');
     Route::get('/portal/deficits', [DoctorPortalController::class, 'deficits'])
         ->name('doctor.portal.deficits')
-        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+        ->middleware('perm:menu.portal_deficits');
     Route::get('/portal/consent', [DoctorPortalController::class, 'consent'])
         ->name('doctor.portal.consent')
-        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+        ->middleware('perm:menu.portal_consent');
     Route::post('/portal/consent/sign', [DoctorPortalController::class, 'signConsent'])
         ->name('doctor.portal.consent.sign')
-        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+        ->middleware('perm:btn.portal.consent_sign');
     Route::post('/portal/consent/credentials', [DoctorPortalController::class, 'saveKemenkesCredentials'])
         ->name('doctor.portal.consent.credentials')
-        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+        ->middleware('perm:btn.portal.consent_sign');
     Route::post('/portal/consent/revoke', [DoctorPortalController::class, 'revokeConsent'])
         ->name('doctor.portal.consent.revoke')
-        ->middleware('role:DOKTER,USER_DOKTER,SUPER_ADMIN');
+        ->middleware('perm:btn.portal.consent_sign');
     Route::post('/doctors/{id}/consent-invite', [DoctorPortalController::class, 'generateInvite'])
         ->name('doctors.consent-invite')
-        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
+        ->middleware('perm:btn.doctors.consent_invite');
     Route::post('/doctors/{id}/consents/{consentId}/verify', [DoctorController::class, 'verifyConsent'])
         ->name('doctors.verify-consent')
-        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
+        ->middleware('perm:btn.doctor_detail.verify_consent');
     Route::post('/doctors/{id}/verify-credits', [DoctorController::class, 'verifyCredits'])
         ->name('doctors.verify-credits')
-        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
+        ->middleware('perm:btn.doctor_detail.verify_credits|btn.doctors.approve_pending');
     Route::post('/doctors/{id}/documents', [DoctorController::class, 'uploadDocument'])
         ->name('doctors.upload-doc')
-        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
+        ->middleware('perm:btn.doctor_detail.upload_doc|btn.portal.upload_doc');
     Route::post('/doctors/{id}/documents/{docId}/status', [DoctorController::class, 'updateDocumentStatus'])
         ->name('doctors.update-doc-status')
-        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
+        ->middleware('perm:btn.doctor_detail.doc_status|btn.portal.upload_doc');
 
-    // 2.5 Ubah & Tentukan PIC Pengelola Dokter (Eksklusif SUPER_ADMIN - Bu Dian, Bp Ade, Bp Ircham)
+    // 2.5 Ubah & Tentukan PIC Pengelola Dokter
     Route::post('/doctors/batch-assign-pic', [DoctorController::class, 'batchAssignPic'])
         ->name('doctors.batch-assign-pic')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('perm:btn.doctors.pic_assign|btn.performance.rebalance');
     Route::post('/doctors/{id}/assign-pic', [DoctorController::class, 'assignPic'])
         ->name('doctors.assign-pic')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('perm:btn.doctors.pic_assign');
 
     // 2.6 Peta Provinsi, Dashboard Pengurusan SIP & Katalog Events
     Route::get('/sip', [SipController::class, 'index'])
         ->name('sip.index')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');
+        ->middleware('perm:menu.sip');
     Route::post('/sip/applications', [SipController::class, 'store'])
         ->name('sip.store')
-        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
+        ->middleware('perm:btn.sip.create');
     Route::post('/sip/applications/{id}/stage', [SipController::class, 'advanceStage'])
         ->name('sip.advance-stage')
-        ->middleware('role:SUPER_ADMIN,ADMIN_POGI');
+        ->middleware('perm:btn.sip.advance');
 
     Route::get('/provinces', [ProvinceController::class, 'index'])
         ->name('provinces')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG');
+        ->middleware('perm:menu.provinces|page.provinces');
 
     Route::get('/events', [EventController::class, 'index'])
         ->name('events')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI,ADMIN_CABANG,DOKTER,USER_DOKTER');
+        ->middleware('perm:menu.events');
     Route::post('/events/{eventId}/register', [EventController::class, 'register'])
         ->name('events.register')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('perm:btn.events.register');
 
-    // 2.7 Laporan Bulanan (Super Admin, POGI Pusat, Admin Cabang)
+    // 2.7 Laporan Bulanan
     Route::get('/reports', [ReportController::class, 'index'])
         ->name('reports')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_CABANG');
+        ->middleware('perm:menu.reports|page.reports');
 
-    // 2.8 Monitoring SLA & Performa Admin (Super Admin, POGI Pusat, Admin POGI)
+    // 2.8 Monitoring SLA & Performa Admin
     Route::get('/admin-performance', [AdminPerformanceController::class, 'index'])
         ->name('admin-performance')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT,ADMIN_POGI');
+        ->middleware('perm:menu.admin_performance|page.admin_performance');
 
-    // 2.9 Log Aktivitas & Jejak Audit (Super Admin & POGI Pusat View-Only)
+    // 2.9 Log Aktivitas & Jejak Audit
     Route::get('/activity', [ActivityController::class, 'index'])
         ->name('activity')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
+        ->middleware('perm:menu.activity');
     Route::post('/activity/cron-simulation', [ActivityController::class, 'simulateCron'])
         ->name('activity.cron-simulation')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('perm:btn.activity.cron_sim');
 
-    // 2.10 Pengaturan Master Data (Super Admin Edit, Admin Pusat View-Only)
+    // 2.10 Pengaturan Master Data
     Route::get('/manage', [ManageController::class, 'index'])
         ->name('manage')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
+        ->middleware('perm:menu.manage');
     Route::get('/manage/settings', [ManageController::class, 'getSettings'])
         ->name('manage.settings.get')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
+        ->middleware('perm:menu.manage');
     Route::post('/manage/settings', [ManageController::class, 'updateSettings'])
         ->name('manage.settings.update')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('perm:btn.manage.settings_save');
     Route::get('/api/settings/skp-regulation', [ManageController::class, 'handleRegulationSettingsApi'])
         ->name('api.settings.skp-regulation')
-        ->middleware('role:SUPER_ADMIN,ADMIN_PUSAT');
+        ->middleware('perm:menu.manage');
     Route::post('/api/settings/skp-regulation', [ManageController::class, 'handleRegulationSettingsApi'])
         ->name('api.settings.skp-regulation.post')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('perm:btn.manage.settings_save');
     Route::post('/manage/store', [ManageController::class, 'store'])
         ->name('manage.store')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('perm:btn.manage.create|btn.doctors.add');
     Route::post('/manage/import', [ManageController::class, 'import'])
         ->name('manage.import')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('perm:btn.manage.import');
     Route::post('/manage/users/{id}/status', [ManageController::class, 'updateUserStatus'])
         ->name('manage.users.status')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('perm:btn.manage.edit');
     Route::post('/manage/{type}/{id}/update', [ManageController::class, 'update'])
         ->name('manage.update')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('perm:btn.manage.edit');
     Route::delete('/manage/{type}/{id}', [ManageController::class, 'destroy'])
         ->name('manage.destroy')
-        ->middleware('role:SUPER_ADMIN');
+        ->middleware('perm:btn.manage.delete');
+
+    // 2.11 Manajemen RBAC & Visibilitas UI Dinamis
+    Route::get('/rbac', [RbacController::class, 'index'])
+        ->name('rbac.index')
+        ->middleware('perm:menu.rbac');
+    Route::post('/rbac/matrix', [RbacController::class, 'saveMatrix'])
+        ->name('rbac.matrix.save')
+        ->middleware('perm:menu.rbac');
+    Route::post('/rbac/preset', [RbacController::class, 'applyPreset'])
+        ->name('rbac.preset')
+        ->middleware('perm:menu.rbac');
+    Route::post('/rbac/roles', [RbacController::class, 'storeRole'])
+        ->name('rbac.roles.store')
+        ->middleware('perm:menu.rbac');
+    Route::post('/rbac/roles/{code}/update', [RbacController::class, 'updateRole'])
+        ->name('rbac.roles.update')
+        ->middleware('perm:menu.rbac');
+    Route::delete('/rbac/roles/{code}', [RbacController::class, 'destroyRole'])
+        ->name('rbac.roles.destroy')
+        ->middleware('perm:menu.rbac');
+    Route::post('/rbac/permissions', [RbacController::class, 'storePermission'])
+        ->name('rbac.permissions.store')
+        ->middleware('perm:menu.rbac');
+    Route::post('/rbac/permissions/{id}/update', [RbacController::class, 'updatePermission'])
+        ->name('rbac.permissions.update')
+        ->middleware('perm:menu.rbac');
+    Route::delete('/rbac/permissions/{id}', [RbacController::class, 'destroyPermission'])
+        ->name('rbac.permissions.destroy')
+        ->middleware('perm:menu.rbac');
+    Route::post('/rbac/reset', [RbacController::class, 'resetDefaults'])
+        ->name('rbac.reset')
+        ->middleware('perm:menu.rbac');
 });

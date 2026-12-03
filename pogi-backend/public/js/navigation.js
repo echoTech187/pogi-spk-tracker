@@ -520,6 +520,35 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
+window.rbacCan = function (permissions) {
+  const perms = typeof window !== 'undefined' ? window.AUTH_PERMISSIONS : null;
+  if (!perms || typeof perms !== 'object') {
+    return null; // Dynamic map unavailable (e.g., static dist HTML fallback)
+  }
+  const roleMeta = window.AUTH_ROLE_META || {};
+  const user = window.AUTH_USER || {};
+  if (roleMeta.is_locked_full || String(user.role || '').toUpperCase() === 'SUPER_ADMIN') {
+    return true;
+  }
+  const list = Array.isArray(permissions)
+    ? permissions
+    : String(permissions || '').split(/[|,]/).map(s => s.trim()).filter(Boolean);
+  return list.some(k => Boolean(perms[k]));
+};
+
+function toggleRbacElementVisibility(el, allowed) {
+  if (!el) return;
+  if (allowed) {
+    el.classList.remove('hidden');
+    if (el.style.display === 'none') {
+      el.style.display = el.classList.contains('nav-item') ? 'flex' : '';
+    }
+  } else {
+    el.classList.add('hidden');
+    el.style.display = 'none';
+  }
+}
+
 function applyRbacEnforcement() {
   let user = null;
   if (typeof PogiStore !== 'undefined' && typeof PogiStore.getCurrentUser === 'function') {
@@ -530,7 +559,7 @@ function applyRbacEnforcement() {
   if (!user) return;
 
   const rawRole = (user.role || '').toUpperCase();
-  let roleKey = 'SUPER_ADMIN';
+  let roleKey = rawRole || 'SUPER_ADMIN';
   if (rawRole === 'SUPER_ADMIN' || rawRole === 'SUPER ADMIN') {
     roleKey = 'SUPER_ADMIN';
   } else if (rawRole === 'ADMIN_PUSAT' || rawRole === 'ADMIN PUSAT') {
@@ -539,9 +568,14 @@ function applyRbacEnforcement() {
     roleKey = 'ADMIN_POGI';
   } else if (rawRole === 'ADMIN_CABANG' || rawRole === 'ADMIN CABANG') {
     roleKey = 'ADMIN_CABANG';
-  } else if (rawRole === 'DOKTER' || rawRole === 'USER/DOKTER' || rawRole === 'USER') {
+  } else if (rawRole === 'DOKTER' || rawRole === 'USER_DOKTER' || rawRole === 'USER/DOKTER' || rawRole === 'USER') {
     roleKey = 'DOKTER';
   }
+
+  const hasDynamicRbac = typeof window !== 'undefined' &&
+    window.AUTH_RBAC_RULES &&
+    typeof window.AUTH_RBAC_RULES === 'object' &&
+    Object.keys(window.AUTH_RBAC_RULES).length > 0;
 
   // 1. Sync dropdowns / switchers
   // Helper to extract clean initials from full name
@@ -614,29 +648,24 @@ function applyRbacEnforcement() {
       }
     }
 
-    // Nav Item Visibility:
-    // admin-performance.html: KHUSUS Admin Pusat & Super Admin (Memantau aktivitas & kinerja verifikator)
-    document.querySelectorAll('a[href*="admin-performance"]').forEach(link => {
-      link.style.display = (roleKey === 'SUPER_ADMIN' || roleKey === 'ADMIN_PUSAT') ? 'flex' : 'none';
-    });
-
-    // manage.html (Pengaturan Data): Disembunyikan untuk User/Dokter
-    document.querySelectorAll('a[href*="manage"]').forEach(link => {
-      link.style.display = (roleKey === 'DOKTER') ? 'none' : 'flex';
-    });
-
-    // provinces.html & activity.html: Disembunyikan untuk User/Dokter
-    document.querySelectorAll('a[href*="provinces"], a[href*="activity"]').forEach(link => {
-      link.style.display = (roleKey === 'DOKTER') ? 'none' : 'flex';
-    });
-
-    // Heading Pengaturan Data (Manage): Sembunyikan untuk Dokter
-    const allDivs = aside.querySelectorAll('div');
-    allDivs.forEach(div => {
-      if (div.children.length === 0 && div.innerText && div.innerText.trim().startsWith('PENGATURAN DATA')) {
-        div.style.display = (roleKey === 'DOKTER') ? 'none' : 'block';
-      }
-    });
+    // Nav Item Visibility: Gunakan aturan RBAC dinamis bila tersedia, fallback statis untuk dist HTML
+    if (!hasDynamicRbac) {
+      document.querySelectorAll('a[href*="admin-performance"]').forEach(link => {
+        link.style.display = (roleKey === 'SUPER_ADMIN' || roleKey === 'ADMIN_PUSAT') ? 'flex' : 'none';
+      });
+      document.querySelectorAll('a[href*="manage"]').forEach(link => {
+        link.style.display = (roleKey === 'DOKTER') ? 'none' : 'flex';
+      });
+      document.querySelectorAll('a[href*="provinces"], a[href*="activity"]').forEach(link => {
+        link.style.display = (roleKey === 'DOKTER') ? 'none' : 'flex';
+      });
+      const allDivs = aside.querySelectorAll('div');
+      allDivs.forEach(div => {
+        if (div.children.length === 0 && div.innerText && div.innerText.trim().startsWith('PENGATURAN DATA')) {
+          div.style.display = (roleKey === 'DOKTER') ? 'none' : 'block';
+        }
+      });
+    }
   }
 
   // 3. Update Top Header User Avatar button & profile dropdown
@@ -692,22 +721,51 @@ function applyRbacEnforcement() {
     }
   }
 
-  // 5. Page Guarding for Restricted Pages
+  // 5. Dynamic UI Visibility & Selector Enforcement + Page Guarding
   const currentPath = window.location.pathname.toLowerCase();
 
-  const isViewOnlyRole = (roleKey === 'ADMIN_PUSAT' || roleKey === 'ADMIN_CABANG' || roleKey === 'DOKTER');
-  document.querySelectorAll('.rbac-write, .rbac-operational').forEach(el => {
-    if (isViewOnlyRole) {
-      el.classList.add('hidden');
-      el.style.display = 'none';
-    } else {
-      el.classList.remove('hidden');
-      el.style.display = '';
-    }
-  });
+  if (hasDynamicRbac) {
+    // a) Evaluasi seluruh elemen dengan atribut [data-rbac]
+    document.querySelectorAll('[data-rbac]').forEach(el => {
+      const expr = el.getAttribute('data-rbac');
+      if (!expr) return;
+      const allowed = window.rbacCan(expr);
+      if (allowed !== null) {
+        toggleRbacElementVisibility(el, allowed);
+      }
+    });
 
-  // Guard: admin-performance.html — Hanya untuk Super Admin & Admin Pusat
-  if (currentPath.includes('admin-performance') && !(roleKey === 'SUPER_ADMIN' || roleKey === 'ADMIN_PUSAT')) {
+    // b) Evaluasi seluruh selector CSS kustom yang terdaftar pada AUTH_RBAC_RULES
+    Object.values(window.AUTH_RBAC_RULES).forEach(rule => {
+      if (!rule || !Array.isArray(rule.selectors) || rule.selectors.length === 0) return;
+      rule.selectors.forEach(selector => {
+        const sel = String(selector || '').trim();
+        if (!sel || sel.startsWith('[data-rbac=')) return;
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            toggleRbacElementVisibility(el, Boolean(rule.allowed));
+          });
+        } catch (err) { /* ignore invalid selector */ }
+      });
+    });
+
+    // c) Sembunyikan elemen legacy (.rbac-write / .rbac-operational) yang belum punya data-rbac khusus
+    const isViewOnlyRole = (roleKey === 'ADMIN_PUSAT' || roleKey === 'ADMIN_CABANG' || roleKey === 'DOKTER');
+    document.querySelectorAll('.rbac-write:not([data-rbac]), .rbac-operational:not([data-rbac])').forEach(el => {
+      toggleRbacElementVisibility(el, !isViewOnlyRole);
+    });
+  } else {
+    const isViewOnlyRole = (roleKey === 'ADMIN_PUSAT' || roleKey === 'ADMIN_CABANG' || roleKey === 'DOKTER');
+    document.querySelectorAll('.rbac-write, .rbac-operational').forEach(el => {
+      toggleRbacElementVisibility(el, !isViewOnlyRole);
+    });
+  }
+
+  // Guard: admin-performance.html — Gunakan permission dinamis bila tersedia
+  const canViewPerformance = hasDynamicRbac
+    ? window.rbacCan('menu.admin_performance|page.admin_performance')
+    : (roleKey === 'SUPER_ADMIN' || roleKey === 'ADMIN_PUSAT');
+  if (currentPath.includes('admin-performance') && !canViewPerformance) {
     const mainEl = document.querySelector('main');
     if (mainEl) {
       mainEl.innerHTML = `
@@ -731,8 +789,11 @@ function applyRbacEnforcement() {
     return;
   }
 
-  // Guard: manage.html untuk DOKTER
-  if (currentPath.includes('manage') && roleKey === 'DOKTER') {
+  // Guard: manage.html untuk role tanpa izin menu.manage
+  const canViewManage = hasDynamicRbac
+    ? window.rbacCan('menu.manage')
+    : (roleKey !== 'DOKTER');
+  if (currentPath.includes('manage') && !canViewManage) {
     const mainEl = document.querySelector('main');
     if (mainEl) {
       mainEl.innerHTML = `
@@ -756,8 +817,11 @@ function applyRbacEnforcement() {
     return;
   }
 
-  // Guard: manage.html Tab User — Super Admin & Admin Pusat (Sembunyikan untuk peran lain)
-  if (currentPath.includes('manage') && !(roleKey === 'SUPER_ADMIN' || roleKey === 'ADMIN_PUSAT')) {
+  // Guard: manage.html Tab User
+  const canViewManageUser = hasDynamicRbac
+    ? window.rbacCan('menu.manage.user')
+    : (roleKey === 'SUPER_ADMIN' || roleKey === 'ADMIN_PUSAT');
+  if (currentPath.includes('manage') && !canViewManageUser) {
     const tabUserBtn = document.getElementById('tab-btn-user');
     const sideUserBtn = document.getElementById('side-nav-user');
     if (tabUserBtn) tabUserBtn.style.display = 'none';

@@ -239,6 +239,9 @@
       'role'   => Auth::user()?->role ?? 'SUPER_ADMIN',
       'branch' => Auth::user()?->branch ?? 'Pusat'
     ]) !!};
+    window.AUTH_PERMISSIONS = {!! json_encode(\App\Support\Rbac::permissions()) !!};
+    window.AUTH_RBAC_RULES = {!! json_encode(\App\Support\Rbac::uiRules()) !!};
+    window.AUTH_ROLE_META = {!! json_encode(\App\Support\Rbac::roleMeta()) !!};
   </script>
   <!-- Core Scripts -->
   <script src="{{ asset('js/vendor/lottie.min.js') }}"></script>

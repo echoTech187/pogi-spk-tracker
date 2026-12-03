@@ -926,7 +926,7 @@ class DoctorPortalController extends Controller
         $this->ensureConsentSchema();
         $user = $request->user();
         $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
-        if (!in_array($roleVal, ['SUPER_ADMIN', 'ADMIN_POGI'], true)) {
+        if (!\App\Support\Rbac::can(['btn.doctors.consent_invite'], $user)) {
             return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
         }
 

@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-[#f4f7f6]">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="jIzwW9SOs8Fj1BFq0VVx9UnlBt58H5yHtEcTKScJ">
+  <title>Manajemen RBAC &amp; Visibilitas UI - POGI SKP Tracker</title>
+  
+  <!-- Tailwind CSS & CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Leaflet.js CDN for Interactive Vector Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- jQuery & Select2 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+  <!-- SheetJS (Excel XLSX Import & Export) -->
+  <script src="/js/vendor/xlsx.full.min.js"></script>
+  <script>
+    if (typeof XLSX === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');
+    }
+  </script>
+  
+  <!-- Core Styles -->
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* =========================================================
+       Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
+       ========================================================= */
+    .select2-container {
+      width: 100% !important;
+      display: block !important;
+    }
+    .select2-container .select2-selection--single {
+      height: 38px !important;
+      background-color: #f8fafc !important; /* bg-slate-50 */
+      border: 1px solid #e2e8f0 !important; /* border-slate-200 */
+      border-radius: 0.75rem !important; /* rounded-xl (12px) */
+      display: flex !important;
+      align-items: center !important;
+      padding: 0 4px !important;
+      outline: none !important;
+      transition: all 0.15s ease-in-out !important;
+      box-sizing: border-box !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+      color: #1e293b !important; /* text-slate-800 */
+      font-size: 0.75rem !important; /* text-xs (12px) */
+      font-weight: 600 !important; /* font-semibold */
+      line-height: 36px !important;
+      padding-left: 8px !important;
+      padding-right: 28px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__placeholder {
+      color: #94a3b8 !important; /* text-slate-400 */
+      font-weight: 500 !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+      height: 100% !important;
+      right: 8px !important;
+      top: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow b {
+      border-color: #64748b transparent transparent transparent !important;
+      border-width: 5px 4px 0 4px !important;
+    }
+    .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+      border-color: transparent transparent #64748b transparent !important;
+      border-width: 0 4px 5px 4px !important;
+    }
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default.select2-container--open .select2-selection--single {
+      background-color: #ffffff !important;
+      border-color: #16b3ac !important;
+      box-shadow: 0 0 0 3px rgba(22, 179, 172, 0.15) !important;
+    }
+    .select2-dropdown {
+      background-color: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 0.75rem !important;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+      overflow: hidden !important;
+      z-index: 9999999 !important;
+      font-family: inherit !important;
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+    }
+    .select2-container--default .select2-search--dropdown {
+      padding: 6px 8px !important;
+    }
+    .select2-container--default .select2-search--dropdown .select2-search__field {
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 0.5rem !important;
+      padding: 6px 10px !important;
+      font-size: 0.75rem !important;
+      outline: none !important;
+      color: #1e293b !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+    }
+    .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+      border-color: #16b3ac !important;
+      box-shadow: 0 0 0 2px rgba(22, 179, 172, 0.15) !important;
+    }
+    .select2-results__option {
+      padding: 7px 12px !important;
+      font-size: 0.75rem !important;
+      font-weight: 500 !important;
+      color: #334155 !important;
+      cursor: pointer !important;
+    }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+      background-color: #16b3ac !important;
+      color: #ffffff !important;
+    }
+    .select2-container--default .select2-results__option[aria-selected="true"] {
+      background-color: #f0fdf4 !important;
+      color: #0d9488 !important;
+      font-weight: 700 !important;
+    }
+    #interactiveIndonesiaMap {
+      background-color: transparent !important;
+    }
+    .leaflet-container {
+      background: transparent !important;
+      font-family: inherit;
+    }
+    .leaflet-tooltip {
+      background: #0f172a !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255,255,255,0.2) !important;
+      border-radius: 10px !important;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3) !important;
+      padding: 6px 12px !important;
+      font-size: 11px !important;
+    }
+    .leaflet-tooltip-top:before {
+      border-top-color: #0f172a !important;
+    }
+
+    /* Modal Sticky Header & Footer, Scrollable Body */
+    .modal-dialog-scrollable {
+      max-height: 90vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    .modal-header-sticky {
+      flex-shrink: 0 !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 20 !important;
+    }
+    .modal-body-scrollable {
+      flex: 1 1 auto !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+    }
+    .modal-footer-sticky {
+      flex-shrink: 0 !important;
+      position: sticky !important;
+      bottom: 0 !important;
+      z-index: 20 !important;
+    }
+
+    /* Utility: Hide scrollbar across all browsers */
+    .no-scrollbar::-webkit-scrollbar,
+    .scrollbar-none::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    .no-scrollbar,
+    .scrollbar-none {
+      -ms-overflow-style: none !important;
+      scrollbar-width: none !important;
+    }
+
+    /* Responsive Mobile Full-Screen Modal Rules (< sm / < 640px) */
+    @media (max-width: 639.98px) {
+      .fixed.inset-0.z-\[9999\],
+      .fixed.inset-0.z-50,
+      .pogi-modal-overlay {
+        padding: 0 !important;
+      }
+
+      .pogi-modal-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        height: 100dvh !important;
+        max-height: 100% !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+  </head>
+<body class="h-full bg-[#f4f7f6] text-slate-800 antialiased font-sans">
+  <!-- Mobile Backdrop Overlay -->
+  <div id="sidebarOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden pointer-events-none transition-opacity lg:hidden"></div>
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- APP SIDEBAR -->
+    <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white border-r border-slate-200/90 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-none">
+  <!-- Top Brand Header -->
+  <div class="px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+    <a href="/dashboard" class="flex items-center gap-2.5 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-xs shrink-0">
+        <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+      </div>
+      <div class="min-w-0">
+        <div class="font-black text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
+        <div class="text-[9px] text-slate-500 font-bold leading-tight mt-1 truncate">
+          PP POGI • Standar 160 SKP
+        </div>
+      </div>
+    </a>
+    <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" aria-label="Tutup Menu">
+      <span class="material-symbols-outlined text-xl">close</span>
+    </button>
+  </div>
+
+  <!-- Navigation Menu -->
+  <div class="px-3 py-4 flex-1 overflow-y-auto space-y-6">
+
+        <div>
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+        PEMANTAUAN NASIONAL
+      </div>
+      <nav class="space-y-1">
+                <a href="/dashboard" data-rbac="menu.dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition bg-[#16b3ac] text-white shadow-xs">
+          <span class="material-symbols-outlined text-[19px]">dashboard</span>
+          <span>Beranda</span>
+        </a>
+                        <a href="/admin-performance" data-rbac="menu.admin_performance" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">speed</span>
+          <span>Kinerja Pengelola</span>
+        </a>
+                        <a href="/doctors" data-rbac="menu.doctors" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">stethoscope</span>
+          <span>Anggota POGI</span>
+        </a>
+                        <a href="/sip" data-rbac="menu.sip" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">verified_user</span>
+          <span>Pengurusan SIP</span>
+        </a>
+                        <a href="/provinces" data-rbac="menu.provinces" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">map</span>
+          <span>Cabang &amp; Provinsi</span>
+        </a>
+                        <a href="/events" data-rbac="menu.events" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">event</span>
+          <span>Kegiatan Ilmiah</span>
+        </a>
+                        <a href="/activity" data-rbac="menu.activity" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">history</span>
+          <span>Riwayat Aktivitas</span>
+        </a>
+                        <a href="/reports" data-rbac="menu.reports" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[19px]">bar_chart</span>
+          <span>Laporan</span>
+        </a>
+                <a href="https://skp.kemkes.go.id/skpplatform/doc/temp/KMK%20No.%20HK.01.07-MENKES-1111-2026%20ttg%20Pedoman%20Pengelolaan%20Pemenuhan%20Kecukupan%20Satuan%20Kredit%20Profesi%20Bagi%20Tenaga%20Medis%20dan%20Tenaga%20Kesehatan-signed.pdf" target="_blank" rel="noopener noreferrer"
+          title="Buka dokumen resmi KMK No. HK.01.07/MENKES/1111/2026 (Tab Baru)"
+          class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-[#16b3ac] hover:bg-emerald-50/60">
+          <span class="flex items-center gap-3 min-w-0">
+            <span class="material-symbols-outlined text-[19px]">menu_book</span>
+            <span class="truncate">KMK 2026</span>
+          </span>
+          <span class="material-symbols-outlined text-[14px] text-slate-400 shrink-0">open_in_new</span>
+        </a>
+      </nav>
+    </div>
+
+        <div data-rbac="menu.manage|menu.rbac">
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+        KELOLA DATA INDUK
+      </div>
+      <nav class="space-y-1">
+                <a href="/manage?tab=doctor" data-rbac="menu.manage.doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">person</span>
+          <span>Data Dokter</span>
+        </a>
+                        <a href="/manage?tab=institution" data-rbac="menu.manage.institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">domain</span>
+          <span>Fasilitas Kesehatan</span>
+        </a>
+                        <a href="/manage?tab=event" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+          <span>Kegiatan SKP</span>
+        </a>
+                        <a href="/manage?tab=category" data-rbac="menu.manage.category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">category</span>
+          <span>Kategori Kegiatan</span>
+        </a>
+                        <a href="/manage?tab=user" data-rbac="menu.manage.user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+          <span>Pengguna &amp; Wewenang</span>
+        </a>
+                        <a href="/manage?tab=settings" data-rbac="menu.manage.settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">tune</span>
+          <span>Regulasi Kredit SKP</span>
+        </a>
+                        <a href="/rbac" data-rbac="menu.rbac" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition text-purple-700 hover:text-purple-900 hover:bg-purple-50">
+          <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+          <span>Manajemen RBAC</span>
+        </a>
+              </nav>
+    </div>
+          </div>
+
+  
+  <!-- Bottom Profile Card -->
+  <div class="p-3">
+    <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl  flex items-center justify-between gap-2 shadow-2xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="sidebarUserAvatar" class="w-9 h-9 rounded-full bg-[#16b3ac] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
+          DI
+        </div>
+        <div class="min-w-0" id="sidebarUserInfo">
+          <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">Dian Imas</div>
+          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">super@example.com</div>
+        </div>
+      </div>
+      <button type="button" onclick="performLogout()" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
+        <span class="material-symbols-outlined text-lg">unfold_more</span>
+      </button>
+    </div>
+  </div>
+</aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <!-- Top Sticky Header -->
+      <header class="px-0 py-1 sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/90 shrink-0 w-full print:hidden">
+  <div class="h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
+    <!-- Left: Mobile menu button -->
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
+      <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition shrink-0 cursor-pointer" aria-label="Buka Menu">
+        <span class="material-symbols-outlined text-2xl">menu</span>
+      </button>
+    </div>
+
+    <!-- Center: Global Search Input (B2B) atau Identitas Portal B2C Dokter -->
+          <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-2 sm:mx-4">
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg pointer-events-none">search</span>
+          <input type="text" id="topGlobalSearchInput" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, RS/Faskes, cabang POGI, STR, atau SIP..." class="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-[#16b3ac] rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none transition shadow-2xs">
+          <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer">
+            <span class="material-symbols-outlined text-sm">close</span>
+          </button>
+        </div>
+        <!-- Dropdown Live Search Results -->
+        <div id="topSearchResultsDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-96 overflow-y-auto">
+        </div>
+      </div>
+    
+    <!-- Right: Portal Aksi, Notifikasi & Profil User -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+              <!-- Akses Kemenkes SatuSehat Action Button -->
+                <a href="/kemenkes/launch" target="_blank" data-rbac="header.portal_kemenkes"
+          onclick="if(typeof showToast === 'function') showToast('Membuka Portal Kemenkes SDMK & mencatat sesi kerja...', 'info');"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200/80 font-bold text-xs transition shadow-2xs"
+          title="Buka SatuSehat SDMK Kemenkes (Tercatat otomatis ke riwayat kerja & log kinerja admin)">
+          <span class="material-symbols-outlined text-base text-emerald-700">health_and_safety</span>
+          <span class="hidden md:inline">Portal Kemenkes</span>
+        </a>
+        
+        <!-- Notification Bell with Red Dot Indicator -->
+                <div class="relative" data-rbac="header.notifications">
+          <button type="button" id="topNotifBtn" onclick="toggleTopNotifDropdown()" class="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" aria-label="Notifikasi">
+            <span class="material-symbols-outlined text-xl">notifications</span>
+            <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
+          </button>
+          <!-- Notification Dropdown Menu -->
+          <div id="topNotifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
+            <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span>Pemberitahuan Sistem</span>
+                <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#16b3ac] text-[10px] font-extrabold">1 Perlu FU</span>
+              </div>
+              <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer">
+                Tandai Dibaca
+              </button>
+            </div>
+            <div id="notifListContainer" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+              <div class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer" onclick="window.location.href='/doctors?filter=pending'">
+                <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-base">pending_actions</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
+                  <div class="text-[9px] text-slate-400 mt-1 font-mono">1 jam yang lalu</div>
+                </div>
+              </div>
+            </div>
+                        <div class="px-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs" data-rbac="header.activity_link">
+              <a href="/activity" class="text-slate-600 hover:text-[#16b3ac] font-bold flex items-center gap-1 transition">
+                <span>Buka Log Aktivitas Lengkap</span>
+                <span class="material-symbols-outlined text-xs">arrow_forward</span>
+              </a>
+            </div>
+                      </div>
+        </div>
+              
+      <!-- User Avatar Profile Circle -->
+      <div class="relative">
+        <button type="button" id="topUserBtn" onclick="toggleTopUserDropdown()" class="w-9 h-9 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white font-black text-xs flex items-center justify-center shadow-xs transition cursor-pointer ring-2 ring-emerald-600/20" title="Profil Pengguna">
+          <span id="headerUserInitials">DI</span>
+        </button>
+        <!-- User Profile Dropdown Menu -->
+        <div id="topUserDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
+          <div class="px-4 py-2 border-b border-slate-100 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#16b3ac] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs" id="headerDropdownAvatar">
+              DI
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Dian Imas</div>
+              <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">Super Admin Sistem</div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[9px] font-bold mt-1">
+                <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
+              </span>
+            </div>
+          </div>
+          <div class="py-1">
+            <a href="/profile" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">person</span>
+              <span>Profil Saya</span>
+            </a>
+            <a href="/profile?tab=password" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">lock_reset</span>
+              <span>Ubah Password</span>
+            </a>
+          </div>
+          <div class="pt-1 border-t border-slate-100 px-2">
+            <button type="button" onclick="performLogout()" class="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 rounded-xl font-bold flex items-center gap-2 transition cursor-pointer">
+              <span class="material-symbols-outlined text-base">logout</span>
+              <span>Keluar Sistem (Logout)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <!-- Main Body Scrollable View -->
+      <main class="flex-1 overflow-y-auto bg-white  p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in">
+        <div class="space-y-6 pb-20">
+  <!-- Executive Header -->
+  <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
+    <div class="space-y-1.5 min-w-0">
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200/80 text-[10px] font-black tracking-wider uppercase">
+        <span class="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse shrink-0"></span>
+        <span>Dynamic Access Control Engine</span>
+        <span class="text-purple-300">&bull;</span>
+        <span class="font-semibold normal-case text-purple-700">UI Show/Hide &amp; Route Guard Terpadu</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
+        <span>Manajemen Matriks RBAC</span>
+        <span id="rbacTotalBadge" class="text-xs font-mono font-bold text-[#0f8b85] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+          5 Peran &bull; 56 Aturan
+        </span>
+      </h1>
+      <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
+        Atur tampil/sembunyinya menu sidebar, halaman, tombol aksi, maupun elemen UI kustom untuk setiap peran secara fleksibel dan real-time. Setiap perubahan otomatis menyinkronkan antarmuka (UI) dan keamanan endpoint backend.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <button type="button" onclick="openRbacRoleModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+        <span class="material-symbols-outlined text-base text-purple-600">group_add</span>
+        <span>Peran Kustom</span>
+      </button>
+      <button type="button" onclick="openRbacPermissionModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+        <span class="material-symbols-outlined text-base text-[#16b3ac]">add_box</span>
+        <span>Aturan UI / Tombol</span>
+      </button>
+      <button type="button" onclick="confirmResetAllRbac()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+        <span class="material-symbols-outlined text-base">restart_alt</span>
+        <span>Reset Default</span>
+      </button>
+      <button type="button" id="topSaveRbacBtn" onclick="saveRbacMatrixChanges()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
+        <span class="material-symbols-outlined text-base">save</span>
+        <span>Simpan Perubahan</span>
+        <span id="topUnsavedBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-white text-[#0f8b85] text-[10px] font-black">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Role Summary & Quick Preset Cards -->
+  <div id="rbacRoleCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+    <!-- Rendered via JS from LIVE_RBAC_DATA -->
+  </div>
+
+  <!-- Filter & Search Controls -->
+  <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+      <div class="md:col-span-5 relative">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+        <input type="text" id="rbacSearchInput" oninput="renderRbacMatrix()" placeholder="Cari label izin, key (btn.doctors...), route, atau selector CSS..." class="w-full pl-9 pr-3 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#16b3ac]" />
+      </div>
+
+      <div class="md:col-span-3">
+        <select id="rbacModuleFilter" onchange="renderRbacMatrix()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+          <option value="">Semua Modul</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-2">
+        <select id="rbacTypeFilter" onchange="renderRbacMatrix()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+          <option value="">Semua Tipe</option>
+          <option value="MENU">Menu Sidebar</option>
+          <option value="PAGE">Akses Halaman</option>
+          <option value="BUTTON">Tombol &amp; Aksi UI</option>
+          <option value="FEATURE">Fitur &amp; API</option>
+          <option value="CUSTOM_UI">Aturan UI Kustom</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-2">
+        <select id="rbacFocusRoleFilter" onchange="renderRbacMatrix()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+          <option value="">Tampilkan Semua Peran</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 text-[#0f8b85] border border-teal-200 font-bold">MENU = Sidebar + Rute</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold">BUTTON = Show/Hide Tombol</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-bold">CUSTOM_UI = Selector CSS Bebas</span>
+      </div>
+      <div class="font-semibold">
+        Menampilkan <span id="rbacFilteredCount" class="font-black text-slate-800">56</span> aturan akses
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop Matrix Table -->
+  <div class="hidden md:block rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
+    <div class="overflow-x-auto max-h-[70vh]">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead id="rbacMatrixThead" class="sticky top-0 z-20 bg-slate-50 border-b border-slate-200 text-slate-600 shadow-2xs">
+          <!-- Rendered by JS -->
+        </thead>
+        <tbody id="rbacMatrixTbody" class="divide-y divide-slate-100">
+          <!-- Rendered by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mobile Role-Permission Cards -->
+  <div id="rbacMobileContainer" class="md:hidden space-y-3">
+    <!-- Rendered by JS -->
+  </div>
+</div>
+
+<!-- Sticky Unsaved Changes Action Bar -->
+<div id="rbacUnsavedBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[94vw] max-w-2xl bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700/80 px-4 py-3 flex items-center justify-between gap-3">
+  <div class="flex items-center gap-2.5 min-w-0">
+    <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+      <span class="material-symbols-outlined text-lg">pending_actions</span>
+    </span>
+    <div class="min-w-0">
+      <div class="font-extrabold text-xs truncate"><span id="barUnsavedCount">0</span> perubahan hak akses belum disimpan</div>
+      <div class="text-[10px] text-slate-300 truncate">Klik Simpan untuk menerapkan ke UI dan keamanan endpoint.</div>
+    </div>
+  </div>
+  <div class="flex items-center gap-2 shrink-0">
+    <button type="button" onclick="discardRbacMatrixChanges()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition cursor-pointer">Batal</button>
+    <button type="button" onclick="saveRbacMatrixChanges()" class="px-4 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition shadow-xs cursor-pointer">Simpan Matriks</button>
+  </div>
+</div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Application Modals (Outside Main Stacking Context for Full Viewport Overlay) -->
+    <!-- Modal 1: Tambah / Edit Peran Kustom -->
+  <div id="rbacRoleModal" onclick="if(event.target.id === 'rbacRoleModal') closeRbacRoleModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-lg w-full flex flex-col shadow-2xl overflow-hidden animate-scale-in">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <span class="material-symbols-outlined">shield_person</span>
+          </div>
+          <div>
+            <h3 id="rbacRoleModalTitle" class="font-black text-slate-900 text-sm">Tambah Peran Kustom Baru</h3>
+            <p class="text-[11px] text-slate-500">Peran dapat langsung ditugaskan ke user dan diatur tombol/menunya.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeRbacRoleModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <form id="rbacRoleForm" onsubmit="submitRbacRoleForm(event)" class="p-6 space-y-4 text-xs overflow-y-auto">
+        <input type="hidden" id="rbacRoleEditMode" value="create" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Kode Peran <span class="text-rose-500">*</span></label>
+            <input type="text" id="rbacRoleCode" required placeholder="CONTOH: AUDITOR_DAERAH" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-bold uppercase focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+            <p class="text-[10px] text-slate-400 mt-1">Huruf kapital, angka, &amp; underscore (tanpa spasi).</p>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Warna Badge</label>
+            <select id="rbacRoleColor" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]">
+              <option value="teal">Teal (POGI)</option>
+              <option value="indigo">Indigo (Pusat)</option>
+              <option value="emerald">Emerald (Operasional)</option>
+              <option value="sky">Sky Blue (Cabang)</option>
+              <option value="amber">Amber (Audit / Khusus)</option>
+              <option value="rose">Rose (Eksekutif)</option>
+              <option value="slate">Slate (Netral)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nama Tampilan Peran <span class="text-rose-500">*</span></label>
+          <input type="text" id="rbacRoleName" required placeholder="Contoh: Auditor Internal Wilayah Timur" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+        </div>
+
+        <div id="rbacRoleCopyWrap">
+          <label class="block font-bold text-slate-700 mb-1">Salin Hak Akses Awal Dari</label>
+          <select id="rbacRoleCopyFrom" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]">
+            <option value="">Kosongkan (Hanya Beranda)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Deskripsi Wewenang</label>
+          <textarea id="rbacRoleDesc" rows="2" placeholder="Ringkasan tanggung jawab peran ini..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-[#16b3ac]"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeRbacRoleModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">Batal</button>
+          <button type="submit" id="rbacRoleSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold shadow-xs cursor-pointer">Simpan Peran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Tambah / Edit Aturan UI / Tombol Kustom -->
+  <div id="rbacPermissionModal" onclick="if(event.target.id === 'rbacPermissionModal') closeRbacPermissionModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-xl w-full flex flex-col shadow-2xl overflow-hidden animate-scale-in">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#16b3ac] flex items-center justify-center">
+            <span class="material-symbols-outlined">tune</span>
+          </div>
+          <div>
+            <h3 id="rbacPermModalTitle" class="font-black text-slate-900 text-sm">Tambah Aturan Visibilitas UI / Tombol</h3>
+            <p class="text-[11px] text-slate-500">Kontrol tombol/elemen lewat atribut data-rbac atau selector CSS apa pun.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeRbacPermissionModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <form id="rbacPermForm" onsubmit="submitRbacPermissionForm(event)" class="p-6 space-y-4 text-xs overflow-y-auto max-h-[75vh]">
+        <input type="hidden" id="rbacPermId" value="" />
+        <input type="hidden" id="rbacPermIsSystem" value="0" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Label Deskriptif <span class="text-rose-500">*</span></label>
+            <input type="text" id="rbacPermLabel" required oninput="autoSuggestPermKey(this.value)" placeholder="Contoh: Tombol Unduh Sertifikat Massal" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Key Izin Unik <span class="text-rose-500">*</span></label>
+            <input type="text" id="rbacPermKey" required placeholder="custom.unduh_sertifikat" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-bold focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Modul Pengelompokan</label>
+            <input type="text" id="rbacPermModule" value="Aturan UI Kustom" placeholder="Nama modul..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tipe Kontrol</label>
+            <select id="rbacPermType" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:bg-white focus:outline-none focus:border-[#16b3ac]">
+              <option value="CUSTOM_UI">Aturan UI Kustom (CSS Selector)</option>
+              <option value="BUTTON">Tombol &amp; Aksi UI</option>
+              <option value="MENU">Menu Navigasi</option>
+              <option value="FEATURE">Fitur / API</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Target Selector CSS / DOM (Pisahkan dengan koma atau baris baru)</label>
+          <textarea id="rbacPermSelectors" rows="2" placeholder='[data-rbac="custom.unduh_sertifikat"], #btnDownloadAll, .widget-rahasia' class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-[11px] focus:bg-white focus:outline-none focus:border-[#16b3ac]"></textarea>
+          <p class="text-[10px] text-slate-400 mt-1">Setiap elemen HTML yang cocok dengan selector di atas akan otomatis disembunyikan bila peran tidak diberi izin.</p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Catatan Endpoint / Rute (Opsional)</label>
+          <input type="text" id="rbacPermRoute" placeholder="Contoh: UI Section Header / POST /custom-action" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Deskripsi</label>
+          <textarea id="rbacPermDesc" rows="2" placeholder="Penjelasan fungsi tombol atau menu ini..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-[#16b3ac]"></textarea>
+        </div>
+
+        <div id="rbacPermInitialRolesWrap">
+          <label class="block font-bold text-slate-700 mb-1.5">Aktifkan Awal Pada Peran:</label>
+          <div id="rbacPermInitialRolesCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeRbacPermissionModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">Batal</button>
+          <button type="submit" id="rbacPermSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold shadow-xs cursor-pointer">Simpan Aturan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Salin Preset Peran -->
+  <div id="rbacCopyPresetModal" onclick="if(event.target.id === 'rbacCopyPresetModal') closeRbacCopyPresetModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="pogi-modal-card bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-slate-900 text-sm">Salin Hak Akses Ke <span id="copyTargetRoleLabel" class="text-[#16b3ac]"></span></h3>
+        <button type="button" onclick="closeRbacCopyPresetModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="text-xs space-y-2">
+        <label class="block font-bold text-slate-700">Pilih Peran Sumber Wewenang:</label>
+        <select id="copySourceRoleSelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-[#16b3ac]"></select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeRbacCopyPresetModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
+        <button type="button" onclick="confirmCopyRolePreset()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold cursor-pointer">Salin &amp; Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"super@example.com","role":"SUPER_ADMIN","branch":"Pusat"};
+    window.AUTH_PERMISSIONS = {"menu.dashboard":true,"menu.admin_performance":true,"page.admin_performance":true,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":true,"page.provinces":true,"menu.events":true,"menu.activity":true,"menu.reports":true,"page.reports":true,"menu.manage":true,"menu.rbac":true,"menu.manage.doctor":true,"menu.manage.institution":true,"menu.manage.event":true,"menu.manage.category":true,"menu.manage.user":true,"menu.manage.settings":true,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":true,"btn.dashboard.switch_scope":true,"btn.dashboard.follow_up":true,"btn.performance.rebalance":true,"btn.doctors.add":true,"btn.doctors.wa_blast":true,"btn.doctors.send_reminder":true,"btn.doctors.consent_invite":true,"btn.doctors.approve_pending":true,"btn.doctors.pic_assign":true,"btn.doctor_detail.verify_credits":true,"btn.doctor_detail.upload_doc":true,"btn.doctor_detail.doc_status":true,"btn.doctor_detail.verify_consent":true,"btn.sip.create":true,"btn.sip.advance":true,"btn.sip.export":true,"btn.events.register":true,"btn.events.manage_shortcut":true,"btn.events.export":true,"btn.activity.export":true,"btn.activity.cron_sim":true,"btn.manage.create":true,"btn.manage.import":true,"btn.manage.edit":true,"btn.manage.delete":true,"btn.manage.export":true,"btn.manage.settings_save":true,"menu.portal_skp":true,"menu.portal_documents":true,"menu.portal_deficits":true,"menu.portal_consent":true,"btn.portal.upload_doc":true,"btn.portal.consent_sign":true};
+    window.AUTH_RBAC_RULES = {"menu.dashboard":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.dashboard\"]"]},"menu.admin_performance":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.admin_performance\"]"]},"page.admin_performance":{"allowed":true,"type":"PAGE","selectors":[]},"menu.doctors":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.doctors\"]"]},"menu.doctor_detail":{"allowed":true,"type":"PAGE","selectors":[]},"menu.sip":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.sip\"]"]},"menu.provinces":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.provinces\"]"]},"page.provinces":{"allowed":true,"type":"PAGE","selectors":[]},"menu.events":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.events\"]"]},"menu.activity":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.activity\"]"]},"menu.reports":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.reports\"]"]},"page.reports":{"allowed":true,"type":"PAGE","selectors":[]},"menu.manage":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage\"]"]},"menu.rbac":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.rbac\"]"]},"menu.manage.doctor":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.doctor\"]"]},"menu.manage.institution":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.institution\"]"]},"menu.manage.event":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.event\"]"]},"menu.manage.category":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.category\"]"]},"menu.manage.user":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.user\"]"]},"menu.manage.settings":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.settings\"]"]},"header.portal_kemenkes":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.portal_kemenkes\"]"]},"header.notifications":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.notifications\"]"]},"header.activity_link":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.activity_link\"]"]},"btn.dashboard.switch_scope":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.switch_scope\"]"]},"btn.dashboard.follow_up":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.follow_up\"]"]},"btn.performance.rebalance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.performance.rebalance\"]"]},"btn.doctors.add":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.add\"]"]},"btn.doctors.wa_blast":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.wa_blast\"]","#btnWaBlastMassal"]},"btn.doctors.send_reminder":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.send_reminder\"]"]},"btn.doctors.consent_invite":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.consent_invite\"]","#wsBtnSendConsentInvite"]},"btn.doctors.approve_pending":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.approve_pending\"]"]},"btn.doctors.pic_assign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.pic_assign\"]"]},"btn.doctor_detail.verify_credits":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_credits\"]"]},"btn.doctor_detail.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.upload_doc\"]"]},"btn.doctor_detail.doc_status":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.doc_status\"]"]},"btn.doctor_detail.verify_consent":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_consent\"]"]},"btn.sip.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.create\"]"]},"btn.sip.advance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.advance\"]"]},"btn.sip.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.export\"]"]},"btn.events.register":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.register\"]"]},"btn.events.manage_shortcut":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.manage_shortcut\"]"]},"btn.events.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.export\"]"]},"btn.activity.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.activity.export\"]"]},"btn.activity.cron_sim":{"allowed":true,"type":"FEATURE","selectors":["[data-rbac=\"btn.activity.cron_sim\"]"]},"btn.manage.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.create\"]"]},"btn.manage.import":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.import\"]"]},"btn.manage.edit":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.edit\"]"]},"btn.manage.delete":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.delete\"]"]},"btn.manage.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.export\"]"]},"btn.manage.settings_save":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.settings_save\"]"]},"menu.portal_skp":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_skp\"]"]},"menu.portal_documents":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_documents\"]"]},"menu.portal_deficits":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_deficits\"]"]},"menu.portal_consent":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_consent\"]"]},"btn.portal.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.upload_doc\"]"]},"btn.portal.consent_sign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.consent_sign\"]"]}};
+    window.AUTH_ROLE_META = {"code":"SUPER_ADMIN","name":"Super Admin Sistem","color":"purple","is_locked_full":true};
+  </script>
+  <!-- Core Scripts -->
+  <script src="/js/vendor/lottie.min.js"></script>
+  <script src="/js/pogi_lottie.js"></script>
+  <script src="/js/navigation.js"></script>
+  <script>
+  let RBAC_STATE = {
+    roles: [{"id":"7985fbee-f56b-4398-99b0-10513e47f016","code":"SUPER_ADMIN","name":"Super Admin Sistem","description":"Kendali penuh seluruh modul, master data, regulasi, penugasan PIC, dan matriks RBAC.","color":"purple","is_system":true,"is_locked_full":true,"is_active":true,"sort_order":10},{"id":"b00375d2-549f-4ce8-a73b-b16c083272f3","code":"ADMIN_PUSAT","name":"POGI Pusat (Monitoring)","description":"Pemantauan nasional seluruh cabang, SLA, log aktivitas, \u0026 laporan dalam mode hanya-lihat (view-only).","color":"indigo","is_system":true,"is_locked_full":false,"is_active":true,"sort_order":20},{"id":"484a2426-963c-4bfe-8ff1-9cab2e680230","code":"ADMIN_POGI","name":"Admin POGI (Operasional)","description":"Verifikasi SKP dokter binaan, unggah \u0026 validasi berkas bukti, kirim pengingat WA\/OTP, dan pengurusan SIP.","color":"emerald","is_system":true,"is_locked_full":false,"is_active":true,"sort_order":30},{"id":"72107e07-013a-4a55-85ef-3b81fd3423fa","code":"ADMIN_CABANG","name":"Admin Cabang Daerah","description":"Pemantauan anggota POGI, SIP, dan kegiatan ilmiah khusus wilayah cabang dalam mode hanya-lihat.","color":"sky","is_system":true,"is_locked_full":false,"is_active":true,"sort_order":40},{"id":"6283c4da-37c6-48c8-acae-a7cecee35230","code":"DOKTER","name":"Dokter Spesialis Obgyn","description":"Portal mandiri anggota untuk memantau SKP \u0026 menandatangani surat persetujuan akses + kredensial Kemenkes.","color":"teal","is_system":true,"is_locked_full":false,"is_active":true,"sort_order":50}],
+    permissions: [{"id":"ec64a64b-e24f-4814-8c3b-434f74a9405e","key":"menu.dashboard","module":"Navigasi \u0026 Halaman","type":"MENU","label":"Menu \u0026 Halaman Beranda","description":"Menampilkan menu Beranda di sidebar dan mengizinkan akses ke \/dashboard.","ui_selectors":["[data-rbac=\u0022menu.dashboard\u0022]"],"route_pattern":"GET \/dashboard","is_system":true,"sort_order":10},{"id":"7ed182e3-3e5b-433f-9e25-94c0a42281c2","key":"menu.admin_performance","module":"Navigasi \u0026 Halaman","type":"MENU","label":"Menu Sidebar Kinerja Pengelola","description":"Menampilkan item navigasi Kinerja Pengelola di sidebar kiri.","ui_selectors":["[data-rbac=\u0022menu.admin_performance\u0022]"],"route_pattern":"Sidebar Kinerja Pengelola","is_system":true,"sort_order":20},{"id":"68236d75-b0f9-4ca1-8ebc-69d37da01f88","key":"page.admin_performance","module":"Navigasi \u0026 Halaman","type":"PAGE","label":"Akses Halaman Kinerja Pengelola","description":"Mengizinkan akses langsung URL \/admin-performance (SLA \u0026 beban kerja tim).","ui_selectors":[],"route_pattern":"GET \/admin-performance","is_system":true,"sort_order":30},{"id":"ac49a120-d63f-4630-961d-2913fad150e1","key":"menu.doctors","module":"Navigasi \u0026 Halaman","type":"MENU","label":"Menu \u0026 Halaman Anggota POGI","description":"Menampilkan menu Anggota POGI di sidebar serta akses \/doctors dan pencarian global.","ui_selectors":["[data-rbac=\u0022menu.doctors\u0022]"],"route_pattern":"GET \/doctors, GET \/global-search","is_system":true,"sort_order":40},{"id":"fc4b0ede-3a56-41a2-b48d-84d5e893077f","key":"menu.doctor_detail","module":"Navigasi \u0026 Halaman","type":"PAGE","label":"Halaman Detail Portofolio Dokter","description":"Mengizinkan akses halaman \/doctor-detail (dibatasi cabang\/PIC\/milik sendiri).","ui_selectors":[],"route_pattern":"GET \/doctor-detail","is_system":true,"sort_order":50},{"id":"1d819163-5eda-4181-a630-3d9cfa16cf4d","key":"menu.sip","module":"Navigasi \u0026 Halaman","type":"MENU","label":"Menu \u0026 Halaman Pengurusan SIP","description":"Menampilkan menu Pengurusan SIP di sidebar dan halaman \/sip.","ui_selectors":["[data-rbac=\u0022menu.sip\u0022]"],"route_pattern":"GET \/sip","is_system":true,"sort_order":60},{"id":"205db0a0-8f1e-4493-abb4-be67c87eec66","key":"menu.provinces","module":"Navigasi \u0026 Halaman","type":"MENU","label":"Menu Sidebar Cabang \u0026 Provinsi","description":"Menampilkan menu Cabang \u0026 Provinsi di sidebar kiri.","ui_selectors":["[data-rbac=\u0022menu.provinces\u0022]"],"route_pattern":"Sidebar Cabang \u0026 Provinsi","is_system":true,"sort_order":70},{"id":"46f2dc77-22c5-4bbe-a682-a5caf13ae1f4","key":"page.provinces","module":"Navigasi \u0026 Halaman","type":"PAGE","label":"Akses Halaman Cabang \u0026 Provinsi","description":"Mengizinkan akses URL \/provinces.","ui_selectors":[],"route_pattern":"GET \/provinces","is_system":true,"sort_order":80},{"id":"1d86928e-a1de-4428-b1de-cc4bcd276b88","key":"menu.events","module":"Navigasi \u0026 Halaman","type":"MENU","label":"Menu \u0026 Halaman Kegiatan Ilmiah","description":"Menampilkan menu Kegiatan Ilmiah di sidebar B2B maupun Portal Dokter dan halaman \/events.","ui_selectors":["[data-rbac=\u0022menu.events\u0022]"],"route_pattern":"GET \/events","is_system":true,"sort_order":90},{"id":"3a6ab9af-fe9b-4300-a572-198981a2d3cb","key":"menu.activity","module":"Navigasi \u0026 Halaman","type":"MENU","label":"Menu \u0026 Halaman Riwayat Aktivitas","description":"Menampilkan menu Riwayat Aktivitas \u0026 akses audit log \/activity.","ui_selectors":["[data-rbac=\u0022menu.activity\u0022]"],"route_pattern":"GET \/activity","is_system":true,"sort_order":100},{"id":"8e0c86e7-fedf-41a4-94a2-5472fc53598e","key":"menu.reports","module":"Navigasi \u0026 Halaman","type":"MENU","label":"Menu Sidebar Laporan Bulanan","description":"Menampilkan menu Laporan di sidebar kiri.","ui_selectors":["[data-rbac=\u0022menu.reports\u0022]"],"route_pattern":"Sidebar Laporan","is_system":true,"sort_order":110},{"id":"4823bc2e-c058-4d77-80f7-95568eb96bad","key":"page.reports","module":"Navigasi \u0026 Halaman","type":"PAGE","label":"Akses Halaman Laporan","description":"Mengizinkan akses URL \/reports.","ui_selectors":[],"route_pattern":"GET \/reports","is_system":true,"sort_order":120},{"id":"3a598552-49fb-4b5d-b71e-4694b2c96b5a","key":"menu.manage","module":"Navigasi \u0026 Halaman","type":"MENU","label":"Grup Menu \u0026 Halaman Master Data","description":"Menampilkan grup sidebar Kelola Data Induk serta mengizinkan akses \/manage dan \/manage\/settings.","ui_selectors":["[data-rbac=\u0022menu.manage\u0022]"],"route_pattern":"GET \/manage, GET \/manage\/settings","is_system":true,"sort_order":130},{"id":"6d78753d-8a61-4a85-b1ab-f9db2792eb6d","key":"menu.rbac","module":"Manajemen RBAC","type":"MENU","label":"Menu \u0026 Konsol Manajemen RBAC","description":"Akses konsol pengaturan peran, visibilitas menu, dan tombol UI dinamis (\/rbac).","ui_selectors":["[data-rbac=\u0022menu.rbac\u0022]"],"route_pattern":"GET\/POST \/rbac*","is_system":true,"sort_order":140},{"id":"246e7bac-42fc-4e97-b802-10c9e4d61edc","key":"menu.manage.doctor","module":"Submenu Master Data","type":"MENU","label":"Submenu Sidebar: Data Dokter","description":"Menampilkan tautan tab Data Dokter di grup Kelola Data Induk.","ui_selectors":["[data-rbac=\u0022menu.manage.doctor\u0022]"],"route_pattern":"\/manage?tab=doctor","is_system":true,"sort_order":150},{"id":"c0d92cff-e036-4c3d-934e-1631ff8a003c","key":"menu.manage.institution","module":"Submenu Master Data","type":"MENU","label":"Submenu Sidebar: Fasilitas Kesehatan","description":"Menampilkan tautan tab Fasilitas Kesehatan di sidebar.","ui_selectors":["[data-rbac=\u0022menu.manage.institution\u0022]"],"route_pattern":"\/manage?tab=institution","is_system":true,"sort_order":160},{"id":"55aae2fd-20ba-405a-ae6c-77ca1de1320c","key":"menu.manage.event","module":"Submenu Master Data","type":"MENU","label":"Submenu Sidebar: Kegiatan SKP","description":"Menampilkan tautan tab Kegiatan SKP di sidebar.","ui_selectors":["[data-rbac=\u0022menu.manage.event\u0022]"],"route_pattern":"\/manage?tab=event","is_system":true,"sort_order":170},{"id":"ca82d88b-4887-4709-a9d0-d80fe51f6dbe","key":"menu.manage.category","module":"Submenu Master Data","type":"MENU","label":"Submenu Sidebar: Kategori Kegiatan","description":"Menampilkan tautan tab Kategori Kegiatan di sidebar.","ui_selectors":["[data-rbac=\u0022menu.manage.category\u0022]"],"route_pattern":"\/manage?tab=category","is_system":true,"sort_order":180},{"id":"0d25e475-bf11-4786-bb56-c2e132cbb8d8","key":"menu.manage.user","module":"Submenu Master Data","type":"MENU","label":"Submenu Sidebar: Pengguna \u0026 Wewenang","description":"Menampilkan tautan \u0026 tab Pengguna \u0026 Wewenang di \/manage.","ui_selectors":["[data-rbac=\u0022menu.manage.user\u0022]"],"route_pattern":"\/manage?tab=user","is_system":true,"sort_order":190},{"id":"8c012cb9-ab59-42c9-b079-b6353a85b790","key":"menu.manage.settings","module":"Submenu Master Data","type":"MENU","label":"Submenu Sidebar: Regulasi Kredit SKP","description":"Menampilkan tautan tab Regulasi Kredit SKP di sidebar.","ui_selectors":["[data-rbac=\u0022menu.manage.settings\u0022]"],"route_pattern":"\/manage?tab=settings","is_system":true,"sort_order":200},{"id":"e9f9ddc6-84c1-4afa-8e09-70174f34c9fe","key":"header.portal_kemenkes","module":"Header \u0026 Portal","type":"BUTTON","label":"Tombol Header: Portal Kemenkes SDMK","description":"Menampilkan tombol cepat Portal Kemenkes SDMK di header kanan atas.","ui_selectors":["[data-rbac=\u0022header.portal_kemenkes\u0022]"],"route_pattern":"GET \/kemenkes\/launch","is_system":true,"sort_order":210},{"id":"b3d1be7d-d634-422a-a12a-13aed548aee3","key":"header.notifications","module":"Header \u0026 Portal","type":"BUTTON","label":"Tombol Header: Lonceng Notifikasi","description":"Menampilkan ikon lonceng notifikasi \u0026 dropdown pemberitahuan sistem di header.","ui_selectors":["[data-rbac=\u0022header.notifications\u0022]"],"route_pattern":"UI Header Notification Bell","is_system":true,"sort_order":220},{"id":"55bef36b-56df-4e2e-9ed9-6a373a72d054","key":"header.activity_link","module":"Header \u0026 Portal","type":"BUTTON","label":"Tautan Log Aktivitas di Dropdown Notifikasi","description":"Menampilkan pintasan Buka Log Aktivitas Lengkap pada dropdown notifikasi.","ui_selectors":["[data-rbac=\u0022header.activity_link\u0022]"],"route_pattern":"Dropdown Notification Footer Link","is_system":true,"sort_order":230},{"id":"4e23cfaf-ec24-4536-84f9-4593b8641236","key":"btn.dashboard.switch_scope","module":"Beranda (Dashboard)","type":"BUTTON","label":"Dropdown Ganti Wilayah Nasional (Scope)","description":"Mengizinkan pemilihan filter cabang\/nasional pada header Beranda.","ui_selectors":["[data-rbac=\u0022btn.dashboard.switch_scope\u0022]"],"route_pattern":"UI Dashboard Scope Selector","is_system":true,"sort_order":240},{"id":"7c81f00d-ef73-49e0-865f-4c41d87c3702","key":"btn.dashboard.follow_up","module":"Beranda (Dashboard)","type":"BUTTON","label":"Tombol Kirim Follow-Up Prioritas","description":"Menampilkan tombol follow-up massal dokter prioritas serta mengizinkan POST \/dashboard\/send-follow-up.","ui_selectors":["[data-rbac=\u0022btn.dashboard.follow_up\u0022]"],"route_pattern":"POST \/dashboard\/send-follow-up","is_system":true,"sort_order":250},{"id":"15cbe72f-f63d-4718-a88e-c7b93f82ac81","key":"btn.performance.rebalance","module":"Kinerja Pengelola","type":"BUTTON","label":"Tombol Rebalance \u0026 Auto-Balance Beban Kerja","description":"Menampilkan tombol Rebalance Beban Kerja \u0026 Auto-Balance pada halaman Kinerja Pengelola.","ui_selectors":["[data-rbac=\u0022btn.performance.rebalance\u0022]"],"route_pattern":"POST \/doctors\/batch-assign-pic","is_system":true,"sort_order":260},{"id":"783601ce-646d-4830-bbc0-061916b7c30f","key":"btn.doctors.add","module":"Anggota POGI (Direktori)","type":"BUTTON","label":"Tombol \u0026 Modal Tambah Dokter","description":"Menampilkan tombol Tambah Dokter di \/doctors serta mengizinkan POST \/doctors.","ui_selectors":["[data-rbac=\u0022btn.doctors.add\u0022]"],"route_pattern":"POST \/doctors","is_system":true,"sort_order":270},{"id":"3c8ec90d-ed19-4f5b-9727-1dff33426d86","key":"btn.doctors.wa_blast","module":"Anggota POGI (Direktori)","type":"BUTTON","label":"Tombol Kirim Pengingat WA Massal","description":"Menampilkan tombol Kirim Pengingat WA Massal (#btnWaBlastMassal) di halaman \/doctors.","ui_selectors":["[data-rbac=\u0022btn.doctors.wa_blast\u0022]","#btnWaBlastMassal"],"route_pattern":"POST \/dashboard\/send-follow-up","is_system":true,"sort_order":280},{"id":"c41cdf40-2308-4a97-ba65-6c81feca0525","key":"btn.doctors.send_reminder","module":"Anggota POGI (Direktori)","type":"BUTTON","label":"Tombol Kirim Pengingat \u0026 Chat WhatsApp","description":"Menampilkan tombol Kirim Pengingat \u0026 Buka WhatsApp pada Kartu 3 Workspace Dokter.","ui_selectors":["[data-rbac=\u0022btn.doctors.send_reminder\u0022]"],"route_pattern":"UI Workspace Card 3 Reminder","is_system":true,"sort_order":290},{"id":"b68787fa-5b7b-4e5d-b014-4b931254eb3f","key":"btn.doctors.consent_invite","module":"Anggota POGI (Direktori)","type":"BUTTON","label":"Tombol Kirim Tautan TTD Kemenkes \u0026 OTP","description":"Menampilkan tombol Tautan TTD Kemenkes pada Kartu 3 \u0026 mengizinkan POST \/doctors\/{id}\/consent-invite.","ui_selectors":["[data-rbac=\u0022btn.doctors.consent_invite\u0022]","#wsBtnSendConsentInvite"],"route_pattern":"POST \/doctors\/{id}\/consent-invite","is_system":true,"sort_order":300},{"id":"7f927ac8-00f8-415b-b642-97770b85e638","key":"btn.doctors.approve_pending","module":"Anggota POGI (Direktori)","type":"BUTTON","label":"Tombol Setujui Kredit Pending (Workspace)","description":"Menampilkan tombol Setujui Kredit Pending pada Workspace Anggota POGI.","ui_selectors":["[data-rbac=\u0022btn.doctors.approve_pending\u0022]"],"route_pattern":"POST \/doctors\/{id}\/verify-credits","is_system":true,"sort_order":310},{"id":"e4c1fb1e-54f0-42ec-a7b1-737e31c21976","key":"btn.doctors.pic_assign","module":"Anggota POGI (Direktori)","type":"BUTTON","label":"Kontrol Penugasan PIC Admin POGI","description":"Menampilkan kontrol ubah PIC pengelola dokter \u0026 mengizinkan POST \/doctors\/{id}\/assign-pic.","ui_selectors":["[data-rbac=\u0022btn.doctors.pic_assign\u0022]"],"route_pattern":"POST \/doctors\/{id}\/assign-pic, POST \/doctors\/batch-assign-pic","is_system":true,"sort_order":320},{"id":"d22cec70-9a66-4962-9392-12e73f0b176e","key":"btn.doctor_detail.verify_credits","module":"Portofolio Detail Dokter","type":"BUTTON","label":"Tombol Verifikasi Kredit SKP","description":"Menampilkan tombol Verifikasi Kredit \u0026 mengizinkan POST \/doctors\/{id}\/verify-credits.","ui_selectors":["[data-rbac=\u0022btn.doctor_detail.verify_credits\u0022]"],"route_pattern":"POST \/doctors\/{id}\/verify-credits","is_system":true,"sort_order":330},{"id":"9ba15596-a0b1-4b76-b032-3c3c4287c7a0","key":"btn.doctor_detail.upload_doc","module":"Portofolio Detail Dokter","type":"BUTTON","label":"Tombol \u0026 Modal Unggah Berkas Bukti SKP","description":"Menampilkan tombol Unggah Berkas Baru\/Bukti \u0026 modal unggah di \/doctor-detail serta API POST \/doctors\/{id}\/documents.","ui_selectors":["[data-rbac=\u0022btn.doctor_detail.upload_doc\u0022]"],"route_pattern":"POST \/doctors\/{id}\/documents","is_system":true,"sort_order":340},{"id":"2b29ad27-2f0f-415c-8913-6c825f4c3bd9","key":"btn.doctor_detail.doc_status","module":"Portofolio Detail Dokter","type":"BUTTON","label":"Kontrol Validasi Status Berkas (Setujui\/Tolak)","description":"Mengizinkan pembaruan status dokumen SKP melalui POST \/doctors\/{id}\/documents\/{docId}\/status.","ui_selectors":["[data-rbac=\u0022btn.doctor_detail.doc_status\u0022]"],"route_pattern":"POST \/doctors\/{id}\/documents\/{docId}\/status","is_system":true,"sort_order":350},{"id":"b8d99788-5950-432b-84b7-dd79cafea398","key":"btn.doctor_detail.verify_consent","module":"Portofolio Detail Dokter","type":"BUTTON","label":"Tombol Verifikasi \u0026 Revisi Surat Kemenkes","description":"Menampilkan tombol Verifikasi Benar \/ Minta Revisi pada surat TTD Kemenkes \u0026 API verifyConsent.","ui_selectors":["[data-rbac=\u0022btn.doctor_detail.verify_consent\u0022]"],"route_pattern":"POST \/doctors\/{id}\/consents\/{consentId}\/verify","is_system":true,"sort_order":360},{"id":"35dd8304-ed43-408e-9fd0-eaf56bfa486f","key":"btn.sip.create","module":"Pengurusan SIP","type":"BUTTON","label":"Tombol Ajukan Pengurusan SIP \/ Perpanjangan","description":"Menampilkan tombol Ajukan Pengurusan SIP \u0026 mengizinkan POST \/sip\/applications.","ui_selectors":["[data-rbac=\u0022btn.sip.create\u0022]"],"route_pattern":"POST \/sip\/applications","is_system":true,"sort_order":370},{"id":"4883a8b7-1429-4dfa-b255-ca9d4bc8e21d","key":"btn.sip.advance","module":"Pengurusan SIP","type":"BUTTON","label":"Tombol Proses Tahapan Alur SIP","description":"Menampilkan tombol proses tahapan SIP (Rekomendasi \/ PTSP \/ Terbit) \u0026 API advanceStage.","ui_selectors":["[data-rbac=\u0022btn.sip.advance\u0022]"],"route_pattern":"POST \/sip\/applications\/{id}\/stage","is_system":true,"sort_order":380},{"id":"d242ee6d-e1d3-43a7-a8c8-f6088978754a","key":"btn.sip.export","module":"Pengurusan SIP","type":"BUTTON","label":"Tombol Unduh Rekap SIP (PDF)","description":"Menampilkan tombol Unduh Rekap SIP pada halaman \/sip.","ui_selectors":["[data-rbac=\u0022btn.sip.export\u0022]"],"route_pattern":"UI Export PDF SIP","is_system":true,"sort_order":390},{"id":"281c31d5-6eb2-4447-ae41-a09a5853f27d","key":"btn.events.register","module":"Kegiatan Ilmiah","type":"BUTTON","label":"Tombol Daftar Kegiatan Mandiri","description":"Menampilkan tombol Daftar Kegiatan \u0026 mengizinkan POST \/events\/{eventId}\/register.","ui_selectors":["[data-rbac=\u0022btn.events.register\u0022]"],"route_pattern":"POST \/events\/{eventId}\/register","is_system":true,"sort_order":400},{"id":"abb813cd-076f-40be-b580-39c3ec695daa","key":"btn.events.manage_shortcut","module":"Kegiatan Ilmiah","type":"BUTTON","label":"Tombol Pintasan Kelola Kegiatan SKP","description":"Menampilkan tautan pintasan Kelola Kegiatan SKP saat daftar kegiatan kosong.","ui_selectors":["[data-rbac=\u0022btn.events.manage_shortcut\u0022]"],"route_pattern":"\/manage?tab=event","is_system":true,"sort_order":410},{"id":"866e346e-6204-4ce9-a2da-1592d2079328","key":"btn.events.export","module":"Kegiatan Ilmiah","type":"BUTTON","label":"Tombol Ekspor Katalog Kegiatan (PDF)","description":"Menampilkan tombol Unduh Katalog Kegiatan pada \/events.","ui_selectors":["[data-rbac=\u0022btn.events.export\u0022]"],"route_pattern":"UI Export Events PDF","is_system":true,"sort_order":420},{"id":"0c762589-be5b-4f5d-9da1-2f04045c76ee","key":"btn.activity.export","module":"Log Aktivitas","type":"BUTTON","label":"Tombol Ekspor Audit Log (PDF)","description":"Menampilkan tombol Ekspor Audit (PDF) pada halaman \/activity.","ui_selectors":["[data-rbac=\u0022btn.activity.export\u0022]"],"route_pattern":"UI Export Activity PDF","is_system":true,"sort_order":430},{"id":"be1f9be2-77eb-4fab-9ee1-9c2201d2c66e","key":"btn.activity.cron_sim","module":"Log Aktivitas","type":"FEATURE","label":"Aksi Simulasi Scheduler Cron","description":"Mengizinkan eksekusi endpoint POST \/activity\/cron-simulation.","ui_selectors":["[data-rbac=\u0022btn.activity.cron_sim\u0022]"],"route_pattern":"POST \/activity\/cron-simulation","is_system":true,"sort_order":440},{"id":"fd9f210f-1f21-41e1-a354-f3712c984f06","key":"btn.manage.create","module":"Master Data \u0026 Regulasi","type":"BUTTON","label":"Tombol Tambah Data Master","description":"Menampilkan tombol Tambah (Dokter\/Faskes\/Event\/Kategori\/User) \u0026 mengizinkan POST \/manage\/store.","ui_selectors":["[data-rbac=\u0022btn.manage.create\u0022]"],"route_pattern":"POST \/manage\/store","is_system":true,"sort_order":450},{"id":"1ac67aca-6378-4a54-8327-2d7c24821bab","key":"btn.manage.import","module":"Master Data \u0026 Regulasi","type":"BUTTON","label":"Tombol Import Excel Data Master","description":"Menampilkan tombol Import Excel \u0026 mengizinkan POST \/manage\/import.","ui_selectors":["[data-rbac=\u0022btn.manage.import\u0022]"],"route_pattern":"POST \/manage\/import","is_system":true,"sort_order":460},{"id":"f5c31a2a-f1d5-4dbd-a921-ca7636b424ec","key":"btn.manage.edit","module":"Master Data \u0026 Regulasi","type":"BUTTON","label":"Tombol Edit Data Master \u0026 Status Akun","description":"Menampilkan tombol Edit di tabel\/detail master \u0026 mengizinkan POST \/manage\/*\/update dan status user.","ui_selectors":["[data-rbac=\u0022btn.manage.edit\u0022]"],"route_pattern":"POST \/manage\/{type}\/{id}\/update","is_system":true,"sort_order":470},{"id":"603b116d-802a-4964-824e-19b1f04cd68b","key":"btn.manage.delete","module":"Master Data \u0026 Regulasi","type":"BUTTON","label":"Tombol Hapus Data Master","description":"Menampilkan tombol Hapus di tabel \u0026 mengizinkan DELETE \/manage\/{type}\/{id}.","ui_selectors":["[data-rbac=\u0022btn.manage.delete\u0022]"],"route_pattern":"DELETE \/manage\/{type}\/{id}","is_system":true,"sort_order":480},{"id":"7d5db430-9609-407e-ab4f-363cc3c7598f","key":"btn.manage.export","module":"Master Data \u0026 Regulasi","type":"BUTTON","label":"Tombol Export Excel Data Master","description":"Menampilkan tombol Export Data Master ke Excel (.xlsx) pada halaman \/manage.","ui_selectors":["[data-rbac=\u0022btn.manage.export\u0022]"],"route_pattern":"UI Export Manage Excel","is_system":true,"sort_order":490},{"id":"34a81ca0-9971-4983-9a5d-7f0ae4ecfce2","key":"btn.manage.settings_save","module":"Master Data \u0026 Regulasi","type":"BUTTON","label":"Tombol Simpan \u0026 Reset Regulasi SKP KMK","description":"Menampilkan tombol Reset \u0026 Simpan Perubahan Regulasi serta mengizinkan POST \/manage\/settings.","ui_selectors":["[data-rbac=\u0022btn.manage.settings_save\u0022]"],"route_pattern":"POST \/manage\/settings, POST \/api\/settings\/skp-regulation","is_system":true,"sort_order":500},{"id":"db6e9a33-cdd6-4e66-afd7-65f1f23318bc","key":"menu.portal_skp","module":"Portal Dokter (B2C)","type":"MENU","label":"Menu Portal: Ringkasan SKP Saya","description":"Menampilkan menu Ringkasan SKP Saya \u0026 mengizinkan GET \/portal\/skp.","ui_selectors":["[data-rbac=\u0022menu.portal_skp\u0022]"],"route_pattern":"GET \/portal\/skp","is_system":true,"sort_order":510},{"id":"a824b6e7-c5dd-414c-a22f-9387bdaa8138","key":"menu.portal_documents","module":"Portal Dokter (B2C)","type":"MENU","label":"Menu Portal: Berkas \u0026 Bukti SKP","description":"Menampilkan menu Berkas \u0026 Bukti SKP \u0026 mengizinkan GET \/portal\/documents.","ui_selectors":["[data-rbac=\u0022menu.portal_documents\u0022]"],"route_pattern":"GET \/portal\/documents","is_system":true,"sort_order":520},{"id":"0d9762c3-3064-477a-a539-40a3334f5bd1","key":"menu.portal_deficits","module":"Portal Dokter (B2C)","type":"MENU","label":"Menu Portal: Detektor Kekurangan SKP","description":"Menampilkan menu Detektor Kekurangan \u0026 mengizinkan GET \/portal\/deficits.","ui_selectors":["[data-rbac=\u0022menu.portal_deficits\u0022]"],"route_pattern":"GET \/portal\/deficits","is_system":true,"sort_order":530},{"id":"3c261cdf-84e5-42db-8028-ae4cd6cbcfdc","key":"menu.portal_consent","module":"Portal Dokter (B2C)","type":"MENU","label":"Menu Portal: Surat Akses Kemenkes","description":"Menampilkan menu Surat Akses Kemenkes \u0026 mengizinkan GET \/portal\/consent.","ui_selectors":["[data-rbac=\u0022menu.portal_consent\u0022]"],"route_pattern":"GET \/portal\/consent","is_system":true,"sort_order":540},{"id":"90bbaddf-690b-4b63-a2e4-2984b6ee4f5f","key":"btn.portal.upload_doc","module":"Portal Dokter (B2C)","type":"BUTTON","label":"Tombol Unggah Bukti SKP Mandiri (Dokter)","description":"Menampilkan tombol\/modal Unggah Bukti SKP pada Portal Dokter (Default nonaktif karena view-only).","ui_selectors":["[data-rbac=\u0022btn.portal.upload_doc\u0022]"],"route_pattern":"POST \/doctors\/{id}\/documents (Portal)","is_system":true,"sort_order":550},{"id":"bfa02738-05bc-4a38-9ab1-6bbf4e78cc1e","key":"btn.portal.consent_sign","module":"Portal Dokter (B2C)","type":"BUTTON","label":"Aksi TTD Surat Akses \u0026 Kredensial Kemenkes","description":"Mengizinkan dokter menyetujui akses Kemenkes, menyimpan kredensial terenkripsi, atau mencabut persetujuan.","ui_selectors":["[data-rbac=\u0022btn.portal.consent_sign\u0022]"],"route_pattern":"POST \/portal\/consent\/*","is_system":true,"sort_order":560}],
+    matrix: {"SUPER_ADMIN":{"menu.dashboard":true,"menu.admin_performance":true,"page.admin_performance":true,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":true,"page.provinces":true,"menu.events":true,"menu.activity":true,"menu.reports":true,"page.reports":true,"menu.manage":true,"menu.rbac":true,"menu.manage.doctor":true,"menu.manage.institution":true,"menu.manage.event":true,"menu.manage.category":true,"menu.manage.user":true,"menu.manage.settings":true,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":true,"btn.dashboard.switch_scope":true,"btn.dashboard.follow_up":true,"btn.performance.rebalance":true,"btn.doctors.add":true,"btn.doctors.wa_blast":true,"btn.doctors.send_reminder":true,"btn.doctors.consent_invite":true,"btn.doctors.approve_pending":true,"btn.doctors.pic_assign":true,"btn.doctor_detail.verify_credits":true,"btn.doctor_detail.upload_doc":true,"btn.doctor_detail.doc_status":true,"btn.doctor_detail.verify_consent":true,"btn.sip.create":true,"btn.sip.advance":true,"btn.sip.export":true,"btn.events.register":true,"btn.events.manage_shortcut":true,"btn.events.export":true,"btn.activity.export":true,"btn.activity.cron_sim":true,"btn.manage.create":true,"btn.manage.import":true,"btn.manage.edit":true,"btn.manage.delete":true,"btn.manage.export":true,"btn.manage.settings_save":true,"menu.portal_skp":true,"menu.portal_documents":true,"menu.portal_deficits":true,"menu.portal_consent":true,"btn.portal.upload_doc":true,"btn.portal.consent_sign":true},"ADMIN_PUSAT":{"menu.dashboard":true,"menu.admin_performance":true,"page.admin_performance":true,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":true,"page.provinces":true,"menu.events":true,"menu.activity":true,"menu.reports":true,"page.reports":true,"menu.manage":true,"menu.rbac":false,"menu.manage.doctor":true,"menu.manage.institution":true,"menu.manage.event":true,"menu.manage.category":true,"menu.manage.user":true,"menu.manage.settings":true,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":true,"btn.dashboard.switch_scope":true,"btn.dashboard.follow_up":false,"btn.performance.rebalance":false,"btn.doctors.add":false,"btn.doctors.wa_blast":false,"btn.doctors.send_reminder":false,"btn.doctors.consent_invite":false,"btn.doctors.approve_pending":false,"btn.doctors.pic_assign":false,"btn.doctor_detail.verify_credits":false,"btn.doctor_detail.upload_doc":false,"btn.doctor_detail.doc_status":false,"btn.doctor_detail.verify_consent":false,"btn.sip.create":false,"btn.sip.advance":false,"btn.sip.export":true,"btn.events.register":false,"btn.events.manage_shortcut":false,"btn.events.export":true,"btn.activity.export":true,"btn.activity.cron_sim":false,"btn.manage.create":false,"btn.manage.import":false,"btn.manage.edit":false,"btn.manage.delete":false,"btn.manage.export":true,"btn.manage.settings_save":false,"menu.portal_skp":false,"menu.portal_documents":false,"menu.portal_deficits":false,"menu.portal_consent":false,"btn.portal.upload_doc":false,"btn.portal.consent_sign":false},"ADMIN_POGI":{"menu.dashboard":true,"menu.admin_performance":false,"page.admin_performance":true,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":true,"page.provinces":true,"menu.events":true,"menu.activity":false,"menu.reports":false,"page.reports":false,"menu.manage":false,"menu.rbac":false,"menu.manage.doctor":false,"menu.manage.institution":false,"menu.manage.event":false,"menu.manage.category":false,"menu.manage.user":false,"menu.manage.settings":false,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":false,"btn.dashboard.switch_scope":false,"btn.dashboard.follow_up":true,"btn.performance.rebalance":false,"btn.doctors.add":true,"btn.doctors.wa_blast":true,"btn.doctors.send_reminder":true,"btn.doctors.consent_invite":true,"btn.doctors.approve_pending":true,"btn.doctors.pic_assign":false,"btn.doctor_detail.verify_credits":true,"btn.doctor_detail.upload_doc":true,"btn.doctor_detail.doc_status":true,"btn.doctor_detail.verify_consent":true,"btn.sip.create":true,"btn.sip.advance":true,"btn.sip.export":true,"btn.events.register":false,"btn.events.manage_shortcut":false,"btn.events.export":true,"btn.activity.export":false,"btn.activity.cron_sim":false,"btn.manage.create":false,"btn.manage.import":false,"btn.manage.edit":false,"btn.manage.delete":false,"btn.manage.export":false,"btn.manage.settings_save":false,"menu.portal_skp":false,"menu.portal_documents":false,"menu.portal_deficits":false,"menu.portal_consent":false,"btn.portal.upload_doc":false,"btn.portal.consent_sign":false},"ADMIN_CABANG":{"menu.dashboard":true,"menu.admin_performance":false,"page.admin_performance":false,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":false,"page.provinces":true,"menu.events":true,"menu.activity":false,"menu.reports":false,"page.reports":true,"menu.manage":false,"menu.rbac":false,"menu.manage.doctor":false,"menu.manage.institution":false,"menu.manage.event":false,"menu.manage.category":false,"menu.manage.user":false,"menu.manage.settings":false,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":false,"btn.dashboard.switch_scope":false,"btn.dashboard.follow_up":false,"btn.performance.rebalance":false,"btn.doctors.add":false,"btn.doctors.wa_blast":false,"btn.doctors.send_reminder":false,"btn.doctors.consent_invite":false,"btn.doctors.approve_pending":false,"btn.doctors.pic_assign":false,"btn.doctor_detail.verify_credits":false,"btn.doctor_detail.upload_doc":false,"btn.doctor_detail.doc_status":false,"btn.doctor_detail.verify_consent":false,"btn.sip.create":false,"btn.sip.advance":false,"btn.sip.export":true,"btn.events.register":false,"btn.events.manage_shortcut":false,"btn.events.export":true,"btn.activity.export":false,"btn.activity.cron_sim":false,"btn.manage.create":false,"btn.manage.import":false,"btn.manage.edit":false,"btn.manage.delete":false,"btn.manage.export":false,"btn.manage.settings_save":false,"menu.portal_skp":false,"menu.portal_documents":false,"menu.portal_deficits":false,"menu.portal_consent":false,"btn.portal.upload_doc":false,"btn.portal.consent_sign":false},"DOKTER":{"menu.dashboard":false,"menu.admin_performance":false,"page.admin_performance":false,"menu.doctors":false,"menu.doctor_detail":true,"menu.sip":false,"menu.provinces":false,"page.provinces":false,"menu.events":true,"menu.activity":false,"menu.reports":false,"page.reports":false,"menu.manage":false,"menu.rbac":false,"menu.manage.doctor":false,"menu.manage.institution":false,"menu.manage.event":false,"menu.manage.category":false,"menu.manage.user":false,"menu.manage.settings":false,"header.portal_kemenkes":false,"header.notifications":false,"header.activity_link":false,"btn.dashboard.switch_scope":false,"btn.dashboard.follow_up":false,"btn.performance.rebalance":false,"btn.doctors.add":false,"btn.doctors.wa_blast":false,"btn.doctors.send_reminder":false,"btn.doctors.consent_invite":false,"btn.doctors.approve_pending":false,"btn.doctors.pic_assign":false,"btn.doctor_detail.verify_credits":false,"btn.doctor_detail.upload_doc":false,"btn.doctor_detail.doc_status":false,"btn.doctor_detail.verify_consent":false,"btn.sip.create":false,"btn.sip.advance":false,"btn.sip.export":false,"btn.events.register":false,"btn.events.manage_shortcut":false,"btn.events.export":true,"btn.activity.export":false,"btn.activity.cron_sim":false,"btn.manage.create":false,"btn.manage.import":false,"btn.manage.edit":false,"btn.manage.delete":false,"btn.manage.export":false,"btn.manage.settings_save":false,"menu.portal_skp":true,"menu.portal_documents":true,"menu.portal_deficits":true,"menu.portal_consent":true,"btn.portal.upload_doc":false,"btn.portal.consent_sign":true}},
+    userCounts: {"SUPER_ADMIN":3,"ADMIN_PUSAT":2,"ADMIN_POGI":5,"ADMIN_CABANG":4,"DOKTER":1},
+  };
+
+  let RBAC_PENDING = {}; // { [roleCode]: { [permKey]: bool } }
+  let RBAC_COPY_TARGET_ROLE = null;
+
+  const ROLE_COLOR_CLASSES = {
+    purple: { badge: 'bg-purple-50 text-purple-700 border-purple-200', bar: 'bg-purple-600' },
+    indigo: { badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', bar: 'bg-indigo-600' },
+    emerald: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: 'bg-emerald-600' },
+    sky: { badge: 'bg-sky-50 text-sky-700 border-sky-200', bar: 'bg-sky-600' },
+    teal: { badge: 'bg-teal-50 text-[#0f8b85] border-teal-200', bar: 'bg-[#16b3ac]' },
+    amber: { badge: 'bg-amber-50 text-amber-800 border-amber-200', bar: 'bg-amber-500' },
+    rose: { badge: 'bg-rose-50 text-rose-700 border-rose-200', bar: 'bg-rose-600' },
+    slate: { badge: 'bg-slate-100 text-slate-700 border-slate-200', bar: 'bg-slate-600' },
+  };
+
+  const TYPE_BADGES = {
+    MENU: 'bg-teal-50 text-[#0f8b85] border-teal-200',
+    PAGE: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    BUTTON: 'bg-sky-50 text-sky-700 border-sky-200',
+    FEATURE: 'bg-amber-50 text-amber-800 border-amber-200',
+    CUSTOM_UI: 'bg-purple-50 text-purple-700 border-purple-200',
+  };
+
+  function escapeRbacHtml(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getCsrfRbac() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  }
+
+  function getEffectiveAllowed(roleCode, permKey) {
+    if (RBAC_PENDING[roleCode] && typeof RBAC_PENDING[roleCode][permKey] === 'boolean') {
+      return RBAC_PENDING[roleCode][permKey];
+    }
+    return Boolean(RBAC_STATE.matrix[roleCode] && RBAC_STATE.matrix[roleCode][permKey]);
+  }
+
+  function isCellDirty(roleCode, permKey) {
+    if (!RBAC_PENDING[roleCode] || typeof RBAC_PENDING[roleCode][permKey] !== 'boolean') {
+      return false;
+    }
+    const orig = Boolean(RBAC_STATE.matrix[roleCode] && RBAC_STATE.matrix[roleCode][permKey]);
+    return RBAC_PENDING[roleCode][permKey] !== orig;
+  }
+
+  function countUnsavedChanges() {
+    let total = 0;
+    Object.keys(RBAC_PENDING).forEach(rc => {
+      Object.keys(RBAC_PENDING[rc] || {}).forEach(pk => {
+        if (isCellDirty(rc, pk)) total++;
+      });
+    });
+    return total;
+  }
+
+  function syncUnsavedUi() {
+    const count = countUnsavedChanges();
+    const saveBtn = document.getElementById('topSaveRbacBtn');
+    const topBadge = document.getElementById('topUnsavedBadge');
+    const bar = document.getElementById('rbacUnsavedBar');
+    const barCount = document.getElementById('barUnsavedCount');
+
+    if (saveBtn) saveBtn.disabled = count === 0;
+    if (topBadge) {
+      topBadge.textContent = String(count);
+      topBadge.classList.toggle('hidden', count === 0);
+    }
+    if (barCount) barCount.textContent = String(count);
+    if (bar) bar.classList.toggle('hidden', count === 0);
+  }
+
+  function populateRbacFilterOptions() {
+    const modSelect = document.getElementById('rbacModuleFilter');
+    const roleSelect = document.getElementById('rbacFocusRoleFilter');
+    const copySelect = document.getElementById('rbacRoleCopyFrom');
+
+    if (modSelect) {
+      const current = modSelect.value;
+      const modules = [...new Set(RBAC_STATE.permissions.map(p => p.module))];
+      modSelect.innerHTML = '<option value="">Semua Modul</option>' +
+        modules.map(m => `<option value="${escapeRbacHtml(m)}">${escapeRbacHtml(m)}</option>`).join('');
+      modSelect.value = modules.includes(current) ? current : '';
+    }
+
+    if (roleSelect) {
+      const current = roleSelect.value;
+      roleSelect.innerHTML = '<option value="">Tampilkan Semua Peran</option>' +
+        RBAC_STATE.roles.map(r => `<option value="${escapeRbacHtml(r.code)}">${escapeRbacHtml(r.name)} (${escapeRbacHtml(r.code)})</option>`).join('');
+      if (RBAC_STATE.roles.some(r => r.code === current)) roleSelect.value = current;
+    }
+
+    if (copySelect) {
+      copySelect.innerHTML = '<option value="">Kosongkan (Hanya Beranda)</option>' +
+        RBAC_STATE.roles.map(r => `<option value="${escapeRbacHtml(r.code)}">${escapeRbacHtml(r.name)} (${escapeRbacHtml(r.code)})</option>`).join('');
+    }
+  }
+
+  function renderRbacRoleCards() {
+    const grid = document.getElementById('rbacRoleCardsGrid');
+    const badge = document.getElementById('rbacTotalBadge');
+    if (badge) {
+      badge.textContent = `${RBAC_STATE.roles.length} Peran • ${RBAC_STATE.permissions.length} Aturan`;
+    }
+    if (!grid) return;
+
+    const totalPerms = RBAC_STATE.permissions.length || 1;
+
+    grid.innerHTML = RBAC_STATE.roles.map(role => {
+      const palette = ROLE_COLOR_CLASSES[role.color] || ROLE_COLOR_CLASSES.teal;
+      let enabledCount = 0;
+      RBAC_STATE.permissions.forEach(p => {
+        if (role.is_locked_full || getEffectiveAllowed(role.code, p.key)) enabledCount++;
+      });
+      const pct = Math.round((enabledCount / totalPerms) * 100);
+      const usersOnRole = Number((RBAC_STATE.userCounts && RBAC_STATE.userCounts[role.code]) || 0);
+
+      const lockTag = role.is_locked_full
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[9px] font-black"><span class="material-symbols-outlined text-[11px]">lock</span>PENUH</span>`
+        : (role.is_system
+            ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-bold">SISTEM</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#0f8b85] border border-teal-200 text-[9px] font-bold">KUSTOM</span>`);
+
+      const presetActions = role.is_locked_full
+        ? `<div class="text-[10px] text-purple-700 font-semibold flex items-center gap-1 pt-1"><span class="material-symbols-outlined text-[13px]">verified_user</span>Akses Penuh Permanen (Fail-Safe)</div>`
+        : `
+          <div class="flex flex-wrap items-center gap-1 pt-1">
+            <button type="button" onclick="applyRolePresetAction('${escapeRbacHtml(role.code)}', 'VIEW_ONLY')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition cursor-pointer" title="Jadikan peran ini hanya-lihat">View-Only</button>
+            <button type="button" onclick="applyRolePresetAction('${escapeRbacHtml(role.code)}', 'OPERATIONAL')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold transition cursor-pointer" title="Aktifkan tombol operasional">Operasional</button>
+            <button type="button" onclick="openRbacCopyPresetModal('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(role.name)}')" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[10px] font-bold transition cursor-pointer" title="Salin hak akses dari peran lain">Salin...</button>
+            ${!role.is_system
+              ? `<button type="button" onclick="openEditRbacRoleModal('${escapeRbacHtml(role.code)}')" class="px-1.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-bold cursor-pointer" title="Edit peran"><span class="material-symbols-outlined text-[13px] align-middle">edit</span></button>
+                 <button type="button" onclick="deleteCustomRbacRole('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(role.name)}')" class="px-1.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer" title="Hapus peran kustom"><span class="material-symbols-outlined text-[13px] align-middle">delete</span></button>`
+              : ''}
+          </div>`;
+
+      return `
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between gap-2.5">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold text-slate-900 text-xs truncate" title="${escapeRbacHtml(role.name)}">${escapeRbacHtml(role.name)}</div>
+                <div class="text-[10px] font-mono font-bold text-slate-400 truncate mt-0.5">${escapeRbacHtml(role.code)} &bull; ${usersOnRole} User</div>
+              </div>
+              ${lockTag}
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[10px] font-bold">
+                <span class="text-slate-500">Izin Aktif</span>
+                <span class="text-slate-800 font-mono">${enabledCount}/${totalPerms} (${pct}%)</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full ${palette.bar} transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+          ${presetActions}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderToggleSwitch(role, perm) {
+    const allowed = role.is_locked_full || getEffectiveAllowed(role.code, perm.key);
+    const dirty = !role.is_locked_full && isCellDirty(role.code, perm.key);
+    const disabled = Boolean(role.is_locked_full);
+
+    return `
+      <label class="relative inline-flex items-center ${disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'} ${dirty ? 'ring-2 ring-amber-400 ring-offset-1 rounded-full' : ''}" title="${disabled ? 'Super Admin terkunci akses penuh' : 'Klik untuk ubah akses ' + escapeRbacHtml(role.code)}">
+        <input type="checkbox" class="sr-only peer"
+          ${allowed ? 'checked' : ''}
+          ${disabled ? 'disabled' : ''}
+          onchange="toggleRbacPermission('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(perm.key)}', this.checked)" />
+        <div class="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-[#16b3ac] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4 shadow-inner"></div>
+      </label>
+    `;
+  }
+
+  function getFilteredRbacPermissions() {
+    const q = (document.getElementById('rbacSearchInput')?.value || '').trim().toLowerCase();
+    const mod = document.getElementById('rbacModuleFilter')?.value || '';
+    const typ = document.getElementById('rbacTypeFilter')?.value || '';
+
+    return RBAC_STATE.permissions.filter(p => {
+      if (mod && p.module !== mod) return false;
+      if (typ && p.type !== typ) return false;
+      if (q) {
+        const haystack = [
+          p.key,
+          p.label,
+          p.module,
+          p.description || '',
+          p.route_pattern || '',
+          (p.ui_selectors || []).join(' ')
+        ].join(' ').toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderRbacMatrix() {
+    const focusRole = document.getElementById('rbacFocusRoleFilter')?.value || '';
+    const visibleRoles = focusRole
+      ? RBAC_STATE.roles.filter(r => r.code === focusRole)
+      : RBAC_STATE.roles;
+    const perms = getFilteredRbacPermissions();
+
+    const filteredCountEl = document.getElementById('rbacFilteredCount');
+    if (filteredCountEl) filteredCountEl.textContent = String(perms.length);
+
+    const thead = document.getElementById('rbacMatrixThead');
+    const tbody = document.getElementById('rbacMatrixTbody');
+    const mobile = document.getElementById('rbacMobileContainer');
+
+    if (thead) {
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3 px-4 font-extrabold uppercase text-[10px] tracking-wider min-w-[290px]">Aturan Hak Akses / Elemen UI</th>
+          ${visibleRoles.map(r => {
+            const palette = ROLE_COLOR_CLASSES[r.color] || ROLE_COLOR_CLASSES.teal;
+            return `
+              <th class="py-3 px-3 text-center min-w-[115px]">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${palette.badge}">
+                  ${r.is_locked_full ? '<span class="material-symbols-outlined text-[12px]">lock</span>' : ''}
+                  <span>${escapeRbacHtml(r.code)}</span>
+                </span>
+              </th>
+            `;
+          }).join('')}
+        </tr>
+      `;
+    }
+
+    // Group permissions by module preserving order
+    const grouped = {};
+    perms.forEach(p => {
+      if (!grouped[p.module]) grouped[p.module] = [];
+      grouped[p.module].push(p);
+    });
+
+    const modules = Object.keys(grouped);
+
+    if (tbody) {
+      if (modules.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${visibleRoles.length + 1}" class="py-12 text-center text-slate-400 font-semibold">Tidak ada aturan hak akses yang sesuai filter.</td></tr>`;
+      } else {
+        let rowsHtml = '';
+        modules.forEach(modName => {
+          const modPerms = grouped[modName];
+          rowsHtml += `
+            <tr class="bg-slate-50/95 border-y border-slate-200/80">
+              <td class="py-2.5 px-4 font-black text-slate-800 text-xs flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#16b3ac]"></span>
+                <span>${escapeRbacHtml(modName)}</span>
+                <span class="text-[10px] font-mono text-slate-400 font-bold">(${modPerms.length})</span>
+              </td>
+              ${visibleRoles.map(r => {
+                if (r.is_locked_full) {
+                  return `<td class="py-2 px-3 text-center text-[10px] font-bold text-purple-600">Penuh</td>`;
+                }
+                const allOn = modPerms.every(p => getEffectiveAllowed(r.code, p.key));
+                return `
+                  <td class="py-2 px-3 text-center">
+                    <button type="button" onclick="toggleModuleForRole('${escapeRbacHtml(r.code)}', '${escapeRbacHtml(modName)}', ${allOn ? 'false' : 'true'})"
+                      class="px-2 py-0.5 rounded-lg border text-[10px] font-bold transition cursor-pointer ${allOn ? 'bg-teal-50 border-teal-200 text-[#0f8b85] hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-teal-50 hover:border-teal-200 hover:text-[#0f8b85]'}"
+                      title="${allOn ? 'Matikan semua aturan di modul ini' : 'Aktifkan semua aturan di modul ini'}">
+                      ${allOn ? 'Matikan Modul' : 'Aktifkan Modul'}
+                    </button>
+                  </td>
+                `;
+              }).join('')}
+            </tr>
+          `;
+
+          modPerms.forEach(p => {
+            const typeClass = TYPE_BADGES[p.type] || TYPE_BADGES.BUTTON;
+            const selectorsText = (p.ui_selectors || []).join(', ');
+            rowsHtml += `
+              <tr class="hover:bg-slate-50/60 transition">
+                <td class="py-3 px-4 align-top">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 space-y-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-1.5 py-0.5 rounded border text-[9px] font-black tracking-wide ${typeClass}">${escapeRbacHtml(p.type)}</span>
+                        <span class="font-bold text-slate-900 text-xs">${escapeRbacHtml(p.label)}</span>
+                      </div>
+                      <div class="text-[10px] font-mono text-slate-500 flex flex-wrap items-center gap-2">
+                        <span>key: <strong class="text-slate-700">${escapeRbacHtml(p.key)}</strong></span>
+                        ${p.route_pattern ? `<span class="text-slate-300">&bull;</span><span>${escapeRbacHtml(p.route_pattern)}</span>` : ''}
+                      </div>
+                      ${p.description ? `<p class="text-[11px] text-slate-500 leading-snug">${escapeRbacHtml(p.description)}</p>` : ''}
+                      ${selectorsText ? `<div class="text-[10px] font-mono text-purple-700 bg-purple-50/70 border border-purple-100 rounded-md px-2 py-0.5 inline-block max-w-md truncate" title="${escapeRbacHtml(selectorsText)}">CSS: ${escapeRbacHtml(selectorsText)}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 rounded-lg text-slate-400 hover:text-[#16b3ac] hover:bg-teal-50 transition cursor-pointer" title="Ubah label / selector CSS">
+                        <span class="material-symbols-outlined text-[16px]">edit</span>
+                      </button>
+                      ${!p.is_system ? `<button type="button" onclick="deleteCustomRbacPermission('${escapeRbacHtml(p.id)}', '${escapeRbacHtml(p.label)}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus aturan kustom"><span class="material-symbols-outlined text-[16px]">delete</span></button>` : ''}
+                    </div>
+                  </div>
+                </td>
+                ${visibleRoles.map(r => `<td class="py-3 px-3 text-center align-middle">${renderToggleSwitch(r, p)}</td>`).join('')}
+              </tr>
+            `;
+          });
+        });
+        tbody.innerHTML = rowsHtml;
+      }
+    }
+
+    if (mobile) {
+      if (modules.length === 0) {
+        mobile.innerHTML = `<div class="p-8 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-400 font-semibold">Tidak ada aturan yang sesuai filter.</div>`;
+      } else {
+        mobile.innerHTML = modules.map(modName => {
+          const modPerms = grouped[modName];
+          return `
+            <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 font-black text-xs text-slate-800 flex items-center justify-between">
+                <span>${escapeRbacHtml(modName)}</span>
+                <span class="text-[10px] font-mono text-slate-400">${modPerms.length} aturan</span>
+              </div>
+              <div class="divide-y divide-slate-100">
+                ${modPerms.map(p => {
+                  const typeClass = TYPE_BADGES[p.type] || TYPE_BADGES.BUTTON;
+                  return `
+                    <div class="p-3.5 space-y-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-1.5 py-0.5 rounded border text-[9px] font-black ${typeClass}">${escapeRbacHtml(p.type)}</span>
+                            <span class="font-bold text-slate-900 text-xs">${escapeRbacHtml(p.label)}</span>
+                          </div>
+                          <div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeRbacHtml(p.key)}</div>
+                        </div>
+                        <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 text-slate-400 hover:text-[#16b3ac]"><span class="material-symbols-outlined text-base">edit</span></button>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2 pt-1">
+                        ${visibleRoles.map(r => `
+                          <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] font-extrabold text-slate-700 truncate pr-2">${escapeRbacHtml(r.code)}</span>
+                            ${renderToggleSwitch(r, p)}
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    renderRbacRoleCards();
+    syncUnsavedUi();
+  }
+
+  function toggleRbacPermission(roleCode, permKey, checked) {
+    if (!RBAC_PENDING[roleCode]) RBAC_PENDING[roleCode] = {};
+    const orig = Boolean(RBAC_STATE.matrix[roleCode] && RBAC_STATE.matrix[roleCode][permKey]);
+    if (Boolean(checked) === orig) {
+      delete RBAC_PENDING[roleCode][permKey];
+    } else {
+      RBAC_PENDING[roleCode][permKey] = Boolean(checked);
+    }
+    renderRbacRoleCards();
+    syncUnsavedUi();
+    // Re-sync dirty ring border on the toggled row lazily on next filter or keep snappy
+  }
+
+  function toggleModuleForRole(roleCode, moduleName, targetState) {
+    const perms = getFilteredRbacPermissions().filter(p => p.module === moduleName);
+    if (!RBAC_PENDING[roleCode]) RBAC_PENDING[roleCode] = {};
+
+    perms.forEach(p => {
+      const orig = Boolean(RBAC_STATE.matrix[roleCode] && RBAC_STATE.matrix[roleCode][p.key]);
+      if (Boolean(targetState) === orig) {
+        delete RBAC_PENDING[roleCode][p.key];
+      } else {
+        RBAC_PENDING[roleCode][p.key] = Boolean(targetState);
+      }
+    });
+    renderRbacMatrix();
+  }
+
+  function discardRbacMatrixChanges() {
+    RBAC_PENDING = {};
+    renderRbacMatrix();
+    if (typeof showToast === 'function') showToast('Perubahan belum disimpan dibatalkan.', 'info');
+  }
+
+  async function saveRbacMatrixChanges() {
+    const payloadChanges = {};
+    Object.keys(RBAC_PENDING).forEach(rc => {
+      Object.keys(RBAC_PENDING[rc] || {}).forEach(pk => {
+        if (isCellDirty(rc, pk)) {
+          if (!payloadChanges[rc]) payloadChanges[rc] = {};
+          payloadChanges[rc][pk] = RBAC_PENDING[rc][pk];
+        }
+      });
+    });
+
+    if (Object.keys(payloadChanges).length === 0) return;
+
+    const btn = document.getElementById('topSaveRbacBtn');
+    if (btn) btn.disabled = true;
+
+    try {
+      const res = await fetch('/rbac/matrix', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': getCsrfRbac(),
+        },
+        body: JSON.stringify({ changes: payloadChanges }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        RBAC_STATE.roles = data.data.roles;
+        RBAC_STATE.permissions = data.data.permissions;
+        RBAC_STATE.matrix = data.data.matrix;
+        RBAC_PENDING = {};
+        populateRbacFilterOptions();
+        renderRbacMatrix();
+        if (typeof showToast === 'function') showToast(data.message || 'Matriks RBAC tersimpan!', 'success');
+      } else {
+        if (typeof showToast === 'function') showToast(data.message || 'Gagal menyimpan Matriks RBAC.', 'error');
+      }
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan saat menyimpan.', 'error');
+    } finally {
+      syncUnsavedUi();
+    }
+  }
+
+  async function applyRolePresetAction(roleCode, preset, sourceRole = null) {
+    const labelMap = {
+      VIEW_ONLY: 'Mode Hanya-Lihat (View-Only)',
+      OPERATIONAL: 'Mode Operasional',
+      COPY_FROM: 'Salin dari ' + (sourceRole || ''),
+      RESET_DEFAULT: 'Default Sistem'
+    };
+    if (preset !== 'COPY_FROM' && !confirm(`Terapkan preset "${labelMap[preset] || preset}" untuk peran ${roleCode}?`)) {
+      return;
+    }
+
+    try {
+      const res = await fetch('/rbac/preset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfRbac() },
+        body: JSON.stringify({ role_code: roleCode, preset, source_role: sourceRole }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        RBAC_STATE.roles = data.data.roles;
+        RBAC_STATE.permissions = data.data.permissions;
+        RBAC_STATE.matrix = data.data.matrix;
+        delete RBAC_PENDING[roleCode];
+        renderRbacMatrix();
+        if (typeof showToast === 'function') showToast(data.message || 'Preset berhasil diterapkan.', 'success');
+      } else {
+        if (typeof showToast === 'function') showToast(data.message || 'Gagal menerapkan preset.', 'error');
+      }
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    }
+  }
+
+  function openRbacCopyPresetModal(targetCode, targetName) {
+    RBAC_COPY_TARGET_ROLE = targetCode;
+    document.getElementById('copyTargetRoleLabel').textContent = `${targetName} (${targetCode})`;
+    const sel = document.getElementById('copySourceRoleSelect');
+    sel.innerHTML = RBAC_STATE.roles
+      .filter(r => r.code !== targetCode)
+      .map(r => `<option value="${escapeRbacHtml(r.code)}">${escapeRbacHtml(r.name)} (${escapeRbacHtml(r.code)})</option>`)
+      .join('');
+    document.getElementById('rbacCopyPresetModal').classList.remove('hidden');
+  }
+
+  function closeRbacCopyPresetModal() {
+    document.getElementById('rbacCopyPresetModal').classList.add('hidden');
+  }
+
+  function confirmCopyRolePreset() {
+    const src = document.getElementById('copySourceRoleSelect').value;
+    closeRbacCopyPresetModal();
+    if (RBAC_COPY_TARGET_ROLE && src) {
+      applyRolePresetAction(RBAC_COPY_TARGET_ROLE, 'COPY_FROM', src);
+    }
+  }
+
+  async function confirmResetAllRbac() {
+    if (!confirm('Kembalikan seluruh Matriks RBAC untuk semua peran sistem ke konfigurasi standar resmi POGI? Perubahan manual sebelumnya akan di-reset.')) {
+      return;
+    }
+    try {
+      const res = await fetch('/rbac/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfRbac() },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        RBAC_STATE.roles = data.data.roles;
+        RBAC_STATE.permissions = data.data.permissions;
+        RBAC_STATE.matrix = data.data.matrix;
+        RBAC_PENDING = {};
+        renderRbacMatrix();
+        if (typeof showToast === 'function') showToast(data.message || 'RBAC di-reset ke default.', 'success');
+      } else {
+        if (typeof showToast === 'function') showToast(data.message || 'Gagal mereset RBAC.', 'error');
+      }
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    }
+  }
+
+  // Modal: Custom Role Create / Edit
+  function openRbacRoleModal() {
+    document.getElementById('rbacRoleEditMode').value = 'create';
+    document.getElementById('rbacRoleModalTitle').textContent = 'Tambah Peran Kustom Baru';
+    const codeInput = document.getElementById('rbacRoleCode');
+    codeInput.value = '';
+    codeInput.readOnly = false;
+    document.getElementById('rbacRoleName').value = '';
+    document.getElementById('rbacRoleColor').value = 'teal';
+    document.getElementById('rbacRoleDesc').value = '';
+    document.getElementById('rbacRoleCopyWrap').classList.remove('hidden');
+    document.getElementById('rbacRoleModal').classList.remove('hidden');
+  }
+
+  function openEditRbacRoleModal(roleCode) {
+    const r = RBAC_STATE.roles.find(x => x.code === roleCode);
+    if (!r) return;
+    document.getElementById('rbacRoleEditMode').value = 'edit';
+    document.getElementById('rbacRoleModalTitle').textContent = 'Edit Peran: ' + r.code;
+    const codeInput = document.getElementById('rbacRoleCode');
+    codeInput.value = r.code;
+    codeInput.readOnly = true;
+    document.getElementById('rbacRoleName').value = r.name || '';
+    document.getElementById('rbacRoleColor').value = r.color || 'teal';
+    document.getElementById('rbacRoleDesc').value = r.description || '';
+    document.getElementById('rbacRoleCopyWrap').classList.add('hidden');
+    document.getElementById('rbacRoleModal').classList.remove('hidden');
+  }
+
+  function closeRbacRoleModal() {
+    document.getElementById('rbacRoleModal').classList.add('hidden');
+  }
+
+  async function submitRbacRoleForm(e) {
+    e.preventDefault();
+    const mode = document.getElementById('rbacRoleEditMode').value;
+    const code = document.getElementById('rbacRoleCode').value.trim().toUpperCase();
+    const payload = {
+      code,
+      name: document.getElementById('rbacRoleName').value.trim(),
+      color: document.getElementById('rbacRoleColor').value,
+      description: document.getElementById('rbacRoleDesc').value.trim(),
+      copy_from_role: document.getElementById('rbacRoleCopyFrom').value || null,
+    };
+    const url = mode === 'edit' ? `/rbac/roles/${encodeURIComponent(code)}/update` : '/rbac/roles';
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfRbac() },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        RBAC_STATE.roles = data.data.roles;
+        RBAC_STATE.permissions = data.data.permissions;
+        RBAC_STATE.matrix = data.data.matrix;
+        populateRbacFilterOptions();
+        renderRbacMatrix();
+        closeRbacRoleModal();
+        if (typeof showToast === 'function') showToast(data.message, 'success');
+      } else {
+        if (typeof showToast === 'function') showToast(data.message || 'Gagal menyimpan peran.', 'error');
+      }
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    }
+  }
+
+  async function deleteCustomRbacRole(code, name) {
+    if (!confirm(`Hapus peran kustom "${name}" (${code})? Pastikan tidak ada user aktif pada peran ini.`)) return;
+    try {
+      const res = await fetch(`/rbac/roles/${encodeURIComponent(code)}`, {
+        method: 'DELETE',
+        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfRbac() },
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        RBAC_STATE.roles = data.data.roles;
+        RBAC_STATE.permissions = data.data.permissions;
+        RBAC_STATE.matrix = data.data.matrix;
+        delete RBAC_PENDING[code];
+        populateRbacFilterOptions();
+        renderRbacMatrix();
+        if (typeof showToast === 'function') showToast(data.message, 'success');
+      } else {
+        if (typeof showToast === 'function') showToast(data.message || 'Gagal menghapus peran.', 'error');
+      }
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    }
+  }
+
+  // Modal: Custom UI / Permission Create & Edit
+  let PERM_KEY_TOUCHED = false;
+  function autoSuggestPermKey(label) {
+    const id = document.getElementById('rbacPermId').value;
+    if (id || PERM_KEY_TOUCHED) return;
+    const slug = String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    document.getElementById('rbacPermKey').value = slug ? ('custom.' + slug.slice(0, 60)) : '';
+  }
+
+  function openRbacPermissionModal() {
+    PERM_KEY_TOUCHED = false;
+    document.getElementById('rbacPermId').value = '';
+    document.getElementById('rbacPermIsSystem').value = '0';
+    document.getElementById('rbacPermModalTitle').textContent = 'Tambah Aturan Visibilitas UI / Tombol';
+    const keyInput = document.getElementById('rbacPermKey');
+    keyInput.value = '';
+    keyInput.readOnly = false;
+    document.getElementById('rbacPermLabel').value = '';
+    document.getElementById('rbacPermModule').value = 'Aturan UI Kustom';
+    const typSel = document.getElementById('rbacPermType');
+    typSel.value = 'CUSTOM_UI';
+    typSel.disabled = false;
+    document.getElementById('rbacPermSelectors').value = '';
+    document.getElementById('rbacPermRoute').value = '';
+    document.getElementById('rbacPermDesc').value = '';
+    document.getElementById('rbacPermInitialRolesWrap').classList.remove('hidden');
+
+    const box = document.getElementById('rbacPermInitialRolesCheckboxes');
+    box.innerHTML = RBAC_STATE.roles.map(r => `
+      <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+        <input type="checkbox" class="rbac-init-role rounded text-[#16b3ac]" value="${escapeRbacHtml(r.code)}" ${r.is_locked_full ? 'checked disabled' : ''} />
+        <span class="font-bold text-[11px] text-slate-700 truncate">${escapeRbacHtml(r.code)}</span>
+      </label>
+    `).join('');
+
+    document.getElementById('rbacPermissionModal').classList.remove('hidden');
+  }
+
+  function openEditRbacPermissionModal(id) {
+    const p = RBAC_STATE.permissions.find(x => x.id === id);
+    if (!p) return;
+    PERM_KEY_TOUCHED = true;
+    document.getElementById('rbacPermId').value = p.id;
+    document.getElementById('rbacPermIsSystem').value = p.is_system ? '1' : '0';
+    document.getElementById('rbacPermModalTitle').textContent = 'Edit Aturan: ' + p.key;
+    const keyInput = document.getElementById('rbacPermKey');
+    keyInput.value = p.key;
+    keyInput.readOnly = true;
+    document.getElementById('rbacPermLabel').value = p.label || '';
+    document.getElementById('rbacPermModule').value = p.module || '';
+    const typSel = document.getElementById('rbacPermType');
+    typSel.value = p.type || 'BUTTON';
+    typSel.disabled = Boolean(p.is_system);
+    document.getElementById('rbacPermSelectors').value = (p.ui_selectors || []).join(', ');
+    document.getElementById('rbacPermRoute').value = p.route_pattern || '';
+    document.getElementById('rbacPermDesc').value = p.description || '';
+    document.getElementById('rbacPermInitialRolesWrap').classList.add('hidden');
+    document.getElementById('rbacPermissionModal').classList.remove('hidden');
+  }
+
+  function closeRbacPermissionModal() {
+    document.getElementById('rbacPermissionModal').classList.add('hidden');
+  }
+
+  async function submitRbacPermissionForm(e) {
+    e.preventDefault();
+    const id = document.getElementById('rbacPermId').value;
+    const initialRoles = Array.from(document.querySelectorAll('.rbac-init-role:checked')).map(el => el.value);
+    const payload = {
+      key: document.getElementById('rbacPermKey').value.trim().toLowerCase(),
+      label: document.getElementById('rbacPermLabel').value.trim(),
+      module: document.getElementById('rbacPermModule').value.trim() || 'Aturan UI Kustom',
+      type: document.getElementById('rbacPermType').value,
+      ui_selectors: document.getElementById('rbacPermSelectors').value.trim(),
+      route_pattern: document.getElementById('rbacPermRoute').value.trim(),
+      description: document.getElementById('rbacPermDesc').value.trim(),
+      initial_roles: initialRoles,
+    };
+
+    const url = id ? `/rbac/permissions/${encodeURIComponent(id)}/update` : '/rbac/permissions';
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfRbac() },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        RBAC_STATE.roles = data.data.roles;
+        RBAC_STATE.permissions = data.data.permissions;
+        RBAC_STATE.matrix = data.data.matrix;
+        populateRbacFilterOptions();
+        renderRbacMatrix();
+        closeRbacPermissionModal();
+        if (typeof showToast === 'function') showToast(data.message, 'success');
+      } else {
+        if (typeof showToast === 'function') showToast(data.message || 'Gagal menyimpan aturan.', 'error');
+      }
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    }
+  }
+
+  async function deleteCustomRbacPermission(id, label) {
+    if (!confirm(`Hapus aturan kustom "${label}"?`)) return;
+    try {
+      const res = await fetch(`/rbac/permissions/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfRbac() },
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        RBAC_STATE.roles = data.data.roles;
+        RBAC_STATE.permissions = data.data.permissions;
+        RBAC_STATE.matrix = data.data.matrix;
+        populateRbacFilterOptions();
+        renderRbacMatrix();
+        if (typeof showToast === 'function') showToast(data.message, 'success');
+      } else {
+        if (typeof showToast === 'function') showToast(data.message || 'Gagal menghapus aturan.', 'error');
+      }
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const keyInput = document.getElementById('rbacPermKey');
+    if (keyInput) keyInput.addEventListener('input', () => { PERM_KEY_TOUCHED = true; });
+    populateRbacFilterOptions();
+    renderRbacMatrix();
+  });
+</script>
+</body>
+</html>

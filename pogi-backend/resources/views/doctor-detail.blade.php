@@ -100,11 +100,11 @@
                 <span class="material-symbols-outlined text-[15px] text-sky-600">assignment_ind</span>
                 <span>PIC:</span>
                 <span id="doctorAssignedTo" class="font-bold text-sky-950">{{ $doctor->assigned_pic_name ?? 'Belum Ditentukan' }}</span>
-                @if(Auth::user()?->role === 'SUPER_ADMIN')
-                <button type="button" onclick="openChangePicModal()" class="ml-1 text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer inline-flex items-center gap-0.5" title="Ubah PIC Admin Pendamping">
+                @rbac('btn.doctors.pic_assign')
+                <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="ml-1 text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer inline-flex items-center gap-0.5" title="Ubah PIC Admin Pendamping">
                   <span class="material-symbols-outlined text-[12px]">swap_horiz</span> Ganti PIC
                 </button>
-                @endif
+                @endrbac
               </div>
             </div>
             <h1 id="doctorName" class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">{{ $doctor->full_name ?? 'Detail Dokter' }}</h1>
@@ -129,8 +129,7 @@
               }
             }
             $isDocComp = ($doctor->status ?? '') === 'COMPLETE' || ($doctor->status ?? '') === 'Complete';
-            $ssrRoleStr = auth()->check() ? strtoupper(auth()->user()->role instanceof \BackedEnum ? auth()->user()->role->value : (string) auth()->user()->role) : '';
-            $canOperateDocDetail = in_array($ssrRoleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
+            $canOperateDocDetail = \App\Support\Rbac::can('btn.doctor_detail.verify_credits');
           @endphp
           @if(!$canOperateDocDetail)
             <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
@@ -143,7 +142,7 @@
               <span>Seluruh Kredit Terverifikasi</span>
             </div>
           @elseif($pendingCredits > 0 && !$hasMissingDocs)
-            <button type="button" onclick="approveDoctorCredits()"
+            <button type="button" data-rbac="btn.doctor_detail.verify_credits" onclick="approveDoctorCredits()"
               class="w-full md:w-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational cursor-pointer"
               title="Validasi kesesuaian dokumen & verifikasi kredit SKP dokter">
               <span class="material-symbols-outlined text-base">verified</span>
@@ -190,11 +189,11 @@
               <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>Admin POGI
             </div>
           </div>
-          @if(Auth::user()?->role === 'SUPER_ADMIN')
-          <button type="button" onclick="openChangePicModal()" class="mt-2 text-left text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1">
+          @rbac('btn.doctors.pic_assign')
+          <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="mt-2 text-left text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1">
             <span class="material-symbols-outlined text-[13px]">swap_horiz</span> Alihkan PIC
           </button>
-          @endif
+          @endrbac
         </div>
       </div>
 
@@ -232,11 +231,8 @@
       @php
         $consentItem = $kemenkesConsent ?? null;
         $consentIsActive = !empty($hasActiveConsent);
-        $canSendConsentInvite = in_array(
-          strtoupper((string) (Auth::user()?->role instanceof \App\Domain\Entities\SystemRole ? Auth::user()->role->value : (Auth::user()?->role ?? ''))),
-          ['SUPER_ADMIN', 'ADMIN_POGI'],
-          true
-        );
+        $canSendConsentInvite = \App\Support\Rbac::can('btn.doctors.consent_invite');
+        $canVerifyConsent = \App\Support\Rbac::can('btn.doctor_detail.verify_consent');
         $adminVerifStatus = strtoupper((string) ($consentItem->admin_verification_status ?? 'PENDING_REVIEW'));
       @endphp
       <div class="p-4 rounded-2xl border {{ $consentIsActive ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/50 border-amber-200' }} space-y-3 text-xs">
@@ -305,11 +301,11 @@
               <button type="button" onclick="openDoctorConsentPreviewModal()"
                 class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
                 <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
-                <span>{{ $canSendConsentInvite ? 'Pratinjau & Verifikasi PDF' : 'Pratinjau PDF Surat' }}</span>
+                <span>{{ $canVerifyConsent ? 'Pratinjau & Verifikasi PDF' : 'Pratinjau PDF Surat' }}</span>
               </button>
             @endif
             @if($canSendConsentInvite)
-              <button type="button" id="btnSendConsentInviteWa" onclick="generateAndSendConsentInvite('{{ $doctor->id }}')"
+              <button type="button" data-rbac="btn.doctors.consent_invite" id="btnSendConsentInviteWa" onclick="generateAndSendConsentInvite('{{ $doctor->id }}')"
                 class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
                 <span class="material-symbols-outlined text-sm">chat</span>
                 <span>{{ $consentIsActive ? 'Kirim Ulang Tautan TTD WA' : 'Kirim Tautan TTD via WA' }}</span>
@@ -650,14 +646,12 @@
       <!-- PANE 2: REPOSITORI BERKAS CLOUD (OBJECT STORAGE PER ANGGOTA) -->
       <div id="pane-repository" class="space-y-4 hidden">
         @php
-          $uRoleRaw = Auth::user()?->role;
-          $uRoleStr = $uRoleRaw instanceof \App\Domain\Entities\SystemRole ? $uRoleRaw->value : strtoupper((string) ($uRoleRaw ?? ''));
-          $canUploadDocs = in_array($uRoleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
+          $canUploadDocs = \App\Support\Rbac::can('btn.doctor_detail.upload_doc');
         @endphp
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
           <div id="repoFilterSummaryCount" class="text-xs font-semibold text-slate-600"></div>
           @if($canUploadDocs)
-          <button type="button" onclick="openUploadDoctorDocModal()"
+          <button type="button" data-rbac="btn.doctor_detail.upload_doc" onclick="openUploadDoctorDocModal()"
             class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs rbac-write cursor-pointer active:scale-95">
             <span class="material-symbols-outlined text-base">upload_file</span>
             <span>Unggah Berkas Baru</span>
@@ -1007,8 +1001,8 @@
           <iframe id="consentPdfPreviewFrame" class="w-full h-[52vh] sm:h-[58vh] bg-slate-100" title="Pratinjau PDF Surat Pernyataan"></iframe>
         </div>
 
-        @if(!empty($canSendConsentInvite) && !empty($consentIsActive))
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+        @if(!empty($canVerifyConsent) && !empty($consentIsActive))
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3" data-rbac="btn.doctor_detail.verify_consent">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="text-xs font-extrabold text-slate-800">Konfirmasi Pemeriksaan Dokumen oleh Admin POGI</div>
               <div class="text-[11px] text-slate-500">Pastikan nama, ID kepesertaan, dan tanda tangan dokter pada pratinjau PDF sudah sesuai.</div>
@@ -1364,10 +1358,13 @@
         }
       }
 
-      // Update Action Buttons Container (Verifikasi Kredit / Status Terverifikasi / RBAC Mode 5 Role)
+      // Update Action Buttons Container (Dynamic RBAC Matrix)
       const actionContainer = document.getElementById("doctorActionButtonsContainer");
       if (actionContainer) {
         const rawRole = (currentUser && currentUser.role) ? currentUser.role.toUpperCase() : 'SUPER_ADMIN';
+        const canVerifyCredits = (typeof window.rbacCan === 'function')
+          ? window.rbacCan('btn.doctor_detail.verify_credits')
+          : (rawRole === 'SUPER_ADMIN' || rawRole === 'ADMIN_POGI');
 
         if (isComplete) {
           // Status Complete: Seluruh berkas dan 160 SKP sudah terverifikasi
@@ -1377,24 +1374,37 @@
               <span>Seluruh Kredit Terverifikasi</span>
             </div>
           `;
-        } else if (rawRole === 'DOKTER' || rawRole === 'USER/DOKTER' || rawRole === 'USER') {
-          // 5. User/Dokter: Mode Lihat Portofolio (Aksi tulis hanya pada Surat Pernyataan & Kredensial Kemenkes)
+        } else if (canVerifyCredits) {
+          if (docPending > 0 && !hasMissing) {
+            actionContainer.innerHTML = `
+              <button type="button" data-rbac="btn.doctor_detail.verify_credits" onclick="approveDoctorCredits()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer rbac-operational" title="Validasi kesesuaian dokumen & verifikasi kredit SKP dokter">
+                <span class="material-symbols-outlined text-base">verified</span>
+                <span>Verifikasi Kredit (+${docPending.toFixed(1)} SKP)</span>
+              </button>
+            `;
+          } else if (docPending > 0 && hasMissing) {
+            actionContainer.innerHTML = `
+              <button type="button" data-rbac="btn.doctor_detail.verify_credits" onclick="showMissingDocsAlert()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer" title="Dokumen wajib KMK belum lengkap (${missingCount} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.">
+                <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
+                <span>Berkas Wajib Belum Lengkap (+${docPending.toFixed(1)} SKP)</span>
+              </button>
+            `;
+          } else {
+            actionContainer.innerHTML = `
+              <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center gap-1.5 shadow-2xs">
+                <span class="material-symbols-outlined text-base text-slate-400">task_alt</span>
+                <span>Tidak Ada Kredit Pending</span>
+              </div>
+            `;
+          }
+        } else if (rawRole === 'DOKTER' || rawRole === 'USER_DOKTER' || rawRole === 'USER/DOKTER' || rawRole === 'USER') {
           actionContainer.innerHTML = `
             <span class="px-3.5 py-2 rounded-xl bg-teal-50 text-[#0f8b85] border border-teal-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
               <span class="material-symbols-outlined text-base text-[#16b3ac]">visibility</span>
               <span>Portofolio SKP Anda (Mode Lihat)</span>
             </span>
           `;
-        } else if (rawRole === 'ADMIN_PUSAT' || rawRole === 'ADMIN PUSAT') {
-          // 2. Admin Pusat: Memantau setiap aktifitas dan performance dari Admin POGI (Audit/Monitoring Mode)
-          actionContainer.innerHTML = `
-            <span class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-900 border border-indigo-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
-              <span class="material-symbols-outlined text-base text-indigo-600">monitoring</span>
-              <span>Mode Monitoring Audit Pusat</span>
-            </span>
-          `;
         } else if (rawRole === 'ADMIN_CABANG' || rawRole === 'ADMIN CABANG') {
-          // 4. Admin Cabang: Monitoring cabang wilayah sendiri (Hanya-Lihat)
           const userBranch = (currentUser.branch || '').toLowerCase().trim();
           const docBranch = (doc.province || '').toLowerCase().trim();
           const isSameBranch = !userBranch || userBranch === 'nasional' || (docBranch && docBranch === userBranch);
@@ -1415,29 +1425,12 @@
             `;
           }
         } else {
-          // 1. Super Admin & 3. Admin POGI: Melakukan kesesuaian dokumen & verifikasi kredit dokter PJ / nasional
-          if (docPending > 0 && !hasMissing) {
-            actionContainer.innerHTML = `
-              <button type="button" onclick="approveDoctorCredits()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer rbac-operational" title="Validasi kesesuaian dokumen & verifikasi kredit SKP dokter">
-                <span class="material-symbols-outlined text-base">verified</span>
-                <span>Verifikasi Kredit (+${docPending.toFixed(1)} SKP)</span>
-              </button>
-            `;
-          } else if (docPending > 0 && hasMissing) {
-            actionContainer.innerHTML = `
-              <button type="button" onclick="showMissingDocsAlert()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer" title="Dokumen wajib KMK belum lengkap (${missingCount} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.">
-                <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
-                <span>Berkas Wajib Belum Lengkap (+${docPending.toFixed(1)} SKP)</span>
-              </button>
-            `;
-          } else {
-            actionContainer.innerHTML = `
-              <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center gap-1.5 shadow-2xs">
-                <span class="material-symbols-outlined text-base text-slate-400">task_alt</span>
-                <span>Tidak Ada Kredit Pending</span>
-              </div>
-            `;
-          }
+          actionContainer.innerHTML = `
+            <span class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-900 border border-indigo-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+              <span class="material-symbols-outlined text-base text-indigo-600">monitoring</span>
+              <span>Mode Monitoring (Hanya-Lihat)</span>
+            </span>
+          `;
         }
       }
 
@@ -1852,9 +1845,7 @@
       }
 
       @php
-        $evUploadRoleRaw = Auth::user()?->role;
-        $evUploadRoleStr = $evUploadRoleRaw instanceof \App\Domain\Entities\SystemRole ? $evUploadRoleRaw->value : strtoupper((string) ($evUploadRoleRaw ?? ''));
-        $canUploadEventDoc = in_array($evUploadRoleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
+        $canUploadEventDoc = \App\Support\Rbac::can('btn.doctor_detail.upload_doc');
       @endphp
       const CAN_UPLOAD_EVENT_DOC = @json($canUploadEventDoc);
 
@@ -2050,9 +2041,7 @@
       const repoTbody = document.getElementById('doctorDocumentsTableBody');
       const repoMobileList = document.getElementById('doctorDocumentsMobileList');
       @php
-        $repoEditRoleRaw = Auth::user()?->role;
-        $repoEditRoleStr = $repoEditRoleRaw instanceof \App\Domain\Entities\SystemRole ? $repoEditRoleRaw->value : strtoupper((string) ($repoEditRoleRaw ?? ''));
-        $canEditDocStatus = in_array($repoEditRoleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
+        $canEditDocStatus = \App\Support\Rbac::can('btn.doctor_detail.doc_status');
       @endphp
       const CAN_EDIT_DOC_STATUS = @json($canEditDocStatus);
 

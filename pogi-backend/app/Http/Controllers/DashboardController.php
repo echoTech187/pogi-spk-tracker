@@ -299,6 +299,13 @@ class DashboardController extends Controller
      */
     public function sendFollowUp(Request $request): JsonResponse
     {
+        if (!\App\Support\Rbac::can(['btn.dashboard.follow_up', 'btn.doctors.wa_blast', 'btn.doctors.send_reminder'], $request->user())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak: Peran Anda tidak memiliki izin mengirim pengingat pada Matriks RBAC.',
+            ], 403);
+        }
+
         $validated = $request->validate([
             'target' => 'required|string',
             'doctor_id' => 'nullable|string',

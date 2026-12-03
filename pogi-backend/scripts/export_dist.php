@@ -64,6 +64,7 @@ $pages = [
     'reports' => [App\Http\Controllers\ReportController::class, 'index'],
     'admin-performance' => [App\Http\Controllers\AdminPerformanceController::class, 'index'],
     'manage' => [App\Http\Controllers\ManageController::class, 'index'],
+    'rbac' => [App\Http\Controllers\RbacController::class, 'index'],
     'profile' => [App\Http\Controllers\ProfileController::class, 'index'],
 ];
 

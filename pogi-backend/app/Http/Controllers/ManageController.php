@@ -24,25 +24,25 @@ class ManageController extends Controller
     {
         $data = $this->manageRepo->getAllMasterData();
         $user = Auth::user();
-        $roleVal = $user?->role instanceof \App\Domain\Entities\SystemRole
-            ? $user->role->value
-            : strtoupper((string) ($user?->role ?? ''));
-        $data['canMutateMasterData'] = $roleVal === 'SUPER_ADMIN';
+        $data['canCreateMaster'] = \App\Support\Rbac::can('btn.manage.create', $user);
+        $data['canImportMaster'] = \App\Support\Rbac::can('btn.manage.import', $user);
+        $data['canEditMaster'] = \App\Support\Rbac::can('btn.manage.edit', $user);
+        $data['canDeleteMaster'] = \App\Support\Rbac::can('btn.manage.delete', $user);
+        $data['canExportMaster'] = \App\Support\Rbac::can('btn.manage.export', $user);
+        $data['canSaveSettings'] = \App\Support\Rbac::can('btn.manage.settings_save', $user);
+        $data['canMutateMasterData'] = $data['canCreateMaster'] || $data['canImportMaster'] || $data['canEditMaster'] || $data['canDeleteMaster'];
+        $data['rbacRoles'] = app(\App\Application\Services\RbacService::class)->getMatrix()['roles'] ?? [];
 
         return view('manage', $data);
     }
 
-    private function denyUnlessSuperAdmin(): ?JsonResponse
+    private function denyUnlessPermission(string|array $permissions): ?JsonResponse
     {
         $user = Auth::user();
-        $roleVal = $user?->role instanceof \App\Domain\Entities\SystemRole
-            ? $user->role->value
-            : strtoupper((string) ($user?->role ?? ''));
-
-        if ($roleVal !== 'SUPER_ADMIN') {
+        if (!$user || !\App\Support\Rbac::can($permissions, $user)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akses ditolak. Akun Anda berada pada mode hanya-lihat (view-only).',
+                'message' => 'Akses ditolak. Peran Anda tidak memiliki hak akses untuk tindakan ini pada Matriks RBAC.',
             ], 403);
         }
 
@@ -54,7 +54,7 @@ class ManageController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        if ($denied = $this->denyUnlessSuperAdmin()) {
+        if ($denied = $this->denyUnlessPermission(['btn.manage.create', 'btn.doctors.add'])) {
             return $denied;
         }
         try {
@@ -89,7 +89,7 @@ class ManageController extends Controller
      */
     public function import(Request $request): JsonResponse
     {
-        if ($denied = $this->denyUnlessSuperAdmin()) {
+        if ($denied = $this->denyUnlessPermission('btn.manage.import')) {
             return $denied;
         }
         $validated = $request->validate([
@@ -257,7 +257,7 @@ class ManageController extends Controller
      */
     public function updateUserStatus(Request $request, string $id): JsonResponse
     {
-        if ($denied = $this->denyUnlessSuperAdmin()) {
+        if ($denied = $this->denyUnlessPermission('btn.manage.edit')) {
             return $denied;
         }
         $v = $request->validate([
@@ -280,7 +280,7 @@ class ManageController extends Controller
      */
     public function update(Request $request, string $type, string $id): JsonResponse
     {
-        if ($denied = $this->denyUnlessSuperAdmin()) {
+        if ($denied = $this->denyUnlessPermission('btn.manage.edit')) {
             return $denied;
         }
         try {
@@ -314,7 +314,7 @@ class ManageController extends Controller
      */
     public function destroy(Request $request, string $type, string $id): JsonResponse
     {
-        if ($denied = $this->denyUnlessSuperAdmin()) {
+        if ($denied = $this->denyUnlessPermission('btn.manage.delete')) {
             return $denied;
         }
         try {
@@ -539,7 +539,7 @@ class ManageController extends Controller
      */
     public function updateSettings(Request $request): JsonResponse
     {
-        if ($denied = $this->denyUnlessSuperAdmin()) {
+        if ($denied = $this->denyUnlessPermission('btn.manage.settings_save')) {
             return $denied;
         }
         $validated = $request->validate([

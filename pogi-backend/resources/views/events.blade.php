@@ -311,6 +311,42 @@
       return { badgeColor: 'bg-sky-100 text-sky-800 border-sky-200', typeLabel: 'Pelayanan' };
     }
 
+    @rbac('btn.events.register')
+    const CAN_REGISTER_EVENT = true;
+    const EVENT_REGISTER_LABEL = 'Daftar Kegiatan';
+    async function registerForEvent(eventId, btn) {
+      if (!eventId) return;
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">progress_activity</span><span>Mendaftar...</span>';
+      }
+      try {
+        const res = await fetch('/events/' + encodeURIComponent(eventId) + '/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          const ev = (LIVE_SERVER_EVENTS || []).find(x => String(x.id) === String(eventId));
+          if (ev) ev.registrationStatus = data.status || 'NOT_SUBMITTED';
+          renderEventsGrid(false);
+          if (typeof showToast === 'function') showToast(data.message || 'Pendaftaran dicatat!', 'success');
+        } else {
+          if (typeof showToast === 'function') showToast(data.message || 'Gagal mendaftar.', 'error');
+          if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+        }
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+      }
+    }
+    @else
+    const CAN_REGISTER_EVENT = false;
+    const EVENT_REGISTER_LABEL = 'Katalog Aktif (Hanya-Lihat)';
+    @endrbac
+
     document.addEventListener('DOMContentLoaded', () => {
       renderEventsGrid();
     });
@@ -375,12 +411,9 @@
             const creditsVal = e.creditsDisplay || (e.credits ? e.credits.toString().replace('.', ',') : '1');
             const regStatus = (e.registrationStatus || '').toUpperCase();
 
-            let actionHtml = `
-              <div class="w-full py-2 px-3 rounded-xl bg-teal-50/70 border border-teal-200/80 text-[#0f8b85] text-xs font-bold flex items-center justify-center gap-1.5">
-                <span class="material-symbols-outlined text-sm">visibility</span>
-                <span>Katalog Aktif (Hanya-Lihat)</span>
-              </div>
-            `;
+            let actionHtml = CAN_REGISTER_EVENT
+              ? `<button type="button" data-rbac="btn.events.register" onclick="registerForEvent('${escapeEvHtml(e.id)}', this)" class="w-full py-2 px-3 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer"><span class="material-symbols-outlined text-sm">how_to_reg</span><span>${EVENT_REGISTER_LABEL}</span></button>`
+              : `<div class="w-full py-2 px-3 rounded-xl bg-teal-50/70 border border-teal-200/80 text-[#0f8b85] text-xs font-bold flex items-center justify-center gap-1.5"><span class="material-symbols-outlined text-sm">visibility</span><span>${EVENT_REGISTER_LABEL}</span></div>`;
 
             if (regStatus === 'DONE') {
               actionHtml = `
@@ -475,10 +508,10 @@
                   <p class="text-xs text-slate-500 leading-relaxed">
                     Tidak ditemukan kegiatan ilmiah atau event terakreditasi pada kriteria pencarian dan subbidang ini.
                   </p>
-                  <a href="/manage?tab=event" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
+                  ${(window.rbacCan ? window.rbacCan('btn.events.manage_shortcut') : false) ? `<a href="/manage?tab=event" data-rbac="btn.events.manage_shortcut" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
                     <span class="material-symbols-outlined text-sm">add_circle</span>
                     <span>Kelola Master Event SKP</span>
-                  </a>
+                  </a>` : ''}
                 </div>
               </td>
             </tr>
@@ -493,10 +526,10 @@
                 </div>
                 <div class="font-bold text-xs text-slate-800">Tidak Ada Kegiatan SKP</div>
                 <p class="text-[11px] text-slate-500">Tidak ada kegiatan yang ditemukan pada subbidang ini.</p>
-                <a href="/manage?tab=event" class="mt-1 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1 shadow-2xs cursor-pointer rbac-write">
+                ${(window.rbacCan ? window.rbacCan('btn.events.manage_shortcut') : false) ? `<a href="/manage?tab=event" data-rbac="btn.events.manage_shortcut" class="mt-1 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1 shadow-2xs cursor-pointer rbac-write">
                   <span class="material-symbols-outlined text-xs">add_circle</span>
                   <span>Kelola Event</span>
-                </a>
+                </a>` : ''}
               </div>
             </div>
           `;

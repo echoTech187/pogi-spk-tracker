@@ -21,12 +21,12 @@
 
       <!-- Quick Action Buttons -->
       <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
-        @if(Auth::user()?->role === 'SUPER_ADMIN')
-        <button type="button" onclick="openWorkloadRebalanceModal()" class="w-full sm:w-auto px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs rbac-operational cursor-pointer active:scale-95">
+        @rbac('btn.performance.rebalance')
+        <button type="button" data-rbac="btn.performance.rebalance" onclick="openWorkloadRebalanceModal()" class="w-full sm:w-auto px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs rbac-operational cursor-pointer active:scale-95">
           <span class="material-symbols-outlined text-sm text-emerald-400">tune</span>
           <span class="truncate">Redistribusi Manual</span>
         </button>
-        @endif
+        @endrbac
         <button type="button" onclick="exportKpiReport()" class="w-full sm:w-auto px-3 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:scale-95">
           <span class="material-symbols-outlined text-sm">download</span>
           <span class="truncate">Ekspor Rekap KPI</span>
@@ -152,12 +152,12 @@
           </div>
         </div>
 
-        @if(Auth::user()?->role === 'SUPER_ADMIN')
-        <button type="button" onclick="openAutoBalanceModal()" class="w-full mt-4 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] text-xs font-bold transition flex items-center justify-center gap-1.5 border border-emerald-200 rbac-operational cursor-pointer shadow-2xs">
+        @rbac('btn.performance.rebalance')
+        <button type="button" data-rbac="btn.performance.rebalance" onclick="openAutoBalanceModal()" class="w-full mt-4 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] text-xs font-bold transition flex items-center justify-center gap-1.5 border border-emerald-200 rbac-operational cursor-pointer shadow-2xs">
           <span class="material-symbols-outlined text-sm">auto_fix_high</span>
           <span class="truncate">Auto-Balance &amp; Rekomendasi Kuota</span>
         </button>
-        @endif
+        @endrbac
       </div>
     </div>
 

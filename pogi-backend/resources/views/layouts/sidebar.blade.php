@@ -32,26 +32,36 @@
         PORTAL MANDIRI DOKTER
       </div>
       <nav class="space-y-1">
-        <a href="{{ route('doctor.portal.overview') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/skp*') || Request::is('doctor-detail*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+        @rbac('menu.portal_skp')
+        <a href="{{ route('doctor.portal.overview') }}" data-rbac="menu.portal_skp" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/skp*') || Request::is('doctor-detail*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">assignment</span>
           <span>Ringkasan SKP Saya</span>
         </a>
-        <a href="{{ route('doctor.portal.documents') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/documents*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+        @endrbac
+        @rbac('menu.portal_documents')
+        <a href="{{ route('doctor.portal.documents') }}" data-rbac="menu.portal_documents" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/documents*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">folder_open</span>
           <span>Berkas &amp; Bukti SKP</span>
         </a>
-        <a href="{{ route('doctor.portal.deficits') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/deficits*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+        @endrbac
+        @rbac('menu.portal_deficits')
+        <a href="{{ route('doctor.portal.deficits') }}" data-rbac="menu.portal_deficits" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/deficits*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">fact_check</span>
           <span>Detektor Kekurangan</span>
         </a>
-        <a href="{{ route('doctor.portal.consent') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/consent*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+        @endrbac
+        @rbac('menu.portal_consent')
+        <a href="{{ route('doctor.portal.consent') }}" data-rbac="menu.portal_consent" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/consent*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">draw</span>
           <span>Surat Akses Kemenkes</span>
         </a>
-        <a href="{{ url('/events') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('events*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+        @endrbac
+        @rbac('menu.events')
+        <a href="{{ url('/events') }}" data-rbac="menu.events" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('events*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">event</span>
           <span>Kegiatan Ilmiah (SKP)</span>
         </a>
+        @endrbac
         <a href="{{ url('/profile') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('profile*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">manage_accounts</span>
           <span>Profil &amp; Akun Saya</span>
@@ -89,52 +99,54 @@
         PEMANTAUAN NASIONAL
       </div>
       <nav class="space-y-1">
-        @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT', 'ADMIN_POGI','ADMIN_CABANG']))
-        <a href="{{ url('/dashboard') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ Request::is('dashboard') || Request::is('/') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+        @rbac('menu.dashboard')
+        <a href="{{ url('/dashboard') }}" data-rbac="menu.dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ Request::is('dashboard') || Request::is('/') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">dashboard</span>
           <span>Beranda</span>
         </a>
-        @endif
-        @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT']))
-        <a href="{{ url('/admin-performance') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('admin-performance*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+        @endrbac
+        @rbac('menu.admin_performance')
+        <a href="{{ url('/admin-performance') }}" data-rbac="menu.admin_performance" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('admin-performance*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">speed</span>
           <span>Kinerja Pengelola</span>
         </a>
-        @endif
-        @if(in_array($currentRole, ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_CABANG', 'ADMIN_POGI']))
-        <a href="{{ url('/doctors') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('doctors*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+        @endrbac
+        @rbac('menu.doctors')
+        <a href="{{ url('/doctors') }}" data-rbac="menu.doctors" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('doctors*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">stethoscope</span>
           <span>Anggota POGI</span>
         </a>
-        <a href="{{ url('/sip') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('sip*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+        @endrbac
+        @rbac('menu.sip')
+        <a href="{{ url('/sip') }}" data-rbac="menu.sip" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('sip*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">verified_user</span>
           <span>Pengurusan SIP</span>
         </a>
-        @endif
-        @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT','ADMIN_POGI']))
-        <a href="{{ url('/provinces') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('provinces*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+        @endrbac
+        @rbac('menu.provinces')
+        <a href="{{ url('/provinces') }}" data-rbac="menu.provinces" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('provinces*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">map</span>
           <span>Cabang &amp; Provinsi</span>
         </a>
-        @endif
-        @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT','ADMIN_POGI','ADMIN_CABANG']))
-        <a href="{{ url('/events') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('events*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+        @endrbac
+        @rbac('menu.events')
+        <a href="{{ url('/events') }}" data-rbac="menu.events" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('events*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">event</span>
           <span>Kegiatan Ilmiah</span>
         </a>
-        @endif
-        @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT']))
-        <a href="{{ url('/activity') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('activity*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+        @endrbac
+        @rbac('menu.activity')
+        <a href="{{ url('/activity') }}" data-rbac="menu.activity" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('activity*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">history</span>
           <span>Riwayat Aktivitas</span>
         </a>
-        @endif
-        @if(in_array($currentRole, ['SUPER_ADMIN','ADMIN_PUSAT']))
-        <a href="{{ url('/reports') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('reports*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+        @endrbac
+        @rbac('menu.reports')
+        <a href="{{ url('/reports') }}" data-rbac="menu.reports" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ Request::is('reports*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">bar_chart</span>
           <span>Laporan</span>
         </a>
-        @endif
+        @endrbac
         <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
           title="Buka dokumen resmi KMK No. HK.01.07/MENKES/1111/2026 (Tab Baru)"
           class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-[#16b3ac] hover:bg-emerald-50/60">
@@ -147,36 +159,54 @@
       </nav>
     </div>
 
-    @if(in_array($currentRole, ['SUPER_ADMIN', 'ADMIN_PUSAT']))
-    <div>
+    @if(\App\Support\Rbac::can(['menu.manage', 'menu.manage.doctor', 'menu.manage.institution', 'menu.manage.event', 'menu.manage.category', 'menu.manage.user', 'menu.manage.settings', 'menu.rbac']))
+    <div data-rbac="menu.manage|menu.rbac">
       <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
         KELOLA DATA INDUK
       </div>
       <nav class="space-y-1">
-        <a href="{{ url('/manage?tab=doctor') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        @if(\App\Support\Rbac::can('menu.manage.doctor'))
+        <a href="{{ url('/manage?tab=doctor') }}" data-rbac="menu.manage.doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">person</span>
           <span>Data Dokter</span>
         </a>
-        <a href="{{ url('/manage?tab=institution') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        @endif
+        @if(\App\Support\Rbac::can('menu.manage.institution'))
+        <a href="{{ url('/manage?tab=institution') }}" data-rbac="menu.manage.institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">domain</span>
           <span>Fasilitas Kesehatan</span>
         </a>
-        <a href="{{ url('/manage?tab=event') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        @endif
+        @if(\App\Support\Rbac::can('menu.manage.event'))
+        <a href="{{ url('/manage?tab=event') }}" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">calendar_month</span>
           <span>Kegiatan SKP</span>
         </a>
-        <a href="{{ url('/manage?tab=category') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        @endif
+        @if(\App\Support\Rbac::can('menu.manage.category'))
+        <a href="{{ url('/manage?tab=category') }}" data-rbac="menu.manage.category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">category</span>
           <span>Kategori Kegiatan</span>
         </a>
-        <a href="{{ url('/manage?tab=user') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        @endif
+        @if(\App\Support\Rbac::can('menu.manage.user'))
+        <a href="{{ url('/manage?tab=user') }}" data-rbac="menu.manage.user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
           <span>Pengguna &amp; Wewenang</span>
         </a>
-        <a href="{{ url('/manage?tab=settings') }}" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        @endif
+        @if(\App\Support\Rbac::can('menu.manage.settings'))
+        <a href="{{ url('/manage?tab=settings') }}" data-rbac="menu.manage.settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">tune</span>
           <span>Regulasi Kredit SKP</span>
         </a>
+        @endif
+        @rbac('menu.rbac')
+        <a href="{{ url('/rbac') }}" data-rbac="menu.rbac" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ Request::is('rbac*') ? 'bg-[#16b3ac] text-white shadow-xs' : 'text-purple-700 hover:text-purple-900 hover:bg-purple-50' }}">
+          <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+          <span>Manajemen RBAC</span>
+        </a>
+        @endrbac
       </nav>
     </div>
     @endif

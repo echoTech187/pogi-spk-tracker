@@ -14,6 +14,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->alias([
             'role'         => \App\Http\Middleware\RequireRole::class,
+            'perm'         => \App\Http\Middleware\RequirePermission::class,
             'branch.scope' => \App\Http\Middleware\EnsureBranchAccess::class,
             'active'       => \App\Http\Middleware\ActiveUserOnly::class,
         ]);

@@ -3,8 +3,13 @@
 @section('title', 'POGI SKP Tracker - Dashboard Pemantauan SKP Nasional')
 @section('content')
 @php
-  $manageRoleStr = auth()->check() ? strtoupper(auth()->user()->role instanceof \BackedEnum ? auth()->user()->role->value : (string) auth()->user()->role) : '';
-  $canMutateMaster = $canMutateMasterData ?? ($manageRoleStr === 'SUPER_ADMIN');
+  $canCreateMaster = $canCreateMaster ?? \App\Support\Rbac::can('btn.manage.create');
+  $canImportMaster = $canImportMaster ?? \App\Support\Rbac::can('btn.manage.import');
+  $canEditMaster   = $canEditMaster ?? \App\Support\Rbac::can('btn.manage.edit');
+  $canDeleteMaster = $canDeleteMaster ?? \App\Support\Rbac::can('btn.manage.delete');
+  $canExportMaster = $canExportMaster ?? \App\Support\Rbac::can('btn.manage.export');
+  $canSaveSettings = $canSaveSettings ?? \App\Support\Rbac::can('btn.manage.settings_save');
+  $canMutateMaster = $canMutateMasterData ?? ($canCreateMaster || $canImportMaster || $canEditMaster || $canDeleteMaster);
 @endphp
 
   <!-- Main Body -->
@@ -138,18 +143,20 @@
             <button type="button" onclick="resetManageDoctorFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
           </div>
           <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
-            @if($canMutateMaster)
-            <button type="button" onclick="openManageImportModal('doctor')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Dokter dari File Excel">
+            @if($canImportMaster)
+            <button type="button" data-rbac="btn.manage.import" onclick="openManageImportModal('doctor')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Dokter dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
               <span>Import</span>
             </button>
             @endif
-            <button type="button" onclick="exportManageTabExcel('doctor')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer" title="Export Data Dokter ke File Excel (.xlsx)">
+            @if($canExportMaster)
+            <button type="button" data-rbac="btn.manage.export" onclick="exportManageTabExcel('doctor')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer" title="Export Data Dokter ke File Excel (.xlsx)">
               <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
               <span>Export</span>
             </button>
-            @if($canMutateMaster)
-            <button type="button" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+            @endif
+            @if($canCreateMaster)
+            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">person_add</span>
               <span>Tambah Dokter</span>
             </button>
@@ -270,18 +277,20 @@
             <button type="button" onclick="resetManageInstFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
           </div>
           <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
-            @if($canMutateMaster)
-            <button type="button" onclick="openManageImportModal('institution')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data RS / Faskes dari File Excel">
+            @if($canImportMaster)
+            <button type="button" data-rbac="btn.manage.import" onclick="openManageImportModal('institution')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data RS / Faskes dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
               <span>Import</span>
             </button>
             @endif
-            <button type="button" onclick="exportManageTabExcel('institution')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer" title="Export Data RS / Faskes ke File Excel (.xlsx)">
+            @if($canExportMaster)
+            <button type="button" data-rbac="btn.manage.export" onclick="exportManageTabExcel('institution')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer" title="Export Data RS / Faskes ke File Excel (.xlsx)">
               <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
               <span>Export</span>
             </button>
-            @if($canMutateMaster)
-            <button type="button" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+            @endif
+            @if($canCreateMaster)
+            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">domain_add</span>
               <span>Tambah Institusi</span>
             </button>
@@ -361,18 +370,20 @@
             <button type="button" onclick="resetManageEventFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
           </div>
           <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
-            @if($canMutateMaster)
-            <button type="button" onclick="openManageImportModal('event')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Event SKP dari File Excel">
+            @if($canImportMaster)
+            <button type="button" data-rbac="btn.manage.import" onclick="openManageImportModal('event')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Event SKP dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
               <span>Import</span>
             </button>
             @endif
-            <button type="button" onclick="exportManageTabExcel('event')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer" title="Export Data Event SKP ke File Excel (.xlsx)">
+            @if($canExportMaster)
+            <button type="button" data-rbac="btn.manage.export" onclick="exportManageTabExcel('event')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer" title="Export Data Event SKP ke File Excel (.xlsx)">
               <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
               <span>Export</span>
             </button>
-            @if($canMutateMaster)
-            <button type="button" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+            @endif
+            @if($canCreateMaster)
+            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">add_circle</span>
               <span>Tambah Event SKP</span>
             </button>
@@ -452,18 +463,20 @@
             <button type="button" onclick="resetManageCatFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
           </div>
           <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
-            @if($canMutateMaster)
-            <button type="button" onclick="openManageImportModal('category')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Kategori dari File Excel">
+            @if($canImportMaster)
+            <button type="button" data-rbac="btn.manage.import" onclick="openManageImportModal('category')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Kategori dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
               <span>Import</span>
             </button>
             @endif
-            <button type="button" onclick="exportManageTabExcel('category')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer" title="Export Data Kategori ke File Excel (.xlsx)">
+            @if($canExportMaster)
+            <button type="button" data-rbac="btn.manage.export" onclick="exportManageTabExcel('category')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer" title="Export Data Kategori ke File Excel (.xlsx)">
               <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
               <span>Export</span>
             </button>
-            @if($canMutateMaster)
-            <button type="button" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+            @endif
+            @if($canCreateMaster)
+            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">category</span>
               <span>Tambah Kategori</span>
             </button>
@@ -545,8 +558,8 @@
             <button type="button" onclick="resetManageUserFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
           </div>
           <div class="flex items-center gap-2 w-full sm:w-auto">
-            @if($canMutateMaster)
-            <button type="button" onclick="openActiveAddModal()" class="w-full sm:w-auto px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+            @if($canCreateMaster)
+            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="w-full sm:w-auto px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">manage_accounts</span>
               <span>Tambah Pengguna</span>
             </button>
@@ -613,8 +626,8 @@
               Komposisi pemenuhan kecukupan SKP khusus <strong class="text-slate-700">Dokter dan Dokter Spesialis</strong> (3 ranah wajib tanpa komposisi bebas) sesuai Tabel 1 <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#16b3ac] hover:underline">Keputusan Menteri Kesehatan RI Nomor HK.01.07/MENKES/1111/2026</a>.
             </p>
           </div>
-          @if($canMutateMaster)
-          <button type="button" onclick="resetSkpSettingsToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer shrink-0">
+          @if($canSaveSettings)
+          <button type="button" data-rbac="btn.manage.settings_save" onclick="resetSkpSettingsToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer shrink-0">
             <span class="material-symbols-outlined text-sm">restart_alt</span>
             <span>Reset Standar Dokter Spesialis</span>
           </button>
@@ -824,8 +837,8 @@
 
           <!-- Submit Buttons -->
           <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
-            @if($canMutateMaster)
-            <button type="submit" id="btnSaveSkpSettings" class="px-5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-black transition flex items-center gap-2 shadow-md hover:shadow-lg cursor-pointer">
+            @if($canSaveSettings)
+            <button type="submit" id="btnSaveSkpSettings" data-rbac="btn.manage.settings_save" class="px-5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-black transition flex items-center gap-2 shadow-md hover:shadow-lg cursor-pointer">
               <span class="material-symbols-outlined text-base">save</span>
               <span>Simpan Perubahan Regulasi</span>
             </button>
@@ -841,16 +854,22 @@
       </div>
     </div>
 
-  @if($canMutateMaster)
+  @if($canEditMaster || $canDeleteMaster)
   <!-- Reusable Action Dropdown Menu -->
   <div id="rowActionMenu" class="hidden fixed z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl py-1.5 text-xs w-40">
-    <button onclick="handleRowAction('edit')" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
+    @if($canEditMaster)
+    <button onclick="handleRowAction('edit')" data-rbac="btn.manage.edit" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
       <span class="material-symbols-outlined text-sm">edit</span> Edit Data
     </button>
+    @endif
+    @if($canEditMaster && $canDeleteMaster)
     <div class="border-t border-slate-100 my-1"></div>
-    <button onclick="handleRowAction('delete')" class="w-full text-left px-3.5 py-2 hover:bg-red-50 flex items-center gap-2 text-red-600 font-medium">
+    @endif
+    @if($canDeleteMaster)
+    <button onclick="handleRowAction('delete')" data-rbac="btn.manage.delete" class="w-full text-left px-3.5 py-2 hover:bg-red-50 flex items-center gap-2 text-red-600 font-medium">
       <span class="material-symbols-outlined text-sm">delete</span> Hapus Data
     </button>
+    @endif
   </div>
   @endif
 </div>
@@ -923,8 +942,8 @@
       </div>
       <!-- Modal Footer (Sticky) -->
       <div class="p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        @if($canMutateMaster)
-        <button id="manageDetailEditBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-2xs rbac-operational">
+        @if($canEditMaster)
+        <button id="manageDetailEditBtn" data-rbac="btn.manage.edit" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-2xs rbac-operational">
           <span class="material-symbols-outlined text-sm">edit_square</span>
           <span>Edit Data</span>
         </button>
@@ -1130,7 +1149,66 @@
     window.LIVE_MANAGE_BRANCHES = @json($branches ?? []);
     window.LIVE_MANAGE_PROVINCES = @json($provinces ?? []);
     window.LIVE_MANAGE_INSTITUTION_TYPES = @json($institutionTypes ?? []);
+    window.LIVE_RBAC_ROLES = @json($rbacRoles ?? []);
+    const CAN_CREATE_MASTER = @json($canCreateMaster ?? false);
+    const CAN_EDIT_MASTER = @json($canEditMaster ?? false);
+    const CAN_DELETE_MASTER = @json($canDeleteMaster ?? false);
     const CAN_MUTATE_MASTER = @json($canMutateMaster ?? false);
+
+    function renderManageTableActions(type, id) {
+      if (!CAN_EDIT_MASTER && !CAN_DELETE_MASTER) {
+        return '<span class="text-[11px] font-semibold text-slate-400">Hanya-Lihat</span>';
+      }
+      let html = '<div class="flex items-center justify-center gap-1.5">';
+      if (CAN_EDIT_MASTER) {
+        html += `<button type="button" data-rbac="btn.manage.edit" onclick="openManageEditModal('${type}', '${id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer rbac-operational">Edit</button>`;
+      }
+      if (CAN_DELETE_MASTER) {
+        html += `<button type="button" data-rbac="btn.manage.delete" onclick="deleteManageItem('${type}', '${id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition cursor-pointer rbac-operational">Hapus</button>`;
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function renderManageCardActions(type, id) {
+      if (!CAN_EDIT_MASTER && !CAN_DELETE_MASTER) return '';
+      const cols = (CAN_EDIT_MASTER && CAN_DELETE_MASTER) ? 'grid-cols-2' : 'grid-cols-1';
+      let html = `<div class="pt-1.5 border-t border-slate-100 grid ${cols} gap-2">`;
+      if (CAN_EDIT_MASTER) {
+        html += `<button type="button" data-rbac="btn.manage.edit" onclick="openManageEditModal('${type}', '${id}')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational"><span class="material-symbols-outlined text-[15px]">edit</span><span>Edit</span></button>`;
+      }
+      if (CAN_DELETE_MASTER) {
+        html += `<button type="button" data-rbac="btn.manage.delete" onclick="deleteManageItem('${type}', '${id}')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational"><span class="material-symbols-outlined text-[15px]">delete</span><span>Hapus</span></button>`;
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function buildUserRoleOptions(selectedRole = '') {
+      const selUpper = String(selectedRole || '').trim().toUpperCase().replace(/[\s/]+/g, '_');
+      const systemDefaults = [
+        { code: 'SUPER_ADMIN', label: 'Super Admin', legacyValue: 'Super Admin', matchers: ['SUPER_ADMIN', 'SUPER ADMIN'] },
+        { code: 'ADMIN_PUSAT', label: 'Admin Pusat', legacyValue: 'Admin Pusat', matchers: ['ADMIN_PUSAT', 'ADMIN PUSAT'] },
+        { code: 'ADMIN_POGI', label: 'Admin POGI', legacyValue: 'Admin POGI', matchers: ['ADMIN_POGI', 'ADMIN POGI', 'VERIFIKATOR'] },
+        { code: 'ADMIN_CABANG', label: 'Admin Cabang', legacyValue: 'Admin Cabang', matchers: ['ADMIN_CABANG', 'ADMIN CABANG'] },
+        { code: 'DOKTER', label: 'User/Dokter', legacyValue: 'User/Dokter', matchers: ['DOKTER', 'USER_DOKTER', 'USER/DOKTER'] }
+      ];
+      let html = '<option value="">Pilih Role / Peran Akses</option>';
+      const seenCodes = new Set();
+      systemDefaults.forEach(s => {
+        seenCodes.add(s.code);
+        const isSel = s.matchers.some(m => m.replace(/[\s/]+/g, '_') === selUpper) ? 'selected' : '';
+        html += `<option value="${s.legacyValue}" ${isSel}>${s.label}</option>`;
+      });
+      (window.LIVE_RBAC_ROLES || []).forEach(r => {
+        const c = String(r.code || '').toUpperCase();
+        if (!c || seenCodes.has(c)) return;
+        seenCodes.add(c);
+        const isSel = c === selUpper ? 'selected' : '';
+        html += `<option value="${c}" ${isSel}>${r.name || c} (${c})</option>`;
+      });
+      return html;
+    }
 
     // MedCred Standard Pagination Component
     function renderMedCredPaginationControls({ containerId, currentPage, totalPages, totalItems, startIdx, endIdx, itemLabel, onPageChangeFn, onLimitChangeFn, currentLimit, limits = [10, 25, 50] }) {
@@ -2108,7 +2186,7 @@
                   <p class="text-xs text-slate-500 leading-relaxed">
                     Tidak ditemukan data dokter spesialis yang sesuai dengan kriteria pencarian atau filter yang dipilih.
                   </p>
-                  ${CAN_MUTATE_MASTER ? `<button type="button" onclick="openAddModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
+                  ${CAN_CREATE_MASTER ? `<button type="button" data-rbac="btn.manage.create" onclick="openAddModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
                     <span class="material-symbols-outlined text-sm">person_add</span>
                     <span>Tambah Dokter Baru</span>
                   </button>` : ''}
@@ -2208,14 +2286,7 @@
                 </td>
                 <td class="py-3 px-4 text-center">${statusBadge}</td>
                 <td class="py-3 px-4 text-center">
-                  ${CAN_MUTATE_MASTER ? `<div class="flex items-center justify-center gap-1.5">
-                    <button type="button" onclick="openManageEditModal('doctor', '${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer rbac-operational">
-                      Edit
-                    </button>
-                    <button type="button" onclick="deleteManageItem('doctor', '${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition cursor-pointer rbac-operational">
-                      Hapus
-                    </button>
-                  </div>` : '<span class="text-[11px] font-semibold text-slate-400">Hanya-Lihat</span>'}
+                  ${renderManageTableActions('doctor', d.id)}
                 </td>
               </tr>
             `;
@@ -2291,16 +2362,7 @@
                     }
                   </div>
                 </div>
-                ${CAN_MUTATE_MASTER ? `<div class="pt-1.5 border-t border-slate-100 grid grid-cols-2 gap-2">
-                  <button type="button" onclick="openManageEditModal('doctor', '${d.id}')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                    <span class="material-symbols-outlined text-[15px]">edit</span>
-                    <span>Edit</span>
-                  </button>
-                  <button type="button" onclick="deleteManageItem('doctor', '${d.id}')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                    <span class="material-symbols-outlined text-[15px]">delete</span>
-                    <span>Hapus</span>
-                  </button>
-                </div>` : ''}
+                ${renderManageCardActions('doctor', d.id)}
               </div>
             `;
           }).join('');
@@ -2392,10 +2454,10 @@
                   <p class="text-xs text-slate-500 leading-relaxed">
                     Tidak ditemukan fasilitas kesehatan atau rumah sakit yang sesuai dengan filter wilayah atau kata kunci pencarian.
                   </p>
-                  <button type="button" onclick="openAddModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
+                  ${CAN_CREATE_MASTER ? `<button type="button" data-rbac="btn.manage.create" onclick="openAddModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
                     <span class="material-symbols-outlined text-sm">add_business</span>
                     <span>Tambah Faskes Baru</span>
-                  </button>
+                  </button>` : ''}
                 </div>
               </td>
             </tr>
@@ -2452,10 +2514,7 @@
               </td>
               <td class="py-3 px-4 text-[11px] text-slate-500 whitespace-nowrap">${inst.lastActivity || '-'}</td>
               <td class="py-3 px-4 text-center">
-                ${CAN_MUTATE_MASTER ? `<div class="flex items-center justify-center gap-1.5">
-                  <button type="button" onclick="openManageEditModal('institution', '${inst.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer rbac-operational">Edit</button>
-                  <button type="button" onclick="deleteManageItem('institution', '${inst.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition cursor-pointer rbac-operational">Hapus</button>
-                </div>` : '<span class="text-[11px] font-semibold text-slate-400">Hanya-Lihat</span>'}
+                ${renderManageTableActions('institution', inst.id)}
               </td>
             </tr>
           `).join('');
@@ -2496,16 +2555,7 @@
                     <span class="font-bold text-[#16b3ac]">${inst.doctorsCount || 0} Dokter</span>
                   </div>
                 </div>
-                ${CAN_MUTATE_MASTER ? `<div class="pt-1.5 border-t border-slate-100 grid grid-cols-2 gap-2">
-                  <button type="button" onclick="openManageEditModal('institution', '${inst.id}')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                    <span class="material-symbols-outlined text-[15px]">edit</span>
-                    <span>Edit</span>
-                  </button>
-                  <button type="button" onclick="deleteManageItem('institution', '${inst.id}')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                    <span class="material-symbols-outlined text-[15px]">delete</span>
-                    <span>Hapus</span>
-                  </button>
-                </div>` : ''}
+                ${renderManageCardActions('institution', inst.id)}
               </div>
             `;
           }).join('');
@@ -2590,10 +2640,10 @@
                   <p class="text-xs text-slate-500 leading-relaxed">
                     Tidak ditemukan kegiatan ilmiah atau event SKP yang cocok dengan kriteria filter ranah atau pencarian.
                   </p>
-                  <button type="button" onclick="openAddModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
+                  ${CAN_CREATE_MASTER ? `<button type="button" data-rbac="btn.manage.create" onclick="openAddModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
                     <span class="material-symbols-outlined text-sm">add_circle</span>
                     <span>Tambah Event Baru</span>
-                  </button>
+                  </button>` : ''}
                 </div>
               </td>
             </tr>
@@ -2651,10 +2701,7 @@
                   </span>
                 </td>
                 <td class="py-3 px-4 text-center">
-                  ${CAN_MUTATE_MASTER ? `<div class="flex items-center justify-center gap-1.5">
-                    <button type="button" onclick="openManageEditModal('event', '${e.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer rbac-operational">Edit</button>
-                    <button type="button" onclick="deleteManageItem('event', '${e.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition cursor-pointer rbac-operational">Hapus</button>
-                  </div>` : '<span class="text-[11px] font-semibold text-slate-400">Hanya-Lihat</span>'}
+                  ${renderManageTableActions('event', e.id)}
                 </td>
               </tr>
             `;
@@ -2695,16 +2742,7 @@
                     </span>
                   </div>
                 </div>
-                ${CAN_MUTATE_MASTER ? `<div class="pt-1.5 border-t border-slate-100 grid grid-cols-2 gap-2">
-                  <button type="button" onclick="openManageEditModal('event', '${e.id}')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                    <span class="material-symbols-outlined text-[15px]">edit</span>
-                    <span>Edit</span>
-                  </button>
-                  <button type="button" onclick="deleteManageItem('event', '${e.id}')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                    <span class="material-symbols-outlined text-[15px]">delete</span>
-                    <span>Hapus</span>
-                  </button>
-                </div>` : ''}
+                ${renderManageCardActions('event', e.id)}
               </div>
             `;
           }).join('');
@@ -2786,10 +2824,10 @@
                   <p class="text-xs text-slate-500 leading-relaxed">
                     Tidak ditemukan kategori kegiatan SKP yang sesuai dengan filter ranah atau pencarian.
                   </p>
-                  <button type="button" onclick="openAddModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
+                  ${CAN_CREATE_MASTER ? `<button type="button" data-rbac="btn.manage.create" onclick="openAddModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
                     <span class="material-symbols-outlined text-sm">add_box</span>
                     <span>Tambah Kategori Baru</span>
-                  </button>
+                  </button>` : ''}
                 </div>
               </td>
             </tr>
@@ -2833,10 +2871,7 @@
                   }
                 </td>
                 <td class="py-3 px-4 text-center">
-                  ${CAN_MUTATE_MASTER ? `<div class="flex items-center justify-center gap-1.5">
-                    <button type="button" onclick="openManageEditModal('category', '${cat.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer rbac-operational">Edit</button>
-                    <button type="button" onclick="deleteManageItem('category', '${cat.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition cursor-pointer rbac-operational">Hapus</button>
-                  </div>` : '<span class="text-[11px] font-semibold text-slate-400">Hanya-Lihat</span>'}
+                  ${renderManageTableActions('category', cat.id)}
                 </td>
               </tr>
             `;
@@ -2863,16 +2898,7 @@
                     <span class="font-bold ${isCatActive ? 'text-emerald-700' : 'text-slate-500'}">${isCatActive ? 'ACTIVE' : 'INACTIVE'}</span>
                   </div>
                 </div>
-                ${CAN_MUTATE_MASTER ? `<div class="pt-1.5 border-t border-slate-100 grid grid-cols-2 gap-2">
-                  <button type="button" onclick="openManageEditModal('category', '${cat.id}')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                    <span class="material-symbols-outlined text-[15px]">edit</span>
-                    <span>Edit</span>
-                  </button>
-                  <button type="button" onclick="deleteManageItem('category', '${cat.id}')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                    <span class="material-symbols-outlined text-[15px]">delete</span>
-                    <span>Hapus</span>
-                  </button>
-                </div>` : ''}
+                ${renderManageCardActions('category', cat.id)}
               </div>
             `;
           }).join('');
@@ -2958,10 +2984,10 @@
                   <p class="text-xs text-slate-500 leading-relaxed">
                     Tidak ditemukan pengguna yang cocok dengan filter hak akses atau kata kunci pencarian.
                   </p>
-                  <button type="button" onclick="openAddModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
+                  ${CAN_CREATE_MASTER ? `<button type="button" data-rbac="btn.manage.create" onclick="openAddModal()" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer rbac-write">
                     <span class="material-symbols-outlined text-sm">person_add</span>
                     <span>Tambah Pengguna Baru</span>
-                  </button>
+                  </button>` : ''}
                 </div>
               </td>
             </tr>
@@ -3020,10 +3046,7 @@
                 })()}
               </td>
               <td class="py-3 px-4 text-center">
-                ${CAN_MUTATE_MASTER ? `<div class="flex items-center justify-center gap-1.5">
-                  <button type="button" onclick="openManageEditModal('user', '${usr.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer rbac-operational">Edit</button>
-                  <button type="button" onclick="deleteManageItem('user', '${usr.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition cursor-pointer rbac-operational">Hapus</button>
-                </div>` : '<span class="text-[11px] font-semibold text-slate-400">Hanya-Lihat</span>'}
+                ${renderManageTableActions('user', usr.id)}
               </td>
             </tr>
           `).join('');
@@ -3057,16 +3080,7 @@
                     <span class="font-bold ${st === 'ACTIVE' ? 'text-emerald-700' : 'text-slate-500'}">${st}</span>
                   </div>
                 </div>
-                ${CAN_MUTATE_MASTER ? `<div class="pt-1.5 border-t border-slate-100 grid grid-cols-2 gap-2">
-                  <button type="button" onclick="openManageEditModal('user', '${usr.id}')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                    <span class="material-symbols-outlined text-[15px]">edit</span>
-                    <span>Edit</span>
-                  </button>
-                  <button type="button" onclick="deleteManageItem('user', '${usr.id}')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                    <span class="material-symbols-outlined text-[15px]">delete</span>
-                    <span>Hapus</span>
-                  </button>
-                </div>` : ''}
+                ${renderManageCardActions('user', usr.id)}
               </div>
             `;
           }).join('');
@@ -3813,14 +3827,7 @@
           `) +
           uiSection('admin_panel_settings', 'Hak Akses, Status & Keamanan', `
             <div id="editUsrRoleGrid" class="${item.role === 'Admin Cabang' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3'}">
-              <div>${uiField('Role / Peran Akses', true, `<select id="editUsrRole" class="${UI_SELECT}" onchange="toggleBranchField('edit', this.value)">
-                <option value="">Pilih Role / Peran Akses</option>
-                <option value="Super Admin" ${item.role === 'Super Admin' ? 'selected' : ''}>Super Admin</option>
-                <option value="Admin Pusat" ${item.role === 'Admin Pusat' ? 'selected' : ''}>Admin Pusat</option>
-                <option value="Admin POGI" ${item.role === 'Admin POGI' || item.role === 'Verifikator' ? 'selected' : ''}>Admin POGI</option>
-                <option value="Admin Cabang" ${item.role === 'Admin Cabang' ? 'selected' : ''}>Admin Cabang</option>
-                <option value="User/Dokter" ${item.role === 'User/Dokter' || item.role === 'Dokter' ? 'selected' : ''}>User/Dokter</option>
-              </select>`)}</div>
+              <div>${uiField('Role / Peran Akses', true, `<select id="editUsrRole" class="${UI_SELECT}" onchange="toggleBranchField('edit', this.value)">${buildUserRoleOptions(item.raw_role || item.role)}</select>`)}</div>
               <div id="editUsrBranchWrapper" style="${item.role === 'Admin Cabang' ? '' : 'display:none'}">${uiField('Cabang POGI (Opsional)', false, `<select id="editUsrBranch" class="${UI_SELECT}">${buildBranchOptions(item.branch_id)}</select>`)}</div>
             </div>
             <div>${uiField('Status Akun', true, uiSegmentedPills('editUsrStatus', item.account_status || 'ACTIVE', [
@@ -4359,7 +4366,7 @@
           `) +
           uiSection('admin_panel_settings', 'Hak Akses, Status & Keamanan', `
             <div id="addUsrRoleGrid" class="grid grid-cols-1 gap-3">
-              <div>${uiField('Role / Peran Akses', true, `<select id="addUsrRole" class="${UI_SELECT}" onchange="toggleBranchField('add', this.value)"><option value="">Pilih Role / Peran Akses</option><option value="Super Admin">Super Admin</option><option value="Admin Pusat">Admin Pusat</option><option value="Admin POGI">Admin POGI</option><option value="Admin Cabang">Admin Cabang</option><option value="User/Dokter">User/Dokter</option></select>`)}</div>
+              <div>${uiField('Role / Peran Akses', true, `<select id="addUsrRole" class="${UI_SELECT}" onchange="toggleBranchField('add', this.value)">${buildUserRoleOptions('')}</select>`)}</div>
               <div id="addUsrBranchWrapper" style="display:none">${uiField('Cabang POGI (Opsional)', false, `<select id="addUsrBranch" class="${UI_SELECT}">${buildBranchOptions('')}</select>`)}</div>
             </div>
             <div>${uiField('Status Akun', true, uiSegmentedPills('addUsrStatus', 'ACTIVE', [

@@ -319,7 +319,7 @@
             <span>Format PNG otomatis ke PDF</span>
           </div>
 
-          <button type="submit" id="btnConsentStep1Submit"
+          <button type="submit" id="btnConsentStep1Submit" data-rbac="btn.portal.consent_sign"
             class="w-full py-3 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-2 cursor-pointer">
             <span>Setujui, Tandatangani &amp; Selanjutnya</span>
             <span class="material-symbols-outlined text-base">arrow_forward</span>
@@ -397,7 +397,7 @@
             <span class="material-symbols-outlined text-sm">arrow_back</span>
             <span>Kembali ke Formulir</span>
           </button>
-          <button type="submit" id="btnConsentCredentialsSubmit"
+          <button type="submit" id="btnConsentCredentialsSubmit" data-rbac="btn.portal.consent_sign"
             class="px-5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
             <span class="material-symbols-outlined text-base">save</span>
             <span>Simpan Kata Sandi Terenkripsi &amp; Selesai</span>

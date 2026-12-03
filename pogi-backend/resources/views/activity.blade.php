@@ -28,10 +28,12 @@
           <span class="material-symbols-outlined text-base text-[#16b3ac]" id="refreshIcon">refresh</span>
           <span>Segarkan Log</span>
         </button>
-        <button type="button" onclick="triggerExportAuditPdf()" class="h-10 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:scale-95 whitespace-nowrap" title="Cetak dan ekspor dokumen resmi PDF Audit Trail">
+        @rbac('btn.activity.export')
+        <button type="button" data-rbac="btn.activity.export" onclick="triggerExportAuditPdf()" class="h-10 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:scale-95 whitespace-nowrap" title="Cetak dan ekspor dokumen resmi PDF Audit Trail">
           <span class="material-symbols-outlined text-base">picture_as_pdf</span>
           <span>Ekspor <span class="hidden sm:inline">Audit </span>(PDF)</span>
         </button>
+        @endrbac
       </div>
     </div>
 

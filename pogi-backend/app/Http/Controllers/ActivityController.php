@@ -142,6 +142,7 @@ class ActivityController extends Controller
                 str_contains($actionUpper, 'SECURITY') ||
                 str_contains($actionUpper, 'PASSWORD') ||
                 str_contains($actionUpper, 'ROLE') ||
+                str_contains($actionUpper, 'RBAC') ||
                 str_contains($actionUpper, 'PIC') ||
                 str_contains($actionUpper, 'USER_STATUS')
             ) {
@@ -189,6 +190,15 @@ class ActivityController extends Controller
             elseif ($actionUpper === 'UPDATE_DOC_STATUS') $actionName = 'Pembaruan Status Dokumen';
             elseif ($actionUpper === 'SEND_FOLLOW_UP_NOTIFICATION') $actionName = 'Kirim Notifikasi Follow-Up';
             elseif ($actionUpper === 'REASSIGN_DOCTOR_PIC') $actionName = 'Penugasan PIC Dokter';
+            elseif ($actionUpper === 'UPDATE_RBAC_MATRIX') $actionName = 'Pembaruan Matriks RBAC';
+            elseif ($actionUpper === 'APPLY_RBAC_PRESET') $actionName = 'Terapkan Preset Hak Akses RBAC';
+            elseif ($actionUpper === 'CREATE_RBAC_ROLE') $actionName = 'Tambah Peran Kustom RBAC';
+            elseif ($actionUpper === 'UPDATE_RBAC_ROLE') $actionName = 'Pembaruan Peran RBAC';
+            elseif ($actionUpper === 'DELETE_RBAC_ROLE') $actionName = 'Hapus Peran Kustom RBAC';
+            elseif ($actionUpper === 'CREATE_RBAC_PERMISSION') $actionName = 'Tambah Aturan UI / Izin RBAC';
+            elseif ($actionUpper === 'UPDATE_RBAC_PERMISSION') $actionName = 'Pembaruan Aturan UI RBAC';
+            elseif ($actionUpper === 'DELETE_RBAC_PERMISSION') $actionName = 'Hapus Aturan UI RBAC';
+            elseif ($actionUpper === 'RESET_RBAC_DEFAULTS') $actionName = 'Reset Matriks RBAC Standar';
             elseif (str_contains($actionUpper, 'CREATE_DOCTOR')) $actionName = 'Tambah Data Dokter';
             elseif (str_contains($actionUpper, 'UPDATE_DOCTOR')) $actionName = 'Pembaruan Data Dokter';
             elseif (str_contains($actionUpper, 'DELETE_DOCTOR')) $actionName = 'Hapus Data Dokter';
@@ -336,13 +346,10 @@ class ActivityController extends Controller
     public function simulateCron(Request $request): JsonResponse
     {
         $user = Auth::user();
-        $roleVal = $user?->role instanceof \App\Domain\Entities\SystemRole
-            ? $user->role->value
-            : strtoupper((string) ($user?->role ?? ''));
-        if ($roleVal !== 'SUPER_ADMIN') {
+        if (!$user || !\App\Support\Rbac::can('btn.activity.cron_sim', $user)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akses ditolak. Akun Anda berada pada mode hanya-lihat.',
+                'message' => 'Akses ditolak: Peran Anda tidak memiliki izin simulasi cron pada Matriks RBAC.',
             ], 403);
         }
 

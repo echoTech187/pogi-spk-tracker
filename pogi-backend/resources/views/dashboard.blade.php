@@ -31,7 +31,7 @@
         @php
           $dashRoleRaw = $user?->role ?? Auth::user()?->role ?? '';
           $dashRoleStr = $dashRoleRaw instanceof \App\Domain\Entities\SystemRole ? $dashRoleRaw->value : strtoupper((string) $dashRoleRaw);
-          $canSwitchScope = in_array($dashRoleStr, ['SUPER_ADMIN', 'ADMIN_PUSAT', '']);
+          $canSwitchScope = \App\Support\Rbac::can('btn.dashboard.switch_scope');
           $waitingVerifCount = (int) ($summary->incompleteTriage['waitingVerification'] ?? 0);
         @endphp
 
@@ -53,7 +53,7 @@
               <span>Wilayah:</span>
             </span>
             @if($canSwitchScope && count($summary->scopeOptions) > 1)
-              <select id="dashboardBranchScopeSelect" onchange="selectOrgScope(this.value)"
+              <select id="dashboardBranchScopeSelect" data-rbac="btn.dashboard.switch_scope" onchange="selectOrgScope(this.value)"
                 class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#16b3ac] cursor-pointer max-w-[260px]">
                 @foreach($summary->scopeOptions as $opt)
                   <option value="{{ $opt['id'] }}" {{ (string) $summary->activeScope === (string) $opt['id'] ? 'selected' : '' }}>
@@ -279,10 +279,12 @@
                   <span class="material-symbols-outlined text-base text-slate-400">trending_down</span>
                   <span class="font-bold text-slate-600">Lowest</span>
                 </div>
-                <button type="button" onclick="openFollowUpModal('lowest')" class="text-[11px] text-[#16b3ac] hover:text-[#129993] font-bold flex items-center gap-1 hover:underline rbac-operational cursor-pointer">
+                @rbac('btn.dashboard.follow_up')
+                <button type="button" data-rbac="btn.dashboard.follow_up" onclick="openFollowUpModal('lowest')" class="text-[11px] text-[#16b3ac] hover:text-[#129993] font-bold flex items-center gap-1 hover:underline rbac-operational cursor-pointer">
                   <span class="material-symbols-outlined text-xs">notifications_active</span>
                   <span>Follow-Up 5 Terendah</span>
                 </button>
+                @endrbac
               </div>
 
               @foreach($summary->lowestProvinces as $prov)
@@ -537,10 +539,12 @@
       <!-- Modal Footer (Sticky) -->
       <div class="p-3 sm:p-4 px-4 sm:px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
         <button type="button" onclick="closeFollowUpModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
-        <button type="button" id="btnSendFuSubmit" onclick="sendFollowUpAction()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 rbac-operational cursor-pointer">
+        @rbac('btn.dashboard.follow_up')
+        <button type="button" id="btnSendFuSubmit" data-rbac="btn.dashboard.follow_up" onclick="sendFollowUpAction()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 rbac-operational cursor-pointer">
           <span class="material-symbols-outlined text-sm">send</span>
           <span>Kirimkan Notifikasi FU Sekarang</span>
         </button>
+        @endrbac
       </div>
     </div>
   </div>
@@ -1336,9 +1340,9 @@
           </div>
         `;
         footerHtml += `
-          <button type="button" onclick="closeKpiDrilldownModal(); openFollowUpModal('lowest');" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 rbac-operational cursor-pointer">
+          ${(window.rbacCan ? window.rbacCan('btn.dashboard.follow_up') : false) ? `<button type="button" data-rbac="btn.dashboard.follow_up" onclick="closeKpiDrilldownModal(); openFollowUpModal('lowest');" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 rbac-operational cursor-pointer">
             <span class="material-symbols-outlined text-sm">notifications_active</span><span>Kirim Reminder WA</span>
-          </button>
+          </button>` : ''}
           <a href="/doctors?status=Incomplete${branchSuffix}" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5">
             <span>Filter Incomplete</span><span class="material-symbols-outlined text-sm">arrow_forward</span>
           </a>

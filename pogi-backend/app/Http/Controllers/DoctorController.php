@@ -902,7 +902,7 @@ class DoctorController extends Controller
     public function store(Request $request): JsonResponse
     {
         $user = Auth::user();
-        if (!$user || !in_array(strtoupper($user->role), ['SUPER_ADMIN', 'ADMIN_POGI'])) {
+        if (!$user || !\App\Support\Rbac::can(['btn.doctors.add', 'btn.manage.create'], $user)) {
             return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak.'], 403);
         }
 
@@ -1179,11 +1179,11 @@ class DoctorController extends Controller
     public function verifyCredits(Request $request, string $id): JsonResponse
     {
         $user = Auth::user();
-        if (!$user || !in_array(strtoupper($user->role), ['SUPER_ADMIN', 'ADMIN_POGI'])) {
+        if (!$user || !\App\Support\Rbac::can(['btn.doctor_detail.verify_credits', 'btn.doctors.approve_pending'], $user)) {
             return response()->json([
                 'success' => false,
                 'status' => 'error',
-                'message' => 'Akses ditolak: Hanya Super Admin dan Admin POGI yang berwenang memverifikasi kredit SKP dokter.',
+                'message' => 'Akses ditolak: Peran Anda tidak memiliki izin untuk memverifikasi kredit SKP dokter pada Matriks RBAC.',
             ], 403);
         }
 
@@ -1285,11 +1285,11 @@ class DoctorController extends Controller
     {
         $user = Auth::user();
         $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
-        if (!$user || !in_array($roleVal, ['SUPER_ADMIN', 'ADMIN_POGI'], true)) {
+        if (!$user || !\App\Support\Rbac::can(['btn.doctor_detail.upload_doc', 'btn.portal.upload_doc'], $user)) {
             return response()->json([
                 'success' => false,
                 'status' => 'error',
-                'message' => 'Akses ditolak: Hanya Super Admin dan Admin POGI yang berwenang mengunggah berkas SKP dokter.',
+                'message' => 'Akses ditolak: Peran Anda tidak memiliki izin mengunggah berkas SKP dokter pada Matriks RBAC.',
             ], 403);
         }
 
@@ -1530,7 +1530,7 @@ class DoctorController extends Controller
     {
         $user = Auth::user();
         $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
-        if (!$user || !in_array($roleVal, ['SUPER_ADMIN', 'ADMIN_POGI', 'ADMIN_PUSAT', 'USER_DOKTER', 'DOKTER'], true)) {
+        if (!$user || !\App\Support\Rbac::can(['btn.doctor_detail.doc_status', 'btn.portal.upload_doc'], $user)) {
             return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak.'], 403);
         }
 
@@ -1555,8 +1555,8 @@ class DoctorController extends Controller
             if (!$ownsDoctor || $status !== 'SUBMITTED') {
                 return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak: Dokter hanya berwenang mengajukan berkas miliknya sendiri.'], 403);
             }
-        } elseif (in_array($status, ['DONE', 'REJECTED'], true) && !in_array($roleVal, ['SUPER_ADMIN', 'ADMIN_POGI'], true)) {
-            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak: Hanya Super Admin atau Admin POGI yang berwenang mengesahkan atau menolak berkas.'], 403);
+        } elseif (in_array($status, ['DONE', 'REJECTED'], true) && !\App\Support\Rbac::can('btn.doctor_detail.doc_status', $user)) {
+            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak: Peran Anda tidak memiliki izin mengesahkan atau menolak berkas pada Matriks RBAC.'], 403);
         }
 
         $doc = DB::table('doctor_documents')->where('id', $docId)->where('doctor_id', $id)->whereNull('deleted_at')->first();
@@ -1677,12 +1677,12 @@ class DoctorController extends Controller
     {
         $user = Auth::user();
 
-        // Otorisasi ketat: Hanya Super Admin yang berhak mengubah PIC dokter
-        if (strtoupper($user->role) !== 'SUPER_ADMIN') {
+        // Otorisasi berbasis Matriks RBAC (default: Super Admin)
+        if (!$user || !\App\Support\Rbac::can('btn.doctors.pic_assign', $user)) {
             return response()->json([
                 'success' => false,
                 'status' => 'error',
-                'message' => 'Akses ditolak: Hanya Super Admin yang berwenang menentukan atau mengubah Admin PIC pengelola dokter.',
+                'message' => 'Akses ditolak: Peran Anda tidak memiliki izin menentukan Admin PIC pengelola dokter.',
             ], 403);
         }
 
@@ -1755,11 +1755,11 @@ class DoctorController extends Controller
     {
         $user = Auth::user();
 
-        if (strtoupper($user->role) !== 'SUPER_ADMIN') {
+        if (!$user || !\App\Support\Rbac::can(['btn.doctors.pic_assign', 'btn.performance.rebalance'], $user)) {
             return response()->json([
                 'success' => false,
                 'status' => 'error',
-                'message' => 'Akses ditolak: Hanya Super Admin yang berwenang melakukan pengalihan massal dokter binaan.',
+                'message' => 'Akses ditolak: Peran Anda tidak memiliki izin melakukan pengalihan massal dokter binaan.',
             ], 403);
         }
 
@@ -2264,8 +2264,8 @@ class DoctorController extends Controller
     {
         $user = Auth::user();
         $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
-        if (!in_array($roleVal, ['SUPER_ADMIN', 'ADMIN_POGI'], true)) {
-            return response()->json(['success' => false, 'message' => 'Akses ditolak: Hanya Super Admin atau Admin POGI yang dapat memverifikasi dokumen surat persetujuan.'], 403);
+        if (!$user || !\App\Support\Rbac::can('btn.doctor_detail.verify_consent', $user)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak: Peran Anda tidak memiliki izin memverifikasi surat persetujuan pada Matriks RBAC.'], 403);
         }
 
         $doctor = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();

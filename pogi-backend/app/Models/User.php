@@ -174,6 +174,11 @@ class User extends Authenticatable
         return $this->isSuperAdmin() || $this->isAdminPogi();
     }
 
+    public function hasPermission(string|array $permissions): bool
+    {
+        return app(\App\Application\Services\RbacService::class)->can($this, $permissions);
+    }
+
     /**
      * Apakah peran ini murni pemantau tanpa hak mutasi data (Hanya Cek Saja)
      */

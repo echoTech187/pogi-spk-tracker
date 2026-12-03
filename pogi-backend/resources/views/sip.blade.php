@@ -38,12 +38,14 @@
     </div>
 
     <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
-      <button type="button" onclick="exportSipPdf()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+      @rbac('btn.sip.export')
+      <button type="button" data-rbac="btn.sip.export" onclick="exportSipPdf()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
         <span class="material-symbols-outlined text-base text-[#16b3ac]">picture_as_pdf</span>
         <span>Unduh Rekap SIP</span>
       </button>
+      @endrbac
       @if($canCreateSip ?? false)
-        <button type="button" onclick="openCreateSipModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer active:scale-95">
+        <button type="button" data-rbac="btn.sip.create" onclick="openCreateSipModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer active:scale-95">
           <span class="material-symbols-outlined text-base">add_circle</span>
           <span>Ajukan Pengurusan SIP</span>
         </button>

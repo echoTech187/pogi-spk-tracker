@@ -256,8 +256,8 @@ class SipController extends Controller
             'priorityDoctors' => $priorityDoctors,
             'doctorOptions' => $doctorOptions,
             'branches' => $branches,
-            'canManageSip' => in_array($roleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true),
-            'canCreateSip' => in_array($roleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true),
+            'canManageSip' => \App\Support\Rbac::can('btn.sip.advance', $user),
+            'canCreateSip' => \App\Support\Rbac::can('btn.sip.create', $user),
         ]);
     }
 
@@ -265,10 +265,10 @@ class SipController extends Controller
     {
         $user = $request->user();
         $roleStr = $this->resolveRole($user);
-        if (!in_array($roleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true)) {
+        if (!\App\Support\Rbac::can('btn.sip.create', $user)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akses ditolak: Peran Anda bersifat hanya-lihat (view-only) pada modul SIP.',
+                'message' => 'Akses ditolak: Peran Anda tidak memiliki izin mengajukan SIP pada Matriks RBAC.',
             ], 403);
         }
 
@@ -351,10 +351,10 @@ class SipController extends Controller
     {
         $user = $request->user();
         $roleStr = $this->resolveRole($user);
-        if (!in_array($roleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true)) {
+        if (!\App\Support\Rbac::can('btn.sip.advance', $user)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akses ditolak: Peran Anda bersifat hanya-lihat (view-only) pada modul SIP.',
+                'message' => 'Akses ditolak: Peran Anda tidak memiliki izin memproses tahapan SIP pada Matriks RBAC.',
             ], 403);
         }
 

@@ -70,16 +70,19 @@
         </a>
       @else
         <!-- Akses Kemenkes SatuSehat Action Button -->
-        <a href="{{ route('kemenkes.launch') }}" target="_blank"
+        @rbac('header.portal_kemenkes')
+        <a href="{{ route('kemenkes.launch') }}" target="_blank" data-rbac="header.portal_kemenkes"
           onclick="if(typeof showToast === 'function') showToast('Membuka Portal Kemenkes SDMK & mencatat sesi kerja...', 'info');"
           class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200/80 font-bold text-xs transition shadow-2xs"
           title="Buka SatuSehat SDMK Kemenkes (Tercatat otomatis ke riwayat kerja & log kinerja admin)">
           <span class="material-symbols-outlined text-base text-emerald-700">health_and_safety</span>
           <span class="hidden md:inline">Portal Kemenkes</span>
         </a>
+        @endrbac
 
         <!-- Notification Bell with Red Dot Indicator -->
-        <div class="relative">
+        @rbac('header.notifications')
+        <div class="relative" data-rbac="header.notifications">
           <button type="button" id="topNotifBtn" onclick="toggleTopNotifDropdown()" class="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" aria-label="Notifikasi">
             <span class="material-symbols-outlined text-xl">notifications</span>
             <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
@@ -107,16 +110,17 @@
                 </div>
               </div>
             </div>
-            @if(in_array($headerRole, ['SUPER_ADMIN', 'ADMIN_PUSAT']))
-            <div class="px-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+            @rbac('header.activity_link')
+            <div class="px-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs" data-rbac="header.activity_link">
               <a href="{{ url('/activity') }}" class="text-slate-600 hover:text-[#16b3ac] font-bold flex items-center gap-1 transition">
                 <span>Buka Log Aktivitas Lengkap</span>
                 <span class="material-symbols-outlined text-xs">arrow_forward</span>
               </a>
             </div>
-            @endif
+            @endrbac
           </div>
         </div>
+        @endrbac
       @endif
 
       <!-- User Avatar Profile Circle -->

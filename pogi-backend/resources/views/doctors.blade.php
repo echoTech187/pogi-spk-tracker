@@ -40,7 +40,13 @@
     'ADMIN_CABANG' => 'Admin Cabang',
     default => 'Admin POGI',
   };
-  $isOperationalAdmin = in_array($authRole, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
+  $isOperationalAdmin = \App\Support\Rbac::can(['btn.doctors.add', 'btn.doctors.wa_blast', 'btn.doctors.send_reminder', 'btn.doctors.consent_invite']);
+  $canAddDoctor = \App\Support\Rbac::can('btn.doctors.add');
+  $canWaBlast = \App\Support\Rbac::can('btn.doctors.wa_blast');
+  $canUploadWorkspaceDoc = \App\Support\Rbac::can('btn.doctor_detail.upload_doc');
+  $canSendReminder = \App\Support\Rbac::can('btn.doctors.send_reminder');
+  $canSendConsentInvite = \App\Support\Rbac::can('btn.doctors.consent_invite');
+  $canApprovePending = \App\Support\Rbac::can('btn.doctors.approve_pending');
   $isCabangUser = $authUser?->isAdminCabang() ?? false;
   $reg = $regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
 @endphp
@@ -78,12 +84,14 @@
           <span>PDF</span>
         </button>
 
-        @if($isOperationalAdmin)
-          <button type="button" onclick="openAddDoctorModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
+        @if($canAddDoctor)
+          <button type="button" data-rbac="btn.doctors.add" onclick="openAddDoctorModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
             <span class="material-symbols-outlined text-base text-[#16b3ac]">person_add</span>
             <span>Tambah Dokter</span>
           </button>
-          <button type="button" onclick="openWaBlastModal()" id="btnWaBlastMassal" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write rbac-operational cursor-pointer active:scale-95">
+        @endif
+        @if($canWaBlast)
+          <button type="button" data-rbac="btn.doctors.wa_blast" onclick="openWaBlastModal()" id="btnWaBlastMassal" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write rbac-operational cursor-pointer active:scale-95">
             <span class="material-symbols-outlined text-base">campaign</span>
             <span>WA Massal</span>
           </button>
@@ -436,10 +444,12 @@
                       <span class="material-symbols-outlined text-sm">health_and_safety</span>
                       <span>Buka Portal SATUSEHAT</span>
                     </button>
-                    <button type="button" onclick="openQuickUploadModal()" class="py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
+                    @if($canUploadWorkspaceDoc)
+                    <button type="button" data-rbac="btn.doctor_detail.upload_doc" onclick="openQuickUploadModal()" class="py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer rbac-write">
                       <span class="material-symbols-outlined text-sm">upload_file</span>
                       <span>Unggah Bukti SKP</span>
                     </button>
+                    @endif
                   </div>
                 </div>
 
@@ -474,12 +484,12 @@
                       <code id="wsInviteOtpCode" class="font-mono text-xs font-black tracking-wider text-slate-900">------</code>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                      @if($isOperationalAdmin)
-                        <button type="button" onclick="sendCustomDoctorFollowUp('wa')" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1.5 cursor-pointer rbac-operational">
+                      @if($canSendReminder)
+                        <button type="button" data-rbac="btn.doctors.send_reminder" onclick="sendCustomDoctorFollowUp('wa')" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1.5 cursor-pointer rbac-operational">
                           <span class="material-symbols-outlined text-sm">send</span>
                           <span>Kirim Pengingat</span>
                         </button>
-                        <button type="button" onclick="openDirectWhatsAppChat()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1 cursor-pointer rbac-operational">
+                        <button type="button" data-rbac="btn.doctors.send_reminder" onclick="openDirectWhatsAppChat()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1 cursor-pointer rbac-operational">
                           <span>Buka WhatsApp &rarr;</span>
                         </button>
                       @else
@@ -488,8 +498,8 @@
                         </div>
                       @endif
                     </div>
-                    @if($isOperationalAdmin)
-                      <button type="button" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken & OTP untuk TTD Surat Akses Kemenkes">
+                    @if($canSendConsentInvite)
+                      <button type="button" data-rbac="btn.doctors.consent_invite" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken & OTP untuk TTD Surat Akses Kemenkes">
                         <span class="material-symbols-outlined text-sm">draw</span>
                         <span>Buat Tautan &amp; OTP TTD Kemenkes</span>
                       </button>
@@ -688,10 +698,12 @@
           <button type="button" onclick="openCertificatePreviewModal()" class="text-[11px] text-[#16b3ac] font-bold hover:underline flex items-center gap-1 cursor-pointer">
             <span class="material-symbols-outlined text-xs">visibility</span> Lihat Berkas PDF
           </button>
+          @if($canApprovePending)
           <span class="text-slate-300">&bull;</span>
-          <button type="button" onclick="approvePendingCredits()" class="text-[11px] text-emerald-700 font-bold hover:underline flex items-center gap-1 rbac-operational cursor-pointer">
+          <button type="button" data-rbac="btn.doctors.approve_pending" onclick="approvePendingCredits()" class="text-[11px] text-emerald-700 font-bold hover:underline flex items-center gap-1 rbac-operational cursor-pointer">
             <span class="material-symbols-outlined text-xs">check_circle</span> Setujui &amp; Tambahkan ke Akumulasi
           </button>
+          @endif
         </div>
       </div>
     </div>
@@ -1102,6 +1114,9 @@
     });
 
     const IS_OPERATIONAL_ADMIN = @json($isOperationalAdmin);
+    const CAN_APPROVE_PENDING = @json($canApprovePending);
+    const CAN_SEND_CONSENT_INVITE = @json($canSendConsentInvite);
+    const CAN_UPLOAD_WORKSPACE_DOC = @json($canUploadWorkspaceDoc);
 
     function initDoctorSelect2() {
       if (window.jQuery && $.fn.select2) {
@@ -1681,7 +1696,7 @@
         pendingBadge.innerText = `${pendingItems.length} Berkas`;
       }
       if (pendingBox && pendingList) {
-        if (pendingItems.length > 0 && IS_OPERATIONAL_ADMIN) {
+        if (pendingItems.length > 0 && CAN_APPROVE_PENDING) {
           if (pendingEmpty) pendingEmpty.classList.add('hidden');
           pendingBox.classList.remove('hidden');
           pendingList.innerHTML = pendingItems.map(item => `

@@ -239,11 +239,10 @@ class EventController extends Controller
     public function register(Request $request, string $eventId): JsonResponse
     {
         $user = $request->user();
-        $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
-        if ($roleStr !== 'SUPER_ADMIN') {
+        if (!\App\Support\Rbac::can('btn.events.register', $user)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akses ditolak: Pendaftaran kegiatan mandiri dinonaktifkan untuk peran view-only.',
+                'message' => 'Akses ditolak: Peran Anda tidak memiliki izin pendaftaran kegiatan mandiri pada Matriks RBAC.',
             ], 403);
         }
 
