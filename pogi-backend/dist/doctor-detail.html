@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="msSiXjnDqKGXcgJIsovaEkFMCtkmwVODjiznPT26">
+  <meta name="csrf-token" content="mJnb19wPwDHrBZeikuQDm5oHJOo6RofCR4FxzA0g">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -399,7 +399,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[9px] text-slate-400 mt-1 font-mono">1 menit yang lalu</div>
+                  <div class="text-[9px] text-slate-400 mt-1 font-mono">9 menit yang lalu</div>
                 </div>
               </div>
             </div>
@@ -2952,7 +2952,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'msSiXjnDqKGXcgJIsovaEkFMCtkmwVODjiznPT26',
+          'X-CSRF-TOKEN': 'mJnb19wPwDHrBZeikuQDm5oHJOo6RofCR4FxzA0g',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3106,7 +3106,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'msSiXjnDqKGXcgJIsovaEkFMCtkmwVODjiznPT26',
+          'X-CSRF-TOKEN': 'mJnb19wPwDHrBZeikuQDm5oHJOo6RofCR4FxzA0g',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3140,7 +3140,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'msSiXjnDqKGXcgJIsovaEkFMCtkmwVODjiznPT26',
+          'X-CSRF-TOKEN': 'mJnb19wPwDHrBZeikuQDm5oHJOo6RofCR4FxzA0g',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4124,7 +4124,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'msSiXjnDqKGXcgJIsovaEkFMCtkmwVODjiznPT26',
+          'X-CSRF-TOKEN': 'mJnb19wPwDHrBZeikuQDm5oHJOo6RofCR4FxzA0g',
           'Accept': 'application/json'
         }
       })
@@ -4368,9 +4368,17 @@
       }
     }
 
+    let isGeneratingConsentInvite = false;
+
     async function generateAndSendConsentInvite(doctorId) {
+      if (isGeneratingConsentInvite) return;
+      isGeneratingConsentInvite = true;
       const btn = document.getElementById('btnSendConsentInviteWa');
-      if (btn) btn.disabled = true;
+      const originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">progress_activity</span><span>Membuat Tautan &amp; OTP...</span>';
+      }
       try {
         const res = await fetch('/doctors/' + encodeURIComponent(doctorId) + '/consent-invite', {
           method: 'POST',
@@ -4406,11 +4414,17 @@
         if (data.wa_url) {
           window.open(data.wa_url, '_blank', 'noopener,noreferrer');
         }
-        if (typeof showToast === 'function') showToast('Tautan undangan khusus dokter berhasil dibuat!', 'success');
+        if (typeof showToast === 'function') showToast('Tautan undangan & Kode OTP khusus dokter berhasil dibuat!', 'success');
       } catch (err) {
         if (typeof showToast === 'function') showToast('Gagal menghubungi server.', 'error');
       } finally {
-        if (btn) btn.disabled = false;
+        setTimeout(() => {
+          isGeneratingConsentInvite = false;
+          if (btn) {
+            btn.disabled = false;
+            if (originalHtml) btn.innerHTML = originalHtml;
+          }
+        }, 2500);
       }
     }
 

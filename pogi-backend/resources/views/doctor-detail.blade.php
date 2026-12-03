@@ -4084,9 +4084,17 @@
       }
     }
 
+    let isGeneratingConsentInvite = false;
+
     async function generateAndSendConsentInvite(doctorId) {
+      if (isGeneratingConsentInvite) return;
+      isGeneratingConsentInvite = true;
       const btn = document.getElementById('btnSendConsentInviteWa');
-      if (btn) btn.disabled = true;
+      const originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">progress_activity</span><span>Membuat Tautan &amp; OTP...</span>';
+      }
       try {
         const res = await fetch('/doctors/' + encodeURIComponent(doctorId) + '/consent-invite', {
           method: 'POST',
@@ -4122,11 +4130,17 @@
         if (data.wa_url) {
           window.open(data.wa_url, '_blank', 'noopener,noreferrer');
         }
-        if (typeof showToast === 'function') showToast('Tautan undangan khusus dokter berhasil dibuat!', 'success');
+        if (typeof showToast === 'function') showToast('Tautan undangan & Kode OTP khusus dokter berhasil dibuat!', 'success');
       } catch (err) {
         if (typeof showToast === 'function') showToast('Gagal menghubungi server.', 'error');
       } finally {
-        if (btn) btn.disabled = false;
+        setTimeout(() => {
+          isGeneratingConsentInvite = false;
+          if (btn) {
+            btn.disabled = false;
+            if (originalHtml) btn.innerHTML = originalHtml;
+          }
+        }, 2500);
       }
     }
 

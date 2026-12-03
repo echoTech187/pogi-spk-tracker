@@ -104,6 +104,7 @@ class DoctorPortalController extends Controller
                 $table->string('verified_ip', 45)->nullable();
                 $table->timestamp('verified_expires_at')->nullable();
                 $table->timestamp('used_at')->nullable();
+                $table->timestamp('superseded_at')->nullable();
                 $table->timestamps();
             });
         } else {
@@ -143,6 +144,9 @@ class DoctorPortalController extends Controller
                 }
                 if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'verified_expires_at')) {
                     $table->timestamp('verified_expires_at')->nullable()->after('verified_ip');
+                }
+                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'superseded_at')) {
+                    $table->timestamp('superseded_at')->nullable()->after('used_at');
                 }
             });
         }
@@ -947,9 +951,10 @@ class DoctorPortalController extends Controller
             DB::table('doctor_kemenkes_consent_invites')
                 ->where('doctor_id', $doctor->id)
                 ->whereNull('used_at')
+                ->whereNull('superseded_at')
                 ->where('expires_at', '>', $now)
                 ->update([
-                    'expires_at' => $now,
+                    'superseded_at' => $now,
                     'otp_hash' => null,
                     'updated_at' => $now,
                 ]);
@@ -1106,6 +1111,16 @@ class DoctorPortalController extends Controller
                 'http_status' => 410,
                 'title' => 'Tautan Tidak Valid atau Sudah Berakhir',
                 'message' => 'Tautan persetujuan ini sudah selesai digunakan untuk menandatangani surat dan aktivasi Portal Dokter.',
+            ];
+        }
+
+        if (!empty($invite->superseded_at)) {
+            return [
+                'valid' => false,
+                'reason' => 'superseded',
+                'http_status' => 410,
+                'title' => 'Tautan Sudah Digantikan Tautan Baru',
+                'message' => 'Admin POGI telah mengirimkan tautan undangan & Kode OTP yang lebih baru. Silakan buka pesan WhatsApp terbaru untuk menggunakan tautan aktif.',
             ];
         }
 

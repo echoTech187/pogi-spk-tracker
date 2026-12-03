@@ -1140,7 +1140,7 @@ class DoctorPortalLoginTest extends TestCase
                 ->assertStatus(200)
                 ->assertSee('Dikunci Demi Keamanan');
 
-            // 3. Buat undangan 2 -> uji masa berlaku OTP 24 jam berakhir (walaupun tautan 7 hari masih aktif)
+            // 3. Buat undangan 2 -> membuat undangan baru menandai undangan sebelumnya sebagai superseded
             $invRes2 = $this->actingAs($superAdmin)->postJson("/doctors/{$docId}/consent-invite");
             $invRes2->assertStatus(200);
             $token2 = basename(parse_url((string) $invRes2->json('invite_url'), PHP_URL_PATH));
@@ -1148,9 +1148,20 @@ class DoctorPortalLoginTest extends TestCase
             $row2 = DB::table('doctor_kemenkes_consent_invites')->where('token_hash', hash('sha256', $token2))->first();
             $inviteIds[] = $row2->id;
 
+            // Buat undangan 3 -> undangan 2 otomatis berstatus Tautan Sudah Digantikan Tautan Baru
+            $invRes3 = $this->actingAs($superAdmin)->postJson("/doctors/{$docId}/consent-invite");
+            $invRes3->assertStatus(200);
+            $token3 = basename(parse_url((string) $invRes3->json('invite_url'), PHP_URL_PATH));
+            $row3 = DB::table('doctor_kemenkes_consent_invites')->where('token_hash', hash('sha256', $token3))->first();
+            $inviteIds[] = $row3->id;
+
+            $this->get("/consent-akses/{$token2}")
+                ->assertStatus(200)
+                ->assertSee('Tautan Sudah Digantikan Tautan Baru');
+
             DB::table('doctor_kemenkes_consent_invites')
                 ->where('id', $row2->id)
-                ->update(['otp_expires_at' => Carbon::now()->subMinute()]);
+                ->update(['superseded_at' => null, 'otp_hash' => hash_hmac('sha256', "{$row2->id}|{$docId}|{$row2->token_hash}|{$otp2}", (string) (config('app.encryption_master_key') ?: config('app.key'))), 'otp_expires_at' => Carbon::now()->subMinute()]);
 
             $this->post('/logout');
             $this->postJson("/consent-akses/{$token2}/verify", ['otp_code' => $otp2])
