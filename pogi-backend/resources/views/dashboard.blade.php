@@ -1637,9 +1637,9 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2.5 shrink-0">
-            <div class="px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
-              <div class="text-right">
+          <div class="flex items-center gap-2.5 shrink-0 w-full sm:w-auto">
+            <div class="w-full sm:w-auto px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between sm:justify-start gap-2.5">
+              <div class="sm:text-right">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Rata-Rata SKP</span>
                 <span class="text-sm font-black text-slate-900">${h.avg_skp} / 160 SKP</span>
               </div>
@@ -1676,12 +1676,12 @@
 
         <!-- Daftar Dokter di RS Ini -->
         <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h5 class="font-extrabold text-slate-800 text-xs sm:text-sm flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base text-[#16b3ac]">stethoscope</span>
-              <span>Daftar Dokter Spesialis Obgyn di ${escapeFuHtml(h.name)}</span>
+          <div class="flex items-center justify-between gap-2">
+            <h5 class="font-extrabold text-slate-800 text-xs sm:text-sm flex items-center gap-1.5 min-w-0 flex-1">
+              <span class="material-symbols-outlined text-base text-[#16b3ac] shrink-0">stethoscope</span>
+              <span class="truncate">Daftar Dokter di ${escapeFuHtml(h.name)}</span>
             </h5>
-            <span class="text-[11px] font-bold text-slate-500">${h.doctors ? h.doctors.length : 0} Anggota</span>
+            <span class="text-[11px] font-bold text-slate-500 shrink-0 whitespace-nowrap">${h.doctors ? h.doctors.length : 0} Anggota</span>
           </div>
           <div class="space-y-2.5">
             ${doctorsHtml}
