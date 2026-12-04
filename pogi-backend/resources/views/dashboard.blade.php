@@ -1228,7 +1228,7 @@
             ${bucketHtml}
           </div>
         `;
-        footerHtml += `<a href="/reports" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5"><span>Buka Laporan &amp; Ekspor PDF</span><span class="material-symbols-outlined text-sm">assessment</span></a>`;
+        footerHtml += `<a href="/reports" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5"><span>Buka Laporan</span><span class="material-symbols-outlined text-sm">assessment</span></a>`;
       } else if (type === 'complete') {
         const compCount = Number(d.completeCount || 0);
         const list = Array.isArray(d.completeDoctorsList) ? d.completeDoctorsList : [];
