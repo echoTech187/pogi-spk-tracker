@@ -12,27 +12,57 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body.consent-ambient {
+      background-color: #ebf1f6;
+      background-image:
+        radial-gradient(at 12% 10%, rgba(22, 179, 172, 0.12) 0px, transparent 48%),
+        radial-gradient(at 88% 14%, rgba(56, 189, 248, 0.11) 0px, transparent 44%),
+        radial-gradient(at 50% 92%, rgba(16, 185, 129, 0.08) 0px, transparent 52%);
+      background-attachment: fixed;
+    }
+    .neu-surface {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(236, 242, 248, 0.90));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 18px 40px -12px rgba(15, 23, 42, 0.08),
+        10px 10px 24px rgba(148, 163, 184, 0.18),
+        -10px -10px 24px rgba(255, 255, 255, 0.95);
+    }
+    .neu-inset {
+      background: rgba(232, 239, 246, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset 4px 4px 10px rgba(148, 163, 184, 0.18), inset -4px -4px 10px rgba(255, 255, 255, 0.9);
+    }
+    .neu-icon-well {
+      background: linear-gradient(145deg, #ffffff, #e6edf5);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 5px 5px 12px rgba(148, 163, 184, 0.2), -4px -4px 10px rgba(255, 255, 255, 0.95);
+    }
+  </style>
 </head>
-<body class="min-h-screen bg-[#f4f7f6] text-slate-800 antialiased font-sans">
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+<body class="consent-ambient min-h-screen text-slate-800 antialiased font-sans flex flex-col">
+  <header class="bg-white/70 backdrop-blur-xl border-b border-white/80 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="neu-icon-well w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
           <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="48" height="48">
         </div>
         <div class="min-w-0">
-          <div class="font-black text-xs sm:text-sm text-[#16b3ac] tracking-tight leading-none">POGI SKP TRACKER</div>
-          <div class="text-[10px] text-slate-500 font-bold truncate mt-0.5">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
+          <div class="font-black text-xs sm:text-sm text-[#0f766e] tracking-tight leading-none">POGI SKP TRACKER</div>
+          <div class="text-[11px] text-slate-500 font-semibold truncate mt-0.5">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
         </div>
       </div>
-      <a href="{{ route('doctor.login') }}" class="text-xs font-bold text-slate-600 hover:text-[#16b3ac] inline-flex items-center gap-1 shrink-0">
+      <a href="{{ route('doctor.login') }}" class="px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white border border-slate-200/80 text-xs font-bold text-slate-700 hover:text-[#0f766e] inline-flex items-center gap-1.5 shadow-2xs transition shrink-0">
         <span class="material-symbols-outlined text-base">login</span>
         <span>Login Portal Dokter</span>
       </a>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 flex flex-col justify-center space-y-5">
     @if(!empty($inviteInvalid))
       @php
         $errReason = $inviteErrorReason ?? 'invalid';
@@ -40,45 +70,45 @@
             ? 'lock'
             : (in_array($errReason, ['expired_otp', 'expired_link'], true) ? 'timer_off' : 'link_off');
       @endphp
-      <div class="max-w-lg mx-auto p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-2xs text-center space-y-4">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+      <div class="max-w-lg w-full mx-auto p-7 sm:p-8 rounded-[28px] neu-surface text-center space-y-4">
+        <div class="neu-icon-well w-14 h-14 mx-auto rounded-2xl text-rose-600 flex items-center justify-center">
           <span class="material-symbols-outlined text-3xl">{{ $errIcon }}</span>
         </div>
         <div class="space-y-1.5">
           <h1 class="text-lg font-black text-slate-900">{{ $inviteErrorTitle ?? 'Tautan Tidak Valid atau Sudah Berakhir' }}</h1>
-          <p class="text-xs text-slate-500 leading-relaxed">
+          <p class="text-xs text-slate-600 leading-relaxed">
             {{ $inviteErrorMessage ?? 'Tautan persetujuan ini mungkin sudah digunakan untuk aktivasi akun, sudah dicabut, atau melewati batas masa berlaku (7 hari).' }}
           </p>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-          <a href="{{ route('doctor.login') }}" class="px-5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition">
+          <a href="{{ route('doctor.login') }}" class="px-5 py-2.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-extrabold shadow-xs transition">
             Masuk ke Portal Dokter
           </a>
         </div>
       </div>
     @elseif(empty($isVerified))
-      <div class="max-w-md mx-auto p-6 sm:p-7 rounded-3xl bg-white border border-slate-200 shadow-2xs space-y-5">
-        <div class="flex items-start gap-3">
-          <div class="w-12 h-12 aspect-square rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center shrink-0 p-1"
+      <div class="max-w-md w-full mx-auto p-6 sm:p-8 rounded-[28px] neu-surface space-y-5">
+        <div class="flex items-start gap-3.5">
+          <div class="neu-icon-well w-12 h-12 aspect-square rounded-2xl flex items-center justify-center shrink-0 p-1.5"
             data-lottie="/assets/lottie/pogi-pulse-shield.json" data-lottie-trigger="autoplay" aria-hidden="true">
-            <span data-lottie-fallback class="material-symbols-outlined text-2xl text-[#16b3ac]">verified_user</span>
+            <span data-lottie-fallback class="material-symbols-outlined text-2xl text-[#0f766e]">verified_user</span>
           </div>
           <div>
-            <h1 class="text-base sm:text-lg font-black text-slate-900">Verifikasi Kode OTP</h1>
-            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-              Undangan resmi untuk <strong class="text-slate-800">{{ $doctor->full_name }}</strong>. Masukkan <strong>6 digit Kode OTP</strong> yang tercantum pada pesan WhatsApp dari Admin POGI untuk membuka formulir surat pernyataan.
+            <h1 class="text-lg font-extrabold text-slate-900 tracking-tight">Verifikasi Kode OTP</h1>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Undangan resmi untuk <strong class="text-slate-900">{{ $doctor->full_name }}</strong>. Masukkan <strong class="text-slate-900">6 digit Kode OTP</strong> dari pesan WhatsApp Admin POGI.
             </p>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px]">
+        <div class="neu-inset grid grid-cols-2 gap-3 p-3.5 rounded-2xl text-[11px]">
           <div>
-            <span class="text-slate-400 font-bold block text-[10px] uppercase">Batas Percobaan</span>
-            <span class="font-extrabold text-slate-800">Sisa <span id="otpRemainingLabel">{{ $otpRemainingAttempts ?? 5 }}</span> / {{ $otpMaxAttempts ?? 5 }} kali</span>
+            <span class="text-slate-500 font-bold block text-[10px] uppercase tracking-wider">Batas Percobaan</span>
+            <span class="font-extrabold text-slate-900 mt-0.5 block">Sisa <span id="otpRemainingLabel">{{ $otpRemainingAttempts ?? 5 }}</span> / {{ $otpMaxAttempts ?? 5 }} kali</span>
           </div>
-          <div>
-            <span class="text-slate-400 font-bold block text-[10px] uppercase">Berlaku OTP</span>
-            <span class="font-bold text-slate-700">{{ $otpExpiresAtLabel ?? '24 Jam' }}</span>
+          <div class="border-l border-slate-300/60 pl-3">
+            <span class="text-slate-500 font-bold block text-[10px] uppercase tracking-wider">Berlaku OTP</span>
+            <span class="font-bold text-slate-800 mt-0.5 block">{{ $otpExpiresAtLabel ?? '24 Jam' }}</span>
           </div>
         </div>
 
@@ -86,20 +116,20 @@
 
         <form onsubmit="submitInviteVerification(event)" class="space-y-4">
           <div>
-            <label for="inviteOtpInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+            <label for="inviteOtpInput" class="block text-xs font-extrabold text-slate-800 mb-2">
               Kode OTP (6 Digit dari WhatsApp) <span class="text-rose-500">*</span>
             </label>
             <input id="inviteOtpInput" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus
-              placeholder="Contoh: 482915"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono font-extrabold tracking-[0.3em] text-center text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+              placeholder="••••••"
+              class="w-full px-4 py-3.5 rounded-2xl bg-white/95 border border-slate-200/90 text-xl font-mono font-extrabold tracking-[0.45em] text-center text-slate-900 placeholder:text-slate-300 shadow-inner focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-4 focus:ring-[#16b3ac]/15 transition" />
           </div>
           <button type="submit" id="btnVerifyInviteSubmit"
-            class="w-full py-3 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-2 cursor-pointer">
+            class="w-full h-11 px-4 rounded-2xl bg-gradient-to-r from-[#0f766e] to-[#16b3ac] hover:from-[#0d655e] hover:to-[#139c96] text-white text-xs font-extrabold shadow-md shadow-teal-900/15 transition inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
             <span>Verifikasi Kode OTP &amp; Buka Surat Pernyataan</span>
             <span class="material-symbols-outlined text-base">arrow_forward</span>
           </button>
-          <p class="text-[10px] text-slate-400 text-center leading-relaxed">
-            Demi keamanan, Kode OTP bersifat sekali pakai, terikat pada sesi perangkat ini, dan tautan terkunci otomatis jika salah 5 kali berturut-turut.
+          <p class="text-[11px] text-slate-500 text-center leading-relaxed">
+            Kode OTP bersifat sekali pakai, terikat pada sesi perangkat ini, dan terkunci otomatis jika salah 5 kali berturut-turut.
           </p>
         </form>
       </div>
