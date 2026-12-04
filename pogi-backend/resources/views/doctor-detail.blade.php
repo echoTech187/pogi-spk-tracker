@@ -2085,7 +2085,7 @@
                 &#10003; DONE (Final)
               </span>
             ` : (CAN_EDIT_DOC_STATUS ? `
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" class="max-w-full text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select onchange="handleDocStatusChange('${f.id}', this.value)" class="max-w-[150px] truncate text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
                 <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE (Kemenkes)</option>
@@ -2129,12 +2129,12 @@
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
-                  <div class="flex items-center gap-1.5 flex-wrap">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
+                  <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                     ${catBadge}
                     <span class="text-slate-400 text-[10px] font-mono">Cloud: ${f.uploadedInternal}</span>
                   </div>
-                  <div class="shrink-0 flex items-center gap-1">
+                  <div class="min-w-0 max-w-full flex items-center gap-1">
                     <span class="text-[11px] text-slate-400 font-bold uppercase">Status:</span>
                     ${mobileStatusSelector}
                   </div>
@@ -2223,7 +2223,7 @@
             </span>
           ` : (CAN_EDIT_DOC_STATUS ? `
             <div class="inline-flex items-center">
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" class="max-w-full text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select onchange="handleDocStatusChange('${f.id}', this.value)" class="max-w-[150px] truncate text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
                 <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE (Kemenkes)</option>
