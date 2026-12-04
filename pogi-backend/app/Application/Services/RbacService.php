@@ -129,7 +129,7 @@ class RbacService
         $missingRoles = array_filter($defaultRoles, fn($r) => !in_array($r['code'], $existingRoles, true));
 
         foreach ($missingRoles as $r) {
-            DB::table('rbac_roles')->insert([
+            DB::table('rbac_roles')->insertOrIgnore([
                 'id' => (string) Str::uuid(),
                 'code' => $r['code'],
                 'name' => $r['name'],
@@ -154,7 +154,7 @@ class RbacService
             $key = $p['key'];
             if (!isset($existingPermMap[$key])) {
                 $permId = (string) Str::uuid();
-                DB::table('rbac_permissions')->insert([
+                DB::table('rbac_permissions')->insertOrIgnore([
                     'id' => $permId,
                     'key' => $key,
                     'module' => $p['module'],
