@@ -8,6 +8,14 @@ Single shared instruction file for coding agents working in this repository.
 - **RBAC**: Dynamic role & UI permission catalog lives in `pogi-backend/app/Domain/Rbac/RbacCatalog.php` and is enforced via `@rbac('key')` + `data-rbac="key"` + backend middleware.
 
 ## Verified Commands
+- **Full App Verification Harness (`app-verification`, Maintain mode)**:
+  ```bash
+  php .agents/skills/verify-pogi/doctor.php
+  php .agents/skills/verify-pogi/seed.php
+  php .agents/skills/verify-pogi/verify.php --ci
+  ```
+  - Feature map lives in `.agents/skills/verify-pogi/features/*.md` covering all 26 views (`26/26`).
+  - Pass `--fast` for quick route-matrix iteration only; full CI/merge verification requires omitting `--fast`.
 - **Read-only health check (`doctor`)**:
   ```bash
   php pogi-backend/scripts/doctor.php

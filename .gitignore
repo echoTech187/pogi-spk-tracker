@@ -13,4 +13,5 @@ pogi-backend/public/hot
 pogi-backend/public/storage
 pogi-backend/database/*.sqlite
 pogi-backend/storage/app/backups/
+.agents/skills/verify-pogi/.proof.json
 
