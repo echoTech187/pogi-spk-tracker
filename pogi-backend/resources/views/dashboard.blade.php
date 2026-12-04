@@ -1147,7 +1147,7 @@
           ` : ''
         );
 
-        const cardsHtml = incompleteList.length ? incompleteList.map(doc => {
+        const cardsHtml = list.length ? list.map(doc => {
           const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
           const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
           return `
@@ -1222,7 +1222,7 @@
           `;
         }).join('');
 
-        const cardsHtml = incompleteList.length ? incompleteList.map(doc => {
+        const cardsHtml = list.length ? list.map(doc => {
           const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
           const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
           return `
@@ -1288,7 +1288,7 @@
           </tr>
         `).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada dokter berstatus Complete pada scope ini.</td></tr>`;
 
-        const cardsHtml = incompleteList.length ? incompleteList.map(doc => {
+        const cardsHtml = list.length ? list.map(doc => {
           const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
           const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
           return `
@@ -1355,7 +1355,7 @@
           `;
         }).join('') : `<tr><td colspan="3" class="py-8 text-center text-slate-400">Seluruh dokter pada scope ini sudah berstatus Complete!</td></tr>`;
 
-        const cardsHtml = incompleteList.length ? incompleteList.map(doc => {
+        const cardsHtml = list.length ? list.map(doc => {
           const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
           const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
           return `

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="JRHl1hQXmF16VgV142SU4rVtQLtdEGitt7c8rDBt">
+  <meta name="csrf-token" content="j5smRuNlGo1AC5VdZ6SI5ChNQil9gfiLgCUMDAVM">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -980,7 +980,7 @@
       try {
         const res = await fetch('/events/' + encodeURIComponent(eventId) + '/register', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': 'JRHl1hQXmF16VgV142SU4rVtQLtdEGitt7c8rDBt' },
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': 'j5smRuNlGo1AC5VdZ6SI5ChNQil9gfiLgCUMDAVM' },
           body: JSON.stringify({})
         });
         const data = await res.json();
