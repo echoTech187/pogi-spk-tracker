@@ -564,7 +564,7 @@
           </div>
           <div class="min-w-0">
             <h3 id="kpiModalTitle" class="text-sm sm:text-base font-black text-slate-900 truncate">Rincian Audit Data</h3>
-            <p id="kpiModalSubtitle" class="text-[11px] text-slate-500 mt-0.5">Pembuktian metrik langsung dari database live</p>
+            <p id="kpiModalSubtitle" class="text-[11px] text-slate-500 mt-0.5">Pembuktian data metrik </p>
           </div>
         </div>
         <button type="button" onclick="closeKpiDrilldownModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" aria-label="Tutup">
@@ -578,7 +578,7 @@
 
       <!-- Sticky Footer -->
       <div class="p-3.5 sm:p-4 px-5 sm:px-6 border-t border-slate-100 bg-slate-50/90 flex items-center justify-end gap-2 flex-wrap shrink-0">
-        <div id="kpiModalFooterActions" class="flex items-center gap-2">
+        <div id="kpiModalFooterActions" class="flex items-center justify-end flex-wrap gap-2">
           <button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
         </div>
       </div>
@@ -1257,7 +1257,7 @@
           <input type="text" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama dokter atau cabang pada daftar Complete..."
             class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
           <div class="rounded-xl border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full min-w-[520px] text-left text-xs">
               <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
                 <tr>
                   <th class="py-2 px-3" scope="col">Dokter Sp.OG &amp; Cabang</th>
@@ -1324,7 +1324,7 @@
           <input type="text" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama dokter atau cabang pada daftar prioritas Incomplete..."
             class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
           <div class="rounded-xl border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full min-w-[520px] text-left text-xs">
               <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
                 <tr>
                   <th class="py-2 px-3" scope="col">Dokter (Urut Prioritas)</th>
@@ -1337,10 +1337,10 @@
           </div>
         `;
         footerHtml += `
-          ${(window.rbacCan ? window.rbacCan('btn.dashboard.follow_up') : false) ? `<button type="button" data-rbac="btn.dashboard.follow_up" onclick="closeKpiDrilldownModal(); openFollowUpModal('lowest');" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 rbac-operational cursor-pointer">
+          ${(window.rbacCan ? window.rbacCan('btn.dashboard.follow_up') : false) ? `<button type="button" data-rbac="btn.dashboard.follow_up" onclick="closeKpiDrilldownModal(); openFollowUpModal('lowest');" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 whitespace-nowrap rbac-operational cursor-pointer">
             <span class="material-symbols-outlined text-sm">notifications_active</span><span>Kirim Reminder WA</span>
           </button>` : ''}
-          <a href="/doctors?status=Incomplete${branchSuffix}" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5">
+          <a href="/doctors?status=Incomplete${branchSuffix}" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 whitespace-nowrap">
             <span>Filter Incomplete</span><span class="material-symbols-outlined text-sm">arrow_forward</span>
           </a>
         `;
