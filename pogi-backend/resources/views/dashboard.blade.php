@@ -32,8 +32,8 @@
           $waitingVerifCount = (int) ($summary->incompleteTriage['waitingVerification'] ?? 0);
         @endphp
 
-        <!-- Filter Wilayah Cabang POGI -->
-        <div class="flex items-center justify-end gap-2.5 px-1">
+        <!-- Filter Wilayah Cabang POGI (Hidden) -->
+        <div class="hidden items-center justify-end gap-2.5 px-1">
 
           <div class="flex items-center gap-2 shrink-0">
             <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1">
