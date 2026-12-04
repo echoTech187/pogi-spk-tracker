@@ -23,7 +23,7 @@
     <div class="order-1 lg:order-2 flex-1 lg:flex-initial lg:w-1/2 bg-transparent lg:bg-white flex flex-col justify-between px-4 py-6 sm:px-10 sm:py-10 lg:p-16 min-h-[100dvh] lg:min-h-0">
       
       <!-- Top / Center Content Wrapper -->
-      <div class="w-full max-w-md mx-auto my-auto py-2 sm:py-4 bg-white/88 backdrop-blur-xl border border-white rounded-[28px] p-5 sm:p-7 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.10)] lg:bg-transparent lg:backdrop-blur-none lg:border-0 lg:rounded-none lg:p-0 lg:shadow-none">
+      <div class="w-full max-w-md mx-auto my-auto bg-white border border-slate-100 rounded-[28px] p-6 sm:p-8 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08)] lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0 lg:shadow-none">
         
         <!-- Mobile Brand & Heading -->
         <div class="lg:hidden flex flex-col items-center text-center mb-5">
@@ -111,7 +111,7 @@
       </div>
 
       <!-- Footer Pinned at Bottom -->
-      <div class="w-full max-w-md mx-auto pt-4 pb-2 border-t border-slate-200/70 lg:border-slate-100 flex items-center justify-between text-[11px] text-slate-500 lg:text-slate-400 shrink-0">
+      <div class="w-full max-w-md mx-auto pt-4 pb-2 border-t border-slate-200/60 lg:border-slate-100 flex items-center justify-center lg:justify-between text-[11px] text-slate-500 lg:text-slate-400 shrink-0">
         <span>&copy; 2026 Pengurus Pusat POGI</span>
       </div>
     </div>
