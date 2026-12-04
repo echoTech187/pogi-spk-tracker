@@ -4,14 +4,14 @@
 
 @section('content')
 
-  <!-- MAIN SCROLLABLE CONTENT -->
-  <main class="flex-1 overflow-y-auto bg-white  space-y-6 page-fade-in">
+  <!-- CONTENT WRAPPER -->
+  <div class="space-y-6 page-fade-in">
 
     @if(!$doctor)
       <!-- Empty State: Data Dokter Tidak Ditemukan -->
-      <div class="p-10 sm:p-14 rounded-3xl bg-white border border-slate-200/90 shadow-2xs text-center space-y-4">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
-          <span class="material-symbols-outlined text-4xl">person_off</span>
+      <div class="neu-surface p-10 sm:p-14 rounded-3xl text-center space-y-4">
+        <div class="neu-icon-well w-16 h-16 mx-auto rounded-2xl text-slate-500 flex items-center justify-center">
+          <span class="material-symbols-outlined text-4xl" aria-hidden="true">person_off</span>
         </div>
         <div class="space-y-1.5 max-w-md mx-auto">
           <h2 class="text-lg font-black text-slate-900">Data Dokter Tidak Ditemukan</h2>
@@ -79,11 +79,11 @@
     @endphp
 
     <!-- DOCTOR PROFILE HERO CARD -->
-    <div class="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-5 sm:space-y-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 border-b border-slate-100 pb-5">
-        <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
+    <div class="neu-surface p-5 sm:p-6 rounded-[28px] space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 border-b border-white/80 pb-5">
+        <div class="flex items-start sm:items-center gap-4 min-w-0">
           <div id="doctorAvatar"
-            class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-[#16b3ac] text-white font-black text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-emerald-50">
+            class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#0d9488] via-[#16b3ac] to-[#0284c7] text-white font-extrabold text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-lg ring-4 ring-white/90">
             {{ $initials }}
           </div>
           <div class="min-w-0 flex-1">
@@ -165,33 +165,45 @@
       </div>
 
       <!-- Doctor Metadata Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
-        <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-          <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Nomor STR (Kemenkes)</div>
-          <div id="doctorStr" class="font-extrabold text-slate-900 mt-1 font-mono break-all text-xs sm:text-sm">{{ $doctor->str_number ?? '-' }}</div>
-          <div class="text-[10px] text-emerald-600 font-semibold mt-0.5">&bull; Habis: {{ $doctor?->sip_expiry_date ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->format('d M Y') : '-' }}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="neu-inset p-3.5 rounded-2xl">
+          <div class="text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[14px] text-[#16b3ac]" aria-hidden="true">badge</span>
+            <span>Nomor STR (Kemenkes)</span>
+          </div>
+          <div id="doctorStr" class="font-extrabold text-slate-900 mt-1.5 font-mono break-all text-xs sm:text-sm">{{ $doctor->str_number ?? '-' }}</div>
+          <div class="text-[11px] text-emerald-700 font-semibold mt-1">&bull; Habis: {{ $doctor?->sip_expiry_date ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->format('d M Y') : '-' }}</div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-          <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Cabang POGI</div>
-          <div id="doctorProvince" class="font-extrabold text-slate-900 mt-1 text-xs sm:text-sm break-words">{{ $doctor->province_name ?? 'Nasional' }}</div>
-          <div class="text-[10px] text-slate-500 font-semibold mt-0.5">Cabang Terdaftar</div>
+        <div class="neu-inset p-3.5 rounded-2xl">
+          <div class="text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[14px] text-sky-600" aria-hidden="true">location_city</span>
+            <span>Cabang POGI</span>
+          </div>
+          <div id="doctorProvince" class="font-extrabold text-slate-900 mt-1.5 text-xs sm:text-sm break-words">{{ $doctor->province_name ?? 'Nasional' }}</div>
+          <div class="text-[11px] text-slate-500 font-semibold mt-1">Cabang Terdaftar</div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-          <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">RS Jejaring Praktik</div>
-          <div id="doctorHospital" class="font-extrabold text-slate-900 mt-1 text-xs sm:text-sm break-words leading-tight">{{ $doctor->institution_name ?? 'RS Jejaring POGI' }}</div>
-          <div class="text-[10px] text-[#16b3ac] font-semibold mt-0.5">SIP Terbit Aktif</div>
+        <div class="neu-inset p-3.5 rounded-2xl">
+          <div class="text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[14px] text-[#16b3ac]" aria-hidden="true">local_hospital</span>
+            <span>RS Jejaring Praktik</span>
+          </div>
+          <div id="doctorHospital" class="font-extrabold text-slate-900 mt-1.5 text-xs sm:text-sm break-words leading-tight">{{ $doctor->institution_name ?? 'RS Jejaring POGI' }}</div>
+          <div class="text-[11px] text-[#16b3ac] font-semibold mt-1">SIP Terbit Aktif</div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100 flex flex-col justify-between">
+        <div class="neu-inset p-3.5 rounded-2xl flex flex-col justify-between">
           <div>
-            <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">PIC Admin Binaan</div>
-            <div id="doctorPicCardName" class="font-extrabold text-slate-900 mt-1 text-xs sm:text-sm break-words">{{ $doctor->assigned_pic_name ?? 'Belum Ditentukan' }}</div>
-            <div class="text-[10px] text-sky-700 font-semibold mt-0.5 flex items-center gap-1">
+            <div class="text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[14px] text-sky-600" aria-hidden="true">assignment_ind</span>
+              <span>PIC Admin Binaan</span>
+            </div>
+            <div id="doctorPicCardName" class="font-extrabold text-slate-900 mt-1.5 text-xs sm:text-sm break-words">{{ $doctor->assigned_pic_name ?? 'Belum Ditentukan' }}</div>
+            <div class="text-[11px] text-sky-700 font-semibold mt-1 flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>Admin POGI
             </div>
           </div>
           @rbac('btn.doctors.pic_assign')
-          <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="mt-2 text-left text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1">
-            <span class="material-symbols-outlined text-[13px]">swap_horiz</span> Alihkan PIC
+          <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="mt-2 text-left text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
+            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">swap_horiz</span> Alihkan PIC
           </button>
           @endrbac
         </div>
@@ -199,10 +211,10 @@
 
       <!-- Dual-Timestamp Tracking & Sync Protocol Banner (RULES.md Bab 1.2 & 5.2) -->
       <div
-        class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs text-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        class="p-4 rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 shadow-xs text-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100/80 text-[#16b3ac] flex items-center justify-center shrink-0 shadow-2xs">
-            <span class="material-symbols-outlined text-[20px]">cloud_sync</span>
+          <div class="neu-icon-well w-10 h-10 rounded-2xl text-[#16b3ac] flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cloud_sync</span>
           </div>
           <div>
             <div class="font-black text-slate-900 text-xs sm:text-sm flex items-center gap-2 flex-wrap">
@@ -235,11 +247,11 @@
         $canVerifyConsent = \App\Support\Rbac::can('btn.doctor_detail.verify_consent');
         $adminVerifStatus = strtoupper((string) ($consentItem->admin_verification_status ?? 'PENDING_REVIEW'));
       @endphp
-      <div class="p-4 rounded-2xl border {{ $consentIsActive ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/50 border-amber-200' }} space-y-3 text-xs">
+      <div class="p-4 rounded-2xl border backdrop-blur-sm shadow-xs {{ $consentIsActive ? 'bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-white/80 border-emerald-200/80' : 'bg-gradient-to-r from-amber-50/80 to-white/80 border-amber-200/80' }} space-y-3 text-xs">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="flex items-start gap-3">
-            <div class="w-9 h-9 rounded-xl {{ $consentIsActive ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800' }} flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg">{{ $consentIsActive ? 'verified_user' : 'draw' }}</span>
+            <div class="neu-icon-well w-10 h-10 rounded-xl {{ $consentIsActive ? 'text-emerald-700' : 'text-amber-700' }} flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $consentIsActive ? 'verified_user' : 'draw' }}</span>
             </div>
             <div class="space-y-0.5">
               <div class="flex items-center gap-2 flex-wrap">
@@ -359,13 +371,13 @@
           ]
       ];
     @endphp
-    <div class="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+    <div class="neu-surface p-5 sm:p-6 rounded-[28px] space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/80 pb-3.5">
         <div class="space-y-1">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="w-2.5 h-2.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
             <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Ritme &amp; Proyeksi Pemenuhan 5 Tahun (Target {{ (int) $targetTotal }} SKP)</h2>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black {{ in_array($ms['pace_status'], ['ON_TRACK', 'COMPLETED']) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($ms['pace_status'] === 'BEHIND' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200') }}">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ in_array($ms['pace_status'], ['ON_TRACK', 'COMPLETED']) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($ms['pace_status'] === 'BEHIND' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200') }}">
               {{ $ms['pace_status'] === 'COMPLETED' ? '★ 160 SKP Terpenuhi' : ($ms['pace_status'] === 'ON_TRACK' ? '● On-Track (Sesuai Ritme)' : ($ms['pace_status'] === 'BEHIND' ? '▲ Tertinggal Ringan' : '✕ Kritis / Butuh Percepatan')) }}
             </span>
           </div>
@@ -373,35 +385,37 @@
             Siklus Periode: <strong class="text-slate-700">{{ $ms['start_date'] }} s/d {{ $ms['end_date'] }}</strong> &bull; Posisi Saat Ini: <strong class="text-[#16b3ac]">Tahun ke-{{ $ms['current_year'] }}</strong> (Sisa {{ $ms['remaining_months_label'] ?? ('< ' . (int) ceil($ms['remaining_months'] ?? 1) . ' Bulan') }}).
           </p>
         </div>
-        <div class="flex items-center gap-2 self-start md:self-auto bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
-          <span class="text-slate-500">Target Prorata Saat Ini:</span>
+        <div class="neu-inset flex items-center gap-2.5 self-start md:self-auto px-4 py-2 rounded-2xl text-xs">
+          <span class="text-slate-500 font-medium">Target Prorata Saat Ini:</span>
           <strong class="text-slate-900 font-extrabold">{{ $ms['prorated_target'] }} SKP</strong>
-          <span class="text-slate-300">|</span>
-          <span class="text-slate-500">Realisasi:</span>
-          <strong class="{{ $totalAchieved >= $ms['prorated_target'] ? 'text-emerald-700' : 'text-rose-600' }} font-black">{{ $totalAchieved }} SKP</strong>
+          <span class="text-slate-300">&bull;</span>
+          <span class="text-slate-500 font-medium">Realisasi:</span>
+          <strong class="{{ $totalAchieved >= $ms['prorated_target'] ? 'text-emerald-700' : 'text-rose-600' }} font-extrabold">{{ $totalAchieved }} SKP</strong>
         </div>
       </div>
 
       <!-- 5-Year Milestone Step Cards (Tahun 1 s/d Tahun 5) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         @foreach($ms['years'] as $yr)
-          <div id="milestoneYearCard-{{ $yr['year_num'] }}" onclick="filterActivitiesByYear({{ $yr['year_num'] }})" class="p-3.5 rounded-2xl border transition-[transform,box-shadow,border-color,background-color,color] duration-300 cursor-pointer group hover:shadow-sm hover:scale-[1.01] {{ $yr['is_current'] ? 'bg-teal-50/50 border-[#16b3ac] ring-2 ring-[#16b3ac]/20 shadow-xs' : ($yr['is_complete'] ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50/60 border-slate-200') }} space-y-2" title="Klik untuk memfilter logbook kegiatan Tahun {{ $yr['year_num'] }}">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black {{ $yr['is_current'] ? 'text-[#16b3ac]' : 'text-slate-800' }}">Tahun {{ $yr['year_num'] }}</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold {{ $yr['is_complete'] ? 'bg-emerald-100 text-emerald-800' : ($yr['is_current'] ? 'bg-[#16b3ac] text-white' : 'bg-slate-200 text-slate-600') }}">
+          <div id="milestoneYearCard-{{ $yr['year_num'] }}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterActivitiesByYear({{ $yr['year_num'] }});}" onclick="filterActivitiesByYear({{ $yr['year_num'] }})" class="neu-card-interactive p-4 rounded-2xl border cursor-pointer group {{ $yr['is_current'] ? 'ring-2 ring-[#16b3ac]/45 border-[#16b3ac]/40 bg-teal-50/40' : ($yr['is_complete'] ? 'border-emerald-200/80 bg-emerald-50/30' : 'border-white/90') }} space-y-2.5" title="Klik untuk memfilter logbook kegiatan Tahun {{ $yr['year_num'] }}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold {{ $yr['is_current'] ? 'text-[#0d9488]' : 'text-slate-800' }}">Tahun {{ $yr['year_num'] }}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $yr['is_complete'] ? 'bg-emerald-100 text-emerald-800' : ($yr['is_current'] ? 'bg-gradient-to-r from-[#16b3ac] to-[#0d9488] text-white shadow-2xs' : 'bg-white/80 text-slate-600 border border-slate-200/80') }}">
                 {{ $yr['status_label'] }}
               </span>
             </div>
-            <div class="text-[11px] text-slate-500">Target Kumulatif:</div>
-            <div class="text-base font-black text-slate-900">
-              {{ (int) $yr['target_cumulative'] }} <span class="text-xs font-normal text-slate-400">SKP</span>
+            <div>
+              <div class="text-[11px] text-slate-500 font-medium">Target Kumulatif</div>
+              <div class="text-lg font-extrabold text-slate-900 mt-0.5">
+                {{ (int) $yr['target_cumulative'] }} <span class="text-xs font-semibold text-slate-500">SKP</span>
+              </div>
             </div>
-            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-              <div class="h-1.5 rounded-full {{ $yr['is_complete'] ? 'bg-emerald-500' : ($yr['is_current'] ? 'bg-[#16b3ac]' : 'bg-slate-400') }}" style="width: {{ $yr['progress_pct'] }}%"></div>
+            <div class="neu-inset w-full rounded-full h-2 p-0.5 overflow-hidden">
+              <div class="h-1 rounded-full {{ $yr['is_complete'] ? 'bg-emerald-500' : ($yr['is_current'] ? 'bg-gradient-to-r from-[#16b3ac] to-[#0284c7]' : 'bg-slate-400') }}" style="width: {{ $yr['progress_pct'] }}%"></div>
             </div>
-            <div class="text-[10px] text-slate-500 flex items-center justify-between pt-0.5">
-              <span>Progress: {{ $yr['progress_pct'] }}%</span>
-              <span class="text-[11px] font-bold text-[#16b3ac] opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5">Filter Logbook &darr;</span>
+            <div class="text-[11px] text-slate-500 flex items-center justify-between pt-0.5 font-medium">
+              <span>Progres: {{ $yr['progress_pct'] }}%</span>
+              <span class="text-[11px] font-bold text-[#16b3ac] opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-0.5">Filter &darr;</span>
             </div>
           </div>
         @endforeach
@@ -442,108 +456,108 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <!-- 1. Pembelajaran -->
-        <div id="cardRanahPembelajaran" onclick="filterActivitiesByDomain('Pembelajaran')"
-          class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 transition-[transform,box-shadow,border-color,background-color,color] duration-200 cursor-pointer group hover:border-emerald-400 hover:shadow-xs" title="Klik untuk memfilter logbook kegiatan Pembelajaran">
+        <div id="cardRanahPembelajaran" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterActivitiesByDomain('Pembelajaran');}" onclick="filterActivitiesByDomain('Pembelajaran')"
+          class="neu-card-interactive p-4 rounded-2xl space-y-3 cursor-pointer group" title="Klik untuk memfilter logbook kegiatan Pembelajaran">
           <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div
-                class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
-                <span class="material-symbols-outlined text-base">school</span>
+            <div class="flex items-center gap-2.5">
+              <div class="neu-icon-well w-9 h-9 rounded-xl text-emerald-700 flex items-center justify-center font-bold">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">school</span>
               </div>
               <div>
-                <h3 class="font-black text-xs text-slate-900 group-hover:text-emerald-800 transition">1. Pembelajaran</h3>
-                <div id="targetPembText" class="text-[10px] text-slate-400">{{ $pctPembSetting }}%–{{ $maxPctPembSetting }}% ({{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP)</div>
+                <h3 class="font-extrabold text-xs text-slate-900 group-hover:text-emerald-800 transition-colors">1. Pembelajaran</h3>
+                <div id="targetPembText" class="text-[11px] text-slate-500">{{ $pctPembSetting }}%–{{ $maxPctPembSetting }}% ({{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP)</div>
               </div>
             </div>
             <span id="badgePembelajaran"
-              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">{{ $pctPemb }}%</span>
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">{{ $pctPemb }}%</span>
           </div>
           <div class="flex items-baseline justify-between text-xs">
-            <span class="text-slate-500 text-[11px]">Realisasi:</span>
-            <span class="text-base font-black text-emerald-950"><span id="valPembelajaran">{{ $pemb }}</span> <span
-                id="denomPembelajaran" class="text-xs font-normal text-slate-400">/ {{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP</span></span>
+            <span class="text-slate-500 text-[11px] font-medium">Realisasi:</span>
+            <span class="text-base font-extrabold text-emerald-950"><span id="valPembelajaran">{{ $pemb }}</span> <span
+                id="denomPembelajaran" class="text-xs font-normal text-slate-500">/ {{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP</span></span>
           </div>
-          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="barPembelajaran" class="bg-emerald-500 h-2 rounded-full transition-[transform,box-shadow,border-color,background-color,color] duration-500"
+          <div class="neu-inset w-full rounded-full h-2.5 p-0.5 overflow-hidden">
+            <div id="barPembelajaran" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-1.5 rounded-full transition-[width] duration-500"
               style="width: {{ $pctPemb }}%"></div>
           </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
+          <div class="text-[11px] text-slate-500 pt-1.5 border-t border-white/80 flex items-center justify-between">
             <span class="truncate">Simposium PIT POGI, Workshop USG.</span>
-            <span class="text-[11px] font-bold text-emerald-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
+            <span class="text-[11px] font-bold text-emerald-700 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
 
         <!-- 2. Pelayanan -->
-        <div id="cardRanahPelayanan" onclick="filterActivitiesByDomain('Pelayanan')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-sky-400 hover:shadow-xs transition-[transform,box-shadow,border-color,background-color,color] duration-200" title="Klik untuk memfilter logbook kegiatan Pelayanan">
+        <div id="cardRanahPelayanan" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterActivitiesByDomain('Pelayanan');}" onclick="filterActivitiesByDomain('Pelayanan')"
+          class="neu-card-interactive p-4 rounded-2xl space-y-3 cursor-pointer group" title="Klik untuk memfilter logbook kegiatan Pelayanan">
           <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center font-bold">
-                <span class="material-symbols-outlined text-base">medical_services</span>
+            <div class="flex items-center gap-2.5">
+              <div class="neu-icon-well w-9 h-9 rounded-xl text-sky-700 flex items-center justify-center font-bold">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">medical_services</span>
               </div>
               <div>
-                <h3 class="font-black text-xs text-slate-900 group-hover:text-sky-700 transition">2. Pelayanan</h3>
-                <div id="targetPelText" class="text-[10px] text-slate-400">{{ $pctPelSetting }}%–{{ $maxPctPelSetting }}% ({{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP)</div>
+                <h3 class="font-extrabold text-xs text-slate-900 group-hover:text-sky-700 transition-colors">2. Pelayanan</h3>
+                <div id="targetPelText" class="text-[11px] text-slate-500">{{ $pctPelSetting }}%–{{ $maxPctPelSetting }}% ({{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP)</div>
               </div>
             </div>
             <span id="badgePelayanan"
-              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200">{{ $pctPel }}%</span>
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200">{{ $pctPel }}%</span>
           </div>
           <div class="flex items-baseline justify-between text-xs">
-            <span class="text-slate-500 text-[11px]">Realisasi:</span>
-            <span class="text-base font-black text-sky-950"><span id="valPelayanan">{{ $pel }}</span> <span
-                id="denomPelayanan" class="text-xs font-normal text-slate-400">/ {{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP</span></span>
+            <span class="text-slate-500 text-[11px] font-medium">Realisasi:</span>
+            <span class="text-base font-extrabold text-sky-950"><span id="valPelayanan">{{ $pel }}</span> <span
+                id="denomPelayanan" class="text-xs font-normal text-slate-500">/ {{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP</span></span>
           </div>
-          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="barPelayanan" class="bg-sky-500 h-2 rounded-full transition-[transform,box-shadow,border-color,background-color,color] duration-500"
+          <div class="neu-inset w-full rounded-full h-2.5 p-0.5 overflow-hidden">
+            <div id="barPelayanan" class="bg-gradient-to-r from-sky-500 to-cyan-400 h-1.5 rounded-full transition-[width] duration-500"
               style="width: {{ $pctPel }}%"></div>
           </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
+          <div class="text-[11px] text-slate-500 pt-1.5 border-t border-white/80 flex items-center justify-between">
             <span class="truncate">IGD PONEK, Bedah SC, Rawat Jalan Poli.</span>
-            <span class="text-[11px] font-bold text-sky-600 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
+            <span class="text-[11px] font-bold text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
 
         <!-- 3. Pengabdian -->
-        <div id="cardRanahPengabdian" onclick="filterActivitiesByDomain('Pengabdian')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-amber-400 hover:shadow-xs transition-[transform,box-shadow,border-color,background-color,color] duration-200" title="Klik untuk memfilter logbook kegiatan Pengabdian">
+        <div id="cardRanahPengabdian" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterActivitiesByDomain('Pengabdian');}" onclick="filterActivitiesByDomain('Pengabdian')"
+          class="neu-card-interactive p-4 rounded-2xl space-y-3 cursor-pointer group" title="Klik untuk memfilter logbook kegiatan Pengabdian">
           <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div
-                class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
-                <span class="material-symbols-outlined text-base">volunteer_activism</span>
+            <div class="flex items-center gap-2.5">
+              <div class="neu-icon-well w-9 h-9 rounded-xl text-amber-700 flex items-center justify-center font-bold">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">volunteer_activism</span>
               </div>
               <div>
-                <h3 class="font-black text-xs text-slate-900 group-hover:text-amber-800 transition">3. Pengabdian</h3>
-                <div id="targetPengText" class="text-[10px] text-slate-400">{{ $pctPengSetting }}%–{{ $maxPctPengSetting }}% ({{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP)</div>
+                <h3 class="font-extrabold text-xs text-slate-900 group-hover:text-amber-800 transition-colors">3. Pengabdian</h3>
+                <div id="targetPengText" class="text-[11px] text-slate-500">{{ $pctPengSetting }}%–{{ $maxPctPengSetting }}% ({{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP)</div>
               </div>
             </div>
             <span id="badgePengabdian"
-              class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">{{ $pctPeng }}%</span>
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">{{ $pctPeng }}%</span>
           </div>
           <div class="flex items-baseline justify-between text-xs">
-            <span class="text-slate-500 text-[11px]">Realisasi:</span>
-            <span class="text-base font-black text-amber-950"><span id="valPengabdian">{{ $peng }}</span> <span
-                id="denomPengabdian" class="text-xs font-normal text-slate-400">/ {{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP</span></span>
+            <span class="text-slate-500 text-[11px] font-medium">Realisasi:</span>
+            <span class="text-base font-extrabold text-amber-950"><span id="valPengabdian">{{ $peng }}</span> <span
+                id="denomPengabdian" class="text-xs font-normal text-slate-500">/ {{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP</span></span>
           </div>
-          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="barPengabdian" class="bg-amber-500 h-2 rounded-full transition-[transform,box-shadow,border-color,background-color,color] duration-500"
+          <div class="neu-inset w-full rounded-full h-2.5 p-0.5 overflow-hidden">
+            <div id="barPengabdian" class="bg-gradient-to-r from-amber-500 to-yellow-400 h-1.5 rounded-full transition-[width] duration-500"
               style="width: {{ $pctPeng }}%"></div>
           </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
+          <div class="text-[11px] text-slate-500 pt-1.5 border-t border-white/80 flex items-center justify-between">
             <span class="truncate">Baksos Kanker Serviks, KIA, Edukasi KB.</span>
-            <span class="text-[11px] font-bold text-amber-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
+            <span class="text-[11px] font-bold text-amber-700 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
       </div>
     </div>
 
     <!-- LOGBOOK AKTIVITAS DETAIL & DOKUMEN REPOSITORI TABS -->
-    <div class="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
+    <div class="neu-surface p-5 sm:p-6 rounded-[28px] space-y-4">
       <!-- Segmented Tab Header (Responsive horizontal scroll with smooth pill tabs) -->
-      <div class="border-b border-slate-100 pb-3">
+      <div class="border-b border-white/80 pb-3.5">
         <div class="w-full overflow-x-auto no-scrollbar scroll-smooth py-0.5">
-          <div class="inline-flex items-center gap-1.5 p-1 bg-slate-100/90 rounded-2xl text-xs font-bold text-slate-600 min-w-max">
+          <div class="neu-inset inline-flex items-center gap-1.5 p-1.5 rounded-2xl text-xs font-bold text-slate-600 min-w-max">
             <button type="button" onclick="switchDetailTab('logbook')" id="tab-btn-logbook"
               class="px-3.5 py-2 rounded-xl bg-white text-slate-900 shadow-2xs transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer font-bold">
               <span class="material-symbols-outlined text-sm">history_edu</span>
@@ -574,7 +588,7 @@
             <div id="sharedTabSubtitle" class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
           </div>
           <!-- Quick Filter Tabs per Tahun -->
-          <div class="inline-flex items-center gap-1 p-1 bg-slate-100/90 rounded-xl text-xs font-bold text-slate-600 shrink-0 overflow-x-auto no-scrollbar">
+          <div class="neu-inset inline-flex items-center gap-1 p-1 rounded-xl text-xs font-bold text-slate-600 shrink-0 overflow-x-auto no-scrollbar">
             <button type="button" onclick="filterActivitiesByYear(null)" id="btnFilterYear-all"
               class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900">
               Semua ({{ count($skpEntries ?? []) }})
@@ -625,9 +639,9 @@
         </div>
 
         <!-- Desktop Table View (hidden sm:block) -->
-        <div class="hidden sm:block w-full overflow-x-auto rounded-xl border border-slate-100">
+        <div class="hidden sm:block w-full overflow-x-auto rounded-2xl bg-white/75 border border-white/90 shadow-xs">
           <table class="w-full text-left text-xs whitespace-nowrap">
-            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
+            <thead class="bg-slate-50/80 border-b border-slate-200/80 text-slate-500 font-bold uppercase text-[10px]">
               <tr>
                 <th class="py-2.5 px-3" scope="col">Tanggal</th>
                 <th class="py-2.5 px-3" scope="col">Nama Kegiatan / Pelayanan</th>
@@ -733,7 +747,7 @@
     </div>
     @endif
 
-  </main>
+  </div>
 
   @if($canUploadDocs)
   <!-- Modal Unggah Berkas Baru ke Cloud Internal (RULES.md Bab 1.2) -->
@@ -1683,9 +1697,9 @@
         const card = document.getElementById(`milestoneYearCard-${y}`);
         if (card) {
           if (selectedActivityYear === y) {
-            card.classList.add('ring-4', 'ring-[#16b3ac]', 'border-[#16b3ac]', 'bg-teal-50');
+            card.classList.add('ring-2', 'ring-[#16b3ac]/60', 'border-[#16b3ac]/50', 'bg-teal-50/70');
           } else {
-            card.classList.remove('ring-4', 'ring-[#16b3ac]', 'border-[#16b3ac]', 'bg-teal-50');
+            card.classList.remove('ring-2', 'ring-[#16b3ac]/60', 'border-[#16b3ac]/50', 'bg-teal-50/70');
           }
         }
 
