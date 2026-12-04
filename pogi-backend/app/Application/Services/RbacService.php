@@ -70,6 +70,15 @@ class RbacService
         }
 
         try {
+            if (Cache::get('pogi_rbac_bootstrapped_v1') === true) {
+                $this->bootstrappedInRequest = true;
+                return true;
+            }
+        } catch (\Throwable $e) {
+            // ignore cache error
+        }
+
+        try {
             if (!Schema::hasTable('rbac_roles')) {
                 Schema::create('rbac_roles', function (\Illuminate\Database\Schema\Blueprint $table) {
                     $table->uuid('id')->primary();
@@ -490,40 +499,44 @@ class RbacService
         $rolesByCode = RbacRole::all()->keyBy('code');
         $permsByKey = RbacPermission::all()->keyBy('key');
         $now = now();
-        $updatedCount = 0;
+        $upsertRows = [];
 
-        DB::transaction(function () use ($changes, $rolesByCode, $permsByKey, $actorId, $now, &$updatedCount) {
-            foreach ($changes as $roleCode => $permMap) {
-                $normRole = $this->normalizeRoleCode($roleCode);
-                $role = $rolesByCode->get($normRole);
-                if (!$role || $role->is_locked_full) {
-                    continue; // Locked full-access role cannot be restricted
-                }
-                if (!is_array($permMap)) {
+        foreach ($changes as $roleCode => $permMap) {
+            $normRole = $this->normalizeRoleCode($roleCode);
+            $role = $rolesByCode->get($normRole);
+            if (!$role || $role->is_locked_full) {
+                continue; // Locked full-access role cannot be restricted
+            }
+            if (!is_array($permMap)) {
+                continue;
+            }
+
+            foreach ($permMap as $permKey => $allowed) {
+                $perm = $permsByKey->get(trim((string) $permKey));
+                if (!$perm) {
                     continue;
                 }
 
-                foreach ($permMap as $permKey => $allowed) {
-                    $perm = $permsByKey->get(trim((string) $permKey));
-                    if (!$perm) {
-                        continue;
-                    }
-
-                    RbacRolePermission::updateOrCreate(
-                        [
-                            'role_code' => $normRole,
-                            'permission_id' => $perm->id,
-                        ],
-                        [
-                            'allowed' => filter_var($allowed, FILTER_VALIDATE_BOOLEAN),
-                            'updated_by' => $actorId,
-                            'updated_at' => $now,
-                        ]
-                    );
-                    $updatedCount++;
-                }
+                $upsertRows[] = [
+                    'id' => (string) Str::uuid(),
+                    'role_code' => $normRole,
+                    'permission_id' => $perm->id,
+                    'allowed' => filter_var($allowed, FILTER_VALIDATE_BOOLEAN) ? 1 : 0,
+                    'updated_by' => $actorId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
             }
-        });
+        }
+
+        $updatedCount = count($upsertRows);
+        if ($updatedCount > 0) {
+            DB::table('rbac_role_permissions')->upsert(
+                $upsertRows,
+                ['role_code', 'permission_id'],
+                ['allowed', 'updated_by', 'updated_at']
+            );
+        }
 
         $this->clearCache();
         $this->recordAudit($actorId, 'UPDATE_RBAC_MATRIX', 'rbac_role_permissions', null, [
