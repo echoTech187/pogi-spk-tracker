@@ -1787,23 +1787,28 @@ class DoctorController extends Controller
             'updated_at' => $now,
         ]);
 
-        // Rekam jejak audit
-        DB::table('audit_logs')->insert([
-            'id' => (string) Str::uuid(),
-            'user_id' => $user->id,
-            'action' => 'BATCH_REASSIGN_DOCTOR_PIC',
-            'entity_name' => 'doctors',
-            'entity_id' => implode(',', array_slice($doctorIds, 0, 5)),
-            'old_values' => json_encode(['affected_count' => count($doctorIds)]),
-            'new_values' => json_encode([
-                'target_pic_id' => $targetPic->id,
-                'target_pic_name' => $targetPic->full_name,
-                'doctor_count' => count($doctorIds),
-            ]),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'created_at' => $now,
-        ]);
+        // Rekam jejak audit (entity_id harus berupa 1 UUID/maks 36 char)
+        try {
+            DB::table('audit_logs')->insert([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user->id,
+                'action' => 'BATCH_REASSIGN_DOCTOR_PIC',
+                'entity_name' => 'doctors',
+                'entity_id' => (string) ($doctorIds[0] ?? Str::uuid()),
+                'old_values' => json_encode(['affected_count' => count($doctorIds)]),
+                'new_values' => json_encode([
+                    'target_pic_id' => $targetPic->id,
+                    'target_pic_name' => $targetPic->full_name,
+                    'doctor_count' => count($doctorIds),
+                    'sample_doctor_ids' => array_slice($doctorIds, 0, 5),
+                ]),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => $now,
+            ]);
+        } catch (\Throwable $e) {
+            // Non-fatal audit log error
+        }
 
         return response()->json([
             'success' => true,
