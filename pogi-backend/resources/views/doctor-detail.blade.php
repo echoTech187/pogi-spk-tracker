@@ -217,9 +217,8 @@
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cloud_sync</span>
           </div>
           <div>
-            <div class="font-black text-slate-900 text-xs sm:text-sm flex items-center gap-2 flex-wrap">
+            <div class="font-black text-slate-900 text-xs sm:text-sm">
               <span>Status Sinkronisasi Portofolio SKP</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#16b3ac] border border-emerald-200/80 shadow-2xs">Plataran Sehat Terhubung</span>
             </div>
             <div class="text-[11px] text-slate-500 mt-0.5 font-medium">
               Verifikasi berkas fisik dan audit berkala tersinkronisasi dengan standar resmi Kemenkes RI
@@ -254,30 +253,7 @@
               <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $consentIsActive ? 'verified_user' : 'draw' }}</span>
             </div>
             <div class="space-y-0.5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-black text-slate-900">Surat Pernyataan Pemberian Akses ID Kemenkes</span>
-                @if($consentIsActive)
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                    &#10003; Aktif (No. {{ $consentItem->letter_number }})
-                  </span>
-                  <span id="detailConsentAdminVerifBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border {{ $adminVerifStatus === 'VERIFIED' ? 'bg-teal-100 text-teal-800 border-teal-200' : ($adminVerifStatus === 'REVISION_REQUIRED' ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-amber-100 text-amber-900 border-amber-200') }}">
-                    @if($adminVerifStatus === 'VERIFIED')
-                      &#10003; Terverifikasi Benar
-                    @elseif($adminVerifStatus === 'REVISION_REQUIRED')
-                      Perlu Perbaikan
-                    @else
-                      Menunggu Verifikasi Admin
-                    @endif
-                  </span>
-                @elseif($consentItem && strtoupper((string) $consentItem->status) === 'REVOKED')
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200">
-                    Dicabut
-                  </span>
-                @else
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-200">
-                    Belum Ditandatangani Dokter
-                  </span>
-                @endif
+              <div class="font-black text-slate-900">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
               </div>
               @if($consentIsActive)
                 <div class="text-[11px] text-slate-600">
@@ -374,13 +350,7 @@
     <div class="neu-surface p-5 sm:p-6 rounded-[28px] space-y-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/80 pb-3.5">
         <div class="space-y-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Ritme &amp; Proyeksi Pemenuhan 5 Tahun (Target {{ (int) $targetTotal }} SKP)</h2>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ in_array($ms['pace_status'], ['ON_TRACK', 'COMPLETED']) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($ms['pace_status'] === 'BEHIND' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200') }}">
-              {{ $ms['pace_status'] === 'COMPLETED' ? '★ 160 SKP Terpenuhi' : ($ms['pace_status'] === 'ON_TRACK' ? '● On-Track (Sesuai Ritme)' : ($ms['pace_status'] === 'BEHIND' ? '▲ Tertinggal Ringan' : '✕ Kritis / Butuh Percepatan')) }}
-            </span>
-          </div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Ritme &amp; Proyeksi Pemenuhan 5 Tahun (Target {{ (int) $targetTotal }} SKP)</h2>
           <p class="text-xs text-slate-500">
             Siklus Periode: <strong class="text-slate-700">{{ $ms['start_date'] }} s/d {{ $ms['end_date'] }}</strong> &bull; Posisi Saat Ini: <strong class="text-[#16b3ac]">Tahun ke-{{ $ms['current_year'] }}</strong> (Sisa {{ $ms['remaining_months_label'] ?? ('< ' . (int) ceil($ms['remaining_months'] ?? 1) . ' Bulan') }}).
           </p>
