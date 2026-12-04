@@ -360,12 +360,6 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h2 id="domainSectionTitle" class="text-base font-extrabold text-slate-900">Komposisi Kecukupan 3 Ranah SKP Dokter Spesialis ({{ (int) $targetTotal }} SKP)</h2>
             <span id="domainSectionYearBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#16b3ac] text-white"></span>
-            <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
-              title="Buka dokumen resmi KMK 2026 (PDF) di tab baru"
-              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 transition-colors">
-              <span>{{ $reg->regulation_name ?? 'KMK No. HK.01.07/MENKES/1111/2026' }}</span>
-              <span class="material-symbols-outlined text-[12px]" aria-hidden="true">open_in_new</span>
-            </a>
           </div>
           <p id="domainSectionSubtitle" class="text-xs text-slate-500 leading-relaxed">Pembelajaran {{ $pctPembSetting }}%–{{ $maxPctPembSetting }}% ({{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP), Pelayanan {{ $pctPelSetting }}%–{{ $maxPctPelSetting }}% ({{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP), Pengabdian {{ $pctPengSetting }}%–{{ $maxPctPengSetting }}% ({{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP)</p>
         </div>
