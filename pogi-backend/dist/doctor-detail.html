@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="BsP4Uu3L8VqDycWQ1lc6m0ai1OBR6CoiWaziCwph">
+  <meta name="csrf-token" content="BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -722,7 +722,7 @@
       </div>
 
       <!-- Doctor Metadata Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
         <div class="neu-inset p-3.5 rounded-2xl">
           <div class="text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[14px] text-[#16b3ac]" aria-hidden="true">badge</span>
@@ -866,7 +866,7 @@
       </div>
 
       <!-- 5-Year Milestone Step Cards (Tahun 1 s/d Tahun 5) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
                   <div id="milestoneYearCard-1" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterActivitiesByYear(1);}" onclick="filterActivitiesByYear(1)" class="neu-card-interactive p-4 rounded-2xl border cursor-pointer group ring-2 ring-[#16b3ac]/45 border-[#16b3ac]/40 bg-teal-50/40 space-y-2.5" title="Klik untuk memfilter logbook kegiatan Tahun 1">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-extrabold text-[#0d9488]">Tahun 1</span>
@@ -3207,7 +3207,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'BsP4Uu3L8VqDycWQ1lc6m0ai1OBR6CoiWaziCwph',
+          'X-CSRF-TOKEN': 'BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3361,7 +3361,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'BsP4Uu3L8VqDycWQ1lc6m0ai1OBR6CoiWaziCwph',
+          'X-CSRF-TOKEN': 'BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3395,7 +3395,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'BsP4Uu3L8VqDycWQ1lc6m0ai1OBR6CoiWaziCwph',
+          'X-CSRF-TOKEN': 'BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4382,7 +4382,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'BsP4Uu3L8VqDycWQ1lc6m0ai1OBR6CoiWaziCwph',
+          'X-CSRF-TOKEN': 'BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f',
           'Accept': 'application/json'
         }
       })

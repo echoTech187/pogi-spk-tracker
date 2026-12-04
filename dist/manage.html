@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="BsP4Uu3L8VqDycWQ1lc6m0ai1OBR6CoiWaziCwph">
+  <meta name="csrf-token" content="BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1255,7 +1255,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="BsP4Uu3L8VqDycWQ1lc6m0ai1OBR6CoiWaziCwph" autocomplete="off">
+          <input type="hidden" name="_token" value="BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -3309,7 +3309,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'BsP4Uu3L8VqDycWQ1lc6m0ai1OBR6CoiWaziCwph';
+      const token = document.querySelector('input[name="_token"]')?.value || 'BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f';
 
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,
