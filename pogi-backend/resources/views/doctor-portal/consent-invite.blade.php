@@ -55,10 +55,6 @@
           <div class="text-[11px] text-slate-500 font-semibold truncate mt-0.5">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
         </div>
       </div>
-      <a href="{{ route('doctor.login') }}" class="px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white border border-slate-200/80 text-xs font-bold text-slate-700 hover:text-[#0f766e] inline-flex items-center gap-1.5 shadow-2xs transition shrink-0">
-        <span class="material-symbols-outlined text-base">login</span>
-        <span>Login Portal Dokter</span>
-      </a>
     </div>
   </header>
 
