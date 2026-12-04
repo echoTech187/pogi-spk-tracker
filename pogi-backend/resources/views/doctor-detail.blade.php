@@ -254,7 +254,6 @@
             </div>
             <div class="space-y-0.5">
               <div class="font-black text-slate-900">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
-              </div>
               @if($consentIsActive)
                 <div class="text-[11px] text-slate-600">
                   ID Kepesertaan: <strong class="font-mono text-slate-900">{{ $consentItem->kemenkes_membership_id }}</strong> &bull;
