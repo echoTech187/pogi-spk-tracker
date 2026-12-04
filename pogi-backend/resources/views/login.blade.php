@@ -27,9 +27,8 @@
         
         <!-- Mobile Brand & Heading -->
         <div class="lg:hidden flex flex-col items-center text-center mb-5">
-          <div class="px-4 py-2 rounded-2xl bg-white border border-slate-100 flex items-center justify-center gap-3 shadow-sm mb-3.5">
-            <img src="/SPRIN.png" alt="Logo SPRIN" width="40" height="40" class="h-10 w-auto object-contain">
-            <img src="/logo.png" alt="Logo POGI" width="40" height="40" class="h-10 w-auto object-contain">
+          <div class="px-4 py-2 flex items-center justify-center gap-3 mb-3.5">
+            <img src="/logo.png" alt="Logo POGI" width="48" height="48" class="h-16 w-auto object-contain">
           </div>
           <h1 class="text-xl font-black text-slate-900 tracking-tight">Masuk Sistem SKP POGI</h1>
           <p class="text-xs text-slate-500 mt-1 max-w-xs leading-relaxed">
