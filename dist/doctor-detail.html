@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="KnpthHVxjP5UPA1VOwrWdrovB0AMhgFLZxQ5vYTd">
+  <meta name="csrf-token" content="LjWXf6kmJQbtJFTSmQvDj9cschTMiajWQAQQOCdA">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2669,10 +2669,10 @@
                 &#10003; DONE (Final)
               </span>
             ` : (CAN_EDIT_DOC_STATUS ? `
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" class="max-w-[150px] truncate text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select onchange="handleDocStatusChange('${f.id}', this.value)" style="padding: 2px 6px; font-size: 10px; line-height: 1.2; width: auto;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
-                <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE (Kemenkes)</option>
+                <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE</option>
                 <option value="REJECTED" ${f.status === 'REJECTED' ? 'selected' : ''}>&#10007; REJECTED</option>
               </select>
             ` : `
@@ -2807,10 +2807,10 @@
             </span>
           ` : (CAN_EDIT_DOC_STATUS ? `
             <div class="inline-flex items-center">
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" class="max-w-[150px] truncate text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select onchange="handleDocStatusChange('${f.id}', this.value)" style="padding: 2px 6px; font-size: 10px; line-height: 1.2; width: auto;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
-                <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE (Kemenkes)</option>
+                <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE</option>
                 <option value="REJECTED" ${f.status === 'REJECTED' ? 'selected' : ''}>&#10007; REJECTED</option>
               </select>
             </div>
@@ -3226,7 +3226,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'KnpthHVxjP5UPA1VOwrWdrovB0AMhgFLZxQ5vYTd',
+          'X-CSRF-TOKEN': 'LjWXf6kmJQbtJFTSmQvDj9cschTMiajWQAQQOCdA',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3380,7 +3380,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'KnpthHVxjP5UPA1VOwrWdrovB0AMhgFLZxQ5vYTd',
+          'X-CSRF-TOKEN': 'LjWXf6kmJQbtJFTSmQvDj9cschTMiajWQAQQOCdA',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3414,7 +3414,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'KnpthHVxjP5UPA1VOwrWdrovB0AMhgFLZxQ5vYTd',
+          'X-CSRF-TOKEN': 'LjWXf6kmJQbtJFTSmQvDj9cschTMiajWQAQQOCdA',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4401,7 +4401,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'KnpthHVxjP5UPA1VOwrWdrovB0AMhgFLZxQ5vYTd',
+          'X-CSRF-TOKEN': 'LjWXf6kmJQbtJFTSmQvDj9cschTMiajWQAQQOCdA',
           'Accept': 'application/json'
         }
       })
