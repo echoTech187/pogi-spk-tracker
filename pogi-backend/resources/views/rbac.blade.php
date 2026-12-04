@@ -107,9 +107,11 @@
     <!-- Rendered by JS -->
   </div>
 </div>
+@endsection
 
-<!-- Sticky Unsaved Changes Action Bar -->
-<div id="rbacUnsavedBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[94vw] max-w-2xl bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700/80 px-4 py-3 flex items-center justify-between gap-3">
+@section('modals')
+<!-- Sticky Unsaved Changes Action Bar (Fixed Bottom Viewport) -->
+<div id="rbacUnsavedBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[9000] w-[94vw] max-w-2xl bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-slate-700/80 px-4 py-3 flex items-center justify-between gap-3">
   <div class="flex items-center gap-2.5 min-w-0">
     <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
       <span class="material-symbols-outlined text-lg">pending_actions</span>
@@ -124,9 +126,6 @@
     <button type="button" onclick="saveRbacMatrixChanges()" class="px-4 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition shadow-xs cursor-pointer">Simpan Matriks</button>
   </div>
 </div>
-@endsection
-
-@section('modals')
   <!-- Modal 1: Tambah / Edit Peran Kustom -->
   <div id="rbacRoleModal" onclick="if(event.target.id === 'rbacRoleModal') closeRbacRoleModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-lg w-full flex flex-col shadow-2xl overflow-hidden animate-scale-in">
