@@ -55,14 +55,26 @@ class RbacController extends Controller
             'changes' => ['required', 'array', 'min:1'],
         ]);
 
-        $res = $this->rbacService->updateMatrix($validated['changes'], Auth::id(), $request);
+        try {
+            $res = $this->rbacService->updateMatrix($validated['changes'], Auth::id(), $request);
 
-        return response()->json([
-            'success' => true,
-            'message' => "Berhasil menyimpan {$res['updated_count']} perubahan hak akses RBAC.",
-            'updated_count' => $res['updated_count'],
-            'data' => $res['matrix'],
-        ]);
+            return response()->json([
+                'success' => true,
+                'message' => "Berhasil menyimpan {$res['updated_count']} perubahan hak akses RBAC.",
+                'updated_count' => $res['updated_count'],
+                'data' => $res['matrix'],
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('RBAC saveMatrix failed: ' . $e->getMessage(), [
+                'exception' => get_class($e),
+                'user_id' => Auth::id(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menyimpan perubahan matriks RBAC: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function applyPreset(Request $request): JsonResponse
