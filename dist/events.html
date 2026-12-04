@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="m3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ">
+  <meta name="csrf-token" content="IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -228,6 +228,7 @@
       #kpiDrilldownModal #kpiModalFooterActions > a {
         flex: 1 1 0% !important;
         border-radius: 0 !important;
+        border: none !important;
         padding: 0.95rem 0.5rem !important;
         justify-content: center !important;
         text-align: center !important;
@@ -235,6 +236,7 @@
 
       #kpiDrilldownModal div:has(> #kpiModalFooterActions) {
         padding: 0 !important;
+        border-top: none !important;
       }
     }
     /* Global Glassmorphic-Neumorphic Soft UI Theme */
@@ -976,7 +978,7 @@
       try {
         const res = await fetch('/events/' + encodeURIComponent(eventId) + '/register', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': 'm3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ' },
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo' },
           body: JSON.stringify({})
         });
         const data = await res.json();

@@ -228,6 +228,7 @@
       #kpiDrilldownModal #kpiModalFooterActions > a {
         flex: 1 1 0% !important;
         border-radius: 0 !important;
+        border: none !important;
         padding: 0.95rem 0.5rem !important;
         justify-content: center !important;
         text-align: center !important;
@@ -235,6 +236,7 @@
 
       #kpiDrilldownModal div:has(> #kpiModalFooterActions) {
         padding: 0 !important;
+        border-top: none !important;
       }
     }
     /* Global Glassmorphic-Neumorphic Soft UI Theme */
