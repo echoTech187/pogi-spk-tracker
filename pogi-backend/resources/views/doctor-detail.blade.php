@@ -9,7 +9,7 @@
 
     @if(!$doctor)
       <!-- Empty State: Data Dokter Tidak Ditemukan -->
-      <div class="neu-surface p-10 sm:p-14 rounded-3xl text-center space-y-4">
+      <div class="p-10 sm:p-14 rounded-3xl text-center space-y-4">
         <div class=" w-16 h-16 mx-auto rounded-2xl text-slate-500 flex items-center justify-center">
           <span class="material-symbols-outlined text-4xl" aria-hidden="true">person_off</span>
         </div>
@@ -79,7 +79,7 @@
     @endphp
 
     <!-- DOCTOR PROFILE HERO CARD -->
-    <div class="neu-surface p-5 sm:p-6 rounded-[28px] space-y-5">
+    <div class="rounded-[28px] space-y-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 border-b border-white/80 pb-5">
         <div class="flex items-start sm:items-center gap-4 min-w-0">
           <div id="doctorAvatar"
@@ -346,7 +346,7 @@
           ]
       ];
     @endphp
-    <div class="neu-surface p-5 sm:p-6 rounded-[28px] space-y-4">
+    <div class="p-5 sm:p-6 rounded-[28px] space-y-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/80 pb-3.5">
         <div class="space-y-1">
           <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Ritme &amp; Proyeksi Pemenuhan 5 Tahun (Target {{ (int) $targetTotal }} SKP)</h2>
@@ -392,7 +392,7 @@
     </div>
 
     <!-- 3 KARTU PEMENUHAN KOMPOSISI SKP DOKTER & DOKTER SPESIALIS (KMK 1111/2026) -->
-    <div id="sectionKomposisiRanah" class="neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
+    <div id="sectionKomposisiRanah" class="p-5 sm:p-6 rounded-3xl space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-white/80 pb-3.5">
         <div class="space-y-1 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -522,7 +522,7 @@
     </div>
 
     <!-- LOGBOOK AKTIVITAS DETAIL & DOKUMEN REPOSITORI TABS -->
-    <div class="neu-surface p-5 sm:p-6 rounded-[28px] space-y-4">
+    <div class="p-5 sm:p-6 rounded-[28px] space-y-4">
       <!-- Segmented Tab Header (Responsive horizontal scroll with smooth pill tabs) -->
       <div class="border-b border-white/80 pb-3.5">
         <div class="w-full overflow-x-auto no-scrollbar scroll-smooth py-0.5">
