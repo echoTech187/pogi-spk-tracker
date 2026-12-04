@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54">
+  <meta name="csrf-token" content="H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -498,7 +498,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">12 menit yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">15 menit yang lalu</div>
                 </div>
               </div>
             </div>
@@ -571,18 +571,6 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0 flex-wrap">
-        <!-- View Switcher: Workspace Split vs Tabel Klasik -->
-        <div class="inline-flex items-center p-1 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-xs font-bold">
-          <button type="button" id="viewBtnWorkspace" onclick="setDoctorsViewMode('workspace')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1 cursor-pointer">
-            <span class="material-symbols-outlined text-sm">vertical_split</span>
-            <span>Ringkas</span>
-          </button>
-          <button type="button" id="viewBtnTable" onclick="setDoctorsViewMode('table')" class="px-3 py-1.5 rounded-lg bg-[#16b3ac] text-white shadow-2xs transition inline-flex items-center gap-1 cursor-pointer">
-            <span class="material-symbols-outlined text-sm">table_rows</span>
-            <span>Tabel</span>
-          </button>
-        </div>
-
         <button type="button" onclick="exportDoctorsPdf()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
           <span class="material-symbols-outlined text-base text-[#16b3ac]">picture_as_pdf</span>
           <span>PDF</span>
@@ -2886,7 +2874,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54'
+            'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2955,7 +2943,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54'
+            'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS'
           },
           body: JSON.stringify({
             filename: filename,
@@ -3003,7 +2991,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54'
+            'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3071,7 +3059,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54'
+            'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS'
           }
         });
         const data = await res.json();
@@ -3388,7 +3376,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54'
+            'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS'
           },
           body: JSON.stringify(payload)
         });
@@ -3589,7 +3577,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54',
+          'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3655,7 +3643,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54'
+            'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3783,7 +3771,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54',
+          'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3903,7 +3891,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54'
+            'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS'
           },
           body: JSON.stringify({ target, channels, message })
         });

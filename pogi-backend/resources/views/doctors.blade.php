@@ -68,18 +68,6 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0 flex-wrap">
-        <!-- View Switcher: Workspace Split vs Tabel Klasik -->
-        <div class="inline-flex items-center p-1 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-xs font-bold">
-          <button type="button" id="viewBtnWorkspace" onclick="setDoctorsViewMode('workspace')" class="px-3 py-1.5 rounded-lg {{ $defaultDoctorsView === 'workspace' ? 'bg-[#16b3ac] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900' }} transition inline-flex items-center gap-1 cursor-pointer">
-            <span class="material-symbols-outlined text-sm">vertical_split</span>
-            <span>Ringkas</span>
-          </button>
-          <button type="button" id="viewBtnTable" onclick="setDoctorsViewMode('table')" class="px-3 py-1.5 rounded-lg {{ $defaultDoctorsView === 'table' ? 'bg-[#16b3ac] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900' }} transition inline-flex items-center gap-1 cursor-pointer">
-            <span class="material-symbols-outlined text-sm">table_rows</span>
-            <span>Tabel</span>
-          </button>
-        </div>
-
         <button type="button" onclick="exportDoctorsPdf()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
           <span class="material-symbols-outlined text-base text-[#16b3ac]">picture_as_pdf</span>
           <span>PDF</span>
