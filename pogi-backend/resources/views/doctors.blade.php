@@ -1141,7 +1141,7 @@
       if (window.jQuery && $.fn.select2) {
         $('#picFilter, #sipStatusFilter, #statusFilter, #institutionFilter, #provinceFilter').select2({
           width: '100%',
-          minimumResultsForSearch: 8
+          minimumResultsForSearch: window.innerWidth < 640 ? Infinity : 8
         }).on('change', function() {
           applyDoctorFilters();
         }).on('select2:open', function() {

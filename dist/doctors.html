@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="9gxFzJ4L8CvfMe2ZT4Sp7q7uztJZ3no69b9ZjiR3">
+  <meta name="csrf-token" content="NVcFYh4fqunzcIW67DiDLOtKWQ1BQrB5XsyWmhmH">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2404,7 +2404,7 @@
       if (window.jQuery && $.fn.select2) {
         $('#picFilter, #sipStatusFilter, #statusFilter, #institutionFilter, #provinceFilter').select2({
           width: '100%',
-          minimumResultsForSearch: 8
+          minimumResultsForSearch: window.innerWidth < 640 ? Infinity : 8
         }).on('change', function() {
           applyDoctorFilters();
         }).on('select2:open', function() {
@@ -3119,7 +3119,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '9gxFzJ4L8CvfMe2ZT4Sp7q7uztJZ3no69b9ZjiR3'
+            'X-CSRF-TOKEN': 'NVcFYh4fqunzcIW67DiDLOtKWQ1BQrB5XsyWmhmH'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3188,7 +3188,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '9gxFzJ4L8CvfMe2ZT4Sp7q7uztJZ3no69b9ZjiR3'
+            'X-CSRF-TOKEN': 'NVcFYh4fqunzcIW67DiDLOtKWQ1BQrB5XsyWmhmH'
           },
           body: JSON.stringify({
             filename: filename,
@@ -3236,7 +3236,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '9gxFzJ4L8CvfMe2ZT4Sp7q7uztJZ3no69b9ZjiR3'
+            'X-CSRF-TOKEN': 'NVcFYh4fqunzcIW67DiDLOtKWQ1BQrB5XsyWmhmH'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3304,7 +3304,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '9gxFzJ4L8CvfMe2ZT4Sp7q7uztJZ3no69b9ZjiR3'
+            'X-CSRF-TOKEN': 'NVcFYh4fqunzcIW67DiDLOtKWQ1BQrB5XsyWmhmH'
           }
         });
         const data = await res.json();
@@ -3621,7 +3621,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '9gxFzJ4L8CvfMe2ZT4Sp7q7uztJZ3no69b9ZjiR3'
+            'X-CSRF-TOKEN': 'NVcFYh4fqunzcIW67DiDLOtKWQ1BQrB5XsyWmhmH'
           },
           body: JSON.stringify(payload)
         });
@@ -3840,7 +3840,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '9gxFzJ4L8CvfMe2ZT4Sp7q7uztJZ3no69b9ZjiR3',
+          'X-CSRF-TOKEN': 'NVcFYh4fqunzcIW67DiDLOtKWQ1BQrB5XsyWmhmH',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3906,7 +3906,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '9gxFzJ4L8CvfMe2ZT4Sp7q7uztJZ3no69b9ZjiR3'
+            'X-CSRF-TOKEN': 'NVcFYh4fqunzcIW67DiDLOtKWQ1BQrB5XsyWmhmH'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4034,7 +4034,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '9gxFzJ4L8CvfMe2ZT4Sp7q7uztJZ3no69b9ZjiR3',
+          'X-CSRF-TOKEN': 'NVcFYh4fqunzcIW67DiDLOtKWQ1BQrB5XsyWmhmH',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -4154,7 +4154,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '9gxFzJ4L8CvfMe2ZT4Sp7q7uztJZ3no69b9ZjiR3'
+            'X-CSRF-TOKEN': 'NVcFYh4fqunzcIW67DiDLOtKWQ1BQrB5XsyWmhmH'
           },
           body: JSON.stringify({ target, channels, message })
         });
