@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs">
+  <meta name="csrf-token" content="0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -252,7 +252,7 @@
       border: 1px solid rgba(255, 255, 255, 0.55);
       box-shadow: inset 5px 5px 11px rgba(148, 163, 184, 0.2), inset -5px -5px 11px rgba(255, 255, 255, 0.88);
     }
-    .neu-icon-well {
+    . {
       background: linear-gradient(145deg, #ffffff, #e6edf5);
       border: 1px solid rgba(255, 255, 255, 0.9);
       box-shadow: 5px 5px 12px rgba(148, 163, 184, 0.2), -4px -4px 10px rgba(255, 255, 255, 0.95);
@@ -583,7 +583,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">2 jam yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">3 jam yang lalu</div>
                 </div>
               </div>
             </div>
@@ -1219,7 +1219,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs" autocomplete="off">
+          <input type="hidden" name="_token" value="0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -1569,7 +1569,7 @@
           <p id="manageDoctorAddModalSubtitle" class="text-xs text-slate-600 truncate" >Lengkapi profil dokter spesialis &amp; kredensial LMS Plataran</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeManageAddModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeManageAddModal()" class=" w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
@@ -1970,7 +1970,7 @@
           <p id="manageDoctorEditModalSubtitle" class="text-xs text-slate-600 truncate" >Perbarui profil dokter spesialis &amp; kredensial LMS Plataran</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeManageEditModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeManageEditModal()" class=" w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
@@ -3273,7 +3273,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs';
+      const token = document.querySelector('input[name="_token"]')?.value || '0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV';
 
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,

@@ -1046,3 +1046,78 @@ if (document.readyState === 'loading') {
 }
 window.addEventListener('load', hoistAllModalsToBody);
 
+// =========================================================================
+// GLOBAL AUTO-LOADING & DISABLE UNTUK SEMUA TOMBOL POST / MUTASI DATA
+// =========================================================================
+(function initGlobalMutationButtonLoader() {
+  if (typeof window === 'undefined' || typeof window.fetch !== 'function' || window.__pogiFetchWrapped) return;
+  window.__pogiFetchWrapped = true;
+
+  let lastActionBtn = null;
+  let lastActionTs = 0;
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('button, [type="submit"]') : null;
+    if (btn && !btn.disabled) {
+      lastActionBtn = btn;
+      lastActionTs = Date.now();
+    }
+  }, true);
+
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!form || !form.querySelector) return;
+    const submitBtn = e.submitter || form.querySelector('button[type="submit"], button:not([type])');
+    if (submitBtn && !submitBtn.disabled) {
+      lastActionBtn = submitBtn;
+      lastActionTs = Date.now();
+    }
+  }, true);
+
+  window.pogiSetButtonLoading = function(btn, isLoading, loadingLabel = 'Memproses...') {
+    if (!btn) return;
+    if (isLoading) {
+      if (btn.dataset.pogiLoading === '1') return;
+      btn.dataset.pogiLoading = '1';
+      btn.dataset.pogiOrigHtml = btn.innerHTML;
+      btn.dataset.pogiWasDisabled = btn.disabled ? '1' : '0';
+      btn.disabled = true;
+      btn.classList.add('opacity-75', 'cursor-wait');
+      const hasText = (btn.textContent || '').trim().length > 0 && !btn.querySelector('.material-symbols-outlined:only-child');
+      const spinner = '<span class="material-symbols-outlined text-sm animate-spin align-middle" aria-hidden="true">progress_activity</span>';
+      btn.innerHTML = hasText
+        ? `<span class="inline-flex items-center justify-center gap-1.5">${spinner}<span>${loadingLabel}</span></span>`
+        : spinner;
+    } else {
+      if (btn.dataset.pogiLoading !== '1') return;
+      if (typeof btn.dataset.pogiOrigHtml === 'string') {
+        btn.innerHTML = btn.dataset.pogiOrigHtml;
+      }
+      btn.disabled = btn.dataset.pogiWasDisabled === '1';
+      delete btn.dataset.pogiLoading;
+      delete btn.dataset.pogiOrigHtml;
+      delete btn.dataset.pogiWasDisabled;
+      btn.classList.remove('opacity-75', 'cursor-wait');
+    }
+  };
+
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = function(input, init) {
+    const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+    const isMutation = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
+    const targetBtn = (isMutation && lastActionBtn && (Date.now() - lastActionTs) < 1200 && document.body.contains(lastActionBtn))
+      ? lastActionBtn
+      : null;
+
+    if (targetBtn) {
+      window.pogiSetButtonLoading(targetBtn, true);
+    }
+
+    return nativeFetch(input, init).finally(() => {
+      if (targetBtn && document.body.contains(targetBtn)) {
+        window.pogiSetButtonLoading(targetBtn, false);
+      }
+    });
+  };
+})();
+

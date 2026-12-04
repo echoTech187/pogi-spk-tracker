@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs">
+  <meta name="csrf-token" content="0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -252,7 +252,7 @@
       border: 1px solid rgba(255, 255, 255, 0.55);
       box-shadow: inset 5px 5px 11px rgba(148, 163, 184, 0.2), inset -5px -5px 11px rgba(255, 255, 255, 0.88);
     }
-    .neu-icon-well {
+    . {
       background: linear-gradient(145deg, #ffffff, #e6edf5);
       border: 1px solid rgba(255, 255, 255, 0.9);
       box-shadow: 5px 5px 12px rgba(148, 163, 184, 0.2), -4px -4px 10px rgba(255, 255, 255, 0.95);
@@ -617,7 +617,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">2 jam yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">3 jam yang lalu</div>
                 </div>
               </div>
             </div>
@@ -733,7 +733,7 @@
           <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaPendingCount">0</span> Menunggu Verifikasi</div>
           <div class="text-[11px] text-slate-500 truncate mt-0.5">Periksa dan setujui bukti SKP</div>
         </div>
-        <div class="neu-icon-well w-9 h-9 rounded-xl text-amber-600 flex items-center justify-center shrink-0">
+        <div class=" w-9 h-9 rounded-xl text-amber-600 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-lg">fact_check</span>
         </div>
       </button>
@@ -748,7 +748,7 @@
           <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaUrgentCount">0</span> Perlu Tindak Lanjut</div>
           <div class="text-[11px] text-slate-500 truncate mt-0.5">Capaian &lt; 60% atau tahun ke-4–5</div>
         </div>
-        <div class="neu-icon-well w-9 h-9 rounded-xl text-rose-600 flex items-center justify-center shrink-0">
+        <div class=" w-9 h-9 rounded-xl text-rose-600 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-lg">notification_important</span>
         </div>
       </button>
@@ -763,7 +763,7 @@
           <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaSipCount">0</span> SIP Segera Berakhir</div>
           <div class="text-[11px] text-slate-500 truncate mt-0.5">Sisa masa berlaku &le; 6 bulan</div>
         </div>
-        <div class="neu-icon-well w-9 h-9 rounded-xl text-sky-600 flex items-center justify-center shrink-0">
+        <div class=" w-9 h-9 rounded-xl text-sky-600 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-lg">verified_user</span>
         </div>
       </button>
@@ -777,7 +777,7 @@
           <div id="agendaCutoffDaysTitle" class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums">Tutup Bulan</div>
           <div id="agendaCutoffScheduleSub" class="text-[11px] text-slate-500 truncate mt-0.5">Pengingat H-7 &amp; H-2</div>
         </div>
-        <a href="/sip" aria-label="Buka Menu Pengurusan SIP" title="Buka Menu Pengurusan SIP" class="neu-icon-well w-9 h-9 rounded-xl text-[#0f766e] hover:text-[#16b3ac] flex items-center justify-center shrink-0 transition">
+        <a href="/sip" aria-label="Buka Menu Pengurusan SIP" title="Buka Menu Pengurusan SIP" class=" w-9 h-9 rounded-xl text-[#0f766e] hover:text-[#16b3ac] flex items-center justify-center shrink-0 transition">
           <span class="material-symbols-outlined text-lg">event_upcoming</span>
         </a>
       </div>
@@ -1041,7 +1041,7 @@
 
         <!-- Empty State (shown if 0 matches) -->
         <div id="workspaceEmptyState" class="hidden neu-surface rounded-3xl p-10 text-center space-y-3 flex-1 flex flex-col items-center justify-center">
-          <div class="neu-icon-well w-12 h-12 rounded-2xl text-slate-400 mx-auto flex items-center justify-center">
+          <div class=" w-12 h-12 rounded-2xl text-slate-400 mx-auto flex items-center justify-center">
             <span class="material-symbols-outlined text-2xl">person_search</span>
           </div>
           <div class="font-extrabold text-sm text-slate-800">Tidak Ada Anggota yang Sesuai</div>
@@ -1389,7 +1389,7 @@
           <p id="modalDoctorMeta" class="text-xs text-slate-600 truncate" >-</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeDoctorModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeDoctorModal()" class=" w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
@@ -1484,7 +1484,7 @@
           <p id="certificateModalSubtitle" class="text-xs text-slate-600 truncate" >Terakreditasi SKP Kemenkes RI</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeCertificatePreviewModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeCertificatePreviewModal()" class=" w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
@@ -1536,7 +1536,7 @@
           <p id="addDoctorModalSubtitle" class="text-xs text-slate-600 truncate" >Lengkapi profil dokter spesialis &amp;amp; kredensial LMS Plataran</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeAddDoctorModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeAddDoctorModal()" class=" w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
@@ -1937,7 +1937,7 @@
           <p id="waBlastModalSubtitle" class="text-xs text-slate-600 truncate" >Pengiriman pengingat pemenuhan standar 160 SKP kepada anggota POGI</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeWaBlastModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeWaBlastModal()" class=" w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
@@ -2004,7 +2004,7 @@
           <p id="quickUploadSkpModalSubtitle" class="text-xs text-slate-600 truncate" >Tambahkan sertifikat atau bukti kegiatan SKP ke portofolio anggota</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeQuickUploadModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeQuickUploadModal()" class=" w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
@@ -2997,7 +2997,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs'
+            'X-CSRF-TOKEN': '0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3066,7 +3066,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs'
+            'X-CSRF-TOKEN': '0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV'
           },
           body: JSON.stringify({
             filename: filename,
@@ -3114,7 +3114,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs'
+            'X-CSRF-TOKEN': '0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3182,7 +3182,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs'
+            'X-CSRF-TOKEN': '0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV'
           }
         });
         const data = await res.json();
@@ -3499,7 +3499,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs'
+            'X-CSRF-TOKEN': '0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV'
           },
           body: JSON.stringify(payload)
         });
@@ -3718,7 +3718,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs',
+          'X-CSRF-TOKEN': '0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3784,7 +3784,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs'
+            'X-CSRF-TOKEN': '0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3912,7 +3912,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs',
+          'X-CSRF-TOKEN': '0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -4032,7 +4032,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'HBsWXhp5ZjzZXdVgeUhPSHFzcverjj6qFdW7UwBs'
+            'X-CSRF-TOKEN': '0MyHu5IpG1JW7Cqlvm2aB8fZLqSXIU7Qin4i9ZRV'
           },
           body: JSON.stringify({ target, channels, message })
         });
