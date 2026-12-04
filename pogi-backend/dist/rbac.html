@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L">
+  <meta name="csrf-token" content="m3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ">
   <title>Manajemen RBAC &amp; Visibilitas UI - POGI SKP Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -218,22 +218,22 @@
         transition: none !important;
       }
 
-      .pogi-modal-card #kpiModalFooterActions {
+      #kpiDrilldownModal #kpiModalFooterActions {
         width: 100% !important;
         display: flex !important;
         gap: 0 !important;
       }
 
-      .pogi-modal-card #kpiModalFooterActions > button,
-      .pogi-modal-card #kpiModalFooterActions > a {
+      #kpiDrilldownModal #kpiModalFooterActions > button,
+      #kpiDrilldownModal #kpiModalFooterActions > a {
         flex: 1 1 0% !important;
         border-radius: 0 !important;
-        padding: 0.9rem 0.5rem !important;
+        padding: 0.95rem 0.5rem !important;
         justify-content: center !important;
         text-align: center !important;
       }
 
-      .pogi-modal-card > div:last-child:has(#kpiModalFooterActions) {
+      #kpiDrilldownModal div:has(> #kpiModalFooterActions) {
         padding: 0 !important;
       }
     }

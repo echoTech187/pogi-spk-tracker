@@ -218,22 +218,22 @@
         transition: none !important;
       }
 
-      .pogi-modal-card #kpiModalFooterActions {
+      #kpiDrilldownModal #kpiModalFooterActions {
         width: 100% !important;
         display: flex !important;
         gap: 0 !important;
       }
 
-      .pogi-modal-card #kpiModalFooterActions > button,
-      .pogi-modal-card #kpiModalFooterActions > a {
+      #kpiDrilldownModal #kpiModalFooterActions > button,
+      #kpiDrilldownModal #kpiModalFooterActions > a {
         flex: 1 1 0% !important;
         border-radius: 0 !important;
-        padding: 0.9rem 0.5rem !important;
+        padding: 0.95rem 0.5rem !important;
         justify-content: center !important;
         text-align: center !important;
       }
 
-      .pogi-modal-card > div:last-child:has(#kpiModalFooterActions) {
+      #kpiDrilldownModal div:has(> #kpiModalFooterActions) {
         padding: 0 !important;
       }
     }

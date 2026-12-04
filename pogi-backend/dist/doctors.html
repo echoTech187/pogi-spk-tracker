@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L">
+  <meta name="csrf-token" content="m3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -218,22 +218,22 @@
         transition: none !important;
       }
 
-      .pogi-modal-card #kpiModalFooterActions {
+      #kpiDrilldownModal #kpiModalFooterActions {
         width: 100% !important;
         display: flex !important;
         gap: 0 !important;
       }
 
-      .pogi-modal-card #kpiModalFooterActions > button,
-      .pogi-modal-card #kpiModalFooterActions > a {
+      #kpiDrilldownModal #kpiModalFooterActions > button,
+      #kpiDrilldownModal #kpiModalFooterActions > a {
         flex: 1 1 0% !important;
         border-radius: 0 !important;
-        padding: 0.9rem 0.5rem !important;
+        padding: 0.95rem 0.5rem !important;
         justify-content: center !important;
         text-align: center !important;
       }
 
-      .pogi-modal-card > div:last-child:has(#kpiModalFooterActions) {
+      #kpiDrilldownModal div:has(> #kpiModalFooterActions) {
         padding: 0 !important;
       }
     }
@@ -3029,7 +3029,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L'
+            'X-CSRF-TOKEN': 'm3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3098,7 +3098,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L'
+            'X-CSRF-TOKEN': 'm3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ'
           },
           body: JSON.stringify({
             filename: filename,
@@ -3146,7 +3146,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L'
+            'X-CSRF-TOKEN': 'm3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3214,7 +3214,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L'
+            'X-CSRF-TOKEN': 'm3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ'
           }
         });
         const data = await res.json();
@@ -3531,7 +3531,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L'
+            'X-CSRF-TOKEN': 'm3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ'
           },
           body: JSON.stringify(payload)
         });
@@ -3750,7 +3750,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L',
+          'X-CSRF-TOKEN': 'm3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3816,7 +3816,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L'
+            'X-CSRF-TOKEN': 'm3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3944,7 +3944,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L',
+          'X-CSRF-TOKEN': 'm3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -4064,7 +4064,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L'
+            'X-CSRF-TOKEN': 'm3mryQTOJbALIEAsAZIwNlbrHRxIWyl8T6DguKaQ'
           },
           body: JSON.stringify({ target, channels, message })
         });
