@@ -211,7 +211,7 @@
 
       <!-- Dual-Timestamp Tracking & Sync Protocol Banner (RULES.md Bab 1.2 & 5.2) -->
       <div
-        class="p-4 rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 shadow-xs text-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        class="p-4 rounded-2xl  shadow-xs text-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
           <div class=" w-10 h-10 rounded-2xl text-[#16b3ac] flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cloud_sync</span>

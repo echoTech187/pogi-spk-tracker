@@ -129,19 +129,19 @@
 
       <!-- Top Header Brand -->
       <div class="flex items-center justify-between gap-4 relative z-10">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl bg-white/90 border border-white shadow-sm p-1.5 flex items-center justify-center shrink-0">
+        <div class="flex items-center gap-0 min-w-0">
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0">
             <img src="/SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain" width="44" height="44">
           </div>
-          <div class="w-11 h-11 rounded-2xl bg-white/90 border border-white shadow-sm p-1.5 flex items-center justify-center shrink-0">
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0">
             <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="44" height="44">
           </div>
           <div>
-            <h1 class="text-xl lg:text-2xl font-black tracking-tight text-slate-900 leading-none">POGI</h1>
+            <h1 class="text-xl lg:text-2xl font-bold text-slate-900 leading-none">POGI SKP TRACKER</h1>
             <p class="text-xs text-[#0f766e] font-bold uppercase tracking-wider mt-1">Perkumpulan Obstetri dan Ginekologi Indonesia</p>
           </div>
         </div>
-        <div class="w-12 h-12 aspect-square rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 p-1 flex items-center justify-center shrink-0 shadow-sm"
+        <div class="w-12 h-12 aspect-square rounded-2xl  p-1 flex items-center justify-center shrink-0"
           data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
           <span data-lottie-fallback class="material-symbols-outlined text-xl text-[#0f766e]">monitoring</span>
         </div>
@@ -160,21 +160,21 @@
 
         <!-- 3 Pilar Subbidang Cards (Glassmorphic) -->
         <div class="grid grid-cols-3 gap-3 pt-2">
-          <div class="p-3.5 rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 shadow-sm">
+          <div class="p-3.5 rounded-2xl bg-white/60 backdrop-blur-sm shadow-lg">
             <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 border border-sky-200/70 flex items-center justify-center mb-2">
               <span class="material-symbols-outlined text-lg">medical_services</span>
             </div>
             <div class="font-bold text-xs text-slate-900">1. Pelayanan</div>
             <div class="text-[10px] text-slate-600 mt-0.5">Praktik klinis, jaga IGD, operasi</div>
           </div>
-          <div class="p-3.5 rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 shadow-sm">
+          <div class="p-3.5 rounded-2xl  bg-white/60 backdrop-blur-sm shadow-lg">
             <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center mb-2">
               <span class="material-symbols-outlined text-lg">volunteer_activism</span>
             </div>
             <div class="font-bold text-xs text-slate-900">2. Pengabdian</div>
             <div class="text-[10px] text-slate-600 mt-0.5">Bakti sosial &amp; penyuluhan</div>
           </div>
-          <div class="p-3.5 rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 shadow-sm">
+          <div class="p-3.5 rounded-2xl bg-white/60 backdrop-blur-sm shadow-lg">
             <div class="w-8 h-8 rounded-xl bg-teal-50 text-[#0f766e] border border-teal-200/70 flex items-center justify-center mb-2">
               <span class="material-symbols-outlined text-lg">school</span>
             </div>
@@ -184,7 +184,7 @@
         </div>
 
         <!-- Metric Snapshot Bar (Glassmorphic) -->
-        <div class="p-4 rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 shadow-sm flex items-center justify-between text-xs">
+        <div class="p-4 rounded-2xl bg-white/60 backdrop-blur-sm shadow-lg flex items-center justify-between text-xs">
           <div>
             <div class="text-[10px] text-[#0f766e] uppercase font-bold">Cakupan Wilayah</div>
             <div class="text-base font-extrabold text-slate-900 mt-0.5">38 Provinsi POGI</div>
@@ -204,7 +204,7 @@
 
       <!-- Bottom Info -->
       <div class="text-[11px] text-slate-600 pt-4 border-t border-white/60 relative z-10">
-        Sekretariat Pengurus Pusat Perkumpulan Obstetri dan Ginekologi Indonesia &bull; Jakarta Pusat
+        Sekretariat Pengurus Pusat Perkumpulan Obstetri dan Ginekologi Indonesia
       </div>
     </div>
   </div>
