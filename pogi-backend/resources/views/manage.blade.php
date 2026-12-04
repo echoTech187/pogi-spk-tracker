@@ -18,25 +18,12 @@
     <!-- Clean Page Header (Modern Enterprise Standard matching Activity Log) -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-1">
       <div class="space-y-1.5 min-w-0">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-extrabold uppercase tracking-wider max-w-full">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-          <span class="truncate">Master Data POGI</span>
-          <span class="hidden sm:inline text-slate-300">•</span>
-          <span class="hidden sm:inline text-slate-500 font-semibold normal-case">5 Entitas Terpadu</span>
-        </div>
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Master Data Pangkalan POGI SKP</span>
         </h1>
         <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
           Manajemen terpadu database dokter spesialis, rumah sakit &amp; jejaring faskes, katalog kegiatan SKP, kategori kegiatan, serta hak akses pengguna sistem.
         </p>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 text-slate-600 font-bold text-xs shadow-2xs">
-          <span class="w-2 h-2 rounded-full bg-[#16b3ac]"></span>
-          <span>Database Aktif &bull; Master Sync</span>
-        </span>
       </div>
     </div>
 

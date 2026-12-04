@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="GSIf7xxDBqhCF6BYnIUQCZ8YJGpeo8fw0nnDaKVV">
+  <meta name="csrf-token" content="lbUU4lLgEv9MQgjx8zy9vc1QjB14ItuMIiGW6Ndb">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -487,7 +487,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">59 menit yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">1 jam yang lalu</div>
                 </div>
               </div>
             </div>
@@ -550,25 +550,12 @@
     <!-- Clean Page Header (Modern Enterprise Standard matching Activity Log) -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-1">
       <div class="space-y-1.5 min-w-0">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-extrabold uppercase tracking-wider max-w-full">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-          <span class="truncate">Master Data POGI</span>
-          <span class="hidden sm:inline text-slate-300">•</span>
-          <span class="hidden sm:inline text-slate-500 font-semibold normal-case">5 Entitas Terpadu</span>
-        </div>
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Master Data Pangkalan POGI SKP</span>
         </h1>
         <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
           Manajemen terpadu database dokter spesialis, rumah sakit &amp; jejaring faskes, katalog kegiatan SKP, kategori kegiatan, serta hak akses pengguna sistem.
         </p>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 text-slate-600 font-bold text-xs shadow-2xs">
-          <span class="w-2 h-2 rounded-full bg-[#16b3ac]"></span>
-          <span>Database Aktif &bull; Master Sync</span>
-        </span>
       </div>
     </div>
 
@@ -1136,7 +1123,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="GSIf7xxDBqhCF6BYnIUQCZ8YJGpeo8fw0nnDaKVV" autocomplete="off">
+          <input type="hidden" name="_token" value="lbUU4lLgEv9MQgjx8zy9vc1QjB14ItuMIiGW6Ndb" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -3190,7 +3177,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'GSIf7xxDBqhCF6BYnIUQCZ8YJGpeo8fw0nnDaKVV';
+      const token = document.querySelector('input[name="_token"]')?.value || 'lbUU4lLgEv9MQgjx8zy9vc1QjB14ItuMIiGW6Ndb';
 
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,
