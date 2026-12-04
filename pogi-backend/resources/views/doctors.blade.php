@@ -1140,9 +1140,14 @@
     function initDoctorSelect2() {
       if (window.jQuery && $.fn.select2) {
         $('#picFilter, #sipStatusFilter, #statusFilter, #institutionFilter, #provinceFilter').select2({
-          width: '100%'
+          width: '100%',
+          minimumResultsForSearch: 8
         }).on('change', function() {
           applyDoctorFilters();
+        }).on('select2:open', function() {
+          if (window.innerWidth < 640) {
+            window.scrollTo(0, window.scrollY);
+          }
         });
 
         $('#newDocProv, #newDocInstId, #newDocAssignedTo, #newDocStatus').select2({

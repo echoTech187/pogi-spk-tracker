@@ -259,8 +259,21 @@
       main textarea {
         max-width: 100% !important;
       }
+      .select2-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+      }
       .select2-container--open {
         z-index: 10050 !important;
+        max-width: calc(100vw - 24px) !important;
+      }
+      .select2-container--open .select2-dropdown {
+        max-width: calc(100vw - 24px) !important;
+      }
+      [data-mobile-filter-drawer] > div {
+        min-width: 0 !important;
+        max-width: 100% !important;
       }
     }
     /* Global Glassmorphic-Neumorphic Soft UI Theme */

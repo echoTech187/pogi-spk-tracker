@@ -1251,7 +1251,24 @@ window.addEventListener('load', hoistAllModalsToBody);
     document.body.appendChild(el);
 
     el.classList.remove('hidden', 'sm:contents');
-    el.style.cssText = 'position: fixed; left: 0; right: 0; bottom: 0; z-index: 10000; background: #ffffff; border-radius: 24px 24px 0 0; padding: 12px 16px 0 16px; max-height: 82dvh; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; box-shadow: 0 -10px 30px rgba(15,23,42,0.15); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);';
+    el.style.cssText = 'position: fixed; left: 0; right: 0; bottom: 0; width: 100%; max-width: 100vw; box-sizing: border-box; z-index: 10000; background: #ffffff; border-radius: 24px 24px 0 0; padding: 12px 16px 0 16px; max-height: 82dvh; overflow-x: hidden; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; box-shadow: 0 -10px 30px rgba(15,23,42,0.15); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);';
+
+    Array.from(el.children).forEach((child) => {
+      if (!child.classList.contains('pogi-filter-drawer-head') && !child.classList.contains('pogi-filter-drawer-foot')) {
+        child.style.minWidth = '0';
+        child.style.maxWidth = '100%';
+      }
+    });
+
+    if (window.jQuery && $.fn.select2) {
+      $(el).find('select.select2-hidden-accessible').each(function () {
+        const $s = $(this);
+        const $c = $s.next('.select2-container');
+        if ($c.length) {
+          $c.css({ width: '100%', maxWidth: '100%', minWidth: '0' });
+        }
+      });
+    }
 
     if (!el.querySelector('.pogi-filter-drawer-head')) {
       const title = el.getAttribute('data-mobile-filter-drawer') || 'Filter Data';
@@ -1296,6 +1313,17 @@ window.addEventListener('load', hoistAllModalsToBody);
     if (!activeDrawerId) return;
     const el = document.getElementById(activeDrawerId);
     if (el) {
+      if (window.jQuery && $.fn.select2) {
+        $(el).find('select.select2-hidden-accessible').each(function () {
+          try { $(this).select2('close'); } catch (_) {}
+        });
+      }
+      Array.from(el.children).forEach((child) => {
+        if (!child.classList.contains('pogi-filter-drawer-head') && !child.classList.contains('pogi-filter-drawer-foot')) {
+          child.style.minWidth = '';
+          child.style.maxWidth = '';
+        }
+      });
       el.style.cssText = '';
       el.classList.add('hidden', 'sm:contents');
       if (el._origParent) {
