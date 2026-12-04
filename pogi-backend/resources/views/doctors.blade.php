@@ -96,6 +96,7 @@
             <span>WA Massal</span>
           </button>
         @endif
+        </div>
       </div>
     </div>
 
@@ -179,14 +180,23 @@
     <!-- Filter & Search Toolbar -->
     <div class="neu-surface p-3.5 sm:p-4 rounded-2xl space-y-3">
       <div class="grid grid-cols-2 {{ !$isCabangUser ? 'lg:grid-cols-12' : 'lg:grid-cols-10' }} gap-2.5 sm:gap-3 text-xs items-end">
-        <!-- Search -->
+        <!-- Search + Mobile Filter Trigger -->
         <div class="col-span-2 {{ $hidePicDropdown ? 'lg:col-span-4' : 'lg:col-span-3' }}">
           <label for="searchDoctorInput" class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap truncate">Cari Nama Dokter / Cabang / No POGI</label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
-            <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Cari nama, NPA, STR, SIP, atau RS..." class="w-full h-[38px] pl-9 pr-3 bg-white/90 border border-slate-200/90 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 min-w-0">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
+              <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Cari nama, NPA, STR, SIP, atau RS..." class="w-full h-[38px] pl-9 pr-3 bg-white/90 border border-slate-200/90 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+            </div>
+            <button type="button" onclick="openMobileFilterDrawer('doctorsFilterDrawer')" aria-label="Buka Filter"
+              class="sm:hidden h-[38px] px-3 rounded-xl bg-white border border-slate-200/90 text-slate-700 font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]">tune</span>
+              <span>Filter</span>
+            </button>
           </div>
         </div>
+
+        <div id="doctorsFilterDrawer" data-mobile-filter-drawer="Filter Dokter" class="hidden sm:contents">
 
         <!-- PIC Pengelola Filter (Tersedia di DOM, disembunyikan secara visual untuk ADMIN_POGI karena sudah ter-scope) -->
         <div class="{{ $hidePicDropdown ? 'hidden ' : '' }}{{ !$isCabangUser ? 'lg:col-span-2' : 'lg:col-span-1' }}">
@@ -247,6 +257,7 @@
           </select>
         </div>
         @endif
+        </div>
       </div>
 
       <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-2.5 border-t border-slate-200/60 text-slate-500">

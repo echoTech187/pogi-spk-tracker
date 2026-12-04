@@ -1220,3 +1220,73 @@ window.addEventListener('load', hoistAllModalsToBody);
   window.addEventListener('load', scanDrawers);
 })();
 
+// Global Mobile Filter Drawer-Bottom Helper
+(function () {
+  let activeDrawerId = null;
+
+  function ensureBackdrop() {
+    let bd = document.getElementById('pogiMobileFilterBackdrop');
+    if (!bd) {
+      bd = document.createElement('div');
+      bd.id = 'pogiMobileFilterBackdrop';
+      bd.style.cssText = 'position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 9999; display: none;';
+      bd.addEventListener('click', window.closeMobileFilterDrawer);
+      document.body.appendChild(bd);
+    }
+    return bd;
+  }
+
+  window.openMobileFilterDrawer = function (drawerId) {
+    if (window.innerWidth >= 640) return;
+    const el = document.getElementById(drawerId);
+    if (!el) return;
+    activeDrawerId = drawerId;
+    const bd = ensureBackdrop();
+    bd.style.display = 'block';
+
+    el.classList.remove('hidden', 'sm:contents');
+    el.style.cssText = 'position: fixed; left: 0; right: 0; bottom: 0; z-index: 10000; background: #ffffff; border-radius: 24px 24px 0 0; padding: 16px; max-height: 82dvh; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; box-shadow: 0 -10px 30px rgba(15,23,42,0.15);';
+
+    if (!el.querySelector('.pogi-filter-drawer-head')) {
+      const title = el.getAttribute('data-mobile-filter-drawer') || 'Filter Data';
+      const head = document.createElement('div');
+      head.className = 'pogi-filter-drawer-head col-span-2 flex items-center justify-between pb-2 mb-1 border-b border-slate-100';
+      head.style.gridColumn = '1 / -1';
+      head.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-base text-[#16b3ac]">tune</span>
+          <span class="font-extrabold text-sm text-slate-900">${title}</span>
+        </div>
+        <button type="button" onclick="closeMobileFilterDrawer()" aria-label="Tutup filter" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      `;
+      el.prepend(head);
+    }
+
+    if (!el.querySelector('.pogi-filter-drawer-foot')) {
+      const foot = document.createElement('div');
+      foot.className = 'pogi-filter-drawer-foot col-span-2 pt-2';
+      foot.style.gridColumn = '1 / -1';
+      foot.innerHTML = `
+        <button type="button" onclick="closeMobileFilterDrawer()" class="w-full py-2.5 rounded-xl bg-[#16b3ac] text-white font-extrabold text-xs">
+          Terapkan Filter
+        </button>
+      `;
+      el.appendChild(foot);
+    }
+  };
+
+  window.closeMobileFilterDrawer = function () {
+    const bd = document.getElementById('pogiMobileFilterBackdrop');
+    if (bd) bd.style.display = 'none';
+    if (!activeDrawerId) return;
+    const el = document.getElementById(activeDrawerId);
+    if (el) {
+      el.style.cssText = '';
+      el.classList.add('hidden', 'sm:contents');
+    }
+    activeDrawerId = null;
+  };
+})();
+
