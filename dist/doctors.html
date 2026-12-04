@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK">
+  <meta name="csrf-token" content="BnCLrqNCHQkREmxDzmiah9nqCRt11z0ezz1K839Y">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -301,22 +301,32 @@
       flex-direction: column;
     }
     #workspaceDoctorList {
-      max-height: 460px;
+      max-height: 440px;
       overflow-y: auto;
     }
     @media (min-width: 1024px) {
       #workspaceLeftColumn {
         position: sticky;
-        top: 0;
-        height: calc(100vh - 116px);
-        max-height: 820px;
+        top: 1rem;
+        height: auto;
+        max-height: min(calc(100vh - 120px), 780px);
       }
       #workspaceDoctorList {
-        flex: 1 1 0%;
+        flex: 0 1 auto;
         min-height: 0;
-        max-height: none;
         overflow-y: auto;
       }
+    }
+    .ws-subcard {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(203, 213, 225, 0.62);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      border-radius: 1rem;
+    }
+    .ws-soft-well {
+      background: rgba(241, 245, 249, 0.72);
+      border: 1px solid rgba(226, 232, 240, 0.88);
+      border-radius: 0.75rem;
     }
   </style>
 </head>
@@ -511,7 +521,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">40 menit yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">47 menit yang lalu</div>
                 </div>
               </div>
             </div>
@@ -569,130 +579,130 @@
       <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in focus:outline-none">
         
   <!-- Main Body -->
-  <div class="space-y-4">
+  <div class="space-y-4 sm:space-y-5">
 
-    <!-- Clean Executive Header + Workspace View Switcher -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
+    <!-- Clean Executive Header + Workspace Actions -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
       <div class="space-y-1 min-w-0">
-        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Direktori Kecukupan SKP Anggota POGI</span>
-          <span id="headingTotalCount" class="text-xs font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 rounded-full">1 Dokter</span>
+          <span id="headingTotalCount" class="text-xs font-mono font-bold text-slate-600 bg-white/85 border border-slate-200/90 px-2.5 py-0.5 rounded-full tabular-nums">1 Anggota</span>
         </h1>
-        <p class="text-xs text-slate-500 max-w-2xl leading-relaxed">
+        <p class="text-xs text-slate-600 max-w-2xl leading-relaxed">
           Pemantauan pemenuhan 160 SKP dan kesiapan masa berlaku SIP anggota.
         </p>
       </div>
 
       <div class="flex items-center gap-2 shrink-0 flex-wrap">
-        <button type="button" onclick="exportDoctorsPdf()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
-          <span class="material-symbols-outlined text-base text-[#16b3ac]">picture_as_pdf</span>
+        <button type="button" onclick="exportDoctorsPdf()" class="h-9 px-3.5 rounded-xl bg-white/90 border border-slate-200/90 hover:bg-white text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
+          <span class="material-symbols-outlined text-base text-[#0f766e]">picture_as_pdf</span>
           <span>PDF</span>
         </button>
 
-                  <button type="button" data-rbac="btn.doctors.add" onclick="openAddDoctorModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
-            <span class="material-symbols-outlined text-base text-[#16b3ac]">person_add</span>
+                  <button type="button" data-rbac="btn.doctors.add" onclick="openAddDoctorModal()" class="h-9 px-3.5 rounded-xl bg-white/90 border border-slate-200/90 hover:bg-white text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
+            <span class="material-symbols-outlined text-base text-[#0f766e]">person_add</span>
             <span>Tambah Dokter</span>
           </button>
-                          <button type="button" data-rbac="btn.doctors.wa_blast" onclick="openWaBlastModal()" id="btnWaBlastMassal" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write rbac-operational cursor-pointer active:scale-95">
+                          <button type="button" data-rbac="btn.doctors.wa_blast" onclick="openWaBlastModal()" id="btnWaBlastMassal" class="h-9 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold transition inline-flex items-center gap-1.5 shadow-xs rbac-write rbac-operational cursor-pointer active:scale-95">
             <span class="material-symbols-outlined text-base">campaign</span>
             <span>WA Massal</span>
           </button>
               </div>
     </div>
 
-    <!-- PERSONAL ADMIN WORKLOAD BANNER -->
-    <div class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#16b3ac] to-emerald-700 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-2xs">
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <span class="px-2 py-0.5 rounded-md bg-white/20 font-extrabold text-[11px]">Super Admin</span>
-        <span class="font-bold">Dian Imas</span>
-        <span class="text-emerald-200 hidden sm:inline">&bull;</span>
-        <span class="text-emerald-50"><strong>1 Dokter Binaan</strong> (0 Tuntas &bull; 1 Belum Tuntas)</span>
+    <!-- QUIET CONTEXT STRIP (Calm Frosted Scope & Workload Summary) -->
+    <div class="neu-surface px-4 py-2.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2.5 flex-wrap text-slate-700">
+        <span class="px-2.5 py-0.5 rounded-lg bg-teal-50 text-[#0f766e] border border-teal-200/80 font-extrabold text-[11px]">Super Admin</span>
+        <span class="font-bold text-slate-900">Dian Imas</span>
+        <span class="text-slate-300 hidden sm:inline">&bull;</span>
+        <span class="text-slate-600"><strong class="text-slate-900 tabular-nums">1 Dokter Binaan</strong> (<span class="tabular-nums">0</span> Tuntas &bull; <span class="tabular-nums">1</span> Belum Tuntas)</span>
       </div>
-      <div class="flex items-center gap-3 text-[11px] font-semibold text-emerald-50 shrink-0">
-        <span>Aksi Hari Ini: <strong id="myActionsTodayCount" class="font-mono text-white">0</strong></span>
-        <span class="text-emerald-200">&bull;</span>
-        <span>Bulan Ini: <strong id="myActionsMonthCount" class="font-mono text-white">0</strong></span>
+      <div class="flex items-center gap-2.5 text-[11px] font-semibold text-slate-600 shrink-0 px-3 py-1 rounded-xl bg-slate-100/80 border border-slate-200/70">
+        <span>Aksi Hari Ini: <strong id="myActionsTodayCount" class="font-mono text-slate-900 tabular-nums">0</strong></span>
+        <span class="text-slate-300">&bull;</span>
+        <span>Bulan Ini: <strong id="myActionsMonthCount" class="font-mono text-slate-900 tabular-nums">0</strong></span>
       </div>
     </div>
 
-    <!-- AGENDA KERJA HARIAN ADMIN_POGI (ACTIONABLE PRIORITY STRIP) -->
+    <!-- AGENDA KERJA HARIAN (UNIFORM CALM ACTION STRIP) -->
     <div id="adminWorkAgendaStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <button type="button" onclick="applyWorkAgendaPreset('pending')" id="agendaCard-pending"
-        class="agenda-preset-card text-left p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-amber-400 hover:bg-amber-50/40 shadow-2xs transition flex items-center justify-between gap-3 cursor-pointer">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
-          <div class="text-[11px] font-extrabold text-amber-700 flex items-center gap-1.5">
+          <div class="text-[11px] font-bold text-amber-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
             <span>Verifikasi Berkas</span>
           </div>
-          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaPendingCount">0</span> Menunggu Verifikasi</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaPendingCount">0</span> Menunggu Verifikasi</div>
           <div class="text-[11px] text-slate-500 truncate mt-0.5">Periksa dan setujui bukti SKP</div>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-xl">fact_check</span>
+        <div class="neu-icon-well w-9 h-9 rounded-xl text-amber-600 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-lg">fact_check</span>
         </div>
       </button>
 
       <button type="button" onclick="applyWorkAgendaPreset('urgent')" id="agendaCard-urgent"
-        class="agenda-preset-card text-left p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-rose-400 hover:bg-rose-50/40 shadow-2xs transition flex items-center justify-between gap-3 cursor-pointer">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
-          <div class="text-[11px] font-extrabold text-rose-700 flex items-center gap-1.5">
+          <div class="text-[11px] font-bold text-rose-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
             <span>Prioritas Pendampingan</span>
           </div>
-          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaUrgentCount">0</span> Perlu Tindak Lanjut</div>
-          <div class="text-[11px] text-slate-500 truncate mt-0.5">Capaian di bawah 60% atau tahun ke-4–5</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaUrgentCount">0</span> Perlu Tindak Lanjut</div>
+          <div class="text-[11px] text-slate-500 truncate mt-0.5">Capaian &lt; 60% atau tahun ke-4–5</div>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-xl">notification_important</span>
+        <div class="neu-icon-well w-9 h-9 rounded-xl text-rose-600 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-lg">notification_important</span>
         </div>
       </button>
 
       <button type="button" onclick="applyWorkAgendaPreset('sip_critical')" id="agendaCard-sip"
-        class="agenda-preset-card text-left p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-sky-400 hover:bg-sky-50/40 shadow-2xs transition flex items-center justify-between gap-3 cursor-pointer">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
-          <div class="text-[11px] font-extrabold text-sky-700 flex items-center gap-1.5">
+          <div class="text-[11px] font-bold text-sky-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
             <span>Masa Berlaku SIP</span>
           </div>
-          <div class="text-sm font-black text-slate-900 mt-0.5"><span id="agendaSipCount">0</span> SIP Segera Berakhir</div>
-          <div class="text-[11px] text-slate-500 truncate mt-0.5">Sisa masa berlaku &le; 6 bulan atau habis</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaSipCount">0</span> SIP Segera Berakhir</div>
+          <div class="text-[11px] text-slate-500 truncate mt-0.5">Sisa masa berlaku &le; 6 bulan</div>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-xl">verified_user</span>
+        <div class="neu-icon-well w-9 h-9 rounded-xl text-sky-600 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-lg">verified_user</span>
         </div>
       </button>
 
-      <div class="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-200/90 shadow-2xs flex items-center justify-between gap-3">
+      <div class="neu-card-interactive p-3.5 rounded-2xl flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <div class="text-[11px] font-extrabold text-[#16b3ac] flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
+          <div class="text-[11px] font-bold text-[#0f766e] flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
             <span>Batas Akhir Bulan</span>
           </div>
-          <div id="agendaCutoffDaysTitle" class="text-sm font-black text-slate-900 mt-0.5">Tutup Bulan</div>
-          <div id="agendaCutoffScheduleSub" class="text-[11px] text-slate-600 truncate mt-0.5">Pengingat otomatis H-7 &amp; H-2</div>
+          <div id="agendaCutoffDaysTitle" class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums">Tutup Bulan</div>
+          <div id="agendaCutoffScheduleSub" class="text-[11px] text-slate-500 truncate mt-0.5">Pengingat H-7 &amp; H-2</div>
         </div>
-        <a href="/sip" title="Buka Menu Pengurusan SIP" class="w-10 h-10 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white flex items-center justify-center shrink-0 transition">
-          <span class="material-symbols-outlined text-xl">event_upcoming</span>
+        <a href="/sip" aria-label="Buka Menu Pengurusan SIP" title="Buka Menu Pengurusan SIP" class="neu-icon-well w-9 h-9 rounded-xl text-[#0f766e] hover:text-[#16b3ac] flex items-center justify-center shrink-0 transition">
+          <span class="material-symbols-outlined text-lg">event_upcoming</span>
         </a>
       </div>
     </div>
 
     <!-- Filter & Search Toolbar -->
-    <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+    <div class="neu-surface p-3.5 sm:p-4 rounded-2xl space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs items-end">
         <!-- Search -->
         <div class="lg:col-span-3">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap truncate">Cari Nama Dokter / Cabang / No POGI</label>
+          <label for="searchDoctorInput" class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap truncate">Cari Nama Dokter / Cabang / No POGI</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
-            <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Ketik nama dokter, RS/Faskes, cabang, STR, SIP, atau NPA..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+            <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Cari nama, NPA, STR, SIP, atau RS..." class="w-full h-[38px] pl-9 pr-3 bg-white/90 border border-slate-200/90 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
           </div>
         </div>
 
-        <!-- PIC Pengelola Filter (Real DB Admin POGI) -->
+        <!-- PIC Pengelola Filter (Tersedia di DOM, disembunyikan secara visual untuk ADMIN_POGI karena sudah ter-scope) -->
         <div class="lg:col-span-2">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Pengelola (PIC)</label>
-          <select id="picFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+          <label for="picFilter" class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Pengelola (PIC)</label>
+          <select id="picFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-white/90 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL" selected>Semua PIC</option>
                           <option value="03bbce59-7dc4-4dc2-bce7-11e893ef4068">Anna</option>
                           <option value="622b9c53-db7f-44b1-939d-2b1721bee869">Dewi Lestari</option>
@@ -704,8 +714,8 @@
 
         <!-- Status SIP Filter -->
         <div class="lg:col-span-1">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Masa SIP</label>
-          <select id="sipStatusFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+          <label for="sipStatusFilter" class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Masa SIP</label>
+          <select id="sipStatusFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-white/90 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL" selected>Semua</option>
             <option value="AKTIF">Aktif (&gt; 6 Bln)</option>
             <option value="AKAN_HABIS">&le; 6 Bulan</option>
@@ -715,8 +725,8 @@
 
         <!-- Status Filter -->
         <div class="lg:col-span-2">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Status SKP</label>
-          <select id="statusFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+          <label for="statusFilter" class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Status SKP</label>
+          <select id="statusFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-white/90 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL">Semua Status</option>
             <option value="Complete">Tuntas</option>
             <option value="Incomplete">Belum Tuntas</option>
@@ -725,8 +735,8 @@
 
         <!-- Institusi Filter -->
         <div class="lg:col-span-2">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Rumah Sakit / Faskes</label>
-          <select id="institutionFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+          <label for="institutionFilter" class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Rumah Sakit / Faskes</label>
+          <select id="institutionFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-white/90 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL">Semua Faskes</option>
                                           <option value="Klinik Pratama Sehat Sentosa">Klinik Pratama Sehat Sentosa</option>
                               <option value="Puskesmas Banyumas">Puskesmas Banyumas</option>
@@ -824,8 +834,8 @@
 
                 <!-- Provinsi Filter -->
         <div class="lg:col-span-2">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Cabang / Provinsi</label>
-          <select id="provinceFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+          <label for="provinceFilter" class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Cabang / Provinsi</label>
+          <select id="provinceFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-white/90 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800">
             <option value="ALL">Semua Provinsi (38)</option>
                                           <option value="Aceh">Aceh</option>
                               <option value="Bali">Bali</option>
@@ -869,50 +879,53 @@
         </div>
               </div>
 
-      <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-2 border-t border-slate-100 text-slate-500">
+      <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-2.5 border-t border-slate-200/60 text-slate-500">
         <!-- Quick Pipeline Status Filter Pills -->
-        <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 text-[11px]">
+        <div class="neu-inset inline-flex items-center gap-1 p-1 rounded-xl text-[11px] flex-wrap">
           <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-3 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer">
             Semua (1)
           </button>
-          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold cursor-pointer">
+          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer">
             Belum Tuntas (1)
           </button>
-          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold cursor-pointer">
+          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer">
             Tuntas (0)
           </button>
-          <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold cursor-pointer">
+          <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer">
             Menunggu Verifikasi (0)
           </button>
         </div>
-        <button type="button" onclick="resetDoctorFilters()" class="text-[#16b3ac] font-bold hover:underline cursor-pointer">Reset Filter</button>
+        <button type="button" onclick="resetDoctorFilters()" class="text-[#0f766e] hover:text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
+          <span class="material-symbols-outlined text-sm">restart_alt</span>
+          <span>Reset Filter</span>
+        </button>
       </div>
     </div>
 
     <!-- ========================================================================= -->
-    <!-- MODE 1 (DEFAULT): MASTER-DETAIL WORKSPACE (KONSEP DYNAMICS 365 ACCELERATOR) -->
+    <!-- MODE 1 (DEFAULT): MASTER-DETAIL WORKSPACE (CALM GLASSMORPHIC SPLIT VIEW)  -->
     <!-- ========================================================================= -->
-    <div id="doctorsWorkspaceMode" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <div id="doctorsWorkspaceMode" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
 
-      <!-- LEFT COLUMN: DAFTAR ANGGOTA (STICKY & LAZY-LOADED) -->
-      <div id="workspaceLeftColumn" class="lg:col-span-4 rounded-3xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
-        <div class="px-4 py-3 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+      <!-- LEFT COLUMN: DAFTAR ANGGOTA (HUGS CONTENT & STICKY ON SCROLL) -->
+      <div id="workspaceLeftColumn" class="lg:col-span-4 neu-surface rounded-3xl overflow-hidden flex flex-col">
+        <div class="px-4 py-3.5 border-b border-slate-200/65 bg-white/45 flex items-center justify-between gap-2 shrink-0">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-sm font-black text-slate-900 tracking-tight">Daftar Anggota</h2>
-              <button type="button" id="workspaceSortBtn" onclick="toggleWorkspaceSort()" class="px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 text-[10px] font-extrabold transition cursor-pointer" title="Ubah urutan berdasarkan Prioritas atau Abjad Nama">
+              <h2 class="text-sm font-extrabold text-slate-900 tracking-tight">Daftar Anggota</h2>
+              <button type="button" id="workspaceSortBtn" onclick="toggleWorkspaceSort()" class="px-2 py-0.5 rounded-full bg-teal-50/90 hover:bg-teal-100/80 text-[#0f766e] border border-teal-200/70 text-[10px] font-bold transition cursor-pointer" title="Ubah urutan berdasarkan Prioritas atau Abjad Nama">
                 Urut: Prioritas
               </button>
             </div>
-            <p class="text-[11px] text-slate-500 mt-0.5">
+            <p class="text-[11px] text-slate-500 mt-0.5 tabular-nums">
               Menampilkan <span id="workspaceRangeLabel" class="font-bold text-slate-800">0</span> dari <span id="workspaceTotalLabel" class="font-bold text-slate-800">0</span> anggota
             </p>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="applyDoctorFilters()" title="Muat Ulang Daftar" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="applyDoctorFilters()" aria-label="Muat ulang daftar anggota" title="Muat Ulang Daftar" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-600 flex items-center justify-center transition cursor-pointer">
               <span class="material-symbols-outlined text-base">refresh</span>
             </button>
-            <button type="button" onclick="document.getElementById('searchDoctorInput')?.focus()" title="Cari Anggota" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+            <button type="button" onclick="document.getElementById('searchDoctorInput')?.focus()" aria-label="Fokus pencarian anggota" title="Cari Anggota" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-600 flex items-center justify-center transition cursor-pointer">
               <span class="material-symbols-outlined text-base">search</span>
             </button>
           </div>
@@ -924,293 +937,298 @@
         </div>
 
         <!-- Compact Lazy-Load Footer Status -->
-        <div id="workspacePagination" class="px-3.5 py-2.5 bg-white border-t border-slate-200/80 text-xs shrink-0"></div>
+        <div id="workspacePagination" class="px-4 py-2.5 border-t border-slate-200/65 bg-white/45 text-xs shrink-0"></div>
       </div>
 
       <!-- RIGHT COLUMN: ACTIVE DOCTOR MASTER-DETAIL CANVAS -->
       <div id="workspaceDetailPane" class="lg:col-span-8 flex flex-col">
 
         <!-- Empty State (shown if 0 matches) -->
-        <div id="workspaceEmptyState" class="hidden rounded-3xl bg-white border border-slate-200/90 p-10 text-center space-y-3 flex-1 flex flex-col items-center justify-center">
-          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+        <div id="workspaceEmptyState" class="hidden neu-surface rounded-3xl p-10 text-center space-y-3 flex-1 flex flex-col items-center justify-center">
+          <div class="neu-icon-well w-12 h-12 rounded-2xl text-slate-400 mx-auto flex items-center justify-center">
             <span class="material-symbols-outlined text-2xl">person_search</span>
           </div>
-          <div class="font-black text-sm text-slate-800">Tidak Ada Anggota yang Sesuai</div>
+          <div class="font-extrabold text-sm text-slate-800">Tidak Ada Anggota yang Sesuai</div>
           <p class="text-xs text-slate-500 max-w-sm mx-auto">Sesuaikan kriteria pencarian atau atur ulang penyaring untuk menampilkan data anggota.</p>
-          <button type="button" onclick="resetDoctorFilters()" class="px-4 py-2 rounded-xl bg-[#16b3ac] text-white text-xs font-bold cursor-pointer">Atur Ulang</button>
+          <button type="button" onclick="resetDoctorFilters()" class="px-4 py-2 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold transition cursor-pointer">Atur Ulang</button>
         </div>
 
         <!-- Active Canvas -->
-        <div id="workspaceActiveContent" class="rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden bg-gradient-to-br from-emerald-50/45 via-white to-amber-50/30 flex-1 flex flex-col">
+        <div id="workspaceActiveContent" class="neu-surface rounded-3xl overflow-hidden flex-1 flex flex-col">
 
-          <!-- COMPACT DOCTOR HEADER + 3-RANAH PROGRESS STRIP -->
-          <div class="p-4 sm:p-5 space-y-4 flex-1">
-            <div class="space-y-3">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0 flex-1">
-                  <div id="wsAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-emerald-700 text-white font-black text-base flex items-center justify-center shadow-sm shrink-0 leading-none select-none">
+          <!-- COMPACT DOCTOR HEADER + KMK 1111 COMPLIANCE STRIP -->
+          <div class="p-4 sm:p-6 space-y-5 flex-1">
+            <div class="space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                  <div id="wsAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-[#0f766e] text-white font-extrabold text-base flex items-center justify-center shadow-xs shrink-0 leading-none select-none">
                     DR
                   </div>
                   <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <h2 id="wsDoctorName" class="text-base sm:text-lg font-black text-slate-900 tracking-tight truncate min-w-0">-</h2>
-                      <span id="wsStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black border whitespace-nowrap shrink-0">-</span>
+                    <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                      <h2 id="wsDoctorName" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate min-w-0">-</h2>
+                      <span id="wsStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap shrink-0">-</span>
                     </div>
-                    <div class="flex items-center gap-1.5 min-w-0 mt-1 text-[11px] text-slate-500 font-semibold whitespace-nowrap overflow-hidden">
-                      <span id="wsPogiId" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-mono text-slate-700 shrink-0">#POGI</span>
+                    <div class="flex items-center gap-2 min-w-0 mt-1.5 text-[11px] text-slate-600 font-medium flex-wrap">
+                      <span id="wsPogiId" class="inline-flex items-center px-2 py-0.5 rounded-md bg-white/90 border border-slate-200/80 font-mono text-[11px] font-semibold text-slate-700 shrink-0">#POGI</span>
                       <span class="text-slate-300 shrink-0">&bull;</span>
-                      <span id="wsMetaBranch" class="font-bold text-slate-700 truncate max-w-[160px] sm:max-w-[210px]">-</span>
+                      <span id="wsMetaBranch" class="font-semibold text-slate-700 truncate max-w-[180px] sm:max-w-[220px]">-</span>
                       <span class="text-slate-300 shrink-0">&bull;</span>
-                      <span id="wsBottomHospital" class="truncate flex-1 min-w-0">-</span>
+                      <span id="wsBottomHospital" class="truncate text-slate-600 min-w-0">-</span>
                     </div>
                   </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-white border border-slate-200/80 shrink-0">
-                    <div class="text-right">
-                      <div class="text-[10px] font-bold text-slate-400 uppercase leading-none">Total Capaian</div>
-                      <div id="wsGaugeCredits" class="text-xs font-black font-mono text-slate-900 mt-0.5">0 / 160 SKP</div>
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                  <div class="ws-subcard flex items-center gap-3 px-3.5 py-2 shrink-0">
+                    <div>
+                      <div class="text-[10px] font-semibold text-slate-500 leading-none">Total Capaian</div>
+                      <div id="wsGaugeCredits" class="text-xs font-extrabold font-mono text-slate-900 mt-1 tabular-nums">0 / 160 SKP</div>
                     </div>
-                    <div id="wsGaugePctBadge" class="w-9 h-9 rounded-full bg-[#16b3ac] text-white font-mono font-black text-[11px] flex items-center justify-center shrink-0">
+                    <div id="wsGaugePctBadge" class="px-2.5 py-1 rounded-lg font-mono font-extrabold text-xs tabular-nums border shrink-0">
                       0%
                     </div>
                   </div>
-                  <button type="button" onclick="openSelectedDoctorFullDetail()" title="Buka Portofolio Lengkap" class="w-9 h-9 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white flex items-center justify-center shadow-2xs transition cursor-pointer shrink-0">
-                    <span class="material-symbols-outlined text-base">open_in_new</span>
+                  <button type="button" onclick="openSelectedDoctorFullDetail()" title="Buka Portofolio Lengkap" class="h-9 px-3 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0">
+                    <span>Portofolio</span>
+                    <span class="material-symbols-outlined text-sm">open_in_new</span>
                   </button>
-                  <button type="button" onclick="refreshSelectedWorkspace()" title="Muat Ulang Data" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 flex items-center justify-center transition cursor-pointer shrink-0">
+                  <button type="button" onclick="refreshSelectedWorkspace()" aria-label="Muat ulang data anggota" title="Muat Ulang Data" class="w-9 h-9 rounded-xl bg-white/90 hover:bg-white text-slate-600 border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0">
                     <span class="material-symbols-outlined text-base">refresh</span>
                   </button>
                 </div>
               </div>
 
-              <!-- 5-STAGE COMPLIANCE STEPPER BAR (3 RANAH + TOTAL + SIP) -->
-              <div class="rounded-2xl bg-white/90 border border-slate-200/80 p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <div class="px-3.5 py-2 rounded-xl bg-[#16b3ac] text-white shrink-0 flex flex-col justify-center">
-                  <div class="text-[11px] font-black leading-tight whitespace-nowrap">Ketentuan KMK 1111</div>
-                  <div id="wsProcessSub" class="text-[10px] text-emerald-100 font-semibold whitespace-nowrap">Siklus 5 Tahun</div>
+              <!-- 5-STAGE COMPLIANCE STEPPER BAR (KMK 1111/2026) -->
+              <div class="ws-subcard p-3 sm:p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-base text-[#0f766e]">verified</span>
+                    <span class="text-xs font-extrabold text-slate-800">Ketentuan KMK 1111</span>
+                  </div>
+                  <span id="wsProcessSub" class="text-[11px] font-semibold text-[#0f766e] bg-teal-50/90 border border-teal-200/70 px-2.5 py-0.5 rounded-full">Siklus 5 Tahun</span>
                 </div>
-                <div id="wsProcessSteps" class="flex-1 grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px]"></div>
+                <div id="wsProcessSteps" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]"></div>
               </div>
             </div>
 
-            <!-- 3. SUB-TABS WORKSTATION -->
-            <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" id="wsTabBtn-summary" onclick="switchWorkspaceTab('summary')" class="px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
+            <!-- SEGMENTED SUB-TABS WORKSTATION -->
+            <div class="neu-inset p-1 rounded-xl inline-flex items-center gap-1 flex-wrap">
+              <button type="button" id="wsTabBtn-summary" onclick="switchWorkspaceTab('summary')" class="px-3.5 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-extrabold shadow-2xs transition cursor-pointer">
                 Daftar Tugas
               </button>
-              <button type="button" id="wsTabBtn-domains" onclick="switchWorkspaceTab('domains')" class="px-4 py-1.5 rounded-full bg-white/95 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
+              <button type="button" id="wsTabBtn-domains" onclick="switchWorkspaceTab('domains')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition cursor-pointer">
                 Rincian 3 Ranah
               </button>
-              <button type="button" id="wsTabBtn-timeline" onclick="switchWorkspaceTab('timeline')" class="px-4 py-1.5 rounded-full bg-white/95 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
+              <button type="button" id="wsTabBtn-timeline" onclick="switchWorkspaceTab('timeline')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition cursor-pointer">
                 Berkas &amp; Kegiatan
               </button>
-              <button type="button" id="wsTabBtn-network" onclick="switchWorkspaceTab('network')" class="px-4 py-1.5 rounded-full bg-white/95 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer">
+              <button type="button" id="wsTabBtn-network" onclick="switchWorkspaceTab('network')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition cursor-pointer">
                 Data STR &amp; SIP
               </button>
             </div>
 
-            <!-- TAB 1: WORKSTATION EKSEKUSI 4 LANGKAH TERORGANISIR -->
-            <div id="wsTab-summary" class="space-y-3.5">
+            <!-- TAB 1: WORKSTATION EKSEKUSI TERORGANISIR (TWO BALANCED NATURAL-HEIGHT COLUMNS) -->
+            <div id="wsTab-summary">
+              <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
-              <!-- 4 LANGKAH TUGAS KONKRET ADMIN_POGI (2x2 STRUCTURED WORKFLOW GRID) -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
+                <!-- KOLOM KIRI: VERIFIKASI, KEPATUHAN SATUSEHAT, SIP & LOGBOOK -->
+                <div class="xl:col-span-6 space-y-4">
 
-                <!-- LANGKAH 1: VERIFIKASI BERKAS MASUK -->
-                <div class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-2xs flex flex-col justify-between gap-3">
-                  <div class="space-y-2.5">
+                  <!-- VERIFIKASI BERKAS MASUK -->
+                  <div class="ws-subcard p-4 space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 font-black text-xs flex items-center justify-center">1</span>
-                        <h3 class="text-xs font-black text-slate-900">Verifikasi Berkas Masuk</h3>
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="material-symbols-outlined text-base text-amber-600 shrink-0">fact_check</span>
+                        <h3 class="text-xs font-extrabold text-slate-900 truncate">Verifikasi Berkas Masuk</h3>
                       </div>
-                      <span id="wsInlinePendingBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-800 border border-amber-200">0 Berkas</span>
+                      <span id="wsInlinePendingBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80 shrink-0">0 Berkas</span>
                     </div>
 
-                    <div id="wsInlinePendingEmpty" class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-600">
+                    <div id="wsInlinePendingEmpty" class="ws-soft-well px-3 py-2.5 text-[11px] text-slate-600">
                       Tidak ada berkas baru yang menunggu pengesahan.
                     </div>
 
                     <div id="wsInlinePendingBox" class="hidden space-y-2">
                       <div id="wsInlinePendingList" class="space-y-2 max-h-48 overflow-y-auto pr-0.5"></div>
                     </div>
+
+                    <div class="flex items-center justify-end pt-2 border-t border-slate-200/60 text-[11px]">
+                      <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#0f766e] hover:text-[#16b3ac] font-bold hover:underline cursor-pointer">Lihat Seluruh Berkas &rarr;</button>
+                    </div>
                   </div>
 
-                  <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 text-[11px]">
-                    <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#16b3ac] font-extrabold hover:underline cursor-pointer">Lihat Seluruh Berkas &rarr;</button>
-                  </div>
-                </div>
-
-                <!-- LANGKAH 2: CEK KEKURANGAN RANAH & SINKRON SATUSEHAT -->
-                <div class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-2xs flex flex-col justify-between gap-3">
-                  <div class="space-y-2.5">
+                  <!-- PEMENUHAN RANAH & SINKRON SATUSEHAT -->
+                  <div class="ws-subcard p-4 space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center">2</span>
-                        <h3 class="text-xs font-black text-slate-900">Pemenuhan Ranah &amp; SATUSEHAT</h3>
-                      </div>
-                      <span id="wsStep2StatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-700 border border-slate-200">-</span>
-                    </div>
-
-                    <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 text-[11px] space-y-1">
-                      <div id="wsStep2DeficitTitle" class="font-bold text-slate-900">-</div>
-                      <div id="wsStep2DeficitDetail" class="text-slate-600 leading-snug">-</div>
-                      <div class="text-[10px] text-slate-500 pt-1">Pemeriksaan SATUSEHAT terakhir: <strong id="wsStep2KemenkesTime">-</strong></div>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100">
-                    <button type="button" onclick="trackAndOpenKemenkesForSelected()" class="flex-1 py-1.5 px-3 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1 cursor-pointer">
-                      <span class="material-symbols-outlined text-sm">health_and_safety</span>
-                      <span>Buka Portal SATUSEHAT</span>
-                    </button>
-                                        <button type="button" data-rbac="btn.doctor_detail.upload_doc" onclick="openQuickUploadModal()" class="py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer rbac-write">
-                      <span class="material-symbols-outlined text-sm">upload_file</span>
-                      <span>Unggah Bukti SKP</span>
-                    </button>
-                                      </div>
-                </div>
-
-                <!-- LANGKAH 3: PENGIRIMAN PENGINGAT KE DOKTER -->
-                <div class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-2xs flex flex-col justify-between gap-3">
-                  <div class="space-y-2.5">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
                       <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-800 font-black text-xs flex items-center justify-center shrink-0">3</span>
-                        <h3 class="text-xs font-black text-slate-900 truncate">Pengiriman Pengingat</h3>
+                        <span class="material-symbols-outlined text-base text-[#0f766e] shrink-0">health_and_safety</span>
+                        <h3 class="text-xs font-extrabold text-slate-900 truncate">Pemenuhan Ranah &amp; SATUSEHAT</h3>
                       </div>
-                      <span id="wsStep3LastFollowup" class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-600 whitespace-nowrap shrink-0">Belum pernah dikirim</span>
+                      <span id="wsStep2StatusPill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">-</span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70 text-[11px] text-slate-600">
-                      <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="material-symbols-outlined text-xs text-emerald-600 shrink-0">call</span>
-                        <span id="wsCardPhone" class="font-mono font-bold text-slate-800 truncate">-</span>
-                      </div>
-                      <div class="flex items-center gap-1.5 min-w-0 sm:justify-end">
-                        <span class="material-symbols-outlined text-xs text-slate-400 shrink-0">mail</span>
-                        <span id="wsCardEmail" class="text-[10px] text-slate-600 truncate">-</span>
-                      </div>
+                    <div class="p-3 rounded-xl bg-teal-50/55 border border-teal-200/70 text-[11px] space-y-1">
+                      <div id="wsStep2DeficitTitle" class="font-bold text-slate-900">-</div>
+                      <div id="wsStep2DeficitDetail" class="text-slate-600 leading-relaxed">-</div>
+                      <div class="text-[11px] text-slate-500 pt-1">Pemeriksaan SATUSEHAT terakhir: <strong id="wsStep2KemenkesTime" class="text-slate-700">-</strong></div>
                     </div>
 
-                    <textarea id="wsQuickWaMessage" rows="4" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-800 leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac] resize-y"></textarea>
+                    <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-200/60">
+                      <button type="button" onclick="trackAndOpenKemenkesForSelected()" class="flex-1 h-8 px-3 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-sm">health_and_safety</span>
+                        <span>Buka Portal SATUSEHAT</span>
+                      </button>
+                                            <button type="button" data-rbac="btn.doctor_detail.upload_doc" onclick="openQuickUploadModal()" class="h-8 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 text-[11px] font-bold transition inline-flex items-center gap-1.5 cursor-pointer rbac-write">
+                        <span class="material-symbols-outlined text-sm text-[#0f766e]">upload_file</span>
+                        <span>Unggah Bukti SKP</span>
+                      </button>
+                                          </div>
                   </div>
 
-                  <div class="space-y-2 pt-2 border-t border-slate-100">
-                    <div id="wsInviteOtpPill" class="hidden px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-[10px] font-bold text-teal-800 flex items-center justify-between gap-2">
-                      <span>Tautan WA tersalin &bull; Kode OTP:</span>
-                      <code id="wsInviteOtpCode" class="font-mono text-xs font-black tracking-wider text-slate-900">------</code>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                                              <button type="button" data-rbac="btn.doctors.send_reminder" onclick="sendCustomDoctorFollowUp('wa')" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition inline-flex items-center justify-center gap-1.5 cursor-pointer rbac-operational">
-                          <span class="material-symbols-outlined text-sm">send</span>
-                          <span>Kirim Pengingat</span>
-                        </button>
-                        <button type="button" data-rbac="btn.doctors.send_reminder" onclick="openDirectWhatsAppChat()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                          <span>Buka WhatsApp &rarr;</span>
-                        </button>
-                                          </div>
-                                          <button type="button" data-rbac="btn.doctors.consent_invite" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken & OTP untuk TTD Surat Akses Kemenkes">
-                        <span class="material-symbols-outlined text-sm">draw</span>
-                        <span>Buat Tautan &amp; OTP TTD Kemenkes</span>
-                      </button>
-                                      </div>
-                </div>
-
-                <!-- LANGKAH 4: STATUS & REKOMENDASI SIP -->
-                <div class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-2xs flex flex-col justify-between gap-3">
-                  <div class="space-y-2.5">
+                  <!-- STATUS & REKOMENDASI SIP -->
+                  <div class="ws-subcard p-4 space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 font-black text-xs flex items-center justify-center">4</span>
-                        <h3 class="text-xs font-black text-slate-900">Status &amp; Rekomendasi SIP</h3>
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="material-symbols-outlined text-base text-indigo-600 shrink-0">badge</span>
+                        <h3 class="text-xs font-extrabold text-slate-900 truncate">Status &amp; Rekomendasi SIP</h3>
                       </div>
-                      <span id="wsStep4SipBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black border">-</span>
+                      <span id="wsStep4SipBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0">-</span>
                     </div>
 
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1 text-[11px]">
+                    <div class="ws-soft-well p-3 space-y-1.5 text-[11px]">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-slate-500">Nomor SIP:</span>
+                        <span class="text-slate-500">Nomor SIP</span>
                         <span id="wsCardSip" class="font-mono font-bold text-slate-900">-</span>
                       </div>
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-slate-500">Berlaku hingga:</span>
-                        <span id="wsCardSipExp" class="font-mono font-bold text-slate-800">-</span>
+                        <span class="text-slate-500">Berlaku hingga</span>
+                        <span id="wsCardSipExp" class="font-mono font-semibold text-slate-800">-</span>
                       </div>
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-slate-500">Pengajuan SIP:</span>
-                        <span id="wsStep4SipStage" class="font-bold text-[#16b3ac]">Belum ada pengajuan</span>
+                        <span class="text-slate-500">Pengajuan SIP</span>
+                        <span id="wsStep4SipStage" class="font-bold text-[#0f766e]">Belum ada pengajuan</span>
                       </div>
+                      <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
+                        <span class="text-slate-500">Pengelola (PIC)</span>
+                        <strong id="wsMetaPic" class="font-bold text-slate-800">-</strong>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-end pt-2 border-t border-slate-200/60 text-[11px]">
+                      <a href="/sip" class="h-8 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 font-bold transition inline-flex items-center gap-1.5">
+                        <span>Kelola Pengajuan SIP &rarr;</span>
+                      </a>
                     </div>
                   </div>
 
-                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
-                    <span class="text-slate-500">Pengelola: <strong id="wsMetaPic" class="text-[#16b3ac]">-</strong></span>
-                    <a href="/sip" class="py-1.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-extrabold transition inline-flex items-center gap-1">
-                      <span>Kelola Pengajuan SIP &rarr;</span>
-                    </a>
+                  <!-- CATATAN KEGIATAN SKP TERBARU -->
+                  <div class="ws-subcard p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="text-xs font-extrabold text-slate-900">Catatan Kegiatan SKP Terbaru</h3>
+                      <button type="button" onclick="openSelectedDoctorFullDetail()" class="text-[11px] text-[#0f766e] hover:text-[#16b3ac] font-bold hover:underline cursor-pointer">Lihat Semua &rarr;</button>
+                    </div>
+                    <div id="wsMiniTimeline" class="space-y-2 text-[11px]">
+                      <div class="text-slate-500 py-3 text-center">Memuat catatan SKP...</div>
+                    </div>
                   </div>
+
+                </div>
+
+                <!-- KOLOM KANAN: PENGIRIMAN PENGINGAT & RIWAYAT TINDAKAN PENGELOLA -->
+                <div class="xl:col-span-6 space-y-4">
+
+                  <!-- PENGIRIMAN PENGINGAT KE DOKTER -->
+                  <div class="ws-subcard p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="material-symbols-outlined text-base text-[#0f766e] shrink-0">send</span>
+                        <h3 class="text-xs font-extrabold text-slate-900 truncate">Pengiriman Pengingat</h3>
+                      </div>
+                      <span id="wsStep3LastFollowup" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-600 border border-slate-200/70 whitespace-nowrap shrink-0">Belum pernah dikirim</span>
+                    </div>
+
+                    <div class="ws-soft-well grid grid-cols-1 sm:grid-cols-2 gap-1.5 px-3 py-2 text-[11px] text-slate-600">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="material-symbols-outlined text-sm text-[#0f766e] shrink-0">call</span>
+                        <span id="wsCardPhone" class="font-mono font-bold text-slate-800 truncate">-</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 min-w-0 sm:justify-end">
+                        <span class="material-symbols-outlined text-sm text-slate-500 shrink-0">mail</span>
+                        <span id="wsCardEmail" class="text-[11px] text-slate-600 truncate">-</span>
+                      </div>
+                    </div>
+
+                    <textarea id="wsQuickWaMessage" rows="5" aria-label="Pesan pengingat untuk dokter" class="w-full p-3 rounded-xl bg-white border border-slate-200/90 text-xs text-slate-800 leading-relaxed focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/20 resize-y"></textarea>
+
+                    <div class="space-y-2 pt-2 border-t border-slate-200/60">
+                      <div id="wsInviteOtpPill" class="hidden px-3 py-2 rounded-xl bg-teal-50 border border-teal-200/80 text-[11px] font-semibold text-teal-900 flex items-center justify-between gap-2">
+                        <span>Tautan WA tersalin &bull; Kode OTP:</span>
+                        <code id="wsInviteOtpCode" class="font-mono text-xs font-extrabold tracking-wider text-slate-900">------</code>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2">
+                                                  <button type="button" data-rbac="btn.doctors.send_reminder" onclick="sendCustomDoctorFollowUp('wa')" class="w-full h-9 px-3 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 cursor-pointer rbac-operational">
+                            <span class="material-symbols-outlined text-sm">send</span>
+                            <span>Kirim Pengingat</span>
+                          </button>
+                          <button type="button" data-rbac="btn.doctors.send_reminder" onclick="openDirectWhatsAppChat()" class="w-full h-9 px-3 rounded-xl bg-white hover:bg-teal-50/70 text-[#0f766e] border border-teal-200/90 text-[11px] font-bold transition inline-flex items-center justify-center gap-1 cursor-pointer rbac-operational">
+                            <span>Buka WhatsApp &rarr;</span>
+                          </button>
+                                              </div>
+                                              <button type="button" data-rbac="btn.doctors.consent_invite" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="w-full h-9 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90 text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken & OTP untuk TTD Surat Akses Kemenkes">
+                          <span class="material-symbols-outlined text-sm text-[#0f766e]">draw</span>
+                          <span>Buat Tautan &amp; OTP TTD Kemenkes</span>
+                        </button>
+                                          </div>
+                  </div>
+
+                  <!-- RIWAYAT TINDAKAN PENGELOLA -->
+                  <div class="ws-subcard p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="text-xs font-extrabold text-slate-900">Riwayat Tindakan Pengelola</h3>
+                      <span class="material-symbols-outlined text-slate-500 text-base">history</span>
+                    </div>
+                    <div id="wsAdminLogsList" class="space-y-2 text-[11px] max-h-72 overflow-y-auto pr-0.5">
+                      <div class="text-slate-500 py-3 text-center">Memuat riwayat tindakan...</div>
+                    </div>
+                  </div>
+
                 </div>
 
               </div>
-
-              <!-- BOTTOM ROW: CATATAN KEGIATAN SKP & RIWAYAT TINDAKAN PENGELOLA -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
-                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between space-y-2.5 text-xs">
-                  <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-[13px] font-black text-slate-900">Catatan Kegiatan SKP Terbaru</h3>
-                    <button type="button" onclick="openSelectedDoctorFullDetail()" class="text-[11px] text-[#16b3ac] font-bold hover:underline cursor-pointer">Lihat Semua &rarr;</button>
-                  </div>
-                  <div id="wsMiniTimeline" class="space-y-2 text-[11px] flex-1">
-                    <div class="text-slate-400 py-3 text-center">Memuat catatan SKP...</div>
-                  </div>
-                </div>
-
-                <div class="rounded-2xl bg-white/95 border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between space-y-2.5 text-xs">
-                  <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-[13px] font-black text-slate-900">Riwayat Tindakan Pengelola</h3>
-                    <span class="material-symbols-outlined text-slate-400 text-base">history</span>
-                  </div>
-                  <div id="wsAdminLogsList" class="space-y-2 text-[11px] flex-1 max-h-60 overflow-y-auto pr-0.5">
-                    <div class="text-slate-400 py-3 text-center">Memuat riwayat tindakan...</div>
-                  </div>
-                </div>
-              </div>
-
             </div>
 
             <!-- TAB 2: KOMPOSISI 3 RANAH -->
-            <div id="wsTab-domains" class="hidden rounded-2xl bg-white/95 border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
+            <div id="wsTab-domains" class="hidden ws-subcard p-4 sm:p-5 space-y-4">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <h3 class="text-sm font-black text-slate-900">Rincian Komposisi 3 Ranah KMK No. HK.01.07/MENKES/1111/2026</h3>
-                  <p class="text-[11px] text-slate-500">Pembelajaran 20–40% (32–64 SKP) &bull; Pelayanan 60–80% (96–128 SKP) &bull; Pengabdian 2–10% (3.2–16 SKP)</p>
+                  <h3 class="text-sm font-extrabold text-slate-900">Rincian Komposisi 3 Ranah KMK No. HK.01.07/MENKES/1111/2026</h3>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Pembelajaran 20–40% (32–64 SKP) &bull; Pelayanan 60–80% (96–128 SKP) &bull; Pengabdian 2–10% (3.2–16 SKP)</p>
                 </div>
-                <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-xs font-bold cursor-pointer">Kelola di Portofolio &rarr;</button>
+                <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1.5 rounded-xl bg-teal-50 text-[#0f766e] border border-teal-200/80 text-xs font-bold cursor-pointer">Kelola di Portofolio &rarr;</button>
               </div>
               <div id="wsDomainsDetailGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
             </div>
 
             <!-- TAB 3: BERKAS & LOGBOOK -->
-            <div id="wsTab-timeline" class="hidden rounded-2xl bg-white/95 border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
+            <div id="wsTab-timeline" class="hidden ws-subcard p-4 sm:p-5 space-y-4">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <h3 class="text-sm font-black text-slate-900">Logbook Kegiatan &amp; Repositori Cloud Dokter</h3>
-                  <p class="text-[11px] text-slate-500">Data live terbaru langsung dari database SKP dan Google Drive bukti fisik</p>
+                  <h3 class="text-sm font-extrabold text-slate-900">Logbook Kegiatan &amp; Repositori Cloud Dokter</h3>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Data live terbaru langsung dari database SKP dan Google Drive bukti fisik</p>
                 </div>
-                <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] text-white text-xs font-bold cursor-pointer">Unggah / Verifikasi Berkas &rarr;</button>
+                <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1.5 rounded-xl bg-[#0f766e] text-white text-xs font-bold cursor-pointer">Unggah / Verifikasi Berkas &rarr;</button>
               </div>
               <div id="wsFullTimelineContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
             </div>
 
             <!-- TAB 4: FASKES & JEJARING -->
-            <div id="wsTab-network" class="hidden rounded-2xl bg-white/95 border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4 text-xs">
+            <div id="wsTab-network" class="hidden ws-subcard p-4 sm:p-5 space-y-4 text-xs">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <h3 class="text-sm font-black text-slate-900">Status Perizinan Praktik (STR / SIP) &amp; Faskes</h3>
-                  <p class="text-[11px] text-slate-500">Integrasi data izin praktik aktif dengan alur pengurusan SIP POGI Cabang</p>
+                  <h3 class="text-sm font-extrabold text-slate-900">Status Perizinan Praktik (STR / SIP) &amp; Faskes</h3>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Integrasi data izin praktik aktif dengan alur pengurusan SIP POGI Cabang</p>
                 </div>
-                <a href="/sip" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-bold">Buka Dashboard SIP &rarr;</a>
+                <a href="/sip" class="px-3 py-1.5 rounded-xl bg-teal-50 text-[#0f766e] border border-teal-200/80 font-bold">Buka Dashboard SIP &rarr;</a>
               </div>
               <div id="wsNetworkDetailContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
             </div>
@@ -2216,8 +2234,8 @@
         if (panel) panel.classList.toggle('hidden', key !== tab);
         if (btn) {
           btn.className = key === tab
-            ? 'px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-2xs transition cursor-pointer'
-            : 'px-4 py-1.5 rounded-full bg-white/90 text-slate-600 hover:text-slate-900 border border-slate-200/90 text-xs font-bold transition cursor-pointer';
+            ? 'px-3.5 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-extrabold shadow-2xs transition cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition cursor-pointer';
         }
       });
     }
@@ -2252,7 +2270,7 @@
         if (btn) {
           btn.className = tab === status
             ? 'px-3 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer'
-            : 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold cursor-pointer';
+            : 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer';
         }
       });
       applyDoctorFilters();
@@ -2385,39 +2403,39 @@
           const stats = calculateDoctorStats(d);
           const prio = getDoctorWorkPriority(d);
           const isSelected = d.id === selectedDoctorId;
-          const ringColor = stats.isComplete
-            ? 'bg-slate-900 text-white'
-            : (stats.pct >= 75 ? 'bg-emerald-500 text-white' : (stats.pct >= 45 ? 'bg-amber-400 text-slate-900' : 'bg-rose-400 text-white'));
+          const pctTone = stats.isComplete
+            ? 'bg-teal-50 text-[#0f766e] border-teal-200/80'
+            : (stats.pct >= 75 ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80' : (stats.pct >= 45 ? 'bg-amber-50 text-amber-800 border-amber-200/80' : 'bg-rose-50 text-rose-700 border-rose-200/80'));
 
           return `
             <div onclick="selectWorkspaceDoctor('${escapeHtml(d.id)}')" data-doc-card="${escapeHtml(d.id)}"
               class="p-3.5 rounded-2xl border transition cursor-pointer ${isSelected
-                ? 'bg-gradient-to-br from-emerald-50 via-teal-50/60 to-amber-50/40 border-[#16b3ac] ring-2 ring-[#16b3ac]/25 shadow-xs'
-                : 'bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/70'}">
+                ? 'bg-white border-[#16b3ac] ring-2 ring-[#16b3ac]/15 shadow-xs'
+                : 'bg-white/75 border-slate-200/80 hover:border-slate-300 hover:bg-white'}">
               <div class="flex items-start justify-between gap-2.5">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-full ${isSelected ? 'bg-[#16b3ac] text-white' : 'bg-slate-100 text-[#16b3ac] border border-slate-200'} font-black text-xs flex items-center justify-center shrink-0">
+                  <div class="w-9 h-9 rounded-xl ${isSelected ? 'bg-[#0f766e] text-white' : 'bg-teal-50 text-[#0f766e] border border-teal-200/70'} font-extrabold text-xs flex items-center justify-center shrink-0">
                     ${escapeHtml(d.initials || 'DR')}
                   </div>
                   <div class="min-w-0">
                     <div class="font-bold text-slate-900 text-xs truncate">${escapeHtml(d.name)}</div>
-                    <div class="text-[10px] text-slate-500 truncate">${escapeHtml(d.branch || '-')} &bull; ${escapeHtml(d.hospital || '-')}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${escapeHtml(d.branch || '-')} &bull; ${escapeHtml(d.hospital || '-')}</div>
                   </div>
                 </div>
-                <button type="button" onclick="event.stopPropagation(); openDoctorDetail('${escapeHtml(d.id)}')" title="Buka Portofolio Penuh"
-                  class="w-7 h-7 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 cursor-pointer">
+                <button type="button" onclick="event.stopPropagation(); openDoctorDetail('${escapeHtml(d.id)}')" aria-label="Buka Portofolio Penuh ${escapeHtml(d.name)}" title="Buka Portofolio Penuh"
+                  class="w-7 h-7 rounded-lg border border-slate-200/80 bg-white/90 hover:bg-slate-50 text-slate-500 flex items-center justify-center shrink-0 cursor-pointer">
                   <span class="material-symbols-outlined text-sm">open_in_new</span>
                 </button>
               </div>
               <div class="mt-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-black border ${prio.cls}">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${prio.cls}">
                     ${prio.label}
                   </span>
-                  <span class="text-[10px] text-slate-400 font-mono">Tahun ke-${d.currentYear || 5} &bull; ${formatNumberID(stats.achieved)} SKP</span>
+                  <span class="text-[11px] text-slate-500 font-mono tabular-nums">Tahun ke-${d.currentYear || 5} &bull; ${formatNumberID(stats.achieved)} SKP</span>
                 </div>
-                <div class="w-8 h-8 rounded-full ${ringColor} font-mono font-black text-[11px] flex items-center justify-center shrink-0 shadow-2xs" title="${stats.pct}% terpenuhi">
-                  ${stats.pct}
+                <div class="px-2 py-0.5 rounded-lg border ${pctTone} font-mono font-bold text-[11px] tabular-nums shrink-0" title="${stats.pct}% terpenuhi">
+                  ${stats.pct}%
                 </div>
               </div>
             </div>
@@ -2427,17 +2445,13 @@
         const sentinelHtml = remaining > 0
           ? `
             <div id="workspaceLoadMoreSentinel" class="py-3 text-center">
-              <button type="button" onclick="loadMoreWorkspaceDoctors(true)" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+              <button type="button" onclick="loadMoreWorkspaceDoctors(true)" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-teal-50 text-[#0f766e] border border-teal-200 text-[11px] font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
                 <span class="material-symbols-outlined text-sm">expand_more</span>
                 <span>Tampilkan ${Math.min(WORKSPACE_BATCH_SIZE, remaining)} lagi (${remaining} tersisa)</span>
               </button>
             </div>
           `
-          : `
-            <div class="py-2.5 text-center text-[10px] font-semibold text-slate-400">
-              Seluruh ${total} anggota telah ditampilkan
-            </div>
-          `;
+          : '';
 
         container.innerHTML = cardsHtml + sentinelHtml;
         container.scrollTop = prevScrollTop;
@@ -2559,7 +2573,7 @@
       const pctBadgeEl = document.getElementById('wsGaugePctBadge');
       if (pctBadgeEl) {
         pctBadgeEl.innerText = `${stats.pct}%`;
-        pctBadgeEl.className = `w-9 h-9 rounded-full text-white font-mono font-black text-[11px] flex items-center justify-center shrink-0 ${stats.isComplete ? 'bg-[#16b3ac]' : (stats.pct >= 75 ? 'bg-emerald-600' : (stats.pct >= 45 ? 'bg-amber-500' : 'bg-rose-500'))}`;
+        pctBadgeEl.className = `px-2.5 py-1 rounded-lg font-mono font-extrabold text-xs tabular-nums border shrink-0 ${stats.isComplete ? 'bg-teal-50 text-[#0f766e] border-teal-200' : (stats.pct >= 75 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (stats.pct >= 45 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200'))}`;
       }
 
       // 5-Stage Compliance Stepper
@@ -2572,7 +2586,7 @@
         { label: 'Pelayanan', done: pelOk, sub: `${formatNumberID(stats.pelayanan.achieved)}/${formatNumberID(stats.pelayanan.target)}` },
         { label: 'Pengabdian', done: pengOk, sub: `${formatNumberID(stats.pengabdian.achieved)}/${formatNumberID(stats.pengabdian.target)}` },
         { label: 'Total 160 SKP', done: totOk, sub: `${formatNumberID(stats.achieved)}/${formatNumberID(stats.target)}` },
-        { label: 'Kelayakan SIP', done: stats.isComplete, sub: stats.pendingCredits > 0 ? 'Berkas Masuk' : (stats.isComplete ? 'Siap Pengajuan' : 'Tahap Verifikasi') },
+        { label: 'Kelayakan SIP', done: stats.isComplete, sub: stats.pendingCredits > 0 ? 'Berkas Masuk' : (stats.isComplete ? 'Siap Ajukan' : 'Verifikasi') },
       ];
       let firstOpenIdx = steps.findIndex(s => !s.done);
       const stepsEl = document.getElementById('wsProcessSteps');
@@ -2580,15 +2594,15 @@
         stepsEl.innerHTML = steps.map((st, idx) => {
           const isCurrent = idx === firstOpenIdx;
           const cls = st.done
-            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-            : (isCurrent ? 'bg-teal-50/90 border-[#16b3ac] text-[#16b3ac] ring-1 ring-[#16b3ac]/30' : 'bg-slate-50 border-slate-200 text-slate-400');
-          const ic = st.done ? 'check_circle' : (isCurrent ? 'pending' : 'lock');
+            ? 'bg-emerald-50/85 border-emerald-200/90 text-emerald-800'
+            : (isCurrent ? 'bg-teal-50/90 border-[#16b3ac] text-[#0f766e]' : 'bg-slate-50/80 border-slate-200/80 text-slate-600');
+          const ic = st.done ? 'check_circle' : (isCurrent ? 'pending' : 'radio_button_unchecked');
           return `
-            <div class="px-2.5 py-1.5 rounded-xl border ${cls} flex items-center gap-1.5 min-w-0">
-              <span class="material-symbols-outlined text-sm shrink-0">${ic}</span>
+            <div class="ws-step-tile px-2.5 py-2 rounded-xl border ${cls} flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-base shrink-0">${ic}</span>
               <div class="min-w-0">
-                <div class="font-extrabold text-[10px] truncate">${st.label}</div>
-                <div class="text-[11px] font-mono truncate opacity-85">${st.sub}</div>
+                <div class="font-bold text-[11px] truncate">${st.label}</div>
+                <div class="text-[11px] font-mono tabular-nums truncate opacity-85">${st.sub}</div>
               </div>
             </div>
           `;
@@ -2805,14 +2819,14 @@
       const miniEl = document.getElementById('wsMiniTimeline');
       if (miniEl) {
         miniEl.innerHTML = entries.length === 0
-          ? '<div class="text-slate-400 py-3 text-center">Belum ada catatan kegiatan SKP.</div>'
+          ? '<div class="text-slate-500 py-3 text-center">Belum ada catatan kegiatan SKP.</div>'
           : entries.slice(0, 4).map(e => `
-              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+              <div class="ws-soft-well px-3 py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div class="font-bold text-slate-800 truncate">${escapeHtml(e.title)}</div>
-                  <div class="text-[10px] text-slate-400">${escapeHtml(formatDomainLabel(e.domain))} &bull; ${escapeHtml(e.date)} &bull; ${escapeHtml(formatEntryStatusLabel(e.status))}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatDomainLabel(e.domain))} &bull; ${escapeHtml(e.date)} &bull; ${escapeHtml(formatEntryStatusLabel(e.status))}</div>
                 </div>
-                <span class="font-mono font-black ${e.status === 'DONE' ? 'text-[#16b3ac]' : 'text-amber-600'} shrink-0">+${formatNumberID(e.credit)}</span>
+                <span class="font-mono font-bold tabular-nums ${e.status === 'DONE' ? 'text-[#0f766e]' : 'text-amber-700'} shrink-0">+${formatNumberID(e.credit)} SKP</span>
               </div>
             `).join('');
       }
@@ -2821,14 +2835,14 @@
       const logsEl = document.getElementById('wsAdminLogsList');
       if (logsEl) {
         logsEl.innerHTML = adminLogs.length === 0
-          ? '<div class="text-slate-400 py-3 text-center">Belum ada catatan tindakan pengelola untuk anggota ini.</div>'
+          ? '<div class="text-slate-500 py-3 text-center">Belum ada catatan tindakan pengelola untuk anggota ini.</div>'
           : adminLogs.map(log => `
-              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+              <div class="ws-soft-well px-3 py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div class="font-bold text-slate-800 truncate">${escapeHtml(log.action)}</div>
-                  <div class="text-[10px] text-slate-400 truncate">Oleh: ${escapeHtml(log.actor)}</div>
+                  <div class="text-[11px] text-slate-500 truncate mt-0.5">Oleh: ${escapeHtml(log.actor)}</div>
                 </div>
-                <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(log.date)}</span>
+                <span class="text-[11px] font-mono tabular-nums text-slate-500 shrink-0">${escapeHtml(log.date)}</span>
               </div>
             `).join('');
       }
@@ -2887,7 +2901,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
+            'X-CSRF-TOKEN': 'BnCLrqNCHQkREmxDzmiah9nqCRt11z0ezz1K839Y'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2956,7 +2970,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
+            'X-CSRF-TOKEN': 'BnCLrqNCHQkREmxDzmiah9nqCRt11z0ezz1K839Y'
           },
           body: JSON.stringify({
             filename: filename,
@@ -3004,7 +3018,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
+            'X-CSRF-TOKEN': 'BnCLrqNCHQkREmxDzmiah9nqCRt11z0ezz1K839Y'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3072,7 +3086,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
+            'X-CSRF-TOKEN': 'BnCLrqNCHQkREmxDzmiah9nqCRt11z0ezz1K839Y'
           }
         });
         const data = await res.json();
@@ -3319,7 +3333,7 @@
       const titleEl = document.getElementById('agendaCutoffDaysTitle');
       const subEl = document.getElementById('agendaCutoffScheduleSub');
       if (titleEl) titleEl.innerText = daysLeft === 0 ? 'Batas Akhir Bulan Ini!' : `${daysLeft} Hari Lagi`;
-      if (subEl) subEl.innerText = `${eomStr} (23.59 WIB) • Pengingat H-7 & H-2`;
+      if (subEl) subEl.innerText = `Tutup: ${eomStr} • H-7 & H-2`;
 
       document.querySelectorAll('.agenda-preset-card').forEach(btn => {
         const isActive = (btn.id === `agendaCard-${activeWorkAgendaPreset === 'sip_critical' ? 'sip' : activeWorkAgendaPreset}`);
@@ -3389,7 +3403,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
+            'X-CSRF-TOKEN': 'BnCLrqNCHQkREmxDzmiah9nqCRt11z0ezz1K839Y'
           },
           body: JSON.stringify(payload)
         });
@@ -3608,7 +3622,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK',
+          'X-CSRF-TOKEN': 'BnCLrqNCHQkREmxDzmiah9nqCRt11z0ezz1K839Y',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3674,7 +3688,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
+            'X-CSRF-TOKEN': 'BnCLrqNCHQkREmxDzmiah9nqCRt11z0ezz1K839Y'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3802,7 +3816,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK',
+          'X-CSRF-TOKEN': 'BnCLrqNCHQkREmxDzmiah9nqCRt11z0ezz1K839Y',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3922,7 +3936,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
+            'X-CSRF-TOKEN': 'BnCLrqNCHQkREmxDzmiah9nqCRt11z0ezz1K839Y'
           },
           body: JSON.stringify({ target, channels, message })
         });
