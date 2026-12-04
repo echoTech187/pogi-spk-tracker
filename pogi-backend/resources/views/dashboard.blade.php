@@ -645,8 +645,9 @@
           </div>
         </div>
 
-        <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih -->
-        <div id="provModalDetailPanel" class="neu-surface lg:col-span-8 rounded-3xl overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0"></div>
+        <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih (di mobile tampil sebagai drawer-bottom saat RS diklik) -->
+        <div id="provModalDetailBackdrop" onclick="closeProvinceHospitalDetailDrawer()" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-[9999] lg:hidden"></div>
+        <div id="provModalDetailPanel" class="hidden lg:block neu-surface lg:col-span-8 rounded-3xl overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0"></div>
       </div>
     </div>
   </div>
@@ -1433,7 +1434,7 @@
         if (bodyEl) bodyEl.classList.remove('hidden');
 
         renderProvinceHospitalList();
-        selectProvinceHospital(ACTIVE_PROVINCE_MODAL_STATE.selectedId);
+        selectProvinceHospital(ACTIVE_PROVINCE_MODAL_STATE.selectedId, false);
       } catch (err) {
         if (loadingEl) loadingEl.classList.add('hidden');
         if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal memuat detail provinsi. Silakan coba lagi.'), 'warning');
@@ -1492,7 +1493,7 @@
               : `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold">${h.total_doctors} Dokter</span>`);
 
         return `
-          <button type="button" onclick="selectProvinceHospital('${escapeFuHtml(h.id)}')"
+          <button type="button" onclick="selectProvinceHospital('${escapeFuHtml(h.id)}', true)"
             class="w-full text-left p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-2.5 ${isSel ? 'bg-teal-50/70 border-[#16b3ac] ring-1 ring-[#16b3ac]' : 'bg-white border-slate-200/80 hover:border-teal-300 hover:bg-slate-50/70'}">
             <div class="flex items-start gap-2.5 min-w-0 flex-1">
               <div class="w-9 h-9 rounded-full ${isSel ? 'bg-[#16b3ac] text-white' : 'bg-teal-100/80 text-[#0f8b85]'} flex items-center justify-center font-black text-xs shrink-0">
@@ -1515,7 +1516,7 @@
       }).join('');
     }
 
-    function selectProvinceHospital(instId) {
+    function selectProvinceHospital(instId, openDrawerOnMobile = false) {
       const allHospitals = ACTIVE_PROVINCE_MODAL_STATE.hospitals || [];
       const h = allHospitals.find(x => String(x.id) === String(instId)) || allHospitals[0] || null;
       ACTIVE_PROVINCE_MODAL_STATE.selectedId = h ? h.id : null;
@@ -1687,10 +1688,104 @@
           </div>
         </div>
       `;
+
+      if (openDrawerOnMobile && window.innerWidth < 1024) {
+        openProvinceHospitalDetailDrawer();
+      }
+    }
+
+    function openProvinceHospitalDetailDrawer() {
+      const panel = document.getElementById('provModalDetailPanel');
+      const backdrop = document.getElementById('provModalDetailBackdrop');
+      if (!panel) return;
+      if (backdrop) backdrop.classList.remove('hidden');
+
+      panel.classList.remove('hidden', 'rounded-3xl');
+      panel.classList.add(
+        'fixed', 'inset-x-0', 'bottom-0', 'z-[10000]',
+        'max-h-[88dvh]', 'rounded-t-3xl', 'rounded-b-none',
+        'shadow-2xl', 'bg-white'
+      );
+      panel.style.transform = 'translateY(0)';
+      panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+
+      if (!panel.querySelector('#provModalDetailDrawerHandle')) {
+        const handle = document.createElement('div');
+        handle.id = 'provModalDetailDrawerHandle';
+        handle.className = 'lg:hidden sticky -top-4 sm:-top-5 -mx-4 sm:-mx-5 px-4 pt-2.5 pb-2 mb-2 bg-white/95 backdrop-blur-sm border-b border-slate-100 flex items-center justify-between cursor-grab active:cursor-grabbing z-10';
+        handle.innerHTML = `
+          <div class="w-10"></div>
+          <div class="w-10 h-1.5 rounded-full bg-slate-300"></div>
+          <button type="button" onclick="closeProvinceHospitalDetailDrawer()" aria-label="Tutup detail rumah sakit"
+            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+            <span class="material-symbols-outlined text-base">close</span>
+          </button>
+        `;
+        panel.prepend(handle);
+      }
+
+      if (!panel.dataset.drawerSwipeBound) {
+        panel.dataset.drawerSwipeBound = '1';
+        let startY = 0;
+        let currentY = 0;
+        let dragging = false;
+
+        panel.addEventListener('touchstart', (e) => {
+          if (window.innerWidth >= 1024) return;
+          if (panel.scrollTop > 2 && !e.target.closest('#provModalDetailDrawerHandle')) return;
+          startY = e.touches[0].clientY;
+          currentY = startY;
+          dragging = true;
+          panel.style.transition = 'none';
+        }, { passive: true });
+
+        panel.addEventListener('touchmove', (e) => {
+          if (!dragging) return;
+          currentY = e.touches[0].clientY;
+          const dy = Math.max(0, currentY - startY);
+          if (dy > 0) {
+            panel.style.transform = `translateY(${dy}px)`;
+          }
+        }, { passive: true });
+
+        panel.addEventListener('touchend', () => {
+          if (!dragging) return;
+          dragging = false;
+          const dy = currentY - startY;
+          panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+          if (dy > 90) {
+            closeProvinceHospitalDetailDrawer();
+          } else {
+            panel.style.transform = 'translateY(0)';
+          }
+        });
+      }
+    }
+
+    function closeProvinceHospitalDetailDrawer() {
+      const panel = document.getElementById('provModalDetailPanel');
+      const backdrop = document.getElementById('provModalDetailBackdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+      if (!panel) return;
+      panel.style.transform = '';
+      panel.style.transition = '';
+      panel.classList.add('hidden', 'rounded-3xl');
+      panel.classList.remove(
+        'fixed', 'inset-x-0', 'bottom-0', 'z-[10000]',
+        'max-h-[88dvh]', 'rounded-t-3xl', 'rounded-b-none',
+        'shadow-2xl', 'bg-white'
+      );
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeProvinceHospitalsModal();
+      if (e.key === 'Escape') {
+        const panel = document.getElementById('provModalDetailPanel');
+        if (window.innerWidth < 1024 && panel && panel.classList.contains('fixed')) {
+          closeProvinceHospitalDetailDrawer();
+          return;
+        }
+        closeProvinceHospitalsModal();
+      }
     });
   </script>
 @endsection
