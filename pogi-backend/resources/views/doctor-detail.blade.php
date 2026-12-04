@@ -409,34 +409,34 @@
     </div>
 
     <!-- 3 KARTU PEMENUHAN KOMPOSISI SKP DOKTER & DOKTER SPESIALIS (KMK 1111/2026) -->
-    <div id="sectionKomposisiRanah">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
-        <div>
+    <div id="sectionKomposisiRanah" class="neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-white/80 pb-3.5">
+        <div class="space-y-1 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 id="domainSectionTitle" class="text-base font-black text-slate-900">Komposisi Kecukupan 3 Ranah SKP Dokter Spesialis ({{ (int) $targetTotal }} SKP)</h2>
-            <span id="domainSectionYearBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white"></span>
+            <h2 id="domainSectionTitle" class="text-base font-extrabold text-slate-900">Komposisi Kecukupan 3 Ranah SKP Dokter Spesialis ({{ (int) $targetTotal }} SKP)</h2>
+            <span id="domainSectionYearBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#16b3ac] text-white"></span>
             <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
               title="Buka dokumen resmi KMK 2026 (PDF) di tab baru"
-              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 transition">
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 transition-colors">
               <span>{{ $reg->regulation_name ?? 'KMK No. HK.01.07/MENKES/1111/2026' }}</span>
-              <span class="material-symbols-outlined text-[11px]">open_in_new</span>
+              <span class="material-symbols-outlined text-[12px]" aria-hidden="true">open_in_new</span>
             </a>
           </div>
-          <p id="domainSectionSubtitle" class="text-xs text-slate-500">Pembelajaran {{ $pctPembSetting }}%–{{ $maxPctPembSetting }}% ({{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP), Pelayanan {{ $pctPelSetting }}%–{{ $maxPctPelSetting }}% ({{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP), Pengabdian {{ $pctPengSetting }}%–{{ $maxPctPengSetting }}% ({{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong></p>
+          <p id="domainSectionSubtitle" class="text-xs text-slate-500 leading-relaxed">Pembelajaran {{ $pctPembSetting }}%–{{ $maxPctPembSetting }}% ({{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP), Pelayanan {{ $pctPelSetting }}%–{{ $maxPctPelSetting }}% ({{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP), Pengabdian {{ $pctPengSetting }}%–{{ $maxPctPengSetting }}% ({{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong></p>
         </div>
-        <div class="flex flex-col sm:items-end gap-1.5 shrink-0">
+        <div class="flex flex-col lg:items-end gap-2 shrink-0">
           <!-- Toggle Mode (Tahunan vs Kumulatif jika filter tahun aktif) -->
-          <div id="domainScopeToggle" class="hidden inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg text-[10px] font-bold">
-            <button type="button" onclick="setDomainAggregationMode('annual')" id="btnScopeAnnual" class="px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-2xs transition cursor-pointer font-bold">
+          <div id="domainScopeToggle" class="hidden neu-inset inline-flex items-center gap-1 p-1 rounded-xl text-[11px] font-bold self-start lg:self-auto">
+            <button type="button" onclick="setDomainAggregationMode('annual')" id="btnScopeAnnual" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition-colors cursor-pointer font-bold">
               Tahun Terpilih
             </button>
-            <button type="button" onclick="setDomainAggregationMode('cumulative')" id="btnScopeCumulative" class="px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer font-medium">
+            <button type="button" onclick="setDomainAggregationMode('cumulative')" id="btnScopeCumulative" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-colors cursor-pointer font-medium">
               Kumulatif s/d Tahun Ini
             </button>
           </div>
-          <div class="text-left sm:text-right">
-            <strong id="doctorQ4TargetText" class="text-xs font-black text-[#16b3ac]">
-              <span class="text-slate-400 font-normal">Target Periode:</span> {{ (int) $targetTotal }} SKP <span class="text-slate-400 font-normal">| Realisasi:</span> <span class="{{ $isComplete ? 'text-emerald-700' : 'text-rose-600' }} font-black">{{ $totalAchieved }} SKP</span>
+          <div class="text-left lg:text-right">
+            <strong id="doctorQ4TargetText" class="text-xs font-extrabold text-[#16b3ac]">
+              <span class="text-slate-500 font-medium">Target Periode:</span> {{ (int) $targetTotal }} SKP <span class="text-slate-400 font-normal mx-1">&bull;</span> <span class="text-slate-500 font-medium">Realisasi:</span> <span class="{{ $isComplete ? 'text-emerald-700' : 'text-rose-600' }} font-extrabold">{{ $totalAchieved }} SKP</span>
             </strong>
           </div>
         </div>

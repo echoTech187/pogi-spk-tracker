@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS">
+  <meta name="csrf-token" content="67HDRU1XQOH4HK3CHiPDeL5WOe0GOUxh05fDDcGh">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -474,7 +474,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">15 menit yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">21 menit yang lalu</div>
                 </div>
               </div>
             </div>
@@ -824,34 +824,34 @@
     </div>
 
     <!-- 3 KARTU PEMENUHAN KOMPOSISI SKP DOKTER & DOKTER SPESIALIS (KMK 1111/2026) -->
-    <div id="sectionKomposisiRanah">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
-        <div>
+    <div id="sectionKomposisiRanah" class="neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-white/80 pb-3.5">
+        <div class="space-y-1 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 id="domainSectionTitle" class="text-base font-black text-slate-900">Komposisi Kecukupan 3 Ranah SKP Dokter Spesialis (160 SKP)</h2>
-            <span id="domainSectionYearBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white"></span>
+            <h2 id="domainSectionTitle" class="text-base font-extrabold text-slate-900">Komposisi Kecukupan 3 Ranah SKP Dokter Spesialis (160 SKP)</h2>
+            <span id="domainSectionYearBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#16b3ac] text-white"></span>
             <a href="https://skp.kemkes.go.id/skpplatform/doc/temp/KMK%20No.%20HK.01.07-MENKES-1111-2026%20ttg%20Pedoman%20Pengelolaan%20Pemenuhan%20Kecukupan%20Satuan%20Kredit%20Profesi%20Bagi%20Tenaga%20Medis%20dan%20Tenaga%20Kesehatan-signed.pdf" target="_blank" rel="noopener noreferrer"
               title="Buka dokumen resmi KMK 2026 (PDF) di tab baru"
-              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 transition">
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 transition-colors">
               <span>KMK No. HK.01.07/MENKES/1111/2026</span>
-              <span class="material-symbols-outlined text-[11px]">open_in_new</span>
+              <span class="material-symbols-outlined text-[12px]" aria-hidden="true">open_in_new</span>
             </a>
           </div>
-          <p id="domainSectionSubtitle" class="text-xs text-slate-500">Pembelajaran 20%–40% (32–64 SKP), Pelayanan 60%–80% (96–128 SKP), Pengabdian 2%–10% (3.2–16 SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong></p>
+          <p id="domainSectionSubtitle" class="text-xs text-slate-500 leading-relaxed">Pembelajaran 20%–40% (32–64 SKP), Pelayanan 60%–80% (96–128 SKP), Pengabdian 2%–10% (3.2–16 SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong></p>
         </div>
-        <div class="flex flex-col sm:items-end gap-1.5 shrink-0">
+        <div class="flex flex-col lg:items-end gap-2 shrink-0">
           <!-- Toggle Mode (Tahunan vs Kumulatif jika filter tahun aktif) -->
-          <div id="domainScopeToggle" class="hidden inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg text-[10px] font-bold">
-            <button type="button" onclick="setDomainAggregationMode('annual')" id="btnScopeAnnual" class="px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-2xs transition cursor-pointer font-bold">
+          <div id="domainScopeToggle" class="hidden neu-inset inline-flex items-center gap-1 p-1 rounded-xl text-[11px] font-bold self-start lg:self-auto">
+            <button type="button" onclick="setDomainAggregationMode('annual')" id="btnScopeAnnual" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition-colors cursor-pointer font-bold">
               Tahun Terpilih
             </button>
-            <button type="button" onclick="setDomainAggregationMode('cumulative')" id="btnScopeCumulative" class="px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer font-medium">
+            <button type="button" onclick="setDomainAggregationMode('cumulative')" id="btnScopeCumulative" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-colors cursor-pointer font-medium">
               Kumulatif s/d Tahun Ini
             </button>
           </div>
-          <div class="text-left sm:text-right">
-            <strong id="doctorQ4TargetText" class="text-xs font-black text-[#16b3ac]">
-              <span class="text-slate-400 font-normal">Target Periode:</span> 160 SKP <span class="text-slate-400 font-normal">| Realisasi:</span> <span class="text-rose-600 font-black">1.5 SKP</span>
+          <div class="text-left lg:text-right">
+            <strong id="doctorQ4TargetText" class="text-xs font-extrabold text-[#16b3ac]">
+              <span class="text-slate-500 font-medium">Target Periode:</span> 160 SKP <span class="text-slate-400 font-normal mx-1">&bull;</span> <span class="text-slate-500 font-medium">Realisasi:</span> <span class="text-rose-600 font-extrabold">1.5 SKP</span>
             </strong>
           </div>
         </div>
@@ -3049,7 +3049,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS',
+          'X-CSRF-TOKEN': '67HDRU1XQOH4HK3CHiPDeL5WOe0GOUxh05fDDcGh',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3203,7 +3203,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS',
+          'X-CSRF-TOKEN': '67HDRU1XQOH4HK3CHiPDeL5WOe0GOUxh05fDDcGh',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3237,7 +3237,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS',
+          'X-CSRF-TOKEN': '67HDRU1XQOH4HK3CHiPDeL5WOe0GOUxh05fDDcGh',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4224,7 +4224,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'H3UTpiFFfn27HSZyCTHB46tY0lAr3FBGqi1OzftS',
+          'X-CSRF-TOKEN': '67HDRU1XQOH4HK3CHiPDeL5WOe0GOUxh05fDDcGh',
           'Accept': 'application/json'
         }
       })
