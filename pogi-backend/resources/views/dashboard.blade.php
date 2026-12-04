@@ -177,7 +177,7 @@
           $dashPengMax = round($dashTotalTgt * 0.10, 1);
         @endphp
         <!-- 3 Subbidang Mandatory Progress Breakdown (KMK 1111/2026: Dokter & Dokter Spesialis) -->
-        <div class="neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="neu-surface p-2 md:p-3 rounded-[28px] space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="text-base font-extrabold text-slate-900">Komposisi Kecukupan SKP Dokter Spesialis (Total {{ (int) $dashTotalTgt }} SKP / 5 Tahun)</h2>
@@ -325,7 +325,7 @@
         </div>
 
         <!-- Doctors by province Map Card -->
-        <div class="neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="neu-surface p-2 md:p-3 rounded-[28px] space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div>
               <div class="flex items-center gap-2">
