@@ -48,6 +48,7 @@
   $canSendConsentInvite = \App\Support\Rbac::can('btn.doctors.consent_invite');
   $canApprovePending = \App\Support\Rbac::can('btn.doctors.approve_pending');
   $isCabangUser = $authUser?->isAdminCabang() ?? false;
+  $defaultDoctorsView = ($authRole === 'ADMIN_POGI') ? 'workspace' : 'table';
   $reg = $regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
 @endphp
 
@@ -69,11 +70,11 @@
       <div class="flex items-center gap-2 shrink-0 flex-wrap">
         <!-- View Switcher: Workspace Split vs Tabel Klasik -->
         <div class="inline-flex items-center p-1 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-xs font-bold">
-          <button type="button" id="viewBtnWorkspace" onclick="setDoctorsViewMode('workspace')" class="px-3 py-1.5 rounded-lg bg-[#16b3ac] text-white shadow-2xs transition inline-flex items-center gap-1 cursor-pointer">
+          <button type="button" id="viewBtnWorkspace" onclick="setDoctorsViewMode('workspace')" class="px-3 py-1.5 rounded-lg {{ $defaultDoctorsView === 'workspace' ? 'bg-[#16b3ac] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900' }} transition inline-flex items-center gap-1 cursor-pointer">
             <span class="material-symbols-outlined text-sm">vertical_split</span>
             <span>Ringkas</span>
           </button>
-          <button type="button" id="viewBtnTable" onclick="setDoctorsViewMode('table')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1 cursor-pointer">
+          <button type="button" id="viewBtnTable" onclick="setDoctorsViewMode('table')" class="px-3 py-1.5 rounded-lg {{ $defaultDoctorsView === 'table' ? 'bg-[#16b3ac] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900' }} transition inline-flex items-center gap-1 cursor-pointer">
             <span class="material-symbols-outlined text-sm">table_rows</span>
             <span>Tabel</span>
           </button>
@@ -272,7 +273,7 @@
     <!-- ========================================================================= -->
     <!-- MODE 1 (DEFAULT): MASTER-DETAIL WORKSPACE (KONSEP DYNAMICS 365 ACCELERATOR) -->
     <!-- ========================================================================= -->
-    <div id="doctorsWorkspaceMode" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <div id="doctorsWorkspaceMode" class="{{ $defaultDoctorsView !== 'workspace' ? 'hidden ' : '' }}grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
       <!-- LEFT COLUMN: DAFTAR ANGGOTA (STICKY & LAZY-LOADED) -->
       <div id="workspaceLeftColumn" class="lg:col-span-4 rounded-3xl bg-slate-50/90 border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
@@ -613,7 +614,7 @@
     <!-- ========================================================================= -->
     <!-- MODE 2 (TOGGLEABLE): TABEL KLASIK DIREKTORI DOKTER                      -->
     <!-- ========================================================================= -->
-    <div id="doctorsTableMode" class="hidden rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
+    <div id="doctorsTableMode" class="{{ $defaultDoctorsView !== 'table' ? 'hidden ' : '' }}rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
       <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left text-xs whitespace-nowrap">
           <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
@@ -997,7 +998,7 @@
 
     let activeDoctorId = null;
     let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
-    let workspaceMode = 'workspace';
+    let workspaceMode = @json($defaultDoctorsView);
     let currentWorkspaceTab = 'summary';
     const workspaceCache = {};
 
