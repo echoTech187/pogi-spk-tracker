@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="9mQOZ9S5KUQjQvyCNKUbFgZlQmjdxh4gpfOWHRjI">
+  <meta name="csrf-token" content="h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -216,6 +216,25 @@
 
       .pogi-modal-card.pogi-drawer-dragging {
         transition: none !important;
+      }
+
+      .pogi-modal-card #kpiModalFooterActions {
+        width: 100% !important;
+        display: flex !important;
+        gap: 0 !important;
+      }
+
+      .pogi-modal-card #kpiModalFooterActions > button,
+      .pogi-modal-card #kpiModalFooterActions > a {
+        flex: 1 1 0% !important;
+        border-radius: 0 !important;
+        padding: 0.9rem 0.5rem !important;
+        justify-content: center !important;
+        text-align: center !important;
+      }
+
+      .pogi-modal-card > div:last-child:has(#kpiModalFooterActions) {
+        padding: 0 !important;
       }
     }
     /* Global Glassmorphic-Neumorphic Soft UI Theme */
@@ -3184,7 +3203,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '9mQOZ9S5KUQjQvyCNKUbFgZlQmjdxh4gpfOWHRjI',
+          'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3338,7 +3357,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '9mQOZ9S5KUQjQvyCNKUbFgZlQmjdxh4gpfOWHRjI',
+          'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3372,7 +3391,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '9mQOZ9S5KUQjQvyCNKUbFgZlQmjdxh4gpfOWHRjI',
+          'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4359,7 +4378,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '9mQOZ9S5KUQjQvyCNKUbFgZlQmjdxh4gpfOWHRjI',
+          'X-CSRF-TOKEN': 'h8jCSPbWLMaih7BJId8kGcW3WFnSu1FWj1fhIq0L',
           'Accept': 'application/json'
         }
       })
