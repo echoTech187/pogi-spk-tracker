@@ -71,7 +71,6 @@
       <div class="space-y-1 min-w-0">
         <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Direktori Kecukupan SKP Anggota POGI</span>
-          <span id="headingTotalCount" class="text-xs font-mono font-bold text-slate-600 bg-white/85 border border-slate-200/90 px-2.5 py-0.5 rounded-full tabular-nums">{{ $metrics['total'] ?? count($doctors ?? []) }} Anggota</span>
         </h1>
         <p class="text-xs text-slate-600 max-w-2xl leading-relaxed">
           Pemantauan pemenuhan 160 SKP dan kesiapan masa berlaku SIP anggota.
