@@ -2085,7 +2085,7 @@
                 &#10003; DONE (Final)
               </span>
             ` : (CAN_EDIT_DOC_STATUS ? `
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" style="padding: 2px 6px; font-size: 10px; line-height: 1.2; width: auto;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select onchange="handleDocStatusChange('${f.id}', this.value)" style="min-height: 0 !important; height: auto !important; padding: 2px 8px !important; font-size: 10px !important; line-height: 1.4 !important; width: auto !important;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
                 <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE</option>
@@ -2223,7 +2223,7 @@
             </span>
           ` : (CAN_EDIT_DOC_STATUS ? `
             <div class="inline-flex items-center">
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" style="padding: 2px 6px; font-size: 10px; line-height: 1.2; width: auto;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select onchange="handleDocStatusChange('${f.id}', this.value)" style="min-height: 0 !important; height: auto !important; padding: 2px 8px !important; font-size: 10px !important; line-height: 1.4 !important; width: auto !important;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
                 <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE</option>
