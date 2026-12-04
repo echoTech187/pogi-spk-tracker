@@ -71,17 +71,6 @@
         </a>
         @endrbac
       @else
-        <!-- Akses Kemenkes SatuSehat Action Button -->
-        @rbac('header.portal_kemenkes')
-        <a href="{{ route('kemenkes.launch') }}" target="_blank" data-rbac="header.portal_kemenkes"
-          onclick="if(typeof showToast === 'function') showToast('Membuka Portal Kemenkes SDMK & mencatat sesi kerja...', 'info');"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200/80 font-bold text-xs transition shadow-2xs"
-          title="Buka SatuSehat SDMK Kemenkes (Tercatat otomatis ke riwayat kerja & log kinerja admin)">
-          <span class="material-symbols-outlined text-base text-emerald-700">health_and_safety</span>
-          <span class="hidden md:inline">Portal Kemenkes</span>
-        </a>
-        @endrbac
-
         <!-- Notification Bell with Red Dot Indicator -->
         @rbac('header.notifications')
         <div class="relative" data-rbac="header.notifications">

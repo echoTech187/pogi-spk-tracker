@@ -20,6 +20,12 @@
               </p>
             </div>
           </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
+            <button type="button" onclick="launchKemenkesPortal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5 border border-emerald-400/40 cursor-pointer" title="Otomatis catat jam kerja/sesi Kemenkes ke log kinerja admin">
+              <span class="material-symbols-outlined text-base">open_in_new</span>
+              <span>Akses Portal Kemenkes</span>
+            </button>
+          </div>
         </div>
 
         @php
