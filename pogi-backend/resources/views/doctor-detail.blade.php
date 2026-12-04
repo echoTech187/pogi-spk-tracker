@@ -79,7 +79,7 @@
     @endphp
 
     <!-- DOCTOR PROFILE HERO CARD -->
-    <div class="rounded-[28px] space-y-5">
+    <div class="p-2 md:p-3 rounded-[28px] space-y-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 border-b border-white/80 pb-5">
         <div class="flex items-start sm:items-center gap-4 min-w-0">
           <div id="doctorAvatar"
@@ -206,35 +206,6 @@
             <span class="material-symbols-outlined text-[13px]" aria-hidden="true">swap_horiz</span> Alihkan PIC
           </button>
           @endrbac
-        </div>
-      </div>
-
-      <!-- Dual-Timestamp Tracking & Sync Protocol Banner (RULES.md Bab 1.2 & 5.2) -->
-      <div
-        class="p-4 rounded-2xl  shadow-xs text-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class=" w-10 h-10 rounded-2xl text-[#16b3ac] flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cloud_sync</span>
-          </div>
-          <div>
-            <div class="font-black text-slate-900 text-xs sm:text-sm">
-              <span>Status Sinkronisasi Portofolio SKP</span>
-            </div>
-            <div class="text-[11px] text-slate-500 mt-0.5 font-medium">
-              Verifikasi berkas fisik dan audit berkala tersinkronisasi dengan standar resmi Kemenkes RI
-            </div>
-          </div>
-        </div>
-        <div
-          class="grid grid-cols-1 sm:grid-cols-2 md:flex md:items-center gap-2.5 sm:gap-4 text-[11px] border-t md:border-t-0 md:border-l border-slate-100 pt-3 md:pt-0 md:pl-5 shrink-0">
-          <div class="p-2.5 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border sm:border-0 border-slate-100">
-            <span class="block text-slate-400 font-bold text-[11px] uppercase tracking-wider">Internal Updated (Energi Cipta)</span>
-            <span id="tsInternal" class="font-mono font-bold text-slate-800 break-words">{{ $doctor?->dashboard_updated_at ? \Carbon\Carbon::parse($doctor->dashboard_updated_at)->format('d M Y, H.i') . ' WIB' : '-' }}</span>
-          </div>
-          <div class="p-2.5 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border sm:border-0 border-slate-100">
-            <span class="block text-slate-400 font-bold text-[11px] uppercase tracking-wider">Kemenkes Synced (Portal Plataran)</span>
-            <span id="tsKemenkes" class="font-mono font-bold text-emerald-700 break-words">{{ $doctor?->kemenkes_updated_at ? \Carbon\Carbon::parse($doctor->kemenkes_updated_at)->format('d M Y, H.i') . ' WIB' : 'Menunggu Sinkronisasi' }}</span>
-          </div>
         </div>
       </div>
 

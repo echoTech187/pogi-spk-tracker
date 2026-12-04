@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="OrSuudetq1cdA0zGy9fjvtS8stu4uPIPjQkWu3vi">
+  <meta name="csrf-token" content="eYb2pcCaj1Wi7Q9uMc72kKEIwAYlSthpGFYgAZMQ">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -700,7 +700,7 @@
 
         
     <!-- DOCTOR PROFILE HERO CARD -->
-    <div class="rounded-[28px] space-y-5">
+    <div class="p-2 md:p-3 rounded-[28px] space-y-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 border-b border-white/80 pb-5">
         <div class="flex items-start sm:items-center gap-4 min-w-0">
           <div id="doctorAvatar"
@@ -781,35 +781,6 @@
             <span class="material-symbols-outlined text-[13px]" aria-hidden="true">swap_horiz</span> Alihkan PIC
           </button>
                   </div>
-      </div>
-
-      <!-- Dual-Timestamp Tracking & Sync Protocol Banner (RULES.md Bab 1.2 & 5.2) -->
-      <div
-        class="p-4 rounded-2xl  shadow-xs text-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class=" w-10 h-10 rounded-2xl text-[#16b3ac] flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cloud_sync</span>
-          </div>
-          <div>
-            <div class="font-black text-slate-900 text-xs sm:text-sm">
-              <span>Status Sinkronisasi Portofolio SKP</span>
-            </div>
-            <div class="text-[11px] text-slate-500 mt-0.5 font-medium">
-              Verifikasi berkas fisik dan audit berkala tersinkronisasi dengan standar resmi Kemenkes RI
-            </div>
-          </div>
-        </div>
-        <div
-          class="grid grid-cols-1 sm:grid-cols-2 md:flex md:items-center gap-2.5 sm:gap-4 text-[11px] border-t md:border-t-0 md:border-l border-slate-100 pt-3 md:pt-0 md:pl-5 shrink-0">
-          <div class="p-2.5 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border sm:border-0 border-slate-100">
-            <span class="block text-slate-400 font-bold text-[11px] uppercase tracking-wider">Internal Updated (Energi Cipta)</span>
-            <span id="tsInternal" class="font-mono font-bold text-slate-800 break-words">02 Dec 2026, 15.43 WIB</span>
-          </div>
-          <div class="p-2.5 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border sm:border-0 border-slate-100">
-            <span class="block text-slate-400 font-bold text-[11px] uppercase tracking-wider">Kemenkes Synced (Portal Plataran)</span>
-            <span id="tsKemenkes" class="font-mono font-bold text-emerald-700 break-words">04 Dec 2026, 10.34 WIB</span>
-          </div>
-        </div>
       </div>
 
       <!-- Status Surat Pernyataan Pemberian Akses Kemenkes & Kredensial Terotorisasi -->
@@ -3226,7 +3197,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'OrSuudetq1cdA0zGy9fjvtS8stu4uPIPjQkWu3vi',
+          'X-CSRF-TOKEN': 'eYb2pcCaj1Wi7Q9uMc72kKEIwAYlSthpGFYgAZMQ',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3380,7 +3351,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'OrSuudetq1cdA0zGy9fjvtS8stu4uPIPjQkWu3vi',
+          'X-CSRF-TOKEN': 'eYb2pcCaj1Wi7Q9uMc72kKEIwAYlSthpGFYgAZMQ',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3414,7 +3385,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'OrSuudetq1cdA0zGy9fjvtS8stu4uPIPjQkWu3vi',
+          'X-CSRF-TOKEN': 'eYb2pcCaj1Wi7Q9uMc72kKEIwAYlSthpGFYgAZMQ',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4401,7 +4372,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'OrSuudetq1cdA0zGy9fjvtS8stu4uPIPjQkWu3vi',
+          'X-CSRF-TOKEN': 'eYb2pcCaj1Wi7Q9uMc72kKEIwAYlSthpGFYgAZMQ',
           'Accept': 'application/json'
         }
       })
