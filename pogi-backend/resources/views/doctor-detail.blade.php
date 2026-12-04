@@ -643,10 +643,6 @@
         <div class="space-y-2.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold text-slate-800">
             <span>Daftar Kewajiban Dokumen &amp; Status Pelacakan Sistem:</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black shrink-0" title="Berdasarkan Keputusan Menteri Kesehatan RI terbaru">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
-              Standar Regulasi: KMK No. HK.01.07/MENKES/1111/2026
-            </span>
           </div>
 
           <!-- Mobile Card View (sm:hidden) -->
