@@ -259,6 +259,10 @@
       main textarea {
         max-width: 100% !important;
       }
+      input::placeholder,
+      textarea::placeholder {
+        font-size: 11px !important;
+      }
       .select2-container {
         width: 100% !important;
         max-width: 100% !important;

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L">
+  <meta name="csrf-token" content="mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -258,6 +258,10 @@
       main input,
       main textarea {
         max-width: 100% !important;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        font-size: 11px !important;
       }
       .select2-container {
         width: 100% !important;
@@ -3119,7 +3123,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L'
+            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3188,7 +3192,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L'
+            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
           },
           body: JSON.stringify({
             filename: filename,
@@ -3236,7 +3240,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L'
+            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3304,7 +3308,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L'
+            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
           }
         });
         const data = await res.json();
@@ -3621,7 +3625,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L'
+            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
           },
           body: JSON.stringify(payload)
         });
@@ -3840,7 +3844,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L',
+          'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3906,7 +3910,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L'
+            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4034,7 +4038,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L',
+          'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -4154,7 +4158,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L'
+            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
           },
           body: JSON.stringify({ target, channels, message })
         });

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L">
+  <meta name="csrf-token" content="mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -258,6 +258,10 @@
       main input,
       main textarea {
         max-width: 100% !important;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        font-size: 11px !important;
       }
       .select2-container {
         width: 100% !important;
@@ -1719,7 +1723,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1873,7 +1877,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2054,7 +2058,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '1u2OXKx5XqTr1Vo6GLgkGEeAJ9I37hBffBVTmL4L';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);
