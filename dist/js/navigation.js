@@ -1345,21 +1345,25 @@ window.addEventListener('load', hoistAllModalsToBody);
       const selectEl = e.target;
       const $select = window.jQuery(selectEl);
       const savedY = window.scrollY;
-      requestAnimationFrame(() => {
+      const openedAt = Date.now();
+
+      const decoratePortal = () => {
         window.scrollTo(0, savedY);
         const openContainer = Array.from(document.querySelectorAll('.select2-container--open'))
           .find((c) => c.querySelector(':scope > .select2-dropdown'));
         if (!openContainer) return;
         openContainer.classList.add('pogi-select2-portal-open');
+        openContainer._pogiOpenedAt = openedAt;
+        openContainer._pogiActiveSelect = $select;
         const dropdown = openContainer.querySelector(':scope > .select2-dropdown');
         if (!dropdown) return;
 
-        // Backdrop click closes Select2
-        openContainer._pogiActiveSelect = $select;
+        // Backdrop click closes Select2 (ignore the opening tap's own click within 350ms)
         if (!openContainer.dataset.pogiBackdropBound) {
           openContainer.dataset.pogiBackdropBound = '1';
           openContainer.addEventListener('click', (ev) => {
             if (ev.target === openContainer && openContainer._pogiActiveSelect) {
+              if (Date.now() - (openContainer._pogiOpenedAt || 0) < 350) return;
               openContainer._pogiActiveSelect.select2('close');
             }
           });
@@ -1395,7 +1399,10 @@ window.addEventListener('load', hoistAllModalsToBody);
           $select.select2('close');
         });
         dropdown.prepend(head);
-      });
+      };
+
+      decoratePortal();
+      requestAnimationFrame(decoratePortal);
     });
 
     $doc.on('select2:close', function () {
