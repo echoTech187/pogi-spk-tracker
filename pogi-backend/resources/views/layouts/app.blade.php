@@ -259,6 +259,9 @@
       main textarea {
         max-width: 100% !important;
       }
+      .select2-container--open {
+        z-index: 10050 !important;
+      }
     }
     /* Global Glassmorphic-Neumorphic Soft UI Theme */
     body, main {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="vfxGozsQrY9RQQR658W01wr8JQbCrtBt7JFgunJ3">
+  <meta name="csrf-token" content="jB3i7dumAl6Uf5XAhz8sCh8yaZuCIf1huGdtu7sc">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -258,6 +258,9 @@
       main input,
       main textarea {
         max-width: 100% !important;
+      }
+      .select2-container--open {
+        z-index: 10050 !important;
       }
     }
     /* Global Glassmorphic-Neumorphic Soft UI Theme */
@@ -1274,7 +1277,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="vfxGozsQrY9RQQR658W01wr8JQbCrtBt7JFgunJ3" autocomplete="off">
+          <input type="hidden" name="_token" value="jB3i7dumAl6Uf5XAhz8sCh8yaZuCIf1huGdtu7sc" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -3328,7 +3331,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'vfxGozsQrY9RQQR658W01wr8JQbCrtBt7JFgunJ3';
+      const token = document.querySelector('input[name="_token"]')?.value || 'jB3i7dumAl6Uf5XAhz8sCh8yaZuCIf1huGdtu7sc';
 
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,
