@@ -1203,25 +1203,6 @@
           `;
         }).join('');
 
-        const cardsHtml = list.length ? list.map(doc => {
-          const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
-          const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
-          return `
-            <div class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-teal-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="font-bold text-slate-900 text-xs">${escKpiHtml(doc.name)}</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">${escKpiHtml(doc.branch)} &bull; <span class="${doc.cycleYear >= 4 ? 'text-amber-700 font-bold' : ''}">Thn ke-${doc.cycleYear}</span></div>
-                </div>
-                <div class="text-right font-mono text-[11px] font-bold shrink-0 ${doc.pct >= 75 ? 'text-emerald-700' : 'text-amber-700'}">
-                  ${doc.total} / ${doc.targetTotal}<span class="block text-[10px] opacity-80">(${doc.pct}%)</span>
-                </div>
-              </div>
-              <div class="flex flex-wrap gap-1">${pendBadge} ${shortBadges || '<span class="text-[10px] text-slate-400">Menunggu verifikasi/kelengkapan</span>'}</div>
-            </div>
-          `;
-        }).join('') : `<div class="py-8 text-center text-xs text-slate-400">Seluruh dokter pada scope ini sudah berstatus Complete!</div>`;
-
         bodyEl.innerHTML = `
           <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950 space-y-1">
             <div class="font-extrabold">Pembuktian Matematis:</div>
@@ -1268,25 +1249,6 @@
             <td class="py-2.5 px-3 text-right font-black text-emerald-700 font-mono">${doc.total} SKP</td>
           </tr>
         `).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada dokter berstatus Complete pada scope ini.</td></tr>`;
-
-        const cardsHtml = list.length ? list.map(doc => {
-          const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
-          const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
-          return `
-            <div class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-teal-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="font-bold text-slate-900 text-xs">${escKpiHtml(doc.name)}</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">${escKpiHtml(doc.branch)} &bull; <span class="${doc.cycleYear >= 4 ? 'text-amber-700 font-bold' : ''}">Thn ke-${doc.cycleYear}</span></div>
-                </div>
-                <div class="text-right font-mono text-[11px] font-bold shrink-0 ${doc.pct >= 75 ? 'text-emerald-700' : 'text-amber-700'}">
-                  ${doc.total} / ${doc.targetTotal}<span class="block text-[10px] opacity-80">(${doc.pct}%)</span>
-                </div>
-              </div>
-              <div class="flex flex-wrap gap-1">${pendBadge} ${shortBadges || '<span class="text-[10px] text-slate-400">Menunggu verifikasi/kelengkapan</span>'}</div>
-            </div>
-          `;
-        }).join('') : `<div class="py-8 text-center text-xs text-slate-400">Seluruh dokter pada scope ini sudah berstatus Complete!</div>`;
 
         bodyEl.innerHTML = `
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
