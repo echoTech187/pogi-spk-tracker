@@ -20,12 +20,6 @@
               </p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
-            <button type="button" onclick="launchKemenkesPortal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5 border border-emerald-400/40 cursor-pointer" title="Otomatis catat jam kerja/sesi Kemenkes ke log kinerja admin">
-              <span class="material-symbols-outlined text-base">open_in_new</span>
-              <span>Akses Portal Kemenkes</span>
-            </button>
-          </div>
         </div>
 
         @php
@@ -44,7 +38,6 @@
               </span>
               <span>Database Live &bull; Per {{ $summary->syncedAt ?: now()->format('d M Y, H.i') . ' WIB' }}</span>
             </span>
-            <span class="text-[11px] text-slate-500 font-medium hidden md:inline">Klik salah satu dari 4 kartu metrik di bawah untuk membuka rincian audit &amp; rumus data.</span>
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
@@ -256,16 +249,16 @@
           <!-- Card Header & Toggle -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900">Completion by province</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Complete for Q4 2026</p>
+              <h2 class="text-base font-extrabold text-slate-900">Kepatuhan per Provinsi</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Pemenuhan periode berjalan 2026</p>
             </div>
             <!-- Toggle Metric: Percentage vs Number of doctors -->
             <div class="inline-flex items-center p-1 bg-slate-100 rounded-xl text-xs border border-slate-200/80 self-start sm:self-auto">
               <button id="toggleMetricPct" type="button" onclick="setCompletionMetric('percentage')" class="px-3.5 py-1.5 rounded-lg bg-white text-slate-900 font-extrabold shadow-2xs transition">
-                Percentage
+                Persentase
               </button>
               <button id="toggleMetricNum" type="button" onclick="setCompletionMetric('number')" class="px-3.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 font-bold transition">
-                Number of doctors
+                Jumlah Dokter
               </button>
             </div>
           </div>
@@ -277,7 +270,7 @@
               <div class="flex items-center justify-between text-xs font-bold text-slate-500 pb-1">
                 <div class="flex items-center gap-1.5">
                   <span class="material-symbols-outlined text-base text-slate-400">trending_down</span>
-                  <span class="font-bold text-slate-600">Lowest</span>
+                  <span class="font-bold text-slate-600">Terendah</span>
                 </div>
                 @rbac('btn.dashboard.follow_up')
                 <button type="button" data-rbac="btn.dashboard.follow_up" onclick="openFollowUpModal('lowest')" class="text-[11px] text-[#16b3ac] hover:text-[#129993] font-bold flex items-center gap-1 hover:underline rbac-operational cursor-pointer">
@@ -292,7 +285,7 @@
                   <div class="flex items-center justify-between text-xs">
                     <span class="font-extrabold text-slate-800">{{ $prov['name'] }}</span>
                     <div class="flex items-center gap-3">
-                      <span class="text-slate-400 font-medium text-[11px] stat-count">{{ $prov['complete'] }} / {{ $prov['total'] }} complete</span>
+                      <span class="text-slate-400 font-medium text-[11px] stat-count">{{ $prov['complete'] }} / {{ $prov['total'] }} tuntas</span>
                       <span class="font-black text-slate-900 w-10 text-right stat-pct">{{ $prov['pct'] }}%</span>
                     </div>
                   </div>
@@ -307,7 +300,7 @@
             <div class="space-y-4">
               <div class="flex items-center gap-1.5 text-xs font-bold text-slate-500 pb-1">
                 <span class="material-symbols-outlined text-base text-[#16b3ac]">trending_up</span>
-                <span class="font-bold text-slate-600">Highest</span>
+                <span class="font-bold text-slate-600">Tertinggi</span>
               </div>
 
               @foreach($summary->highestProvinces as $prov)
@@ -315,7 +308,7 @@
                   <div class="flex items-center justify-between text-xs">
                     <span class="font-extrabold text-slate-800">{{ $prov['name'] }}</span>
                     <div class="flex items-center gap-3">
-                      <span class="text-slate-400 font-medium text-[11px] stat-count">{{ $prov['complete'] }} / {{ $prov['total'] }} complete</span>
+                      <span class="text-slate-400 font-medium text-[11px] stat-count">{{ $prov['complete'] }} / {{ $prov['total'] }} tuntas</span>
                       <span class="font-black text-slate-900 w-10 text-right stat-pct">{{ $prov['pct'] }}%</span>
                     </div>
                   </div>
@@ -330,7 +323,7 @@
           <!-- Card Footer Link -->
           <div class="flex justify-end pt-3 border-t border-slate-100">
             <a href="/provinces" class="inline-flex items-center gap-1 text-xs font-extrabold text-slate-700 hover:text-[#16b3ac] transition">
-              <span>View all provinces</span>
+              <span>Lihat semua provinsi</span>
               <span class="material-symbols-outlined text-sm">chevron_right</span>
             </a>
           </div>
@@ -360,25 +353,22 @@
 
               <!-- Map Legend (Standar Traffic-Light: Merah <50%, Kuning 50-84%, Hijau >=85%) -->
               <div class="px-2 pt-2.5 pb-1 border-t border-slate-200/80 mt-2 flex flex-wrap items-center justify-between text-[11px] text-slate-600 gap-3">
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
                   <div class="flex items-center gap-1.5 font-semibold">
                     <span class="w-3.5 h-3.5 rounded-full bg-[#dc2626] inline-block shadow-2xs"></span>
                     <span class="text-slate-800 font-extrabold">Merah:</span>
                     <span>Sangat Kurang (&lt;50%)</span>
                   </div>
-                  <span class="text-slate-300">|</span>
                   <div class="flex items-center gap-1.5 font-semibold">
                     <span class="w-3.5 h-3.5 rounded-full bg-[#eab308] inline-block shadow-2xs"></span>
                     <span class="text-slate-800 font-extrabold">Kuning:</span>
                     <span>Hampir Memenuhi (50% — 84%)</span>
                   </div>
-                  <span class="text-slate-300">|</span>
                   <div class="flex items-center gap-1.5 font-semibold">
                     <span class="w-3.5 h-3.5 rounded-full bg-[#16a34a] inline-block shadow-2xs"></span>
                     <span class="text-slate-800 font-extrabold">Hijau:</span>
                     <span>Terpenuhi (&ge;85%)</span>
                   </div>
-                  <span class="text-slate-300">|</span>
                   <div class="flex items-center gap-1.5 text-slate-500">
                     <span class="w-3 h-3 rounded-full bg-[#94a3b8] inline-block shadow-2xs"></span>
                     <span>Tidak Ada Dokter</span>
