@@ -577,8 +577,7 @@
       </div>
 
       <!-- Sticky Footer -->
-      <div class="p-3.5 sm:p-4 px-5 sm:px-6 border-t border-slate-100 bg-slate-50/90 flex items-center justify-between gap-2 flex-wrap shrink-0">
-        <span class="text-[10px] text-slate-400 font-semibold">Sumber: Database Live ({{ $summary->activeScopeLabel }}) &bull; Per {{ $summary->syncedAt ?: now()->format('d M Y, H.i') . ' WIB' }}</span>
+      <div class="p-3.5 sm:p-4 px-5 sm:px-6 border-t border-slate-100 bg-slate-50/90 flex items-center justify-end gap-2 flex-wrap shrink-0">
         <div id="kpiModalFooterActions" class="flex items-center gap-2">
           <button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
         </div>
