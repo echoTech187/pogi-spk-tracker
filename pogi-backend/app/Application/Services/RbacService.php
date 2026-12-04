@@ -251,6 +251,11 @@ class RbacService
         }
 
         $this->bootstrappedInRequest = true;
+        try {
+            Cache::put('pogi_rbac_bootstrapped_v1', true, 3600);
+        } catch (\Throwable $e) {
+            // non-fatal
+        }
         return true;
     }
 
