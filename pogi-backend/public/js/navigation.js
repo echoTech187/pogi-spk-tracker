@@ -1244,6 +1244,12 @@ window.addEventListener('load', hoistAllModalsToBody);
     const bd = ensureBackdrop();
     bd.style.display = 'block';
 
+    if (!el._origParent) {
+      el._origParent = el.parentNode;
+      el._nextSibling = el.nextSibling;
+    }
+    document.body.appendChild(el);
+
     el.classList.remove('hidden', 'sm:contents');
     el.style.cssText = 'position: fixed; left: 0; right: 0; bottom: 0; z-index: 10000; background: #ffffff; border-radius: 24px 24px 0 0; padding: 16px; max-height: 82dvh; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; box-shadow: 0 -10px 30px rgba(15,23,42,0.15);';
 
@@ -1285,6 +1291,9 @@ window.addEventListener('load', hoistAllModalsToBody);
     if (el) {
       el.style.cssText = '';
       el.classList.add('hidden', 'sm:contents');
+      if (el._origParent) {
+        el._origParent.insertBefore(el, el._nextSibling || null);
+      }
     }
     activeDrawerId = null;
   };
