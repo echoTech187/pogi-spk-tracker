@@ -7,12 +7,6 @@
   <!-- Executive Header -->
   <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
     <div class="space-y-1.5 min-w-0">
-      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200/80 text-[10px] font-black tracking-wider uppercase">
-        <span class="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse shrink-0"></span>
-        <span>Dynamic Access Control Engine</span>
-        <span class="text-purple-300">&bull;</span>
-        <span class="font-semibold normal-case text-purple-700">UI Show/Hide &amp; Route Guard Terpadu</span>
-      </div>
       <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
         <span>Manajemen Matriks RBAC</span>
         <span id="rbacTotalBadge" class="text-xs font-mono font-bold text-[#0f8b85] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">

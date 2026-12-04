@@ -25,10 +25,6 @@
     <!-- Page Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
       <div class="space-y-1.5 min-w-0">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-black uppercase tracking-wider">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span>Pengaturan Akun Pribadi</span>
-        </div>
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Profil Saya &amp; Ubah Password</h1>
         <p class="text-xs text-slate-500 max-w-2xl leading-relaxed">
           Kelola identitas akun pengguna dan perbarui kata sandi keamanan konsol POGI SKP Tracker.

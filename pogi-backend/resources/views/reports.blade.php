@@ -11,12 +11,6 @@
     <!-- Clean Executive Page Header (Modern Enterprise Standard matching Activity Log) -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
       <div class="space-y-1.5 min-w-0">
-        <div class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-black tracking-wider whitespace-nowrap">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-          <span>Laporan Eksekutif &amp; Analisis SKP</span>
-          <span class="text-slate-300 hidden sm:inline">•</span>
-          <span class="text-slate-500 font-semibold normal-case hidden sm:inline">Standar Kemenkes</span>
-        </div>
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Laporan Bulanan &amp; Kepatuhan SKP</span>
         </h1>
