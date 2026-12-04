@@ -308,7 +308,7 @@
           ]
       ];
     @endphp
-    <div class="p-5 sm:p-6 rounded-[28px] space-y-4">
+    <div class="p-2 md:p-3 rounded-[28px] space-y-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/80 pb-3.5">
         <div class="space-y-1">
           <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Ritme &amp; Proyeksi Pemenuhan 5 Tahun (Target {{ (int) $targetTotal }} SKP)</h2>
@@ -354,7 +354,7 @@
     </div>
 
     <!-- 3 KARTU PEMENUHAN KOMPOSISI SKP DOKTER & DOKTER SPESIALIS (KMK 1111/2026) -->
-    <div id="sectionKomposisiRanah" class="p-5 sm:p-6 rounded-3xl space-y-4">
+    <div id="sectionKomposisiRanah" class="p-2 md:p-3 rounded-[28px] space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-white/80 pb-3.5">
         <div class="space-y-1 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -367,7 +367,7 @@
               <span class="material-symbols-outlined text-[12px]" aria-hidden="true">open_in_new</span>
             </a>
           </div>
-          <p id="domainSectionSubtitle" class="text-xs text-slate-500 leading-relaxed">Pembelajaran {{ $pctPembSetting }}%–{{ $maxPctPembSetting }}% ({{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP), Pelayanan {{ $pctPelSetting }}%–{{ $maxPctPelSetting }}% ({{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP), Pengabdian {{ $pctPengSetting }}%–{{ $maxPctPengSetting }}% ({{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong></p>
+          <p id="domainSectionSubtitle" class="text-xs text-slate-500 leading-relaxed">Pembelajaran {{ $pctPembSetting }}%–{{ $maxPctPembSetting }}% ({{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP), Pelayanan {{ $pctPelSetting }}%–{{ $maxPctPelSetting }}% ({{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP), Pengabdian {{ $pctPengSetting }}%–{{ $maxPctPengSetting }}% ({{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP)</p>
         </div>
         <div class="flex flex-col lg:items-end gap-2 shrink-0">
           <!-- Toggle Mode (Tahunan vs Kumulatif jika filter tahun aktif) -->
@@ -484,7 +484,7 @@
     </div>
 
     <!-- LOGBOOK AKTIVITAS DETAIL & DOKUMEN REPOSITORI TABS -->
-    <div class="p-5 sm:p-6 rounded-[28px] space-y-4">
+    <div class="p-2 md:p-3 rounded-[28px] space-y-5">
       <!-- Segmented Tab Header (Responsive horizontal scroll with smooth pill tabs) -->
       <div class="border-b border-white/80 pb-3.5">
         <div class="w-full overflow-x-auto no-scrollbar scroll-smooth py-0.5">
@@ -1467,7 +1467,7 @@
           titleEl.innerHTML = `Komposisi Kecukupan 3 Ranah SKP Dokter Spesialis (${Math.round(baseTargetTotal)} SKP)`;
         }
         if (subtitleEl) {
-          subtitleEl.innerHTML = `Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>`;
+          subtitleEl.innerHTML = `Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP)`;
         }
 
         if (activeDoctor) {
@@ -1499,7 +1499,7 @@
             titleEl.innerHTML = `Komposisi 3 Ranah SKP &mdash; Kumulatif s/d Tahun ke-${selectedActivityYear} (${targetTotal} SKP)`;
           }
           if (subtitleEl) {
-            subtitleEl.innerHTML = `Target kumulatif tahun 1 s/d ${selectedActivityYear}: Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>`;
+            subtitleEl.innerHTML = `Target kumulatif tahun 1 s/d ${selectedActivityYear}: Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP)`;
           }
 
           // Hitung kumulatif entri s/d selectedActivityYear
@@ -1529,7 +1529,7 @@
             titleEl.innerHTML = `Komposisi 3 Ranah SKP &mdash; Tahun ke-${selectedActivityYear} (${targetTotal} SKP)`;
           }
           if (subtitleEl) {
-            subtitleEl.innerHTML = `Proporsional Tahun ke-${selectedActivityYear}: Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP) &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>`;
+            subtitleEl.innerHTML = `Proporsional Tahun ke-${selectedActivityYear}: Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP)`;
           }
 
           // Hitung entri khusus tahun ini saja
