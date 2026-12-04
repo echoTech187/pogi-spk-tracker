@@ -366,10 +366,10 @@
       <!-- 5-Year Milestone Step Cards (Tahun 1 s/d Tahun 5) -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
         @foreach($ms['years'] as $yr)
-          <div id="milestoneYearCard-{{ $yr['year_num'] }}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterActivitiesByYear({{ $yr['year_num'] }});}" onclick="filterActivitiesByYear({{ $yr['year_num'] }})" class="neu-card-interactive p-4 rounded-2xl border cursor-pointer group {{ $yr['is_current'] ? 'ring-2 ring-[#16b3ac]/45 border-[#16b3ac]/40 bg-teal-50/40' : ($yr['is_complete'] ? 'border-emerald-200/80 bg-emerald-50/30' : 'border-white/90') }} space-y-2.5" title="Klik untuk memfilter logbook kegiatan Tahun {{ $yr['year_num'] }}">
+          <div id="milestoneYearCard-{{ $yr['year_num'] }}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterActivitiesByYear({{ $yr['year_num'] }});}" onclick="filterActivitiesByYear({{ $yr['year_num'] }})" class="neu-card-interactive p-3.5 sm:p-4 rounded-2xl border cursor-pointer group {{ $yr['year_num'] == 5 ? 'col-span-2 lg:col-span-1 ' : '' }}{{ $yr['is_current'] ? 'ring-2 ring-[#16b3ac]/45 border-[#16b3ac]/40 bg-teal-50/40' : ($yr['is_complete'] ? 'border-emerald-200/80 bg-emerald-50/30' : 'border-white/90') }} space-y-2.5" title="Klik untuk memfilter logbook kegiatan Tahun {{ $yr['year_num'] }}">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-extrabold {{ $yr['is_current'] ? 'text-[#0d9488]' : 'text-slate-800' }}">Tahun {{ $yr['year_num'] }}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $yr['is_complete'] ? 'bg-emerald-100 text-emerald-800' : ($yr['is_current'] ? 'bg-gradient-to-r from-[#16b3ac] to-[#0d9488] text-white shadow-2xs' : 'bg-white/80 text-slate-600 border border-slate-200/80') }}">
+              <span class="text-xs font-extrabold whitespace-nowrap {{ $yr['is_current'] ? 'text-[#0d9488]' : 'text-slate-800' }}">Tahun {{ $yr['year_num'] }}</span>
+              <span class="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold whitespace-nowrap {{ $yr['is_complete'] ? 'bg-emerald-100 text-emerald-800' : ($yr['is_current'] ? 'bg-gradient-to-r from-[#16b3ac] to-[#0d9488] text-white shadow-2xs' : 'bg-white/80 text-slate-600 border border-slate-200/80') }}">
                 {{ $yr['status_label'] }}
               </span>
             </div>

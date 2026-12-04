@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f">
+  <meta name="csrf-token" content="NrfbcWcunPOuGeAbhEYoJN3xAzGcsqirulZeBfh2">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1649,7 +1649,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'NrfbcWcunPOuGeAbhEYoJN3xAzGcsqirulZeBfh2';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1803,7 +1803,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'NrfbcWcunPOuGeAbhEYoJN3xAzGcsqirulZeBfh2';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -1984,7 +1984,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'BgQ23HBv7yOcdi4R2357h5BqdpwONdieuJoGao5f';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'NrfbcWcunPOuGeAbhEYoJN3xAzGcsqirulZeBfh2';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);
