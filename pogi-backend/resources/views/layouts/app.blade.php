@@ -265,11 +265,42 @@
         min-width: 0 !important;
       }
       .select2-container--open {
+        position: fixed !important;
+        inset: 0 !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        max-width: 100vw !important;
+        background: rgba(15, 23, 42, 0.45) !important;
         z-index: 10050 !important;
-        max-width: calc(100vw - 24px) !important;
       }
       .select2-container--open .select2-dropdown {
-        max-width: calc(100vw - 24px) !important;
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        top: auto !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        border: none !important;
+        border-radius: 24px 24px 0 0 !important;
+        padding: 12px 16px 20px 16px !important;
+        background: #ffffff !important;
+        box-shadow: 0 -10px 35px rgba(15, 23, 42, 0.22) !important;
+        max-height: 75dvh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        z-index: 10051 !important;
+      }
+      .select2-container--open .select2-results__options {
+        max-height: 55dvh !important;
+        overflow-y: auto !important;
+      }
+      .select2-container--open .select2-results__option {
+        padding: 11px 14px !important;
+        border-radius: 12px !important;
+        font-size: 13px !important;
       }
       [data-mobile-filter-drawer] > div {
         min-width: 0 !important;

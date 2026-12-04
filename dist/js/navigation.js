@@ -1332,5 +1332,83 @@ window.addEventListener('load', hoistAllModalsToBody);
     }
     activeDrawerId = null;
   };
+
+  // Global Mobile Select2 Option Drawer-Bottom Decorator
+  function bindSelect2MobileDrawer() {
+    if (!window.jQuery || !document) return;
+    const $doc = window.jQuery(document);
+    if ($doc.data('pogiSelect2DrawerBound')) return;
+    $doc.data('pogiSelect2DrawerBound', true);
+
+    $doc.on('select2:open', function (e) {
+      if (window.innerWidth >= 640) return;
+      const selectEl = e.target;
+      const $select = window.jQuery(selectEl);
+      const savedY = window.scrollY;
+      requestAnimationFrame(() => {
+        window.scrollTo(0, savedY);
+        const openContainer = document.querySelector('body > .select2-container--open, .select2-container--open');
+        if (!openContainer) return;
+        const dropdown = openContainer.querySelector('.select2-dropdown');
+        if (!dropdown) return;
+
+        // Blur auto-focused search input on mobile so page doesn't jump
+        const searchInput = dropdown.querySelector('.select2-search__field');
+        if (searchInput && document.activeElement === searchInput) {
+          searchInput.blur();
+          window.scrollTo(0, savedY);
+        }
+
+        // Backdrop click closes Select2
+        openContainer._pogiActiveSelect = $select;
+        if (!openContainer.dataset.pogiBackdropBound) {
+          openContainer.dataset.pogiBackdropBound = '1';
+          openContainer.addEventListener('click', (ev) => {
+            if (ev.target === openContainer && openContainer._pogiActiveSelect) {
+              openContainer._pogiActiveSelect.select2('close');
+            }
+          });
+        }
+
+        // Add drawer-bottom handle + label header
+        const existingHead = dropdown.querySelector('.pogi-select2-drawer-head');
+        if (existingHead) existingHead.remove();
+
+        let labelText = 'Pilih Opsi';
+        if (selectEl && selectEl.id) {
+          const lbl = document.querySelector(`label[for="${selectEl.id}"]`);
+          if (lbl && lbl.textContent.trim()) {
+            labelText = lbl.textContent.trim();
+          }
+        }
+
+        const head = document.createElement('div');
+        head.className = 'pogi-select2-drawer-head shrink-0 pb-2.5 mb-2 border-b border-slate-100';
+        head.innerHTML = `
+          <div class="flex justify-center pb-2">
+            <span class="w-10 h-1.5 rounded-full bg-slate-300/90 block" aria-hidden="true"></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-sm text-slate-900 truncate">${labelText}</span>
+            <button type="button" aria-label="Tutup pilihan" class="pogi-select2-close-btn w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-base">close</span>
+            </button>
+          </div>
+        `;
+        head.querySelector('.pogi-select2-close-btn').addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          $select.select2('close');
+        });
+        dropdown.prepend(head);
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindSelect2MobileDrawer);
+  } else {
+    bindSelect2MobileDrawer();
+  }
+  window.addEventListener('load', bindSelect2MobileDrawer);
 })();
 
