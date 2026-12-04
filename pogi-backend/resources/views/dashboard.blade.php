@@ -5,44 +5,67 @@
 @section('content')
 <style>
   body, main {
-    background-color: #e9eff5 !important;
+    background-color: #ebf1f6 !important;
+    background-image:
+      radial-gradient(at 12% 8%, rgba(22, 179, 172, 0.09) 0px, transparent 48%),
+      radial-gradient(at 88% 12%, rgba(56, 189, 248, 0.09) 0px, transparent 42%),
+      radial-gradient(at 50% 90%, rgba(16, 185, 129, 0.06) 0px, transparent 50%) !important;
+    background-attachment: fixed !important;
   }
   .neu-surface {
-    background: #e9eff5;
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    box-shadow: 10px 10px 22px #c8d3e0, -10px -10px 22px #ffffff;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(236, 242, 248, 0.85));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 14px 34px -10px rgba(15, 23, 42, 0.06),
+      9px 9px 22px rgba(148, 163, 184, 0.18),
+      -9px -9px 22px rgba(255, 255, 255, 0.92);
   }
   .neu-card-interactive {
-    background: #e9eff5;
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 9px 9px 20px #c8d3e0, -9px -9px 20px #ffffff;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(235, 241, 248, 0.88));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 10px 26px -8px rgba(15, 23, 42, 0.06),
+      8px 8px 18px rgba(148, 163, 184, 0.18),
+      -8px -8px 18px rgba(255, 255, 255, 0.95);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
   }
   .neu-card-interactive:hover {
-    transform: translateY(-3px);
-    box-shadow: 14px 14px 28px #c2cddb, -12px -12px 26px #ffffff;
-    border-color: rgba(22, 179, 172, 0.4);
+    transform: translateY(-4px);
+    border-color: rgba(22, 179, 172, 0.45);
+    box-shadow:
+      0 18px 36px -10px rgba(22, 179, 172, 0.16),
+      12px 12px 26px rgba(148, 163, 184, 0.22),
+      -10px -10px 24px rgba(255, 255, 255, 1);
   }
   .neu-card-interactive:active {
-    transform: translateY(0) scale(0.99);
-    box-shadow: inset 6px 6px 12px #c8d3e0, inset -6px -6px 12px #ffffff;
+    transform: translateY(-1px) scale(0.99);
+    box-shadow: inset 5px 5px 12px rgba(148, 163, 184, 0.22), inset -5px -5px 12px rgba(255, 255, 255, 0.9);
   }
   .neu-inset {
-    background: #e9eff5;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    box-shadow: inset 6px 6px 12px #cbd5e1, inset -6px -6px 12px #ffffff;
+    background: rgba(232, 239, 246, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: inset 5px 5px 11px rgba(148, 163, 184, 0.2), inset -5px -5px 11px rgba(255, 255, 255, 0.88);
   }
   .neu-icon-well {
-    background: #e9eff5;
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    box-shadow: 5px 5px 10px #c8d3e0, -5px -5px 10px #ffffff;
+    background: linear-gradient(145deg, #ffffff, #e6edf5);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 5px 5px 12px rgba(148, 163, 184, 0.2), -4px -4px 10px rgba(255, 255, 255, 0.95);
   }
   .neu-hero {
-    box-shadow: 12px 14px 28px rgba(22, 179, 172, 0.28), -8px -8px 20px #ffffff;
+    background: linear-gradient(135deg, #0d9488 0%, #16b3ac 48%, #0284c7 100%);
+    box-shadow:
+      0 20px 40px -12px rgba(13, 148, 136, 0.35),
+      -8px -8px 22px rgba(255, 255, 255, 0.85);
+    position: relative;
+    overflow: hidden;
   }
 </style>
         <!-- Welcome Banner -->
-        <div class="neu-hero p-4 sm:p-6 rounded-3xl bg-gradient-to-r from-[#16b3ac] via-[#16b3ac] to-[#129b95] text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-white/25">
+        <div class="neu-hero p-5 sm:p-6 rounded-3xl text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-white/30">
           <div class="flex items-start sm:items-center gap-4 min-w-0">
             <div class="hidden sm:flex w-16 h-16 aspect-square rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs items-center justify-center shrink-0 p-1.5"
               data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
@@ -58,8 +81,8 @@
               </p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
-            <button type="button" onclick="launchKemenkesPortal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5 border border-emerald-400/40 cursor-pointer" title="Otomatis catat jam kerja/sesi Kemenkes ke log kinerja admin">
+          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto relative z-10">
+            <button type="button" onclick="launchKemenkesPortal()" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5 border border-white/30 cursor-pointer" title="Otomatis catat jam kerja/sesi Kemenkes ke log kinerja admin">
               <span class="material-symbols-outlined text-base">open_in_new</span>
               <span>Akses Portal Kemenkes</span>
             </button>
