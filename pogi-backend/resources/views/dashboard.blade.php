@@ -579,7 +579,7 @@
       <!-- Sticky Footer -->
       <div class="p-3.5 sm:p-4 px-5 sm:px-6 border-t border-slate-100 bg-slate-50/90 flex items-center justify-end gap-2 flex-wrap shrink-0">
         <div id="kpiModalFooterActions" class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5 sm:gap-2">
-          <button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
+          <button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 text-xs font-bold transition cursor-pointer">Tutup</button>
         </div>
       </div>
     </div>
@@ -1079,7 +1079,7 @@
       const totalDocs = Number(d.totalDoctors || 0);
       const targetTot = Number(d.targetTotal || 160);
       const branchSuffix = (d.activeScope && d.activeScope !== 'all') ? '&branch=' + encodeURIComponent(d.activeScopeLabel || '') : '';
-      let footerHtml = '<button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>';
+      let footerHtml = '<button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 text-xs font-bold transition cursor-pointer">Tutup</button>';
 
       if (type === 'total') {
         titleEl.innerText = `Rincian Total Dokter Sp.OG (${totalDocs} Dokter)`;
@@ -1147,6 +1147,25 @@
           ` : ''
         );
 
+        const cardsHtml = incompleteList.length ? incompleteList.map(doc => {
+          const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
+          const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
+          return `
+            <div class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-teal-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 text-xs">${escKpiHtml(doc.name)}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${escKpiHtml(doc.branch)} &bull; <span class="${doc.cycleYear >= 4 ? 'text-amber-700 font-bold' : ''}">Thn ke-${doc.cycleYear}</span></div>
+                </div>
+                <div class="text-right font-mono text-[11px] font-bold shrink-0 ${doc.pct >= 75 ? 'text-emerald-700' : 'text-amber-700'}">
+                  ${doc.total} / ${doc.targetTotal}<span class="block text-[10px] opacity-80">(${doc.pct}%)</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1">${pendBadge} ${shortBadges || '<span class="text-[10px] text-slate-400">Menunggu verifikasi/kelengkapan</span>'}</div>
+            </div>
+          `;
+        }).join('') : `<div class="py-8 text-center text-xs text-slate-400">Seluruh dokter pada scope ini sudah berstatus Complete!</div>`;
+
         bodyEl.innerHTML = `
           <div class="grid grid-cols-3 gap-2.5">
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/80 text-center">
@@ -1203,6 +1222,25 @@
           `;
         }).join('');
 
+        const cardsHtml = incompleteList.length ? incompleteList.map(doc => {
+          const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
+          const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
+          return `
+            <div class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-teal-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 text-xs">${escKpiHtml(doc.name)}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${escKpiHtml(doc.branch)} &bull; <span class="${doc.cycleYear >= 4 ? 'text-amber-700 font-bold' : ''}">Thn ke-${doc.cycleYear}</span></div>
+                </div>
+                <div class="text-right font-mono text-[11px] font-bold shrink-0 ${doc.pct >= 75 ? 'text-emerald-700' : 'text-amber-700'}">
+                  ${doc.total} / ${doc.targetTotal}<span class="block text-[10px] opacity-80">(${doc.pct}%)</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1">${pendBadge} ${shortBadges || '<span class="text-[10px] text-slate-400">Menunggu verifikasi/kelengkapan</span>'}</div>
+            </div>
+          `;
+        }).join('') : `<div class="py-8 text-center text-xs text-slate-400">Seluruh dokter pada scope ini sudah berstatus Complete!</div>`;
+
         bodyEl.innerHTML = `
           <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950 space-y-1">
             <div class="font-extrabold">Pembuktian Matematis:</div>
@@ -1249,6 +1287,25 @@
             <td class="py-2.5 px-3 text-right font-black text-emerald-700 font-mono">${doc.total} SKP</td>
           </tr>
         `).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada dokter berstatus Complete pada scope ini.</td></tr>`;
+
+        const cardsHtml = incompleteList.length ? incompleteList.map(doc => {
+          const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
+          const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
+          return `
+            <div class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-teal-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 text-xs">${escKpiHtml(doc.name)}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${escKpiHtml(doc.branch)} &bull; <span class="${doc.cycleYear >= 4 ? 'text-amber-700 font-bold' : ''}">Thn ke-${doc.cycleYear}</span></div>
+                </div>
+                <div class="text-right font-mono text-[11px] font-bold shrink-0 ${doc.pct >= 75 ? 'text-emerald-700' : 'text-amber-700'}">
+                  ${doc.total} / ${doc.targetTotal}<span class="block text-[10px] opacity-80">(${doc.pct}%)</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1">${pendBadge} ${shortBadges || '<span class="text-[10px] text-slate-400">Menunggu verifikasi/kelengkapan</span>'}</div>
+            </div>
+          `;
+        }).join('') : `<div class="py-8 text-center text-xs text-slate-400">Seluruh dokter pada scope ini sudah berstatus Complete!</div>`;
 
         bodyEl.innerHTML = `
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
@@ -1298,6 +1355,25 @@
           `;
         }).join('') : `<tr><td colspan="3" class="py-8 text-center text-slate-400">Seluruh dokter pada scope ini sudah berstatus Complete!</td></tr>`;
 
+        const cardsHtml = incompleteList.length ? incompleteList.map(doc => {
+          const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
+          const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
+          return `
+            <div class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-teal-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 text-xs">${escKpiHtml(doc.name)}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${escKpiHtml(doc.branch)} &bull; <span class="${doc.cycleYear >= 4 ? 'text-amber-700 font-bold' : ''}">Thn ke-${doc.cycleYear}</span></div>
+                </div>
+                <div class="text-right font-mono text-[11px] font-bold shrink-0 ${doc.pct >= 75 ? 'text-emerald-700' : 'text-amber-700'}">
+                  ${doc.total} / ${doc.targetTotal}<span class="block text-[10px] opacity-80">(${doc.pct}%)</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1">${pendBadge} ${shortBadges || '<span class="text-[10px] text-slate-400">Menunggu verifikasi/kelengkapan</span>'}</div>
+            </div>
+          `;
+        }).join('') : `<div class="py-8 text-center text-xs text-slate-400">Seluruh dokter pada scope ini sudah berstatus Complete!</div>`;
+
         bodyEl.innerHTML = `
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
             <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-center">
@@ -1323,13 +1399,16 @@
           </div>
           <input type="text" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama dokter atau cabang pada daftar prioritas Incomplete..."
             class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
-          <div class="rounded-xl border border-slate-200 overflow-x-auto">
+          <div class="sm:hidden space-y-2.5">
+            ${cardsHtml}
+          </div>
+          <div class="hidden sm:block rounded-xl border border-slate-200 overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
                 <tr>
                   <th class="py-2 px-3" scope="col">Dokter (Urut Prioritas)</th>
-                  <th class="hidden sm:table-cell py-2 px-2 text-right" scope="col">Capaian</th>
-                  <th class="py-2 px-3" scope="col">Kekurangan / Status</th>
+                  <th class="py-2 px-2 text-right" scope="col">Capaian</th>
+                  <th class="py-2 px-3" scope="col">Kekurangan / Status Verifikasi</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
