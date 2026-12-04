@@ -1770,6 +1770,10 @@
           const remainingHeight = panel.offsetHeight - dy;
           if (dy > 0 && remainingHeight < window.innerHeight * 0.10) {
             closeProvinceHospitalDetailDrawer();
+          } else if (dy > 60 && panel.style.maxHeight === '100dvh') {
+            panel.style.maxHeight = '50dvh';
+            panel.style.borderRadius = '24px 24px 0 0';
+            panel.style.transform = 'translateY(0)';
           } else {
             panel.style.transform = 'translateY(0)';
           }
