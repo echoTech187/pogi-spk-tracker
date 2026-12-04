@@ -71,12 +71,12 @@
 
           <div>
             <label for="inputIdentifier" class="block text-xs font-bold text-white lg:text-slate-700 mb-1.5">
-              No. HP / Nomor STR / Email / Username LMS
+              Nomor STR
             </label>
             <div class="relative">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">badge</span>
               <input id="inputIdentifier" name="identifier" type="text" required autofocus
-                placeholder="Contoh: 08123456789 / 32.73.100... / dokter@pogi.or.id"
+                placeholder="Contoh: 32.73.100..."
                 value="{{ old('identifier') }}"
                 class="w-full pl-10 pr-4 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
             </div>
