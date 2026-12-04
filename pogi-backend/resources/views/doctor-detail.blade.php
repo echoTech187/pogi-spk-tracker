@@ -217,11 +217,11 @@
         <div
           class="grid grid-cols-1 sm:grid-cols-2 md:flex md:items-center gap-2.5 sm:gap-4 text-[11px] border-t md:border-t-0 md:border-l border-slate-100 pt-3 md:pt-0 md:pl-5 shrink-0">
           <div class="p-2.5 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border sm:border-0 border-slate-100">
-            <span class="block text-slate-400 font-bold text-[9px] uppercase tracking-wider">Internal Updated (Energi Cipta)</span>
+            <span class="block text-slate-400 font-bold text-[11px] uppercase tracking-wider">Internal Updated (Energi Cipta)</span>
             <span id="tsInternal" class="font-mono font-bold text-slate-800 break-words">{{ $doctor?->dashboard_updated_at ? \Carbon\Carbon::parse($doctor->dashboard_updated_at)->format('d M Y, H.i') . ' WIB' : '-' }}</span>
           </div>
           <div class="p-2.5 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border sm:border-0 border-slate-100">
-            <span class="block text-slate-400 font-bold text-[9px] uppercase tracking-wider">Kemenkes Synced (Portal Plataran)</span>
+            <span class="block text-slate-400 font-bold text-[11px] uppercase tracking-wider">Kemenkes Synced (Portal Plataran)</span>
             <span id="tsKemenkes" class="font-mono font-bold text-emerald-700 break-words">{{ $doctor?->kemenkes_updated_at ? \Carbon\Carbon::parse($doctor->kemenkes_updated_at)->format('d M Y, H.i') . ' WIB' : 'Menunggu Sinkronisasi' }}</span>
           </div>
         </div>
@@ -385,7 +385,7 @@
       <!-- 5-Year Milestone Step Cards (Tahun 1 s/d Tahun 5) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         @foreach($ms['years'] as $yr)
-          <div id="milestoneYearCard-{{ $yr['year_num'] }}" onclick="filterActivitiesByYear({{ $yr['year_num'] }})" class="p-3.5 rounded-2xl border transition-all duration-300 cursor-pointer group hover:shadow-sm hover:scale-[1.01] {{ $yr['is_current'] ? 'bg-teal-50/50 border-[#16b3ac] ring-2 ring-[#16b3ac]/20 shadow-xs' : ($yr['is_complete'] ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50/60 border-slate-200') }} space-y-2" title="Klik untuk memfilter logbook kegiatan Tahun {{ $yr['year_num'] }}">
+          <div id="milestoneYearCard-{{ $yr['year_num'] }}" onclick="filterActivitiesByYear({{ $yr['year_num'] }})" class="p-3.5 rounded-2xl border transition-[transform,box-shadow,border-color,background-color,color] duration-300 cursor-pointer group hover:shadow-sm hover:scale-[1.01] {{ $yr['is_current'] ? 'bg-teal-50/50 border-[#16b3ac] ring-2 ring-[#16b3ac]/20 shadow-xs' : ($yr['is_complete'] ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50/60 border-slate-200') }} space-y-2" title="Klik untuk memfilter logbook kegiatan Tahun {{ $yr['year_num'] }}">
             <div class="flex items-center justify-between">
               <span class="text-xs font-black {{ $yr['is_current'] ? 'text-[#16b3ac]' : 'text-slate-800' }}">Tahun {{ $yr['year_num'] }}</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold {{ $yr['is_complete'] ? 'bg-emerald-100 text-emerald-800' : ($yr['is_current'] ? 'bg-[#16b3ac] text-white' : 'bg-slate-200 text-slate-600') }}">
@@ -401,7 +401,7 @@
             </div>
             <div class="text-[10px] text-slate-500 flex items-center justify-between pt-0.5">
               <span>Progress: {{ $yr['progress_pct'] }}%</span>
-              <span class="text-[9px] font-bold text-[#16b3ac] opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5">Filter Logbook &darr;</span>
+              <span class="text-[11px] font-bold text-[#16b3ac] opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5">Filter Logbook &darr;</span>
             </div>
           </div>
         @endforeach
@@ -445,7 +445,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <!-- 1. Pembelajaran -->
         <div id="cardRanahPembelajaran" onclick="filterActivitiesByDomain('Pembelajaran')"
-          class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 transition-all duration-200 cursor-pointer group hover:border-emerald-400 hover:shadow-xs" title="Klik untuk memfilter logbook kegiatan Pembelajaran">
+          class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 transition-[transform,box-shadow,border-color,background-color,color] duration-200 cursor-pointer group hover:border-emerald-400 hover:shadow-xs" title="Klik untuk memfilter logbook kegiatan Pembelajaran">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div
@@ -466,17 +466,17 @@
                 id="denomPembelajaran" class="text-xs font-normal text-slate-400">/ {{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="barPembelajaran" class="bg-emerald-500 h-2 rounded-full transition-all duration-500"
+            <div id="barPembelajaran" class="bg-emerald-500 h-2 rounded-full transition-[transform,box-shadow,border-color,background-color,color] duration-500"
               style="width: {{ $pctPemb }}%"></div>
           </div>
           <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
             <span class="truncate">Simposium PIT POGI, Workshop USG.</span>
-            <span class="text-[9px] font-bold text-emerald-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
+            <span class="text-[11px] font-bold text-emerald-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
 
         <!-- 2. Pelayanan -->
-        <div id="cardRanahPelayanan" onclick="filterActivitiesByDomain('Pelayanan')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-sky-400 hover:shadow-xs transition-all duration-200" title="Klik untuk memfilter logbook kegiatan Pelayanan">
+        <div id="cardRanahPelayanan" onclick="filterActivitiesByDomain('Pelayanan')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-sky-400 hover:shadow-xs transition-[transform,box-shadow,border-color,background-color,color] duration-200" title="Klik untuk memfilter logbook kegiatan Pelayanan">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center font-bold">
@@ -496,17 +496,17 @@
                 id="denomPelayanan" class="text-xs font-normal text-slate-400">/ {{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="barPelayanan" class="bg-sky-500 h-2 rounded-full transition-all duration-500"
+            <div id="barPelayanan" class="bg-sky-500 h-2 rounded-full transition-[transform,box-shadow,border-color,background-color,color] duration-500"
               style="width: {{ $pctPel }}%"></div>
           </div>
           <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
             <span class="truncate">IGD PONEK, Bedah SC, Rawat Jalan Poli.</span>
-            <span class="text-[9px] font-bold text-sky-600 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
+            <span class="text-[11px] font-bold text-sky-600 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
 
         <!-- 3. Pengabdian -->
-        <div id="cardRanahPengabdian" onclick="filterActivitiesByDomain('Pengabdian')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-amber-400 hover:shadow-xs transition-all duration-200" title="Klik untuk memfilter logbook kegiatan Pengabdian">
+        <div id="cardRanahPengabdian" onclick="filterActivitiesByDomain('Pengabdian')" class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 cursor-pointer group hover:border-amber-400 hover:shadow-xs transition-[transform,box-shadow,border-color,background-color,color] duration-200" title="Klik untuk memfilter logbook kegiatan Pengabdian">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div
@@ -527,12 +527,12 @@
                 id="denomPengabdian" class="text-xs font-normal text-slate-400">/ {{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="barPengabdian" class="bg-amber-500 h-2 rounded-full transition-all duration-500"
+            <div id="barPengabdian" class="bg-amber-500 h-2 rounded-full transition-[transform,box-shadow,border-color,background-color,color] duration-500"
               style="width: {{ $pctPeng }}%"></div>
           </div>
           <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
             <span class="truncate">Baksos Kanker Serviks, KIA, Edukasi KB.</span>
-            <span class="text-[9px] font-bold text-amber-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
+            <span class="text-[11px] font-bold text-amber-700 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
       </div>
@@ -629,12 +629,12 @@
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
               <tr>
-                <th class="py-2.5 px-3">Tanggal</th>
-                <th class="py-2.5 px-3">Nama Kegiatan / Pelayanan</th>
-                <th class="py-2.5 px-3">Subbidang</th>
-                <th class="py-2.5 px-3 text-center">Nilai SKP</th>
-                <th class="py-2.5 px-3">Institusi / Faskes Penyelenggara</th>
-                <th class="py-2.5 px-3 text-center">Status Verifikasi</th>
+                <th class="py-2.5 px-3" scope="col">Tanggal</th>
+                <th class="py-2.5 px-3" scope="col">Nama Kegiatan / Pelayanan</th>
+                <th class="py-2.5 px-3" scope="col">Subbidang</th>
+                <th class="py-2.5 px-3 text-center" scope="col">Nilai SKP</th>
+                <th class="py-2.5 px-3" scope="col">Institusi / Faskes Penyelenggara</th>
+                <th class="py-2.5 px-3 text-center" scope="col">Status Verifikasi</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100" id="doctorActivitiesTable">
@@ -669,15 +669,15 @@
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
               <tr>
-                <th class="py-2.5 px-3">Nama Berkas Bukti (PDF)</th>
-                <th class="py-2.5 px-3">Ranah / Kategori</th>
-                <th class="py-2.5 px-3 text-center">Nilai SKP</th>
-                <th class="py-2.5 px-3">Tautan Google Drive</th>
-                <th class="py-2.5 px-3">Ukuran &amp; Keamanan</th>
-                <th class="py-2.5 px-3">Diunggah ke Cloud (Internal)</th>
-                <th class="py-2.5 px-3 text-center">Status Siklus Kemenkes</th>
-                <th class="py-2.5 px-3">Disinkronkan ke Kemenkes</th>
-                <th class="py-2.5 px-3 text-center">Aksi Berkas</th>
+                <th class="py-2.5 px-3" scope="col">Nama Berkas Bukti (PDF)</th>
+                <th class="py-2.5 px-3" scope="col">Ranah / Kategori</th>
+                <th class="py-2.5 px-3 text-center" scope="col">Nilai SKP</th>
+                <th class="py-2.5 px-3" scope="col">Tautan Google Drive</th>
+                <th class="py-2.5 px-3" scope="col">Ukuran &amp; Keamanan</th>
+                <th class="py-2.5 px-3" scope="col">Diunggah ke Cloud (Internal)</th>
+                <th class="py-2.5 px-3 text-center" scope="col">Status Siklus Kemenkes</th>
+                <th class="py-2.5 px-3" scope="col">Disinkronkan ke Kemenkes</th>
+                <th class="py-2.5 px-3 text-center" scope="col">Aksi Berkas</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 font-medium" id="doctorDocumentsTableBody">
@@ -714,12 +714,12 @@
             <table class="w-full text-left text-xs whitespace-nowrap">
               <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
                 <tr>
-                  <th class="py-2.5 px-3">Kode Dokumen</th>
-                  <th class="py-2.5 px-3">Kebutuhan Berkas</th>
-                  <th class="py-2.5 px-3">Ranah Terkait</th>
-                  <th class="py-2.5 px-3 text-center">Status Pelacakan</th>
-                  <th class="py-2.5 px-3">Keterangan / Kendala</th>
-                  <th class="py-2.5 px-3 text-center">Tindak Lanjut</th>
+                  <th class="py-2.5 px-3" scope="col">Kode Dokumen</th>
+                  <th class="py-2.5 px-3" scope="col">Kebutuhan Berkas</th>
+                  <th class="py-2.5 px-3" scope="col">Ranah Terkait</th>
+                  <th class="py-2.5 px-3 text-center" scope="col">Status Pelacakan</th>
+                  <th class="py-2.5 px-3" scope="col">Keterangan / Kendala</th>
+                  <th class="py-2.5 px-3 text-center" scope="col">Tindak Lanjut</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100" id="missingDocumentsTableBody">
@@ -738,7 +738,7 @@
   @if($canUploadDocs)
   <!-- Modal Unggah Berkas Baru ke Cloud Internal (RULES.md Bab 1.2) -->
   <div id="uploadDoctorDocModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -751,7 +751,7 @@
             <p class="text-xs text-slate-500">Penyimpanan cloud internal &bull; Standar KMK Kemenkes</p>
           </div>
         </div>
-        <button type="button" onclick="closeUploadDoctorDocModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+        <button type="button" onclick="closeUploadDoctorDocModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -839,7 +839,7 @@
 
   <!-- Modal Pratinjau Dokumen PDF Realistis (Full-Screen Document Viewer) -->
   <div id="doctorDocPreviewModal"
-    class="fixed inset-0 z-[9999] bg-slate-950 hidden flex flex-col w-screen h-screen overflow-hidden">
+    class="fixed inset-0 z-[9999] bg-slate-950 hidden flex flex-col w-screen h-screen overflow-hidden" role="dialog" aria-modal="true">
 
     <!-- Viewer Toolbar Header (Full Width & Clean) -->
     <div id="doctorDocPreviewModalHeader"
@@ -915,7 +915,7 @@
   </div>
 
   <!-- Modal Ganti PIC Dokter Binaan -->
-  <div id="changeDoctorPicModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="changeDoctorPicModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -928,7 +928,7 @@
             <p class="text-xs text-slate-500">Tentukan PIC Admin POGI untuk dokter ini</p>
           </div>
         </div>
-        <button type="button" onclick="closeChangePicModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+        <button type="button" onclick="closeChangePicModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -977,7 +977,7 @@
 
   <!-- Modal Pratinjau PDF & Verifikasi Surat Pernyataan Akses Kemenkes -->
   <div id="consentPdfPreviewModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="bg-white rounded-none sm:rounded-2xl shadow-xl border-0 sm:border border-slate-200 w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] overflow-hidden flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70 shrink-0">
         <div class="flex items-center gap-2.5 flex-wrap">
@@ -991,7 +991,7 @@
           </span>
         </div>
         <button type="button" onclick="closeDoctorConsentPreviewModal()"
-          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer">
+          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -1046,7 +1046,7 @@
 
   <!-- Modal Konfirmasi Sukses Verifikasi Kredit SKP (Feedback Reaktif Lengkap) -->
   <div id="doctorVerificationSuccessModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div
       class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-in fade-in zoom-in-95 duration-200">
       <!-- Modal Header (Sticky) -->
@@ -1061,7 +1061,7 @@
             <p class="text-xs text-slate-500">Kredit SKP telah disahkan &amp; status diperbarui</p>
           </div>
         </div>
-        <button type="button" onclick="closeDoctorVerificationModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+        <button type="button" onclick="closeDoctorVerificationModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -2146,7 +2146,7 @@
                     <span class="text-slate-400 text-[10px] font-mono">Cloud: ${f.uploadedInternal}</span>
                   </div>
                   <div class="shrink-0 flex items-center gap-1">
-                    <span class="text-[9px] text-slate-400 font-bold uppercase">Status:</span>
+                    <span class="text-[11px] text-slate-400 font-bold uppercase">Status:</span>
                     ${mobileStatusSelector}
                   </div>
                 </div>
@@ -2965,7 +2965,7 @@
           </div>
           <div class="flex-1 text-center font-sans">
             ${authorityHeader}
-            <div class="text-[9px] text-slate-400 mt-1">Terverifikasi Melalui Pangkalan Data SATUSEHAT SDMK Kemenkes RI</div>
+            <div class="text-[11px] text-slate-400 mt-1">Terverifikasi Melalui Pangkalan Data SATUSEHAT SDMK Kemenkes RI</div>
           </div>
           <div class="w-16 h-16 shrink-0 flex items-center justify-center p-1 border border-slate-200 rounded-xl bg-slate-50">
             <svg class="w-12 h-12 text-[#16b3ac]" viewBox="0 0 100 100" fill="currentColor">
@@ -3008,13 +3008,13 @@
             <div class="md:col-span-1 flex flex-col items-center justify-center p-2 bg-white rounded-xl border border-slate-300 shadow-2xs relative">
               <div class="w-24 h-32 bg-red-700 rounded-lg flex flex-col items-center justify-center text-white p-1 text-center relative overflow-hidden">
                 <span class="material-symbols-outlined text-4xl opacity-80">account_circle</span>
-                <span class="text-[8px] font-bold uppercase tracking-widest mt-1">PASFOTO RESMI</span>
+                <span class="text-[11px] font-bold uppercase tracking-widest mt-1">PASFOTO RESMI</span>
                 <span class="text-[7px] text-red-200">3 x 4 cm</span>
                 <div class="absolute bottom-0 right-0 w-8 h-8 rounded-tl-full bg-amber-400/80 border-t border-l border-amber-500/80 flex items-end justify-end p-0.5">
                   <span class="text-[5px] font-black text-slate-900">SAH</span>
                 </div>
               </div>
-              <div class="text-[9px] font-mono text-slate-500 mt-2 text-center">Tercatat di Portal KKI</div>
+              <div class="text-[11px] font-mono text-slate-500 mt-2 text-center">Tercatat di Portal KKI</div>
             </div>
 
             <!-- Credentials Details -->
@@ -3077,7 +3077,7 @@
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               Ketua POGI Cabang
             </div>
-            <div class="text-[9px] text-slate-400 font-mono">NPA: 19820411-2008-01</div>
+            <div class="text-[11px] text-slate-400 font-mono">NPA: 19820411-2008-01</div>
           </div>
 
           <div class="text-center space-y-1">
@@ -3098,7 +3098,7 @@
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               ${isStr ? 'Ketua Divisi Registrasi KKI' : 'Kepala Dinas / DPMPTSP'}
             </div>
-            <div class="text-[9px] text-slate-400 font-mono">NIP: 196803151994031002</div>
+            <div class="text-[11px] text-slate-400 font-mono">NIP: 196803151994031002</div>
           </div>
         </div>
       `;
@@ -3122,7 +3122,7 @@
             <div class="text-[10px] font-bold tracking-widest text-slate-500 uppercase">DEPARTEMEN / KELOMPOK STAF MEDIS OBSTETRI DAN GINEKOLOGI</div>
             <h2 class="text-base sm:text-lg font-black text-slate-900 uppercase tracking-tight leading-tight">${doc.hospital.toUpperCase()}</h2>
             <div class="text-[10px] text-slate-600 font-medium">Komite Medik - Subkomite Kredensial &amp; Rekapitulasi E-Logbook Tindakan Klinis</div>
-            <div class="text-[9px] text-slate-400">Akreditasi Paripurna Kemenkes RI &bull; Terintegrasi Rekam Medis Elektronik (RME)</div>
+            <div class="text-[11px] text-slate-400">Akreditasi Paripurna Kemenkes RI &bull; Terintegrasi Rekam Medis Elektronik (RME)</div>
           </div>
           <div class="w-14 h-14 shrink-0 flex items-center justify-center p-1 bg-slate-50 border border-slate-200 rounded-xl">
             <span class="material-symbols-outlined text-[#16b3ac] text-3xl">verified</span>
@@ -3153,13 +3153,13 @@
           <table class="w-full text-left text-[10px] sm:text-[11px]">
             <thead class="bg-slate-100 border-b border-slate-200 font-bold text-slate-700">
               <tr>
-                <th class="py-2 px-2.5 w-6 text-center">No</th>
-                <th class="py-2 px-2.5 w-24">Tgl &amp; Waktu</th>
-                <th class="py-2 px-2.5 w-20">No. RM</th>
-                <th class="py-2 px-2.5">Diagnosis Klinis (ICD-10)</th>
-                <th class="py-2 px-2.5">Tindakan Operatif / Klinis (ICD-9)</th>
-                <th class="py-2 px-2.5 w-20">Peran</th>
-                <th class="py-2 px-2.5 w-20 text-right">Nilai SKP</th>
+                <th class="py-2 px-2.5 w-6 text-center" scope="col">No</th>
+                <th class="py-2 px-2.5 w-24" scope="col">Tgl &amp; Waktu</th>
+                <th class="py-2 px-2.5 w-20" scope="col">No. RM</th>
+                <th class="py-2 px-2.5" scope="col">Diagnosis Klinis (ICD-10)</th>
+                <th class="py-2 px-2.5" scope="col">Tindakan Operatif / Klinis (ICD-9)</th>
+                <th class="py-2 px-2.5 w-20" scope="col">Peran</th>
+                <th class="py-2 px-2.5 w-20 text-right" scope="col">Nilai SKP</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-800">
@@ -3249,7 +3249,7 @@
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               Ketua Subkomite Kredensial RS
             </div>
-            <div class="text-[9px] text-slate-400 font-mono">NIP: 197408222002121001</div>
+            <div class="text-[11px] text-slate-400 font-mono">NIP: 197408222002121001</div>
           </div>
 
           <div class="text-center space-y-1">
@@ -3263,7 +3263,7 @@
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               ${doc.name}
             </div>
-            <div class="text-[9px] text-slate-400 font-mono">SIP: SIP-${doc.id}-AKTIF-2026</div>
+            <div class="text-[11px] text-slate-400 font-mono">SIP: SIP-${doc.id}-AKTIF-2026</div>
           </div>
         </div>
       `;
@@ -3285,15 +3285,15 @@
           <div class="text-center space-y-1 border-b border-amber-300 pb-4">
             <div class="flex items-center justify-center gap-6">
               <div class="w-14 h-14 p-1 flex items-center justify-center">
-                <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+                <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="48" height="48">
               </div>
               <div class="w-14 h-14 p-1 flex items-center justify-center">
-                <img src="SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain">
+                <img src="SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain" width="48" height="48">
               </div>
             </div>
             <div class="text-[11px] font-extrabold tracking-widest text-slate-700 uppercase">PENGURUS BESAR PERKUMPULAN OBSTETRI DAN GINEKOLOGI INDONESIA (PP POGI)</div>
             <div class="text-[10px] font-bold text-[#16b3ac] uppercase tracking-wider">KOLEGIUM OBSTETRI DAN GINEKOLOGI INDONESIA</div>
-            <div class="text-[9px] text-slate-500 font-mono">Terakreditasi Kementerian Kesehatan RI - Plataran Sehat ID: EVT-USG-2026-081</div>
+            <div class="text-[11px] text-slate-500 font-mono">Terakreditasi Kementerian Kesehatan RI - Plataran Sehat ID: EVT-USG-2026-081</div>
           </div>
 
           <!-- Main Certificate Banner -->
@@ -3326,7 +3326,7 @@
           <div class="max-w-md mx-auto p-3 rounded-xl bg-emerald-50/80 border border-emerald-300 text-center space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-900">Pembobotan Satuan Kredit Profesi (SKP) Kemenkes RI:</div>
             <div class="text-lg font-black text-emerald-950 font-mono">+4.5 SKP PEMBELAJARAN</div>
-            <div class="text-[9px] text-emerald-800">Sesuai KMK No. HK.01.07/MENKES/1111/2026</div>
+            <div class="text-[11px] text-emerald-800">Sesuai KMK No. HK.01.07/MENKES/1111/2026</div>
           </div>
 
           <!-- Dual Signatures & QR -->
@@ -3355,7 +3355,7 @@
                   <rect x="36" y="35" width="28" height="30" fill="#16b3ac"/>
                 </svg>
               </div>
-              <div class="text-[8px] font-mono text-slate-400 mt-1">Scan Plataran Sehat</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-1">Scan Plataran Sehat</div>
             </div>
 
             <div class="space-y-1">
@@ -3382,13 +3382,13 @@
         <!-- POGI Branch Letterhead -->
         <div class="border-b-2 border-slate-900 pb-3 flex items-center gap-4 font-sans">
           <div class="w-16 h-16 shrink-0 p-1 flex items-center justify-center">
-            <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+            <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="48" height="48">
           </div>
           <div class="flex-1 text-center">
             <div class="text-[10px] font-bold tracking-widest text-slate-500 uppercase">PERKUMPULAN OBSTETRI DAN GINEKOLOGI INDONESIA (POGI)</div>
             <h2 class="text-base sm:text-lg font-black text-[#16b3ac] uppercase tracking-tight leading-tight">PENGURUS CABANG ${doc.province.toUpperCase()}</h2>
             <div class="text-[10px] text-slate-600 font-semibold">POKJA PENGABDIAN MASYARAKAT &amp; ONKOLOGI GINEKOLOGI KOMUNITAS</div>
-            <div class="text-[9px] text-slate-400">Sekretariat POGI Cabang ${doc.province} &bull; Email: cabang.${(doc.province || 'daerah').toLowerCase().replace(/\s+/g, '')}@pogi.or.id</div>
+            <div class="text-[11px] text-slate-400">Sekretariat POGI Cabang ${doc.province} &bull; Email: cabang.${(doc.province || 'daerah').toLowerCase().replace(/\s+/g, '')}@pogi.or.id</div>
           </div>
           <div class="w-14 h-14 shrink-0 flex items-center justify-center border border-slate-200 rounded-xl bg-slate-50">
             <span class="material-symbols-outlined text-amber-600 text-3xl">volunteer_activism</span>
@@ -3425,10 +3425,10 @@
             <table class="w-full text-left text-[11px]">
               <thead class="bg-slate-100 border-b border-slate-200 font-bold text-slate-700">
                 <tr>
-                  <th class="py-2 px-3 w-8 text-center">No</th>
-                  <th class="py-2 px-3">Uraian Bentuk Pelayanan Pengabdian</th>
-                  <th class="py-2 px-3 w-36 text-center">Capaian Peserta</th>
-                  <th class="py-2 px-3 w-28 text-right">Kredit SKP</th>
+                  <th class="py-2 px-3 w-8 text-center" scope="col">No</th>
+                  <th class="py-2 px-3" scope="col">Uraian Bentuk Pelayanan Pengabdian</th>
+                  <th class="py-2 px-3 w-36 text-center" scope="col">Capaian Peserta</th>
+                  <th class="py-2 px-3 w-28 text-right" scope="col">Kredit SKP</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 text-slate-800">
@@ -3462,23 +3462,23 @@
           <div class="mt-3">
             <div class="text-[11px] font-bold text-slate-700 mb-1.5 flex items-center justify-between">
               <span>Bukti Dokumentasi Kegiatan Lapangan (Terverifikasi):</span>
-              <span class="text-[9px] font-mono text-[#16b3ac]">Status: Lampiran Lengkap</span>
+              <span class="text-[11px] font-mono text-[#16b3ac]">Status: Lampiran Lengkap</span>
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div class="h-20 bg-slate-100 rounded-lg border border-slate-200 flex flex-col items-center justify-center p-1 text-center">
                 <span class="material-symbols-outlined text-slate-400 text-xl">photo_camera</span>
-                <span class="text-[9px] font-bold text-slate-700 mt-1">Pemeriksaan IVA Test</span>
-                <span class="text-[8px] text-slate-400">Puskesmas Binaan</span>
+                <span class="text-[11px] font-bold text-slate-700 mt-1">Pemeriksaan IVA Test</span>
+                <span class="text-[11px] text-slate-400">Puskesmas Binaan</span>
               </div>
               <div class="h-20 bg-slate-100 rounded-lg border border-slate-200 flex flex-col items-center justify-center p-1 text-center">
                 <span class="material-symbols-outlined text-slate-400 text-xl">group</span>
-                <span class="text-[9px] font-bold text-slate-700 mt-1">Sesi Penyuluhan KIA</span>
-                <span class="text-[8px] text-slate-400">100 Peserta Hadir</span>
+                <span class="text-[11px] font-bold text-slate-700 mt-1">Sesi Penyuluhan KIA</span>
+                <span class="text-[11px] text-slate-400">100 Peserta Hadir</span>
               </div>
               <div class="h-20 bg-slate-100 rounded-lg border border-slate-200 flex flex-col items-center justify-center p-1 text-center">
                 <span class="material-symbols-outlined text-slate-400 text-xl">handshake</span>
-                <span class="text-[9px] font-bold text-slate-700 mt-1">Penyerahan Bantuan</span>
-                <span class="text-[8px] text-slate-400">POGI &bull; Faskes Primer</span>
+                <span class="text-[11px] font-bold text-slate-700 mt-1">Penyerahan Bantuan</span>
+                <span class="text-[11px] text-slate-400">POGI &bull; Faskes Primer</span>
               </div>
             </div>
           </div>
@@ -3504,7 +3504,7 @@
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               Ketua POGI Cabang
             </div>
-            <div class="text-[9px] text-slate-400 font-mono">NPA: 19820411-2008-01</div>
+            <div class="text-[11px] text-slate-400 font-mono">NPA: 19820411-2008-01</div>
           </div>
 
           <div class="text-center space-y-1">
@@ -3518,7 +3518,7 @@
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               ${doc.name}
             </div>
-            <div class="text-[9px] text-slate-400 font-mono">SIP: SIP-${doc.id}-AKTIF-2026</div>
+            <div class="text-[11px] text-slate-400 font-mono">SIP: SIP-${doc.id}-AKTIF-2026</div>
           </div>
         </div>
       `;
@@ -3542,7 +3542,7 @@
             <div class="text-[10px] font-bold tracking-widest text-slate-500 uppercase">PEMERINTAH DAERAH / DIREKSI RUMAH SAKIT JEJARING</div>
             <h2 class="text-base sm:text-lg font-black text-slate-900 uppercase tracking-tight leading-tight">${doc.hospital.toUpperCase()}</h2>
             <div class="text-[10px] text-slate-600 font-medium">Bagian Tata Usaha, Kepegawaian &amp; Pelayanan Medik Rujukan</div>
-            <div class="text-[9px] text-slate-400">Pusat Rujukan Regional Pelayanan Obstetri Neonatal Emergensi Komprehensif (PONEK)</div>
+            <div class="text-[11px] text-slate-400">Pusat Rujukan Regional Pelayanan Obstetri Neonatal Emergensi Komprehensif (PONEK)</div>
           </div>
           <div class="w-14 h-14 shrink-0 flex items-center justify-center p-1 bg-slate-50 border border-slate-200 rounded-xl">
             <span class="material-symbols-outlined text-[#16b3ac] text-3xl">task</span>
@@ -3604,7 +3604,7 @@
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               ${doc.name}
             </div>
-            <div class="text-[9px] text-slate-400 font-mono">SIP: SIP-${doc.id}-AKTIF-2026</div>
+            <div class="text-[11px] text-slate-400 font-mono">SIP: SIP-${doc.id}-AKTIF-2026</div>
           </div>
 
           <div class="text-center space-y-1">
@@ -3622,7 +3622,7 @@
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               Direktur Utama Rumah Sakit
             </div>
-            <div class="text-[9px] text-slate-400 font-mono">NIP: 196905141996031001</div>
+            <div class="text-[11px] text-slate-400 font-mono">NIP: 196905141996031001</div>
           </div>
         </div>
       `;
@@ -3634,16 +3634,16 @@
         <!-- Generic Official Certificate / Letter -->
         <div class="border-b-2 border-slate-900 pb-3 flex items-center gap-4 font-sans">
           <div class="w-16 h-16 shrink-0 p-1 flex items-center justify-center">
-            <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+            <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="48" height="48">
           </div>
           <div class="flex-1 text-center">
             <div class="text-[10px] font-bold tracking-widest text-slate-500 uppercase">PENGURUS BESAR PERKUMPULAN OBSTETRI DAN GINEKOLOGI INDONESIA</div>
             <h2 class="text-base sm:text-lg font-black text-[#16b3ac] uppercase tracking-tight leading-tight">PERKUMPULAN OBSTETRI DAN GINEKOLOGI INDONESIA (POGI)</h2>
             <div class="text-[10px] text-slate-600 font-medium">INDONESIAN SOCIETY OF OBSTETRICS AND GYNECOLOGY</div>
-            <div class="text-[9px] text-slate-400">Kompleks Perkantoran PP POGI, Jl. Kramat Sentiong No. 49, Jakarta Pusat 10450</div>
+            <div class="text-[11px] text-slate-400">Kompleks Perkantoran PP POGI, Jl. Kramat Sentiong No. 49, Jakarta Pusat 10450</div>
           </div>
           <div class="w-16 h-16 shrink-0 p-1 flex items-center justify-center">
-            <img src="SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain">
+            <img src="SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain" width="48" height="48">
           </div>
         </div>
         <div class="border-t border-slate-900 -mt-2 mb-4"></div>
@@ -3672,10 +3672,10 @@
             <table class="w-full text-left text-[11px]">
               <thead class="bg-slate-100 border-b border-slate-200 font-bold text-slate-700">
                 <tr>
-                  <th class="py-2 px-3 w-8 text-center">No</th>
-                  <th class="py-2 px-3">Uraian Status Dokumen</th>
-                  <th class="py-2 px-3 w-32">Kategori Ranah</th>
-                  <th class="py-2 px-3 w-28 text-right">Hasil Audit</th>
+                  <th class="py-2 px-3 w-8 text-center" scope="col">No</th>
+                  <th class="py-2 px-3" scope="col">Uraian Status Dokumen</th>
+                  <th class="py-2 px-3 w-32" scope="col">Kategori Ranah</th>
+                  <th class="py-2 px-3 w-28 text-right" scope="col">Hasil Audit</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 text-slate-800">
@@ -4045,7 +4045,7 @@
           closeDoctorConsentPreviewModal();
         }
       } catch (err) {
-        if (typeof showToast === 'function') showToast(err.message || 'Terjadi kesalahan saat memverifikasi.', 'error');
+        if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Terjadi kesalahan saat memverifikasi data. Silakan coba lagi.'), 'warning');
       } finally {
         if (btnOk) btnOk.disabled = false;
         if (btnRev) btnRev.disabled = false;

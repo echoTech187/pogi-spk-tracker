@@ -40,14 +40,14 @@
         <table class="w-full text-left text-xs whitespace-nowrap">
           <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
             <tr>
-              <th class="py-3 px-4 w-12 text-center">#</th>
-              <th class="py-3 px-4">Nama Provinsi / Cabang POGI</th>
-              <th class="py-3 px-4 text-center">Jumlah Dokter</th>
-              <th class="py-3 px-4 text-center">Complete</th>
-              <th class="py-3 px-4 text-center">Incomplete</th>
-              <th class="py-3 px-4 w-48">Progress Kepatuhan</th>
-              <th class="py-3 px-4 text-center">Status</th>
-              <th class="py-3 px-4 text-center">Aksi</th>
+              <th class="py-3 px-4 w-12 text-center" scope="col">#</th>
+              <th class="py-3 px-4" scope="col">Nama Provinsi / Cabang POGI</th>
+              <th class="py-3 px-4 text-center" scope="col">Jumlah Dokter</th>
+              <th class="py-3 px-4 text-center" scope="col">Complete</th>
+              <th class="py-3 px-4 text-center" scope="col">Incomplete</th>
+              <th class="py-3 px-4 w-48" scope="col">Progress Kepatuhan</th>
+              <th class="py-3 px-4 text-center" scope="col">Status</th>
+              <th class="py-3 px-4 text-center" scope="col">Aksi</th>
             </tr>
           </thead>
           <tbody id="provincesTableBody" class="divide-y divide-slate-100 font-medium">
@@ -336,15 +336,15 @@
                 <!-- Stats Grid -->
                 <div class="grid grid-cols-3 gap-2 text-center text-xs">
                   <div class="p-2 rounded-xl bg-slate-50 border border-slate-100/80">
-                    <div class="text-[9px] text-slate-400 font-bold uppercase tracking-tight truncate">Total Dokter</div>
+                    <div class="text-[11px] text-slate-400 font-bold uppercase tracking-tight truncate">Total Dokter</div>
                     <div class="font-black text-slate-900 text-sm mt-0.5">${p.doctors}</div>
                   </div>
                   <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-100/90">
-                    <div class="text-[9px] text-emerald-800 font-bold uppercase tracking-tight truncate">Complete</div>
+                    <div class="text-[11px] text-emerald-800 font-bold uppercase tracking-tight truncate">Complete</div>
                     <div class="font-black text-emerald-700 text-sm mt-0.5">${p.complete}</div>
                   </div>
                   <div class="p-2 rounded-xl bg-slate-50 border border-slate-100/80">
-                    <div class="text-[9px] text-slate-400 font-bold uppercase tracking-tight truncate">Incomplete</div>
+                    <div class="text-[11px] text-slate-400 font-bold uppercase tracking-tight truncate">Incomplete</div>
                     <div class="font-black ${p.incomplete > 0 ? 'text-amber-600' : 'text-slate-400'} text-sm mt-0.5">${p.incomplete}</div>
                   </div>
                 </div>

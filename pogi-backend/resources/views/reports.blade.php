@@ -227,7 +227,7 @@
   <!-- MODAL POPUP 1: PILIHAN BULAN (PERSIS BPJS DI CHAT WHATSAPP)               -->
   <!-- ========================================================================= -->
   <div id="monthPickerModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden transition-opacity">
+    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden transition-opacity" role="dialog" aria-modal="true">
     <div
       class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-md h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col overflow-hidden animate-scale-in relative z-10">
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20">
@@ -241,7 +241,7 @@
           </div>
         </div>
         <button type="button" onclick="toggleMonthPickerModal(false)"
-          class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+          class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -299,7 +299,7 @@
   <!-- MODAL POPUP 2: ARSIP FLASHBACK DOKUMEN (DIRAPIKAN TOTAL - MAX-W-5XL)      -->
   <!-- ========================================================================= -->
   <div id="archiveModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden transition-opacity">
+    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden transition-opacity" role="dialog" aria-modal="true">
     <div
       class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col overflow-hidden animate-scale-in relative z-10">
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20">
@@ -313,7 +313,7 @@
           </div>
         </div>
         <button type="button" onclick="openArchiveModal(false)"
-          class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+          class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -323,11 +323,11 @@
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50/80 border-b border-slate-200/80 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
-                <th class="py-3 px-4 w-44">Periode Bulan</th>
-                <th class="py-3 px-4 w-36">Tanggal Cutoff</th>
-                <th class="py-3 px-4 w-48">Terakhir Update Admin</th>
-                <th class="py-3 px-4 w-36 text-center">Status File</th>
-                <th class="py-3 px-4 w-72 text-right">Aksi Laporan (Pilihan Format)</th>
+                <th class="py-3 px-4 w-44" scope="col">Periode Bulan</th>
+                <th class="py-3 px-4 w-36" scope="col">Tanggal Cutoff</th>
+                <th class="py-3 px-4 w-48" scope="col">Terakhir Update Admin</th>
+                <th class="py-3 px-4 w-36 text-center" scope="col">Status File</th>
+                <th class="py-3 px-4 w-72 text-right" scope="col">Aksi Laporan (Pilihan Format)</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">

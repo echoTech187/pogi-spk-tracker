@@ -220,12 +220,12 @@
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500">
             <tr>
-              <th class="py-3 px-4">Permohonan</th>
-              <th class="py-3 px-4">Dokter &amp; Cabang / Faskes</th>
-              <th class="py-3 px-4">Kesiapan 160 SKP</th>
-              <th class="py-3 px-4">Tahap Saat Ini</th>
-              <th class="py-3 px-4">Dokumen &amp; Nomor Resmi</th>
-              <th class="py-3 px-4 text-right">Aksi</th>
+              <th class="py-3 px-4" scope="col">Permohonan</th>
+              <th class="py-3 px-4" scope="col">Dokter &amp; Cabang / Faskes</th>
+              <th class="py-3 px-4" scope="col">Kesiapan 160 SKP</th>
+              <th class="py-3 px-4" scope="col">Tahap Saat Ini</th>
+              <th class="py-3 px-4" scope="col">Dokumen &amp; Nomor Resmi</th>
+              <th class="py-3 px-4 text-right" scope="col">Aksi</th>
             </tr>
           </thead>
           <tbody id="sipTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -246,12 +246,12 @@
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500">
             <tr>
-              <th class="py-3 px-4">Dokter Sp.OG</th>
-              <th class="py-3 px-4">Cabang &amp; Faskes Utama</th>
-              <th class="py-3 px-4">Nomor SIP Terakhir</th>
-              <th class="py-3 px-4">Masa Berlaku</th>
-              <th class="py-3 px-4">Status SKP</th>
-              <th class="py-3 px-4 text-right">Tindak Lanjut</th>
+              <th class="py-3 px-4" scope="col">Dokter Sp.OG</th>
+              <th class="py-3 px-4" scope="col">Cabang &amp; Faskes Utama</th>
+              <th class="py-3 px-4" scope="col">Nomor SIP Terakhir</th>
+              <th class="py-3 px-4" scope="col">Masa Berlaku</th>
+              <th class="py-3 px-4" scope="col">Status SKP</th>
+              <th class="py-3 px-4 text-right" scope="col">Tindak Lanjut</th>
             </tr>
           </thead>
           <tbody id="priorityTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -263,14 +263,14 @@
 </div>
 
 <!-- MODAL 1: AJUKAN PENGURUSAN SIP -->
-<div id="createSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="createSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true">
   <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden">
     <div class="p-5 border-b border-slate-100 flex items-center justify-between">
       <div>
         <h3 class="font-black text-sm text-slate-900">Ajukan Pengurusan SIP Baru / Perpanjangan</h3>
         <p class="text-[11px] text-slate-500">Permohonan tercatat langsung ke database &amp; audit trail POGI</p>
       </div>
-      <button type="button" onclick="closeCreateSipModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+      <button type="button" onclick="closeCreateSipModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>
@@ -317,14 +317,14 @@
 </div>
 
 <!-- MODAL 2: PROSES & PERBARUI TAHAP SIP -->
-<div id="advanceSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="advanceSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true">
   <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden">
     <div class="p-5 border-b border-slate-100 flex items-center justify-between">
       <div>
         <h3 id="advanceModalTitle" class="font-black text-sm text-slate-900">Perbarui Tahap Pengurusan SIP</h3>
         <p id="advanceModalSubtitle" class="text-[11px] text-slate-500">Kode &amp; Dokter</p>
       </div>
-      <button type="button" onclick="closeAdvanceSipModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+      <button type="button" onclick="closeAdvanceSipModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>
@@ -613,12 +613,12 @@ async function submitCreateSip(e) {
     });
     const data = await res.json();
     if (!res.ok || !data.success) {
-      alert(data.message || 'Gagal menyimpan pengajuan SIP.');
+      showToast(data.message || 'Gagal menyimpan pengajuan SIP. Periksa isian lalu coba lagi.', 'warning');
       return;
     }
     window.location.reload();
   } catch (err) {
-    alert('Terjadi kesalahan koneksi saat menyimpan pengajuan SIP.');
+    showToast('Terjadi kendala koneksi saat menyimpan pengajuan SIP. Silakan coba lagi.', 'warning');
   } finally {
     btn.disabled = false;
   }
@@ -681,12 +681,12 @@ async function submitAdvanceSip(e) {
     });
     const data = await res.json();
     if (!res.ok || !data.success) {
-      alert(data.message || 'Gagal memperbarui tahap pengurusan SIP.');
+      showToast(data.message || 'Gagal memperbarui tahap pengurusan SIP.', 'warning');
       return;
     }
     window.location.reload();
   } catch (err) {
-    alert('Terjadi kesalahan koneksi saat memperbarui tahap SIP.');
+    showToast('Terjadi kendala koneksi saat memperbarui tahap SIP. Silakan coba lagi.', 'warning');
   } finally {
     btn.disabled = false;
   }

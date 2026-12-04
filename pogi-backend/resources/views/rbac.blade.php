@@ -134,7 +134,7 @@
 
 @section('modals')
   <!-- Modal 1: Tambah / Edit Peran Kustom -->
-  <div id="rbacRoleModal" onclick="if(event.target.id === 'rbacRoleModal') closeRbacRoleModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="rbacRoleModal" onclick="if(event.target.id === 'rbacRoleModal') closeRbacRoleModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-lg w-full flex flex-col shadow-2xl overflow-hidden animate-scale-in">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
@@ -146,7 +146,7 @@
             <p class="text-[11px] text-slate-500">Peran dapat langsung ditugaskan ke user dan diatur tombol/menunya.</p>
           </div>
         </div>
-        <button type="button" onclick="closeRbacRoleModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+        <button type="button" onclick="closeRbacRoleModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -199,7 +199,7 @@
   </div>
 
   <!-- Modal 2: Tambah / Edit Aturan UI / Tombol Kustom -->
-  <div id="rbacPermissionModal" onclick="if(event.target.id === 'rbacPermissionModal') closeRbacPermissionModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="rbacPermissionModal" onclick="if(event.target.id === 'rbacPermissionModal') closeRbacPermissionModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-xl w-full flex flex-col shadow-2xl overflow-hidden animate-scale-in">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
@@ -211,7 +211,7 @@
             <p class="text-[11px] text-slate-500">Kontrol tombol/elemen lewat atribut data-rbac atau selector CSS apa pun.</p>
           </div>
         </div>
-        <button type="button" onclick="closeRbacPermissionModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+        <button type="button" onclick="closeRbacPermissionModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -277,11 +277,11 @@
   </div>
 
   <!-- Modal 3: Salin Preset Peran -->
-  <div id="rbacCopyPresetModal" onclick="if(event.target.id === 'rbacCopyPresetModal') closeRbacCopyPresetModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+  <div id="rbacCopyPresetModal" onclick="if(event.target.id === 'rbacCopyPresetModal') closeRbacCopyPresetModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-slate-900 text-sm">Salin Hak Akses Ke <span id="copyTargetRoleLabel" class="text-[#16b3ac]"></span></h3>
-        <button type="button" onclick="closeRbacCopyPresetModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><span class="material-symbols-outlined">close</span></button>
+        <button type="button" onclick="closeRbacCopyPresetModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
       </div>
       <div class="text-xs space-y-2">
         <label class="block font-bold text-slate-700">Pilih Peran Sumber Wewenang:</label>
@@ -426,10 +426,10 @@
       const usersOnRole = Number((RBAC_STATE.userCounts && RBAC_STATE.userCounts[role.code]) || 0);
 
       const lockTag = role.is_locked_full
-        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[9px] font-black"><span class="material-symbols-outlined text-[11px]">lock</span>PENUH</span>`
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black"><span class="material-symbols-outlined text-[11px]">lock</span>PENUH</span>`
         : (role.is_system
-            ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-bold">SISTEM</span>`
-            : `<span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#0f8b85] border border-teal-200 text-[9px] font-bold">KUSTOM</span>`);
+            ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">SISTEM</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#0f8b85] border border-teal-200 text-[11px] font-bold">KUSTOM</span>`);
 
       const presetActions = role.is_locked_full
         ? `<div class="text-[10px] text-purple-700 font-semibold flex items-center gap-1 pt-1"><span class="material-symbols-outlined text-[13px]">verified_user</span>Akses Penuh Permanen (Fail-Safe)</div>`
@@ -460,7 +460,7 @@
                 <span class="text-slate-800 font-mono">${enabledCount}/${totalPerms} (${pct}%)</span>
               </div>
               <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                <div class="h-full rounded-full ${palette.bar} transition-all duration-300" style="width: ${pct}%"></div>
+                <div class="h-full rounded-full ${palette.bar} transition-[transform,box-shadow,border-color,background-color,color] duration-300" style="width: ${pct}%"></div>
               </div>
             </div>
           </div>
@@ -481,7 +481,7 @@
           ${allowed ? 'checked' : ''}
           ${disabled ? 'disabled' : ''}
           onchange="toggleRbacPermission('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(perm.key)}', this.checked)" />
-        <div class="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-[#16b3ac] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4 shadow-inner"></div>
+        <div class="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-[#16b3ac] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-[transform,box-shadow,border-color,background-color,color] peer-checked:after:translate-x-4 shadow-inner"></div>
       </label>
     `;
   }
@@ -526,11 +526,11 @@
     if (thead) {
       thead.innerHTML = `
         <tr>
-          <th class="py-3 px-4 font-extrabold uppercase text-[10px] tracking-wider min-w-[290px]">Aturan Hak Akses / Elemen UI</th>
+          <th class="py-3 px-4 font-extrabold uppercase text-[10px] tracking-wider min-w-[290px]" scope="col">Aturan Hak Akses / Elemen UI</th>
           ${visibleRoles.map(r => {
             const palette = ROLE_COLOR_CLASSES[r.color] || ROLE_COLOR_CLASSES.teal;
             return `
-              <th class="py-3 px-3 text-center min-w-[115px]">
+              <th class="py-3 px-3 text-center min-w-[115px]" scope="col">
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${palette.badge}">
                   ${r.is_locked_full ? '<span class="material-symbols-outlined text-[12px]">lock</span>' : ''}
                   <span>${escapeRbacHtml(r.code)}</span>
@@ -592,7 +592,7 @@
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0 space-y-1">
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="px-1.5 py-0.5 rounded border text-[9px] font-black tracking-wide ${typeClass}">${escapeRbacHtml(p.type)}</span>
+                        <span class="px-1.5 py-0.5 rounded border text-[11px] font-black tracking-wide ${typeClass}">${escapeRbacHtml(p.type)}</span>
                         <span class="font-bold text-slate-900 text-xs">${escapeRbacHtml(p.label)}</span>
                       </div>
                       <div class="text-[10px] font-mono text-slate-500 flex flex-wrap items-center gap-2">
@@ -639,12 +639,12 @@
                       <div class="flex items-start justify-between gap-2">
                         <div>
                           <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="px-1.5 py-0.5 rounded border text-[9px] font-black ${typeClass}">${escapeRbacHtml(p.type)}</span>
+                            <span class="px-1.5 py-0.5 rounded border text-[11px] font-black ${typeClass}">${escapeRbacHtml(p.type)}</span>
                             <span class="font-bold text-slate-900 text-xs">${escapeRbacHtml(p.label)}</span>
                           </div>
                           <div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeRbacHtml(p.key)}</div>
                         </div>
-                        <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 text-slate-400 hover:text-[#16b3ac]"><span class="material-symbols-outlined text-base">edit</span></button>
+                        <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 text-slate-400 hover:text-[#16b3ac]" aria-label="Ubah"><span class="material-symbols-outlined text-base">edit</span></button>
                       </div>
                       <div class="grid grid-cols-2 gap-2 pt-1">
                         ${visibleRoles.map(r => `
@@ -754,8 +754,15 @@
       COPY_FROM: 'Salin dari ' + (sourceRole || ''),
       RESET_DEFAULT: 'Default Sistem'
     };
-    if (preset !== 'COPY_FROM' && !confirm(`Terapkan preset "${labelMap[preset] || preset}" untuk peran ${roleCode}?`)) {
-      return;
+    if (preset !== 'COPY_FROM') {
+      const ok = await window.pogiConfirm({
+        title: 'Terapkan Preset Hak Akses?',
+        message: `Seluruh aturan peran ${roleCode} akan diubah ke preset "${labelMap[preset] || preset}".`,
+        confirmText: 'Terapkan Preset',
+        cancelText: 'Batal',
+        danger: false,
+      });
+      if (!ok) return;
     }
 
     try {
@@ -804,7 +811,14 @@
   }
 
   async function confirmResetAllRbac() {
-    if (!confirm('Kembalikan seluruh Matriks RBAC untuk semua peran sistem ke konfigurasi standar resmi POGI? Perubahan manual sebelumnya akan di-reset.')) {
+    const ok = await window.pogiConfirm({
+      title: 'Reset Seluruh Matriks RBAC?',
+      message: 'Seluruh Matriks RBAC untuk semua peran sistem akan dikembalikan ke standar resmi POGI. Perubahan manual sebelumnya akan ditimpa.',
+      confirmText: 'Reset Matriks RBAC',
+      cancelText: 'Batal',
+      danger: true,
+    });
+    if (!ok) {
       return;
     }
     try {
@@ -899,7 +913,14 @@
   }
 
   async function deleteCustomRbacRole(code, name) {
-    if (!confirm(`Hapus peran kustom "${name}" (${code})? Pastikan tidak ada user aktif pada peran ini.`)) return;
+    const ok = await window.pogiConfirm({
+      title: `Hapus Peran "${name}"?`,
+      message: `Peran kustom "${name}" (${code}) akan dihapus permanen. Pastikan tidak ada pengguna aktif pada peran ini.`,
+      confirmText: 'Hapus Peran',
+      cancelText: 'Batal',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/rbac/roles/${encodeURIComponent(code)}`, {
         method: 'DELETE',
@@ -1026,7 +1047,14 @@
   }
 
   async function deleteCustomRbacPermission(id, label) {
-    if (!confirm(`Hapus aturan kustom "${label}"?`)) return;
+    const ok = await window.pogiConfirm({
+      title: 'Hapus Aturan RBAC Kustom?',
+      message: `Aturan kustom "${label}" akan dihapus permanen dari katalog RBAC.`,
+      confirmText: 'Hapus Aturan',
+      cancelText: 'Batal',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/rbac/permissions/${encodeURIComponent(id)}`, {
         method: 'DELETE',

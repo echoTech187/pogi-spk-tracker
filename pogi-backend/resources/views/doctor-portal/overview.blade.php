@@ -121,7 +121,7 @@
     </div>
 
     <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
-      <div class="h-full rounded-full transition-all duration-500 {{ $metrics['overall_pct'] >= 85 ? 'bg-emerald-500' : ($metrics['overall_pct'] >= 50 ? 'bg-amber-500' : 'bg-[#16b3ac]') }}"
+      <div class="h-full rounded-full transition-[transform,box-shadow,border-color,background-color,color] duration-500 {{ $metrics['overall_pct'] >= 85 ? 'bg-emerald-500' : ($metrics['overall_pct'] >= 50 ? 'bg-amber-500' : 'bg-[#16b3ac]') }}"
         style="width: {{ $metrics['overall_pct'] }}%"></div>
     </div>
 
@@ -166,7 +166,7 @@
           <div class="p-2.5 rounded-2xl border {{ $yr['state'] === 'CURRENT' ? 'border-[#16b3ac] bg-teal-50/70 ring-1 ring-[#16b3ac]' : 'border-slate-200 bg-slate-50/60' }} text-center space-y-1">
             <span class="text-[10px] font-black {{ $yr['state'] === 'CURRENT' ? 'text-[#0f8b85]' : 'text-slate-500' }} block">Thn {{ $yr['year'] }}</span>
             <span class="text-sm font-black text-slate-900 block">{{ (int) $yr['target'] }}</span>
-            <span class="text-[9px] font-bold text-slate-400 block">SKP</span>
+            <span class="text-[11px] font-bold text-slate-400 block">SKP</span>
           </div>
         @endforeach
       </div>

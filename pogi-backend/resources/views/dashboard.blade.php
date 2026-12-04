@@ -71,7 +71,7 @@
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Doctors</span>
                 <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Total dokter aktif dalam wilayah pemantauan">info</span>
               </div>
-              <div class="neu-icon-well w-9 h-9 rounded-xl text-slate-700 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:text-[#16b3ac] transition-all">
+              <div class="neu-icon-well w-9 h-9 rounded-xl text-slate-700 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:text-[#16b3ac] transition-[transform,box-shadow,border-color,background-color,color]">
                 <span class="material-symbols-outlined text-[18px]">group</span>
               </div>
             </div>
@@ -106,7 +106,7 @@
             <div>
               <div id="metricAvgProgress" class="text-2xl sm:text-3xl font-black text-emerald-800 tracking-tight">{{ $summary->avgProgressPct }}%</div>
               <div class="neu-inset w-full rounded-full h-2 mt-2 overflow-hidden p-0.5">
-                <div id="metricAvgProgressBar" class="bg-[#16b3ac] h-1 rounded-full transition-all duration-500" style="width: {{ min(100, $summary->avgProgressPct) }}%"></div>
+                <div id="metricAvgProgressBar" class="bg-[#16b3ac] h-1 rounded-full transition-[transform,box-shadow,border-color,background-color,color] duration-500" style="width: {{ min(100, $summary->avgProgressPct) }}%"></div>
               </div>
               <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-500 group-hover:text-[#16b3ac] transition gap-1">
                 <span>Rata-rata {{ number_format($summary->avgTotalSkp, 1, ',', '.') }} / {{ (int) $summary->targetTotal }} SKP</span>
@@ -483,7 +483,7 @@
 
 @section('modals')
   <!-- Modal Follow-Up Massal (Terhubung ke MySQL Live - Full Viewport Overlay z-[9999]) -->
-  <div id="fuModal" onclick="if(event.target.id === 'fuModal') closeFollowUpModal()" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="fuModal" onclick="if(event.target.id === 'fuModal') closeFollowUpModal()" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="bg-white rounded-none sm:rounded-3xl max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -496,7 +496,7 @@
             <p class="text-xs text-slate-500">Pengiriman pengingat langsung via WhatsApp Web/App &amp; pencatatan riwayat sistem</p>
           </div>
         </div>
-        <button type="button" onclick="closeFollowUpModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+        <button type="button" onclick="closeFollowUpModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -562,7 +562,7 @@
   </div>
 
   <!-- MODAL DRILL-DOWN AKUNTABILITAS 4 KARTU METRIK UTAMA -->
-  <div id="kpiDrilldownModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="kpiDrilldownModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs" role="dialog" aria-modal="true">
     <div class="w-full sm:max-w-3xl bg-white sm:rounded-3xl rounded-t-3xl border border-slate-200/90 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <!-- Sticky Header -->
       <div class="p-4 sm:p-5 px-5 sm:px-6 border-b border-slate-100 flex items-start justify-between gap-3 bg-white shrink-0">
@@ -575,7 +575,7 @@
             <p id="kpiModalSubtitle" class="text-[11px] text-slate-500 mt-0.5">Pembuktian metrik langsung dari database live</p>
           </div>
         </div>
-        <button type="button" onclick="closeKpiDrilldownModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+        <button type="button" onclick="closeKpiDrilldownModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -595,7 +595,7 @@
   </div>
 
   <!-- MODAL MASTER-DETAIL PROVINSI -> RUMAH SAKIT & DOKTER -->
-  <div id="provinceHospitalsModal" onclick="if(event.target.id === 'provinceHospitalsModal') closeProvinceHospitalsModal()" class="fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="provinceHospitalsModal" onclick="if(event.target.id === 'provinceHospitalsModal') closeProvinceHospitalsModal()" class="fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[30px] max-w-6xl w-full h-full sm:h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-white/90 animate-scale-in">
       <!-- Sticky Top Header -->
       <div class="px-5 py-4 bg-white/65 backdrop-blur-md border-b border-white/80 flex items-center justify-between gap-3 shrink-0">
@@ -814,13 +814,13 @@
           const completeText = stat ? `${stat.complete} / ${stat.doctors} Selesai (${stat.completionRate.toFixed(0)}%)` : '0%';
           const incompleteCount = stat ? stat.incomplete : 0;
 
-          let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-red-900/90 text-red-200 border border-red-500/50">● Sangat Kurang</span>';
+          let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-red-900/90 text-red-200 border border-red-500/50">● Sangat Kurang</span>';
           if (!stat || stat.doctors === 0) {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-800 text-slate-300 border border-slate-600">0 Dokter</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-600">0 Dokter</span>';
           } else if (stat.completionRate >= 85) {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-900/90 text-emerald-200 border border-emerald-500/50">● Terpenuhi</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-900/90 text-emerald-200 border border-emerald-500/50">● Terpenuhi</span>';
           } else if (stat.completionRate >= 50) {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-900/90 text-amber-200 border border-amber-500/50">● Hampir Memenuhi</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-900/90 text-amber-200 border border-amber-500/50">● Hampir Memenuhi</span>';
           }
 
           layer.bindTooltip(`
@@ -1275,11 +1275,11 @@
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
                 <tr>
-                  <th class="py-2 px-3">Dokter Sp.OG &amp; Cabang</th>
-                  <th class="py-2 px-2 text-right">Pemb.</th>
-                  <th class="py-2 px-2 text-right">Pel.</th>
-                  <th class="py-2 px-2 text-right">Peng.</th>
-                  <th class="py-2 px-3 text-right">Total</th>
+                  <th class="py-2 px-3" scope="col">Dokter Sp.OG &amp; Cabang</th>
+                  <th class="py-2 px-2 text-right" scope="col">Pemb.</th>
+                  <th class="py-2 px-2 text-right" scope="col">Pel.</th>
+                  <th class="py-2 px-2 text-right" scope="col">Peng.</th>
+                  <th class="py-2 px-3 text-right" scope="col">Total</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
@@ -1342,9 +1342,9 @@
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
                 <tr>
-                  <th class="py-2 px-3">Dokter (Urut Prioritas)</th>
-                  <th class="py-2 px-2 text-right">Capaian</th>
-                  <th class="py-2 px-3">Kekurangan / Status Verifikasi</th>
+                  <th class="py-2 px-3" scope="col">Dokter (Urut Prioritas)</th>
+                  <th class="py-2 px-2 text-right" scope="col">Capaian</th>
+                  <th class="py-2 px-3" scope="col">Kekurangan / Status Verifikasi</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
@@ -1444,7 +1444,7 @@
         selectProvinceHospital(ACTIVE_PROVINCE_MODAL_STATE.selectedId);
       } catch (err) {
         if (loadingEl) loadingEl.classList.add('hidden');
-        if (typeof showToast === 'function') showToast(err.message || 'Gagal memuat detail provinsi.', 'error');
+        if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal memuat detail provinsi. Silakan coba lagi.'), 'warning');
         closeProvinceHospitalsModal();
       }
     }

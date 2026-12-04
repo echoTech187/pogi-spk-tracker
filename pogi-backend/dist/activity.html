@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="Vdtw14pulikH7efuA1I1o9HKyAayF8rDCzW2GVAg">
+  <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
+  <meta name="csrf-token" content="8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54">
   <title>POGI SKP Tracker - Log Aktivitas &amp; Jejak Audit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS & CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <!-- jQuery & Select2 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-  <!-- SheetJS (Excel XLSX Import & Export) -->
-  <script src="/js/vendor/xlsx.full.min.js"></script>
-  <script>
-    if (typeof XLSX === 'undefined') {
-      document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');
-    }
-  </script>
+  <!-- SheetJS (Excel XLSX Import & Export - deferred agar tidak render-blocking) -->
+  <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles -->
   <link rel="stylesheet" href="/css/style.css">
@@ -45,7 +45,7 @@
       align-items: center !important;
       padding: 0 4px !important;
       outline: none !important;
-      transition: all 0.15s ease-in-out !important;
+      transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out !important;
       box-sizing: border-box !important;
     }
     .select2-container--default .select2-selection--single .select2-selection__rendered {
@@ -265,30 +265,50 @@
       position: relative;
       overflow: hidden;
     }
+    /* Unifikasi Glassmorphic-Neumorphic ke seluruh kartu utama di semua halaman */
+    main .bg-white.rounded-2xl,
+    main .bg-white.rounded-3xl {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(238, 244, 250, 0.88)) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(255, 255, 255, 0.88) !important;
+      box-shadow:
+        0 10px 26px -10px rgba(15, 23, 42, 0.06),
+        7px 7px 18px rgba(148, 163, 184, 0.16),
+        -7px -7px 18px rgba(255, 255, 255, 0.92);
+    }
+    /* Peningkatan rasio kontras WCAG AA untuk teks sekunder di atas kanvas #ebf1f6 */
+    main .text-slate-400 {
+      color: #64748b !important;
+    }
   </style>
   </head>
-<body class="h-full bg-[#f4f7f6] text-slate-800 antialiased font-sans">
+<body class="h-full bg-[#ebf1f6] text-slate-800 antialiased font-sans">
+  <!-- Skip to main content (WCAG 2.4.1 / a11y-skip-link-heading-order) -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10001] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#0d9488] focus:text-white focus:font-extrabold focus:text-xs focus:shadow-xl">
+    Lewati ke konten utama
+  </a>
   <!-- Mobile Backdrop Overlay -->
-  <div id="sidebarOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden pointer-events-none transition-opacity lg:hidden"></div>
+  <div id="sidebarOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-40 hidden pointer-events-none transition-opacity lg:hidden"></div>
 
   <div class="flex h-screen overflow-hidden">
     <!-- APP SIDEBAR -->
-    <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white border-r border-slate-200/90 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-none">
+    <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white/75 backdrop-blur-xl border-r border-white/85 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-[6px_0_24px_rgba(148,163,184,0.12)]">
   <!-- Top Brand Header -->
-  <div class="px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+  <div class="px-4 py-4 border-b border-white/80 flex items-center justify-between gap-2">
     <a href="/dashboard" class="flex items-center gap-2.5 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-xs shrink-0">
-        <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+      <div class="neu-icon-well w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
+        <img src="/logo.png" alt="Logo POGI" width="32" height="32" class="w-full h-full object-contain">
       </div>
       <div class="min-w-0">
-        <div class="font-black text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
-        <div class="text-[9px] text-slate-500 font-bold leading-tight mt-1 truncate">
+        <div class="font-extrabold text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
+        <div class="text-[11px] text-slate-600 font-bold leading-tight mt-1 truncate">
           PP POGI • Standar 160 SKP
         </div>
       </div>
     </a>
-    <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" aria-label="Tutup Menu">
-      <span class="material-symbols-outlined text-xl">close</span>
+    <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 text-slate-500 hover:text-slate-800 hover:bg-white/80 rounded-xl transition-colors cursor-pointer" aria-label="Tutup Menu">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
     </button>
   </div>
 
@@ -416,14 +436,14 @@
     <!-- Center: Global Search Input (B2B) atau Identitas Portal B2C Dokter -->
           <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-2 sm:mx-4">
         <div class="relative flex items-center">
-          <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg pointer-events-none">search</span>
-          <input type="text" id="topGlobalSearchInput" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, RS/Faskes, cabang POGI, STR, atau SIP..." class="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-[#16b3ac] rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none transition shadow-2xs">
-          <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer">
-            <span class="material-symbols-outlined text-sm">close</span>
+          <span class="material-symbols-outlined absolute left-3 text-slate-500 text-lg pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" id="topGlobalSearchInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="topSearchResultsDropdown" aria-label="Pencarian cepat dokter, rumah sakit, cabang POGI, STR, atau SIP" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, RS/Faskes, cabang POGI, STR, atau SIP..." class="neu-inset w-full pl-9 pr-9 py-2 rounded-2xl text-base sm:text-xs font-semibold text-slate-800 placeholder-slate-500 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition-colors">
+          <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" aria-label="Hapus pencarian" title="Hapus pencarian" class="hidden absolute right-2.5 text-slate-500 hover:text-slate-700 p-1 cursor-pointer">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
           </button>
         </div>
         <!-- Dropdown Live Search Results -->
-        <div id="topSearchResultsDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-96 overflow-y-auto">
+        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/90 py-2 z-50 max-h-96 overflow-y-auto">
         </div>
       </div>
     
@@ -454,7 +474,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[9px] text-slate-400 mt-1 font-mono">20 jam yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">12 menit yang lalu</div>
                 </div>
               </div>
             </div>
@@ -481,7 +501,7 @@
             <div class="min-w-0">
               <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Dian Imas</div>
               <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">Super Admin Sistem</div>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[9px] font-bold mt-1">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold mt-1">
                 <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
               </span>
             </div>
@@ -509,7 +529,7 @@
 </header>
 
       <!-- Main Body Scrollable View -->
-      <main class="flex-1 overflow-y-auto bg-white  p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in">
+      <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in focus:outline-none">
           <!-- Main Body -->
   <main class="flex-1 overflow-y-auto bg-white  space-y-6 page-fade-in pb-8">
 
@@ -573,7 +593,7 @@
           </div>
         </div>
         <div class="mt-3">
-          <div id="metric-total-logs" class="text-2.5xl sm:text-3xl font-black text-slate-900 tracking-tight">23</div>
+          <div id="metric-total-logs" class="text-2.5xl sm:text-3xl font-black text-slate-900 tracking-tight">24</div>
           <div class="mt-1.5">
             <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-600 text-[10px] font-bold">
               <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
@@ -592,7 +612,7 @@
           </div>
         </div>
         <div class="mt-3">
-          <div id="metric-today-actions" class="text-2.5xl sm:text-3xl font-black text-sky-700 tracking-tight">2</div>
+          <div id="metric-today-actions" class="text-2.5xl sm:text-3xl font-black text-sky-700 tracking-tight">3</div>
           <div class="mt-1.5">
             <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200/70 text-sky-700 text-[10px] font-bold">
               <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
@@ -611,7 +631,7 @@
           </div>
         </div>
         <div class="mt-3">
-          <div id="metric-security-actions" class="text-2.5xl sm:text-3xl font-black text-indigo-700 tracking-tight">12</div>
+          <div id="metric-security-actions" class="text-2.5xl sm:text-3xl font-black text-indigo-700 tracking-tight">13</div>
           <div class="mt-1.5">
             <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/70 text-indigo-700 text-[10px] font-bold">
               <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
@@ -677,7 +697,7 @@
           <div class="w-full lg:w-80 relative flex items-center">
             <span class="material-symbols-outlined text-slate-400 text-lg absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
             <input type="text" id="searchActivityInput" onkeyup="filterActivities()" placeholder="Cari aksi, aktor, atau rincian..." class="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/20 focus:border-[#16b3ac] transition" />
-            <button type="button" id="clearSearchBtn" onclick="clearActivitySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm">
+            <button type="button" id="clearSearchBtn" onclick="clearActivitySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm" aria-label="Tutup">
               <span class="material-symbols-outlined text-base">close</span>
             </button>
           </div>
@@ -689,12 +709,12 @@
         <table class="w-full text-left text-xs whitespace-nowrap">
           <thead class="bg-slate-50/80 border-b border-slate-200/80 text-slate-400 font-black uppercase text-[10px] tracking-wider">
             <tr>
-              <th class="py-3.5 px-5">Pengguna / Aktor</th>
-              <th class="py-3.5 px-4">Aksi Dilakukan</th>
-              <th class="py-3.5 px-4 min-w-[320px]">Rincian Perubahan Data</th>
-              <th class="py-3.5 px-4 text-center">Kategori</th>
-              <th class="py-3.5 px-4">Waktu</th>
-              <th class="py-3.5 px-5 text-right">Rincian</th>
+              <th class="py-3.5 px-5" scope="col">Pengguna / Aktor</th>
+              <th class="py-3.5 px-4" scope="col">Aksi Dilakukan</th>
+              <th class="py-3.5 px-4 min-w-[320px]" scope="col">Rincian Perubahan Data</th>
+              <th class="py-3.5 px-4 text-center" scope="col">Kategori</th>
+              <th class="py-3.5 px-4" scope="col">Waktu</th>
+              <th class="py-3.5 px-5 text-right" scope="col">Rincian</th>
             </tr>
           </thead>
           <tbody id="activityTableBody" class="divide-y divide-slate-100 font-medium">
@@ -714,7 +734,7 @@
   </main>
 
   <!-- MODAL: DETAIL JEJAK AUDIT (AUDIT LOG INSPECTOR) -->
-  <div id="auditDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 transition-opacity">
+  <div id="auditDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 transition-opacity" role="dialog" aria-modal="true">
     <div class="bg-white w-full sm:max-w-xl h-full sm:h-auto max-h-full sm:max-h-[90vh] rounded-none sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden relative z-10">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20">
@@ -727,7 +747,7 @@
             <p class="text-xs text-slate-500 font-mono truncate" id="modalAuditId">UUID: -</p>
           </div>
         </div>
-        <button type="button" onclick="closeAuditDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+        <button type="button" onclick="closeAuditDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -819,7 +839,7 @@
       const bg = bgColors[type] || bgColors.info;
       const icon = icons[type] || icons.info;
 
-      toast.className = `${bg} backdrop-blur-md px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300 transform translate-y-4 opacity-0`;
+      toast.className = `${bg} backdrop-blur-md px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-[transform,box-shadow,border-color,background-color,color] duration-300 transform translate-y-4 opacity-0`;
       toast.innerHTML = `
         <span class="material-symbols-outlined text-base">${icon}</span>
         <span>${message}</span>
@@ -931,7 +951,7 @@
       `;
     }
 
-    let LIVE_SERVER_LOGS = [{"id":"809bc3a1-f945-4988-aac5-02d5a78e998d","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"UPDATE_RBAC_MATRIX","action_name":"Pembaruan Matriks RBAC","details_text":"Memperbarui 8 aturan hak akses pada Matriks RBAC.","category":"Security","time_text":"04 Des 2026, 09:05 WIB","created_at":"2026-12-04 09:05:44"},{"id":"e7253928-0009-4fed-8a95-cff2553a1f02","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"UPDATE_RBAC_MATRIX","action_name":"Pembaruan Matriks RBAC","details_text":"Memperbarui 1 aturan hak akses pada Matriks RBAC.","category":"Security","time_text":"04 Des 2026, 09:01 WIB","created_at":"2026-12-04 09:01:20"},{"id":"28d1476f-7f02-4e7a-a478-89877d35ef46","user_name":"dr. Budi Santoso, Sp.OG","user_role":"DOKTER","action":"UPDATE_KEMENKES_ACCESS_CREDENTIALS","action_name":"Simpan Kredensial Terenkripsi Kemenkes","details_text":"{\u0022consent_id\u0022: \u00221fdec331-1033-4c3c-8c99-e583d096dac7\u0022, \u0022via_invite\u0022: true, \u0022password_updated\u0022: true, \u0022plataran_sehat_username\u0022: \u00221234545447474646\u0022}","category":"Security","time_text":"03 Des 2026, 13:40 WIB","created_at":"2026-12-03 13:40:59"},{"id":"eadd3cf0-3fd9-4721-92c2-2d96bb4bf774","user_name":"dr. Budi Santoso, Sp.OG","user_role":"DOKTER","action":"SIGN_KEMENKES_ACCESS_CONSENT","action_name":"Tanda Tangan Surat Akses Kemenkes","details_text":"No. Surat: 001\/POGI-AKSES\/XII\/2026 (ACTIVE)","category":"Security","time_text":"03 Des 2026, 13:37 WIB","created_at":"2026-12-03 13:37:59"},{"id":"457a22df-604a-4386-bbf4-177aba96d784","user_name":"Dokter (Pra-Login WA)","user_role":"DOKTER","action":"CONSENT_INVITE_OTP_VERIFIED","action_name":"Verifikasi OTP TTD Dokter Berhasil","details_text":"{\u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022verified_expires_at\u0022: \u00222026-12-03 15:34:07\u0022}","category":"Security","time_text":"03 Des 2026, 13:34 WIB","created_at":"2026-12-03 13:34:07"},{"id":"9cc04ec9-00de-46fd-adea-fa2cfab2b91c","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"GENERATE_KEMENKES_CONSENT_INVITE","action_name":"Kirim Tautan \u0026 OTP TTD Dokter","details_text":"Undangan WA \u0026 OTP untuk dr. Budi Santoso, Sp.OG (OTP s\/d 2026-12-04 13:29:47)","category":"Security","time_text":"03 Des 2026, 13:29 WIB","created_at":"2026-12-03 13:29:47"},{"id":"a9211fe9-68e9-4d2d-816e-99c3019f4935","user_name":"Dokter (Pra-Login WA)","user_role":"DOKTER","action":"CONSENT_INVITE_OTP_VERIFIED","action_name":"Verifikasi OTP TTD Dokter Berhasil","details_text":"{\u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022verified_expires_at\u0022: \u00222026-12-03 15:28:53\u0022}","category":"Security","time_text":"03 Des 2026, 13:28 WIB","created_at":"2026-12-03 13:28:53"},{"id":"55d1c8a2-dcff-49da-b3ca-c88b863f2a29","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"GENERATE_KEMENKES_CONSENT_INVITE","action_name":"Kirim Tautan \u0026 OTP TTD Dokter","details_text":"Undangan WA \u0026 OTP untuk dr. Budi Santoso, Sp.OG (OTP s\/d 2026-12-04 13:28:29)","category":"Security","time_text":"03 Des 2026, 13:28 WIB","created_at":"2026-12-03 13:28:29"},{"id":"1b7e5b12-e4e6-47d7-9cb5-5354b4e616c6","user_name":"Dokter (Pra-Login WA)","user_role":"DOKTER","action":"CONSENT_INVITE_OTP_FAILED","action_name":"Percobaan OTP TTD Dokter Gagal","details_text":"Percobaan OTP: 1\/5","category":"Security","time_text":"03 Des 2026, 13:28 WIB","created_at":"2026-12-03 13:28:10"},{"id":"dc19c8ed-e699-4279-93ff-b2f7f32efdfd","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"GENERATE_KEMENKES_CONSENT_INVITE","action_name":"Kirim Tautan \u0026 OTP TTD Dokter","details_text":"{\u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022expires_at\u0022: \u00222026-12-10 12:55:47\u0022, \u0022doctor_name\u0022: \u0022dr. Budi Santoso, Sp.OG\u0022}","category":"Security","time_text":"03 Des 2026, 12:55 WIB","created_at":"2026-12-03 12:55:47"},{"id":"d74b3180-6838-4ee8-84c4-2f6d4806e8f9","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"GENERATE_KEMENKES_CONSENT_INVITE","action_name":"Kirim Tautan \u0026 OTP TTD Dokter","details_text":"{\u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022expires_at\u0022: \u00222026-12-10 12:47:11\u0022, \u0022doctor_name\u0022: \u0022dr. Budi Santoso, Sp.OG\u0022}","category":"Security","time_text":"03 Des 2026, 12:47 WIB","created_at":"2026-12-03 12:47:11"},{"id":"24e36176-a64f-4588-8bca-a36fec057084","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"GENERATE_KEMENKES_CONSENT_INVITE","action_name":"Kirim Tautan \u0026 OTP TTD Dokter","details_text":"{\u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022expires_at\u0022: \u00222026-12-10 09:29:13\u0022, \u0022doctor_name\u0022: \u0022dr. Budi Santoso, Sp.OG\u0022}","category":"Security","time_text":"03 Des 2026, 09:29 WIB","created_at":"2026-12-03 09:29:13"},{"id":"fa15425f-c73f-408f-ba23-6c82d768d81e","user_name":"Vivi","user_role":"ADMIN_POGI","action":"VERIFY_DOCUMENT_INLINE","action_name":"VERIFY_DOCUMENT_INLINE","details_text":"{\u0022status\u0022: \u0022DONE\u0022, \u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022file_name\u0022: \u0022Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf\u0022, \u0022new_credit\u0022: 1.5, \u0022old_credit\u0022: 1.5, \u0022total_credits\u0022: 1.5}","category":"SKP","time_text":"02 Des 2026, 15:43 WIB","created_at":"2026-12-02 15:43:57"},{"id":"031ba9d3-a6e5-428e-8716-7349ad5cd68f","user_name":"Vivi","user_role":"ADMIN_POGI","action":"UPLOAD_DOCUMENT","action_name":"Unggah Dokumen Bukti","details_text":"{\u0022domain\u0022: \u0022PEMBELAJARAN\u0022, \u0022status\u0022: \u0022SUBMITTED\u0022, \u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022file_name\u0022: \u0022Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf\u0022, \u0022skp_entry_id\u0022: \u00222faf18e0-11f4-4849-bcd1-eba01af4d6ba\u0022, \u0022credit_amount\u0022: 1.5, \u0022google_drive_url\u0022: \u0022https:\/\/drive.google.com\/file\/d\/1-iixxLQyIWwhHT-iNM6P1hO45ioEmH_F\/view?usp=sharing\u0022}","category":"SKP","time_text":"02 Des 2026, 15:43 WIB","created_at":"2026-12-02 15:43:26"},{"id":"b52e367e-76e1-434f-9968-272272f9f7aa","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"UPLOAD_DOCUMENT","action_name":"Unggah Dokumen Bukti","details_text":"{\u0022domain\u0022: \u0022PEMBELAJARAN\u0022, \u0022status\u0022: \u0022SUBMITTED\u0022, \u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022file_name\u0022: \u0022Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf\u0022, \u0022skp_entry_id\u0022: \u00222faf18e0-11f4-4849-bcd1-eba01af4d6ba\u0022, \u0022credit_amount\u0022: 1.5, \u0022google_drive_url\u0022: \u0022https:\/\/drive.google.com\/file\/d\/1-iixxLQyIWwhHT-iNM6P1hO45ioEmH_F\/view?usp=sharing\u0022}","category":"SKP","time_text":"02 Des 2026, 14:52 WIB","created_at":"2026-12-02 14:52:01"},{"id":"fda48ad0-b0d0-437e-975f-ce4b888a6950","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"KEMENKES_PORTAL_ACCESS","action_name":"Akses Portal SATUSEHAT","details_text":"Akses Portal Kemenkes Plataran Sehat \u2014 dr. Budi Santoso, Sp.OG","category":"Security","time_text":"02 Des 2026, 14:23 WIB","created_at":"2026-12-02 14:23:02"},{"id":"6594f3e2-bda3-4d43-af9b-4cdf6de503d1","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"KEMENKES_PORTAL_ACCESS","action_name":"Akses Portal SATUSEHAT","details_text":"Akses Portal Kemenkes Plataran Sehat \u2014 dr. Budi Santoso, Sp.OG","category":"Security","time_text":"02 Des 2026, 13:28 WIB","created_at":"2026-12-02 13:28:50"},{"id":"2bb37ed1-0ba3-470e-88e9-8cbaa2875b31","user_name":"dr. Budi Santoso, Sp.OG","user_role":"DOKTER","action":"DOCTOR_REGISTER_EVENT","action_name":"DOCTOR_REGISTER_EVENT","details_text":"{\u0022title\u0022: \u0022Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal\u0022, \u0022event_id\u0022: \u002202fe4db4-bf26-479a-ba45-e2fd756e495b\u0022, \u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022credit_amount\u0022: 1.5}","category":"SKP","time_text":"02 Des 2026, 13:27 WIB","created_at":"2026-12-02 13:27:16"},{"id":"cbbae74a-1042-4cd5-aaeb-9fc1f6917455","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"SEND_FOLLOW_UP_NOTIFICATION","action_name":"Kirim Notifikasi Follow-Up","details_text":"Target: 5 Cabang Kepatuhan Terendah (1 dokter via whatsapp, email)","category":"Automation","time_text":"02 Des 2026, 11:31 WIB","created_at":"2026-12-02 11:31:19"},{"id":"23f2dce8-38e9-4f9c-acf7-4fccfeae0928","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"SEND_FOLLOW_UP_NOTIFICATION","action_name":"Kirim Notifikasi Follow-Up","details_text":"Target: 5 Cabang Kepatuhan Terendah (1 dokter via whatsapp, email)","category":"Automation","time_text":"02 Des 2026, 11:26 WIB","created_at":"2026-12-02 11:26:23"},{"id":"f1967557-aedb-4b5b-8751-76da74b4612d","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"SEND_FOLLOW_UP_NOTIFICATION","action_name":"Kirim Notifikasi Follow-Up","details_text":"Target: 5 Cabang Kepatuhan Terendah (1 dokter via whatsapp, email)","category":"Automation","time_text":"02 Des 2026, 11:22 WIB","created_at":"2026-12-02 11:22:55"},{"id":"52281090-086e-4d53-bf85-5a9e5dc2c14d","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"CREATE_DOCTOR","action_name":"Tambah Data Dokter","details_text":"Menambahkan master doctor: dr. Budi Santoso, Sp.OG","category":"MasterData","time_text":"02 Des 2026, 11:15 WIB","created_at":"2026-12-02 11:15:49"},{"id":"f5537824-5c82-4a06-952c-655cf23d0843","user_name":"Sistem Otomasi (Cron Worker)","user_role":"SYSTEM","action":"CRON_MONTHLY_CUTOFF","action_name":"Eksekusi Otomasi Latar Belakang","details_text":"Monthly Cutoff 2026-12 terkunci: 0\/0 Complete (0%).","category":"Automation","time_text":"02 Des 2026, 11:02 WIB","created_at":"2026-12-02 11:02:50"}];
+    let LIVE_SERVER_LOGS = [{"id":"530ff324-b851-4f89-9d15-ff2c8afc7be9","user_name":"Vivi","user_role":"ADMIN_POGI","action":"KEMENKES_PORTAL_ACCESS","action_name":"Akses Portal SATUSEHAT","details_text":"Akses Portal Kemenkes Plataran Sehat \u2014 dr. Budi Santoso, Sp.OG","category":"Security","time_text":"04 Des 2026, 10:34 WIB","created_at":"2026-12-04 10:34:04"},{"id":"809bc3a1-f945-4988-aac5-02d5a78e998d","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"UPDATE_RBAC_MATRIX","action_name":"Pembaruan Matriks RBAC","details_text":"Memperbarui 8 aturan hak akses pada Matriks RBAC.","category":"Security","time_text":"04 Des 2026, 09:05 WIB","created_at":"2026-12-04 09:05:44"},{"id":"e7253928-0009-4fed-8a95-cff2553a1f02","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"UPDATE_RBAC_MATRIX","action_name":"Pembaruan Matriks RBAC","details_text":"Memperbarui 1 aturan hak akses pada Matriks RBAC.","category":"Security","time_text":"04 Des 2026, 09:01 WIB","created_at":"2026-12-04 09:01:20"},{"id":"28d1476f-7f02-4e7a-a478-89877d35ef46","user_name":"dr. Budi Santoso, Sp.OG","user_role":"DOKTER","action":"UPDATE_KEMENKES_ACCESS_CREDENTIALS","action_name":"Simpan Kredensial Terenkripsi Kemenkes","details_text":"{\u0022consent_id\u0022: \u00221fdec331-1033-4c3c-8c99-e583d096dac7\u0022, \u0022via_invite\u0022: true, \u0022password_updated\u0022: true, \u0022plataran_sehat_username\u0022: \u00221234545447474646\u0022}","category":"Security","time_text":"03 Des 2026, 13:40 WIB","created_at":"2026-12-03 13:40:59"},{"id":"eadd3cf0-3fd9-4721-92c2-2d96bb4bf774","user_name":"dr. Budi Santoso, Sp.OG","user_role":"DOKTER","action":"SIGN_KEMENKES_ACCESS_CONSENT","action_name":"Tanda Tangan Surat Akses Kemenkes","details_text":"No. Surat: 001\/POGI-AKSES\/XII\/2026 (ACTIVE)","category":"Security","time_text":"03 Des 2026, 13:37 WIB","created_at":"2026-12-03 13:37:59"},{"id":"457a22df-604a-4386-bbf4-177aba96d784","user_name":"Dokter (Pra-Login WA)","user_role":"DOKTER","action":"CONSENT_INVITE_OTP_VERIFIED","action_name":"Verifikasi OTP TTD Dokter Berhasil","details_text":"{\u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022verified_expires_at\u0022: \u00222026-12-03 15:34:07\u0022}","category":"Security","time_text":"03 Des 2026, 13:34 WIB","created_at":"2026-12-03 13:34:07"},{"id":"9cc04ec9-00de-46fd-adea-fa2cfab2b91c","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"GENERATE_KEMENKES_CONSENT_INVITE","action_name":"Kirim Tautan \u0026 OTP TTD Dokter","details_text":"Undangan WA \u0026 OTP untuk dr. Budi Santoso, Sp.OG (OTP s\/d 2026-12-04 13:29:47)","category":"Security","time_text":"03 Des 2026, 13:29 WIB","created_at":"2026-12-03 13:29:47"},{"id":"a9211fe9-68e9-4d2d-816e-99c3019f4935","user_name":"Dokter (Pra-Login WA)","user_role":"DOKTER","action":"CONSENT_INVITE_OTP_VERIFIED","action_name":"Verifikasi OTP TTD Dokter Berhasil","details_text":"{\u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022verified_expires_at\u0022: \u00222026-12-03 15:28:53\u0022}","category":"Security","time_text":"03 Des 2026, 13:28 WIB","created_at":"2026-12-03 13:28:53"},{"id":"55d1c8a2-dcff-49da-b3ca-c88b863f2a29","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"GENERATE_KEMENKES_CONSENT_INVITE","action_name":"Kirim Tautan \u0026 OTP TTD Dokter","details_text":"Undangan WA \u0026 OTP untuk dr. Budi Santoso, Sp.OG (OTP s\/d 2026-12-04 13:28:29)","category":"Security","time_text":"03 Des 2026, 13:28 WIB","created_at":"2026-12-03 13:28:29"},{"id":"1b7e5b12-e4e6-47d7-9cb5-5354b4e616c6","user_name":"Dokter (Pra-Login WA)","user_role":"DOKTER","action":"CONSENT_INVITE_OTP_FAILED","action_name":"Percobaan OTP TTD Dokter Gagal","details_text":"Percobaan OTP: 1\/5","category":"Security","time_text":"03 Des 2026, 13:28 WIB","created_at":"2026-12-03 13:28:10"},{"id":"dc19c8ed-e699-4279-93ff-b2f7f32efdfd","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"GENERATE_KEMENKES_CONSENT_INVITE","action_name":"Kirim Tautan \u0026 OTP TTD Dokter","details_text":"{\u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022expires_at\u0022: \u00222026-12-10 12:55:47\u0022, \u0022doctor_name\u0022: \u0022dr. Budi Santoso, Sp.OG\u0022}","category":"Security","time_text":"03 Des 2026, 12:55 WIB","created_at":"2026-12-03 12:55:47"},{"id":"d74b3180-6838-4ee8-84c4-2f6d4806e8f9","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"GENERATE_KEMENKES_CONSENT_INVITE","action_name":"Kirim Tautan \u0026 OTP TTD Dokter","details_text":"{\u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022expires_at\u0022: \u00222026-12-10 12:47:11\u0022, \u0022doctor_name\u0022: \u0022dr. Budi Santoso, Sp.OG\u0022}","category":"Security","time_text":"03 Des 2026, 12:47 WIB","created_at":"2026-12-03 12:47:11"},{"id":"24e36176-a64f-4588-8bca-a36fec057084","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"GENERATE_KEMENKES_CONSENT_INVITE","action_name":"Kirim Tautan \u0026 OTP TTD Dokter","details_text":"{\u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022expires_at\u0022: \u00222026-12-10 09:29:13\u0022, \u0022doctor_name\u0022: \u0022dr. Budi Santoso, Sp.OG\u0022}","category":"Security","time_text":"03 Des 2026, 09:29 WIB","created_at":"2026-12-03 09:29:13"},{"id":"fa15425f-c73f-408f-ba23-6c82d768d81e","user_name":"Vivi","user_role":"ADMIN_POGI","action":"VERIFY_DOCUMENT_INLINE","action_name":"VERIFY_DOCUMENT_INLINE","details_text":"{\u0022status\u0022: \u0022DONE\u0022, \u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022file_name\u0022: \u0022Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf\u0022, \u0022new_credit\u0022: 1.5, \u0022old_credit\u0022: 1.5, \u0022total_credits\u0022: 1.5}","category":"SKP","time_text":"02 Des 2026, 15:43 WIB","created_at":"2026-12-02 15:43:57"},{"id":"031ba9d3-a6e5-428e-8716-7349ad5cd68f","user_name":"Vivi","user_role":"ADMIN_POGI","action":"UPLOAD_DOCUMENT","action_name":"Unggah Dokumen Bukti","details_text":"{\u0022domain\u0022: \u0022PEMBELAJARAN\u0022, \u0022status\u0022: \u0022SUBMITTED\u0022, \u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022file_name\u0022: \u0022Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf\u0022, \u0022skp_entry_id\u0022: \u00222faf18e0-11f4-4849-bcd1-eba01af4d6ba\u0022, \u0022credit_amount\u0022: 1.5, \u0022google_drive_url\u0022: \u0022https:\/\/drive.google.com\/file\/d\/1-iixxLQyIWwhHT-iNM6P1hO45ioEmH_F\/view?usp=sharing\u0022}","category":"SKP","time_text":"02 Des 2026, 15:43 WIB","created_at":"2026-12-02 15:43:26"},{"id":"b52e367e-76e1-434f-9968-272272f9f7aa","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"UPLOAD_DOCUMENT","action_name":"Unggah Dokumen Bukti","details_text":"{\u0022domain\u0022: \u0022PEMBELAJARAN\u0022, \u0022status\u0022: \u0022SUBMITTED\u0022, \u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022file_name\u0022: \u0022Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf\u0022, \u0022skp_entry_id\u0022: \u00222faf18e0-11f4-4849-bcd1-eba01af4d6ba\u0022, \u0022credit_amount\u0022: 1.5, \u0022google_drive_url\u0022: \u0022https:\/\/drive.google.com\/file\/d\/1-iixxLQyIWwhHT-iNM6P1hO45ioEmH_F\/view?usp=sharing\u0022}","category":"SKP","time_text":"02 Des 2026, 14:52 WIB","created_at":"2026-12-02 14:52:01"},{"id":"fda48ad0-b0d0-437e-975f-ce4b888a6950","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"KEMENKES_PORTAL_ACCESS","action_name":"Akses Portal SATUSEHAT","details_text":"Akses Portal Kemenkes Plataran Sehat \u2014 dr. Budi Santoso, Sp.OG","category":"Security","time_text":"02 Des 2026, 14:23 WIB","created_at":"2026-12-02 14:23:02"},{"id":"6594f3e2-bda3-4d43-af9b-4cdf6de503d1","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"KEMENKES_PORTAL_ACCESS","action_name":"Akses Portal SATUSEHAT","details_text":"Akses Portal Kemenkes Plataran Sehat \u2014 dr. Budi Santoso, Sp.OG","category":"Security","time_text":"02 Des 2026, 13:28 WIB","created_at":"2026-12-02 13:28:50"},{"id":"2bb37ed1-0ba3-470e-88e9-8cbaa2875b31","user_name":"dr. Budi Santoso, Sp.OG","user_role":"DOKTER","action":"DOCTOR_REGISTER_EVENT","action_name":"DOCTOR_REGISTER_EVENT","details_text":"{\u0022title\u0022: \u0022Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal\u0022, \u0022event_id\u0022: \u002202fe4db4-bf26-479a-ba45-e2fd756e495b\u0022, \u0022doctor_id\u0022: \u00226b673c7a-ea59-4832-a958-a65e5be7df29\u0022, \u0022credit_amount\u0022: 1.5}","category":"SKP","time_text":"02 Des 2026, 13:27 WIB","created_at":"2026-12-02 13:27:16"},{"id":"cbbae74a-1042-4cd5-aaeb-9fc1f6917455","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"SEND_FOLLOW_UP_NOTIFICATION","action_name":"Kirim Notifikasi Follow-Up","details_text":"Target: 5 Cabang Kepatuhan Terendah (1 dokter via whatsapp, email)","category":"Automation","time_text":"02 Des 2026, 11:31 WIB","created_at":"2026-12-02 11:31:19"},{"id":"23f2dce8-38e9-4f9c-acf7-4fccfeae0928","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"SEND_FOLLOW_UP_NOTIFICATION","action_name":"Kirim Notifikasi Follow-Up","details_text":"Target: 5 Cabang Kepatuhan Terendah (1 dokter via whatsapp, email)","category":"Automation","time_text":"02 Des 2026, 11:26 WIB","created_at":"2026-12-02 11:26:23"},{"id":"f1967557-aedb-4b5b-8751-76da74b4612d","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"SEND_FOLLOW_UP_NOTIFICATION","action_name":"Kirim Notifikasi Follow-Up","details_text":"Target: 5 Cabang Kepatuhan Terendah (1 dokter via whatsapp, email)","category":"Automation","time_text":"02 Des 2026, 11:22 WIB","created_at":"2026-12-02 11:22:55"},{"id":"52281090-086e-4d53-bf85-5a9e5dc2c14d","user_name":"Dian Imas","user_role":"SUPER_ADMIN","action":"CREATE_DOCTOR","action_name":"Tambah Data Dokter","details_text":"Menambahkan master doctor: dr. Budi Santoso, Sp.OG","category":"MasterData","time_text":"02 Des 2026, 11:15 WIB","created_at":"2026-12-02 11:15:49"},{"id":"f5537824-5c82-4a06-952c-655cf23d0843","user_name":"Sistem Otomasi (Cron Worker)","user_role":"SYSTEM","action":"CRON_MONTHLY_CUTOFF","action_name":"Eksekusi Otomasi Latar Belakang","details_text":"Monthly Cutoff 2026-12 terkunci: 0\/0 Complete (0%).","category":"Automation","time_text":"02 Des 2026, 11:02 WIB","created_at":"2026-12-02 11:02:50"}];
     window.LIVE_SERVER_LOGS = LIVE_SERVER_LOGS;
 
     let activeCategory = 'ALL';

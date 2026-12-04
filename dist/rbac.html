@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="Vdtw14pulikH7efuA1I1o9HKyAayF8rDCzW2GVAg">
+  <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
+  <meta name="csrf-token" content="8XUUTCjukEBzxuwB1TgnmV0Kf8PZQVb2Vlbd1J54">
   <title>Manajemen RBAC &amp; Visibilitas UI - POGI SKP Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS & CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <!-- jQuery & Select2 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-  <!-- SheetJS (Excel XLSX Import & Export) -->
-  <script src="/js/vendor/xlsx.full.min.js"></script>
-  <script>
-    if (typeof XLSX === 'undefined') {
-      document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');
-    }
-  </script>
+  <!-- SheetJS (Excel XLSX Import & Export - deferred agar tidak render-blocking) -->
+  <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles -->
   <link rel="stylesheet" href="/css/style.css">
@@ -45,7 +45,7 @@
       align-items: center !important;
       padding: 0 4px !important;
       outline: none !important;
-      transition: all 0.15s ease-in-out !important;
+      transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out !important;
       box-sizing: border-box !important;
     }
     .select2-container--default .select2-selection--single .select2-selection__rendered {
@@ -265,30 +265,50 @@
       position: relative;
       overflow: hidden;
     }
+    /* Unifikasi Glassmorphic-Neumorphic ke seluruh kartu utama di semua halaman */
+    main .bg-white.rounded-2xl,
+    main .bg-white.rounded-3xl {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(238, 244, 250, 0.88)) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(255, 255, 255, 0.88) !important;
+      box-shadow:
+        0 10px 26px -10px rgba(15, 23, 42, 0.06),
+        7px 7px 18px rgba(148, 163, 184, 0.16),
+        -7px -7px 18px rgba(255, 255, 255, 0.92);
+    }
+    /* Peningkatan rasio kontras WCAG AA untuk teks sekunder di atas kanvas #ebf1f6 */
+    main .text-slate-400 {
+      color: #64748b !important;
+    }
   </style>
   </head>
-<body class="h-full bg-[#f4f7f6] text-slate-800 antialiased font-sans">
+<body class="h-full bg-[#ebf1f6] text-slate-800 antialiased font-sans">
+  <!-- Skip to main content (WCAG 2.4.1 / a11y-skip-link-heading-order) -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10001] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#0d9488] focus:text-white focus:font-extrabold focus:text-xs focus:shadow-xl">
+    Lewati ke konten utama
+  </a>
   <!-- Mobile Backdrop Overlay -->
-  <div id="sidebarOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden pointer-events-none transition-opacity lg:hidden"></div>
+  <div id="sidebarOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-40 hidden pointer-events-none transition-opacity lg:hidden"></div>
 
   <div class="flex h-screen overflow-hidden">
     <!-- APP SIDEBAR -->
-    <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white border-r border-slate-200/90 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-none">
+    <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white/75 backdrop-blur-xl border-r border-white/85 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-[6px_0_24px_rgba(148,163,184,0.12)]">
   <!-- Top Brand Header -->
-  <div class="px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+  <div class="px-4 py-4 border-b border-white/80 flex items-center justify-between gap-2">
     <a href="/dashboard" class="flex items-center gap-2.5 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-xs shrink-0">
-        <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+      <div class="neu-icon-well w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
+        <img src="/logo.png" alt="Logo POGI" width="32" height="32" class="w-full h-full object-contain">
       </div>
       <div class="min-w-0">
-        <div class="font-black text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
-        <div class="text-[9px] text-slate-500 font-bold leading-tight mt-1 truncate">
+        <div class="font-extrabold text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
+        <div class="text-[11px] text-slate-600 font-bold leading-tight mt-1 truncate">
           PP POGI • Standar 160 SKP
         </div>
       </div>
     </a>
-    <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" aria-label="Tutup Menu">
-      <span class="material-symbols-outlined text-xl">close</span>
+    <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 text-slate-500 hover:text-slate-800 hover:bg-white/80 rounded-xl transition-colors cursor-pointer" aria-label="Tutup Menu">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
     </button>
   </div>
 
@@ -416,14 +436,14 @@
     <!-- Center: Global Search Input (B2B) atau Identitas Portal B2C Dokter -->
           <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-2 sm:mx-4">
         <div class="relative flex items-center">
-          <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg pointer-events-none">search</span>
-          <input type="text" id="topGlobalSearchInput" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, RS/Faskes, cabang POGI, STR, atau SIP..." class="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-[#16b3ac] rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none transition shadow-2xs">
-          <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer">
-            <span class="material-symbols-outlined text-sm">close</span>
+          <span class="material-symbols-outlined absolute left-3 text-slate-500 text-lg pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" id="topGlobalSearchInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="topSearchResultsDropdown" aria-label="Pencarian cepat dokter, rumah sakit, cabang POGI, STR, atau SIP" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, RS/Faskes, cabang POGI, STR, atau SIP..." class="neu-inset w-full pl-9 pr-9 py-2 rounded-2xl text-base sm:text-xs font-semibold text-slate-800 placeholder-slate-500 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition-colors">
+          <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" aria-label="Hapus pencarian" title="Hapus pencarian" class="hidden absolute right-2.5 text-slate-500 hover:text-slate-700 p-1 cursor-pointer">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
           </button>
         </div>
         <!-- Dropdown Live Search Results -->
-        <div id="topSearchResultsDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-96 overflow-y-auto">
+        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/90 py-2 z-50 max-h-96 overflow-y-auto">
         </div>
       </div>
     
@@ -454,7 +474,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[9px] text-slate-400 mt-1 font-mono">20 jam yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">12 menit yang lalu</div>
                 </div>
               </div>
             </div>
@@ -481,7 +501,7 @@
             <div class="min-w-0">
               <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Dian Imas</div>
               <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">Super Admin Sistem</div>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[9px] font-bold mt-1">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold mt-1">
                 <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
               </span>
             </div>
@@ -509,7 +529,7 @@
 </header>
 
       <!-- Main Body Scrollable View -->
-      <main class="flex-1 overflow-y-auto bg-white  p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in">
+      <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in focus:outline-none">
         <div class="space-y-6 pb-20">
   <!-- Executive Header -->
   <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
@@ -643,7 +663,7 @@
 
   <!-- Global Application Modals (Outside Main Stacking Context for Full Viewport Overlay) -->
     <!-- Modal 1: Tambah / Edit Peran Kustom -->
-  <div id="rbacRoleModal" onclick="if(event.target.id === 'rbacRoleModal') closeRbacRoleModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="rbacRoleModal" onclick="if(event.target.id === 'rbacRoleModal') closeRbacRoleModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-lg w-full flex flex-col shadow-2xl overflow-hidden animate-scale-in">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
@@ -655,7 +675,7 @@
             <p class="text-[11px] text-slate-500">Peran dapat langsung ditugaskan ke user dan diatur tombol/menunya.</p>
           </div>
         </div>
-        <button type="button" onclick="closeRbacRoleModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+        <button type="button" onclick="closeRbacRoleModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -708,7 +728,7 @@
   </div>
 
   <!-- Modal 2: Tambah / Edit Aturan UI / Tombol Kustom -->
-  <div id="rbacPermissionModal" onclick="if(event.target.id === 'rbacPermissionModal') closeRbacPermissionModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="rbacPermissionModal" onclick="if(event.target.id === 'rbacPermissionModal') closeRbacPermissionModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-xl w-full flex flex-col shadow-2xl overflow-hidden animate-scale-in">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
@@ -720,7 +740,7 @@
             <p class="text-[11px] text-slate-500">Kontrol tombol/elemen lewat atribut data-rbac atau selector CSS apa pun.</p>
           </div>
         </div>
-        <button type="button" onclick="closeRbacPermissionModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+        <button type="button" onclick="closeRbacPermissionModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -786,11 +806,11 @@
   </div>
 
   <!-- Modal 3: Salin Preset Peran -->
-  <div id="rbacCopyPresetModal" onclick="if(event.target.id === 'rbacCopyPresetModal') closeRbacCopyPresetModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+  <div id="rbacCopyPresetModal" onclick="if(event.target.id === 'rbacCopyPresetModal') closeRbacCopyPresetModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-slate-900 text-sm">Salin Hak Akses Ke <span id="copyTargetRoleLabel" class="text-[#16b3ac]"></span></h3>
-        <button type="button" onclick="closeRbacCopyPresetModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><span class="material-symbols-outlined">close</span></button>
+        <button type="button" onclick="closeRbacCopyPresetModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
       </div>
       <div class="text-xs space-y-2">
         <label class="block font-bold text-slate-700">Pilih Peran Sumber Wewenang:</label>
@@ -943,10 +963,10 @@
       const usersOnRole = Number((RBAC_STATE.userCounts && RBAC_STATE.userCounts[role.code]) || 0);
 
       const lockTag = role.is_locked_full
-        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[9px] font-black"><span class="material-symbols-outlined text-[11px]">lock</span>PENUH</span>`
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black"><span class="material-symbols-outlined text-[11px]">lock</span>PENUH</span>`
         : (role.is_system
-            ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-bold">SISTEM</span>`
-            : `<span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#0f8b85] border border-teal-200 text-[9px] font-bold">KUSTOM</span>`);
+            ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">SISTEM</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#0f8b85] border border-teal-200 text-[11px] font-bold">KUSTOM</span>`);
 
       const presetActions = role.is_locked_full
         ? `<div class="text-[10px] text-purple-700 font-semibold flex items-center gap-1 pt-1"><span class="material-symbols-outlined text-[13px]">verified_user</span>Akses Penuh Permanen (Fail-Safe)</div>`
@@ -977,7 +997,7 @@
                 <span class="text-slate-800 font-mono">${enabledCount}/${totalPerms} (${pct}%)</span>
               </div>
               <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                <div class="h-full rounded-full ${palette.bar} transition-all duration-300" style="width: ${pct}%"></div>
+                <div class="h-full rounded-full ${palette.bar} transition-[transform,box-shadow,border-color,background-color,color] duration-300" style="width: ${pct}%"></div>
               </div>
             </div>
           </div>
@@ -998,7 +1018,7 @@
           ${allowed ? 'checked' : ''}
           ${disabled ? 'disabled' : ''}
           onchange="toggleRbacPermission('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(perm.key)}', this.checked)" />
-        <div class="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-[#16b3ac] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4 shadow-inner"></div>
+        <div class="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-[#16b3ac] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-[transform,box-shadow,border-color,background-color,color] peer-checked:after:translate-x-4 shadow-inner"></div>
       </label>
     `;
   }
@@ -1043,11 +1063,11 @@
     if (thead) {
       thead.innerHTML = `
         <tr>
-          <th class="py-3 px-4 font-extrabold uppercase text-[10px] tracking-wider min-w-[290px]">Aturan Hak Akses / Elemen UI</th>
+          <th class="py-3 px-4 font-extrabold uppercase text-[10px] tracking-wider min-w-[290px]" scope="col">Aturan Hak Akses / Elemen UI</th>
           ${visibleRoles.map(r => {
             const palette = ROLE_COLOR_CLASSES[r.color] || ROLE_COLOR_CLASSES.teal;
             return `
-              <th class="py-3 px-3 text-center min-w-[115px]">
+              <th class="py-3 px-3 text-center min-w-[115px]" scope="col">
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${palette.badge}">
                   ${r.is_locked_full ? '<span class="material-symbols-outlined text-[12px]">lock</span>' : ''}
                   <span>${escapeRbacHtml(r.code)}</span>
@@ -1109,7 +1129,7 @@
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0 space-y-1">
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="px-1.5 py-0.5 rounded border text-[9px] font-black tracking-wide ${typeClass}">${escapeRbacHtml(p.type)}</span>
+                        <span class="px-1.5 py-0.5 rounded border text-[11px] font-black tracking-wide ${typeClass}">${escapeRbacHtml(p.type)}</span>
                         <span class="font-bold text-slate-900 text-xs">${escapeRbacHtml(p.label)}</span>
                       </div>
                       <div class="text-[10px] font-mono text-slate-500 flex flex-wrap items-center gap-2">
@@ -1156,12 +1176,12 @@
                       <div class="flex items-start justify-between gap-2">
                         <div>
                           <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="px-1.5 py-0.5 rounded border text-[9px] font-black ${typeClass}">${escapeRbacHtml(p.type)}</span>
+                            <span class="px-1.5 py-0.5 rounded border text-[11px] font-black ${typeClass}">${escapeRbacHtml(p.type)}</span>
                             <span class="font-bold text-slate-900 text-xs">${escapeRbacHtml(p.label)}</span>
                           </div>
                           <div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeRbacHtml(p.key)}</div>
                         </div>
-                        <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 text-slate-400 hover:text-[#16b3ac]"><span class="material-symbols-outlined text-base">edit</span></button>
+                        <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 text-slate-400 hover:text-[#16b3ac]" aria-label="Ubah"><span class="material-symbols-outlined text-base">edit</span></button>
                       </div>
                       <div class="grid grid-cols-2 gap-2 pt-1">
                         ${visibleRoles.map(r => `
@@ -1271,8 +1291,15 @@
       COPY_FROM: 'Salin dari ' + (sourceRole || ''),
       RESET_DEFAULT: 'Default Sistem'
     };
-    if (preset !== 'COPY_FROM' && !confirm(`Terapkan preset "${labelMap[preset] || preset}" untuk peran ${roleCode}?`)) {
-      return;
+    if (preset !== 'COPY_FROM') {
+      const ok = await window.pogiConfirm({
+        title: 'Terapkan Preset Hak Akses?',
+        message: `Seluruh aturan peran ${roleCode} akan diubah ke preset "${labelMap[preset] || preset}".`,
+        confirmText: 'Terapkan Preset',
+        cancelText: 'Batal',
+        danger: false,
+      });
+      if (!ok) return;
     }
 
     try {
@@ -1321,7 +1348,14 @@
   }
 
   async function confirmResetAllRbac() {
-    if (!confirm('Kembalikan seluruh Matriks RBAC untuk semua peran sistem ke konfigurasi standar resmi POGI? Perubahan manual sebelumnya akan di-reset.')) {
+    const ok = await window.pogiConfirm({
+      title: 'Reset Seluruh Matriks RBAC?',
+      message: 'Seluruh Matriks RBAC untuk semua peran sistem akan dikembalikan ke standar resmi POGI. Perubahan manual sebelumnya akan ditimpa.',
+      confirmText: 'Reset Matriks RBAC',
+      cancelText: 'Batal',
+      danger: true,
+    });
+    if (!ok) {
       return;
     }
     try {
@@ -1416,7 +1450,14 @@
   }
 
   async function deleteCustomRbacRole(code, name) {
-    if (!confirm(`Hapus peran kustom "${name}" (${code})? Pastikan tidak ada user aktif pada peran ini.`)) return;
+    const ok = await window.pogiConfirm({
+      title: `Hapus Peran "${name}"?`,
+      message: `Peran kustom "${name}" (${code}) akan dihapus permanen. Pastikan tidak ada pengguna aktif pada peran ini.`,
+      confirmText: 'Hapus Peran',
+      cancelText: 'Batal',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/rbac/roles/${encodeURIComponent(code)}`, {
         method: 'DELETE',
@@ -1543,7 +1584,14 @@
   }
 
   async function deleteCustomRbacPermission(id, label) {
-    if (!confirm(`Hapus aturan kustom "${label}"?`)) return;
+    const ok = await window.pogiConfirm({
+      title: 'Hapus Aturan RBAC Kustom?',
+      message: `Aturan kustom "${label}" akan dihapus permanen dari katalog RBAC.`,
+      confirmText: 'Hapus Aturan',
+      cancelText: 'Batal',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/rbac/permissions/${encodeURIComponent(id)}`, {
         method: 'DELETE',

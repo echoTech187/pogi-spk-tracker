@@ -193,15 +193,15 @@
         <table class="w-full text-left text-xs whitespace-nowrap">
           <thead class="bg-slate-50 border-y border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
             <tr>
-              <th class="py-3 px-3.5 text-center">Peringkat</th>
-              <th class="py-3 px-3">Personil Admin</th>
-              <th class="py-3 px-3 text-center">Dokter Binaan</th>
-              <th class="py-3 px-3 text-center">Berkas Diproses</th>
-              <th class="py-3 px-3 text-center">Rata-Rata SLA</th>
-              <th class="py-3 px-3 text-center">Akurasi Kemenkes</th>
-              <th class="py-3 px-3 text-center">Dokter Complete</th>
-              <th class="py-3 px-3 text-center">Skor Kinerja</th>
-              <th class="py-3 px-3 text-center">Aksi Manajemen</th>
+              <th class="py-3 px-3.5 text-center" scope="col">Peringkat</th>
+              <th class="py-3 px-3" scope="col">Personil Admin</th>
+              <th class="py-3 px-3 text-center" scope="col">Dokter Binaan</th>
+              <th class="py-3 px-3 text-center" scope="col">Berkas Diproses</th>
+              <th class="py-3 px-3 text-center" scope="col">Rata-Rata SLA</th>
+              <th class="py-3 px-3 text-center" scope="col">Akurasi Kemenkes</th>
+              <th class="py-3 px-3 text-center" scope="col">Dokter Complete</th>
+              <th class="py-3 px-3 text-center" scope="col">Skor Kinerja</th>
+              <th class="py-3 px-3 text-center" scope="col">Aksi Manajemen</th>
             </tr>
           </thead>
           <tbody id="adminLeaderboardBody" class="divide-y divide-slate-100 font-medium">
@@ -215,7 +215,7 @@
 
 @section('modals')
   <!-- MODAL 1: Detail Kinerja & Log Aktivitas Admin (Drill-Down Modal) -->
-  <div id="adminDetailModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="adminDetailModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -228,7 +228,7 @@
             <p id="modalAdminRole" class="text-xs text-slate-500 truncate">Lead Admin POGI Tim Data Pusat</p>
           </div>
         </div>
-        <button type="button" onclick="closeAdminDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+        <button type="button" onclick="closeAdminDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -284,7 +284,7 @@
   </div>
 
   <!-- MODAL 2: Redistribusi Beban Dokter (Workload Rebalancer) -->
-  <div id="workloadRebalanceModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="workloadRebalanceModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="bg-white rounded-none sm:rounded-3xl max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -297,7 +297,7 @@
             <p class="text-xs text-slate-500 truncate">Penyeimbangan kuota dokter binaan admin</p>
           </div>
         </div>
-        <button type="button" onclick="closeWorkloadRebalanceModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+        <button type="button" onclick="closeWorkloadRebalanceModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -335,7 +335,7 @@
   </div>
 
   <!-- MODAL 3: Alihkan Dokter Asuhan Spesifik Admin (Targeted Transfer Modal) -->
-  <div id="adminDoctorTransferModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="adminDoctorTransferModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="bg-white rounded-none sm:rounded-3xl max-w-xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -348,7 +348,7 @@
             <p class="text-xs text-slate-500 truncate">Pindahkan tanggung jawab verifikasi dokter binaan ke personil admin lain</p>
           </div>
         </div>
-        <button type="button" onclick="closeAdminDoctorTransferModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+        <button type="button" onclick="closeAdminDoctorTransferModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -412,7 +412,7 @@
   </div>
 
   <!-- MODAL 4: Auto-Balance & Rekomendasi Kuota Cerdas -->
-  <div id="autoBalanceModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="autoBalanceModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -425,7 +425,7 @@
             <p class="text-xs text-slate-500 truncate">Algoritma pemerataan kuota dokter asuhan tim admin berbasis SLA &amp; kapasitas</p>
           </div>
         </div>
-        <button type="button" onclick="closeAutoBalanceModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+        <button type="button" onclick="closeAutoBalanceModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -566,7 +566,7 @@
               </div>
             </div>
             <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-              <div class="${barColor} h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              <div class="${barColor} h-2 rounded-full transition-[transform,box-shadow,border-color,background-color,color] duration-500" style="width: ${pct}%"></div>
             </div>
           </div>
         `;
@@ -592,12 +592,12 @@
         return `
           <div class="flex items-center justify-between p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-5 h-5 rounded ${a.avatarBg} flex items-center justify-center text-[9px] font-bold shrink-0 shadow-2xs">${a.avatar}</span>
+              <span class="w-5 h-5 rounded ${a.avatarBg} flex items-center justify-center text-[11px] font-bold shrink-0 shadow-2xs">${a.avatar}</span>
               <span class="font-bold text-slate-800 truncate max-w-[100px] sm:max-w-[140px] text-xs">${a.name}</span>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <span class="font-mono font-black text-slate-900 whitespace-nowrap text-xs">${a.doctorCount} Dok</span>
-              <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border whitespace-nowrap ${a.workloadClass}">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border whitespace-nowrap ${a.workloadClass}">
                 <span class="hidden sm:inline">${a.workloadStatus.startsWith('Kapasitas') ? 'Kapasitas ' : ''}</span>${shortStatus}
               </span>
             </div>
@@ -673,7 +673,7 @@
                 </div>
                 <div class="shrink-0 text-right">
                   <span class="px-2.5 py-1 rounded-full text-xs font-black border font-mono ${a.tierBadgeClass}">${a.overallScore} / 100</span>
-                  <span class="text-[9px] text-slate-500 font-bold block mt-0.5">${a.tier}</span>
+                  <span class="text-[11px] text-slate-500 font-bold block mt-0.5">${a.tier}</span>
                 </div>
               </div>
 
@@ -769,7 +769,7 @@
               <td class="py-3 px-3 text-center">
                 <div class="inline-flex flex-col items-center">
                   <span class="px-2.5 py-1 rounded-full text-xs font-black border font-mono ${a.tierBadgeClass}">${a.overallScore} / 100</span>
-                  <span class="text-[9px] text-slate-500 font-bold mt-0.5">${a.tier}</span>
+                  <span class="text-[11px] text-slate-500 font-bold mt-0.5">${a.tier}</span>
                 </div>
               </td>
               <td class="py-3 px-3 text-center">
@@ -1335,7 +1335,7 @@
         closeAutoBalanceModal();
         setTimeout(() => window.location.reload(), 600);
       } catch (err) {
-        showToast(err.message || 'Gagal mengeksekusi penyeimbangan otomatis', 'error');
+        showToast(pogiFormatError(err, 'Gagal mengeksekusi penyeimbangan otomatis. Silakan coba lagi.'), 'warning');
         if (btn) btn.disabled = false;
         if (btnText) btnText.innerText = 'Terapkan Penyeimbangan Otomatis';
       }

@@ -112,7 +112,7 @@
 
           <div>
             <label for="profileEmail" class="block font-bold text-slate-700 mb-1.5">Email Login <span class="text-rose-500">*</span></label>
-            <input type="email" id="profileEmail" name="email" required
+            <input type="email" id="profileEmail" name="email" autocomplete="email" required
               value="{{ old('email', $authUser?->email ?? '') }}"
               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/25 focus:border-[#16b3ac] transition" />
           </div>

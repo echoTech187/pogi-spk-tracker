@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>@yield('title', 'POGI SKP Tracker - Dashboard Pemantauan SKP Nasional')</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS & CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <!-- jQuery & Select2 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-  <!-- SheetJS (Excel XLSX Import & Export) -->
-  <script src="/js/vendor/xlsx.full.min.js"></script>
-  <script>
-    if (typeof XLSX === 'undefined') {
-      document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');
-    }
-  </script>
+  <!-- SheetJS (Excel XLSX Import & Export - deferred agar tidak render-blocking) -->
+  <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles -->
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
@@ -45,7 +45,7 @@
       align-items: center !important;
       padding: 0 4px !important;
       outline: none !important;
-      transition: all 0.15s ease-in-out !important;
+      transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out !important;
       box-sizing: border-box !important;
     }
     .select2-container--default .select2-selection--single .select2-selection__rendered {
@@ -265,12 +265,32 @@
       position: relative;
       overflow: hidden;
     }
+    /* Unifikasi Glassmorphic-Neumorphic ke seluruh kartu utama di semua halaman */
+    main .bg-white.rounded-2xl,
+    main .bg-white.rounded-3xl {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(238, 244, 250, 0.88)) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(255, 255, 255, 0.88) !important;
+      box-shadow:
+        0 10px 26px -10px rgba(15, 23, 42, 0.06),
+        7px 7px 18px rgba(148, 163, 184, 0.16),
+        -7px -7px 18px rgba(255, 255, 255, 0.92);
+    }
+    /* Peningkatan rasio kontras WCAG AA untuk teks sekunder di atas kanvas #ebf1f6 */
+    main .text-slate-400 {
+      color: #64748b !important;
+    }
   </style>
   @yield('styles')
 </head>
-<body class="h-full bg-[#f4f7f6] text-slate-800 antialiased font-sans">
+<body class="h-full bg-[#ebf1f6] text-slate-800 antialiased font-sans">
+  <!-- Skip to main content (WCAG 2.4.1 / a11y-skip-link-heading-order) -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10001] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#0d9488] focus:text-white focus:font-extrabold focus:text-xs focus:shadow-xl">
+    Lewati ke konten utama
+  </a>
   <!-- Mobile Backdrop Overlay -->
-  <div id="sidebarOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden pointer-events-none transition-opacity lg:hidden"></div>
+  <div id="sidebarOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-40 hidden pointer-events-none transition-opacity lg:hidden"></div>
 
   <div class="flex h-screen overflow-hidden">
     <!-- APP SIDEBAR -->
@@ -282,7 +302,7 @@
       @include('layouts.header')
 
       <!-- Main Body Scrollable View -->
-      <main class="flex-1 overflow-y-auto bg-white  p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in">
+      <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in focus:outline-none">
         @yield('content')
       </main>
     </div>

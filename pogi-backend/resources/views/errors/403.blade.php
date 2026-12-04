@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Akses halaman dibatasi sesuai hak akses peran pada POGI SKP Tracker.">
   <title>403 - Akses Terbatas | POGI SKP Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/css/style.css">

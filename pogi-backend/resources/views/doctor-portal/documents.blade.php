@@ -84,11 +84,11 @@
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-500">
             <tr>
-              <th class="py-3 px-4">Nama Berkas / Kegiatan</th>
-              <th class="py-3 px-3">Ranah</th>
-              <th class="py-3 px-3 text-right">Kredit SKP</th>
-              <th class="py-3 px-3 text-center">Status</th>
-              <th class="py-3 px-4 text-right">Tautan Google Drive</th>
+              <th class="py-3 px-4" scope="col">Nama Berkas / Kegiatan</th>
+              <th class="py-3 px-3" scope="col">Ranah</th>
+              <th class="py-3 px-3 text-right" scope="col">Kredit SKP</th>
+              <th class="py-3 px-3 text-center" scope="col">Status</th>
+              <th class="py-3 px-4 text-right" scope="col">Tautan Google Drive</th>
             </tr>
           </thead>
           <tbody id="portalDocumentsTableBody" class="divide-y divide-slate-100">
@@ -159,11 +159,11 @@
 
 @section('modals')
 @rbac('btn.portal.upload_doc')
-  <div id="portalUploadModal" onclick="if(event.target.id === 'portalUploadModal') closePortalUploadModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="portalUploadModal" onclick="if(event.target.id === 'portalUploadModal') closePortalUploadModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-lg w-full flex flex-col shadow-2xl overflow-hidden animate-scale-in">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <h3 class="font-black text-slate-900 text-sm">Unggah Bukti SKP Mandiri</h3>
-        <button type="button" onclick="closePortalUploadModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>
+        <button type="button" onclick="closePortalUploadModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup"><span class="material-symbols-outlined text-lg">close</span></button>
       </div>
       <div class="p-5 sm:p-6 flex-1 overflow-y-auto space-y-4 text-xs">
         <div>

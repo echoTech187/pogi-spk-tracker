@@ -426,12 +426,14 @@ function showToast(message, type = 'success') {
   const icon = type === 'success' ? 'check_circle' : type === 'warning' ? 'warning' : 'info';
   const bg = type === 'success' ? 'bg-[#16b3ac] text-white' : type === 'warning' ? 'bg-amber-600 text-white' : 'bg-slate-900 text-white';
 
-  toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl ${bg} text-xs font-semibold transition-all duration-300 transform translate-y-4 opacity-0`;
+  toast.setAttribute('role', type === 'warning' ? 'alert' : 'status');
+  toast.setAttribute('aria-live', type === 'warning' ? 'assertive' : 'polite');
+  toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl ${bg} text-xs font-semibold transition-[opacity,transform] duration-300 transform translate-y-4 opacity-0`;
   toast.innerHTML = `
-    <span class="material-symbols-outlined text-base shrink-0">${icon}</span>
+    <span class="material-symbols-outlined text-base shrink-0" aria-hidden="true">${icon}</span>
     <span class="flex-1">${message}</span>
-    <button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white p-1 cursor-pointer">
-      <span class="material-symbols-outlined text-xs">close</span>
+    <button type="button" aria-label="Tutup notifikasi" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white p-1 cursor-pointer">
+      <span class="material-symbols-outlined text-xs" aria-hidden="true">close</span>
     </button>
   `;
 
@@ -446,9 +448,128 @@ function showToast(message, type = 'success') {
   }, 4000);
 }
 
+// User-Friendly Error Formatter (prevents raw JS/HTTP err.message leakage)
+window.pogiFormatError = function (err, fallback = 'Terjadi kendala saat memproses permintaan. Silakan coba lagi.') {
+  if (!err) return fallback;
+  const raw = typeof err === 'string' ? err : (err.userMessage || err.message || '');
+  const technicalPattern = /(Failed to fetch|NetworkError|Unexpected token|JSON\.parse|Load failed|AbortError|TypeError|SyntaxError|SQLSTATE|PDOException|HTML)/i;
+  if (!raw || technicalPattern.test(raw)) {
+    return fallback;
+  }
+  return raw;
+};
+
+// Accessible Glassmorphic-Neumorphic Confirmation Modal (replaces browser confirm())
+window.pogiConfirm = function (options) {
+  const opts = typeof options === 'string'
+    ? { title: 'Konfirmasi Tindakan', message: options, confirmText: 'Lanjutkan', cancelText: 'Batal', danger: false }
+    : Object.assign({ title: 'Konfirmasi Tindakan', message: '', confirmText: 'Lanjutkan', cancelText: 'Batal', danger: false }, options || {});
+
+  return new Promise((resolve) => {
+    const prevFocus = document.activeElement;
+    const overlay = document.createElement('div');
+    overlay.setAttribute('role', 'alertdialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'pogiConfirmTitle');
+    overlay.className = 'pogi-modal-overlay fixed inset-0 z-[10000] bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4';
+    const btnCls = opts.danger
+      ? 'bg-rose-600 hover:bg-rose-700 text-white'
+      : 'bg-[#16b3ac] hover:bg-[#129993] text-white';
+
+    overlay.innerHTML = `
+      <div class="bg-[#ebf1f6]/95 backdrop-blur-xl rounded-3xl max-w-md w-full border border-white/90 shadow-2xl overflow-hidden animate-scale-in">
+        <div class="p-5 bg-white/75 border-b border-white/80 flex items-start gap-3">
+          <div class="w-10 h-10 rounded-2xl ${opts.danger ? 'bg-rose-100 text-rose-600' : 'bg-teal-100 text-[#16b3ac]'} flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">${opts.danger ? 'warning' : 'help'}</span>
+          </div>
+          <div class="min-w-0">
+            <h3 id="pogiConfirmTitle" class="font-extrabold text-slate-900 text-sm">${opts.title}</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${opts.message}</p>
+          </div>
+        </div>
+        <div class="p-4 bg-white/65 flex items-center justify-end gap-2">
+          <button type="button" data-pogi-cancel class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer transition-colors">${opts.cancelText}</button>
+          <button type="button" data-pogi-ok class="px-4 py-2 rounded-xl ${btnCls} text-xs font-extrabold shadow-sm cursor-pointer transition-colors">${opts.confirmText}</button>
+        </div>
+      </div>
+    `;
+
+    function cleanup(result) {
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+      resolve(result);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') cleanup(false);
+    }
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) cleanup(false); });
+    overlay.querySelector('[data-pogi-cancel]')?.addEventListener('click', () => cleanup(false));
+    overlay.querySelector('[data-pogi-ok]')?.addEventListener('click', () => cleanup(true));
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(overlay);
+    overlay.querySelector('[data-pogi-ok]')?.focus();
+  });
+};
+
+// Accessible Glassmorphic-Neumorphic Prompt Modal (replaces browser prompt())
+window.pogiPrompt = function (options) {
+  const opts = typeof options === 'string'
+    ? { title: 'Masukkan Keterangan', message: options, defaultValue: '', confirmText: 'Simpan', cancelText: 'Batal' }
+    : Object.assign({ title: 'Masukkan Keterangan', message: '', defaultValue: '', confirmText: 'Simpan', cancelText: 'Batal' }, options || {});
+
+  return new Promise((resolve) => {
+    const prevFocus = document.activeElement;
+    const overlay = document.createElement('div');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'pogiPromptTitle');
+    overlay.className = 'pogi-modal-overlay fixed inset-0 z-[10000] bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4';
+    overlay.innerHTML = `
+      <div class="bg-[#ebf1f6]/95 backdrop-blur-xl rounded-3xl max-w-md w-full border border-white/90 shadow-2xl overflow-hidden animate-scale-in">
+        <div class="p-5 bg-white/75 border-b border-white/80">
+          <h3 id="pogiPromptTitle" class="font-extrabold text-slate-900 text-sm">${opts.title}</h3>
+          <p class="text-xs text-slate-600 mt-1">${opts.message}</p>
+          <input type="text" data-pogi-input class="neu-inset mt-3 w-full px-3.5 py-2.5 rounded-2xl text-base sm:text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40" />
+        </div>
+        <div class="p-4 bg-white/65 flex items-center justify-end gap-2">
+          <button type="button" data-pogi-cancel class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"> ${opts.cancelText}</button>
+          <button type="button" data-pogi-ok class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">${opts.confirmText}</button>
+        </div>
+      </div>
+    `;
+    const input = overlay.querySelector('[data-pogi-input]');
+    if (input) input.value = opts.defaultValue || '';
+    function cleanup(val) {
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+      resolve(val);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') cleanup(null);
+      if (e.key === 'Enter' && document.activeElement === input) cleanup(input.value);
+    }
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) cleanup(null); });
+    overlay.querySelector('[data-pogi-cancel]')?.addEventListener('click', () => cleanup(null));
+    overlay.querySelector('[data-pogi-ok]')?.addEventListener('click', () => cleanup(input ? input.value : ''));
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(overlay);
+    input?.focus();
+    input?.select();
+  });
+};
+
 // Logout Confirmation & Secure Session Invalidation
-function performLogout() {
-  if (confirm('Apakah Anda yakin ingin keluar dari Konsol POGI SKP Tracker?')) {
+async function performLogout() {
+  const ok = await window.pogiConfirm({
+    title: 'Keluar dari Konsol POGI?',
+    message: 'Sesi Anda di perangkat ini akan diakhiri. Anda perlu masuk kembali untuk mengakses data.',
+    confirmText: 'Keluar Sesi',
+    cancelText: 'Batal',
+    danger: false,
+  });
+  if (ok) {
     try {
       localStorage.removeItem('pogi_current_user');
       sessionStorage.clear();
@@ -864,9 +985,48 @@ function hoistAllModalsToBody() {
       modal.classList.add('z-[9999]');
     }
 
-    // CATATAN: Backdrop click-to-close TIDAK ditambahkan di sini.
-    // Setiap halaman mengatur sendiri perilaku dismiss modal mereka
-    // agar tidak bertentangan dengan logika form submit yang belum selesai.
+    // Pastikan atribut ARIA dialog selalu terpasang
+    if (!modal.getAttribute('role')) modal.setAttribute('role', 'dialog');
+    if (!modal.getAttribute('aria-modal')) modal.setAttribute('aria-modal', 'true');
+
+    // Observasi buka/tutup modal untuk focus management & focus restoration (WCAG)
+    if (!modal.dataset.a11yBound) {
+      modal.dataset.a11yBound = '1';
+      let lastTrigger = null;
+      const obs = new MutationObserver(() => {
+        const isOpen = !modal.classList.contains('hidden');
+        if (isOpen) {
+          if (document.activeElement && !modal.contains(document.activeElement)) {
+            lastTrigger = document.activeElement;
+          }
+          const focusable = modal.querySelector('button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+          if (focusable && typeof focusable.focus === 'function') {
+            setTimeout(() => focusable.focus(), 30);
+          }
+        } else if (lastTrigger && typeof lastTrigger.focus === 'function') {
+          lastTrigger.focus();
+          lastTrigger = null;
+        }
+      });
+      obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+      modal.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          const focusables = Array.from(modal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+            .filter((el) => el.offsetParent !== null);
+          if (!focusables.length) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+    }
   });
 }
 

@@ -171,7 +171,7 @@
           <div class="w-full lg:w-80 relative flex items-center">
             <span class="material-symbols-outlined text-slate-400 text-lg absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
             <input type="text" id="searchActivityInput" onkeyup="filterActivities()" placeholder="Cari aksi, aktor, atau rincian..." class="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/20 focus:border-[#16b3ac] transition" />
-            <button type="button" id="clearSearchBtn" onclick="clearActivitySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm">
+            <button type="button" id="clearSearchBtn" onclick="clearActivitySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm" aria-label="Tutup">
               <span class="material-symbols-outlined text-base">close</span>
             </button>
           </div>
@@ -183,12 +183,12 @@
         <table class="w-full text-left text-xs whitespace-nowrap">
           <thead class="bg-slate-50/80 border-b border-slate-200/80 text-slate-400 font-black uppercase text-[10px] tracking-wider">
             <tr>
-              <th class="py-3.5 px-5">Pengguna / Aktor</th>
-              <th class="py-3.5 px-4">Aksi Dilakukan</th>
-              <th class="py-3.5 px-4 min-w-[320px]">Rincian Perubahan Data</th>
-              <th class="py-3.5 px-4 text-center">Kategori</th>
-              <th class="py-3.5 px-4">Waktu</th>
-              <th class="py-3.5 px-5 text-right">Rincian</th>
+              <th class="py-3.5 px-5" scope="col">Pengguna / Aktor</th>
+              <th class="py-3.5 px-4" scope="col">Aksi Dilakukan</th>
+              <th class="py-3.5 px-4 min-w-[320px]" scope="col">Rincian Perubahan Data</th>
+              <th class="py-3.5 px-4 text-center" scope="col">Kategori</th>
+              <th class="py-3.5 px-4" scope="col">Waktu</th>
+              <th class="py-3.5 px-5 text-right" scope="col">Rincian</th>
             </tr>
           </thead>
           <tbody id="activityTableBody" class="divide-y divide-slate-100 font-medium">
@@ -208,7 +208,7 @@
   </main>
 
   <!-- MODAL: DETAIL JEJAK AUDIT (AUDIT LOG INSPECTOR) -->
-  <div id="auditDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 transition-opacity">
+  <div id="auditDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 transition-opacity" role="dialog" aria-modal="true">
     <div class="bg-white w-full sm:max-w-xl h-full sm:h-auto max-h-full sm:max-h-[90vh] rounded-none sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden relative z-10">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20">
@@ -221,7 +221,7 @@
             <p class="text-xs text-slate-500 font-mono truncate" id="modalAuditId">UUID: -</p>
           </div>
         </div>
-        <button type="button" onclick="closeAuditDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+        <button type="button" onclick="closeAuditDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -313,7 +313,7 @@
       const bg = bgColors[type] || bgColors.info;
       const icon = icons[type] || icons.info;
 
-      toast.className = `${bg} backdrop-blur-md px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300 transform translate-y-4 opacity-0`;
+      toast.className = `${bg} backdrop-blur-md px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-[transform,box-shadow,border-color,background-color,color] duration-300 transform translate-y-4 opacity-0`;
       toast.innerHTML = `
         <span class="material-symbols-outlined text-base">${icon}</span>
         <span>${message}</span>

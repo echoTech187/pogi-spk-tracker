@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portal Mandiri Dokter Spesialis Obstetri & Ginekologi (POGI) untuk memantau kecukupan 160 SKP dan pengajuan rekomendasi SIP menggunakan Nomor STR dan akun LMS Plataran Sehat.">
   <title>Portal Dokter Sp.OG - Masuk dengan Akun LMS Plataran Sehat | POGI SKP Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   <link rel="stylesheet" href="/css/login-fallback.css">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/css/style.css">
@@ -19,8 +24,8 @@
         <!-- Mobile Brand & Heading -->
         <div class="lg:hidden flex flex-col items-center text-center mb-6">
           <div class="px-5 py-2.5 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/20 flex items-center justify-center gap-3 shadow-md mb-3.5">
-            <img src="/SPRIN.png" alt="Logo SPRIN" class="h-11 w-auto object-contain">
-            <img src="/logo.png" alt="Logo POGI" class="h-11 w-auto object-contain">
+            <img src="/SPRIN.png" alt="Logo SPRIN" width="44" height="44" class="h-11 w-auto object-contain">
+            <img src="/logo.png" alt="Logo POGI" width="44" height="44" class="h-11 w-auto object-contain">
           </div>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white border border-white/25 text-[10px] font-extrabold uppercase tracking-wider mb-2">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
@@ -79,7 +84,7 @@
                 placeholder="Contoh: 32.1.1.100.1.24.123456"
                 value="{{ old('identifier') }}"
                 oninput="formatStrInput(this)"
-                class="w-full pl-10 pr-4 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-xs font-mono text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
+                class="w-full pl-10 pr-4 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-base sm:text-xs font-mono text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
             </div>
           </div>
 
@@ -94,11 +99,12 @@
             </div>
             <div class="relative">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">vpn_key</span>
-              <input id="inputDoctorPassword" name="password" type="password" required
+              <input id="inputDoctorPassword" name="password" type="password" autocomplete="current-password" required
                 placeholder="Masukkan kata sandi LMS Plataran Sehat Anda"
-                class="w-full pl-10 pr-10 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
+                class="w-full pl-10 pr-11 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
               <button type="button" onclick="toggleDoctorPassVisibility(this)"
-                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-base cursor-pointer"
+                aria-label="Tampilkan atau sembunyikan kata sandi"
+                class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-700 text-base cursor-pointer"
                 title="Tampilkan/Sembunyikan Kata Sandi">visibility</button>
             </div>
           </div>
@@ -110,9 +116,9 @@
             </label>
           </div>
 
-          <button type="submit" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 lg:bg-[#16b3ac] lg:hover:bg-[#129993] text-white font-extrabold text-sm rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 cursor-pointer">
-            <span>Masuk ke Portofolio SKP Saya</span>
-            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          <button id="btnDoctorLoginSubmit" type="submit" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 lg:bg-[#16b3ac] lg:hover:bg-[#129993] disabled:opacity-70 disabled:cursor-not-allowed text-white font-extrabold text-sm rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 cursor-pointer">
+            <span id="btnDoctorLoginSubmitLabel">Masuk ke Portofolio SKP Saya</span>
+            <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
           </button>
         </form>
       </div>
@@ -137,8 +143,8 @@
       <div class="flex items-center justify-between gap-4 relative z-10">
         <div class="flex items-center gap-4 min-w-0">
           <div class="flex items-center gap-3 shrink-0">
-            <img src="/SPRIN.png" alt="Logo SPRIN" class="h-12 w-auto object-contain">
-            <img src="/logo.png" alt="Logo POGI" class="h-12 w-auto object-contain">
+            <img src="/SPRIN.png" alt="Logo SPRIN" class="h-12 w-auto object-contain" width="48" height="48">
+            <img src="/logo.png" alt="Logo POGI" class="h-12 w-auto object-contain" width="48" height="48">
           </div>
           <div>
             <h1 class="text-xl lg:text-2xl font-black tracking-tight text-white leading-none">POGI &bull; PORTAL DOKTER</h1>
@@ -223,6 +229,13 @@
         if (btn) btn.textContent = 'visibility';
       }
     }
+
+    document.getElementById('pogiDoctorLoginForm')?.addEventListener('submit', function () {
+      const btn = document.getElementById('btnDoctorLoginSubmit');
+      const lbl = document.getElementById('btnDoctorLoginSubmitLabel');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = 'Memproses masuk...';
+    });
   </script>
 </body>
 </html>

@@ -74,13 +74,13 @@
               <table class="w-full text-left text-xs whitespace-nowrap">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
                   <tr>
-                    <th class="py-3.5 px-4">Nama Kegiatan &amp; Tanggal</th>
-                    <th class="py-3.5 px-4">Subbidang</th>
-                    <th class="py-3.5 px-4">Penyelenggara / Lokasi</th>
-                    <th class="py-3.5 px-4 text-center">Nilai SKP</th>
-                    <th class="py-3.5 px-4 text-center">Peserta / Terdaftar</th>
-                    <th class="py-3.5 px-4 text-center">Status</th>
-                    <th class="py-3.5 px-4 text-center">Aksi</th>
+                    <th class="py-3.5 px-4" scope="col">Nama Kegiatan &amp; Tanggal</th>
+                    <th class="py-3.5 px-4" scope="col">Subbidang</th>
+                    <th class="py-3.5 px-4" scope="col">Penyelenggara / Lokasi</th>
+                    <th class="py-3.5 px-4 text-center" scope="col">Nilai SKP</th>
+                    <th class="py-3.5 px-4 text-center" scope="col">Peserta / Terdaftar</th>
+                    <th class="py-3.5 px-4 text-center" scope="col">Status</th>
+                    <th class="py-3.5 px-4 text-center" scope="col">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="eventsTableBody" class="divide-y divide-slate-100 font-medium">
@@ -106,7 +106,7 @@
 
 @section('modals')
   <!-- Modal Daftar Peserta Dokter Obgyn -->
-  <div id="eventParticipantsModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="eventParticipantsModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="bg-white w-full sm:max-w-2xl h-full sm:h-auto max-h-full sm:max-h-[90vh] rounded-none sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden relative z-10">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between gap-3 border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -119,7 +119,7 @@
             <p id="partModalMeta" class="text-[11px] sm:text-xs text-slate-500 truncate">Terakreditasi PP POGI &bull; Terhubung ke Plataran Sehat</p>
           </div>
         </div>
-        <button type="button" onclick="closeEventParticipants()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 cursor-pointer shrink-0">
+        <button type="button" onclick="closeEventParticipants()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -131,11 +131,11 @@
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] sticky top-0 z-10">
               <tr>
-                <th class="py-2.5 px-3">Nama Dokter &amp; Gelar</th>
-                <th class="py-2.5 px-3">Provinsi Cabang</th>
-                <th class="py-2.5 px-3">Rumah Sakit</th>
-                <th class="py-2.5 px-3 text-center">Status</th>
-                <th class="py-2.5 px-3 text-center">Perolehan</th>
+                <th class="py-2.5 px-3" scope="col">Nama Dokter &amp; Gelar</th>
+                <th class="py-2.5 px-3" scope="col">Provinsi Cabang</th>
+                <th class="py-2.5 px-3" scope="col">Rumah Sakit</th>
+                <th class="py-2.5 px-3 text-center" scope="col">Status</th>
+                <th class="py-2.5 px-3 text-center" scope="col">Perolehan</th>
               </tr>
             </thead>
             <tbody id="partTableBody" class="divide-y divide-slate-100">

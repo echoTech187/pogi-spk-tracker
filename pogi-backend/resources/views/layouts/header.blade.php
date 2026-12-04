@@ -14,14 +14,8 @@
       default => 'Pengurus'
   };
   $headerInitials = collect(explode(' ', preg_replace('/^(dr\.|dr\s+|drg\.|prof\.|prof\s+)/i', '', $headerName)))->filter()->map(fn($part) => strtoupper(substr($part, 0, 1)))->take(2)->implode('') ?: 'SA';
-
-  if (!$isDoctorHeader) {
-      $notifPendingCount = \Illuminate\Support\Facades\DB::table('doctors')->where('status', 'INCOMPLETE')->count();
-      $latestIncomplete = \Illuminate\Support\Facades\DB::table('doctors')->where('status', 'INCOMPLETE')->latest('updated_at')->first();
-      $notifTime = $latestIncomplete && $latestIncomplete->updated_at
-          ? \Carbon\Carbon::parse($latestIncomplete->updated_at)->diffForHumans()
-          : 'Baru saja';
-  }
+  $notifPendingCount = $notifPendingCount ?? 0;
+  $notifTime = $notifTime ?? 'Baru saja';
 @endphp
 
 <header class="px-0 py-1 sticky top-0 z-30 shrink-0 w-full print:hidden">
@@ -46,14 +40,14 @@
     @else
       <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-2 sm:mx-4">
         <div class="relative flex items-center">
-          <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg pointer-events-none">search</span>
-          <input type="text" id="topGlobalSearchInput" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, RS/Faskes, cabang POGI, STR, atau SIP..." class="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-[#16b3ac] rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none transition shadow-2xs">
-          <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer">
-            <span class="material-symbols-outlined text-sm">close</span>
+          <span class="material-symbols-outlined absolute left-3 text-slate-500 text-lg pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" id="topGlobalSearchInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="topSearchResultsDropdown" aria-label="Pencarian cepat dokter, rumah sakit, cabang POGI, STR, atau SIP" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, RS/Faskes, cabang POGI, STR, atau SIP..." class="neu-inset w-full pl-9 pr-9 py-2 rounded-2xl text-base sm:text-xs font-semibold text-slate-800 placeholder-slate-500 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition-colors">
+          <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" aria-label="Hapus pencarian" title="Hapus pencarian" class="hidden absolute right-2.5 text-slate-500 hover:text-slate-700 p-1 cursor-pointer">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
           </button>
         </div>
         <!-- Dropdown Live Search Results -->
-        <div id="topSearchResultsDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-96 overflow-y-auto">
+        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/90 py-2 z-50 max-h-96 overflow-y-auto">
         </div>
       </div>
     @endif
@@ -97,7 +91,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">{{ $notifPendingCount }} Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[9px] text-slate-400 mt-1 font-mono">{{ $notifTime }}</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">{{ $notifTime }}</div>
                 </div>
               </div>
             </div>
@@ -128,7 +122,7 @@
             <div class="min-w-0">
               <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">{{ $headerName }}</div>
               <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">{{ $headerRoleLabel }}</div>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[9px] font-bold mt-1">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold mt-1">
                 <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
               </span>
             </div>

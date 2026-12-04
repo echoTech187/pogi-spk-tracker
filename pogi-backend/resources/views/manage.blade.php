@@ -171,15 +171,15 @@
           <table class="w-full text-left text-xs whitespace-nowrap min-w-[950px]">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
-                <th class="py-3 px-4 min-w-[200px]">Nama Dokter</th>
-                <th class="py-3 px-4 min-w-[130px]">Nomor STR</th>
-                <th class="py-3 px-4 min-w-[150px]">Kontak</th>
-                <th class="py-3 px-4 min-w-[180px]">Wilayah &amp; RS Jejaring</th>
-                <th class="py-3 px-4 min-w-[140px]">PIC Admin Binaan</th>
-                <th class="py-3 px-4 min-w-[160px]">Periode SKP</th>
-                <th class="py-3 px-4 min-w-[150px]">Akun LMS Plataran</th>
-                <th class="py-3 px-4 text-center min-w-[90px]">Status</th>
-                <th class="py-3 px-4 text-center min-w-[140px]">Aksi</th>
+                <th class="py-3 px-4 min-w-[200px]" scope="col">Nama Dokter</th>
+                <th class="py-3 px-4 min-w-[130px]" scope="col">Nomor STR</th>
+                <th class="py-3 px-4 min-w-[150px]" scope="col">Kontak</th>
+                <th class="py-3 px-4 min-w-[180px]" scope="col">Wilayah &amp; RS Jejaring</th>
+                <th class="py-3 px-4 min-w-[140px]" scope="col">PIC Admin Binaan</th>
+                <th class="py-3 px-4 min-w-[160px]" scope="col">Periode SKP</th>
+                <th class="py-3 px-4 min-w-[150px]" scope="col">Akun LMS Plataran</th>
+                <th class="py-3 px-4 text-center min-w-[90px]" scope="col">Status</th>
+                <th class="py-3 px-4 text-center min-w-[140px]" scope="col">Aksi</th>
               </tr>
             </thead>
             <tbody id="manageDoctorTableBody" class="divide-y divide-slate-100 font-medium">
@@ -305,13 +305,13 @@
           <table class="w-full text-left text-xs whitespace-nowrap min-w-[850px]">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
-                <th class="py-3 px-4">Rumah Sakit &amp; Faskes</th>
-                <th class="py-3 px-4">Tipe &amp; Kelas</th>
-                <th class="py-3 px-4">Provinsi &amp; Alamat</th>
-                <th class="py-3 px-4 text-center">Dokter Obgyn</th>
-                <th class="py-3 px-4 text-center">Status Faskes</th>
-                <th class="py-3 px-4">Aktivitas Terakhir</th>
-                <th class="py-3 px-4 text-center">Aksi</th>
+                <th class="py-3 px-4" scope="col">Rumah Sakit &amp; Faskes</th>
+                <th class="py-3 px-4" scope="col">Tipe &amp; Kelas</th>
+                <th class="py-3 px-4" scope="col">Provinsi &amp; Alamat</th>
+                <th class="py-3 px-4 text-center" scope="col">Dokter Obgyn</th>
+                <th class="py-3 px-4 text-center" scope="col">Status Faskes</th>
+                <th class="py-3 px-4" scope="col">Aktivitas Terakhir</th>
+                <th class="py-3 px-4 text-center" scope="col">Aksi</th>
               </tr>
             </thead>
             <tbody id="manageInstTableBody" class="divide-y divide-slate-100 font-medium">
@@ -398,13 +398,13 @@
           <table class="w-full text-left text-xs whitespace-nowrap min-w-[850px]">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
-                <th class="py-3 px-4">Event &amp; Kegiatan Ilmiah</th>
-                <th class="py-3 px-4">Tanggal &amp; Jadwal</th>
-                <th class="py-3 px-4 text-center">Ranah SKP</th>
-                <th class="py-3 px-4 text-center">Nilai Kredit</th>
-                <th class="py-3 px-4">Peserta Tuntas</th>
-                <th class="py-3 px-4 text-center">Status Kegiatan</th>
-                <th class="py-3 px-4 text-center">Aksi</th>
+                <th class="py-3 px-4" scope="col">Event &amp; Kegiatan Ilmiah</th>
+                <th class="py-3 px-4" scope="col">Tanggal &amp; Jadwal</th>
+                <th class="py-3 px-4 text-center" scope="col">Ranah SKP</th>
+                <th class="py-3 px-4 text-center" scope="col">Nilai Kredit</th>
+                <th class="py-3 px-4" scope="col">Peserta Tuntas</th>
+                <th class="py-3 px-4 text-center" scope="col">Status Kegiatan</th>
+                <th class="py-3 px-4 text-center" scope="col">Aksi</th>
               </tr>
             </thead>
             <tbody id="manageEventTableBody" class="divide-y divide-slate-100 font-medium">
@@ -491,12 +491,12 @@
           <table class="w-full text-left text-xs whitespace-nowrap min-w-[750px]">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
-                <th class="py-3 px-4">Kategori Kegiatan SKP</th>
-                <th class="py-3 px-4 text-center">Ranah Terkait</th>
-                <th class="py-3 px-4 text-center">Standar Nilai Kredit</th>
-                <th class="py-3 px-4">Deskripsi / Keterangan</th>
-                <th class="py-3 px-4 text-center">Status</th>
-                <th class="py-3 px-4 text-center">Aksi</th>
+                <th class="py-3 px-4" scope="col">Kategori Kegiatan SKP</th>
+                <th class="py-3 px-4 text-center" scope="col">Ranah Terkait</th>
+                <th class="py-3 px-4 text-center" scope="col">Standar Nilai Kredit</th>
+                <th class="py-3 px-4" scope="col">Deskripsi / Keterangan</th>
+                <th class="py-3 px-4 text-center" scope="col">Status</th>
+                <th class="py-3 px-4 text-center" scope="col">Aksi</th>
               </tr>
             </thead>
             <tbody id="manageCatTableBody" class="divide-y divide-slate-100 font-medium">
@@ -579,12 +579,12 @@
           <table class="w-full text-left text-xs whitespace-nowrap min-w-[800px]">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
-                <th class="py-3 px-4">Pengguna &amp; Email</th>
-                <th class="py-3 px-4 text-center">Peran / Hak Akses</th>
-                <th class="py-3 px-4">Wilayah Penugasan</th>
-                <th class="py-3 px-4">Terdaftar Sejak</th>
-                <th class="py-3 px-4 text-center">Status Akun</th>
-                <th class="py-3 px-4 text-center">Aksi</th>
+                <th class="py-3 px-4" scope="col">Pengguna &amp; Email</th>
+                <th class="py-3 px-4 text-center" scope="col">Peran / Hak Akses</th>
+                <th class="py-3 px-4" scope="col">Wilayah Penugasan</th>
+                <th class="py-3 px-4" scope="col">Terdaftar Sejak</th>
+                <th class="py-3 px-4 text-center" scope="col">Status Akun</th>
+                <th class="py-3 px-4 text-center" scope="col">Aksi</th>
               </tr>
             </thead>
             <tbody id="manageUserTableBody" class="divide-y divide-slate-100 font-medium">
@@ -648,7 +648,7 @@
             </div>
 
             <div id="cardPresetSpesialis" onclick="applySkpPreset('spesialis')"
-              class="p-4 rounded-2xl border-2 border-[#16b3ac] ring-2 ring-[#16b3ac]/15 bg-teal-50/35 transition-all duration-200 cursor-pointer relative shadow-xs space-y-3">
+              class="p-4 rounded-2xl border-2 border-[#16b3ac] ring-2 ring-[#16b3ac]/15 bg-teal-50/35 transition-[transform,box-shadow,border-color,background-color,color] duration-200 cursor-pointer relative shadow-xs space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5">
                   <div class="w-9 h-9 rounded-xl bg-teal-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
@@ -815,10 +815,10 @@
               <span id="settingsSummaryLabel" class="font-extrabold text-[#16b3ac]">Pembelajaran 20% + Pelayanan 60% + Pengabdian 2% = 82% (131.2 SKP)</span>
             </div>
             <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden flex">
-              <div id="barVisualPembelajaran" class="bg-emerald-500 h-full transition-all duration-300" style="width: 20%" title="Pembelajaran (20%-40%)"></div>
-              <div id="barVisualPelayanan" class="bg-sky-500 h-full transition-all duration-300" style="width: 60%" title="Pelayanan (60%-80%)"></div>
-              <div id="barVisualPengabdian" class="bg-amber-500 h-full transition-all duration-300" style="width: 2%" title="Pengabdian (2%-10%)"></div>
-              <div id="barVisualSisa" class="bg-slate-300 h-full transition-all duration-300" style="width: 18%" title="Ruang Pemenuhan dalam Plafon Maksimal 3 Ranah (18%)"></div>
+              <div id="barVisualPembelajaran" class="bg-emerald-500 h-full transition-[transform,box-shadow,border-color,background-color,color] duration-300" style="width: 20%" title="Pembelajaran (20%-40%)"></div>
+              <div id="barVisualPelayanan" class="bg-sky-500 h-full transition-[transform,box-shadow,border-color,background-color,color] duration-300" style="width: 60%" title="Pelayanan (60%-80%)"></div>
+              <div id="barVisualPengabdian" class="bg-amber-500 h-full transition-[transform,box-shadow,border-color,background-color,color] duration-300" style="width: 2%" title="Pengabdian (2%-10%)"></div>
+              <div id="barVisualSisa" class="bg-slate-300 h-full transition-[transform,box-shadow,border-color,background-color,color] duration-300" style="width: 18%" title="Ruang Pemenuhan dalam Plafon Maksimal 3 Ranah (18%)"></div>
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 flex-wrap gap-2">
               <span>Komposisi bebas (Pembelajaran/Pelayanan/Pengabdian): <strong>Tidak Ada</strong>. Kekurangan menuju 160 SKP dipenuhi di dalam plafon 3 ranah wajib (Pembelajaran maks. 40%, Pelayanan maks. 80%, Pengabdian maks. 10%).</span>
@@ -886,7 +886,7 @@
     }
   </style>
   <!-- Modal Add Generic Master Item -->
-  <div id="manageAddModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="manageAddModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -899,7 +899,7 @@
             <p id="manageAddModalSubtitle" class="text-xs text-slate-500 truncate">Lengkapi informasi berikut untuk menyimpan ke basis data POGI</p>
           </div>
         </div>
-        <button type="button" onclick="closeManageAddModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+        <button type="button" onclick="closeManageAddModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -919,7 +919,7 @@
   </div>
 
   <!-- Modal View Details -->
-  <div id="manageDetailModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="manageDetailModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -932,7 +932,7 @@
             <p id="manageDetailModalSubtitle" class="text-xs text-slate-500 truncate">Ringkasan informasi terverifikasi pada basis data POGI</p>
           </div>
         </div>
-        <button type="button" onclick="closeManageDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+        <button type="button" onclick="closeManageDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -959,7 +959,7 @@
   </div>
 
   <!-- Modal Edit Item -->
-  <div id="manageEditModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="manageEditModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -972,7 +972,7 @@
             <p id="manageEditModalSubtitle" class="text-xs text-slate-500 truncate">Perbarui detail entitas di bawah ini lalu simpan perubahan</p>
           </div>
         </div>
-        <button type="button" onclick="closeManageEditModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+        <button type="button" onclick="closeManageEditModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -1057,7 +1057,7 @@
   <!-- ========================================================================= -->
   <!-- MODAL POPUP: IMPORT EXCEL MASTER DATA (DOCTOR, INSTITUTION, EVENT, CATEGORY) -->
   <!-- ========================================================================= -->
-  <div id="manageImportModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+  <div id="manageImportModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
@@ -1070,7 +1070,7 @@
             <p id="manageImportModalSubtitle" class="text-xs text-slate-500 truncate">Unggah file spreadsheet .xlsx atau .csv untuk menambahkan data secara massal</p>
           </div>
         </div>
-        <button type="button" onclick="closeManageImportModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0">
+        <button type="button" onclick="closeManageImportModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -1118,7 +1118,7 @@
           </div>
           <div class="rounded-xl border border-slate-200 bg-white overflow-hidden overflow-x-auto max-h-48">
             <table class="w-full text-left text-[11px] whitespace-nowrap">
-              <thead id="importPreviewThead" class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[9px]"></thead>
+              <thead id="importPreviewThead" class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[11px]"></thead>
               <tbody id="importPreviewTbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
@@ -1419,7 +1419,7 @@
 
     function exportManageTabExcel(tab) {
       if (typeof XLSX === 'undefined') {
-        alert('Library SheetJS (Excel) belum dimuat. Mohon periksa koneksi internet Anda atau muat ulang halaman.');
+        showToast('Library SheetJS (Excel) belum dimuat. Mohon periksa koneksi internet Anda atau muat ulang halaman.', 'warning');
         return;
       }
 
@@ -1637,7 +1637,7 @@
 
     function downloadImportTemplate() {
       if (typeof XLSX === 'undefined') {
-        alert('Library SheetJS (Excel) belum dimuat.');
+        showToast('Library SheetJS (Excel) belum dimuat. Muat ulang halaman lalu coba lagi.', 'warning');
         return;
       }
 
@@ -1774,7 +1774,7 @@
           const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
 
           if (!jsonRows || jsonRows.length === 0) {
-            alert('File Excel kosong atau format tidak terbaca.');
+            showToast('File Excel kosong atau format tidak terbaca. Pastikan file berformat .xlsx/.csv yang benar.', 'warning');
             return;
           }
 
@@ -1788,7 +1788,7 @@
 
         } catch (err) {
           console.error('Error reading excel file:', err);
-          alert('Gagal membaca file Excel: ' + err.message);
+          showToast(pogiFormatError(err, 'Gagal membaca file Excel. Pastikan format kolom sesuai template.'), 'warning');
         }
       };
       reader.readAsArrayBuffer(file);
@@ -1806,7 +1806,7 @@
       container.classList.remove('hidden');
 
       const headers = Object.keys(rows[0] || {}).slice(0, 6);
-      thead.innerHTML = '<tr><th class="py-2 px-3 w-8">#</th>' + headers.map(h => `<th class="py-2 px-3">${h}</th>`).join('') + '</tr>';
+      thead.innerHTML = '<tr><th class="py-2 px-3 w-8" scope="col">#</th>' + headers.map(h => `<th class="py-2 px-3" scope="col">${h}</th>`).join('') + '</tr>';
 
       const previewRows = rows.slice(0, 5);
       tbody.innerHTML = previewRows.map((r, idx) => {
@@ -1817,7 +1817,7 @@
 
     async function submitImportExcel() {
       if (!currentImportParsedRows || currentImportParsedRows.length === 0) {
-        alert('Tidak ada data yang siap diimpor.');
+        showToast('Tidak ada data yang siap diimpor. Unggah file Excel terlebih dahulu.', 'warning');
         return;
       }
 
@@ -1871,17 +1871,17 @@
           if (typeof showToast === 'function') {
             showToast(result.message || 'Import data berhasil diselesaikan!', 'success');
           } else {
-            alert(result.message || 'Import data berhasil diselesaikan!');
+            showToast(result.message || 'Import data berhasil diselesaikan!', 'success');
           }
         } else {
-          alert('Gagal mengimpor data: ' + (result.message || 'Terjadi kesalahan pada server.'));
+          showToast('Gagal mengimpor data: ' + (result.message || 'Terjadi kesalahan pada server.'), 'warning');
           if (result.errors && result.errors.length > 0) {
             console.warn('Import errors:', result.errors);
           }
         }
       } catch (err) {
         console.error('Import error:', err);
-        alert('Terjadi kesalahan koneksi saat mengimpor data: ' + err.message);
+        showToast(pogiFormatError(err, 'Terjadi kesalahan koneksi saat mengimpor data. Silakan coba lagi.'), 'warning');
       } finally {
         if (submitBtn) submitBtn.disabled = false;
         if (submitText) submitText.innerText = 'Mulai Proses Import';
@@ -2034,13 +2034,13 @@
 
       if (cardSpesialis) {
         if (isSpesialis) {
-          cardSpesialis.className = 'p-4 rounded-2xl border-2 border-[#16b3ac] ring-2 ring-[#16b3ac]/15 bg-teal-50/35 transition-all duration-200 cursor-pointer relative shadow-xs space-y-3';
+          cardSpesialis.className = 'p-4 rounded-2xl border-2 border-[#16b3ac] ring-2 ring-[#16b3ac]/15 bg-teal-50/35 transition-[transform,box-shadow,border-color,background-color,color] duration-200 cursor-pointer relative shadow-xs space-y-3';
           if (badgeSpesialis) {
             badgeSpesialis.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white shrink-0';
             badgeSpesialis.innerText = '✓ Standar Aktif';
           }
         } else {
-          cardSpesialis.className = 'p-4 rounded-2xl border-2 border-slate-200 hover:border-[#16b3ac]/70 bg-white transition-all duration-200 cursor-pointer relative shadow-2xs space-y-3';
+          cardSpesialis.className = 'p-4 rounded-2xl border-2 border-slate-200 hover:border-[#16b3ac]/70 bg-white transition-[transform,box-shadow,border-color,background-color,color] duration-200 cursor-pointer relative shadow-2xs space-y-3';
           if (badgeSpesialis) {
             badgeSpesialis.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-600 border border-slate-200 shrink-0';
             badgeSpesialis.innerText = 'Klik Terapkan Baku';
@@ -2050,8 +2050,15 @@
     }
 
     // Reset formulir ke standar KMK 1111/2026 (Dokter dan Dokter Spesialis)
-    function resetSkpSettingsToDefault() {
-      if (confirm('Kembalikan konfigurasi ke standar Dokter dan Dokter Spesialis (Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)?')) {
+    async function resetSkpSettingsToDefault() {
+      const ok = await window.pogiConfirm({
+        title: 'Reset Pengaturan SKP ke Standar KMK 2026?',
+        message: 'Konfigurasi akan dikembalikan ke standar Dokter & Dokter Spesialis (Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%).',
+        confirmText: 'Reset Standar KMK',
+        cancelText: 'Batal',
+        danger: false,
+      });
+      if (ok) {
         applySkpPreset('spesialis');
       }
     }
@@ -2099,17 +2106,17 @@
             feedback.innerHTML = '<span class="material-symbols-outlined text-base">check_circle</span><span>' + (data.message || 'Konfigurasi komposisi SKP Dokter Spesialis berhasil disimpan!') + '</span>';
             feedback.classList.remove('hidden');
           }
-          alert('Berhasil: ' + (data.message || 'Konfigurasi komposisi SKP Dokter Spesialis berhasil disimpan!'));
+          showToast(data.message || 'Konfigurasi komposisi SKP Dokter Spesialis berhasil disimpan!', 'success');
         } else {
           throw new Error(data.message || 'Gagal menyimpan pengaturan regulasi');
         }
       } catch (err) {
         if (feedback) {
           feedback.className = 'p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold flex items-center gap-2';
-          feedback.innerHTML = '<span class="material-symbols-outlined text-base">error</span><span>' + err.message + '</span>';
+          feedback.innerHTML = '<span class="material-symbols-outlined text-base" aria-hidden="true">error</span><span>' + pogiFormatError(err, 'Gagal menyimpan konfigurasi SKP. Silakan coba lagi.') + '</span>';
           feedback.classList.remove('hidden');
         }
-        alert('Gagal: ' + err.message);
+        showToast(pogiFormatError(err, 'Gagal menyimpan konfigurasi SKP. Silakan coba lagi.'), 'warning');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -3440,10 +3447,10 @@
               <span id="${passId}_strengthLabel" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Belum diisi</span>
             </div>
             <div class="grid grid-cols-4 gap-1.5">
-              <div id="${passId}_bar1" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
-              <div id="${passId}_bar2" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
-              <div id="${passId}_bar3" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
-              <div id="${passId}_bar4" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
+              <div id="${passId}_bar1" class="h-1.5 rounded-full bg-slate-200 transition-[transform,box-shadow,border-color,background-color,color]"></div>
+              <div id="${passId}_bar2" class="h-1.5 rounded-full bg-slate-200 transition-[transform,box-shadow,border-color,background-color,color]"></div>
+              <div id="${passId}_bar3" class="h-1.5 rounded-full bg-slate-200 transition-[transform,box-shadow,border-color,background-color,color]"></div>
+              <div id="${passId}_bar4" class="h-1.5 rounded-full bg-slate-200 transition-[transform,box-shadow,border-color,background-color,color]"></div>
             </div>
             <div class="grid grid-cols-2 gap-1.5 text-[10px] font-semibold text-slate-500">
               <div id="${passId}_chkLen" class="flex items-center gap-1"><span class="material-symbols-outlined text-[13px] text-slate-300">radio_button_unchecked</span>Minimal 8 karakter</div>
@@ -3500,7 +3507,7 @@
         }
         [1, 2, 3, 4].forEach(i => {
           const b = document.getElementById(`${passId}_bar${i}`);
-          if (b) b.className = 'h-1.5 rounded-full bg-slate-200 transition-all';
+          if (b) b.className = 'h-1.5 rounded-full bg-slate-200 transition-[transform,box-shadow,border-color,background-color,color]';
         });
       } else {
         const tier = barColors[Math.max(0, score - 1)];
@@ -3510,7 +3517,7 @@
         }
         [1, 2, 3, 4].forEach(i => {
           const b = document.getElementById(`${passId}_bar${i}`);
-          if (b) b.className = `h-1.5 rounded-full transition-all ${i <= score ? tier.cls : 'bg-slate-200'}`;
+          if (b) b.className = `h-1.5 rounded-full transition-[transform,box-shadow,border-color,background-color,color] ${i <= score ? tier.cls : 'bg-slate-200'}`;
         });
       }
 
@@ -3823,7 +3830,7 @@
               <div>${uiField('Nama Pengguna', true, uiIconInput('person', `<input required type="text" id="editUsrName" value="${item.name || ''}" class="${UI_INPUT} pl-9" />`))}</div>
               <div>${uiField('No. Telepon / WhatsApp', false, uiIconInput('call', `<input type="text" id="editUsrPhone" value="${item.phone_number || ''}" placeholder="+62812..." class="${UI_INPUT} pl-9 font-mono" />`))}</div>
             </div>
-            <div>${uiField('Alamat Email', true, uiIconInput('mail', `<input required type="email" id="editUsrEmail" value="${item.email || ''}" class="${UI_INPUT} pl-9 font-mono" />`))}</div>
+            <div>${uiField('Alamat Email', true, uiIconInput('mail', `<input required type="email" id="editUsrEmail" value="${item.email || ''}" class="${UI_INPUT} pl-9 font-mono"  autocomplete="email" />`))}</div>
           `) +
           uiSection('admin_panel_settings', 'Hak Akses, Status & Keamanan', `
             <div id="editUsrRoleGrid" class="${item.role === 'Admin Cabang' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3'}">
@@ -4201,7 +4208,14 @@
     }
 
     async function deleteManageItem(type, id) {
-      if (!confirm('Apakah Anda yakin ingin menghapus data ' + type + ' ini dari master data POGI? Tindakan ini tidak dapat dibatalkan.')) {
+      const ok = await window.pogiConfirm({
+        title: 'Hapus Data ' + type + '?',
+        message: 'Data ' + type + ' ini akan dihapus permanen dari master data POGI dan tidak dapat dibatalkan.',
+        confirmText: 'Hapus Data',
+        cancelText: 'Batal',
+        danger: true,
+      });
+      if (!ok) {
         return;
       }
       const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -4362,7 +4376,7 @@
               <div>${uiField('Nama Lengkap', true, uiIconInput('person', `<input required type="text" id="addUsrName" placeholder="Nama lengkap..." class="${UI_INPUT} pl-9" />`))}</div>
               <div>${uiField('No. Telepon / WhatsApp', false, uiIconInput('call', `<input type="text" id="addUsrPhone" placeholder="+62812..." class="${UI_INPUT} pl-9 font-mono" />`))}</div>
             </div>
-            <div>${uiField('Alamat Email', true, uiIconInput('mail', `<input required type="email" id="addUsrEmail" placeholder="user@pogi.or.id" class="${UI_INPUT} pl-9 font-mono" />`))}</div>
+            <div>${uiField('Alamat Email', true, uiIconInput('mail', `<input required type="email" id="addUsrEmail" placeholder="user@pogi.or.id" class="${UI_INPUT} pl-9 font-mono"  autocomplete="email" />`))}</div>
           `) +
           uiSection('admin_panel_settings', 'Hak Akses, Status & Keamanan', `
             <div id="addUsrRoleGrid" class="grid grid-cols-1 gap-3">

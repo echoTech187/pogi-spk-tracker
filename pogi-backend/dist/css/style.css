@@ -1,10 +1,8 @@
 /* POGI SKP Tracker - Global Shared Stylesheet
    Perkumpulan Obstetri dan Ginekologi Indonesia
    Sistem Pemantauan Standarisasi & Kepatuhan 160 SKP Dokter Spesialis Obgyn se-Indonesia
+   (Google Fonts dimuat via <link rel="preconnect"> + <link rel="stylesheet"> di <head> agar tidak render-blocking)
 */
-
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
 
 :root {
   --pogi-green: #16b3ac;
@@ -33,6 +31,34 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 
 .font-mono {
   font-family: 'JetBrains Mono', monospace;
+}
+
+/* Mencegah faux-bold browser karena Manrope/Public Sans dimuat sampai weight 800 */
+.font-black {
+  font-weight: 800;
+}
+
+/* Focus Visible yang Jelas & Konsisten (WCAG 2.4.7 / interaction-focus-visible) */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--pogi-green);
+  outline-offset: 2px;
+}
+
+/* Hormati preferensi Reduced Motion pengguna (ui-animation & WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  .page-fade-in,
+  .animate-scale-in {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .animate-pulse,
+  .animate-bounce {
+    animation-play-state: paused !important;
+  }
+  .neu-card-interactive:hover,
+  .neu-card-interactive:active {
+    transform: none !important;
+  }
 }
 
 /* Smooth Fade In Animation */

@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portal resmi pemantauan pemenuhan 160 SKP dan pengurusan SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
   <title>POGI SKP Tracker - Masuk Konsol Pemantauan SKP Nasional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   <!-- Offline-ready local compiled Tailwind CSS (0ms delay, anti-FOUC) -->
   <link rel="stylesheet" href="/css/login-fallback.css">
   <!-- Tailwind CSS CDN (Progressive Enhancement) -->
@@ -23,8 +28,8 @@
         <!-- Mobile Brand & Heading (Full Immersion Teal) -->
         <div class="lg:hidden flex flex-col items-center text-center mb-6">
           <div class="px-5 py-2.5 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/20 flex items-center justify-center gap-3 shadow-md mb-3.5">
-            <img src="/SPRIN.png" alt="Logo SPRIN" class="h-11 w-auto object-contain">
-            <img src="/logo.png" alt="Logo POGI" class="h-11 w-auto object-contain">
+            <img src="/SPRIN.png" alt="Logo SPRIN" width="44" height="44" class="h-11 w-auto object-contain">
+            <img src="/logo.png" alt="Logo POGI" width="44" height="44" class="h-11 w-auto object-contain">
           </div>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white border border-white/25 text-[10px] font-extrabold uppercase tracking-wider mb-2">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
@@ -49,24 +54,27 @@
         </div>
 
         <form id="pogiLoginForm" action="/login" method="POST" class="space-y-4 mt-6">
-          <input type="hidden" name="_token" value="jAUbigISYWtUq7U6hhAJGVBPRJMjeqFNWl1ko7TL" autocomplete="off">                              
+          <input type="hidden" name="_token" value="YB6sfsMSNztMiOw5sZIsC0KQ9xH4MJTTFRO3Zvzu" autocomplete="off">                              
           <div>
-            <label class="block text-xs font-bold text-white lg:text-slate-700 mb-1.5">ID Pengurus / Email Resmi POGI</label>
+            <label for="inputEmail" class="block text-xs font-bold text-white lg:text-slate-700 mb-1.5">ID Pengurus / Email Resmi POGI</label>
             <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">person</span>
-              <input id="inputEmail" name="email" type="text" required placeholder="Contoh: nama@pogi.or.id" value="" class="w-full pl-10 pr-4 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-base pointer-events-none" aria-hidden="true">person</span>
+              <input id="inputEmail" name="email" type="text" autocomplete="username" required placeholder="Contoh: nama@pogi.or.id" value="" class="w-full pl-10 pr-4 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
             </div>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label class="text-xs font-bold text-white lg:text-slate-700">Kata Sandi</label>
-              <a href="javascript:void(0)" onclick="alert('Silakan hubungi Sekretariat Pengurus Pusat POGI untuk bantuan reset akun.')" class="text-[11px] text-emerald-100 hover:text-white font-semibold underline decoration-white/30 lg:decoration-transparent lg:text-[#16b3ac] lg:hover:underline">Bantuan Akses?</a>
+              <label for="inputPassword" class="text-xs font-bold text-white lg:text-slate-700">Kata Sandi</label>
+              <button type="button" onclick="toggleLoginHelpDisclosure()" aria-expanded="false" aria-controls="loginHelpDisclosure" id="loginHelpBtn" class="text-[11px] text-emerald-100 hover:text-white font-semibold underline decoration-white/30 lg:decoration-transparent lg:text-[#16b3ac] lg:hover:underline cursor-pointer">Bantuan Akses?</button>
             </div>
             <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">lock</span>
-              <input id="inputPassword" name="password" type="password" required placeholder="Masukkan kata sandi akun" class="w-full pl-10 pr-10 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
-              <button type="button" onclick="togglePassVisibility()" class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-base cursor-pointer">visibility</button>
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-base pointer-events-none" aria-hidden="true">lock</span>
+              <input id="inputPassword" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi akun" class="w-full pl-10 pr-11 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
+              <button type="button" onclick="togglePassVisibility(this)" aria-label="Tampilkan atau sembunyikan kata sandi" class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-700 text-base cursor-pointer">visibility</button>
+            </div>
+            <div id="loginHelpDisclosure" role="region" aria-live="polite" class="hidden mt-2 p-3 rounded-xl bg-white/95 lg:bg-teal-50/80 border border-white/40 lg:border-teal-200 text-[11px] text-slate-700 leading-relaxed shadow-2xs">
+              Silakan hubungi <strong>Sekretariat Pengurus Pusat POGI</strong> atau Super Admin cabang untuk bantuan reset kata sandi akun pengurus Anda.
             </div>
           </div>
 
@@ -77,9 +85,9 @@
             </label>
           </div>
 
-          <button type="submit" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 lg:bg-[#16b3ac] lg:hover:bg-[#129993] text-white font-extrabold text-sm rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 cursor-pointer">
-            <span>Masuk ke Konsol SKP POGI</span>
-            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          <button id="btnLoginSubmit" type="submit" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 lg:bg-[#16b3ac] lg:hover:bg-[#129993] disabled:opacity-70 disabled:cursor-not-allowed text-white font-extrabold text-sm rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 cursor-pointer">
+            <span id="btnLoginSubmitLabel">Masuk ke Konsol SKP POGI</span>
+            <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
           </button>
         </form>
 
@@ -118,8 +126,8 @@
       <div class="flex items-center justify-between gap-4 relative z-10">
         <div class="flex items-center gap-4 min-w-0">
           <div class="flex items-center gap-3 shrink-0">
-            <img src="/SPRIN.png" alt="Logo SPRIN" class="h-12 w-auto object-contain">
-            <img src="/logo.png" alt="Logo POGI" class="h-12 w-auto object-contain">
+            <img src="/SPRIN.png" alt="Logo SPRIN" class="h-12 w-auto object-contain" width="48" height="48">
+            <img src="/logo.png" alt="Logo POGI" class="h-12 w-auto object-contain" width="48" height="48">
           </div>
           <div>
             <h1 class="text-xl lg:text-2xl font-black tracking-tight text-white leading-none">POGI</h1>
@@ -201,12 +209,27 @@
   <script src="/js/pogi_lottie.js"></script>
   <script src="/js/navigation.js"></script>
   <script>
-    function togglePassVisibility() {
+    function togglePassVisibility(btn) {
       const p = document.getElementById('inputPassword');
       if (p) {
-        p.type = p.type === 'password' ? 'text' : 'password';
+        const showing = p.type === 'password';
+        p.type = showing ? 'text' : 'password';
+        if (btn) btn.textContent = showing ? 'visibility_off' : 'visibility';
       }
     }
+    function toggleLoginHelpDisclosure() {
+      const box = document.getElementById('loginHelpDisclosure');
+      const btn = document.getElementById('loginHelpBtn');
+      if (!box) return;
+      const isHidden = box.classList.toggle('hidden');
+      if (btn) btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+    }
+    document.getElementById('pogiLoginForm')?.addEventListener('submit', function () {
+      const btn = document.getElementById('btnLoginSubmit');
+      const lbl = document.getElementById('btnLoginSubmitLabel');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = 'Memproses masuk...';
+    });
   </script>
 </body>
 </html>

@@ -382,7 +382,7 @@
           <div class="relative">
             <input id="step2Password" name="plataran_sehat_password" type="password" required minlength="4"
               placeholder="{{ $hasLmsPassword ? 'Masukkan kata sandi baru jika ingin memperbarui...' : 'Masukkan kata sandi akun Plataran Sehat / Kemenkes Anda' }}"
-              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]"  autocomplete="new-password" />
             <button type="button" onclick="toggleStep2PasswordVisibility()"
               class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
               title="Tampilkan / Sembunyikan kata sandi">
@@ -412,7 +412,7 @@
 @section('modals')
   <!-- Modal Pratinjau PDF Surat Pernyataan (Portal Dokter) -->
   <div id="portalConsentPdfPreviewModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="bg-white rounded-none sm:rounded-2xl shadow-xl border-0 sm:border border-slate-200 w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] overflow-hidden flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70 shrink-0">
         <div class="flex items-center gap-2.5">
@@ -423,7 +423,7 @@
           </div>
         </div>
         <button type="button" onclick="closePortalConsentPreviewModal()"
-          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer">
+          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
@@ -713,7 +713,14 @@
   }
 
   async function revokeConsentRequest() {
-    if (!confirm('Apakah Anda yakin ingin mencabut persetujuan pemberian akses Kemenkes dan menghapus kata sandi tersimpan dari sistem?')) {
+    const ok = await window.pogiConfirm({
+      title: 'Cabut Persetujuan Akses Kemenkes?',
+      message: 'Persetujuan akses ID Kemenkes akan dicabut dan kata sandi tersimpan akan dihapus permanen dari sistem.',
+      confirmText: 'Cabut Persetujuan',
+      cancelText: 'Batal',
+      danger: true,
+    });
+    if (!ok) {
       return;
     }
     try {

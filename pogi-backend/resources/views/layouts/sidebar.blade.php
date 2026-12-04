@@ -3,22 +3,22 @@
   $currentRole = $currentUser?->role ?? 'SUPER_ADMIN';
   $isDoctorRole = $currentUser?->isDoctor() ?? in_array(strtoupper((string) $currentRole), ['DOKTER', 'USER_DOKTER'], true);
 @endphp
-<aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white border-r border-slate-200/90 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-none">
+<aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white/75 backdrop-blur-xl border-r border-white/85 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-[6px_0_24px_rgba(148,163,184,0.12)]">
   <!-- Top Brand Header -->
-  <div class="px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+  <div class="px-4 py-4 border-b border-white/80 flex items-center justify-between gap-2">
     <a href="{{ $isDoctorRole ? route('doctor.portal.overview') : url('/dashboard') }}" class="flex items-center gap-2.5 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-xs shrink-0">
-        <img src="{{ asset('logo.png') }}" alt="Logo POGI" class="w-full h-full object-contain">
+      <div class="neu-icon-well w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
+        <img src="{{ asset('logo.png') }}" alt="Logo POGI" width="32" height="32" class="w-full h-full object-contain">
       </div>
       <div class="min-w-0">
-        <div class="font-black text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
-        <div class="text-[9px] text-slate-500 font-bold leading-tight mt-1 truncate">
+        <div class="font-extrabold text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
+        <div class="text-[11px] text-slate-600 font-bold leading-tight mt-1 truncate">
           {{ $isDoctorRole ? 'Portal Mandiri Dokter Sp.OG' : 'PP POGI • Standar 160 SKP' }}
         </div>
       </div>
     </a>
-    <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" aria-label="Tutup Menu">
-      <span class="material-symbols-outlined text-xl">close</span>
+    <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 text-slate-500 hover:text-slate-800 hover:bg-white/80 rounded-xl transition-colors cursor-pointer" aria-label="Tutup Menu">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
     </button>
   </div>
 

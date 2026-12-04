@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Formulir pernyataan persetujuan pemberian akses ID Kemenkes dan tanda tangan digital dokter anggota POGI.">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Persetujuan Pemberian Akses Kemenkes - POGI SKP Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +18,7 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
-          <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+          <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="48" height="48">
         </div>
         <div class="min-w-0">
           <div class="font-black text-xs sm:text-sm text-[#16b3ac] tracking-tight leading-none">POGI SKP TRACKER</div>
@@ -271,7 +272,7 @@
             <div>
               <label class="block text-xs font-extrabold text-slate-700 mb-1">Kata Sandi Akun Kemenkes / Plataran Sehat <span class="text-rose-500">*</span></label>
               <input id="invStep2Password" type="password" required minlength="4" placeholder="Masukkan kata sandi LMS Kemenkes Anda"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]"  autocomplete="current-password" />
             </div>
             <button type="submit" id="btnInvStep2Submit"
               class="px-5 py-3 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-2 cursor-pointer">
@@ -500,7 +501,7 @@
 
   <!-- Modal Pratinjau PDF Surat Pernyataan (Tautan Undangan Dokter) -->
   <div id="invConsentPdfPreviewModal"
-    class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
+    class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
     <div class="bg-white rounded-none sm:rounded-2xl shadow-xl border-0 sm:border border-slate-200 w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] overflow-hidden flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70 shrink-0">
         <div class="flex items-center gap-2.5">
@@ -511,7 +512,7 @@
           </div>
         </div>
         <button type="button" onclick="closeInvConsentPreviewModal()"
-          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer">
+          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer" aria-label="Tutup">
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>

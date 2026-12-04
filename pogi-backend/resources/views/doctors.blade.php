@@ -619,16 +619,16 @@
         <table class="w-full text-left text-xs whitespace-nowrap">
           <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
             <tr>
-              <th class="py-3 px-4">Name</th>
-              <th class="py-3 px-4">SKP</th>
-              <th class="py-3 px-4">Pending</th>
-              <th class="py-3 px-4 text-center">Tahun Berjalan</th>
-              <th class="py-3 px-4">Pengabdian</th>
-              <th class="py-3 px-4">Pelayanan</th>
-              <th class="py-3 px-4">Pembelajaran</th>
-              <th class="py-3 px-4 text-center">Status</th>
-              <th class="py-3 px-4">Last Activity</th>
-              <th class="py-3 px-4 text-center">Aksi</th>
+              <th class="py-3 px-4" scope="col">Name</th>
+              <th class="py-3 px-4" scope="col">SKP</th>
+              <th class="py-3 px-4" scope="col">Pending</th>
+              <th class="py-3 px-4 text-center" scope="col">Tahun Berjalan</th>
+              <th class="py-3 px-4" scope="col">Pengabdian</th>
+              <th class="py-3 px-4" scope="col">Pelayanan</th>
+              <th class="py-3 px-4" scope="col">Pembelajaran</th>
+              <th class="py-3 px-4 text-center" scope="col">Status</th>
+              <th class="py-3 px-4" scope="col">Last Activity</th>
+              <th class="py-3 px-4 text-center" scope="col">Aksi</th>
             </tr>
           </thead>
           <tbody id="doctorsTableBody" class="divide-y divide-slate-100 font-medium">
@@ -746,7 +746,7 @@
     <div class="space-y-4 text-center">
       <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3.5">
         <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-50 border border-slate-200/80 p-1 flex items-center justify-center shadow-2xs">
-          <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain">
+          <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="48" height="48">
         </div>
         <div>
           <div class="text-[10px] uppercase font-black tracking-widest text-[#16b3ac]">PERKUMPULAN OBSTETRI DAN GINEKOLOGI INDONESIA</div>
@@ -1361,7 +1361,7 @@
               </div>
               <div class="mt-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[9px] font-black border ${prio.cls}">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-black border ${prio.cls}">
                     ${prio.label}
                   </span>
                   <span class="text-[10px] text-slate-400 font-mono">Tahun ke-${d.currentYear || 5} &bull; ${formatNumberID(stats.achieved)} SKP</span>
@@ -1538,7 +1538,7 @@
               <span class="material-symbols-outlined text-sm shrink-0">${ic}</span>
               <div class="min-w-0">
                 <div class="font-extrabold text-[10px] truncate">${st.label}</div>
-                <div class="text-[9px] font-mono truncate opacity-85">${st.sub}</div>
+                <div class="text-[11px] font-mono truncate opacity-85">${st.sub}</div>
               </div>
             </div>
           `;
@@ -2314,7 +2314,15 @@
     async function handleInlineDocVerify(doctorId, docId, targetStatus) {
       let reason = '';
       if (targetStatus === 'REJECTED') {
-        reason = window.prompt('Alasan penolakan berkas (opsional):', 'Berkas tidak terbaca / tidak sesuai ranah SKP') ?? '';
+        const inputReason = await window.pogiPrompt({
+          title: 'Tolak Berkas Bukti SKP',
+          message: 'Tuliskan alasan penolakan berkas agar dokter mengetahui perbaikan yang diperlukan (opsional):',
+          defaultValue: 'Berkas tidak terbaca / tidak sesuai ranah SKP',
+          confirmText: 'Tolak Berkas',
+          cancelText: 'Batal',
+        });
+        if (inputReason === null) return;
+        reason = inputReason;
       }
 
       const payload = { status: targetStatus, reason };
@@ -2563,7 +2571,7 @@
         closeDoctorModal();
       })
       .catch(err => {
-        showToast('Gagal menghubungi server verifikasi: ' + err.message, 'error');
+        showToast(pogiFormatError(err, 'Gagal menghubungi server verifikasi. Periksa koneksi lalu coba lagi.'), 'warning');
         closeDoctorModal();
       });
     }
@@ -2783,7 +2791,7 @@
         }
       })
       .catch(err => {
-        showToast('Gagal menghubungi server database: ' + (err.message || 'Terjadi kesalahan'), 'error');
+        showToast(pogiFormatError(err, 'Gagal menghubungi server database. Periksa koneksi lalu coba lagi.'), 'warning');
       });
     }
 
