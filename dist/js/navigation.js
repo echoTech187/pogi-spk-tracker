@@ -1251,31 +1251,38 @@ window.addEventListener('load', hoistAllModalsToBody);
     document.body.appendChild(el);
 
     el.classList.remove('hidden', 'sm:contents');
-    el.style.cssText = 'position: fixed; left: 0; right: 0; bottom: 0; z-index: 10000; background: #ffffff; border-radius: 24px 24px 0 0; padding: 16px; max-height: 82dvh; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; box-shadow: 0 -10px 30px rgba(15,23,42,0.15);';
+    el.style.cssText = 'position: fixed; left: 0; right: 0; bottom: 0; z-index: 10000; background: #ffffff; border-radius: 24px 24px 0 0; padding: 12px 16px 0 16px; max-height: 82dvh; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; box-shadow: 0 -10px 30px rgba(15,23,42,0.15); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);';
 
     if (!el.querySelector('.pogi-filter-drawer-head')) {
       const title = el.getAttribute('data-mobile-filter-drawer') || 'Filter Data';
       const head = document.createElement('div');
-      head.className = 'pogi-filter-drawer-head col-span-2 flex items-center justify-between pb-2 mb-1 border-b border-slate-100';
+      head.className = 'pogi-filter-drawer-head col-span-2 pb-2.5 mb-1 border-b border-slate-100';
       head.style.gridColumn = '1 / -1';
       head.innerHTML = `
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-base text-[#16b3ac]">tune</span>
-          <span class="font-extrabold text-sm text-slate-900">${title}</span>
+        <div class="flex justify-center pb-2.5">
+          <span class="w-10 h-1.5 rounded-full bg-slate-300/90 block" aria-hidden="true"></span>
         </div>
-        <button type="button" onclick="closeMobileFilterDrawer()" aria-label="Tutup filter" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
-          <span class="material-symbols-outlined text-base">close</span>
-        </button>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-teal-50 text-[#16b3ac] flex items-center justify-center">
+              <span class="material-symbols-outlined text-base">tune</span>
+            </span>
+            <span class="font-extrabold text-sm text-slate-900">${title}</span>
+          </div>
+          <button type="button" onclick="closeMobileFilterDrawer()" aria-label="Tutup filter" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+            <span class="material-symbols-outlined text-base">close</span>
+          </button>
+        </div>
       `;
       el.prepend(head);
     }
 
     if (!el.querySelector('.pogi-filter-drawer-foot')) {
       const foot = document.createElement('div');
-      foot.className = 'pogi-filter-drawer-foot col-span-2 pt-2';
-      foot.style.gridColumn = '1 / -1';
+      foot.className = 'pogi-filter-drawer-foot col-span-2 mt-2';
+      foot.style.cssText = 'grid-column: 1 / -1; margin: 8px -16px 0 -16px;';
       foot.innerHTML = `
-        <button type="button" onclick="closeMobileFilterDrawer()" class="w-full py-2.5 rounded-xl bg-[#16b3ac] text-white font-extrabold text-xs">
+        <button type="button" onclick="closeMobileFilterDrawer()" style="border-radius: 0; padding: 0.95rem 1rem;" class="w-full bg-[#16b3ac] text-white font-extrabold text-xs text-center">
           Terapkan Filter
         </button>
       `;
