@@ -33,7 +33,7 @@
           <p id="{{ $subtitleId ?? $id . 'Subtitle' }}" class="text-xs text-slate-600 truncate" @if(empty($subtitle)) style="display:none;" @endif>{{ $subtitle }}</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="{{ $closeAction ?: "document.getElementById('{$id}').classList.add('hidden')" }}" class="neu-icon-well w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="{{ $closeAction ?: "document.getElementById('{$id}').classList.add('hidden')" }}" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
@@ -41,7 +41,7 @@
     @if($formId)
       <form id="{{ $formId }}" @if($formOnsubmit) onsubmit="{{ $formOnsubmit }}" @endif autocomplete="off" class="flex flex-col flex-1 min-h-0 overflow-hidden">
         <!-- Modal Body (Single Scrollable Container) -->
-        <div id="{{ $id }}Body" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0">
+        <div id="{{ $id }}Body" class="p-4 sm:p-6 space-y-4 text-sm sm:text-xs leading-relaxed flex-1 overflow-y-auto bg-white/60 min-h-0">
           {{ $slot }}
         </div>
 

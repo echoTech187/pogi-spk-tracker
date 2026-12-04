@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp">
+  <meta name="csrf-token" content="KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -281,6 +281,19 @@
     main .text-slate-400 {
       color: #64748b !important;
     }
+    /* Unifikasi seluruh modal & backdrop agar modern, soft Glassmorphic-Neumorphic */
+    .pogi-modal-overlay {
+      background-color: rgba(15, 23, 42, 0.45) !important;
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+    }
+    .pogi-modal-card {
+      background: linear-gradient(145deg, rgba(248, 250, 252, 0.94), rgba(235, 241, 246, 0.96)) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.92) !important;
+      box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
+    }
   </style>
     <style>
     #workspaceLeftColumn {
@@ -498,7 +511,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">27 menit yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">31 menit yang lalu</div>
                 </div>
               </div>
             </div>
@@ -1262,7 +1275,7 @@
           <p id="modalDoctorMeta" class="text-xs text-slate-600 truncate" >-</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeDoctorModal()" class="neu-icon-well w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeDoctorModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
@@ -1357,7 +1370,7 @@
           <p id="certificateModalSubtitle" class="text-xs text-slate-600 truncate" >Terakreditasi SKP Kemenkes RI</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeCertificatePreviewModal()" class="neu-icon-well w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeCertificatePreviewModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
@@ -1409,14 +1422,14 @@
           <p id="addDoctorModalSubtitle" class="text-xs text-slate-600 truncate" >Lengkapi profil dokter spesialis &amp;amp; kredensial LMS Plataran</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeAddDoctorModal()" class="neu-icon-well w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeAddDoctorModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
 
           <form id="addDoctorForm"  onsubmit="event.preventDefault(); submitNewDoctorForm();"  autocomplete="off" class="flex flex-col flex-1 min-h-0 overflow-hidden">
         <!-- Modal Body (Single Scrollable Container) -->
-        <div id="addDoctorModalBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0">
+        <div id="addDoctorModalBody" class="p-4 sm:p-6 space-y-4 text-sm sm:text-xs leading-relaxed flex-1 overflow-y-auto bg-white/60 min-h-0">
           <!-- Section 1: Doctor Profile Section -->
 <div class="space-y-3.5">
   <div class="flex items-center gap-2 pb-1.5 border-b border-slate-200/60">
@@ -1810,7 +1823,7 @@
           <p id="waBlastModalSubtitle" class="text-xs text-slate-600 truncate" >Pengiriman pengingat pemenuhan standar 160 SKP kepada anggota POGI</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeWaBlastModal()" class="neu-icon-well w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeWaBlastModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
@@ -1877,14 +1890,14 @@
           <p id="quickUploadSkpModalSubtitle" class="text-xs text-slate-600 truncate" >Tambahkan sertifikat atau bukti kegiatan SKP ke portofolio anggota</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeQuickUploadModal()" class="neu-icon-well w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeQuickUploadModal()" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>
 
           <form id="quickUploadSkpForm"  onsubmit="submitQuickUploadForm(event)"  autocomplete="off" class="flex flex-col flex-1 min-h-0 overflow-hidden">
         <!-- Modal Body (Single Scrollable Container) -->
-        <div id="quickUploadSkpModalBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0">
+        <div id="quickUploadSkpModalBody" class="p-4 sm:p-6 space-y-4 text-sm sm:text-xs leading-relaxed flex-1 overflow-y-auto bg-white/60 min-h-0">
           <div class="space-y-3 text-xs">
       <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/80">
         <div class="text-[10px] font-bold uppercase text-emerald-800">Dokter Bersangkutan</div>
@@ -2874,7 +2887,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp'
+            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2943,7 +2956,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp'
+            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
           },
           body: JSON.stringify({
             filename: filename,
@@ -2991,7 +3004,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp'
+            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3059,7 +3072,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp'
+            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
           }
         });
         const data = await res.json();
@@ -3376,7 +3389,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp'
+            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
           },
           body: JSON.stringify(payload)
         });
@@ -3577,7 +3590,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp',
+          'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3643,7 +3656,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp'
+            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3771,7 +3784,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp',
+          'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3891,7 +3904,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp'
+            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
           },
           body: JSON.stringify({ target, channels, message })
         });

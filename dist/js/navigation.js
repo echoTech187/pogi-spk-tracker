@@ -1011,6 +1011,15 @@ function hoistAllModalsToBody() {
       obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
 
       modal.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const closeBtn = modal.querySelector('button[aria-label*="Tutup"], button[title*="Tutup"]');
+          if (closeBtn && typeof closeBtn.click === 'function') {
+            closeBtn.click();
+          } else {
+            modal.classList.add('hidden');
+          }
+          return;
+        }
         if (e.key === 'Tab') {
           const focusables = Array.from(modal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
             .filter((el) => el.offsetParent !== null);

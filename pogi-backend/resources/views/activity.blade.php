@@ -2,8 +2,8 @@
 
 @section('title', 'POGI SKP Tracker - Log Aktivitas & Jejak Audit')
 @section('content')
-  <!-- Main Body -->
-  <main class="flex-1 overflow-y-auto bg-white  space-y-6 page-fade-in pb-8">
+  <!-- Content Body -->
+  <div class="space-y-6 page-fade-in pb-8">
 
     <!-- Clean Page Header (Modern Enterprise Standard) -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
@@ -205,11 +205,11 @@
       <!-- Interactive MedCred Pagination Footer -->
       <div id="activityTablePagination" class="px-5 py-4 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
     </div>
-  </main>
+  </div>
 
   <!-- MODAL: DETAIL JEJAK AUDIT (AUDIT LOG INSPECTOR) -->
-  <div id="auditDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 transition-opacity" role="dialog" aria-modal="true">
-    <div class="bg-white w-full sm:max-w-xl h-full sm:h-auto max-h-full sm:max-h-[90vh] rounded-none sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden relative z-10">
+  <div id="auditDetailModal" class="pogi-modal-overlay fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 transition-opacity" role="dialog" aria-modal="true">
+    <div class="pogi-modal-card bg-white w-full sm:max-w-xl h-full sm:h-auto max-h-full sm:max-h-[90vh] rounded-none sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden relative z-10">
       <!-- Modal Header (Sticky) -->
       <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0">

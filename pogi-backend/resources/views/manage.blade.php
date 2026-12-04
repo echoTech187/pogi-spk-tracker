@@ -647,7 +647,7 @@
               <span class="text-[11px] text-slate-500 font-medium">Acuan baku PP POGI sesuai lampiran KMK No. HK.01.07/MENKES/1111/2026:</span>
             </div>
 
-            <div id="cardPresetSpesialis" onclick="applySkpPreset('spesialis')"
+            <div id="cardPresetSpesialis" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applySkpPreset('spesialis');}" onclick="applySkpPreset('spesialis')"
               class="p-4 rounded-2xl border-2 border-[#16b3ac] ring-2 ring-[#16b3ac]/15 bg-teal-50/35 transition-[transform,box-shadow,border-color,background-color,color] duration-200 cursor-pointer relative shadow-xs space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5">

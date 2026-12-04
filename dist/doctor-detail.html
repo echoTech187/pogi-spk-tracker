@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp">
+  <meta name="csrf-token" content="KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -281,6 +281,19 @@
     main .text-slate-400 {
       color: #64748b !important;
     }
+    /* Unifikasi seluruh modal & backdrop agar modern, soft Glassmorphic-Neumorphic */
+    .pogi-modal-overlay {
+      background-color: rgba(15, 23, 42, 0.45) !important;
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+    }
+    .pogi-modal-card {
+      background: linear-gradient(145deg, rgba(248, 250, 252, 0.94), rgba(235, 241, 246, 0.96)) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.92) !important;
+      box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
+    }
   </style>
   </head>
 <body class="h-full bg-[#ebf1f6] text-slate-800 antialiased font-sans">
@@ -474,7 +487,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">27 menit yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">31 menit yang lalu</div>
                 </div>
               </div>
             </div>
@@ -3071,7 +3084,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp',
+          'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3225,7 +3238,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp',
+          'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3259,7 +3272,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp',
+          'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4246,7 +4259,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'yvbnSMB8jEtxfw6buNOYGOXRvzTCCNqMymjJhlPp',
+          'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0',
           'Accept': 'application/json'
         }
       })

@@ -281,6 +281,19 @@
     main .text-slate-400 {
       color: #64748b !important;
     }
+    /* Unifikasi seluruh modal & backdrop agar modern, soft Glassmorphic-Neumorphic */
+    .pogi-modal-overlay {
+      background-color: rgba(15, 23, 42, 0.45) !important;
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+    }
+    .pogi-modal-card {
+      background: linear-gradient(145deg, rgba(248, 250, 252, 0.94), rgba(235, 241, 246, 0.96)) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.92) !important;
+      box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
+    }
   </style>
   @yield('styles')
 </head>

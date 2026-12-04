@@ -35,7 +35,16 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 
 /* Mencegah faux-bold browser karena Manrope/Public Sans dimuat sampai weight 800 */
 .font-black {
-  font-weight: 800;
+  font-weight: 800 !important;
+}
+
+/* Mencegah iOS Safari auto-zoom pada input/select <16px di layar mobile */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* Focus Visible yang Jelas & Konsisten (WCAG 2.4.7 / interaction-focus-visible) */
