@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="9aVOe83fHNtO1gw0BKk6KqhHddMSEoJIr4n3SgO5">
+  <meta name="csrf-token" content="ZwBuK7pd7nCfpEGIjIC5uldWLc568Cgwj63GCJsJ">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -1428,7 +1428,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '9aVOe83fHNtO1gw0BKk6KqhHddMSEoJIr4n3SgO5';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'ZwBuK7pd7nCfpEGIjIC5uldWLc568Cgwj63GCJsJ';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1582,7 +1582,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '9aVOe83fHNtO1gw0BKk6KqhHddMSEoJIr4n3SgO5';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'ZwBuK7pd7nCfpEGIjIC5uldWLc568Cgwj63GCJsJ';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -1763,7 +1763,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '9aVOe83fHNtO1gw0BKk6KqhHddMSEoJIr4n3SgO5';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'ZwBuK7pd7nCfpEGIjIC5uldWLc568Cgwj63GCJsJ';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);

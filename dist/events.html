@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="9aVOe83fHNtO1gw0BKk6KqhHddMSEoJIr4n3SgO5">
+  <meta name="csrf-token" content="ZwBuK7pd7nCfpEGIjIC5uldWLc568Cgwj63GCJsJ">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -761,7 +761,7 @@
       try {
         const res = await fetch('/events/' + encodeURIComponent(eventId) + '/register', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '9aVOe83fHNtO1gw0BKk6KqhHddMSEoJIr4n3SgO5' },
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': 'ZwBuK7pd7nCfpEGIjIC5uldWLc568Cgwj63GCJsJ' },
           body: JSON.stringify({})
         });
         const data = await res.json();

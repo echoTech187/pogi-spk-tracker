@@ -516,10 +516,17 @@
 
           <div id="recentActivityList" class="space-y-2.5">
             @forelse($summary->recentActivities as $act)
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3 text-xs">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-8 h-8 rounded-lg bg-emerald-100 text-[#16b3ac] flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-base">task_alt</span>
+              @php
+                $actorName = trim((string) ($act['actor'] ?? 'POGI'));
+                $actorParts = preg_split('/\s+/', $actorName) ?: [];
+                $actorInitials = count($actorParts) >= 2
+                  ? strtoupper(mb_substr($actorParts[0], 0, 1) . mb_substr($actorParts[1], 0, 1))
+                  : strtoupper(mb_substr($actorName !== '' ? $actorName : 'P', 0, 2));
+              @endphp
+              <div class="p-3 rounded-2xl bg-white/70 border border-white/90 shadow-2xs flex items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#16b3ac] to-[#0d9488] text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 shadow-xs ring-2 ring-white" title="{{ $actorName }}">
+                    {{ $actorInitials }}
                   </div>
                   <div class="min-w-0">
                     <div class="font-bold text-slate-900">{{ $act['action'] }} &bull; <span class="text-slate-500 font-normal">{{ $act['actor'] }}</span></div>
