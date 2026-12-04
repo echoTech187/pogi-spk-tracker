@@ -115,7 +115,7 @@
     </div>
 
     <!-- AGENDA KERJA HARIAN (UNIFORM CALM ACTION STRIP) -->
-    <div id="adminWorkAgendaStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div id="adminWorkAgendaStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
       <button type="button" onclick="applyWorkAgendaPreset('pending')" id="agendaCard-pending"
         class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
@@ -178,9 +178,9 @@
 
     <!-- Filter & Search Toolbar -->
     <div class="neu-surface p-3.5 sm:p-4 rounded-2xl space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 {{ !$isCabangUser ? 'lg:grid-cols-12' : 'lg:grid-cols-10' }} gap-3 text-xs items-end">
+      <div class="grid grid-cols-2 {{ !$isCabangUser ? 'lg:grid-cols-12' : 'lg:grid-cols-10' }} gap-2.5 sm:gap-3 text-xs items-end">
         <!-- Search -->
-        <div class="{{ $hidePicDropdown ? 'lg:col-span-4' : 'lg:col-span-3' }}">
+        <div class="col-span-2 {{ $hidePicDropdown ? 'lg:col-span-4' : 'lg:col-span-3' }}">
           <label for="searchDoctorInput" class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap truncate">Cari Nama Dokter / Cabang / No POGI</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
