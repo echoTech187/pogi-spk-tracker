@@ -1299,7 +1299,7 @@ window.addEventListener('load', hoistAllModalsToBody);
       foot.className = 'pogi-filter-drawer-foot col-span-2 mt-2';
       foot.style.cssText = 'grid-column: 1 / -1; margin: 8px -16px 0 -16px;';
       foot.innerHTML = `
-        <button type="button" onclick="closeMobileFilterDrawer()" style="border-radius: 0; padding: 0.95rem 1rem;" class="w-full bg-[#16b3ac] text-white font-extrabold text-xs text-center">
+        <button type="button" onclick="closeMobileFilterDrawer()" style="border-radius: 0; padding: 0.95rem 1rem; width: calc(100% + 32px); display: block;" class="bg-[#16b3ac] text-white font-extrabold text-xs text-center">
           Terapkan Filter
         </button>
       `;
@@ -1347,17 +1347,12 @@ window.addEventListener('load', hoistAllModalsToBody);
       const savedY = window.scrollY;
       requestAnimationFrame(() => {
         window.scrollTo(0, savedY);
-        const openContainer = document.querySelector('body > .select2-container--open, .select2-container--open');
+        const openContainer = Array.from(document.querySelectorAll('.select2-container--open'))
+          .find((c) => c.querySelector(':scope > .select2-dropdown'));
         if (!openContainer) return;
-        const dropdown = openContainer.querySelector('.select2-dropdown');
+        openContainer.classList.add('pogi-select2-portal-open');
+        const dropdown = openContainer.querySelector(':scope > .select2-dropdown');
         if (!dropdown) return;
-
-        // Blur auto-focused search input on mobile so page doesn't jump
-        const searchInput = dropdown.querySelector('.select2-search__field');
-        if (searchInput && document.activeElement === searchInput) {
-          searchInput.blur();
-          window.scrollTo(0, savedY);
-        }
 
         // Backdrop click closes Select2
         openContainer._pogiActiveSelect = $select;
@@ -1400,6 +1395,12 @@ window.addEventListener('load', hoistAllModalsToBody);
           $select.select2('close');
         });
         dropdown.prepend(head);
+      });
+    });
+
+    $doc.on('select2:close', function () {
+      document.querySelectorAll('.pogi-select2-portal-open').forEach((el) => {
+        el.classList.remove('pogi-select2-portal-open');
       });
     });
   }
