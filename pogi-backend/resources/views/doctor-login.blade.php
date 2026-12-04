@@ -75,10 +75,11 @@
             </label>
             <div class="relative">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">badge</span>
-              <input id="inputIdentifier" name="identifier" type="text" required autofocus
-                placeholder="Contoh: 32.73.100..."
+              <input id="inputIdentifier" name="identifier" type="text" inputmode="numeric" autocomplete="username" maxlength="22" required autofocus
+                placeholder="Contoh: 32.1.1.100.1.24.123456"
                 value="{{ old('identifier') }}"
-                class="w-full pl-10 pr-4 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
+                oninput="formatStrInput(this)"
+                class="w-full pl-10 pr-4 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-xs font-mono text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
             </div>
           </div>
 
@@ -197,6 +198,20 @@
   <script src="/js/vendor/lottie.min.js"></script>
   <script src="/js/pogi_lottie.js"></script>
   <script>
+    function formatStrInput(el) {
+      if (!el) return;
+      const digits = el.value.replace(/\D/g, '').slice(0, 16);
+      const groups = [2, 1, 1, 3, 1, 2, 6];
+      const parts = [];
+      let idx = 0;
+      for (const len of groups) {
+        if (idx >= digits.length) break;
+        parts.push(digits.slice(idx, idx + len));
+        idx += len;
+      }
+      el.value = parts.join('.');
+    }
+
     function toggleDoctorPassVisibility(btn) {
       const p = document.getElementById('inputDoctorPassword');
       if (!p) return;

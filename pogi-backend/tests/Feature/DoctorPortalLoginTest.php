@@ -17,7 +17,8 @@ class DoctorPortalLoginTest extends TestCase
 
         $response->assertStatus(200)
             ->assertSee('Masuk Portal Dokter Sp.OG')
-            ->assertSee('No. HP / Nomor STR / Email / Username LMS')
+            ->assertSee('Nomor STR')
+            ->assertSee('formatStrInput(this)', false)
             ->assertSee('Kata Sandi LMS Plataran Sehat');
     }
 
