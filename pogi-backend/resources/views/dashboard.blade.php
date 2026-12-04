@@ -1712,17 +1712,34 @@
       panel.style.bottom = '0';
       panel.style.maxHeight = '50dvh';
       panel.style.height = 'auto';
+      panel.style.display = 'flex';
+      panel.style.flexDirection = 'column';
+      panel.style.overflow = 'hidden';
+      panel.style.padding = '0';
       panel.style.background = '#ffffff';
       panel.style.borderRadius = '24px 24px 0 0';
       panel.style.zIndex = '10000';
       panel.style.transform = 'translateY(0)';
       panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.2s ease';
-      panel.scrollTop = 0;
+
+      if (!panel.querySelector('#provModalDetailDrawerBody')) {
+        const bodyWrap = document.createElement('div');
+        bodyWrap.id = 'provModalDetailDrawerBody';
+        bodyWrap.style.cssText = 'flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px;';
+        bodyWrap.className = 'space-y-4';
+        while (panel.firstChild) {
+          bodyWrap.appendChild(panel.firstChild);
+        }
+        panel.appendChild(bodyWrap);
+      }
+
+      const bodyEl = panel.querySelector('#provModalDetailDrawerBody');
+      if (bodyEl) bodyEl.scrollTop = 0;
 
       if (!panel.querySelector('#provModalDetailDrawerHandle')) {
         const handle = document.createElement('div');
         handle.id = 'provModalDetailDrawerHandle';
-        handle.style.cssText = 'position: sticky; top: -16px; margin: -16px -16px 12px -16px; padding: 10px 16px; background: rgba(255,255,255,0.98); border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; z-index: 20; cursor: grab;';
+        handle.style.cssText = 'flex-shrink: 0; padding: 10px 16px; background: rgba(255,255,255,0.98); border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; z-index: 20; cursor: grab;';
         handle.className = 'lg:hidden';
         handle.innerHTML = `
           <div class="w-8"></div>
@@ -1743,7 +1760,9 @@
 
         panel.addEventListener('touchstart', (e) => {
           if (window.innerWidth >= 1024) return;
-          if (panel.scrollTop > 2 && !e.target.closest('#provModalDetailDrawerHandle')) return;
+          const bodyEl = panel.querySelector('#provModalDetailDrawerBody');
+          const scrollTop = bodyEl ? bodyEl.scrollTop : panel.scrollTop;
+          if (scrollTop > 2 && !e.target.closest('#provModalDetailDrawerHandle')) return;
           startY = e.touches[0].clientY;
           currentY = startY;
           dragging = true;
@@ -1792,6 +1811,10 @@
       panel.style.bottom = '';
       panel.style.maxHeight = '';
       panel.style.height = '';
+      panel.style.display = '';
+      panel.style.flexDirection = '';
+      panel.style.overflow = '';
+      panel.style.padding = '';
       panel.style.background = '';
       panel.style.borderRadius = '';
       panel.style.zIndex = '';
