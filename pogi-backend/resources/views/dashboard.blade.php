@@ -604,10 +604,6 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a id="provModalDirectoryLink" href="/provinces" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#16b3ac] border border-teal-200 text-xs font-extrabold transition">
-            <span>Buka Halaman Cabang</span>
-            <span class="material-symbols-outlined text-sm">open_in_new</span>
-          </a>
           <button type="button" onclick="closeProvinceHospitalsModal()" class=" w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer" title="Tutup">
             <span class="material-symbols-outlined text-lg">close</span>
           </button>
@@ -640,9 +636,6 @@
             </div>
           </div>
           <div id="provModalHospitalList" class="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-0"></div>
-          <div id="provModalHospitalFooter" class="px-3.5 py-2.5 border-t border-white/70 text-[11px] text-slate-400 font-semibold text-center shrink-0">
-            Pilih RS untuk melihat daftar dokter
-          </div>
         </div>
 
         <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih (di mobile tampil sebagai drawer-bottom saat RS diklik) -->
