@@ -1179,7 +1179,8 @@ window.addEventListener('load', hoistAllModalsToBody);
       isDragging = false;
       card.classList.remove('pogi-drawer-dragging');
 
-      if (currentDeltaY > 110) {
+      const remainingHeight = card.offsetHeight - currentDeltaY;
+      if (currentDeltaY > 0 && remainingHeight < window.innerHeight * 0.10) {
         card.style.transform = 'translateY(100%)';
         setTimeout(() => {
           card.style.transform = '';

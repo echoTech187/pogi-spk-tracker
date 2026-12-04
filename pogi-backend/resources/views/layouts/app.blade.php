@@ -199,6 +199,9 @@
         max-width: 100% !important;
         height: auto !important;
         max-height: 88dvh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
         border-radius: 1.5rem 1.5rem 0 0 !important;
         margin: 0 !important;
         border-bottom: none !important;
@@ -207,7 +210,8 @@
       }
 
       .pogi-modal-card.pogi-drawer-expanded {
-        max-height: 96dvh !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
       }
 
       .pogi-modal-card.pogi-drawer-dragging {
