@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POGI SKP Tracker — Pitch Deck</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(at 15% 10%, rgba(22, 179, 172, 0.14) 0px, transparent 48%),
+                  radial-gradient(at 85% 15%, rgba(56, 189, 248, 0.14) 0px, transparent 45%),
+                  #ebf1f6;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+    .deck-viewport {
+      width: 100%;
+      max-width: 1080px;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(236, 242, 248, 0.9));
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.12),
+                  12px 12px 28px rgba(148, 163, 184, 0.22),
+                  -12px -12px 28px rgba(255, 255, 255, 0.95);
+      overflow: hidden;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 52px 60px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      animation: fadeSlide 0.3s ease;
+    }
+    .slide.active { display: flex; }
+    .slide.hero {
+      background: linear-gradient(135deg, #0d9488 0%, #16b3ac 48%, #0284c7 100%);
+      color: #ffffff;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: rgba(22, 179, 172, 0.14);
+      color: #0d9488;
+      margin-bottom: 18px;
+    }
+    .hero .badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+    h1 { font-size: clamp(1.8rem, 3.2vw, 2.75rem); font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 16px; }
+    h2 { font-size: clamp(1.4rem, 2.4vw, 2.1rem); font-weight: 800; line-height: 1.2; margin-bottom: 24px; color: #0f172a; }
+    h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 8px; color: #0f172a; }
+    p.lead { font-size: 1.1rem; line-height: 1.6; max-width: 720px; opacity: 0.92; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(235, 241, 248, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: 8px 8px 18px rgba(148, 163, 184, 0.18), -6px -6px 16px rgba(255, 255, 255, 0.95);
+    }
+    .kpi { font-size: 2rem; font-weight: 900; color: #0d9488; margin-bottom: 8px; }
+    .muted { color: #475569; font-size: 0.95rem; line-height: 1.55; }
+    .list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+    .list li {
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 6px 6px 14px rgba(148, 163, 184, 0.15), -5px -5px 12px rgba(255, 255, 255, 0.9);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .cta-row { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+    .cta-btn {
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .cta-btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.3); }
+    .controls {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .nav-btn {
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: #e9eff5;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 5px 5px 12px #c8d3e0, -5px -5px 12px #ffffff;
+      transition: transform 0.15s ease;
+    }
+    .nav-btn:active { box-shadow: inset 3px 3px 8px #c8d3e0, inset -3px -3px 8px #ffffff; }
+    .counter { font-size: 0.85rem; font-weight: 800; color: #475569; min-width: 64px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <section class="slide hero active">
+      <div class="badge">POGI SKP TRACKER &bull; KMK 1111/2026</div>
+      <h1>Pantau 160 SKP &amp; Masa Berlaku SIP dalam Satu Tampilan yang Nyaman</h1>
+      <p class="lead">Platform pemantauan kecukupan SKP Dokter Spesialis Obstetri &amp; Ginekologi se-Indonesia — dirancang untuk <strong>Dokter, Pengurus Cabang, dan Admin POGI</strong>.</p>
+    </section>
+
+    <section class="slide">
+      <div class="badge">TANTANGAN DI LAPANGAN</div>
+      <h2>Mengapa Pemantauan SKP Sering Terasa Berat?</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Data Tersebar</h3>
+          <p class="muted">Rekap pembelajaran, pelayanan, dan pengabdian sering terpisah antar dokumen dan cabang.</p>
+        </div>
+        <div class="card">
+          <h3>Risiko Telat SIP</h3>
+          <p class="muted">Tanpa peringatan dini, masa berlaku SIP dan kekurangan ranah wajib baru disadari saat mendekati tenggat.</p>
+        </div>
+        <div class="card">
+          <h3>Antarmuka Kaku</h3>
+          <p class="muted">Sistem administratif yang padat teks membuat dokter dan admin enggan membuka dasbor secara rutin.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="badge">SOLUSI KAMI</div>
+      <h2>Antarmuka Lembut, Cepat Dipindai, dan Ramah untuk Semua Peran</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Visual Glassmorphic-Neumorphic</h3>
+          <p class="muted">Latar lembut <code>#ebf1f6</code> dengan kartu berdimensi halus mengurangi kelelahan mata saat audit data harian.</p>
+        </div>
+        <div class="card">
+          <h3>Satu Ekosistem Terhubung</h3>
+          <p class="muted">Menyatukan Portal Dokter (B2C) dan Konsol Pengurus POGI (B2B) dengan kontrol akses dinamis (RBAC).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="badge">FITUR UTAMA #1</div>
+      <h2>Dasbor Nasional &amp; Peta Sebaran 38 Provinsi</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="kpi">160 SKP</div>
+          <p class="muted">Pemantauan otomatis 3 ranah wajib KMK 1111/2026 (Pembelajaran, Pelayanan, Pengabdian).</p>
+        </div>
+        <div class="card">
+          <div class="kpi">38 Provinsi</div>
+          <p class="muted">Peta interaktif dengan indikator warna (Merah &lt;50%, Kuning 50–84%, Hijau &ge;85%).</p>
+        </div>
+        <div class="card">
+          <div class="kpi">Drill-Down</div>
+          <p class="muted">Klik kartu KPI mana saja untuk melihat rincian rumus, daftar dokter, dan prioritas tindak lanjut.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="badge">FITUR UTAMA #2</div>
+      <h2>Direktori Anggota &amp; Tampilan Adaptif per Peran</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Tampilan Ringkas (Admin POGI)</h3>
+          <p class="muted">Fokus pada daftar anggota binaan dan 4 kartu aksi cepat: Verifikasi Berkas, Pengingat WhatsApp, Tautan TTD Kemenkes, dan Status SIP.</p>
+        </div>
+        <div class="card">
+          <h3>Tampilan Tabel &amp; Ekspor PDF</h3>
+          <p class="muted">Untuk Admin Pusat, Cabang, dan Super Admin—lengkap dengan filter PIC, wilayah, masa SIP, dan ekspor laporan instan.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="badge">FITUR UTAMA #3</div>
+      <h2>Persetujuan Akses &amp; Kredensial yang Aman untuk Dokter</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Login Nomor STR</h3>
+          <p class="muted">Format input STR terstruktur memudahkan dokter masuk ke Portal Dokter tanpa salah ketik.</p>
+        </div>
+        <div class="card">
+          <h3>Tautan TTD + OTP</h3>
+          <p class="muted">Dokter memberikan persetujuan akses ID Kemenkes secara sah melalui verifikasi OTP dan tanda tangan digital.</p>
+        </div>
+        <div class="card">
+          <h3>Akses Eksternal Terkurasi</h3>
+          <p class="muted">Tautan langsung ke <strong>LMS Plataran Sehat</strong> dan <strong>Panduan KMK 2026</strong> yang dapat diatur visibilitasnya via RBAC.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="badge">FITUR UTAMA #4</div>
+      <h2>Manajemen RBAC Dinamis &amp; Skalabel</h2>
+      <ul class="list">
+        <li><strong>Kontrol Granular:</strong> Tampilkan atau sembunyikan menu, halaman, tombol aksi, hingga tautan eksternal per role (<code>SUPER_ADMIN</code>, <code>ADMIN_PUSAT</code>, <code>ADMIN_POGI</code>, <code>ADMIN_CABANG</code>, <code>DOKTER</code>).</li>
+        <li><strong>Tanpa Ubah Kode:</strong> Pengaturan akses langsung berlaku di UI dan backend secara sinkron.</li>
+      </ul>
+    </section>
+
+    <section class="slide hero">
+      <div class="badge">LANGKAH SELANJUTNYA</div>
+      <h1>Siap Mempermudah Pemantauan SKP di Cabang Anda?</h1>
+      <p class="lead">Mulai gunakan <strong>POGI SKP Tracker</strong> hari ini untuk pengalaman kerja yang lebih ringan, akurat, dan terukur.</p>
+      <div class="cta-row">
+        <a class="cta-btn" href="/dashboard">Buka Konsol Dashboard &rarr;</a>
+        <a class="cta-btn" href="/doctor-login">Buka Portal Dokter &rarr;</a>
+      </div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn" onclick="prevSlide()">&larr; Sebelumnya</button>
+    <span class="counter" id="slideCounter">1 / 8</span>
+    <button class="nav-btn" onclick="nextSlide()">Berikutnya &rarr;</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      document.getElementById('slideCounter').textContent = `${idx + 1} / ${slides.length}`;
+    }
+    function nextSlide() { idx = (idx + 1) % slides.length; render(); }
+    function prevSlide() { idx = (idx - 1 + slides.length) % slides.length; render(); }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+  </script>
+</body>
+</html>
