@@ -284,8 +284,8 @@
                       <span class="font-black text-slate-900 w-10 text-right stat-pct">{{ $prov['pct'] }}%</span>
                     </div>
                   </div>
-                  <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                    <div class="bg-slate-300 h-1.5 rounded-full" style="width: {{ min(100, $prov['pct']) }}%"></div>
+                  <div class="w-full bg-slate-200/85 border border-slate-300/40 rounded-full h-2 overflow-hidden">
+                    <div class="bg-rose-400 h-full rounded-full" style="width: {{ min(100, $prov['pct']) }}%"></div>
                   </div>
                 </div>
               @endforeach
@@ -307,8 +307,8 @@
                       <span class="font-black text-slate-900 w-10 text-right stat-pct">{{ $prov['pct'] }}%</span>
                     </div>
                   </div>
-                  <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                    <div class="bg-[#16b3ac] h-1.5 rounded-full" style="width: {{ min(100, $prov['pct']) }}%"></div>
+                  <div class="w-full bg-slate-200/85 border border-slate-300/40 rounded-full h-2 overflow-hidden">
+                    <div class="bg-[#16b3ac] h-full rounded-full" style="width: {{ min(100, $prov['pct']) }}%"></div>
                   </div>
                 </div>
               @endforeach
