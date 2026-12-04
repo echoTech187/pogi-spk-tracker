@@ -377,7 +377,7 @@
 
             <!-- Right Ranked List: Kepatuhan Semua Provinsi Teregistrasi -->
             @php
-              $allRankedProvinces = collect($summary->provinces ?? $summary->topProvinces ?? [])
+              $allRankedProvinces = collect($summary->provincesData ?? $summary->topProvinces ?? [])
                 ->sortByDesc(fn($p) => [($p['completionRate'] ?? 0), ($p['doctors'] ?? 0)])
                 ->values()
                 ->all();
