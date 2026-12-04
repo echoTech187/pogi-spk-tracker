@@ -581,14 +581,20 @@ const PogiPdfExporter = {
   <table class="data-table">
     <thead>
       <tr>
-        ${columns.map(c => `<th style="${c.thStyle || ''}" class="${c.align === 'center' ? 'text-center' : c.align === 'right' ? 'text-right' : ''}">${c.label}</th>`).join('')}
+        ${columns.map(c => {
+          const col = typeof c === 'string' ? { label: c } : (c || {});
+          const label = col.label ?? col.title ?? col.name ?? '';
+          const alignClass = col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : '';
+          return `<th scope="col" style="${col.thStyle || ''}" class="${alignClass}">${label}</th>`;
+        }).join('')}
       </tr>
     </thead>
     <tbody>
       ${rows.map(r => `
         <tr>
           ${r.map((cell, idx) => {
-            const col = columns[idx] || {};
+            const rawCol = columns[idx];
+            const col = typeof rawCol === 'string' ? {} : (rawCol || {});
             const alignClass = col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : '';
             return `<td class="${alignClass}" style="${col.tdStyle || ''}">${cell}</td>`;
           }).join('')}

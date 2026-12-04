@@ -2464,8 +2464,26 @@
           title: 'Direktori Kecukupan SKP Anggota POGI',
           subtitle: 'Standar 160 SKP / 5 Tahun (KMK 1111/2026)',
           orientation: 'landscape',
-          columns: ['Nama Dokter', 'Cabang POGI', 'RS Jejaring', 'Capaian SKP', 'Pembelajaran', 'Pelayanan', 'Pengabdian', 'Status'],
-          rows: list.map(d => [d.name, d.branch, d.hospital, `${d.achievedCredits} / ${d.targetCredits}`, d.pembelajaranCredits, d.pelayananCredits, d.pengabdianCredits, d.status]),
+          columns: [
+            { label: 'Nama Dokter', align: 'left' },
+            { label: 'Cabang POGI', align: 'left' },
+            { label: 'RS Jejaring', align: 'left' },
+            { label: 'Capaian SKP', align: 'right' },
+            { label: 'Pembelajaran', align: 'right' },
+            { label: 'Pelayanan', align: 'right' },
+            { label: 'Pengabdian', align: 'right' },
+            { label: 'Status', align: 'center' },
+          ],
+          rows: list.map(d => [
+            d.name || '-',
+            d.branch || '-',
+            d.hospital || '-',
+            `${d.achievedCredits ?? 0} / ${d.targetCredits ?? 160}`,
+            d.pembelajaranCredits ?? 0,
+            d.pelayananCredits ?? 0,
+            d.pengabdianCredits ?? 0,
+            d.status === 'complete' ? 'Tuntas' : 'Belum Tuntas',
+          ]),
         });
       }
     }

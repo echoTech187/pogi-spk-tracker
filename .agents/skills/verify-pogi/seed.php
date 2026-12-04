@@ -18,6 +18,65 @@ if (getenv('DB_DATABASE') && getenv('DB_DATABASE') !== $testDb && !str_contains(
 
 $reset = in_array('--reset', $argv ?? [], true);
 
+/**
+ * Ensures a dedicated verification DOKTER user is linked to an active doctor row
+ * without mutating `cut.simatupang@pogi.or.id` expected by PHPUnit fixtures.
+ */
+function ensureVerifyDoctorLinked(PDO $pdo, string $testDb): void
+{
+    $pdo->exec(
+        "UPDATE `{$testDb}`.`doctors` d " .
+        "JOIN `{$testDb}`.`users` u ON u.id = d.user_id " .
+        "SET d.user_id = NULL WHERE u.email = 'cut.simatupang@pogi.or.id'"
+    );
+
+    $linkedCount = (int) $pdo->query(
+        "SELECT COUNT(*) FROM `{$testDb}`.`doctors` d " .
+        "JOIN `{$testDb}`.`users` u ON u.id = d.user_id " .
+        "WHERE d.deleted_at IS NULL AND u.is_active = 1 AND u.role IN ('DOKTER', 'USER_DOKTER')"
+    )->fetchColumn();
+
+    if ($linkedCount > 0) {
+        return;
+    }
+
+    $verifyEmail = 'dokter.verify@pogi.or.id';
+    $docUserId = $pdo->query(
+        "SELECT id FROM `{$testDb}`.`users` WHERE email = " . $pdo->quote($verifyEmail) . " LIMIT 1"
+    )->fetchColumn();
+
+    $docRow = $pdo->query(
+        "SELECT id, full_name FROM `{$testDb}`.`doctors` WHERE deleted_at IS NULL AND user_id IS NULL LIMIT 1"
+    )->fetch(PDO::FETCH_ASSOC);
+
+    if (!$docRow) {
+        $docRow = $pdo->query(
+            "SELECT id, full_name FROM `{$testDb}`.`doctors` WHERE deleted_at IS NULL LIMIT 1"
+        )->fetch(PDO::FETCH_ASSOC);
+    }
+
+    if (!$docRow) {
+        return;
+    }
+
+    if (!$docUserId) {
+        $docUserId = sprintf(
+            '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
+            mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff),
+            mt_rand(0, 0x0fff) | 0x4000, mt_rand(0, 0x3fff) | 0x8000,
+            mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff)
+        );
+        $passHash = password_hash('DokterTest#2026', PASSWORD_BCRYPT);
+        $pdo->prepare(
+            "INSERT INTO `{$testDb}`.`users` (id, role, full_name, email, password_hash, is_active, account_status) " .
+            "VALUES (?, 'DOKTER', ?, ?, ?, 1, 'ACTIVE')"
+        )->execute([$docUserId, $docRow['full_name'], $verifyEmail, $passHash]);
+    }
+
+    $pdo->prepare("UPDATE `{$testDb}`.`doctors` SET user_id = ? WHERE id = ?")
+        ->execute([$docUserId, $docRow['id']]);
+}
+
 try {
     $pdo = new PDO('mysql:host=127.0.0.1;port=3306', 'root', 'root', [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -32,22 +91,7 @@ try {
             $users = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
             $docs = (int) $pdo->query('SELECT COUNT(*) FROM doctors')->fetchColumn();
             if ($users > 0 && $docs > 0) {
-                $linkedCount = (int) $pdo->query("SELECT COUNT(*) FROM `{$testDb}`.`doctors` d JOIN `{$testDb}`.`users` u ON u.id = d.user_id WHERE d.deleted_at IS NULL AND u.is_active = 1 AND u.role IN ('DOKTER', 'USER_DOKTER')")->fetchColumn();
-                if ($linkedCount === 0) {
-                    $docUserId = $pdo->query("SELECT id FROM `{$testDb}`.`users` WHERE role IN ('DOKTER', 'USER_DOKTER') AND is_active = 1 LIMIT 1")->fetchColumn();
-                    if (!$docUserId) {
-                        $docRow = $pdo->query("SELECT id, full_name, email FROM `{$testDb}`.`doctors` WHERE deleted_at IS NULL LIMIT 1")->fetch(PDO::FETCH_ASSOC);
-                        if ($docRow) {
-                            $docUserId = sprintf('%04x%04x-%04x-%04x-%04x-%04x%04x%04x', mt_rand(0,0xffff), mt_rand(0,0xffff), mt_rand(0,0xffff), mt_rand(0,0x0fff)|0x4000, mt_rand(0,0x3fff)|0x8000, mt_rand(0,0xffff), mt_rand(0,0xffff), mt_rand(0,0xffff));
-                            $passHash = password_hash('DokterTest#2026', PASSWORD_BCRYPT);
-                            $pdo->prepare("INSERT INTO `{$testDb}`.`users` (id, role, full_name, email, password_hash, is_active, account_status) VALUES (?, 'DOKTER', ?, ?, ?, 1, 'ACTIVE')")
-                                ->execute([$docUserId, $docRow['full_name'], 'dokter.verify.' . substr($docUserId, 0, 6) . '@pogi.or.id', $passHash]);
-                            $pdo->prepare("UPDATE `{$testDb}`.`doctors` SET user_id = ? WHERE id = ?")->execute([$docUserId, $docRow['id']]);
-                        }
-                    } else {
-                        $pdo->prepare("UPDATE `{$testDb}`.`doctors` SET user_id = ? WHERE deleted_at IS NULL LIMIT 1")->execute([$docUserId]);
-                    }
-                }
+                ensureVerifyDoctorLinked($pdo, $testDb);
                 echo "[OK] Test DB `{$testDb}` already seeded (users={$users}, doctors={$docs}). Pass --reset to rebuild.\n";
                 exit(0);
             }
@@ -90,14 +134,7 @@ try {
         $pdo->exec("INSERT INTO `{$testDb}`.`skp_regulation_settings` SELECT * FROM `pogi_skp_tracker`.`skp_regulation_settings`");
     }
 
-    // Ensure at least one seeded doctor is linked to a DOKTER user in pogi_skp_tracker_test for portal verification
-    $linkedCount = (int) $pdo->query("SELECT COUNT(*) FROM `{$testDb}`.`doctors` d JOIN `{$testDb}`.`users` u ON u.id = d.user_id WHERE d.deleted_at IS NULL AND u.is_active = 1")->fetchColumn();
-    if ($linkedCount === 0) {
-        $docUserId = $pdo->query("SELECT id FROM `{$testDb}`.`users` WHERE role = 'DOKTER' AND is_active = 1 LIMIT 1")->fetchColumn();
-        if ($docUserId) {
-            $pdo->prepare("UPDATE `{$testDb}`.`doctors` SET user_id = ? WHERE deleted_at IS NULL LIMIT 1")->execute([$docUserId]);
-        }
-    }
+    ensureVerifyDoctorLinked($pdo, $testDb);
 
     echo "[OK] Isolated test database `{$testDb}` seeded cleanly.\n";
     exit(0);

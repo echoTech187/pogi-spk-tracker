@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0">
+  <meta name="csrf-token" content="Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -511,7 +511,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">31 menit yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">40 menit yang lalu</div>
                 </div>
               </div>
             </div>
@@ -2887,7 +2887,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
+            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -2956,7 +2956,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
+            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
           },
           body: JSON.stringify({
             filename: filename,
@@ -3004,7 +3004,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
+            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3072,7 +3072,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
+            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
           }
         });
         const data = await res.json();
@@ -3389,7 +3389,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
+            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
           },
           body: JSON.stringify(payload)
         });
@@ -3526,8 +3526,26 @@
           title: 'Direktori Kecukupan SKP Anggota POGI',
           subtitle: 'Standar 160 SKP / 5 Tahun (KMK 1111/2026)',
           orientation: 'landscape',
-          columns: ['Nama Dokter', 'Cabang POGI', 'RS Jejaring', 'Capaian SKP', 'Pembelajaran', 'Pelayanan', 'Pengabdian', 'Status'],
-          rows: list.map(d => [d.name, d.branch, d.hospital, `${d.achievedCredits} / ${d.targetCredits}`, d.pembelajaranCredits, d.pelayananCredits, d.pengabdianCredits, d.status]),
+          columns: [
+            { label: 'Nama Dokter', align: 'left' },
+            { label: 'Cabang POGI', align: 'left' },
+            { label: 'RS Jejaring', align: 'left' },
+            { label: 'Capaian SKP', align: 'right' },
+            { label: 'Pembelajaran', align: 'right' },
+            { label: 'Pelayanan', align: 'right' },
+            { label: 'Pengabdian', align: 'right' },
+            { label: 'Status', align: 'center' },
+          ],
+          rows: list.map(d => [
+            d.name || '-',
+            d.branch || '-',
+            d.hospital || '-',
+            `${d.achievedCredits ?? 0} / ${d.targetCredits ?? 160}`,
+            d.pembelajaranCredits ?? 0,
+            d.pelayananCredits ?? 0,
+            d.pengabdianCredits ?? 0,
+            d.status === 'complete' ? 'Tuntas' : 'Belum Tuntas',
+          ]),
         });
       }
     }
@@ -3590,7 +3608,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0',
+          'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3656,7 +3674,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
+            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3784,7 +3802,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0',
+          'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3904,7 +3922,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'KCyNEOI1215hZTdcT0rUkQNaiqW9RQQt0IXjh0o0'
+            'X-CSRF-TOKEN': 'Oa84NJ5cODFWWZZTfYFOQDCyGz0FBNvGXtznLyzK'
           },
           body: JSON.stringify({ target, channels, message })
         });
