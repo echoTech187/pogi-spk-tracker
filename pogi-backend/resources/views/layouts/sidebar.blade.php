@@ -74,7 +74,8 @@
         INTEGRASI &amp; REGULASI
       </div>
       <nav class="space-y-1">
-        <a href="https://lms.kemkes.go.id/" target="_blank" rel="noopener noreferrer"
+        @rbac('menu.lms_plataran')
+        <a href="https://lms.kemkes.go.id/" target="_blank" rel="noopener noreferrer" data-rbac="menu.lms_plataran"
           class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-[#16b3ac] hover:bg-emerald-50/60">
           <span class="flex items-center gap-3 min-w-0">
             <span class="material-symbols-outlined text-[19px]">school</span>
@@ -82,7 +83,9 @@
           </span>
           <span class="material-symbols-outlined text-[14px] text-slate-400 shrink-0">open_in_new</span>
         </a>
-        <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
+        @endrbac
+        @rbac('menu.kmk_2026')
+        <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer" data-rbac="menu.kmk_2026"
           title="Buka dokumen resmi KMK No. HK.01.07/MENKES/1111/2026 (Tab Baru)"
           class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-[#16b3ac] hover:bg-emerald-50/60">
           <span class="flex items-center gap-3 min-w-0">
@@ -91,6 +94,7 @@
           </span>
           <span class="material-symbols-outlined text-[14px] text-slate-400 shrink-0">open_in_new</span>
         </a>
+        @endrbac
       </nav>
     </div>
     @else
@@ -147,7 +151,8 @@
           <span>Laporan</span>
         </a>
         @endrbac
-        <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
+        @rbac('menu.kmk_2026')
+        <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer" data-rbac="menu.kmk_2026"
           title="Buka dokumen resmi KMK No. HK.01.07/MENKES/1111/2026 (Tab Baru)"
           class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-[#16b3ac] hover:bg-emerald-50/60">
           <span class="flex items-center gap-3 min-w-0">
@@ -156,6 +161,7 @@
           </span>
           <span class="material-symbols-outlined text-[14px] text-slate-400 shrink-0">open_in_new</span>
         </a>
+        @endrbac
       </nav>
     </div>
 

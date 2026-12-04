@@ -61,13 +61,15 @@
     <!-- Right: Portal Aksi, Notifikasi & Profil User -->
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
       @if($isDoctorHeader)
-        <a href="https://lms.kemkes.go.id/" target="_blank" rel="noopener noreferrer"
+        @rbac('menu.lms_plataran')
+        <a href="https://lms.kemkes.go.id/" target="_blank" rel="noopener noreferrer" data-rbac="menu.lms_plataran"
           class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200/80 font-bold text-xs transition shadow-2xs"
           title="Buka Portal LMS Plataran Sehat Kemenkes">
           <span class="material-symbols-outlined text-base text-emerald-700">school</span>
           <span class="hidden md:inline">LMS Plataran Sehat</span>
           <span class="material-symbols-outlined text-xs">open_in_new</span>
         </a>
+        @endrbac
       @else
         <!-- Akses Kemenkes SatuSehat Action Button -->
         @rbac('header.portal_kemenkes')
