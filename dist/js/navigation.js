@@ -123,7 +123,7 @@ function toggleTopUserDropdown() {
 
 // Global Top Search Functionality (Live Backend + In-Memory Fallback)
 var __globalSearchDebounce = window.__globalSearchDebounce || null;
-let __globalSearchAbort = null;
+var __globalSearchAbort = window.__globalSearchAbort || null;
 
 function escapeGlobalSearchHtml(value) {
   return String(value ?? '')
