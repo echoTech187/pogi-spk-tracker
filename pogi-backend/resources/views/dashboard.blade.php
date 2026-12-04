@@ -1710,17 +1710,22 @@
       panel.style.left = '0';
       panel.style.right = '0';
       panel.style.bottom = '0';
-      panel.style.maxHeight = '88dvh';
+      panel.style.maxHeight = '94dvh';
+      panel.style.height = 'auto';
+      panel.style.background = '#ffffff';
+      panel.style.borderRadius = '24px 24px 0 0';
       panel.style.zIndex = '10000';
       panel.style.transform = 'translateY(0)';
-      panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+      panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.2s ease';
+      panel.scrollTop = 0;
 
       if (!panel.querySelector('#provModalDetailDrawerHandle')) {
         const handle = document.createElement('div');
         handle.id = 'provModalDetailDrawerHandle';
-        handle.className = 'lg:hidden sticky -top-4 sm:-top-5 -mx-4 sm:-mx-5 px-4 pt-2.5 pb-2 mb-2 bg-white/95 backdrop-blur-sm border-b border-slate-100 flex items-center justify-between cursor-grab active:cursor-grabbing z-10';
+        handle.style.cssText = 'position: sticky; top: -16px; margin: -16px -16px 12px -16px; padding: 10px 16px; background: rgba(255,255,255,0.98); border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; z-index: 20; cursor: grab;';
+        handle.className = 'lg:hidden';
         handle.innerHTML = `
-          <div class="w-10"></div>
+          <div class="w-8"></div>
           <div class="w-10 h-1.5 rounded-full bg-slate-300"></div>
           <button type="button" onclick="closeProvinceHospitalDetailDrawer()" aria-label="Tutup detail rumah sakit"
             class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
@@ -1748,9 +1753,12 @@
         panel.addEventListener('touchmove', (e) => {
           if (!dragging) return;
           currentY = e.touches[0].clientY;
-          const dy = Math.max(0, currentY - startY);
+          const dy = currentY - startY;
           if (dy > 0) {
             panel.style.transform = `translateY(${dy}px)`;
+          } else if (dy < -30) {
+            panel.style.maxHeight = '100dvh';
+            panel.style.borderRadius = '0';
           }
         }, { passive: true });
 
@@ -1778,6 +1786,9 @@
       panel.style.right = '';
       panel.style.bottom = '';
       panel.style.maxHeight = '';
+      panel.style.height = '';
+      panel.style.background = '';
+      panel.style.borderRadius = '';
       panel.style.zIndex = '';
       panel.style.transform = '';
       panel.style.transition = '';
