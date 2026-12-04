@@ -33,7 +33,7 @@
           <p id="{{ $subtitleId ?? $id . 'Subtitle' }}" class="text-xs text-slate-600 truncate" @if(empty($subtitle)) style="display:none;" @endif>{{ $subtitle }}</p>
         </div>
       </div>
-      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="{{ $closeAction ?: "document.getElementById('{$id}').classList.add('hidden')" }}" class="neu-icon-well w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+      <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="{{ $closeAction ?: "document.getElementById('{$id}').classList.add('hidden')" }}" class=" w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
       </button>
     </div>

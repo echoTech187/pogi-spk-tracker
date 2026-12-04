@@ -68,7 +68,7 @@
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Doctors</span>
                 <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Total dokter aktif dalam wilayah pemantauan">info</span>
               </div>
-              <div class="neu-icon-well w-9 h-9 rounded-xl text-slate-700 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:text-[#16b3ac] transition-[transform,box-shadow,border-color,background-color,color]">
+              <div class=" w-9 h-9 rounded-xl text-slate-700 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:text-[#16b3ac] transition-[transform,box-shadow,border-color,background-color,color]">
                 <span class="material-symbols-outlined text-[18px]">group</span>
               </div>
             </div>
@@ -96,7 +96,7 @@
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Average Progress (5 Thn)</span>
                 <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Rata-rata capaian SKP dokter terhadap target 160 SKP">info</span>
               </div>
-              <div class="neu-icon-well w-9 h-9 rounded-xl text-[#16b3ac] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <div class=" w-9 h-9 rounded-xl text-[#16b3ac] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-[18px]">trending_up</span>
               </div>
             </div>
@@ -121,7 +121,7 @@
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Complete</span>
                 <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-emerald-600 transition" title="Memenuhi >=160 SKP, minimal 3 ranah, 0 pending & 0 missing">info</span>
               </div>
-              <div class="neu-icon-well w-9 h-9 rounded-xl text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <div class=" w-9 h-9 rounded-xl text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-[18px]">check_circle</span>
               </div>
             </div>
@@ -613,7 +613,7 @@
             <span>Buka Halaman Cabang</span>
             <span class="material-symbols-outlined text-sm">open_in_new</span>
           </a>
-          <button type="button" onclick="closeProvinceHospitalsModal()" class="neu-icon-well w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer" title="Tutup">
+          <button type="button" onclick="closeProvinceHospitalsModal()" class=" w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer" title="Tutup">
             <span class="material-symbols-outlined text-lg">close</span>
           </button>
         </div>

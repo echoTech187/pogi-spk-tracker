@@ -126,7 +126,7 @@
           <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaPendingCount">0</span> Menunggu Verifikasi</div>
           <div class="text-[11px] text-slate-500 truncate mt-0.5">Periksa dan setujui bukti SKP</div>
         </div>
-        <div class="neu-icon-well w-9 h-9 rounded-xl text-amber-600 flex items-center justify-center shrink-0">
+        <div class=" w-9 h-9 rounded-xl text-amber-600 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-lg">fact_check</span>
         </div>
       </button>
@@ -141,7 +141,7 @@
           <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaUrgentCount">0</span> Perlu Tindak Lanjut</div>
           <div class="text-[11px] text-slate-500 truncate mt-0.5">Capaian &lt; 60% atau tahun ke-4–5</div>
         </div>
-        <div class="neu-icon-well w-9 h-9 rounded-xl text-rose-600 flex items-center justify-center shrink-0">
+        <div class=" w-9 h-9 rounded-xl text-rose-600 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-lg">notification_important</span>
         </div>
       </button>
@@ -156,7 +156,7 @@
           <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaSipCount">0</span> SIP Segera Berakhir</div>
           <div class="text-[11px] text-slate-500 truncate mt-0.5">Sisa masa berlaku &le; 6 bulan</div>
         </div>
-        <div class="neu-icon-well w-9 h-9 rounded-xl text-sky-600 flex items-center justify-center shrink-0">
+        <div class=" w-9 h-9 rounded-xl text-sky-600 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-lg">verified_user</span>
         </div>
       </button>
@@ -170,7 +170,7 @@
           <div id="agendaCutoffDaysTitle" class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums">Tutup Bulan</div>
           <div id="agendaCutoffScheduleSub" class="text-[11px] text-slate-500 truncate mt-0.5">Pengingat H-7 &amp; H-2</div>
         </div>
-        <a href="{{ url('/sip') }}" aria-label="Buka Menu Pengurusan SIP" title="Buka Menu Pengurusan SIP" class="neu-icon-well w-9 h-9 rounded-xl text-[#0f766e] hover:text-[#16b3ac] flex items-center justify-center shrink-0 transition">
+        <a href="{{ url('/sip') }}" aria-label="Buka Menu Pengurusan SIP" title="Buka Menu Pengurusan SIP" class=" w-9 h-9 rounded-xl text-[#0f766e] hover:text-[#16b3ac] flex items-center justify-center shrink-0 transition">
           <span class="material-symbols-outlined text-lg">event_upcoming</span>
         </a>
       </div>
@@ -315,7 +315,7 @@
 
         <!-- Empty State (shown if 0 matches) -->
         <div id="workspaceEmptyState" class="hidden neu-surface rounded-3xl p-10 text-center space-y-3 flex-1 flex flex-col items-center justify-center">
-          <div class="neu-icon-well w-12 h-12 rounded-2xl text-slate-400 mx-auto flex items-center justify-center">
+          <div class=" w-12 h-12 rounded-2xl text-slate-400 mx-auto flex items-center justify-center">
             <span class="material-symbols-outlined text-2xl">person_search</span>
           </div>
           <div class="font-extrabold text-sm text-slate-800">Tidak Ada Anggota yang Sesuai</div>

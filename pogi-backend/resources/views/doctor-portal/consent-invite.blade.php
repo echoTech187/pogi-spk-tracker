@@ -36,7 +36,7 @@
       border: 1px solid rgba(255, 255, 255, 0.65);
       box-shadow: inset 4px 4px 10px rgba(148, 163, 184, 0.18), inset -4px -4px 10px rgba(255, 255, 255, 0.9);
     }
-    .neu-icon-well {
+    . {
       background: linear-gradient(145deg, #ffffff, #e6edf5);
       border: 1px solid rgba(255, 255, 255, 0.95);
       box-shadow: 5px 5px 12px rgba(148, 163, 184, 0.2), -4px -4px 10px rgba(255, 255, 255, 0.95);
@@ -47,7 +47,7 @@
   <header class="bg-white/70 backdrop-blur-xl border-b border-white/80 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="neu-icon-well w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
+        <div class=" w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
           <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="48" height="48">
         </div>
         <div class="min-w-0">
@@ -71,7 +71,7 @@
             : (in_array($errReason, ['expired_otp', 'expired_link'], true) ? 'timer_off' : 'link_off');
       @endphp
       <div class="max-w-lg w-full mx-auto p-7 sm:p-8 rounded-[28px] neu-surface text-center space-y-4">
-        <div class="neu-icon-well w-14 h-14 mx-auto rounded-2xl text-rose-600 flex items-center justify-center">
+        <div class=" w-14 h-14 mx-auto rounded-2xl text-rose-600 flex items-center justify-center">
           <span class="material-symbols-outlined text-3xl">{{ $errIcon }}</span>
         </div>
         <div class="space-y-1.5">
@@ -89,7 +89,7 @@
     @elseif(empty($isVerified))
       <div class="max-w-md w-full mx-auto p-6 sm:p-8 rounded-[28px] neu-surface space-y-5">
         <div class="flex items-start gap-3.5">
-          <div class="neu-icon-well w-12 h-12 aspect-square rounded-2xl flex items-center justify-center shrink-0 p-1.5"
+          <div class=" w-12 h-12 aspect-square rounded-2xl flex items-center justify-center shrink-0 p-1.5"
             data-lottie="/assets/lottie/pogi-pulse-shield.json" data-lottie-trigger="autoplay" aria-hidden="true">
             <span data-lottie-fallback class="material-symbols-outlined text-2xl text-[#0f766e]">verified_user</span>
           </div>

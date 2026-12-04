@@ -10,7 +10,7 @@
     @if(!$doctor)
       <!-- Empty State: Data Dokter Tidak Ditemukan -->
       <div class="neu-surface p-10 sm:p-14 rounded-3xl text-center space-y-4">
-        <div class="neu-icon-well w-16 h-16 mx-auto rounded-2xl text-slate-500 flex items-center justify-center">
+        <div class=" w-16 h-16 mx-auto rounded-2xl text-slate-500 flex items-center justify-center">
           <span class="material-symbols-outlined text-4xl" aria-hidden="true">person_off</span>
         </div>
         <div class="space-y-1.5 max-w-md mx-auto">
@@ -213,7 +213,7 @@
       <div
         class="p-4 rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 shadow-xs text-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <div class="neu-icon-well w-10 h-10 rounded-2xl text-[#16b3ac] flex items-center justify-center shrink-0">
+          <div class=" w-10 h-10 rounded-2xl text-[#16b3ac] flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cloud_sync</span>
           </div>
           <div>
@@ -249,7 +249,7 @@
       <div class="p-4 rounded-2xl border backdrop-blur-sm shadow-xs {{ $consentIsActive ? 'bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-white/80 border-emerald-200/80' : 'bg-gradient-to-r from-amber-50/80 to-white/80 border-amber-200/80' }} space-y-3 text-xs">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="flex items-start gap-3">
-            <div class="neu-icon-well w-10 h-10 rounded-xl {{ $consentIsActive ? 'text-emerald-700' : 'text-amber-700' }} flex items-center justify-center shrink-0">
+            <div class=" w-10 h-10 rounded-xl {{ $consentIsActive ? 'text-emerald-700' : 'text-amber-700' }} flex items-center justify-center shrink-0">
               <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $consentIsActive ? 'verified_user' : 'draw' }}</span>
             </div>
             <div class="space-y-0.5">
@@ -431,7 +431,7 @@
           class="neu-card-interactive p-4 rounded-2xl space-y-3 cursor-pointer group" title="Klik untuk memfilter logbook kegiatan Pembelajaran">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <div class="neu-icon-well w-9 h-9 rounded-xl text-emerald-700 flex items-center justify-center font-bold">
+              <div class=" w-9 h-9 rounded-xl text-emerald-700 flex items-center justify-center font-bold">
                 <span class="material-symbols-outlined text-base" aria-hidden="true">school</span>
               </div>
               <div>
@@ -462,7 +462,7 @@
           class="neu-card-interactive p-4 rounded-2xl space-y-3 cursor-pointer group" title="Klik untuk memfilter logbook kegiatan Pelayanan">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <div class="neu-icon-well w-9 h-9 rounded-xl text-sky-700 flex items-center justify-center font-bold">
+              <div class=" w-9 h-9 rounded-xl text-sky-700 flex items-center justify-center font-bold">
                 <span class="material-symbols-outlined text-base" aria-hidden="true">medical_services</span>
               </div>
               <div>
@@ -493,7 +493,7 @@
           class="neu-card-interactive p-4 rounded-2xl space-y-3 cursor-pointer group" title="Klik untuk memfilter logbook kegiatan Pengabdian">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <div class="neu-icon-well w-9 h-9 rounded-xl text-amber-700 flex items-center justify-center font-bold">
+              <div class=" w-9 h-9 rounded-xl text-amber-700 flex items-center justify-center font-bold">
                 <span class="material-symbols-outlined text-base" aria-hidden="true">volunteer_activism</span>
               </div>
               <div>
