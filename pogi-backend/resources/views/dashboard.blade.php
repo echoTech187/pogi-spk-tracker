@@ -96,16 +96,8 @@
           $waitingVerifCount = (int) ($summary->incompleteTriage['waitingVerification'] ?? 0);
         @endphp
 
-        <!-- Filter Wilayah Cabang POGI & Indikator Data Live -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1">
-          <div class="flex items-center gap-2 flex-wrap text-xs">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-[11px] font-bold">
-              <span class="w-4 h-4 aspect-square shrink-0 inline-flex items-center justify-center" data-lottie="/assets/lottie/pogi-sync-wave.json" data-lottie-trigger="autoplay" aria-hidden="true">
-                <span data-lottie-fallback class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
-              </span>
-              <span>Database Live &bull; Per {{ $summary->syncedAt ?: now()->format('d M Y, H.i') . ' WIB' }}</span>
-            </span>
-          </div>
+        <!-- Filter Wilayah Cabang POGI -->
+        <div class="flex items-center justify-end gap-2.5 px-1">
 
           <div class="flex items-center gap-2 shrink-0">
             <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1">
