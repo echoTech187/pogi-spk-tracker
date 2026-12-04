@@ -353,7 +353,7 @@
           </div>
 
           <!-- Map & Top Provinces Layout -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <!-- Left/Center Interactive Leaflet Vector Map Visualization -->
             <div class="lg:col-span-8 flex flex-col p-1.5 sm:p-2 rounded-2xl bg-slate-50/60 border border-slate-100 relative overflow-hidden">
               <div id="interactiveIndonesiaMap" class="w-full h-72 sm:h-80 md:h-[22rem] rounded-xl bg-transparent"></div>
@@ -391,11 +391,20 @@
             </div>
 
             <!-- Right Ranked List: Kepatuhan Provinsi Tertinggi -->
-            <div class="lg:col-span-4 space-y-2 border-t lg:border-t-0 lg:border-l border-slate-100 lg:pl-6">
-              <div class="text-xs font-black uppercase tracking-wider text-slate-700 pb-1">
-                Kepatuhan Provinsi Tertinggi
-              </div>
-              <div id="topProvincesList" class="space-y-1.5 text-xs font-medium">
+            <div class="lg:col-span-4 flex flex-col justify-between p-4 rounded-2xl bg-slate-50/50 border border-slate-100">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
+                  <div>
+                    <div class="text-xs font-black uppercase tracking-wider text-slate-800">
+                      Kepatuhan Provinsi Tertinggi
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Klik provinsi untuk melihat sebaran faskes.</p>
+                  </div>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-600 border border-slate-200 shrink-0">
+                    {{ count($summary->topProvinces ?? []) }} Aktif
+                  </span>
+                </div>
+                <div id="topProvincesList" class="space-y-1.5 text-xs font-medium max-h-72 overflow-y-auto pr-0.5">
                 @forelse($summary->topProvinces as $item)
                   @php
                     $rate = $item['completionRate'] ?? 0;
@@ -425,8 +434,16 @@
                     </div>
                   </div>
                 @empty
-                  <div class="text-xs text-slate-400 py-2">Belum ada data cabang provinsi.</div>
+                  <div class="text-xs text-slate-400 py-4 text-center">Belum ada data cabang provinsi.</div>
                 @endforelse
+                </div>
+              </div>
+              <div class="pt-3 mt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
+                <span class="text-slate-400 font-medium">Target standar: &ge;85%</span>
+                <a href="{{ url('/provinces') }}" class="font-bold text-[#16b3ac] hover:underline inline-flex items-center gap-1">
+                  Semua Provinsi
+                  <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+                </a>
               </div>
             </div>
           </div>
