@@ -240,6 +240,25 @@
         padding: 0 !important;
         border-top: none !important;
       }
+
+      /* Global Mobile Responsive Guardrails */
+      html, body, main {
+        overflow-x: hidden !important;
+        max-width: 100vw !important;
+      }
+      main {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+      }
+      main .neu-surface,
+      main .neu-card-interactive {
+        border-radius: 1.25rem !important;
+      }
+      main select,
+      main input,
+      main textarea {
+        max-width: 100% !important;
+      }
     }
     /* Global Glassmorphic-Neumorphic Soft UI Theme */
     body, main {

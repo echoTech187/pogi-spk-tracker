@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="Mok6w2tcg5dpVioI10PdvHQb6qHFyQsuYYLdZKsw">
+  <meta name="csrf-token" content="1HXTvtPnrzRTxpyml4DR73OnruVd8BtQoLuIMaKn">
   <title>POGI SKP Tracker - Laporan &amp; Analisis Realisasi SKP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -239,6 +239,25 @@
       #kpiDrilldownModal div:has(> #kpiModalFooterActions) {
         padding: 0 !important;
         border-top: none !important;
+      }
+
+      /* Global Mobile Responsive Guardrails */
+      html, body, main {
+        overflow-x: hidden !important;
+        max-width: 100vw !important;
+      }
+      main {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+      }
+      main .neu-surface,
+      main .neu-card-interactive {
+        border-radius: 1.25rem !important;
+      }
+      main select,
+      main input,
+      main textarea {
+        max-width: 100% !important;
       }
     }
     /* Global Glassmorphic-Neumorphic Soft UI Theme */
