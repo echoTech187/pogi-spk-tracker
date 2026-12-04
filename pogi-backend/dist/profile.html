@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo">
+  <meta name="csrf-token" content="YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34">
   <title>POGI SKP Tracker - Profil Saya &amp; Keamanan Akun</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,25 +184,34 @@
       scrollbar-width: none !important;
     }
 
-    /* Responsive Mobile Full-Screen Modal Rules (< sm / < 640px) */
+    /* Responsive Mobile Bottom-Sheet Drawer Rules (< sm / < 640px) */
     @media (max-width: 639.98px) {
       .fixed.inset-0.z-\[9999\],
       .fixed.inset-0.z-50,
       .pogi-modal-overlay {
         padding: 0 !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
       }
 
       .pogi-modal-card {
         width: 100% !important;
         max-width: 100% !important;
-        height: 100% !important;
-        height: 100dvh !important;
-        max-height: 100% !important;
-        max-height: 100dvh !important;
-        border-radius: 0 !important;
+        height: auto !important;
+        max-height: 88dvh !important;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
         margin: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
+        border-bottom: none !important;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
+        will-change: transform;
+      }
+
+      .pogi-modal-card.pogi-drawer-expanded {
+        max-height: 96dvh !important;
+      }
+
+      .pogi-modal-card.pogi-drawer-dragging {
+        transition: none !important;
       }
     }
     /* Global Glassmorphic-Neumorphic Soft UI Theme */
@@ -701,7 +710,7 @@
       </div>
 
       <form method="POST" action="/profile" class="p-5 sm:p-6 space-y-4 text-xs">
-        <input type="hidden" name="_token" value="lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo" autocomplete="off">        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input type="hidden" name="_token" value="YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34" autocomplete="off">        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="profileFullName" class="block font-bold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
             <input type="text" id="profileFullName" name="full_name" required
@@ -748,7 +757,7 @@
       </div>
 
       <form method="POST" action="/profile/password" class="p-5 sm:p-6 space-y-4 text-xs">
-        <input type="hidden" name="_token" value="lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo" autocomplete="off">        <div class="space-y-4 max-w-lg">
+        <input type="hidden" name="_token" value="YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34" autocomplete="off">        <div class="space-y-4 max-w-lg">
           <div>
             <label for="currentPasswordInput" class="block font-bold text-slate-700 mb-1.5">Password Saat Ini <span class="text-rose-500">*</span></label>
             <div class="relative">

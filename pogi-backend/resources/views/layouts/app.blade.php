@@ -184,25 +184,34 @@
       scrollbar-width: none !important;
     }
 
-    /* Responsive Mobile Full-Screen Modal Rules (< sm / < 640px) */
+    /* Responsive Mobile Bottom-Sheet Drawer Rules (< sm / < 640px) */
     @media (max-width: 639.98px) {
       .fixed.inset-0.z-\[9999\],
       .fixed.inset-0.z-50,
       .pogi-modal-overlay {
         padding: 0 !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
       }
 
       .pogi-modal-card {
         width: 100% !important;
         max-width: 100% !important;
-        height: 100% !important;
-        height: 100dvh !important;
-        max-height: 100% !important;
-        max-height: 100dvh !important;
-        border-radius: 0 !important;
+        height: auto !important;
+        max-height: 88dvh !important;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
         margin: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
+        border-bottom: none !important;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
+        will-change: transform;
+      }
+
+      .pogi-modal-card.pogi-drawer-expanded {
+        max-height: 96dvh !important;
+      }
+
+      .pogi-modal-card.pogi-drawer-dragging {
+        transition: none !important;
       }
     }
     /* Global Glassmorphic-Neumorphic Soft UI Theme */

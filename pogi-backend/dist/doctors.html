@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo">
+  <meta name="csrf-token" content="YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,25 +184,34 @@
       scrollbar-width: none !important;
     }
 
-    /* Responsive Mobile Full-Screen Modal Rules (< sm / < 640px) */
+    /* Responsive Mobile Bottom-Sheet Drawer Rules (< sm / < 640px) */
     @media (max-width: 639.98px) {
       .fixed.inset-0.z-\[9999\],
       .fixed.inset-0.z-50,
       .pogi-modal-overlay {
         padding: 0 !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
       }
 
       .pogi-modal-card {
         width: 100% !important;
         max-width: 100% !important;
-        height: 100% !important;
-        height: 100dvh !important;
-        max-height: 100% !important;
-        max-height: 100dvh !important;
-        border-radius: 0 !important;
+        height: auto !important;
+        max-height: 88dvh !important;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
         margin: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
+        border-bottom: none !important;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
+        will-change: transform;
+      }
+
+      .pogi-modal-card.pogi-drawer-expanded {
+        max-height: 96dvh !important;
+      }
+
+      .pogi-modal-card.pogi-drawer-dragging {
+        transition: none !important;
       }
     }
     /* Global Glassmorphic-Neumorphic Soft UI Theme */
@@ -2997,7 +3006,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo'
+            'X-CSRF-TOKEN': 'YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3066,7 +3075,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo'
+            'X-CSRF-TOKEN': 'YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34'
           },
           body: JSON.stringify({
             filename: filename,
@@ -3114,7 +3123,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo'
+            'X-CSRF-TOKEN': 'YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3182,7 +3191,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo'
+            'X-CSRF-TOKEN': 'YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34'
           }
         });
         const data = await res.json();
@@ -3499,7 +3508,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo'
+            'X-CSRF-TOKEN': 'YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34'
           },
           body: JSON.stringify(payload)
         });
@@ -3718,7 +3727,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo',
+          'X-CSRF-TOKEN': 'YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3784,7 +3793,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo'
+            'X-CSRF-TOKEN': 'YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3912,7 +3921,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo',
+          'X-CSRF-TOKEN': 'YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -4032,7 +4041,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'lDts7z54uaYOyg8K3xjK7v6cZNIqeZmN3GLxB5Vo'
+            'X-CSRF-TOKEN': 'YLZoinhJzex6iCfa33SNmVU4frEJT4yK1h2vCe34'
           },
           body: JSON.stringify({ target, channels, message })
         });

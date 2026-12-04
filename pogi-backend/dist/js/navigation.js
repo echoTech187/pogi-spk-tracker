@@ -1121,3 +1121,101 @@ window.addEventListener('load', hoistAllModalsToBody);
   };
 })();
 
+// =========================================================================
+// MOBILE BOTTOM-SHEET DRAWER (TARIK ATAS / BAWAH UNTUK SEMUA MODAL)
+// =========================================================================
+(function initMobileBottomDrawers() {
+  if (typeof window === 'undefined' || window.__pogiDrawerInit) return;
+  window.__pogiDrawerInit = true;
+
+  function attachDrawerToCard(card) {
+    if (!card || card.dataset.pogiDrawerBound === '1') return;
+    card.dataset.pogiDrawerBound = '1';
+
+    if (!card.querySelector('.pogi-drawer-handle-wrap')) {
+      const handleWrap = document.createElement('div');
+      handleWrap.className = 'pogi-drawer-handle-wrap sm:hidden flex justify-center pt-2.5 pb-1 shrink-0 cursor-grab active:cursor-grabbing touch-none';
+      handleWrap.innerHTML = '<span class="w-10 h-1.5 rounded-full bg-slate-300/90 block" aria-hidden="true"></span>';
+      card.insertBefore(handleWrap, card.firstChild);
+    }
+
+    let startY = 0;
+    let currentDeltaY = 0;
+    let isDragging = false;
+
+    const canStartDrag = (target) => {
+      if (window.innerWidth >= 640) return false;
+      if (!target || !target.closest) return false;
+      if (target.closest('.pogi-drawer-handle-wrap, .modal-header-sticky')) return true;
+      const bodyEl = card.querySelector('.modal-body-scrollable');
+      if (bodyEl && bodyEl.scrollTop <= 0 && !target.closest('input, textarea, select, button, a')) {
+        return true;
+      }
+      return false;
+    };
+
+    card.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || !canStartDrag(e.target)) return;
+      startY = e.touches[0].clientY;
+      currentDeltaY = 0;
+      isDragging = true;
+      card.classList.add('pogi-drawer-dragging');
+    }, { passive: true });
+
+    card.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      const deltaY = e.touches[0].clientY - startY;
+      currentDeltaY = deltaY;
+      if (deltaY > 0) {
+        card.style.transform = `translateY(${deltaY}px)`;
+      } else {
+        const damped = Math.max(-32, deltaY * 0.25);
+        card.style.transform = `translateY(${damped}px)`;
+      }
+    }, { passive: true });
+
+    const finishDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      card.classList.remove('pogi-drawer-dragging');
+
+      if (currentDeltaY > 110) {
+        card.style.transform = 'translateY(100%)';
+        setTimeout(() => {
+          card.style.transform = '';
+          card.classList.remove('pogi-drawer-expanded');
+          const overlay = card.closest('.pogi-modal-overlay, [role="dialog"]');
+          const closeBtn = card.querySelector('[aria-label="Tutup"], [aria-label="Close"]');
+          if (closeBtn) {
+            closeBtn.click();
+          } else if (overlay) {
+            overlay.classList.add('hidden');
+          }
+        }, 180);
+      } else {
+        if (currentDeltaY < -50) {
+          card.classList.add('pogi-drawer-expanded');
+        } else if (currentDeltaY > 30) {
+          card.classList.remove('pogi-drawer-expanded');
+        }
+        card.style.transform = '';
+      }
+      currentDeltaY = 0;
+    };
+
+    card.addEventListener('touchend', finishDrag, { passive: true });
+    card.addEventListener('touchcancel', finishDrag, { passive: true });
+  }
+
+  function scanDrawers() {
+    document.querySelectorAll('.pogi-modal-card').forEach(attachDrawerToCard);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scanDrawers);
+  } else {
+    scanDrawers();
+  }
+  window.addEventListener('load', scanDrawers);
+})();
+
