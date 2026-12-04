@@ -655,13 +655,13 @@
     </div>
   </div>
 
-  <!-- MODAL MASTER-DETAIL PROVINSI -> RUMAH SAKIT & DOKTER (Gaya Panel Gambar 2) -->
-  <div id="provinceHospitalsModal" onclick="if(event.target.id === 'provinceHospitalsModal') closeProvinceHospitalsModal()" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-50 rounded-none sm:rounded-3xl max-w-6xl w-full h-full sm:h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200 animate-scale-in">
+  <!-- MODAL MASTER-DETAIL PROVINSI -> RUMAH SAKIT & DOKTER -->
+  <div id="provinceHospitalsModal" onclick="if(event.target.id === 'provinceHospitalsModal') closeProvinceHospitalsModal()" class="fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[30px] max-w-6xl w-full h-full sm:h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-white/90 animate-scale-in">
       <!-- Sticky Top Header -->
-      <div class="px-5 py-3.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
+      <div class="px-5 py-4 bg-white/65 backdrop-blur-md border-b border-white/80 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-[#16b3ac] text-white flex items-center justify-center shadow-xs shrink-0">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-[#0284c7] text-white flex items-center justify-center shadow-md shrink-0">
             <span class="material-symbols-outlined text-xl">local_hospital</span>
           </div>
           <div class="min-w-0">
@@ -677,7 +677,7 @@
             <span>Buka Halaman Cabang</span>
             <span class="material-symbols-outlined text-sm">open_in_new</span>
           </a>
-          <button type="button" onclick="closeProvinceHospitalsModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center transition cursor-pointer" title="Tutup">
+          <button type="button" onclick="closeProvinceHospitalsModal()" class="neu-icon-well w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer" title="Tutup">
             <span class="material-symbols-outlined text-lg">close</span>
           </button>
         </div>
@@ -692,8 +692,8 @@
       <!-- Master-Detail Two-Column Body (Mirip Gambar 2) -->
       <div id="provModalBody" class="hidden flex-1 min-h-0 p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
         <!-- Kiri: Daftar Rumah Sakit (Master List) -->
-        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col min-h-0 overflow-hidden">
-          <div class="p-3.5 border-b border-slate-100 space-y-2.5 shrink-0">
+        <div class="neu-surface lg:col-span-4 rounded-3xl flex flex-col min-h-0 overflow-hidden">
+          <div class="p-4 border-b border-white/70 space-y-2.5 shrink-0">
             <div class="flex items-center justify-between gap-2">
               <div>
                 <div class="flex items-center gap-1.5">
@@ -705,17 +705,17 @@
             </div>
             <div class="relative">
               <span class="material-symbols-outlined text-slate-400 text-[16px] absolute left-3 top-2.5 pointer-events-none">search</span>
-              <input id="provModalRsSearch" type="text" oninput="renderProvinceHospitalList()" placeholder="Cari nama RS, kota, atau kode RS..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+              <input id="provModalRsSearch" type="text" oninput="renderProvinceHospitalList()" placeholder="Cari nama RS, kota, atau kode RS..." class="neu-inset w-full pl-9 pr-3 py-2 rounded-2xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition" />
             </div>
           </div>
-          <div id="provModalHospitalList" class="flex-1 overflow-y-auto p-2.5 space-y-2 min-h-0"></div>
-          <div id="provModalHospitalFooter" class="px-3.5 py-2 border-t border-slate-100 text-[11px] text-slate-400 font-semibold text-center shrink-0">
+          <div id="provModalHospitalList" class="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-0"></div>
+          <div id="provModalHospitalFooter" class="px-3.5 py-2.5 border-t border-white/70 text-[11px] text-slate-400 font-semibold text-center shrink-0">
             Pilih RS untuk melihat daftar dokter
           </div>
         </div>
 
         <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih -->
-        <div id="provModalDetailPanel" class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0"></div>
+        <div id="provModalDetailPanel" class="neu-surface lg:col-span-8 rounded-3xl overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0"></div>
       </div>
     </div>
   </div>
