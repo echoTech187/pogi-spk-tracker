@@ -334,10 +334,6 @@
               </div>
               <p id="mapSubTitle" class="text-xs text-slate-500 mt-0.5">{{ $summary->totalDoctors }} dokter di 38 provinsi.</p>
             </div>
-            <a href="/provinces" class="text-xs font-bold text-[#16b3ac] hover:underline inline-flex items-center gap-1 self-start sm:self-auto shrink-0">
-              <span>Monitoring 38 Cabang</span>
-              <span class="material-symbols-outlined text-sm">open_in_new</span>
-            </a>
           </div>
 
           <!-- Map & Top Provinces Layout -->
@@ -368,9 +364,6 @@
                     <span class="w-3 h-3 rounded-full bg-[#94a3b8] inline-block shadow-2xs"></span>
                     <span>Tidak Ada Dokter</span>
                   </div>
-                </div>
-                <div class="text-[10px] text-slate-400 font-semibold">
-                  POGI 38 Cabang Provinsi
                 </div>
               </div>
             </div>
@@ -431,10 +424,6 @@
               </div>
               <div class="pt-3 mt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
                 <span class="text-slate-400 font-medium">Target standar: &ge;85%</span>
-                <a href="{{ url('/provinces') }}" class="font-bold text-[#16b3ac] hover:underline inline-flex items-center gap-1">
-                  Semua Provinsi
-                  <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
-                </a>
               </div>
             </div>
           </div>
