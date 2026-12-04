@@ -4,38 +4,41 @@
 
 @section('content')
 <style>
+  body, main {
+    background-color: #e9eff5 !important;
+  }
   .neu-surface {
-    background: linear-gradient(145deg, #f8fafc, #eef3f8);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 8px 8px 18px rgba(148, 163, 184, 0.2), -6px -6px 16px rgba(255, 255, 255, 0.92);
+    background: #e9eff5;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 10px 10px 22px #c8d3e0, -10px -10px 22px #ffffff;
   }
   .neu-card-interactive {
-    background: linear-gradient(145deg, #f8fafc, #edf2f7);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 7px 7px 16px rgba(148, 163, 184, 0.2), -6px -6px 14px rgba(255, 255, 255, 0.95);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    background: #e9eff5;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 9px 9px 20px #c8d3e0, -9px -9px 20px #ffffff;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
   }
   .neu-card-interactive:hover {
-    transform: translateY(-2px);
-    box-shadow: 10px 10px 22px rgba(148, 163, 184, 0.26), -7px -7px 18px rgba(255, 255, 255, 1);
-    border-color: rgba(22, 179, 172, 0.45);
+    transform: translateY(-3px);
+    box-shadow: 14px 14px 28px #c2cddb, -12px -12px 26px #ffffff;
+    border-color: rgba(22, 179, 172, 0.4);
   }
   .neu-card-interactive:active {
-    transform: translateY(0);
-    box-shadow: inset 4px 4px 10px rgba(148, 163, 184, 0.22), inset -4px -4px 10px rgba(255, 255, 255, 0.88);
+    transform: translateY(0) scale(0.99);
+    box-shadow: inset 6px 6px 12px #c8d3e0, inset -6px -6px 12px #ffffff;
   }
   .neu-inset {
-    background: #eef3f7;
-    border: 1px solid rgba(226, 232, 240, 0.7);
-    box-shadow: inset 4px 4px 9px rgba(148, 163, 184, 0.18), inset -4px -4px 9px rgba(255, 255, 255, 0.88);
+    background: #e9eff5;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: inset 6px 6px 12px #cbd5e1, inset -6px -6px 12px #ffffff;
   }
   .neu-icon-well {
-    background: linear-gradient(145deg, #f1f5f9, #e2e8f0);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 4px 4px 8px rgba(148, 163, 184, 0.22), -3px -3px 7px rgba(255, 255, 255, 0.92);
+    background: #e9eff5;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 5px 5px 10px #c8d3e0, -5px -5px 10px #ffffff;
   }
   .neu-hero {
-    box-shadow: 10px 12px 24px rgba(22, 179, 172, 0.24), -4px -4px 14px rgba(255, 255, 255, 0.75);
+    box-shadow: 12px 14px 28px rgba(22, 179, 172, 0.28), -8px -8px 20px #ffffff;
   }
 </style>
         <!-- Welcome Banner -->
@@ -223,7 +226,7 @@
           $dashPengMax = round($dashTotalTgt * 0.10, 1);
         @endphp
         <!-- 3 Subbidang Mandatory Progress Breakdown (KMK 1111/2026: Dokter & Dokter Spesialis) -->
-        <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
+        <div class="neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="text-base font-extrabold text-slate-900">Komposisi Kecukupan SKP Dokter Spesialis (Total {{ (int) $dashTotalTgt }} SKP / 5 Tahun)</h2>
