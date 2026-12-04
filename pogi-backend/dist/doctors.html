@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo">
+  <meta name="csrf-token" content="NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -229,6 +229,8 @@
         flex: 1 1 0% !important;
         border-radius: 0 !important;
         border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
         padding: 0.95rem 0.5rem !important;
         justify-content: center !important;
         text-align: center !important;
@@ -3031,7 +3033,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo'
+            'X-CSRF-TOKEN': 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3100,7 +3102,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo'
+            'X-CSRF-TOKEN': 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m'
           },
           body: JSON.stringify({
             filename: filename,
@@ -3148,7 +3150,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo'
+            'X-CSRF-TOKEN': 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3216,7 +3218,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo'
+            'X-CSRF-TOKEN': 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m'
           }
         });
         const data = await res.json();
@@ -3533,7 +3535,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo'
+            'X-CSRF-TOKEN': 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m'
           },
           body: JSON.stringify(payload)
         });
@@ -3752,7 +3754,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo',
+          'X-CSRF-TOKEN': 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3818,7 +3820,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo'
+            'X-CSRF-TOKEN': 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3946,7 +3948,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo',
+          'X-CSRF-TOKEN': 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -4066,7 +4068,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo'
+            'X-CSRF-TOKEN': 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m'
           },
           body: JSON.stringify({ target, channels, message })
         });

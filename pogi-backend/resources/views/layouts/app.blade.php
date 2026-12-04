@@ -229,6 +229,8 @@
         flex: 1 1 0% !important;
         border-radius: 0 !important;
         border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
         padding: 0.95rem 0.5rem !important;
         justify-content: center !important;
         text-align: center !important;

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo">
+  <meta name="csrf-token" content="NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -229,6 +229,8 @@
         flex: 1 1 0% !important;
         border-radius: 0 !important;
         border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
         padding: 0.95rem 0.5rem !important;
         justify-content: center !important;
         text-align: center !important;
@@ -1647,7 +1649,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1801,7 +1803,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -1982,7 +1984,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'IcLfiw24zUzURFUNZ1ChKGIh2RvhNhufyMOOG3eo';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'NJ4nGh4wCNmztl6jqtvfhSf9CPpearFP0wHCGz3m';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);
