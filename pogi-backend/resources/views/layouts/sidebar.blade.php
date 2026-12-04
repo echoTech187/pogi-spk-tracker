@@ -5,18 +5,21 @@
 @endphp
 <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white/75 backdrop-blur-xl border-r border-white/85 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-[6px_0_24px_rgba(148,163,184,0.12)]">
   <!-- Top Brand Header -->
-  <div class="px-4 py-4 border-b border-white/80 flex items-center justify-between gap-2">
+  <div id="sidebarHeaderRow" class="px-4 py-4 border-b border-white/80 flex items-center justify-between gap-2">
     <a href="{{ $isDoctorRole ? route('doctor.portal.overview') : url('/dashboard') }}" class="flex items-center gap-2.5 min-w-0">
       <div class="neu-icon-well w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
         <img src="{{ asset('logo.png') }}" alt="Logo POGI" width="32" height="32" class="w-full h-full object-contain">
       </div>
-      <div class="min-w-0">
+      <div class="sidebar-brand-text min-w-0">
         <div class="font-extrabold text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
         <div class="text-[11px] text-slate-600 font-bold leading-tight mt-1 truncate">
           {{ $isDoctorRole ? 'Portal Mandiri Dokter Sp.OG' : 'PP POGI • Standar 160 SKP' }}
         </div>
       </div>
     </a>
+    <button type="button" id="sidebarMiniToggleBtn" onclick="toggleSidebarMini()" class="hidden lg:inline-flex p-1.5 text-slate-500 hover:text-[#0f766e] hover:bg-white/90 border border-transparent hover:border-slate-200/80 rounded-xl transition-colors cursor-pointer shrink-0" aria-label="Perkecil atau perluas sidebar" title="Perkecil / Perluas Sidebar">
+      <span id="sidebarMiniToggleIcon" class="material-symbols-outlined text-lg" aria-hidden="true">left_panel_close</span>
+    </button>
     <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 text-slate-500 hover:text-slate-800 hover:bg-white/80 rounded-xl transition-colors cursor-pointer" aria-label="Tutup Menu">
       <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
     </button>
@@ -239,9 +242,32 @@
           <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">{{ $sidebarEmail }}</div>
         </div>
       </div>
-      <button type="button" onclick="performLogout()" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
+      <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
         <span class="material-symbols-outlined text-lg">unfold_more</span>
       </button>
     </div>
   </div>
 </aside>
+<script>
+  (function() {
+    function applySidebarMiniState(isMini) {
+      var sb = document.getElementById('appSidebar');
+      var ic = document.getElementById('sidebarMiniToggleIcon');
+      if (!sb) return;
+      sb.classList.toggle('sidebar-mini', isMini);
+      if (ic) ic.textContent = isMini ? 'left_panel_open' : 'left_panel_close';
+    }
+    window.toggleSidebarMini = function() {
+      var sb = document.getElementById('appSidebar');
+      if (!sb) return;
+      var next = !sb.classList.contains('sidebar-mini');
+      applySidebarMiniState(next);
+      try { localStorage.setItem('pogi_sidebar_mini', next ? '1' : '0'); } catch (e) {}
+    };
+    try {
+      if (localStorage.getItem('pogi_sidebar_mini') === '1') {
+        applySidebarMiniState(true);
+      }
+    } catch (e) {}
+  })();
+</script>

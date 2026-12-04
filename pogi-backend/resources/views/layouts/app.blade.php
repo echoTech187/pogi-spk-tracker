@@ -294,6 +294,39 @@
       border: 1px solid rgba(255, 255, 255, 0.92) !important;
       box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
     }
+    @media (min-width: 1024px) {
+      #appSidebar {
+        transition: width 0.22s ease, transform 0.3s ease-in-out;
+      }
+      #appSidebar.sidebar-mini {
+        width: 4.75rem !important;
+      }
+      #appSidebar.sidebar-mini .sidebar-brand-text,
+      #appSidebar.sidebar-mini .uppercase,
+      #appSidebar.sidebar-mini .nav-item > span:not(.material-symbols-outlined),
+      #appSidebar.sidebar-mini .nav-item > span.flex > span:not(.material-symbols-outlined),
+      #appSidebar.sidebar-mini .nav-item > .material-symbols-outlined.shrink-0,
+      #appSidebar.sidebar-mini #sidebarUserInfo,
+      #appSidebar.sidebar-mini #sidebarLogoutBtn {
+        display: none !important;
+      }
+      #appSidebar.sidebar-mini .nav-item {
+        justify-content: center !important;
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+      }
+      #appSidebar.sidebar-mini #sidebarHeaderRow {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.5rem;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+      #appSidebar.sidebar-mini #sidebarUserProfileCard {
+        justify-content: center !important;
+        padding: 0.375rem !important;
+      }
+    }
   </style>
   @yield('styles')
 </head>
