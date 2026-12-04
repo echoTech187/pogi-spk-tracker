@@ -1710,7 +1710,7 @@
       panel.style.left = '0';
       panel.style.right = '0';
       panel.style.bottom = '0';
-      panel.style.maxHeight = '94dvh';
+      panel.style.maxHeight = '50dvh';
       panel.style.height = 'auto';
       panel.style.background = '#ffffff';
       panel.style.borderRadius = '24px 24px 0 0';
@@ -1766,8 +1766,9 @@
           if (!dragging) return;
           dragging = false;
           const dy = currentY - startY;
-          panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
-          if (dy > 90) {
+          panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.2s ease';
+          const remainingHeight = panel.offsetHeight - dy;
+          if (dy > 0 && remainingHeight < window.innerHeight * 0.10) {
             closeProvinceHospitalDetailDrawer();
           } else {
             panel.style.transform = 'translateY(0)';
