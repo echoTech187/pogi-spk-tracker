@@ -3,8 +3,43 @@
 @section('title', 'POGI SKP Tracker - Dashboard Pemantauan SKP Nasional')
 
 @section('content')
+<style>
+  .neu-surface {
+    background: linear-gradient(145deg, #f8fafc, #eef3f8);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 8px 8px 18px rgba(148, 163, 184, 0.2), -6px -6px 16px rgba(255, 255, 255, 0.92);
+  }
+  .neu-card-interactive {
+    background: linear-gradient(145deg, #f8fafc, #edf2f7);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 7px 7px 16px rgba(148, 163, 184, 0.2), -6px -6px 14px rgba(255, 255, 255, 0.95);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .neu-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 10px 10px 22px rgba(148, 163, 184, 0.26), -7px -7px 18px rgba(255, 255, 255, 1);
+    border-color: rgba(22, 179, 172, 0.45);
+  }
+  .neu-card-interactive:active {
+    transform: translateY(0);
+    box-shadow: inset 4px 4px 10px rgba(148, 163, 184, 0.22), inset -4px -4px 10px rgba(255, 255, 255, 0.88);
+  }
+  .neu-inset {
+    background: #eef3f7;
+    border: 1px solid rgba(226, 232, 240, 0.7);
+    box-shadow: inset 4px 4px 9px rgba(148, 163, 184, 0.18), inset -4px -4px 9px rgba(255, 255, 255, 0.88);
+  }
+  .neu-icon-well {
+    background: linear-gradient(145deg, #f1f5f9, #e2e8f0);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 4px 4px 8px rgba(148, 163, 184, 0.22), -3px -3px 7px rgba(255, 255, 255, 0.92);
+  }
+  .neu-hero {
+    box-shadow: 10px 12px 24px rgba(22, 179, 172, 0.24), -4px -4px 14px rgba(255, 255, 255, 0.75);
+  }
+</style>
         <!-- Welcome Banner -->
-        <div class="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-[#16b3ac] via-[#16b3ac] to-[#129b95] text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="neu-hero p-4 sm:p-6 rounded-3xl bg-gradient-to-r from-[#16b3ac] via-[#16b3ac] to-[#129b95] text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-white/25">
           <div class="flex items-start sm:items-center gap-4 min-w-0">
             <div class="hidden sm:flex w-16 h-16 aspect-square rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs items-center justify-center shrink-0 p-1.5"
               data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
@@ -73,13 +108,13 @@
           <!-- Total Doctors -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('total')" onkeydown="if(event.key==='Enter')openKpiDrilldown('total')"
             title="Klik untuk melihat rincian status akun, sebaran tahun siklus, dan cabang POGI"
-            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#16b3ac]/60 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Doctors</span>
                 <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Total dokter aktif dalam wilayah pemantauan">info</span>
               </div>
-              <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-emerald-50 group-hover:text-[#16b3ac] transition-all">
+              <div class="neu-icon-well w-9 h-9 rounded-xl text-slate-700 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:text-[#16b3ac] transition-all">
                 <span class="material-symbols-outlined text-[18px]">group</span>
               </div>
             </div>
@@ -101,20 +136,20 @@
           <!-- Average Progress (5 Tahun / 160 SKP) -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('progress')" onkeydown="if(event.key==='Enter')openKpiDrilldown('progress')"
             title="Rumus: Rata-rata (achieved_total_credits / target_total_credits x 100%) seluruh periode aktif"
-            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#16b3ac]/60 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Average Progress (5 Thn)</span>
                 <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Rata-rata capaian SKP dokter terhadap target 160 SKP">info</span>
               </div>
-              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <div class="neu-icon-well w-9 h-9 rounded-xl text-[#16b3ac] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-[18px]">trending_up</span>
               </div>
             </div>
             <div>
               <div id="metricAvgProgress" class="text-2xl sm:text-3xl font-black text-emerald-800 tracking-tight">{{ $summary->avgProgressPct }}%</div>
-              <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
-                <div id="metricAvgProgressBar" class="bg-[#16b3ac] h-1.5 rounded-full transition-all duration-500" style="width: {{ min(100, $summary->avgProgressPct) }}%"></div>
+              <div class="neu-inset w-full rounded-full h-2 mt-2 overflow-hidden p-0.5">
+                <div id="metricAvgProgressBar" class="bg-[#16b3ac] h-1 rounded-full transition-all duration-500" style="width: {{ min(100, $summary->avgProgressPct) }}%"></div>
               </div>
               <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-500 group-hover:text-[#16b3ac] transition gap-1">
                 <span>Rata-rata {{ number_format($summary->avgTotalSkp, 1, ',', '.') }} / {{ (int) $summary->targetTotal }} SKP</span>
@@ -126,13 +161,13 @@
           <!-- Complete -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('complete')" onkeydown="if(event.key==='Enter')openKpiDrilldown('complete')"
             title="Klik untuk melihat daftar dokter yang telah memenuhi 160 SKP dan 3 ranah wajib KMK 1111/2026"
-            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-emerald-400 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Complete</span>
                 <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-emerald-600 transition" title="Memenuhi >=160 SKP, minimal 3 ranah, 0 pending & 0 missing">info</span>
               </div>
-              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <div class="neu-icon-well w-9 h-9 rounded-xl text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-[18px]">check_circle</span>
               </div>
             </div>
@@ -154,7 +189,7 @@
           <!-- Incomplete (Needs Follow-Up) -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('incomplete')" onkeydown="if(event.key==='Enter')openKpiDrilldown('incomplete')"
             title="Klik untuk melihat triase kekurangan ranah, berkas siap verifikasi, dan prioritas follow-up"
-            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-amber-400 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Incomplete</span>
@@ -250,8 +285,8 @@
           </div>
         </div>
 
-        <!-- Completion by province Card (Lowest & Highest - Persis Screenshot Klien) -->
-        <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-5">
+        <!-- Completion by province Card -->
+        <div class="neu-surface p-5 sm:p-6 rounded-3xl space-y-5">
           <!-- Card Header & Toggle -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
@@ -335,8 +370,8 @@
           </div>
         </div>
 
-        <!-- Doctors by province Map Card (Persis Screenshot Klien) -->
-        <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
+        <!-- Doctors by province Map Card -->
+        <div class="neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div>
               <div class="flex items-center gap-2">
@@ -354,7 +389,7 @@
           <!-- Map & Top Provinces Layout -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <!-- Left/Center Interactive Leaflet Vector Map Visualization -->
-            <div class="lg:col-span-8 flex flex-col p-1.5 sm:p-2 rounded-2xl bg-slate-50/60 border border-slate-100 relative overflow-hidden">
+            <div class="neu-inset lg:col-span-8 flex flex-col p-2 rounded-2xl relative overflow-hidden">
               <div id="interactiveIndonesiaMap" class="w-full h-72 sm:h-80 md:h-[22rem] rounded-xl bg-transparent"></div>
 
               <!-- Map Legend (Standar Traffic-Light: Merah <50%, Kuning 50-84%, Hijau >=85%) -->
@@ -387,7 +422,7 @@
             </div>
 
             <!-- Right Ranked List: Kepatuhan Provinsi Tertinggi -->
-            <div class="lg:col-span-4 flex flex-col justify-between p-4 rounded-2xl bg-slate-50/50 border border-slate-100">
+            <div class="neu-inset lg:col-span-4 flex flex-col justify-between p-4 rounded-2xl">
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
                   <div>
@@ -446,7 +481,7 @@
         </div>
 
         <!-- Quick Activity Log Teaser -->
-        <div class="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+        <div class="neu-surface p-5 rounded-3xl space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div>
               <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">

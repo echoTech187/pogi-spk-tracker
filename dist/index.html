@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="O2482m3xlBbprv0TN2rEoBoFMiYwxhfZkSZboVbu">
+  <meta name="csrf-token" content="hvA5mXRYNTL3M8h4Rsx5o3TM4uS55u4SjytaTKCj">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   
   <!-- Tailwind CSS & CDN -->
@@ -450,8 +450,43 @@
 
       <!-- Main Body Scrollable View -->
       <main class="flex-1 overflow-y-auto bg-white  p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in">
-                <!-- Welcome Banner -->
-        <div class="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-[#16b3ac] via-[#16b3ac] to-[#129b95] text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <style>
+  .neu-surface {
+    background: linear-gradient(145deg, #f8fafc, #eef3f8);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 8px 8px 18px rgba(148, 163, 184, 0.2), -6px -6px 16px rgba(255, 255, 255, 0.92);
+  }
+  .neu-card-interactive {
+    background: linear-gradient(145deg, #f8fafc, #edf2f7);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 7px 7px 16px rgba(148, 163, 184, 0.2), -6px -6px 14px rgba(255, 255, 255, 0.95);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .neu-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 10px 10px 22px rgba(148, 163, 184, 0.26), -7px -7px 18px rgba(255, 255, 255, 1);
+    border-color: rgba(22, 179, 172, 0.45);
+  }
+  .neu-card-interactive:active {
+    transform: translateY(0);
+    box-shadow: inset 4px 4px 10px rgba(148, 163, 184, 0.22), inset -4px -4px 10px rgba(255, 255, 255, 0.88);
+  }
+  .neu-inset {
+    background: #eef3f7;
+    border: 1px solid rgba(226, 232, 240, 0.7);
+    box-shadow: inset 4px 4px 9px rgba(148, 163, 184, 0.18), inset -4px -4px 9px rgba(255, 255, 255, 0.88);
+  }
+  .neu-icon-well {
+    background: linear-gradient(145deg, #f1f5f9, #e2e8f0);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 4px 4px 8px rgba(148, 163, 184, 0.22), -3px -3px 7px rgba(255, 255, 255, 0.92);
+  }
+  .neu-hero {
+    box-shadow: 10px 12px 24px rgba(22, 179, 172, 0.24), -4px -4px 14px rgba(255, 255, 255, 0.75);
+  }
+</style>
+        <!-- Welcome Banner -->
+        <div class="neu-hero p-4 sm:p-6 rounded-3xl bg-gradient-to-r from-[#16b3ac] via-[#16b3ac] to-[#129b95] text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-white/25">
           <div class="flex items-start sm:items-center gap-4 min-w-0">
             <div class="hidden sm:flex w-16 h-16 aspect-square rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs items-center justify-center shrink-0 p-1.5"
               data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
@@ -483,7 +518,7 @@
               <span class="w-4 h-4 aspect-square shrink-0 inline-flex items-center justify-center" data-lottie="/assets/lottie/pogi-sync-wave.json" data-lottie-trigger="autoplay" aria-hidden="true">
                 <span data-lottie-fallback class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] animate-pulse"></span>
               </span>
-              <span>Database Live &bull; Per 04 Dec 2026, 09.17 WIB</span>
+              <span>Database Live &bull; Per 04 Dec 2026, 09.25 WIB</span>
             </span>
           </div>
 
@@ -620,13 +655,13 @@
           <!-- Total Doctors -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('total')" onkeydown="if(event.key==='Enter')openKpiDrilldown('total')"
             title="Klik untuk melihat rincian status akun, sebaran tahun siklus, dan cabang POGI"
-            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#16b3ac]/60 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Doctors</span>
                 <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Total dokter aktif dalam wilayah pemantauan">info</span>
               </div>
-              <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-emerald-50 group-hover:text-[#16b3ac] transition-all">
+              <div class="neu-icon-well w-9 h-9 rounded-xl text-slate-700 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:text-[#16b3ac] transition-all">
                 <span class="material-symbols-outlined text-[18px]">group</span>
               </div>
             </div>
@@ -648,20 +683,20 @@
           <!-- Average Progress (5 Tahun / 160 SKP) -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('progress')" onkeydown="if(event.key==='Enter')openKpiDrilldown('progress')"
             title="Rumus: Rata-rata (achieved_total_credits / target_total_credits x 100%) seluruh periode aktif"
-            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#16b3ac]/60 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Average Progress (5 Thn)</span>
                 <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Rata-rata capaian SKP dokter terhadap target 160 SKP">info</span>
               </div>
-              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <div class="neu-icon-well w-9 h-9 rounded-xl text-[#16b3ac] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-[18px]">trending_up</span>
               </div>
             </div>
             <div>
               <div id="metricAvgProgress" class="text-2xl sm:text-3xl font-black text-emerald-800 tracking-tight">1%</div>
-              <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
-                <div id="metricAvgProgressBar" class="bg-[#16b3ac] h-1.5 rounded-full transition-all duration-500" style="width: 1%"></div>
+              <div class="neu-inset w-full rounded-full h-2 mt-2 overflow-hidden p-0.5">
+                <div id="metricAvgProgressBar" class="bg-[#16b3ac] h-1 rounded-full transition-all duration-500" style="width: 1%"></div>
               </div>
               <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-500 group-hover:text-[#16b3ac] transition gap-1">
                 <span>Rata-rata 1,5 / 160 SKP</span>
@@ -673,13 +708,13 @@
           <!-- Complete -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('complete')" onkeydown="if(event.key==='Enter')openKpiDrilldown('complete')"
             title="Klik untuk melihat daftar dokter yang telah memenuhi 160 SKP dan 3 ranah wajib KMK 1111/2026"
-            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-emerald-400 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Complete</span>
                 <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-emerald-600 transition" title="Memenuhi >=160 SKP, minimal 3 ranah, 0 pending & 0 missing">info</span>
               </div>
-              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <div class="neu-icon-well w-9 h-9 rounded-xl text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-[18px]">check_circle</span>
               </div>
             </div>
@@ -701,7 +736,7 @@
           <!-- Incomplete (Needs Follow-Up) -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('incomplete')" onkeydown="if(event.key==='Enter')openKpiDrilldown('incomplete')"
             title="Klik untuk melihat triase kekurangan ranah, berkas siap verifikasi, dan prioritas follow-up"
-            class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-amber-400 hover:-translate-y-0.5 transition-all flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-3 mb-2">
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Incomplete</span>
@@ -790,8 +825,8 @@
           </div>
         </div>
 
-        <!-- Completion by province Card (Lowest & Highest - Persis Screenshot Klien) -->
-        <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-5">
+        <!-- Completion by province Card -->
+        <div class="neu-surface p-5 sm:p-6 rounded-3xl space-y-5">
           <!-- Card Header & Toggle -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
@@ -869,8 +904,8 @@
           </div>
         </div>
 
-        <!-- Doctors by province Map Card (Persis Screenshot Klien) -->
-        <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
+        <!-- Doctors by province Map Card -->
+        <div class="neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div>
               <div class="flex items-center gap-2">
@@ -888,7 +923,7 @@
           <!-- Map & Top Provinces Layout -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <!-- Left/Center Interactive Leaflet Vector Map Visualization -->
-            <div class="lg:col-span-8 flex flex-col p-1.5 sm:p-2 rounded-2xl bg-slate-50/60 border border-slate-100 relative overflow-hidden">
+            <div class="neu-inset lg:col-span-8 flex flex-col p-2 rounded-2xl relative overflow-hidden">
               <div id="interactiveIndonesiaMap" class="w-full h-72 sm:h-80 md:h-[22rem] rounded-xl bg-transparent"></div>
 
               <!-- Map Legend (Standar Traffic-Light: Merah <50%, Kuning 50-84%, Hijau >=85%) -->
@@ -921,7 +956,7 @@
             </div>
 
             <!-- Right Ranked List: Kepatuhan Provinsi Tertinggi -->
-            <div class="lg:col-span-4 flex flex-col justify-between p-4 rounded-2xl bg-slate-50/50 border border-slate-100">
+            <div class="neu-inset lg:col-span-4 flex flex-col justify-between p-4 rounded-2xl">
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
                   <div>
@@ -964,7 +999,7 @@
         </div>
 
         <!-- Quick Activity Log Teaser -->
-        <div class="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+        <div class="neu-surface p-5 rounded-3xl space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div>
               <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
@@ -1097,7 +1132,7 @@
 
       <!-- Sticky Footer -->
       <div class="p-3.5 sm:p-4 px-5 sm:px-6 border-t border-slate-100 bg-slate-50/90 flex items-center justify-between gap-2 flex-wrap shrink-0">
-        <span class="text-[10px] text-slate-400 font-semibold">Sumber: Database Live (Semua Wilayah Nasional (38 Provinsi)) &bull; Per 04 Dec 2026, 09.17 WIB</span>
+        <span class="text-[10px] text-slate-400 font-semibold">Sumber: Database Live (Semua Wilayah Nasional (38 Provinsi)) &bull; Per 04 Dec 2026, 09.25 WIB</span>
         <div id="kpiModalFooterActions" class="flex items-center gap-2">
           <button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
         </div>
@@ -1183,7 +1218,7 @@
     <script src="/assets/data/indonesia-38-provinces.js"></script>
   <script src="/js/pdf_exporter.js"></script>
   <script>
-    const POGI_SERVER_DATA = {"totalDoctors":1,"avgProgressPct":1,"completeCount":0,"incompleteCount":1,"pendingCount":0,"completePct":0,"incompletePct":100,"avgPelayananPct":0,"avgPengabdianPct":0,"avgPembelajaranPct":4.7,"avgAccumulationPct":1.6,"lowestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"highestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"provincesData":[{"id":"11","name":"Aceh","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"51","name":"Bali","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"36","name":"Banten","doctors":1,"complete":0,"incomplete":1,"completionRate":0},{"id":"17","name":"Bengkulu","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"34","name":"DI Yogyakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"31","name":"DKI Jakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"75","name":"Gorontalo","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"15","name":"Jambi","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"32","name":"Jawa Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"33","name":"Jawa Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"35","name":"Jawa Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"61","name":"Kalimantan Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"63","name":"Kalimantan Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"62","name":"Kalimantan Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"64","name":"Kalimantan Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"65","name":"Kalimantan Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"19","name":"Kepulauan Bangka Belitung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"21","name":"Kepulauan Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"18","name":"Lampung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"81","name":"Maluku","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"82","name":"Maluku Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"52","name":"Nusa Tenggara Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"53","name":"Nusa Tenggara Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"92","name":"Papua","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"91","name":"Papua Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"96","name":"Papua Barat Daya","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"95","name":"Papua Pegunungan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"93","name":"Papua Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"94","name":"Papua Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"14","name":"Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"76","name":"Sulawesi Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"73","name":"Sulawesi Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"72","name":"Sulawesi Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"74","name":"Sulawesi Tenggara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"71","name":"Sulawesi Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"13","name":"Sumatera Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"16","name":"Sumatera Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"12","name":"Sumatera Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0}],"topProvinces":[{"name":"Banten","doctors":1,"completionRate":0}],"scopeOptions":[{"id":"all","name":"Semua Wilayah Nasional (38 Provinsi)","count":1},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","count":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","count":0},{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","count":1},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","count":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","count":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","count":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","count":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","count":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","count":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","count":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","count":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","count":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","count":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","count":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","count":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","count":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","count":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","count":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","count":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","count":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","count":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","count":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","count":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","count":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","count":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","count":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","count":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","count":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","count":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","count":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","count":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","count":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","count":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","count":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","count":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","count":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","count":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","count":0}],"recentActivities":[{"actor":"Vivi","action":"Verifikasi Kredit SKP","details":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal (1.50 SKP PEMBELAJARAN) - dr. Budi Santoso, Sp.OG","timestamp":"1 hari yang lalu","category":"Verification"}],"activeScope":"all","activeScopeLabel":"Semua Wilayah Nasional (38 Provinsi)","isFromLiveDatabase":true,"targetPelayanan":96,"targetPengabdian":3.2,"targetPembelajaran":32,"targetTotal":160,"targetFleksibilitas":0,"avgFleksibilitasPct":0,"avgTotalSkp":1.5,"sumTotalSkp":1.5,"avgPelayananSkp":0,"avgPengabdianSkp":0,"avgPembelajaranSkp":1.5,"activeAccountsCount":1,"inactiveAccountsCount":0,"blockAccountsCount":0,"branchesCount":1,"institutionsCount":1,"cycleYearCounts":{"1":1,"2":0,"3":0,"4":0,"5":0},"progressDistribution":{"0-24":1,"25-49":0,"50-74":0,"75-99":0,"100":0},"topBranchesPreview":[{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","total":1,"complete":0},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","total":0,"complete":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","total":0,"complete":0},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","total":0,"complete":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","total":0,"complete":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","total":0,"complete":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","total":0,"complete":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","total":0,"complete":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","total":0,"complete":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","total":0,"complete":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","total":0,"complete":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","total":0,"complete":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","total":0,"complete":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","total":0,"complete":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","total":0,"complete":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","total":0,"complete":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","total":0,"complete":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","total":0,"complete":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","total":0,"complete":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","total":0,"complete":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","total":0,"complete":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","total":0,"complete":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","total":0,"complete":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","total":0,"complete":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","total":0,"complete":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","total":0,"complete":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","total":0,"complete":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","total":0,"complete":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","total":0,"complete":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","total":0,"complete":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","total":0,"complete":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","total":0,"complete":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","total":0,"complete":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","total":0,"complete":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","total":0,"complete":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","total":0,"complete":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","total":0,"complete":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","total":0,"complete":0}],"topInstitutionsPreview":[{"id":"31e2617a-bf1b-484a-a602-bb11b77b7372","name":"RS Bethsaida Serpong","total":1,"complete":0}],"incompleteTriage":{"waitingVerification":0,"criticalYear45":0,"deficitPelayanan":1,"deficitPembelajaran":1,"deficitPengabdian":1},"completeDoctorsList":[],"incompleteDoctorsList":[{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Budi Santoso, Sp.OG","branch":"POGI Cabang Banten","province":"Banten","total":1.5,"targetTotal":160,"pct":0.9,"cycleYear":1,"pendingItems":0,"pendingSkp":0,"shortages":["Pelayanan -96","Pembelajaran -30.5","Pengabdian -3.2"]}],"syncedAt":"04 Dec 2026, 09.17 WIB"};
+    const POGI_SERVER_DATA = {"totalDoctors":1,"avgProgressPct":1,"completeCount":0,"incompleteCount":1,"pendingCount":0,"completePct":0,"incompletePct":100,"avgPelayananPct":0,"avgPengabdianPct":0,"avgPembelajaranPct":4.7,"avgAccumulationPct":1.6,"lowestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"highestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"provincesData":[{"id":"11","name":"Aceh","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"51","name":"Bali","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"36","name":"Banten","doctors":1,"complete":0,"incomplete":1,"completionRate":0},{"id":"17","name":"Bengkulu","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"34","name":"DI Yogyakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"31","name":"DKI Jakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"75","name":"Gorontalo","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"15","name":"Jambi","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"32","name":"Jawa Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"33","name":"Jawa Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"35","name":"Jawa Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"61","name":"Kalimantan Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"63","name":"Kalimantan Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"62","name":"Kalimantan Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"64","name":"Kalimantan Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"65","name":"Kalimantan Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"19","name":"Kepulauan Bangka Belitung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"21","name":"Kepulauan Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"18","name":"Lampung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"81","name":"Maluku","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"82","name":"Maluku Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"52","name":"Nusa Tenggara Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"53","name":"Nusa Tenggara Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"92","name":"Papua","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"91","name":"Papua Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"96","name":"Papua Barat Daya","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"95","name":"Papua Pegunungan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"93","name":"Papua Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"94","name":"Papua Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"14","name":"Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"76","name":"Sulawesi Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"73","name":"Sulawesi Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"72","name":"Sulawesi Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"74","name":"Sulawesi Tenggara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"71","name":"Sulawesi Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"13","name":"Sumatera Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"16","name":"Sumatera Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"12","name":"Sumatera Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0}],"topProvinces":[{"name":"Banten","doctors":1,"completionRate":0}],"scopeOptions":[{"id":"all","name":"Semua Wilayah Nasional (38 Provinsi)","count":1},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","count":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","count":0},{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","count":1},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","count":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","count":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","count":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","count":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","count":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","count":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","count":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","count":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","count":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","count":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","count":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","count":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","count":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","count":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","count":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","count":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","count":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","count":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","count":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","count":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","count":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","count":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","count":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","count":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","count":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","count":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","count":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","count":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","count":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","count":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","count":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","count":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","count":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","count":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","count":0}],"recentActivities":[{"actor":"Vivi","action":"Verifikasi Kredit SKP","details":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal (1.50 SKP PEMBELAJARAN) - dr. Budi Santoso, Sp.OG","timestamp":"1 hari yang lalu","category":"Verification"}],"activeScope":"all","activeScopeLabel":"Semua Wilayah Nasional (38 Provinsi)","isFromLiveDatabase":true,"targetPelayanan":96,"targetPengabdian":3.2,"targetPembelajaran":32,"targetTotal":160,"targetFleksibilitas":0,"avgFleksibilitasPct":0,"avgTotalSkp":1.5,"sumTotalSkp":1.5,"avgPelayananSkp":0,"avgPengabdianSkp":0,"avgPembelajaranSkp":1.5,"activeAccountsCount":1,"inactiveAccountsCount":0,"blockAccountsCount":0,"branchesCount":1,"institutionsCount":1,"cycleYearCounts":{"1":1,"2":0,"3":0,"4":0,"5":0},"progressDistribution":{"0-24":1,"25-49":0,"50-74":0,"75-99":0,"100":0},"topBranchesPreview":[{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","total":1,"complete":0},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","total":0,"complete":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","total":0,"complete":0},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","total":0,"complete":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","total":0,"complete":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","total":0,"complete":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","total":0,"complete":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","total":0,"complete":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","total":0,"complete":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","total":0,"complete":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","total":0,"complete":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","total":0,"complete":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","total":0,"complete":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","total":0,"complete":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","total":0,"complete":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","total":0,"complete":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","total":0,"complete":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","total":0,"complete":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","total":0,"complete":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","total":0,"complete":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","total":0,"complete":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","total":0,"complete":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","total":0,"complete":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","total":0,"complete":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","total":0,"complete":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","total":0,"complete":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","total":0,"complete":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","total":0,"complete":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","total":0,"complete":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","total":0,"complete":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","total":0,"complete":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","total":0,"complete":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","total":0,"complete":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","total":0,"complete":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","total":0,"complete":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","total":0,"complete":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","total":0,"complete":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","total":0,"complete":0}],"topInstitutionsPreview":[{"id":"31e2617a-bf1b-484a-a602-bb11b77b7372","name":"RS Bethsaida Serpong","total":1,"complete":0}],"incompleteTriage":{"waitingVerification":0,"criticalYear45":0,"deficitPelayanan":1,"deficitPembelajaran":1,"deficitPengabdian":1},"completeDoctorsList":[],"incompleteDoctorsList":[{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Budi Santoso, Sp.OG","branch":"POGI Cabang Banten","province":"Banten","total":1.5,"targetTotal":160,"pct":0.9,"cycleYear":1,"pendingItems":0,"pendingSkp":0,"shortages":["Pelayanan -96","Pembelajaran -30.5","Pengabdian -3.2"]}],"syncedAt":"04 Dec 2026, 09.25 WIB"};
     let leafletMap = null;
     let geoJsonLayer = null;
     const provinceLayerMap = {};
@@ -1465,7 +1500,7 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': 'O2482m3xlBbprv0TN2rEoBoFMiYwxhfZkSZboVbu',
+            'X-CSRF-TOKEN': 'hvA5mXRYNTL3M8h4Rsx5o3TM4uS55u4SjytaTKCj',
             'Accept': 'application/json'
           },
           body: JSON.stringify({ target, channels, message })
@@ -1522,7 +1557,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'O2482m3xlBbprv0TN2rEoBoFMiYwxhfZkSZboVbu'
+          'X-CSRF-TOKEN': 'hvA5mXRYNTL3M8h4Rsx5o3TM4uS55u4SjytaTKCj'
         },
         body: JSON.stringify({
           doctor_id: doctorId || null,
