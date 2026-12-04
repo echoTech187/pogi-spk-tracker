@@ -410,39 +410,34 @@
 @endsection
 
 @section('modals')
-  <!-- Modal Pratinjau PDF Surat Pernyataan (Portal Dokter) -->
+  <!-- Modal Pratinjau PDF Surat Pernyataan (Fullscreen Live-Preview) -->
   <div id="portalConsentPdfPreviewModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-none sm:rounded-2xl shadow-xl border-0 sm:border border-slate-200 w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] overflow-hidden flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70 shrink-0">
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-[#0d9488]">picture_as_pdf</span>
-          <div>
-            <h3 class="text-sm font-black text-slate-900">Pratinjau Surat Pernyataan Akses Kemenkes</h3>
-            <p id="portalConsentPreviewMeta" class="text-[11px] text-slate-500">Surat pernyataan resmi yang telah Anda tandatangani.</p>
-          </div>
+    class="fixed inset-0 z-[9999] bg-slate-950/92 backdrop-blur-md hidden flex flex-col w-screen h-screen" role="dialog" aria-modal="true" aria-label="Pratinjau Surat Pernyataan Akses Kemenkes">
+    <div class="px-4 sm:px-6 py-3 border-b border-white/10 bg-slate-900/90 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-lg">picture_as_pdf</span>
         </div>
-        <button type="button" onclick="closePortalConsentPreviewModal()"
-          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
-        <div class="rounded-xl border border-slate-200 bg-slate-100 overflow-hidden">
-          <iframe id="portalConsentPdfFrame" class="w-full h-[58vh] sm:h-[64vh] bg-slate-100" title="Pratinjau PDF Surat Pernyataan"></iframe>
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold text-white tracking-tight truncate">Pratinjau Surat Pernyataan Akses Kemenkes</h3>
+          <p id="portalConsentPreviewMeta" class="text-[11px] text-slate-300 truncate">Surat pernyataan resmi yang telah Anda tandatangani.</p>
         </div>
       </div>
-      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="downloadActiveConsentPdf()"
-          class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
-          <span class="material-symbols-outlined text-sm">download</span>
-          <span>Unduh PDF</span>
+          class="h-9 px-3.5 rounded-xl bg-[#16b3ac] hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-base">download</span>
+          <span class="hidden sm:inline">Unduh PDF</span>
         </button>
         <button type="button" onclick="closePortalConsentPreviewModal()"
-          class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
-          Tutup
+          class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer" aria-label="Tutup">
+          <span class="material-symbols-outlined text-base">close</span>
+          <span class="hidden sm:inline">Tutup</span>
         </button>
       </div>
+    </div>
+    <div class="flex-1 min-h-0 p-2 sm:p-4 bg-slate-900/60 flex">
+      <iframe id="portalConsentPdfFrame" class="w-full h-full rounded-xl border border-white/10 bg-white shadow-2xl" title="Pratinjau PDF Surat Pernyataan"></iframe>
     </div>
   </div>
 @endsection

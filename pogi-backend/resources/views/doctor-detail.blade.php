@@ -989,72 +989,78 @@
     </div>
   </div>
 
-  <!-- Modal Pratinjau PDF & Verifikasi Surat Pernyataan Akses Kemenkes -->
+  <!-- Modal Pratinjau PDF & Verifikasi Surat Pernyataan Akses Kemenkes (Fullscreen Live-Preview) -->
   <div id="consentPdfPreviewModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-none sm:rounded-2xl shadow-xl border-0 sm:border border-slate-200 w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] overflow-hidden flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70 shrink-0">
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <span class="material-symbols-outlined text-[#0d9488]">picture_as_pdf</span>
-          <div>
-            <h3 class="text-sm font-black text-slate-900">Pratinjau Surat Pernyataan Akses Kemenkes</h3>
-            <p id="consentPreviewMeta" class="text-[11px] text-slate-500">Periksa isi dokumen yang telah ditandatangani dokter sebelum konfirmasi verifikasi.</p>
-          </div>
-          <span id="consentPreviewStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border bg-amber-100 text-amber-900 border-amber-200">
-            Menunggu Verifikasi Admin
-          </span>
+    class="fixed inset-0 z-[9999] bg-slate-950/92 backdrop-blur-md hidden flex flex-col w-screen h-screen" role="dialog" aria-modal="true" aria-label="Pratinjau Surat Pernyataan Akses Kemenkes">
+    <!-- Top Glass Toolbar -->
+    <div class="px-4 sm:px-6 py-3 border-b border-white/10 bg-slate-900/90 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-lg">picture_as_pdf</span>
         </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-sm font-extrabold text-white tracking-tight truncate">Pratinjau Surat Pernyataan Akses Kemenkes</h3>
+            <span id="consentPreviewStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border bg-amber-400/15 text-amber-200 border-amber-400/30">
+              Menunggu Verifikasi Admin
+            </span>
+          </div>
+          <p id="consentPreviewMeta" class="text-[11px] text-slate-300 truncate">Periksa isi dokumen yang telah ditandatangani dokter sebelum konfirmasi verifikasi.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="downloadDoctorDetailConsentPdf()"
+          class="h-9 px-3.5 rounded-xl bg-[#16b3ac] hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-base">download</span>
+          <span class="hidden sm:inline">Unduh PDF</span>
+        </button>
         <button type="button" onclick="closeDoctorConsentPreviewModal()"
-          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
+          class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer" aria-label="Tutup">
+          <span class="material-symbols-outlined text-base">close</span>
+          <span class="hidden sm:inline">Tutup</span>
         </button>
       </div>
+    </div>
 
-      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
-        <div class="rounded-xl border border-slate-200 bg-slate-100 overflow-hidden">
-          <iframe id="consentPdfPreviewFrame" class="w-full h-[52vh] sm:h-[58vh] bg-slate-100" title="Pratinjau PDF Surat Pernyataan"></iframe>
-        </div>
+    <!-- Fullscreen Live-Preview Workspace -->
+    <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+      <div class="flex-1 min-h-0 p-2 sm:p-4 bg-slate-900/60 flex">
+        <iframe id="consentPdfPreviewFrame" class="w-full h-full rounded-xl border border-white/10 bg-white shadow-2xl" title="Pratinjau PDF Surat Pernyataan"></iframe>
+      </div>
 
-        @if(!empty($canVerifyConsent) && !empty($consentIsActive))
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3" data-rbac="btn.doctor_detail.verify_consent">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="text-xs font-extrabold text-slate-800">Konfirmasi Pemeriksaan Dokumen oleh Admin POGI</div>
-              <div class="text-[11px] text-slate-500">Pastikan nama, ID kepesertaan, dan tanda tangan dokter pada pratinjau PDF sudah sesuai.</div>
+      @if(!empty($canVerifyConsent) && !empty($consentIsActive))
+        <aside class="w-full lg:w-[360px] xl:w-[390px] border-t lg:border-t-0 lg:border-l border-white/10 bg-white/95 backdrop-blur-md p-4 sm:p-5 flex flex-col justify-between gap-4 overflow-y-auto shrink-0" data-rbac="btn.doctor_detail.verify_consent">
+          <div class="space-y-3">
+            <div class="flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-teal-50 border border-teal-200 text-[#0f766e] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base">fact_check</span>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-900">Konfirmasi Pemeriksaan Dokumen</div>
+                <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">Pastikan nama, ID kepesertaan, dan tanda tangan dokter pada pratinjau PDF sudah sesuai.</p>
+              </div>
             </div>
             <div>
-              <label for="consentVerifyNotesInput" class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Verifikasi / Perbaikan (Opsional)</label>
-              <input id="consentVerifyNotesInput" type="text" maxlength="500"
-                value="{{ e($consentItem->admin_verification_notes ?? '') }}"
+              <label for="consentVerifyNotesInput" class="block text-[11px] font-bold text-slate-700 mb-1.5">Catatan Verifikasi / Perbaikan (Opsional)</label>
+              <textarea id="consentVerifyNotesInput" rows="3" maxlength="500"
                 placeholder="Contoh: Dokumen & tanda tangan sesuai, atau jelaskan bagian yang perlu diperbaiki..."
-                class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500">
-            </div>
-            <div class="flex items-center justify-end gap-2 flex-wrap">
-              <button type="button" id="btnConsentRequestRevision" onclick="verifyDoctorConsent('REVISION_REQUIRED')"
-                class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm">edit_note</span>
-                <span>Minta Perbaikan</span>
-              </button>
-              <button type="button" id="btnConsentConfirmVerified" onclick="verifyDoctorConsent('VERIFIED')"
-                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm">verified</span>
-                <span>Konfirmasi &amp; Verifikasi Benar</span>
-              </button>
+                class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/30 focus:border-[#16b3ac] resize-none">{{ e($consentItem->admin_verification_notes ?? '') }}</textarea>
             </div>
           </div>
-        @endif
-      </div>
-
-      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 shrink-0">
-        <button type="button" onclick="downloadDoctorDetailConsentPdf()"
-          class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
-          <span class="material-symbols-outlined text-sm">download</span>
-          <span>Unduh PDF</span>
-        </button>
-        <button type="button" onclick="closeDoctorConsentPreviewModal()"
-          class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
-          Tutup
-        </button>
-      </div>
+          <div class="space-y-2 pt-3 border-t border-slate-200/80">
+            <button type="button" id="btnConsentConfirmVerified" onclick="verifyDoctorConsent('VERIFIED')"
+              class="w-full h-10 px-4 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-base">verified</span>
+              <span>Konfirmasi &amp; Verifikasi Benar</span>
+            </button>
+            <button type="button" id="btnConsentRequestRevision" onclick="verifyDoctorConsent('REVISION_REQUIRED')"
+              class="w-full h-9 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-base">edit_note</span>
+              <span>Minta Perbaikan</span>
+            </button>
+          </div>
+        </aside>
+      @endif
     </div>
   </div>
 
