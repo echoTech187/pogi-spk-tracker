@@ -27,18 +27,7 @@
         <span class="material-symbols-outlined text-2xl">draw</span>
       </div>
       <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-lg sm:text-xl font-black text-slate-900">Surat Pernyataan &amp; Pemberian Akses Kemenkes</h1>
-          @if($hasActive)
-            <span id="consentHeaderBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              &#10003; Aktif (No. {{ $activeConsent->letter_number }})
-            </span>
-          @else
-            <span id="consentHeaderBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
-              Belum Ditandatangani
-            </span>
-          @endif
-        </div>
+        <h1 class="text-lg sm:text-xl font-black text-slate-900">Surat Pernyataan &amp; Pemberian Akses Kemenkes</h1>
         <p class="text-xs text-slate-500 mt-0.5">
           Formulir resmi otorisasi pendampingan verifikasi SKP &amp; data Kemenkes oleh PIC Admin POGI. Identitas Anda terisi otomatis; cukup lengkapi bagian yang diperlukan lalu tandatangani di layar.
         </p>

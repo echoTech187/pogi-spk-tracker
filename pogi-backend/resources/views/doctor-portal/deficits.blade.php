@@ -11,12 +11,7 @@
         <span class="material-symbols-outlined text-2xl">fact_check</span>
       </div>
       <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-lg sm:text-xl font-black text-slate-900">Detektor Kekurangan SKP (KMK 1111/2026)</h1>
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold {{ $metrics['is_complete'] ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">
-            {{ $metrics['is_complete'] ? 'Memenuhi Syarat SIP' : 'Kurang ' . $metrics['short_total'] . ' SKP' }}
-          </span>
-        </div>
+        <h1 class="text-lg sm:text-xl font-black text-slate-900">Detektor Kekurangan SKP (KMK 1111/2026)</h1>
         <p class="text-xs text-slate-600 mt-1">
           Analisis otomatis kecukupan minimum 3 ranah wajib ({{ $reg->regulation_name ?? 'KMK No. HK.01.07/MENKES/1111/2026' }}):
           Pembelajaran 20%–40%, Pelayanan 60%–80%, dan Pengabdian 2%–10%.

@@ -35,10 +35,6 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap mb-1">
             <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-xs font-black">{{ $pogiId }}</span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1 {{ $metrics['is_complete'] ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }}">
-              <span class="w-2 h-2 rounded-full {{ $metrics['is_complete'] ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
-              <span>{{ $metrics['is_complete'] ? 'Terpenuhi (160 SKP)' : 'Belum Terpenuhi' }}</span>
-            </span>
           </div>
           <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight truncate">{{ $doctor->full_name }}</h1>
           <p class="text-xs text-slate-500 font-medium mt-0.5">

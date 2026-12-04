@@ -8,12 +8,6 @@
     <!-- Clean Page Header (Modern Enterprise Standard) -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
       <div class="space-y-1.5 min-w-0">
-        <div class="whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-black uppercase tracking-wider">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Log Operasional &amp; Audit Trail</span>
-          <span class="hidden sm:inline text-slate-300">•</span>
-          <span class="hidden sm:inline text-slate-500 font-semibold normal-case">Real-Time Sync</span>
-        </div>
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Log Aktivitas &amp; Jejak Audit Operasional</span>
         </h1>
