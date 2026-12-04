@@ -375,22 +375,28 @@
               </div>
             </div>
 
-            <!-- Right Ranked List: Kepatuhan Provinsi Tertinggi -->
+            <!-- Right Ranked List: Kepatuhan Semua Provinsi Teregistrasi -->
+            @php
+              $allRankedProvinces = collect($summary->provinces ?? $summary->topProvinces ?? [])
+                ->sortByDesc(fn($p) => [($p['completionRate'] ?? 0), ($p['doctors'] ?? 0)])
+                ->values()
+                ->all();
+            @endphp
             <div class="neu-inset lg:col-span-4 flex flex-col justify-between p-4 rounded-2xl">
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
                   <div>
                     <div class="text-xs font-black uppercase tracking-wider text-slate-800">
-                      Kepatuhan Provinsi Tertinggi
+                      Kepatuhan Provinsi ({{ count($allRankedProvinces) }})
                     </div>
                     <p class="text-[11px] text-slate-500 mt-0.5">Klik provinsi untuk melihat sebaran faskes.</p>
                   </div>
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-600 border border-slate-200 shrink-0">
-                    {{ count($summary->topProvinces ?? []) }} Aktif
+                    {{ count($allRankedProvinces) }} Provinsi
                   </span>
                 </div>
                 <div id="topProvincesList" class="space-y-1.5 text-xs font-medium max-h-72 overflow-y-auto pr-0.5">
-                @forelse($summary->topProvinces as $item)
+                @forelse($allRankedProvinces as $item)
                   @php
                     $rate = $item['completionRate'] ?? 0;
                     $dotColor = 'bg-[#dc2626]';
