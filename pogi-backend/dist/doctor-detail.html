@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="VA4Rb82JgEUO3Kg1wrxjY3sw6J4cltJWDfHl14SW">
+  <meta name="csrf-token" content="Mok6w2tcg5dpVioI10PdvHQb6qHFyQsuYYLdZKsw">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2650,7 +2650,7 @@
                 &#10003; DONE (Final)
               </span>
             ` : (CAN_EDIT_DOC_STATUS ? `
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" class="text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select onchange="handleDocStatusChange('${f.id}', this.value)" class="max-w-full text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
                 <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE (Kemenkes)</option>
@@ -2788,7 +2788,7 @@
             </span>
           ` : (CAN_EDIT_DOC_STATUS ? `
             <div class="inline-flex items-center">
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" class="text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select onchange="handleDocStatusChange('${f.id}', this.value)" class="max-w-full text-[10px] font-extrabold rounded-full border px-2 py-0.5 cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
                 <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE (Kemenkes)</option>
@@ -3207,7 +3207,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'VA4Rb82JgEUO3Kg1wrxjY3sw6J4cltJWDfHl14SW',
+          'X-CSRF-TOKEN': 'Mok6w2tcg5dpVioI10PdvHQb6qHFyQsuYYLdZKsw',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3361,7 +3361,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'VA4Rb82JgEUO3Kg1wrxjY3sw6J4cltJWDfHl14SW',
+          'X-CSRF-TOKEN': 'Mok6w2tcg5dpVioI10PdvHQb6qHFyQsuYYLdZKsw',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3395,7 +3395,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'VA4Rb82JgEUO3Kg1wrxjY3sw6J4cltJWDfHl14SW',
+          'X-CSRF-TOKEN': 'Mok6w2tcg5dpVioI10PdvHQb6qHFyQsuYYLdZKsw',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4382,7 +4382,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'VA4Rb82JgEUO3Kg1wrxjY3sw6J4cltJWDfHl14SW',
+          'X-CSRF-TOKEN': 'Mok6w2tcg5dpVioI10PdvHQb6qHFyQsuYYLdZKsw',
           'Accept': 'application/json'
         }
       })
