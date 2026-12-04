@@ -1333,82 +1333,108 @@ window.addEventListener('load', hoistAllModalsToBody);
     activeDrawerId = null;
   };
 
-  // Global Mobile Select2 Option Drawer-Bottom Decorator
+  // Global Mobile Select2 Option Drawer-Bottom Picker (intercepts select2:opening on < 640px)
   function bindSelect2MobileDrawer() {
     if (!window.jQuery || !document) return;
     const $doc = window.jQuery(document);
     if ($doc.data('pogiSelect2DrawerBound')) return;
     $doc.data('pogiSelect2DrawerBound', true);
 
-    $doc.on('select2:open', function (e) {
-      if (window.innerWidth >= 640) return;
-      const selectEl = e.target;
-      const $select = window.jQuery(selectEl);
-      const savedY = window.scrollY;
-      const openedAt = Date.now();
+    function closeCustomSelectDrawer() {
+      const bd = document.getElementById('pogiSelectOptionBackdrop');
+      const dr = document.getElementById('pogiSelectOptionDrawer');
+      if (bd) bd.style.display = 'none';
+      if (dr) dr.style.display = 'none';
+    }
 
-      const decoratePortal = () => {
-        window.scrollTo(0, savedY);
-        const openContainer = Array.from(document.querySelectorAll('.select2-container--open'))
-          .find((c) => c.querySelector(':scope > .select2-dropdown'));
-        if (!openContainer) return;
-        openContainer.classList.add('pogi-select2-portal-open');
-        openContainer._pogiOpenedAt = openedAt;
-        openContainer._pogiActiveSelect = $select;
-        const dropdown = openContainer.querySelector(':scope > .select2-dropdown');
-        if (!dropdown) return;
+    function openCustomSelectDrawer(selectEl) {
+      let bd = document.getElementById('pogiSelectOptionBackdrop');
+      if (!bd) {
+        bd = document.createElement('div');
+        bd.id = 'pogiSelectOptionBackdrop';
+        bd.style.cssText = 'position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 10050; display: none;';
+        bd.addEventListener('click', closeCustomSelectDrawer);
+        document.body.appendChild(bd);
+      }
 
-        // Backdrop click closes Select2 (ignore the opening tap's own click within 350ms)
-        if (!openContainer.dataset.pogiBackdropBound) {
-          openContainer.dataset.pogiBackdropBound = '1';
-          openContainer.addEventListener('click', (ev) => {
-            if (ev.target === openContainer && openContainer._pogiActiveSelect) {
-              if (Date.now() - (openContainer._pogiOpenedAt || 0) < 350) return;
-              openContainer._pogiActiveSelect.select2('close');
-            }
-          });
-        }
+      let dr = document.getElementById('pogiSelectOptionDrawer');
+      if (!dr) {
+        dr = document.createElement('div');
+        dr.id = 'pogiSelectOptionDrawer';
+        dr.style.cssText = 'position: fixed; left: 0; right: 0; bottom: 0; width: 100%; max-width: 100vw; max-height: 78dvh; z-index: 10051; background: #ffffff; border-radius: 24px 24px 0 0; box-shadow: 0 -10px 35px rgba(15, 23, 42, 0.22); display: none; flex-direction: column; overflow: hidden;';
+        document.body.appendChild(dr);
+      }
 
-        // Add drawer-bottom handle + label header
-        const existingHead = dropdown.querySelector('.pogi-select2-drawer-head');
-        if (existingHead) existingHead.remove();
+      let labelText = 'Pilih Opsi';
+      if (selectEl && selectEl.id) {
+        const lbl = document.querySelector(`label[for="${selectEl.id}"]`);
+        if (lbl && lbl.textContent.trim()) labelText = lbl.textContent.trim();
+      }
 
-        let labelText = 'Pilih Opsi';
-        if (selectEl && selectEl.id) {
-          const lbl = document.querySelector(`label[for="${selectEl.id}"]`);
-          if (lbl && lbl.textContent.trim()) {
-            labelText = lbl.textContent.trim();
-          }
-        }
+      const options = Array.from(selectEl.options || []).map((o) => ({
+        value: o.value,
+        text: o.textContent.trim(),
+        disabled: o.disabled,
+      }));
+      const currentVal = String(selectEl.value ?? '');
+      const showSearch = options.length >= 8;
 
-        const head = document.createElement('div');
-        head.className = 'pogi-select2-drawer-head shrink-0 pb-2.5 mb-2 border-b border-slate-100';
-        head.innerHTML = `
-          <div class="flex justify-center pb-2">
-            <span class="w-10 h-1.5 rounded-full bg-slate-300/90 block" aria-hidden="true"></span>
+      dr.innerHTML = `
+        <div style="flex-shrink: 0; padding: 12px 16px 10px 16px; border-bottom: 1px solid #f1f5f9;">
+          <div style="display: flex; justify-content: center; padding-bottom: 8px;">
+            <span style="width: 40px; height: 6px; border-radius: 9999px; background: #cbd5e1; display: block;"></span>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold text-sm text-slate-900 truncate">${labelText}</span>
-            <button type="button" aria-label="Tutup pilihan" class="pogi-select2-close-btn w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-base">close</span>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span style="font-weight: 800; font-size: 14px; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${labelText}</span>
+            <button type="button" id="pogiSelectOptionCloseBtn" aria-label="Tutup pilihan" style="width: 32px; height: 32px; border-radius: 9999px; background: #f1f5f9; color: #475569; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer;">
+              <span class="material-symbols-outlined" style="font-size: 18px;">close</span>
             </button>
           </div>
-        `;
-        head.querySelector('.pogi-select2-close-btn').addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          $select.select2('close');
+          ${showSearch ? `<input type="text" id="pogiSelectOptionSearch" placeholder="Cari ${labelText}..." style="margin-top: 10px; width: 100%; height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 13px; outline: none; box-sizing: border-box;" />` : ''}
+        </div>
+        <div id="pogiSelectOptionList" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 12px 18px 12px;"></div>
+      `;
+
+      const listEl = dr.querySelector('#pogiSelectOptionList');
+      const renderList = (query = '') => {
+        const q = query.trim().toLowerCase();
+        const filtered = q ? options.filter((o) => o.text.toLowerCase().includes(q)) : options;
+        if (!filtered.length) {
+          listEl.innerHTML = '<div style="padding: 20px; text-align: center; font-size: 12px; color: #94a3b8;">Tidak ada pilihan yang cocok.</div>';
+          return;
+        }
+        listEl.innerHTML = '';
+        filtered.forEach((opt) => {
+          const isSel = String(opt.value) === currentVal;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = !!opt.disabled;
+          btn.style.cssText = `width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; border: none; margin-bottom: 4px; font-size: 13px; font-weight: ${isSel ? '700' : '500'}; background: ${isSel ? '#f0fdf4' : 'transparent'}; color: ${isSel ? '#0d9488' : '#334155'}; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;`;
+          btn.innerHTML = `<span style="overflow: hidden; text-overflow: ellipsis;">${opt.text}</span>${isSel ? '<span class="material-symbols-outlined" style="font-size: 18px; color: #16b3ac; flex-shrink: 0;">check</span>' : ''}`;
+          btn.addEventListener('click', () => {
+            selectEl.value = opt.value;
+            window.jQuery(selectEl).trigger('change');
+            closeCustomSelectDrawer();
+          });
+          listEl.appendChild(btn);
         });
-        dropdown.prepend(head);
       };
 
-      decoratePortal();
-      requestAnimationFrame(decoratePortal);
-    });
+      renderList('');
+      dr.querySelector('#pogiSelectOptionCloseBtn').addEventListener('click', closeCustomSelectDrawer);
+      const searchEl = dr.querySelector('#pogiSelectOptionSearch');
+      if (searchEl) {
+        searchEl.addEventListener('input', (ev) => renderList(ev.target.value));
+      }
 
-    $doc.on('select2:close', function () {
-      document.querySelectorAll('.pogi-select2-portal-open').forEach((el) => {
-        el.classList.remove('pogi-select2-portal-open');
-      });
+      bd.style.display = 'block';
+      dr.style.display = 'flex';
+    }
+
+    $doc.on('select2:opening', function (e) {
+      if (window.innerWidth >= 640) return;
+      e.preventDefault();
+      openCustomSelectDrawer(e.target);
     });
   }
 
