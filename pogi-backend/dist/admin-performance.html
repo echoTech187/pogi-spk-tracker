@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="K2CNbsYesPDOt56UFN4KnWKnnQvwjvo0L4WlLerR">
+  <meta name="csrf-token" content="z6LxOBUmRJF7p7738PoTR2JkXiNEmwGt7UQop2jw">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -638,7 +638,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">5 jam yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">6 jam yang lalu</div>
                 </div>
               </div>
             </div>
@@ -1668,7 +1668,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'K2CNbsYesPDOt56UFN4KnWKnnQvwjvo0L4WlLerR';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'z6LxOBUmRJF7p7738PoTR2JkXiNEmwGt7UQop2jw';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1822,7 +1822,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'K2CNbsYesPDOt56UFN4KnWKnnQvwjvo0L4WlLerR';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'z6LxOBUmRJF7p7738PoTR2JkXiNEmwGt7UQop2jw';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2003,7 +2003,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'K2CNbsYesPDOt56UFN4KnWKnnQvwjvo0L4WlLerR';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'z6LxOBUmRJF7p7738PoTR2JkXiNEmwGt7UQop2jw';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);

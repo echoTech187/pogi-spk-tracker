@@ -122,7 +122,7 @@ function toggleTopUserDropdown() {
 }
 
 // Global Top Search Functionality (Live Backend + In-Memory Fallback)
-let __globalSearchDebounce = null;
+var __globalSearchDebounce = window.__globalSearchDebounce || null;
 let __globalSearchAbort = null;
 
 function escapeGlobalSearchHtml(value) {
