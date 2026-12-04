@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq">
+  <meta name="csrf-token" content="b15HCvhPQjd1UbsMEiHQEoRZBtKgn2de6RyZ5q2j">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2251,7 +2251,7 @@
       if (onLimitChangeFn && limits && limits.length > 0) {
         limitSelectorHtml = `
           <div class="flex items-center gap-1 shrink-0">
-            <select onchange="${onLimitChangeFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-[11px] font-bold focus:outline-none">
+            <select onchange="${onLimitChangeFn}(this.value)" style="min-height: 0 !important; height: 28px !important; padding: 0 8px !important; font-size: 11px !important;" class="border border-slate-200 rounded-lg bg-white text-slate-700 text-[11px] font-bold focus:outline-none">
               ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${l}/hal</option>`).join('')}
             </select>
           </div>
@@ -2263,9 +2263,11 @@
           <div class="text-[11px] text-slate-500">
             <strong class="text-slate-900">${startIdx}–${endIdx}</strong> / <strong class="text-slate-900">${totalItems}</strong> ${itemLabel}
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5">
             ${limitSelectorHtml}
-            ${btnsHtml}
+            <div class="flex items-center gap-1.5">
+              ${btnsHtml}
+            </div>
           </div>
         </div>
       `;
@@ -3123,7 +3125,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
+            'X-CSRF-TOKEN': 'b15HCvhPQjd1UbsMEiHQEoRZBtKgn2de6RyZ5q2j'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3192,7 +3194,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
+            'X-CSRF-TOKEN': 'b15HCvhPQjd1UbsMEiHQEoRZBtKgn2de6RyZ5q2j'
           },
           body: JSON.stringify({
             filename: filename,
@@ -3240,7 +3242,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
+            'X-CSRF-TOKEN': 'b15HCvhPQjd1UbsMEiHQEoRZBtKgn2de6RyZ5q2j'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -3308,7 +3310,7 @@
           method: 'POST',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
+            'X-CSRF-TOKEN': 'b15HCvhPQjd1UbsMEiHQEoRZBtKgn2de6RyZ5q2j'
           }
         });
         const data = await res.json();
@@ -3625,7 +3627,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
+            'X-CSRF-TOKEN': 'b15HCvhPQjd1UbsMEiHQEoRZBtKgn2de6RyZ5q2j'
           },
           body: JSON.stringify(payload)
         });
@@ -3844,7 +3846,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq',
+          'X-CSRF-TOKEN': 'b15HCvhPQjd1UbsMEiHQEoRZBtKgn2de6RyZ5q2j',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -3910,7 +3912,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
+            'X-CSRF-TOKEN': 'b15HCvhPQjd1UbsMEiHQEoRZBtKgn2de6RyZ5q2j'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4038,7 +4040,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq',
+          'X-CSRF-TOKEN': 'b15HCvhPQjd1UbsMEiHQEoRZBtKgn2de6RyZ5q2j',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -4158,7 +4160,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'mOHhqLzgUxsRu9EX1H0EcQNekS1ZczvQWnrJpopq'
+            'X-CSRF-TOKEN': 'b15HCvhPQjd1UbsMEiHQEoRZBtKgn2de6RyZ5q2j'
           },
           body: JSON.stringify({ target, channels, message })
         });

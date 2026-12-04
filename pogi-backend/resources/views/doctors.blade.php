@@ -984,7 +984,7 @@
       if (onLimitChangeFn && limits && limits.length > 0) {
         limitSelectorHtml = `
           <div class="flex items-center gap-1 shrink-0">
-            <select onchange="${onLimitChangeFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-[11px] font-bold focus:outline-none">
+            <select onchange="${onLimitChangeFn}(this.value)" style="min-height: 0 !important; height: 28px !important; padding: 0 8px !important; font-size: 11px !important;" class="border border-slate-200 rounded-lg bg-white text-slate-700 text-[11px] font-bold focus:outline-none">
               ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${l}/hal</option>`).join('')}
             </select>
           </div>
@@ -996,9 +996,11 @@
           <div class="text-[11px] text-slate-500">
             <strong class="text-slate-900">${startIdx}–${endIdx}</strong> / <strong class="text-slate-900">${totalItems}</strong> ${itemLabel}
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5">
             ${limitSelectorHtml}
-            ${btnsHtml}
+            <div class="flex items-center gap-1.5">
+              ${btnsHtml}
+            </div>
           </div>
         </div>
       `;
