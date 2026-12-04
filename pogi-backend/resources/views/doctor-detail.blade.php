@@ -226,15 +226,6 @@
             <div class="space-y-0.5">
               <div class="font-black text-slate-900">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
               @if($consentIsActive)
-                <div class="text-[11px] text-slate-600">
-                  ID Kepesertaan: <strong class="font-mono text-slate-900">{{ $consentItem->kemenkes_membership_id }}</strong> &bull;
-                  Berlaku s/d <strong>{{ \Carbon\Carbon::parse($consentItem->valid_until)->format('d M Y') }}</strong>
-                  @if(!empty($decryptedLmsPass))
-                    &bull; Kata Sandi:
-                    <code id="detailLmsPassMask" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono text-slate-800" data-plain="{{ e($decryptedLmsPass) }}" data-shown="0">••••••••</code>
-                    <button type="button" onclick="toggleDetailLmsPassword()" class="text-[11px] text-[#16b3ac] font-bold hover:underline ml-1 cursor-pointer">Tampilkan</button>
-                  @endif
-                </div>
                 <div id="detailConsentAdminVerifMeta" class="text-[11px] text-slate-600 {{ ($adminVerifStatus !== 'PENDING_REVIEW' || !empty($consentItem->admin_verification_notes)) ? '' : 'hidden' }}">
                   @if(!empty($consentItem->admin_verified_by_name))
                     Diperiksa oleh: <strong class="text-slate-800">{{ $consentItem->admin_verified_by_name }}</strong>
