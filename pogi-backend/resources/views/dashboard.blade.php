@@ -646,7 +646,7 @@
         </div>
 
         <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih (di mobile tampil sebagai drawer-bottom saat RS diklik) -->
-        <div id="provModalDetailBackdrop" onclick="closeProvinceHospitalDetailDrawer()" style="z-index: 9999;" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] lg:hidden"></div>
+        <div id="provModalDetailBackdrop" onclick="closeProvinceHospitalDetailDrawer()" style="position: fixed; inset: 0; z-index: 9999;" class="hidden bg-slate-900/45 lg:hidden"></div>
         <div id="provModalDetailPanel" class="hidden lg:block neu-surface lg:col-span-8 rounded-3xl overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0"></div>
       </div>
     </div>
@@ -1706,6 +1706,11 @@
         'max-h-[88dvh]', 'rounded-t-3xl', 'rounded-b-none',
         'shadow-2xl', 'bg-white'
       );
+      panel.style.position = 'fixed';
+      panel.style.left = '0';
+      panel.style.right = '0';
+      panel.style.bottom = '0';
+      panel.style.maxHeight = '88dvh';
       panel.style.zIndex = '10000';
       panel.style.transform = 'translateY(0)';
       panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
@@ -1768,6 +1773,11 @@
       const backdrop = document.getElementById('provModalDetailBackdrop');
       if (backdrop) backdrop.classList.add('hidden');
       if (!panel) return;
+      panel.style.position = '';
+      panel.style.left = '';
+      panel.style.right = '';
+      panel.style.bottom = '';
+      panel.style.maxHeight = '';
       panel.style.zIndex = '';
       panel.style.transform = '';
       panel.style.transition = '';
