@@ -288,7 +288,7 @@
       border: 1px solid rgba(255, 255, 255, 0.55);
       box-shadow: inset 5px 5px 11px rgba(148, 163, 184, 0.2), inset -5px -5px 11px rgba(255, 255, 255, 0.88);
     }
-    . {
+    .neu-icon-well {
       background: linear-gradient(145deg, #ffffff, #e6edf5);
       border: 1px solid rgba(255, 255, 255, 0.9);
       box-shadow: 5px 5px 12px rgba(148, 163, 184, 0.2), -4px -4px 10px rgba(255, 255, 255, 0.95);
