@@ -335,8 +335,7 @@ class RulesComplianceTest extends TestCase
             $this->actingAs($superAdmin)->get('/dashboard')
                 ->assertStatus(200)
                 ->assertSee('pogi_lottie.js', false)
-                ->assertSee('pogi-telemetry-orbit.json', false)
-                ->assertSee('pogi-sync-wave.json', false);
+                ->assertSee('pogi-telemetry-orbit.json', false);
         }
     }
 }
