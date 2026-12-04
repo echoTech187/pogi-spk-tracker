@@ -84,12 +84,6 @@
           <span>PDF</span>
         </button>
 
-        @if($canAddDoctor)
-          <button type="button" data-rbac="btn.doctors.add" onclick="openAddDoctorModal()" class="h-9 px-3.5 rounded-xl bg-white/90 border border-slate-200/90 hover:bg-white text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
-            <span class="material-symbols-outlined text-base text-[#0f766e]">person_add</span>
-            <span>Tambah Dokter</span>
-          </button>
-        @endif
         @if($canWaBlast)
           <button type="button" data-rbac="btn.doctors.wa_blast" onclick="openWaBlastModal()" id="btnWaBlastMassal" class="h-9 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold transition inline-flex items-center gap-1.5 shadow-xs rbac-write rbac-operational cursor-pointer active:scale-95">
             <span class="material-symbols-outlined text-base">campaign</span>
