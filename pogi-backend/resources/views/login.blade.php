@@ -139,92 +139,91 @@
       </div>
     </div>
 
-    <!-- Branding & Info Side (Desktop Kiri: 3D Soft Frosted Glassmorphic Showcase) -->
-    <div class="hidden lg:flex lg:order-1 lg:w-1/2 bg-gradient-to-br from-[#d9f3ef] via-[#e4eff8] to-[#ede9fe] p-8 lg:p-12 text-slate-800 flex-col justify-between relative overflow-hidden">
-      <!-- Ambient Pastel Orbs -->
-      <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-teal-300/35 blur-3xl pointer-events-none"></div>
-      <div class="absolute -left-24 -bottom-24 w-96 h-96 rounded-full bg-sky-300/35 blur-3xl pointer-events-none"></div>
+    <!-- Branding & Info Side (Desktop Kiri: Dark Teal Signature - Hidden on Mobile) -->
+    <div class="hidden lg:flex lg:order-1 lg:w-1/2 bg-gradient-to-br from-[#16b3ac] via-[#16b3ac] to-[#16b3ac] p-8 lg:p-14 text-white flex-col justify-between relative overflow-hidden">
+      <!-- Glow & Vector Ornaments -->
+      <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-teal-500/10 blur-3xl pointer-events-none"></div>
 
       <!-- Top Header Brand -->
       <div class="flex items-center justify-between gap-4 relative z-10">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl bg-white/90 border border-white shadow-sm p-1.5 flex items-center justify-center shrink-0">
-            <img src="/SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain" width="44" height="44">
+        <div class="flex items-center gap-4 min-w-0">
+          <div class="flex items-center gap-3 shrink-0">
+            <img src="/SPRIN.png" alt="Logo SPRIN" class="h-12 w-auto object-contain" width="48" height="48">
+            <img src="/logo.png" alt="Logo POGI" class="h-12 w-auto object-contain" width="48" height="48">
           </div>
-          <div class="w-11 h-11 rounded-2xl bg-white/90 border border-white shadow-sm p-1.5 flex items-center justify-center shrink-0">
-            <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="44" height="44">
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-lg font-black tracking-tight text-slate-900 leading-none">POGI</h1>
-            <p class="text-[11px] text-[#0f766e] font-bold mt-1 truncate">Perkumpulan Obstetri dan Ginekologi Indonesia</p>
+          <div>
+            <h1 class="text-xl lg:text-2xl font-black tracking-tight text-white leading-none">POGI</h1>
+            <p class="text-xs text-emerald-300 font-bold uppercase tracking-wider mt-1">Perkumpulan Obstetri dan Ginekologi Indonesia</p>
           </div>
         </div>
-        <div class="w-12 h-12 aspect-square rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 p-1 flex items-center justify-center shrink-0 shadow-sm"
+        <div class="w-14 h-14 aspect-square rounded-2xl bg-white/10 border border-white/20 p-1 flex items-center justify-center shrink-0"
           data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
-          <span data-lottie-fallback class="material-symbols-outlined text-xl text-[#0f766e]">monitoring</span>
+          <span data-lottie-fallback class="material-symbols-outlined text-2xl text-white">monitoring</span>
         </div>
       </div>
 
-      <!-- Center 3D Frosted Glass Card Stack (ala Referensi) -->
-      <div class="my-auto py-6 relative z-10 flex justify-center">
-        <div class="w-full max-w-[340px] rounded-[34px] bg-white/45 backdrop-blur-2xl border border-white/80 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] overflow-hidden">
-          <div class="p-6 pb-5 space-y-4">
-            <div class="grid grid-cols-2 gap-3.5">
-              <!-- Mini Card 1: Checklist -->
-              <div class="rounded-2xl bg-white/90 border border-white shadow-[0_12px_28px_-8px_rgba(15,23,42,0.1)] p-3.5 space-y-2.5">
-                <div class="w-7 h-7 rounded-xl bg-teal-50 text-[#0f766e] flex items-center justify-center">
-                  <span class="material-symbols-outlined text-base">check</span>
-                </div>
-                <div class="space-y-1.5">
-                  <div class="h-1.5 w-14 rounded-full bg-slate-200"></div>
-                  <div class="h-1.5 w-20 rounded-full bg-slate-100"></div>
-                </div>
-              </div>
-              <!-- Mini Card 2: Ring Progress -->
-              <div class="rounded-2xl bg-white/85 border border-white shadow-[0_12px_28px_-8px_rgba(15,23,42,0.1)] p-3.5 flex items-center justify-center">
-                <div class="w-12 h-12 rounded-full border-[5px] border-teal-100 border-t-[#16b3ac] border-r-[#16b3ac] flex items-center justify-center">
-                  <span class="text-[10px] font-extrabold text-slate-700 font-mono">160</span>
-                </div>
-              </div>
-            </div>
+      <!-- Center Feature Highlights -->
+      <div class="my-10 space-y-6 relative z-10">
+        <div>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/10 text-emerald-300 text-xs font-bold border border-emerald-400/20 mb-3">
+            <span class="material-symbols-outlined text-sm">verified</span> Standar Kepatuhan Profesi Nasional
+          </span>
+          <h3 class="text-2xl lg:text-3xl font-extrabold text-white leading-tight">
+            Pemenuhan Mandatori 160 SKP / 5 Tahun Dokter Spesialis Obstetri &amp; Ginekologi
+          </h3>
+          <p class="text-sm text-emerald-100/80 mt-2 leading-relaxed">
+            Menyelaraskan data kepatuhan kredit pendidikan berkelanjutan bagi ribuan dokter spesialis obstetri &amp; ginekologi di seluruh faskes dan cabang daerah.
+          </p>
+        </div>
 
-            <!-- Mini Card 3: Kalender / Siklus 5 Tahun -->
-            <div class="rounded-2xl bg-white/95 border border-white shadow-[0_16px_34px_-10px_rgba(15,23,42,0.12)] overflow-hidden flex items-stretch">
-              <div class="w-11 bg-gradient-to-b from-[#16b3ac] via-teal-500 to-sky-500 flex items-center justify-center shrink-0 py-4">
-                <span class="text-[9px] font-black tracking-[0.22em] text-white uppercase [writing-mode:vertical-rl] rotate-180">SIKLUS 5 THN</span>
-              </div>
-              <div class="p-4 flex-1 space-y-1">
-                <div class="text-[11px] font-semibold text-slate-400">Standar KMK 1111</div>
-                <div class="text-2xl font-black text-slate-900 tracking-tight leading-none">160 SKP</div>
-                <div class="pt-1.5 flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-                  <span class="w-2 h-2 rounded-full bg-[#16b3ac] shrink-0"></span>
-                  <span>38 Provinsi Terintegrasi</span>
-                </div>
-              </div>
+        <!-- 3 Pilar Subbidang Cards -->
+        <div class="grid grid-cols-3 gap-3 pt-2">
+          <div class="p-3.5 rounded-xl bg-white/10 backdrop-blur-sm border border-emerald-400/20">
+            <div class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center mb-2">
+              <span class="material-symbols-outlined text-lg">medical_services</span>
             </div>
-
-            <div class="flex items-center justify-center gap-1.5 pt-1">
-              <span class="w-4 h-1.5 rounded-full bg-[#0f766e]"></span>
-              <span class="w-1.5 h-1.5 rounded-full bg-slate-400/40"></span>
-              <span class="w-1.5 h-1.5 rounded-full bg-slate-400/40"></span>
-            </div>
+            <div class="font-bold text-xs text-white">1. Pelayanan</div>
+            <div class="text-[10px] text-emerald-200/80 mt-0.5">Praktik klinis, jaga IGD, operasi</div>
           </div>
+          <div class="p-3.5 rounded-xl bg-white/10 backdrop-blur-sm border border-emerald-400/20">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center mb-2">
+              <span class="material-symbols-outlined text-lg">volunteer_activism</span>
+            </div>
+            <div class="font-bold text-xs text-white">2. Pengabdian</div>
+            <div class="text-[10px] text-emerald-200/80 mt-0.5">Bakti sosial &amp; penyuluhan</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/10 backdrop-blur-sm border border-emerald-400/20">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center mb-2">
+              <span class="material-symbols-outlined text-lg">school</span>
+            </div>
+            <div class="font-bold text-xs text-white">3. Pembelajaran</div>
+            <div class="text-[10px] text-emerald-200/80 mt-0.5">PIT, simposium &amp; workshop</div>
+          </div>
+        </div>
 
-          <div class="bg-white/95 px-6 py-5 text-center border-t border-white">
-            <h3 class="text-base font-extrabold text-slate-900 leading-snug">
-              Pemantauan Pintar Kecukupan 160 SKP
-            </h3>
-            <p class="text-[11px] text-slate-500 mt-1">
-              Pelayanan, Pengabdian &amp; Pembelajaran dalam satu konsol.
-            </p>
+        <!-- Metric Snapshot Bar -->
+        <div class="p-4 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-between text-xs">
+          <div>
+            <div class="text-[10px] text-emerald-300 uppercase font-bold">Cakupan Wilayah</div>
+            <div class="text-base font-extrabold text-white mt-0.5">38 Provinsi POGI</div>
+          </div>
+          <div class="h-8 w-px bg-white/10"></div>
+          <div>
+            <div class="text-[10px] text-emerald-300 uppercase font-bold">Target Periode</div>
+            <div class="text-base font-extrabold text-white mt-0.5">Q4 2026 (8 SKP)</div>
+          </div>
+          <div class="h-8 w-px bg-white/10"></div>
+          <div>
+            <div class="text-[10px] text-emerald-300 uppercase font-bold">Integrasi Data</div>
+            <div class="text-base font-extrabold text-white mt-0.5">Plataran Sehat</div>
           </div>
         </div>
       </div>
 
       <!-- Bottom Info -->
-      <div class="text-[11px] text-slate-500 pt-4 border-t border-white/60 relative z-10 flex items-center justify-between">
-        <span>Sekretariat Pengurus Pusat POGI &bull; Jakarta Pusat</span>
-        <span class="text-[#0f766e] font-bold">Plataran Sehat</span>
+      <div class="text-[11px] text-emerald-300/80 pt-4 border-t border-emerald-800/40 relative z-10">
+        Sekretariat Pengurus Pusat Perkumpulan Obstetri dan Ginekologi Indonesia &bull; Jakarta Pusat
       </div>
     </div>
   </div>
