@@ -1280,6 +1280,7 @@
 @endsection
 
 @section('scripts')
+  <script src="/js/vendor/jspdf.umd.min.js"></script>
   <script src="/js/pdf_exporter.js"></script>
   <script src="/js/kemenkes_consent_pdf.js"></script>
   <script>
@@ -2761,7 +2762,7 @@
                 ${consent ? `
                   <div class="text-[11px] text-slate-600">
                     No. Surat: <strong class="font-mono text-slate-800">${escapeHtml(consent.letter_number || '-')}</strong> &bull;
-                    ID Kemenkes: <strong class="font-mono text-slate-800">${escapeHtml(consent.kemenkes_id_number || '-')}</strong> &bull;
+                    ID Kemenkes: <strong class="font-mono text-slate-800">${escapeHtml(consent.kemenkes_membership_id || consent.kemenkes_id_number || '-')}</strong> &bull;
                     Berlaku s.d. <strong class="text-slate-800">${escapeHtml(consent.valid_until || '-')}</strong>
                   </div>
                   ${consent.admin_verified_by_name ? `<div class="text-[11px] text-slate-600">Diperiksa oleh: <strong>${escapeHtml(consent.admin_verified_by_name)}</strong>${consent.admin_verification_notes ? ` &bull; Catatan: <em>${escapeHtml(consent.admin_verification_notes)}</em>` : ''}</div>` : ''}
@@ -3050,10 +3051,11 @@
       }
       const blobUrl = window.PogiConsentPdf.getBlobUrl(consent);
       const frame = document.getElementById('wsConsentPdfFrame');
-      if (frame && blobUrl) frame.src = blobUrl;
+      if (!blobUrl) return;
+      if (frame) frame.src = blobUrl + '#toolbar=1&navpanes=0';
 
       const metaEl = document.getElementById('wsConsentPreviewMeta');
-      if (metaEl) metaEl.textContent = `No. ${consent.letter_number || '-'} • ID Kepesertaan: ${consent.kemenkes_id_number || '-'} • Berlaku s.d. ${consent.valid_until || '-'}`;
+      if (metaEl) metaEl.textContent = `No. ${consent.letter_number || '-'} • ID Kepesertaan: ${consent.kemenkes_membership_id || consent.kemenkes_id_number || '-'} • Berlaku s.d. ${consent.valid_until || '-'}`;
 
       const badgeEl = document.getElementById('wsConsentPreviewBadge');
       if (badgeEl) {
