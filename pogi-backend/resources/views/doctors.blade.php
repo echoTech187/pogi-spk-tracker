@@ -391,10 +391,6 @@
                     <button type="button" onclick="exportSingleSelectedDoctorPdf()" title="Unduh Laporan PDF Anggota Ini" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/90 hover:bg-white text-[#0f766e] border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Unduh PDF Anggota">
                       <span class="material-symbols-outlined text-base">download</span>
                     </button>
-                    <button type="button" onclick="openSelectedDoctorFullDetail()" title="Buka Portofolio Lengkap" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer whitespace-nowrap shrink-0">
-                      <span>Portofolio</span>
-                      <span class="material-symbols-outlined text-sm">open_in_new</span>
-                    </button>
                     <button type="button" onclick="refreshSelectedWorkspace()" aria-label="Muat ulang data anggota" title="Muat Ulang Data" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/90 hover:bg-white text-slate-600 border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0">
                       <span class="material-symbols-outlined text-base">refresh</span>
                     </button>
@@ -464,8 +460,7 @@
                   <code id="wsInviteOtpCode" class="font-mono text-sm font-extrabold tracking-widest text-slate-900 bg-white px-2.5 py-0.5 rounded-lg border border-teal-200">------</code>
                 </div>
 
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 flex-wrap">
-                  <button type="button" onclick="openSelectedDoctorFullDetail()" class="text-[11px] font-bold text-slate-600 hover:text-[#0f766e] hover:underline cursor-pointer">Buka Portofolio &amp; Sejawat Cabang &rarr;</button>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/70 flex-wrap">
                   <button type="button" onclick="setWorkspaceFocusStep(2)" class="h-8 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer">
                     <span>Lanjut Langkah 2: Berkas &amp; Kelengkapan</span>
                     <span class="material-symbols-outlined text-sm">arrow_forward</span>
@@ -490,7 +485,7 @@
                 <div class="space-y-2">
                   <div class="flex items-center justify-between text-[11px]">
                     <span class="font-extrabold text-slate-800">A. Antrean Berkas Menunggu Verifikasi</span>
-                    <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#0f766e] font-bold hover:underline cursor-pointer">Kelola Semua Berkas &rarr;</button>
+                    <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#0f766e] font-bold hover:underline cursor-pointer">Lihat Semua Berkas &amp; Logbook &rarr;</button>
                   </div>
                   <div id="wsInlinePendingEmpty" class="ws-soft-well px-3.5 py-2.5 text-[11px] text-slate-600">
                     Tidak ada berkas baru yang menunggu pengesahan saat ini.
@@ -502,10 +497,7 @@
 
                 <!-- B. Missing Document Detector Inline Summary -->
                 <div class="space-y-2">
-                  <div class="flex items-center justify-between text-[11px]">
-                    <span class="font-extrabold text-slate-800">B. Deteksi Kelengkapan Dokumen Wajib (KMK 1111/2026)</span>
-                    <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#0f766e] font-bold hover:underline cursor-pointer">Buka Portofolio &amp; Berkas &rarr;</button>
-                  </div>
+                  <div class="text-[11px] font-extrabold text-slate-800">B. Deteksi Kelengkapan Dokumen Wajib (KMK 1111/2026)</div>
                   <div id="wsStep2MissingSummaryBox" class="ws-soft-well p-3 text-[11px] space-y-2">Memuat deteksi kelengkapan dokumen...</div>
                 </div>
 
@@ -593,7 +585,6 @@
                         <span>Buka WhatsApp &rarr;</span>
                       </button>
                     @endif
-                    <button type="button" onclick="openSelectedDoctorFullDetail()" class="sm:ml-auto text-[11px] font-bold text-[#0f766e] hover:underline cursor-pointer">Buka Portofolio Lengkap &rarr;</button>
                   </div>
                 </div>
 
@@ -1031,8 +1022,8 @@
           <span class="material-symbols-outlined text-base">badge</span>
         </span>
         <div class="min-w-0 flex-1">
-          <div class="font-bold text-xs leading-tight">Detail &amp; Portofolio Lengkap</div>
-          <div class="text-[10px] text-slate-500 truncate">Logbook, proyeksi 5 tahun, &amp; dokumen</div>
+          <div class="font-bold text-xs leading-tight">Buka di Meja Kerja</div>
+          <div class="text-[10px] text-slate-500 truncate">Langkah 1–4 pendampingan &amp; SIP</div>
         </div>
       </button>
 
@@ -1233,6 +1224,49 @@
       @endif
     </div>
   </div>
+
+  <!-- Modal Logbook Kegiatan & Repositori Berkas Lengkap (In-Page, Tanpa Redirect) -->
+  <x-modal
+    id="wsAllDocsLogbookModal"
+    title="Logbook Kegiatan &amp; Repositori Berkas"
+    subtitle="-"
+    titleId="wsAllDocsTitle"
+    subtitleId="wsAllDocsSubtitle"
+    icon="folder_open"
+    maxWidth="max-w-4xl"
+    closeAction="closeWsAllDocsModal()"
+  >
+    <div class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200/80 text-xs">
+        <div class="flex items-center gap-2 flex-1 flex-wrap">
+          <div class="relative flex-1 min-w-[180px]">
+            <span class="material-symbols-outlined text-sm text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2">search</span>
+            <input id="wsModalSearchInput" type="text" oninput="renderWsAllDocsModalBody()" placeholder="Cari kegiatan atau nama berkas..." class="w-full h-8 pl-8 pr-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#16b3ac]" />
+          </div>
+          <select id="wsModalDomainFilter" onchange="renderWsAllDocsModalBody()" aria-label="Filter ranah pada modal" class="h-8 px-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+            <option value="">Semua Ranah</option>
+            <option value="Pembelajaran">Pembelajaran</option>
+            <option value="Pelayanan">Pelayanan</option>
+            <option value="Pengabdian">Pengabdian</option>
+          </select>
+        </div>
+        @if($canUploadWorkspaceDoc)
+        <button type="button" data-rbac="btn.doctor_detail.upload_doc" onclick="closeWsAllDocsModal(); openQuickUploadModal();" class="h-8 px-3 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer rbac-write">
+          <span class="material-symbols-outlined text-sm">upload_file</span>
+          <span>Unggah Berkas Baru</span>
+        </button>
+        @endif
+      </div>
+
+      <div id="wsAllDocsModalBody" class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <div class="col-span-full py-6 text-center text-slate-400">Memuat logbook &amp; berkas...</div>
+      </div>
+    </div>
+
+    <x-slot:footer>
+      <button type="button" onclick="closeWsAllDocsModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">Tutup</button>
+    </x-slot:footer>
+  </x-modal>
 @endsection
 
 @section('scripts')
@@ -1679,7 +1713,7 @@
                 ? 'bg-white border-white ring-2 ring-[#16b3ac]/15'
                 : 'bg-white/75 border-slate-200/80 hover:border-slate-300 hover:bg-white'}">
               <div class="flex items-start justify-between gap-2.5">
-                <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
                   <div class="w-9 h-9 rounded-xl ${isSelected ? 'bg-[#0f766e] text-white' : 'bg-teal-50 text-[#0f766e] border border-teal-200/70'} font-extrabold text-xs flex items-center justify-center shrink-0">
                     ${escapeHtml(d.initials || 'DR')}
                   </div>
@@ -1688,10 +1722,6 @@
                     <div class="text-[11px] text-slate-500 truncate">${escapeHtml(d.branch || '-')} &bull; ${escapeHtml(d.hospital || '-')}</div>
                   </div>
                 </div>
-                <button type="button" onclick="event.stopPropagation(); openDoctorDetail('${escapeHtml(d.id)}')" aria-label="Buka Portofolio Penuh ${escapeHtml(d.name)}" title="Buka Portofolio Penuh"
-                  class="w-7 h-7 rounded-lg border border-slate-200/80 bg-white/90 hover:bg-slate-50 text-slate-500 flex items-center justify-center shrink-0 cursor-pointer">
-                  <span class="material-symbols-outlined text-sm">open_in_new</span>
-                </button>
               </div>
               <div class="mt-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -1971,7 +2001,7 @@
         }
       } catch (err) {
         if (selectedDoctorId === docId) {
-          if (miniEl) miniEl.innerHTML = '<div class="text-slate-400 py-3 text-center">Riwayat SKP tersedia di Portofolio Lengkap.</div>';
+          if (miniEl) miniEl.innerHTML = '<div class="text-slate-400 py-3 text-center">Klik Lihat Semua untuk memuat riwayat SKP.</div>';
           if (logsEl) logsEl.innerHTML = '<div class="text-slate-400 py-3 text-center">Belum ada log audit admin untuk dokter ini.</div>';
         }
       }
@@ -2142,6 +2172,11 @@
                 <span class="text-[10px] font-mono tabular-nums text-slate-500 whitespace-nowrap shrink-0 pt-0.5">${escapeHtml(log.date)}</span>
               </div>
             `).join('');
+      }
+
+      const modalAll = document.getElementById('wsAllDocsLogbookModal');
+      if (modalAll && !modalAll.classList.contains('hidden')) {
+        renderWsAllDocsModalBody();
       }
     }
 
@@ -3400,13 +3435,19 @@
     }
 
     function quickActionOpenDetail() {
-      if (!quickActionDocId) return;
-      openDoctorDetail(quickActionDocId);
+      const targetId = quickActionDocId;
+      closeDoctorQuickActionModal();
+      if (!targetId) return;
+      openDoctorDetail(targetId);
     }
 
     function quickActionOpenRepository() {
-      if (!quickActionDocId) return;
-      window.location.href = '/doctor-detail?id=' + encodeURIComponent(quickActionDocId) + '&tab=repository';
+      const targetId = quickActionDocId;
+      closeDoctorQuickActionModal();
+      if (!targetId) return;
+      setDoctorsViewMode('workspace');
+      selectWorkspaceDoctor(targetId);
+      openSelectedDoctorVerifyDocs();
     }
 
     function quickActionVerifyModal() {
@@ -3480,12 +3521,142 @@
     }
 
     function openSelectedDoctorFullDetail() {
-      if (selectedDoctorId) openDoctorDetail(selectedDoctorId);
+      if (selectedDoctorId) {
+        setDoctorsViewMode('workspace');
+        selectWorkspaceDoctor(selectedDoctorId);
+      }
     }
 
     function openSelectedDoctorVerifyDocs() {
       if (!selectedDoctorId) return;
-      window.location.href = '/doctor-detail?id=' + encodeURIComponent(selectedDoctorId) + '&tab=repository';
+      const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId) || null;
+      const titleEl = document.getElementById('wsAllDocsTitle');
+      const subEl = document.getElementById('wsAllDocsSubtitle');
+      if (titleEl) titleEl.innerText = doc ? `Logbook & Berkas — ${doc.name}` : 'Logbook Kegiatan & Repositori Berkas';
+      if (subEl) subEl.innerText = doc ? `${doc.pogiId || ''} • ${doc.branch || doc.province || ''}` : '-';
+      const sEl = document.getElementById('wsModalSearchInput');
+      if (sEl) sEl.value = '';
+      const dEl = document.getElementById('wsModalDomainFilter');
+      if (dEl) dEl.value = '';
+
+      const modal = document.getElementById('wsAllDocsLogbookModal');
+      if (modal) modal.classList.remove('hidden');
+
+      if (!workspaceCache[selectedDoctorId]) {
+        const bodyEl = document.getElementById('wsAllDocsModalBody');
+        if (bodyEl) bodyEl.innerHTML = '<div class="col-span-full py-6 text-center text-slate-400">Memuat logbook &amp; berkas...</div>';
+        loadWorkspaceLazyData(selectedDoctorId, true);
+      } else {
+        renderWsAllDocsModalBody();
+      }
+    }
+
+    function closeWsAllDocsModal() {
+      const modal = document.getElementById('wsAllDocsLogbookModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderWsAllDocsModalBody() {
+      const bodyEl = document.getElementById('wsAllDocsModalBody');
+      if (!bodyEl || !selectedDoctorId) return;
+      const data = workspaceCache[selectedDoctorId] || wsCurrentRemoteData || null;
+      if (!data) {
+        bodyEl.innerHTML = '<div class="col-span-full py-6 text-center text-slate-400">Memuat data dokter...</div>';
+        return;
+      }
+
+      const q = String((document.getElementById('wsModalSearchInput') && document.getElementById('wsModalSearchInput').value) || '').trim().toLowerCase();
+      const domFilter = String((document.getElementById('wsModalDomainFilter') && document.getElementById('wsModalDomainFilter').value) || '').toLowerCase();
+      const allEntries = Array.isArray(data.entries) ? data.entries : [];
+      const allDocs = Array.isArray(data.documents) ? data.documents : [];
+
+      const matchItem = (it, isDoc) => {
+        if (domFilter) {
+          const dom = String(it.category || it.domain || '').toLowerCase();
+          if (!dom.includes(domFilter)) return false;
+        }
+        if (q) {
+          const text = isDoc
+            ? `${it.file_name || it.filename || ''} ${it.category || it.domain || ''}`.toLowerCase()
+            : `${it.title || ''} ${it.category || it.domain || ''} ${it.organizer || ''}`.toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      };
+
+      const entries = allEntries.filter(e => matchItem(e, false));
+      const docs = allDocs.filter(d => matchItem(d, true));
+
+      const entriesHtml = entries.length === 0
+        ? '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-500 text-center">Tidak ada entri kegiatan yang cocok.</div>'
+        : entries.map(e => {
+            const st = String(e.status || '').toUpperCase();
+            const badgeCls = e.statusClass || (st === 'DONE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (st === 'REJECTED' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'));
+            const stLbl = e.statusLabel || formatEntryStatusLabel(e.status);
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 leading-snug break-words">${escapeHtml(e.title)}</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(formatDomainLabel(e.domain))} &bull; Thn ${Number(e.cycle_year || 1)} (${escapeHtml(e.date)})</div>
+                  </div>
+                  <span class="font-mono font-black text-[#0f766e] shrink-0">+${formatNumberID(e.credit)} SKP</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(stLbl)}</span>
+                  <span class="text-[10px] font-semibold ${e.has_document ? 'text-emerald-700' : 'text-slate-400'}">${e.has_document ? 'Bukti Terlampir' : 'Belum Ada Berkas'}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      const safeDocIdOwner = escapeHtml(selectedDoctorId);
+      const docsHtml = docs.length === 0
+        ? '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-500 text-center">Belum ada berkas bukti yang cocok.</div>'
+        : docs.map(d => {
+            const fname = d.filename || d.file_name || 'Berkas';
+            const cat = formatDomainLabel(d.category || d.domain || 'Pembelajaran');
+            const drive = d.driveUrl || d.google_drive_url || d.drive_url || '';
+            const st = String(d.status || 'NOT_SUBMITTED').toUpperCase();
+            const safeItemId = escapeHtml(d.id);
+            const stSelector = CAN_CHANGE_DOC_STATUS
+              ? `<select onchange="handleWsDocStatusChange('${safeDocIdOwner}', '${safeItemId}', this.value)" aria-label="Status dokumen" class="h-7 px-2 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#16b3ac] cursor-pointer">
+                  <option value="NOT_SUBMITTED" ${st === 'NOT_SUBMITTED' ? 'selected' : ''}>Draf / Belum Diajukan</option>
+                  <option value="SUBMITTED" ${st === 'SUBMITTED' || st === 'PENDING' ? 'selected' : ''}>Menunggu Verifikasi</option>
+                  <option value="DONE" ${st === 'DONE' ? 'selected' : ''}>Disahkan (Kemenkes)</option>
+                  <option value="REJECTED" ${st === 'REJECTED' ? 'selected' : ''}>Ditolak / Perbaikan</option>
+                </select>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${st === 'DONE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (st === 'REJECTED' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200')}">${escapeHtml(formatEntryStatusLabel(st))}</span>`;
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 break-words">${escapeHtml(fname)}</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(cat)} &bull; Thn ${Number(d.cycle_year || 1)} &bull; ${escapeHtml(d.uploadedInternal || d.uploaded_at || '-')}</div>
+                  </div>
+                  <span class="font-mono font-bold text-[#0f766e] shrink-0">+${formatNumberID(d.skpValue || 0)} SKP</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-slate-200/70">
+                  <div>${stSelector}</div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openWsDocPreviewModal('${escapeHtml(fname).replace(/'/g, "\\'")}', '${escapeHtml(cat).replace(/'/g, "\\'")}', '${escapeHtml(drive).replace(/'/g, "\\'")}', ${Number(d.skpValue || 0)})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px] cursor-pointer">Pratinjau</button>
+                    ${drive ? `<a href="${escapeHtml(drive)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#0f766e] font-bold text-[10px] hover:bg-emerald-50">G-Drive &rarr;</a>` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      bodyEl.innerHTML = `
+        <div class="space-y-2">
+          <div class="font-black text-slate-700 uppercase text-[10px]">Logbook Kegiatan SKP (${entries.length})</div>
+          <div class="space-y-2 max-h-[52vh] overflow-y-auto pr-0.5">${entriesHtml}</div>
+        </div>
+        <div class="space-y-2">
+          <div class="font-black text-slate-700 uppercase text-[10px]">Repositori Berkas Cloud (${docs.length})</div>
+          <div class="space-y-2 max-h-[52vh] overflow-y-auto pr-0.5">${docsHtml}</div>
+        </div>
+      `;
     }
 
     function openSelectedDoctorVerifyModal() {
@@ -3918,7 +4089,11 @@
     const exportDoctorsCsv = exportDoctorsPdf;
 
     function openDoctorDetail(docId) {
-      window.location.href = '/doctor-detail?id=' + encodeURIComponent(docId);
+      if (!docId) return;
+      setDoctorsViewMode('workspace');
+      selectWorkspaceDoctor(docId);
+      const detailPane = document.getElementById('workspaceDetailPane');
+      if (detailPane) detailPane.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function openDoctorDetailModal(docId) {
@@ -3954,7 +4129,10 @@
 
     function openDoctorRepositoryPage() {
       if (activeDoctorId) {
-        window.location.href = '/doctor-detail?id=' + encodeURIComponent(activeDoctorId) + '&tab=repository';
+        closeDoctorModal();
+        setDoctorsViewMode('workspace');
+        selectWorkspaceDoctor(activeDoctorId);
+        openSelectedDoctorVerifyDocs();
       }
     }
 
