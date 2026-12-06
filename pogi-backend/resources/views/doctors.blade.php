@@ -1158,9 +1158,7 @@
         </button>
       </div>
     </div>
-    <div class="flex-1 min-h-0 bg-slate-900/95 p-2 sm:p-4 flex flex-col items-center">
-      <div id="wsPdfDocSheet" class="w-full max-w-6xl flex-1 min-h-0 flex flex-col gap-2.5 text-slate-900"></div>
-    </div>
+    <div id="wsPdfDocSheet" class="flex-1 min-h-0 w-full h-full bg-slate-950 flex flex-col"></div>
   </div>
 
   <!-- Modal Pratinjau PDF & Verifikasi Surat Pernyataan Akses Kemenkes (Workspace) -->
@@ -2994,38 +2992,22 @@
 
       const preview = buildEmbeddableDrivePreview(driveUrl);
       if (sheetEl) {
-        const metaStrip = `
-          <div class="px-3.5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700/80 text-slate-200 text-[11px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-2 flex-wrap min-w-0">
-              <strong class="text-white truncate">${escapeHtml(doc.name || '-')}</strong>
-              <span class="text-slate-500">&bull;</span>
-              <span class="font-mono text-slate-300">${escapeHtml(doc.pogiId || '-')}</span>
-              <span class="text-slate-500">&bull;</span>
-              <span class="text-slate-300 truncate">${escapeHtml(doc.hospital || '-')} (${escapeHtml(doc.branch || '-')})</span>
-            </div>
-            ${preview.isGoogleDrive ? '<span class="text-[10px] text-amber-300/90 shrink-0">Bila Google Drive meminta izin/gagal muat, klik <strong>Buka G-Drive</strong> di kanan atas.</span>' : ''}
-          </div>
-        `;
-
         if (preview.mode === 'image' && preview.embedUrl) {
           sheetEl.innerHTML = `
-            ${metaStrip}
-            <div class="flex-1 min-h-0 rounded-xl bg-slate-950 border border-slate-700/80 p-3 flex items-center justify-center overflow-auto">
-              <img src="${escapeHtml(preview.embedUrl)}" alt="${escapeHtml(filename || 'Pratinjau Berkas')}" class="max-w-full max-h-full object-contain rounded-lg shadow-xl" />
+            <div class="w-full h-full flex-1 min-h-0 bg-slate-950 p-2 flex items-center justify-center overflow-auto">
+              <img src="${escapeHtml(preview.embedUrl)}" alt="${escapeHtml(filename || 'Pratinjau Berkas')}" class="max-w-full max-h-full object-contain" />
             </div>
           `;
         } else if (preview.mode === 'iframe' && preview.embedUrl) {
           sheetEl.innerHTML = `
-            ${metaStrip}
-            <iframe id="wsPreviewEmbedFrame" src="${escapeHtml(preview.embedUrl)}" class="w-full flex-1 min-h-0 rounded-xl border border-slate-700/80 bg-white shadow-2xl" title="Pratinjau ${escapeHtml(filename || 'Dokumen SKP')}" allow="autoplay" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <iframe id="wsPreviewEmbedFrame" src="${escapeHtml(preview.embedUrl)}" class="w-full h-full flex-1 min-h-0 border-0 bg-white" title="Pratinjau ${escapeHtml(filename || 'Dokumen SKP')}" allow="autoplay" referrerpolicy="no-referrer-when-downgrade"></iframe>
           `;
         } else {
           sheetEl.innerHTML = `
-            ${metaStrip}
-            <div class="flex-1 min-h-0 rounded-xl bg-white p-8 flex flex-col items-center justify-center text-center space-y-3">
-              <span class="material-symbols-outlined text-4xl text-amber-600">link_off</span>
-              <div class="text-sm font-bold text-slate-900">Tautan Berkas Tidak Tersedia atau Tidak Valid</div>
-              <p class="text-xs text-slate-600 max-w-md">Pastikan berkas memiliki URL Google Drive yang sah (edit pada Repositori Berkas Cloud untuk memperbarui tautan).</p>
+            <div class="w-full h-full flex-1 min-h-0 bg-slate-950 p-8 flex flex-col items-center justify-center text-center space-y-3 text-slate-200">
+              <span class="material-symbols-outlined text-4xl text-amber-400">link_off</span>
+              <div class="text-sm font-bold text-white">Tautan Berkas Tidak Tersedia atau Tidak Valid</div>
+              <p class="text-xs text-slate-400 max-w-md">Pastikan berkas memiliki URL Google Drive yang sah (edit pada Repositori Berkas Cloud untuk memperbarui tautan).</p>
             </div>
           `;
         }
