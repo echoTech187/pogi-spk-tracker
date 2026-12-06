@@ -411,315 +411,15 @@ class DoctorController extends Controller
             }
         }
 
-        // Active SKP Period
-        $period = null;
-        if ($doctorRow) {
-            $period = DB::table('doctor_skp_periods')
-                ->where('doctor_id', $doctorRow->id)
-                ->where('is_active', true)
-                ->first();
-        }
-
-        // 5-Year Pace & Milestone Tracker Timestamps & Reference
-        $nowCarbon = Carbon::now();
-        $startCarbon = $period && $period->start_date ? Carbon::parse($period->start_date) : $nowCarbon->copy()->subYears(2);
-        $endCarbon = $period && $period->end_date ? Carbon::parse($period->end_date) : $startCarbon->copy()->addYears(5);
-
-        // Normalized Doctor Documents
-        $computeCycleYear = function ($rawDate) use ($startCarbon): int {
-            $parsed = $rawDate ? Carbon::parse($rawDate) : null;
-            if (!$parsed || !$startCarbon || $parsed->lt($startCarbon)) {
-                return 1;
-            }
-            return min(5, max(1, (int) floor($startCarbon->diffInMonths($parsed) / 12) + 1));
-        };
-
-        $documents = [];
-        if ($doctorRow) {
-            $rawDocRows = DB::table('doctor_documents')
-                ->leftJoin('skp_entries', 'doctor_documents.skp_entry_id', '=', 'skp_entries.id')
-                ->where('doctor_documents.doctor_id', $doctorRow->id)
-                ->whereNull('doctor_documents.deleted_at')
-                ->select(
-                    'doctor_documents.*',
-                    'skp_entries.domain',
-                    'skp_entries.title as entry_title',
-                    'skp_entries.credit_amount',
-                    'skp_entries.status as entry_status',
-                    'skp_entries.activity_date as entry_activity_date'
-                )
-                ->orderBy('doctor_documents.created_at', 'desc')
-                ->get();
-
-            $verifiedEntryMap = $rawDocRows
-                ->filter(fn ($d) => !empty($d->is_verified) && !empty($d->skp_entry_id))
-                ->pluck('id', 'skp_entry_id')
-                ->all();
-
-            $documents = $rawDocRows
-                ->map(function ($doc) use ($computeCycleYear, $verifiedEntryMap) {
-                    $status = 'NOT_SUBMITTED';
-                    if ($doc->is_verified) {
-                        $status = 'DONE';
-                    } elseif ($doc->entry_status) {
-                        // Jika entri SKP disahkan lewat dokumen lain yang berbeda, dokumen lama ini tidak ikut menjadi DONE
-                        $hasDifferentVerifiedSibling = strtoupper((string) $doc->entry_status) === 'DONE'
-                            && !empty($doc->skp_entry_id)
-                            && !empty($verifiedEntryMap[$doc->skp_entry_id])
-                            && (string) $verifiedEntryMap[$doc->skp_entry_id] !== (string) $doc->id;
-                        $status = $hasDifferentVerifiedSibling ? 'NOT_SUBMITTED' : $doc->entry_status;
-                    }
-
-                    $rawCat = strtoupper((string) ($doc->domain ?: ($doc->document_type ?: 'PEMBELAJARAN')));
-                    $category = match(true) {
-                        str_contains($rawCat, 'PELAYANAN') => 'Pelayanan',
-                        str_contains($rawCat, 'PENGABDIAN') => 'Pengabdian',
-                        str_contains($rawCat, 'ADMIN') => 'Administrasi',
-                        default => 'Pembelajaran',
-                    };
-
-                    $internalDate = $doc->created_at ? Carbon::parse($doc->created_at)->format('d M Y, H.i') . ' WIB' : '-';
-                    $kemenkesDate = $doc->verified_at ? Carbon::parse($doc->verified_at)->format('d M Y, H.i') . ' WIB' : ($doc->is_verified ? Carbon::parse($doc->created_at)->format('d M Y, H.i') . ' WIB' : 'Menunggu Sinkronisasi');
-                    $cycleYear = $computeCycleYear($doc->entry_activity_date ?: $doc->created_at);
-
-                    return [
-                        'id' => (string) $doc->id,
-                        'skp_entry_id' => $doc->skp_entry_id ? (string) $doc->skp_entry_id : null,
-                        'filename' => $doc->file_name,
-                        'name' => $doc->file_name,
-                        'category' => $category,
-                        'domain' => $category,
-                        'cycle_year' => $cycleYear,
-                        'skpValue' => (float) ($doc->credit_amount ?: 0),
-                        'status' => $status,
-                        'driveUrl' => $doc->google_drive_url,
-                        'size' => $doc->file_size_bytes ? round($doc->file_size_bytes / 1048576, 1) . ' MB' : ($doc->google_drive_url ? 'Tautan Google Drive' : '-'),
-                        'uploadedInternal' => $internalDate,
-                        'uploadedKemenkes' => $kemenkesDate,
-                        'createdAt' => $doc->created_at ? Carbon::parse($doc->created_at)->format('d M Y') : '-',
-                    ];
-                })
-                ->all();
-        }
-
-        // Formatted SKP Entries
-        $formattedEntries = [];
-        if ($doctorRow) {
-            $rawEntries = DB::table('skp_entries')
-                ->where('doctor_id', $doctorRow->id)
-                ->orderBy('activity_date', 'desc')
-                ->get();
-
-            // Peta dokumen bukti yang telah diunggah untuk masing-masing entri SKP
-            $entryDocMap = DB::table('doctor_documents')
-                ->where('doctor_id', $doctorRow->id)
-                ->whereNull('deleted_at')
-                ->whereNotNull('skp_entry_id')
-                ->pluck('id', 'skp_entry_id')
-                ->all();
-
-            $formattedEntries = $rawEntries->map(function ($e) use ($doctorRow, $entryDocMap, $startCarbon) {
-                $rawDomain = strtoupper((string) ($e->domain ?: 'PEMBELAJARAN'));
-                $category = match(true) {
-                    str_contains($rawDomain, 'PELAYANAN') => 'Pelayanan',
-                    str_contains($rawDomain, 'PENGABDIAN') => 'Pengabdian',
-                    default => 'Pembelajaran',
-                };
-
-                $rawStat = strtoupper($e->status ?: '');
-                $isDone = in_array($rawStat, ['DONE', 'VERIFIED']);
-                $isRejected = ($rawStat === 'REJECTED');
-                $hasDoc = !empty($entryDocMap[$e->id]);
-
-                // Kombinasi Pilihan A & B: Hanya berstatus Menunggu Verifikasi jika dokumen buktinya sudah diunggah
-                $isPending = !$isDone && !$isRejected && ($hasDoc || $rawStat === 'SUBMITTED' || $rawStat === 'PENDING');
-                if ($rawStat === 'NOT_SUBMITTED' && !$hasDoc) {
-                    $isPending = false;
-                }
-
-                $statusLabel = match(true) {
-                    $isDone => '✓ Terverifikasi Kemenkes',
-                    $isRejected => '✕ Ditolak',
-                    $isPending => 'Menunggu Verifikasi',
-                    default => 'Belum Ada Berkas',
-                };
-
-                $statusClass = match(true) {
-                    $isDone => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-                    $isRejected => 'bg-rose-50 text-rose-700 border border-rose-200',
-                    $isPending => 'bg-amber-50 text-amber-700 border border-amber-200',
-                    default => 'bg-slate-100 text-slate-600 border border-slate-200',
-                };
-
-                // Hitung tahun siklus ke berapa (1 - 5) untuk entri ini
-                $actDate = $e->activity_date ? Carbon::parse($e->activity_date) : null;
-                $cycleYear = 1;
-                if ($actDate && $startCarbon) {
-                    if ($actDate->lt($startCarbon)) {
-                        $cycleYear = 1;
-                    } else {
-                        $diffMonths = $startCarbon->diffInMonths($actDate);
-                        $cycleYear = min(5, max(1, (int) floor($diffMonths / 12) + 1));
-                    }
-                }
-
-                return [
-                    'id' => (string) $e->id,
-                    'title' => $e->title,
-                    'category' => $category,
-                    'domain' => $category,
-                    'date' => $e->activity_date ? Carbon::parse($e->activity_date)->format('d M Y') : '-',
-                    'raw_date' => $e->activity_date,
-                    'cycle_year' => $cycleYear,
-                    'credit' => (float) ($e->credit_amount ?: 0),
-                    'credits' => (float) ($e->credit_amount ?: 0),
-                    'organizer' => $doctorRow->institution_name ?: 'PP POGI / RS Jejaring',
-                    'status' => $isPending ? 'PENDING' : ($isDone ? 'DONE' : ($isRejected ? 'REJECTED' : 'NOT_SUBMITTED')),
-                    'rawStatus' => $rawStat,
-                    'statusLabel' => $statusLabel,
-                    'statusClass' => $statusClass,
-                    'has_document' => $hasDoc,
-                    'eventId' => $e->event_id ? substr($e->event_id, 0, 8) : null,
-                ];
-            })->all();
-
-            // Total kredit pending hanya dihitung dari entri yang berkas buktinya sudah diunggah
-            $pendingCreditsTotal = collect($formattedEntries)
-                ->where('status', 'PENDING')
-                ->sum('credit');
-
-            $doctorRow->pending_credits = (float) $pendingCreditsTotal;
-        }
-
-        $regulationSettings = SkpRegulationSetting::getActiveSettings();
-
-        $targetTotal = (float) ($regulationSettings->target_total_credits ?: 160.0);
-        $targetPel = (float) ($regulationSettings->target_pelayanan_credits ?: 96.0);
-        $targetPeng = (float) ($regulationSettings->target_pengabdian_credits ?: 3.2);
-        $targetPemb = (float) ($regulationSettings->target_pembelajaran_credits ?: 32.0);
-
-        $achievedTotal = (float) ($period->achieved_total_credits ?? 0);
-        $achPel = (float) ($period->achieved_pelayanan_credits ?? 0);
-        $achPeng = (float) ($period->achieved_pengabdian_credits ?? 0);
-        $achPemb = (float) ($period->achieved_pembelajaran_credits ?? 0);
-
-        // Missing document & SKP shortfall detection (KMK 1111/2026 Dokter & Dokter Spesialis)
-        $missingFileItems = [];
-        $shortfallItems = [];
-        $validDocCategories = collect($documents)
-            ->filter(fn($d) => strtoupper((string) ($d['status'] ?? '')) !== 'REJECTED')
-            ->pluck('category')
-            ->unique()
-            ->all();
-
-        $fmtShort = fn(float $v): string => rtrim(rtrim(number_format($v, 1, '.', ''), '0'), '.');
-
-        if (!in_array('Pelayanan', $validDocCategories)) {
-            $missingFileItems[] = [
-                'code' => 'DOC-REQ-01',
-                'name' => 'Logbook Pelayanan Klinis / Bedah Maternal',
-                'domain' => 'Pelayanan',
-                'isHardMissing' => true,
-                'status' => 'Wajib Segera (Missing)',
-                'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'reason' => 'Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal ' . $fmtShort($targetPel) . ' SKP (' . $regulationSettings->regulation_name . ').',
-            ];
-        } elseif ($achPel < $targetPel) {
-            $diffPel = round($targetPel - $achPel, 1);
-            $shortfallItems[] = [
-                'code' => 'DOC-SKP-01',
-                'name' => 'Tambahan Bukti Pelayanan Klinis (Kurang ' . $fmtShort($diffPel) . ' SKP)',
-                'domain' => 'Pelayanan',
-                'isHardMissing' => false,
-                'shortfall' => $diffPel,
-                'status' => 'Kurang SKP (' . $fmtShort($achPel) . '/' . $fmtShort($targetPel) . ')',
-                'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'reason' => 'Berkas sudah ada, namun kredit Pelayanan terverifikasi baru ' . $fmtShort($achPel) . ' dari minimal ' . $fmtShort($targetPel) . '–' . $fmtShort($regulationSettings->max_pelayanan_credits) . ' SKP.',
-            ];
-        }
-
-        if (!in_array('Pembelajaran', $validDocCategories)) {
-            $missingFileItems[] = [
-                'code' => 'DOC-REQ-02',
-                'name' => 'Sertifikat PIT POGI / Simposium Terakreditasi',
-                'domain' => 'Pembelajaran',
-                'isHardMissing' => true,
-                'status' => 'Wajib Segera (Missing)',
-                'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'reason' => 'Belum ada bukti sertifikat simposium/workshop terakreditasi untuk memenuhi minimal ' . $fmtShort($targetPemb) . ' SKP (' . $regulationSettings->regulation_name . ').',
-            ];
-        } elseif ($achPemb < $targetPemb) {
-            $diffPemb = round($targetPemb - $achPemb, 1);
-            $shortfallItems[] = [
-                'code' => 'DOC-SKP-02',
-                'name' => 'Tambahan Sertifikat Pembelajaran Ilmiah (Kurang ' . $fmtShort($diffPemb) . ' SKP)',
-                'domain' => 'Pembelajaran',
-                'isHardMissing' => false,
-                'shortfall' => $diffPemb,
-                'status' => 'Kurang SKP (' . $fmtShort($achPemb) . '/' . $fmtShort($targetPemb) . ')',
-                'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'reason' => 'Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru ' . $fmtShort($achPemb) . ' dari minimal ' . $fmtShort($targetPemb) . '–' . $fmtShort($regulationSettings->max_pembelajaran_credits) . ' SKP.',
-            ];
-        }
-
-        if (!in_array('Pengabdian', $validDocCategories)) {
-            $missingFileItems[] = [
-                'code' => 'DOC-REQ-03',
-                'name' => 'Surat Tugas / Bukti Pengabdian Masyarakat',
-                'domain' => 'Pengabdian',
-                'isHardMissing' => true,
-                'status' => 'Peringatan (Warning)',
-                'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'reason' => 'Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal ' . $fmtShort($targetPeng) . ' SKP).',
-            ];
-        } elseif ($achPeng < $targetPeng) {
-            $diffPeng = round($targetPeng - $achPeng, 1);
-            $shortfallItems[] = [
-                'code' => 'DOC-SKP-03',
-                'name' => 'Tambahan Bukti Pengabdian Masyarakat (Kurang ' . $fmtShort($diffPeng) . ' SKP)',
-                'domain' => 'Pengabdian',
-                'isHardMissing' => false,
-                'shortfall' => $diffPeng,
-                'status' => 'Kurang SKP (' . $fmtShort($achPeng) . '/' . $fmtShort($targetPeng) . ')',
-                'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'reason' => 'Berkas sudah ada, namun kredit Pengabdian terverifikasi baru ' . $fmtShort($achPeng) . ' dari minimal ' . $fmtShort($targetPeng) . '–' . $fmtShort($regulationSettings->max_pengabdian_credits) . ' SKP.',
-            ];
-        }
-
-        if (empty($missingFileItems) && empty($shortfallItems) && !$regulationSettings->isDoctorCompositionComplete($achPel, $achPemb, $achPeng)) {
-            $countedSum = min($achPel, $regulationSettings->max_pelayanan_credits)
-                + min($achPemb, $regulationSettings->max_pembelajaran_credits)
-                + min($achPeng, $regulationSettings->max_pengabdian_credits);
-            $remTotal = round(max(0, $targetTotal - $countedSum), 1);
-            if ($remTotal > 0) {
-                $shortfallItems[] = [
-                    'code' => 'DOC-SKP-04',
-                    'name' => 'Tambahan Berkas Lintas 3 Ranah Menuju ' . $fmtShort($targetTotal) . ' SKP (Kurang ' . $fmtShort($remTotal) . ' SKP)',
-                    'domain' => 'Pelayanan',
-                    'isHardMissing' => false,
-                    'shortfall' => $remTotal,
-                    'status' => 'Kurang Total (' . $fmtShort($countedSum) . '/' . $fmtShort($targetTotal) . ')',
-                    'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                    'reason' => 'Minimal tiap ranah terpenuhi, namun total SKP terakui baru ' . $fmtShort($countedSum) . ' dari target ' . $fmtShort($targetTotal) . ' SKP. Unggah berkas tambahan pada ranah yang belum mencapai plafon maksimal.',
-                ];
-            }
-        }
-
-        $allDetectorItems = array_merge($missingFileItems, $shortfallItems);
-        $hasHardMissing = count($missingFileItems) > 0;
-        $detectorSummary = match (true) {
-            $hasHardMissing => 'Terdeteksi ' . count($missingFileItems) . ' kategori berkas wajib belum memiliki dokumen bukti di repositori cloud (' . $regulationSettings->regulation_name . ').',
-            count($shortfallItems) > 0 => 'Terdeteksi ' . count($shortfallItems) . ' kekurangan kredit SKP ranah wajib terhadap standar ' . $regulationSettings->regulation_name . '. Silakan unggah berkas bukti tambahan.',
-            default => 'Semua dokumen dan target kredit SKP telah lengkap serta terverifikasi sesuai standar ' . $regulationSettings->regulation_name . '.',
-        };
-
-        $detector = [
-            'hasMissing' => $hasHardMissing,
-            'hasShortfall' => count($shortfallItems) > 0,
-            'missingCount' => count($allDetectorItems),
-            'summary' => $detectorSummary,
-            'items' => $allDetectorItems,
-        ];
+        $snapshot = $this->buildDoctorPortfolioSnapshot($doctorRow);
+        $period = $snapshot['period'];
+        $documents = $snapshot['documents'];
+        $formattedEntries = $snapshot['entries'];
+        $detector = $snapshot['detector'];
+        $regulationSettings = $snapshot['regulationSettings'];
+        $milestoneTracker = $snapshot['milestoneTracker'];
+        $kemenkesConsent = $snapshot['kemenkesConsent'];
+        $hasActiveConsent = $snapshot['hasActiveConsent'];
 
         // Audit logs untuk dokter ini
         $auditLogs = [];
@@ -735,136 +435,6 @@ class DoctorController extends Controller
         }
 
         $adminPogiList = DB::table('users')->where('role', 'ADMIN_POGI')->where('is_active', true)->orderBy('full_name')->get();
-
-        // 5-Year Pace & Milestone Tracker
-        $totalCycleDays = max(1, $startCarbon->diffInDays($endCarbon));
-        $elapsedDays = min($totalCycleDays, max(0, $startCarbon->diffInDays($nowCarbon)));
-        $elapsedMonths = (int) round(min(60, max(0, $startCarbon->diffInMonths($nowCarbon))));
-        $currentCycleYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
-
-        // Sisa bulan di tahun berjalan saat ini (maksimal 12 bulan)
-        $currentYearEndCarbon = $startCarbon->copy()->addYears($currentCycleYear);
-        if ($currentYearEndCarbon->gt($endCarbon)) {
-            $currentYearEndCarbon = $endCarbon->copy();
-        }
-        $rawRemainingMonths = max(0, $nowCarbon->diffInMonths($currentYearEndCarbon));
-        $remainingMonths = (int) ceil($rawRemainingMonths);
-        $remainingMonthsLabel = $rawRemainingMonths <= 0 
-            ? '0 Bulan' 
-            : ((abs($rawRemainingMonths - round($rawRemainingMonths)) < 0.001) 
-                ? ((int) round($rawRemainingMonths)) . ' Bulan' 
-                : '< ' . ((int) ceil($rawRemainingMonths)) . ' Bulan');
-
-        $isPel100 = ($achPel >= $targetPel);
-        $isPeng100 = ($achPeng >= $targetPeng);
-        $isPemb100 = ($achPemb >= $targetPemb);
-        $is3Ranah100 = $isPel100 && $isPeng100 && $isPemb100;
-
-        $hasMissing = $hasHardMissing;
-        $pendingCreditsVal = (float) ($doctorRow->pending_credits ?? 0);
-
-        // Aturan POGI: Status Complete HANYA TERJADI jika:
-        // 1. Dokumen sudah terverifikasi semua (tidak ada pending/tertinggal dan tidak ada missing kategori wajib)
-        // 2. Memenuhi komposisi 3 ranah wajib + plafon maksimal KMK 1111/2026 terhadap 160 SKP
-        $isDocComplete = $regulationSettings->isDoctorCompositionComplete($achPel, $achPemb, $achPeng) && ($pendingCreditsVal <= 0.001) && !$hasMissing;
-        if ($doctorRow) {
-            $doctorRow->status = $isDocComplete ? 'COMPLETE' : 'INCOMPLETE';
-        }
-        $proratedTarget = round(min($targetTotal, ($elapsedDays / $totalCycleDays) * $targetTotal), 1);
-        $paceDiff = round($achievedTotal - $proratedTarget, 1);
-
-        $paceStatus = match(true) {
-            $achievedTotal >= $targetTotal => 'COMPLETED',
-            $achievedTotal >= $proratedTarget => 'ON_TRACK',
-            $achievedTotal >= ($proratedTarget * 0.70) => 'BEHIND',
-            default => 'CRITICAL',
-        };
-
-        $milestoneYears = [];
-        $annualTarget = round($targetTotal / 5, 1);
-        for ($i = 1; $i <= 5; $i++) {
-            $yearTarget = round($annualTarget * $i, 1);
-            $yStart = $startCarbon->copy()->addYears($i - 1)->format('Y');
-            $yEnd = $startCarbon->copy()->addYears($i)->format('Y');
-            $yEndDate = $startCarbon->copy()->addYears($i);
-            $isCur = ($i === $currentCycleYear);
-
-            // Akumulasi riil dari logbook sampai akhir tahun ke-$i
-            $entriesCumForYear = (float) collect($formattedEntries)
-                ->filter(function ($e) use ($yEndDate) {
-                    if ($e['status'] !== 'DONE') return false;
-                    if (empty($e['raw_date'])) return false;
-                    return Carbon::parse($e['raw_date'])->lt($yEndDate);
-                })
-                ->sum('credit');
-
-            if ($i > $currentCycleYear) {
-                $cumAchievedForYear = ($achievedTotal + 0.0001 >= $yearTarget) ? $achievedTotal : 0;
-                $isComplete = ($achievedTotal + 0.0001 >= $yearTarget);
-                $statusLabel = $isComplete ? '✓ Terpenuhi' : 'Mendatang';
-                $progPct = $isComplete ? 100 : 0;
-            } elseif ($i === $currentCycleYear) {
-                $cumAchievedForYear = max($entriesCumForYear, $achievedTotal);
-                $isComplete = ($cumAchievedForYear + 0.0001 >= $yearTarget);
-                $statusLabel = $isComplete ? '✓ Terpenuhi' : 'Sedang Berjalan';
-                $rawPct = ($cumAchievedForYear / max(1, $yearTarget)) * 100;
-                $progPct = $isComplete ? 100 : min(99, (int) floor($rawPct));
-            } else {
-                // Target kartu adalah Target Kumulatif s/d Tahun ke-i:
-                // Jika total realisasi kumulatif saat ini sudah mencapai target tahun ke-i, maka target tersebut sudah Terpenuhi.
-                $cumAchievedForYear = max($entriesCumForYear, $achievedTotal);
-                $isComplete = ($cumAchievedForYear + 0.0001 >= $yearTarget);
-                $statusLabel = $isComplete ? '✓ Terpenuhi' : '⚠️ Tertinggal';
-                $rawPct = ($cumAchievedForYear / max(1, $yearTarget)) * 100;
-                $progPct = $isComplete ? 100 : min(99, (int) floor($rawPct));
-            }
-
-            $milestoneYears[] = [
-                'year_num' => $i,
-                'label' => "Tahun {$i} ({$yStart}–{$yEnd})",
-                'target_cumulative' => $yearTarget,
-                'achieved_cumulative' => $cumAchievedForYear,
-                'is_current' => $isCur,
-                'is_complete' => $isComplete,
-                'status_label' => $statusLabel,
-                'progress_pct' => $progPct,
-            ];
-        }
-
-        $milestoneTracker = [
-            'start_date' => $startCarbon->format('d M Y'),
-            'end_date' => $endCarbon->format('d M Y'),
-            'current_year' => $currentCycleYear,
-            'elapsed_months' => $elapsedMonths,
-            'remaining_months' => $remainingMonths,
-            'remaining_months_label' => $remainingMonthsLabel,
-            'achieved_total' => $achievedTotal,
-            'target_total' => $targetTotal,
-            'prorated_target' => $proratedTarget,
-            'pace_diff' => $paceDiff,
-            'pace_status' => $paceStatus,
-            'years' => $milestoneYears,
-        ];
-
-        $kemenkesConsent = null;
-        $hasActiveConsent = false;
-        if ($doctorRow && Schema::hasTable('doctor_kemenkes_consents')) {
-            $activeConsent = DB::table('doctor_kemenkes_consents as c')
-                ->leftJoin('users as av', 'c.admin_verified_by_user_id', '=', 'av.id')
-                ->where('c.doctor_id', $doctorRow->id)
-                ->where('c.status', 'ACTIVE')
-                ->whereDate('c.valid_until', '>=', Carbon::today()->toDateString())
-                ->select('c.*', 'av.full_name as admin_verified_by_name')
-                ->orderByDesc('c.signed_at')
-                ->first();
-            $hasActiveConsent = (bool) $activeConsent;
-            $kemenkesConsent = $activeConsent ?? DB::table('doctor_kemenkes_consents as c')
-                ->leftJoin('users as av', 'c.admin_verified_by_user_id', '=', 'av.id')
-                ->where('c.doctor_id', $doctorRow->id)
-                ->select('c.*', 'av.full_name as admin_verified_by_name')
-                ->orderByDesc('c.signed_at')
-                ->first();
-        }
 
         $decryptedLmsPass = null;
         $canViewLmsPass = $doctorRow && !empty($doctorRow->plataran_sehat_pass_encrypted) && (
@@ -1824,6 +1394,453 @@ class DoctorController extends Controller
     }
 
     /**
+     * Bangun snapshot lengkap portofolio dokter (dokumen, entri logbook, detector KMK,
+     * milestone 5 tahun, dan consent Kemenkes) agar halaman /doctor-detail dan API
+     * /doctors/{id}/workspace memiliki paritas data 100%.
+     */
+    private function buildDoctorPortfolioSnapshot(?object $doctorRow): array
+    {
+        $period = null;
+        if ($doctorRow) {
+            $period = DB::table('doctor_skp_periods')
+                ->where('doctor_id', $doctorRow->id)
+                ->where('is_active', true)
+                ->first();
+        }
+
+        $nowCarbon = Carbon::now();
+        $startCarbon = $period && $period->start_date ? Carbon::parse($period->start_date) : $nowCarbon->copy()->subYears(2);
+        $endCarbon = $period && $period->end_date ? Carbon::parse($period->end_date) : $startCarbon->copy()->addYears(5);
+
+        $computeCycleYear = function ($rawDate) use ($startCarbon): int {
+            $parsed = $rawDate ? Carbon::parse($rawDate) : null;
+            if (!$parsed || !$startCarbon || $parsed->lt($startCarbon)) {
+                return 1;
+            }
+            return min(5, max(1, (int) floor($startCarbon->diffInMonths($parsed) / 12) + 1));
+        };
+
+        $documents = [];
+        if ($doctorRow) {
+            $rawDocRows = DB::table('doctor_documents')
+                ->leftJoin('skp_entries', 'doctor_documents.skp_entry_id', '=', 'skp_entries.id')
+                ->where('doctor_documents.doctor_id', $doctorRow->id)
+                ->whereNull('doctor_documents.deleted_at')
+                ->select(
+                    'doctor_documents.*',
+                    'skp_entries.domain',
+                    'skp_entries.title as entry_title',
+                    'skp_entries.credit_amount',
+                    'skp_entries.status as entry_status',
+                    'skp_entries.activity_date as entry_activity_date'
+                )
+                ->orderBy('doctor_documents.created_at', 'desc')
+                ->get();
+
+            $verifiedEntryMap = $rawDocRows
+                ->filter(fn ($d) => !empty($d->is_verified) && !empty($d->skp_entry_id))
+                ->pluck('id', 'skp_entry_id')
+                ->all();
+
+            $documents = $rawDocRows
+                ->map(function ($doc) use ($computeCycleYear, $verifiedEntryMap) {
+                    $status = 'NOT_SUBMITTED';
+                    if ($doc->is_verified) {
+                        $status = 'DONE';
+                    } elseif ($doc->entry_status) {
+                        $hasDifferentVerifiedSibling = strtoupper((string) $doc->entry_status) === 'DONE'
+                            && !empty($doc->skp_entry_id)
+                            && !empty($verifiedEntryMap[$doc->skp_entry_id])
+                            && (string) $verifiedEntryMap[$doc->skp_entry_id] !== (string) $doc->id;
+                        $status = $hasDifferentVerifiedSibling ? 'NOT_SUBMITTED' : $doc->entry_status;
+                    }
+
+                    $rawCat = strtoupper((string) ($doc->domain ?: ($doc->document_type ?: 'PEMBELAJARAN')));
+                    $category = match (true) {
+                        str_contains($rawCat, 'PELAYANAN') => 'Pelayanan',
+                        str_contains($rawCat, 'PENGABDIAN') => 'Pengabdian',
+                        str_contains($rawCat, 'ADMIN') => 'Administrasi',
+                        default => 'Pembelajaran',
+                    };
+
+                    $internalDate = $doc->created_at ? Carbon::parse($doc->created_at)->format('d M Y, H.i') . ' WIB' : '-';
+                    $kemenkesDate = $doc->verified_at
+                        ? Carbon::parse($doc->verified_at)->format('d M Y, H.i') . ' WIB'
+                        : ($doc->is_verified ? Carbon::parse($doc->created_at)->format('d M Y, H.i') . ' WIB' : 'Menunggu Sinkronisasi');
+                    $cycleYear = $computeCycleYear($doc->entry_activity_date ?: $doc->created_at);
+                    $createdShort = $doc->created_at ? Carbon::parse($doc->created_at)->format('d M Y') : '-';
+
+                    return [
+                        'id' => (string) $doc->id,
+                        'skp_entry_id' => $doc->skp_entry_id ? (string) $doc->skp_entry_id : null,
+                        'filename' => $doc->file_name,
+                        'file_name' => $doc->file_name,
+                        'name' => $doc->file_name,
+                        'category' => $category,
+                        'domain' => $category,
+                        'cycle_year' => $cycleYear,
+                        'skpValue' => (float) ($doc->credit_amount ?: 0),
+                        'status' => $status,
+                        'sync_status' => $status === 'DONE' ? 'TERVERIFIKASI' : ($status === 'REJECTED' ? 'DITOLAK' : 'MENUNGGU VERIFIKASI'),
+                        'driveUrl' => $doc->google_drive_url,
+                        'drive_url' => $doc->google_drive_url,
+                        'size' => $doc->file_size_bytes ? round($doc->file_size_bytes / 1048576, 1) . ' MB' : ($doc->google_drive_url ? 'Tautan Google Drive' : '-'),
+                        'uploadedInternal' => $internalDate,
+                        'uploadedKemenkes' => $kemenkesDate,
+                        'uploaded_at' => $createdShort,
+                        'createdAt' => $createdShort,
+                    ];
+                })
+                ->all();
+        }
+
+        $formattedEntries = [];
+        if ($doctorRow) {
+            $rawEntries = DB::table('skp_entries')
+                ->where('doctor_id', $doctorRow->id)
+                ->orderBy('activity_date', 'desc')
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            $entryDocMap = DB::table('doctor_documents')
+                ->where('doctor_id', $doctorRow->id)
+                ->whereNull('deleted_at')
+                ->whereNotNull('skp_entry_id')
+                ->pluck('id', 'skp_entry_id')
+                ->all();
+
+            $formattedEntries = $rawEntries->map(function ($e) use ($doctorRow, $entryDocMap, $startCarbon) {
+                $rawDomain = strtoupper((string) ($e->domain ?: 'PEMBELAJARAN'));
+                $category = match (true) {
+                    str_contains($rawDomain, 'PELAYANAN') => 'Pelayanan',
+                    str_contains($rawDomain, 'PENGABDIAN') => 'Pengabdian',
+                    default => 'Pembelajaran',
+                };
+
+                $rawStat = strtoupper($e->status ?: '');
+                $isDone = in_array($rawStat, ['DONE', 'VERIFIED']);
+                $isRejected = ($rawStat === 'REJECTED');
+                $hasDoc = !empty($entryDocMap[$e->id]);
+
+                $isPending = !$isDone && !$isRejected && ($hasDoc || $rawStat === 'SUBMITTED' || $rawStat === 'PENDING');
+                if ($rawStat === 'NOT_SUBMITTED' && !$hasDoc) {
+                    $isPending = false;
+                }
+
+                $statusLabel = match (true) {
+                    $isDone => '✓ Terverifikasi Kemenkes',
+                    $isRejected => '✕ Ditolak',
+                    $isPending => 'Menunggu Verifikasi',
+                    default => 'Belum Ada Berkas',
+                };
+
+                $statusClass = match (true) {
+                    $isDone => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                    $isRejected => 'bg-rose-50 text-rose-700 border border-rose-200',
+                    $isPending => 'bg-amber-50 text-amber-700 border border-amber-200',
+                    default => 'bg-slate-100 text-slate-600 border border-slate-200',
+                };
+
+                $actDate = $e->activity_date ? Carbon::parse($e->activity_date) : null;
+                $cycleYear = 1;
+                if ($actDate && $startCarbon) {
+                    if ($actDate->lt($startCarbon)) {
+                        $cycleYear = 1;
+                    } else {
+                        $diffMonths = $startCarbon->diffInMonths($actDate);
+                        $cycleYear = min(5, max(1, (int) floor($diffMonths / 12) + 1));
+                    }
+                }
+
+                return [
+                    'id' => (string) $e->id,
+                    'title' => $e->title,
+                    'category' => $category,
+                    'domain' => $category,
+                    'date' => $e->activity_date ? Carbon::parse($e->activity_date)->format('d M Y') : '-',
+                    'raw_date' => $e->activity_date,
+                    'cycle_year' => $cycleYear,
+                    'credit' => (float) ($e->credit_amount ?: 0),
+                    'credits' => (float) ($e->credit_amount ?: 0),
+                    'organizer' => ($doctorRow->institution_name ?? null) ?: 'PP POGI / RS Jejaring',
+                    'status' => $isPending ? 'PENDING' : ($isDone ? 'DONE' : ($isRejected ? 'REJECTED' : 'NOT_SUBMITTED')),
+                    'rawStatus' => $rawStat,
+                    'statusLabel' => $statusLabel,
+                    'statusClass' => $statusClass,
+                    'has_document' => $hasDoc,
+                    'eventId' => $e->event_id ? substr($e->event_id, 0, 8) : null,
+                ];
+            })->all();
+
+            $pendingCreditsTotal = collect($formattedEntries)
+                ->where('status', 'PENDING')
+                ->sum('credit');
+
+            $doctorRow->pending_credits = (float) $pendingCreditsTotal;
+        }
+
+        $regulationSettings = SkpRegulationSetting::getActiveSettings();
+
+        $targetTotal = (float) ($regulationSettings->target_total_credits ?: 160.0);
+        $targetPel = (float) ($regulationSettings->target_pelayanan_credits ?: 96.0);
+        $targetPeng = (float) ($regulationSettings->target_pengabdian_credits ?: 3.2);
+        $targetPemb = (float) ($regulationSettings->target_pembelajaran_credits ?: 32.0);
+
+        $achievedTotal = (float) ($period->achieved_total_credits ?? 0);
+        $achPel = (float) ($period->achieved_pelayanan_credits ?? 0);
+        $achPeng = (float) ($period->achieved_pengabdian_credits ?? 0);
+        $achPemb = (float) ($period->achieved_pembelajaran_credits ?? 0);
+
+        $missingFileItems = [];
+        $shortfallItems = [];
+        $validDocCategories = collect($documents)
+            ->filter(fn ($d) => strtoupper((string) ($d['status'] ?? '')) !== 'REJECTED')
+            ->pluck('category')
+            ->unique()
+            ->all();
+
+        $fmtShort = fn (float $v): string => rtrim(rtrim(number_format($v, 1, '.', ''), '0'), '.');
+
+        if (!in_array('Pelayanan', $validDocCategories)) {
+            $missingFileItems[] = [
+                'code' => 'DOC-REQ-01',
+                'name' => 'Logbook Pelayanan Klinis / Bedah Maternal',
+                'domain' => 'Pelayanan',
+                'isHardMissing' => true,
+                'status' => 'Wajib Segera (Missing)',
+                'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
+                'reason' => 'Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal ' . $fmtShort($targetPel) . ' SKP (' . $regulationSettings->regulation_name . ').',
+            ];
+        } elseif ($achPel < $targetPel) {
+            $diffPel = round($targetPel - $achPel, 1);
+            $shortfallItems[] = [
+                'code' => 'DOC-SKP-01',
+                'name' => 'Tambahan Bukti Pelayanan Klinis (Kurang ' . $fmtShort($diffPel) . ' SKP)',
+                'domain' => 'Pelayanan',
+                'isHardMissing' => false,
+                'shortfall' => $diffPel,
+                'status' => 'Kurang SKP (' . $fmtShort($achPel) . '/' . $fmtShort($targetPel) . ')',
+                'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'reason' => 'Berkas sudah ada, namun kredit Pelayanan terverifikasi baru ' . $fmtShort($achPel) . ' dari minimal ' . $fmtShort($targetPel) . '–' . $fmtShort($regulationSettings->max_pelayanan_credits) . ' SKP.',
+            ];
+        }
+
+        if (!in_array('Pembelajaran', $validDocCategories)) {
+            $missingFileItems[] = [
+                'code' => 'DOC-REQ-02',
+                'name' => 'Sertifikat PIT POGI / Simposium Terakreditasi',
+                'domain' => 'Pembelajaran',
+                'isHardMissing' => true,
+                'status' => 'Wajib Segera (Missing)',
+                'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
+                'reason' => 'Belum ada bukti sertifikat simposium/workshop terakreditasi untuk memenuhi minimal ' . $fmtShort($targetPemb) . ' SKP (' . $regulationSettings->regulation_name . ').',
+            ];
+        } elseif ($achPemb < $targetPemb) {
+            $diffPemb = round($targetPemb - $achPemb, 1);
+            $shortfallItems[] = [
+                'code' => 'DOC-SKP-02',
+                'name' => 'Tambahan Sertifikat Pembelajaran Ilmiah (Kurang ' . $fmtShort($diffPemb) . ' SKP)',
+                'domain' => 'Pembelajaran',
+                'isHardMissing' => false,
+                'shortfall' => $diffPemb,
+                'status' => 'Kurang SKP (' . $fmtShort($achPemb) . '/' . $fmtShort($targetPemb) . ')',
+                'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'reason' => 'Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru ' . $fmtShort($achPemb) . ' dari minimal ' . $fmtShort($targetPemb) . '–' . $fmtShort($regulationSettings->max_pembelajaran_credits) . ' SKP.',
+            ];
+        }
+
+        if (!in_array('Pengabdian', $validDocCategories)) {
+            $missingFileItems[] = [
+                'code' => 'DOC-REQ-03',
+                'name' => 'Surat Tugas / Bukti Pengabdian Masyarakat',
+                'domain' => 'Pengabdian',
+                'isHardMissing' => true,
+                'status' => 'Peringatan (Warning)',
+                'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'reason' => 'Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal ' . $fmtShort($targetPeng) . ' SKP).',
+            ];
+        } elseif ($achPeng < $targetPeng) {
+            $diffPeng = round($targetPeng - $achPeng, 1);
+            $shortfallItems[] = [
+                'code' => 'DOC-SKP-03',
+                'name' => 'Tambahan Bukti Pengabdian Masyarakat (Kurang ' . $fmtShort($diffPeng) . ' SKP)',
+                'domain' => 'Pengabdian',
+                'isHardMissing' => false,
+                'shortfall' => $diffPeng,
+                'status' => 'Kurang SKP (' . $fmtShort($achPeng) . '/' . $fmtShort($targetPeng) . ')',
+                'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'reason' => 'Berkas sudah ada, namun kredit Pengabdian terverifikasi baru ' . $fmtShort($achPeng) . ' dari minimal ' . $fmtShort($targetPeng) . '–' . $fmtShort($regulationSettings->max_pengabdian_credits) . ' SKP.',
+            ];
+        }
+
+        if (empty($missingFileItems) && empty($shortfallItems) && !$regulationSettings->isDoctorCompositionComplete($achPel, $achPemb, $achPeng)) {
+            $countedSum = min($achPel, $regulationSettings->max_pelayanan_credits)
+                + min($achPemb, $regulationSettings->max_pembelajaran_credits)
+                + min($achPeng, $regulationSettings->max_pengabdian_credits);
+            $remTotal = round(max(0, $targetTotal - $countedSum), 1);
+            if ($remTotal > 0) {
+                $shortfallItems[] = [
+                    'code' => 'DOC-SKP-04',
+                    'name' => 'Tambahan Berkas Lintas 3 Ranah Menuju ' . $fmtShort($targetTotal) . ' SKP (Kurang ' . $fmtShort($remTotal) . ' SKP)',
+                    'domain' => 'Pelayanan',
+                    'isHardMissing' => false,
+                    'shortfall' => $remTotal,
+                    'status' => 'Kurang Total (' . $fmtShort($countedSum) . '/' . $fmtShort($targetTotal) . ')',
+                    'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
+                    'reason' => 'Minimal tiap ranah terpenuhi, namun total SKP terakui baru ' . $fmtShort($countedSum) . ' dari target ' . $fmtShort($targetTotal) . ' SKP. Unggah berkas tambahan pada ranah yang belum mencapai plafon maksimal.',
+                ];
+            }
+        }
+
+        $allDetectorItems = array_merge($missingFileItems, $shortfallItems);
+        $hasHardMissing = count($missingFileItems) > 0;
+        $detectorSummary = match (true) {
+            $hasHardMissing => 'Terdeteksi ' . count($missingFileItems) . ' kategori berkas wajib belum memiliki dokumen bukti di repositori cloud (' . $regulationSettings->regulation_name . ').',
+            count($shortfallItems) > 0 => 'Terdeteksi ' . count($shortfallItems) . ' kekurangan kredit SKP ranah wajib terhadap standar ' . $regulationSettings->regulation_name . '. Silakan unggah berkas bukti tambahan.',
+            default => 'Semua dokumen dan target kredit SKP telah lengkap serta terverifikasi sesuai standar ' . $regulationSettings->regulation_name . '.',
+        };
+
+        $detector = [
+            'hasMissing' => $hasHardMissing,
+            'hasShortfall' => count($shortfallItems) > 0,
+            'missingCount' => count($allDetectorItems),
+            'summary' => $detectorSummary,
+            'items' => $allDetectorItems,
+        ];
+
+        $totalCycleDays = max(1, $startCarbon->diffInDays($endCarbon));
+        $elapsedDays = min($totalCycleDays, max(0, $startCarbon->diffInDays($nowCarbon)));
+        $elapsedMonths = (int) round(min(60, max(0, $startCarbon->diffInMonths($nowCarbon))));
+        $currentCycleYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
+
+        $currentYearEndCarbon = $startCarbon->copy()->addYears($currentCycleYear);
+        if ($currentYearEndCarbon->gt($endCarbon)) {
+            $currentYearEndCarbon = $endCarbon->copy();
+        }
+        $rawRemainingMonths = max(0, $nowCarbon->diffInMonths($currentYearEndCarbon));
+        $remainingMonths = (int) ceil($rawRemainingMonths);
+        $remainingMonthsLabel = $rawRemainingMonths <= 0
+            ? '0 Bulan'
+            : ((abs($rawRemainingMonths - round($rawRemainingMonths)) < 0.001)
+                ? ((int) round($rawRemainingMonths)) . ' Bulan'
+                : '< ' . ((int) ceil($rawRemainingMonths)) . ' Bulan');
+
+        $pendingCreditsVal = (float) ($doctorRow->pending_credits ?? 0);
+        $isDocComplete = $regulationSettings->isDoctorCompositionComplete($achPel, $achPemb, $achPeng) && ($pendingCreditsVal <= 0.001) && !$hasHardMissing;
+        if ($doctorRow) {
+            $doctorRow->status = $isDocComplete ? 'COMPLETE' : 'INCOMPLETE';
+        }
+
+        $proratedTarget = round(min($targetTotal, ($elapsedDays / $totalCycleDays) * $targetTotal), 1);
+        $paceDiff = round($achievedTotal - $proratedTarget, 1);
+
+        $paceStatus = match (true) {
+            $achievedTotal >= $targetTotal => 'COMPLETED',
+            $achievedTotal >= $proratedTarget => 'ON_TRACK',
+            $achievedTotal >= ($proratedTarget * 0.70) => 'BEHIND',
+            default => 'CRITICAL',
+        };
+
+        $milestoneYears = [];
+        $annualTarget = round($targetTotal / 5, 1);
+        for ($i = 1; $i <= 5; $i++) {
+            $yearTarget = round($annualTarget * $i, 1);
+            $yStart = $startCarbon->copy()->addYears($i - 1)->format('Y');
+            $yEnd = $startCarbon->copy()->addYears($i)->format('Y');
+            $yEndDate = $startCarbon->copy()->addYears($i);
+            $isCur = ($i === $currentCycleYear);
+
+            $entriesCumForYear = (float) collect($formattedEntries)
+                ->filter(function ($e) use ($yEndDate) {
+                    if ($e['status'] !== 'DONE') {
+                        return false;
+                    }
+                    if (empty($e['raw_date'])) {
+                        return false;
+                    }
+                    return Carbon::parse($e['raw_date'])->lt($yEndDate);
+                })
+                ->sum('credit');
+
+            if ($i > $currentCycleYear) {
+                $cumAchievedForYear = ($achievedTotal + 0.0001 >= $yearTarget) ? $achievedTotal : 0;
+                $isComplete = ($achievedTotal + 0.0001 >= $yearTarget);
+                $statusLabel = $isComplete ? '✓ Terpenuhi' : 'Mendatang';
+                $progPct = $isComplete ? 100 : 0;
+            } elseif ($i === $currentCycleYear) {
+                $cumAchievedForYear = max($entriesCumForYear, $achievedTotal);
+                $isComplete = ($cumAchievedForYear + 0.0001 >= $yearTarget);
+                $statusLabel = $isComplete ? '✓ Terpenuhi' : 'Sedang Berjalan';
+                $rawPct = ($cumAchievedForYear / max(1, $yearTarget)) * 100;
+                $progPct = $isComplete ? 100 : min(99, (int) floor($rawPct));
+            } else {
+                $cumAchievedForYear = max($entriesCumForYear, $achievedTotal);
+                $isComplete = ($cumAchievedForYear + 0.0001 >= $yearTarget);
+                $statusLabel = $isComplete ? '✓ Terpenuhi' : '⚠️ Tertinggal';
+                $rawPct = ($cumAchievedForYear / max(1, $yearTarget)) * 100;
+                $progPct = $isComplete ? 100 : min(99, (int) floor($rawPct));
+            }
+
+            $milestoneYears[] = [
+                'year_num' => $i,
+                'label' => "Tahun {$i} ({$yStart}–{$yEnd})",
+                'target_cumulative' => $yearTarget,
+                'achieved_cumulative' => $cumAchievedForYear,
+                'is_current' => $isCur,
+                'is_complete' => $isComplete,
+                'status_label' => $statusLabel,
+                'progress_pct' => $progPct,
+            ];
+        }
+
+        $milestoneTracker = [
+            'start_date' => $startCarbon->format('d M Y'),
+            'end_date' => $endCarbon->format('d M Y'),
+            'current_year' => $currentCycleYear,
+            'elapsed_months' => $elapsedMonths,
+            'remaining_months' => $remainingMonths,
+            'remaining_months_label' => $remainingMonthsLabel,
+            'achieved_total' => $achievedTotal,
+            'target_total' => $targetTotal,
+            'prorated_target' => $proratedTarget,
+            'pace_diff' => $paceDiff,
+            'pace_status' => $paceStatus,
+            'years' => $milestoneYears,
+        ];
+
+        $kemenkesConsent = null;
+        $hasActiveConsent = false;
+        if ($doctorRow && Schema::hasTable('doctor_kemenkes_consents')) {
+            $activeConsent = DB::table('doctor_kemenkes_consents as c')
+                ->leftJoin('users as av', 'c.admin_verified_by_user_id', '=', 'av.id')
+                ->where('c.doctor_id', $doctorRow->id)
+                ->where('c.status', 'ACTIVE')
+                ->whereDate('c.valid_until', '>=', Carbon::today()->toDateString())
+                ->select('c.*', 'av.full_name as admin_verified_by_name')
+                ->orderByDesc('c.signed_at')
+                ->first();
+            $hasActiveConsent = (bool) $activeConsent;
+            $kemenkesConsent = $activeConsent ?? DB::table('doctor_kemenkes_consents as c')
+                ->leftJoin('users as av', 'c.admin_verified_by_user_id', '=', 'av.id')
+                ->where('c.doctor_id', $doctorRow->id)
+                ->select('c.*', 'av.full_name as admin_verified_by_name')
+                ->orderByDesc('c.signed_at')
+                ->first();
+        }
+
+        return [
+            'period' => $period,
+            'documents' => $documents,
+            'entries' => $formattedEntries,
+            'detector' => $detector,
+            'regulationSettings' => $regulationSettings,
+            'milestoneTracker' => $milestoneTracker,
+            'kemenkesConsent' => $kemenkesConsent,
+            'hasActiveConsent' => $hasActiveConsent,
+        ];
+    }
+
+    /**
      * Ringkasan cepat timeline SKP, berkas cloud, status SIP, & rekan cabang
      * untuk panel kanan Master-Detail di halaman Direktori Dokter.
      */
@@ -1833,8 +1850,19 @@ class DoctorController extends Controller
         $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
 
         $doctor = DB::table('doctors')
-            ->where('id', $id)
-            ->whereNull('deleted_at')
+            ->leftJoin('institutions', 'doctors.primary_institution_id', '=', 'institutions.id')
+            ->leftJoin('pogi_branches', 'doctors.branch_id', '=', 'pogi_branches.id')
+            ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
+            ->leftJoin('users as pic', 'doctors.assigned_pic_id', '=', 'pic.id')
+            ->where('doctors.id', $id)
+            ->whereNull('doctors.deleted_at')
+            ->select(
+                'doctors.*',
+                'institutions.name as institution_name',
+                'pogi_branches.branch_name',
+                'provinces.name as province_name',
+                'pic.full_name as assigned_pic_name'
+            )
             ->first();
 
         if (!$doctor) {
@@ -1848,44 +1876,10 @@ class DoctorController extends Controller
             return response()->json(['success' => false, 'message' => 'Akses PIC binaan ditolak.'], 403);
         }
 
-        $entries = DB::table('skp_entries')
-            ->leftJoin('event_categories', 'skp_entries.category_id', '=', 'event_categories.id')
-            ->where('skp_entries.doctor_id', $id)
-            ->select(
-                'skp_entries.id',
-                'skp_entries.title',
-                'skp_entries.credit_amount',
-                'skp_entries.status',
-                'skp_entries.activity_date',
-                'event_categories.domain'
-            )
-            ->orderByDesc('skp_entries.activity_date')
-            ->orderByDesc('skp_entries.created_at')
-            ->limit(8)
-            ->get()
-            ->map(fn($e) => [
-                'id' => $e->id,
-                'title' => $e->title,
-                'credit' => (float) $e->credit_amount,
-                'status' => $e->status,
-                'domain' => $e->domain ?: 'PEMBELAJARAN',
-                'date' => $e->activity_date ? Carbon::parse($e->activity_date)->format('d M Y') : '-',
-            ]);
-
-        $documents = DB::table('doctor_documents')
-            ->where('doctor_id', $id)
-            ->whereNull('deleted_at')
-            ->select('id', 'file_name', 'google_drive_url', 'is_verified', 'created_at')
-            ->orderByDesc('created_at')
-            ->limit(6)
-            ->get()
-            ->map(fn($d) => [
-                'id' => $d->id,
-                'file_name' => $d->file_name,
-                'drive_url' => $d->google_drive_url,
-                'sync_status' => $d->is_verified ? 'TERVERIFIKASI' : 'MENUNGGU VERIFIKASI',
-                'uploaded_at' => $d->created_at ? Carbon::parse($d->created_at)->format('d M Y') : '-',
-            ]);
+        $snapshot = $this->buildDoctorPortfolioSnapshot($doctor);
+        $entries = $snapshot['entries'];
+        $documents = $snapshot['documents'];
+        $period = $snapshot['period'];
 
         $latestSipApp = DB::table('sip_applications')
             ->where('doctor_id', $id)
@@ -2021,6 +2015,35 @@ class DoctorController extends Controller
             'doctor_id' => $id,
             'entries' => $entries,
             'documents' => $documents,
+            'missing_docs' => $snapshot['detector'],
+            'milestone_tracker' => $snapshot['milestoneTracker'],
+            'kemenkes_consent' => $snapshot['kemenkesConsent'],
+            'has_active_consent' => $snapshot['hasActiveConsent'],
+            'period' => $period ? [
+                'target_total_credits' => (float) $period->target_total_credits,
+                'target_pelayanan_credits' => (float) $period->target_pelayanan_credits,
+                'target_pengabdian_credits' => (float) $period->target_pengabdian_credits,
+                'target_pembelajaran_credits' => (float) $period->target_pembelajaran_credits,
+                'achieved_total_credits' => (float) $period->achieved_total_credits,
+                'achieved_pelayanan_credits' => (float) $period->achieved_pelayanan_credits,
+                'achieved_pengabdian_credits' => (float) $period->achieved_pengabdian_credits,
+                'achieved_pembelajaran_credits' => (float) $period->achieved_pembelajaran_credits,
+            ] : null,
+            'doctor_meta' => [
+                'id' => $doctor->id,
+                'npa_pogi' => $doctor->npa_pogi,
+                'full_name' => $doctor->full_name,
+                'str_number' => $doctor->str_number,
+                'sip_number' => $doctor->sip_number,
+                'sip_expiry_date' => $doctor->sip_expiry_date ? Carbon::parse($doctor->sip_expiry_date)->format('d M Y') : '-',
+                'assigned_pic_id' => $doctor->assigned_pic_id,
+                'assigned_pic_name' => $doctor->assigned_pic_name ?: 'Belum Ditentukan',
+                'institution_name' => $doctor->institution_name ?: '-',
+                'branch_name' => $doctor->branch_name ?: '-',
+                'province_name' => $doctor->province_name ?: '-',
+                'pending_credits' => (float) ($doctor->pending_credits ?? 0),
+                'status' => $doctor->status ?: 'INCOMPLETE',
+            ],
             'pending_items' => $pendingItems,
             'draft_items' => $draftItems,
             'last_kemenkes_check' => $doctor->kemenkes_updated_at
