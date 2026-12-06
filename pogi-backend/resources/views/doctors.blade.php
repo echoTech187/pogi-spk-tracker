@@ -387,14 +387,6 @@
                       <span id="wsHeaderBatchVerifyLabel">Verifikasi Pending</span>
                     </button>
                   @endif
-                  <div class="inline-flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="exportSingleSelectedDoctorPdf()" title="Unduh Laporan PDF Anggota Ini" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/90 hover:bg-white text-[#0f766e] border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Unduh PDF Anggota">
-                      <span class="material-symbols-outlined text-base">download</span>
-                    </button>
-                    <button type="button" onclick="refreshSelectedWorkspace()" aria-label="Muat ulang data anggota" title="Muat Ulang Data" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/90 hover:bg-white text-slate-600 border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0">
-                      <span class="material-symbols-outlined text-base">refresh</span>
-                    </button>
-                  </div>
                 </div>
               </div>
 
