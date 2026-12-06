@@ -343,23 +343,23 @@
           <!-- COMPACT DOCTOR HEADER + 4-STEP WORKFLOW & NEXT ACTION GUIDE -->
           <div class="p-4 sm:p-6 space-y-4 flex-1">
             <div class="space-y-3.5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-3.5 min-w-0 flex-1">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3.5 min-w-[260px] flex-1">
                   <div id="wsAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-[#0f766e] text-white font-extrabold text-base flex items-center justify-center shadow-xs shrink-0 leading-none select-none">
                     DR
                   </div>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2 min-w-0 flex-wrap">
-                      <h2 id="wsDoctorName" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate min-w-0">-</h2>
+                      <h2 id="wsDoctorName" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight break-words min-w-0">-</h2>
                       <span id="wsStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap shrink-0">-</span>
                       <span id="wsHeaderConsentBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-600 border-slate-200 whitespace-nowrap shrink-0">Memuat TTD...</span>
                     </div>
                     <div class="flex items-center gap-1.5 min-w-0 mt-1 text-[11px] text-slate-600 font-medium flex-wrap">
                       <span id="wsPogiId" class="font-mono font-bold text-slate-700 shrink-0">#POGI</span>
                       <span class="text-slate-300">&bull;</span>
-                      <span id="wsMetaBranch" class="font-semibold text-slate-700 truncate max-w-[180px] sm:max-w-[220px]">-</span>
+                      <span id="wsMetaBranch" class="font-semibold text-slate-700 break-words">-</span>
                       <span class="text-slate-300">&bull;</span>
-                      <span id="wsBottomHospital" class="truncate text-slate-600 min-w-0">-</span>
+                      <span id="wsBottomHospital" class="text-slate-600 break-words">-</span>
                       <span class="text-slate-300">&bull;</span>
                       <span class="inline-flex items-center gap-1 text-sky-900 font-semibold shrink-0">
                         <span>PIC: <strong id="wsMetaPic" class="font-bold">-</strong></span>
@@ -370,7 +370,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
                   <div class="ws-subcard flex items-center gap-2.5 px-3 py-1.5 shrink-0">
                     <div>
                       <div class="text-[10px] font-semibold text-slate-500 leading-none">Capaian SKP</div>
