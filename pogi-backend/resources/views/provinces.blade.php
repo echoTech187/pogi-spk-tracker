@@ -5,9 +5,8 @@
 
     <!-- Clean Page Header (Modern Enterprise Standard matching Activity Log) -->
     <div class="space-y-1.5 min-w-0 pb-1">
-      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
-        <span>Distribusi &amp; Kepatuhan Cabang POGI</span>
-        <span class="text-xs font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 rounded-full">38 Wilayah</span>
+      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+        Distribusi &amp; Kepatuhan Cabang POGI
       </h1>
       <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
         Pemetaan persebaran dokter spesialis obstetri &amp; ginekologi dan tingkat kepatuhan pemenuhan standar 160 SKP di 38 cabang POGI seluruh Indonesia.

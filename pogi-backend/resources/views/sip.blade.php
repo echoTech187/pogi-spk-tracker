@@ -15,11 +15,8 @@
   <!-- Executive Header -->
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
     <div class="space-y-1.5 min-w-0">
-      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
-        <span>Dashboard Pengurusan &amp; Pemantauan SIP</span>
-        <span class="text-xs font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 rounded-full">
-          {{ $metrics['total_applications'] ?? 0 }} Permohonan
-        </span>
+      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+        Dashboard Pengurusan &amp; Pemantauan SIP
       </h1>
       <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
         Pemantauan masa berlaku Surat Izin Praktik (SIP) dokter Sp.OG serta alur pengurusan resmi:

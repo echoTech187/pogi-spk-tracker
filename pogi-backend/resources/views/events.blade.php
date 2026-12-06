@@ -9,13 +9,8 @@
     <!-- Clean Page Header (Modern Enterprise Standard matching Activity Log) -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
       <div class="space-y-1.5 min-w-0">
-        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
-          <span>Katalog Event &amp; Kegiatan SKP</span>
-          @if(!empty($isDoctor))
-            <span class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">{{ $metrics['total_events'] ?? count($events ?? []) }} Event Aktif</span>
-          @else
-            <span class="text-xs font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 rounded-full">{{ $metrics['total_events'] ?? count($events ?? []) }} Terakreditasi</span>
-          @endif
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+          Katalog Event &amp; Kegiatan SKP
         </h1>
         <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
           @if(!empty($isDoctor))

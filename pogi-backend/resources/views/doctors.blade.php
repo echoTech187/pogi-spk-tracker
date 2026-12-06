@@ -69,8 +69,8 @@
     <!-- Clean Executive Header + Workspace Actions -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
       <div class="space-y-1 min-w-0">
-        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
-          <span>Direktori Kecukupan SKP Anggota POGI</span>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          Direktori Kecukupan SKP Anggota POGI
         </h1>
         <p class="text-xs text-slate-600 max-w-2xl leading-relaxed">
           Pemantauan pemenuhan 160 SKP dan kesiapan masa berlaku SIP anggota.

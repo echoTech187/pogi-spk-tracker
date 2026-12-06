@@ -377,16 +377,11 @@
             @endphp
             <div class="neu-inset lg:col-span-4 flex flex-col justify-between p-4 rounded-2xl">
               <div class="space-y-3">
-                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
-                  <div>
-                    <div class="text-xs font-black uppercase tracking-wider text-slate-800">
-                      Kepatuhan Provinsi ({{ count($allRankedProvinces) }})
-                    </div>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Klik provinsi untuk melihat sebaran faskes.</p>
+                <div class="pb-2 border-b border-slate-200/70">
+                  <div class="text-xs font-black uppercase tracking-wider text-slate-800">
+                    Kepatuhan Provinsi ({{ count($allRankedProvinces) }})
                   </div>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-600 border border-slate-200 shrink-0">
-                    {{ count($allRankedProvinces) }} Provinsi
-                  </span>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Klik provinsi untuk melihat sebaran faskes.</p>
                 </div>
                 <div id="topProvincesList" class="space-y-1.5 text-xs font-medium max-h-72 overflow-y-auto pr-0.5">
                 @forelse($allRankedProvinces as $item)
@@ -620,14 +615,9 @@
         <!-- Kiri: Daftar Rumah Sakit (Master List) -->
         <div class="neu-surface lg:col-span-4 rounded-3xl flex flex-col min-h-0 overflow-hidden">
           <div class="p-4 border-b border-white/70 space-y-2.5 shrink-0">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <h4 class="font-extrabold text-slate-900 text-sm">Daftar Rumah Sakit</h4>
-                  <span id="provModalRsCountBadge" class="px-2 py-0.5 rounded-full bg-teal-50 text-[#16b3ac] border border-teal-200 text-[10px] font-extrabold">0 RS</span>
-                </div>
-                <p id="provModalRsShowing" class="text-[11px] text-slate-400 mt-0.5">Menampilkan 0 rumah sakit</p>
-              </div>
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-sm">Daftar Rumah Sakit</h4>
+              <p id="provModalRsShowing" class="text-[11px] text-slate-400 mt-0.5">Menampilkan 0 rumah sakit</p>
             </div>
             <div class="relative">
               <span class="material-symbols-outlined text-slate-400 text-[16px] absolute left-3 top-2.5 pointer-events-none">search</span>

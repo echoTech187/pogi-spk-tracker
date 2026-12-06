@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="TIfflLoRCS5hbcxhCN37Vc8ZM70jffkih6sjvtAl">
+  <meta name="csrf-token" content="a2DYplSCvbrVPzfdf4dbLmW9sZYtEwAXI1IRcCCm">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -693,7 +693,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">7 jam yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">2 hari yang lalu</div>
                 </div>
               </div>
             </div>
@@ -854,12 +854,9 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
       <!-- SLA Benchmarking Bar Chart Panel (2 Cols) -->
       <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-xs space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Perbandingan Kecepatan SLA Pemrosesan per Admin</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Batas waktu maksimal SLA adalah 24 jam. Semakin rendah bar, semakin cepat admin merespons berkas.</p>
-          </div>
-          <span class="self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-100 text-slate-700 font-mono shrink-0 whitespace-nowrap">Limit: 24.0 Jam</span>
+        <div>
+          <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Perbandingan Kecepatan SLA Pemrosesan per Admin</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Batas waktu maksimal SLA adalah 24 jam. Semakin rendah bar, semakin cepat admin merespons berkas.</p>
         </div>
 
         <!-- Dynamic SLA Horizontal Bar List -->
@@ -1723,7 +1720,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'TIfflLoRCS5hbcxhCN37Vc8ZM70jffkih6sjvtAl';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'a2DYplSCvbrVPzfdf4dbLmW9sZYtEwAXI1IRcCCm';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1877,7 +1874,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'TIfflLoRCS5hbcxhCN37Vc8ZM70jffkih6sjvtAl';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'a2DYplSCvbrVPzfdf4dbLmW9sZYtEwAXI1IRcCCm';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2058,7 +2055,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'TIfflLoRCS5hbcxhCN37Vc8ZM70jffkih6sjvtAl';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'a2DYplSCvbrVPzfdf4dbLmW9sZYtEwAXI1IRcCCm';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);

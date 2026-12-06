@@ -109,12 +109,9 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
       <!-- SLA Benchmarking Bar Chart Panel (2 Cols) -->
       <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-xs space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Perbandingan Kecepatan SLA Pemrosesan per Admin</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Batas waktu maksimal SLA adalah 24 jam. Semakin rendah bar, semakin cepat admin merespons berkas.</p>
-          </div>
-          <span class="self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-100 text-slate-700 font-mono shrink-0 whitespace-nowrap">Limit: 24.0 Jam</span>
+        <div>
+          <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Perbandingan Kecepatan SLA Pemrosesan per Admin</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Batas waktu maksimal SLA adalah 24 jam. Semakin rendah bar, semakin cepat admin merespons berkas.</p>
         </div>
 
         <!-- Dynamic SLA Horizontal Bar List -->

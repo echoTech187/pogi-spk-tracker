@@ -137,14 +137,9 @@
 
             <!-- Chart 1 (Top-Left): Target vs realization -->
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                <div class="min-w-0">
-                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs realization</h2>
-                  <p class="text-xs text-slate-400 font-normal mt-0.5">Total credits per month, Jan - {{ $currentMonthShort ?? 'Des' }} {{ $currentYear ?? 2026 }}.</p>
-                </div>
-                <span class="self-start sm:self-auto text-[10px] text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full font-bold border border-emerald-200 whitespace-nowrap shrink-0">
-                  Jan - {{ $currentMonthShort ?? 'Des' }} {{ $currentYear ?? 2026 }}
-                </span>
+              <div class="border-b border-slate-100 pb-2">
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs realization</h2>
+                <p class="text-xs text-slate-400 font-normal mt-0.5">Total credits per month, Jan - {{ $currentMonthShort ?? 'Des' }} {{ $currentYear ?? 2026 }}.</p>
               </div>
               <div class="h-72 relative">
                 <canvas id="chartMonth"></canvas>
@@ -177,14 +172,9 @@
 
             <!-- Chart 3 (Bottom-Left): Realization by SKP type (Donut with Center Value) -->
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                <div class="min-w-0">
-                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Realization by SKP type</h2>
-                  <p class="text-xs text-slate-400 font-normal mt-0.5">Share of Done credits this month.</p>
-                </div>
-                <span class="self-start sm:self-auto text-[10px] text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full font-bold whitespace-nowrap shrink-0">
-                  Bulan Terpilih
-                </span>
+              <div class="border-b border-slate-100 pb-2">
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Realization by SKP type</h2>
+                <p class="text-xs text-slate-400 font-normal mt-0.5">Share of Done credits this month.</p>
               </div>
               <div class="h-72 relative flex items-center justify-center">
                 <canvas id="chartDonut"></canvas>
@@ -197,14 +187,9 @@
 
             <!-- Chart 4 (Bottom-Right): SKP type by status -->
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                <div class="min-w-0">
-                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">SKP type by status</h2>
-                  <p class="text-xs text-slate-400 font-normal mt-0.5">Credits of every entry on events this month, by entry status.</p>
-                </div>
-                <span class="self-start sm:self-auto text-[10px] text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full font-bold border border-emerald-200 whitespace-nowrap shrink-0 inline-flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>Status Realtime
-                </span>
+              <div class="border-b border-slate-100 pb-2">
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">SKP type by status</h2>
+                <p class="text-xs text-slate-400 font-normal mt-0.5">Credits of every entry on events this month, by entry status.</p>
               </div>
               <div class="h-72 relative">
                 <canvas id="chartStatusHorizontal"></canvas>

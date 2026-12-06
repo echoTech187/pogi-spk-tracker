@@ -7,11 +7,8 @@
   <!-- Executive Header -->
   <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
     <div class="space-y-1.5 min-w-0">
-      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
-        <span>Manajemen Matriks RBAC</span>
-        <span id="rbacTotalBadge" class="text-xs font-mono font-bold text-[#0f8b85] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
-          {{ count($rbacRoles) }} Peran &bull; {{ count($rbacPermissions) }} Aturan
-        </span>
+      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+        Manajemen Matriks RBAC
       </h1>
       <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
         Atur tampil/sembunyinya menu sidebar, halaman, tombol aksi, maupun elemen UI kustom untuk setiap peran secara fleksibel dan real-time. Setiap perubahan otomatis menyinkronkan antarmuka (UI) dan keamanan endpoint backend.
