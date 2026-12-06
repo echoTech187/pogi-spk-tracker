@@ -2337,6 +2337,9 @@
         ? 'bg-emerald-50/65 border-emerald-200/80'
         : (verStatus === 'REVISION_REQUIRED' ? 'bg-rose-50/65 border-rose-200/80' : 'bg-teal-50/60 border-teal-200/80');
       const kemenkesIdVal = consent.kemenkes_membership_id || consent.kemenkes_id_number || '-';
+      const consentVerified = hasActiveConsent && verStatus === 'VERIFIED';
+      const isSipExpired = String(doc.sipStatus || '').toUpperCase() === 'EXPIRED';
+      const showResendInviteBtn = CAN_SEND_CONSENT_INVITE && (!consentVerified || isSipExpired);
 
       boxEl.className = `p-4 rounded-2xl border space-y-3 text-xs ${cardTone}`;
       boxEl.innerHTML = `
@@ -2362,9 +2365,9 @@
           ${consent.signature_data_url ? `
             <button type="button" onclick="openWsConsentPreviewModal()" class="h-8 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer">
               <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
-              <span>${CAN_VERIFY_CONSENT ? 'Pratinjau & Verifikasi PDF' : 'Pratinjau PDF Surat'}</span>
+              <span>${(!consentVerified && CAN_VERIFY_CONSENT) ? 'Pratinjau & Verifikasi PDF' : 'Pratinjau PDF Surat'}</span>
             </button>` : ''}
-          ${CAN_SEND_CONSENT_INVITE ? `
+          ${showResendInviteBtn ? `
             <button type="button" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="h-8 px-3 rounded-xl bg-white hover:bg-teal-50 text-[#0f766e] border border-teal-200/90 text-[11px] font-bold inline-flex items-center gap-1.5 transition cursor-pointer rbac-operational">
               <span class="material-symbols-outlined text-sm">chat</span>
               <span>${hasActiveConsent ? 'Kirim Ulang Tautan TTD WA' : 'Buat Tautan & OTP TTD WA'}</span>

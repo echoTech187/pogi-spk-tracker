@@ -216,6 +216,10 @@
         $canSendConsentInvite = \App\Support\Rbac::can('btn.doctors.consent_invite');
         $canVerifyConsent = \App\Support\Rbac::can('btn.doctor_detail.verify_consent');
         $adminVerifStatus = strtoupper((string) ($consentItem->admin_verification_status ?? 'PENDING_REVIEW'));
+        $isConsentVerified = $consentIsActive && $adminVerifStatus === 'VERIFIED';
+        $sipExpStr = !empty($doctor->sip_expiry_date) ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->toDateString() : null;
+        $isSipExpired = !$sipExpStr || $sipExpStr < \Carbon\Carbon::now()->toDateString();
+        $showConsentInviteBtn = $canSendConsentInvite && (!$isConsentVerified || $isSipExpired);
       @endphp
       <div class="p-4 rounded-2xl border backdrop-blur-sm shadow-xs {{ $consentIsActive ? 'bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-white/80 border-emerald-200/80' : 'bg-gradient-to-r from-amber-50/80 to-white/80 border-amber-200/80' }} space-y-3 text-xs">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -253,7 +257,7 @@
                 <span>{{ $canVerifyConsent ? 'Pratinjau & Verifikasi PDF' : 'Pratinjau PDF Surat' }}</span>
               </button>
             @endif
-            @if($canSendConsentInvite)
+            @if($showConsentInviteBtn)
               <button type="button" data-rbac="btn.doctors.consent_invite" id="btnSendConsentInviteWa" onclick="generateAndSendConsentInvite('{{ $doctor->id }}')"
                 class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
                 <span class="material-symbols-outlined text-sm">chat</span>

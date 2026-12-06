@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH">
+  <meta name="csrf-token" content="iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -727,7 +727,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">4 menit yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">8 menit yang lalu</div>
                 </div>
               </div>
             </div>
@@ -3612,6 +3612,9 @@
         ? 'bg-emerald-50/65 border-emerald-200/80'
         : (verStatus === 'REVISION_REQUIRED' ? 'bg-rose-50/65 border-rose-200/80' : 'bg-teal-50/60 border-teal-200/80');
       const kemenkesIdVal = consent.kemenkes_membership_id || consent.kemenkes_id_number || '-';
+      const consentVerified = hasActiveConsent && verStatus === 'VERIFIED';
+      const isSipExpired = String(doc.sipStatus || '').toUpperCase() === 'EXPIRED';
+      const showResendInviteBtn = CAN_SEND_CONSENT_INVITE && (!consentVerified || isSipExpired);
 
       boxEl.className = `p-4 rounded-2xl border space-y-3 text-xs ${cardTone}`;
       boxEl.innerHTML = `
@@ -3637,9 +3640,9 @@
           ${consent.signature_data_url ? `
             <button type="button" onclick="openWsConsentPreviewModal()" class="h-8 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer">
               <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
-              <span>${CAN_VERIFY_CONSENT ? 'Pratinjau & Verifikasi PDF' : 'Pratinjau PDF Surat'}</span>
+              <span>${(!consentVerified && CAN_VERIFY_CONSENT) ? 'Pratinjau & Verifikasi PDF' : 'Pratinjau PDF Surat'}</span>
             </button>` : ''}
-          ${CAN_SEND_CONSENT_INVITE ? `
+          ${showResendInviteBtn ? `
             <button type="button" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="h-8 px-3 rounded-xl bg-white hover:bg-teal-50 text-[#0f766e] border border-teal-200/90 text-[11px] font-bold inline-flex items-center gap-1.5 transition cursor-pointer rbac-operational">
               <span class="material-symbols-outlined text-sm">chat</span>
               <span>${hasActiveConsent ? 'Kirim Ulang Tautan TTD WA' : 'Buat Tautan & OTP TTD WA'}</span>
@@ -3862,7 +3865,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify({
             doctor_id: selectedDoctorId,
@@ -3916,7 +3919,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify(body)
         });
@@ -4074,7 +4077,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify({ status: newStatus, reason })
         });
@@ -4118,7 +4121,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           }
         });
         const data = await res.json().catch(() => ({}));
@@ -4177,7 +4180,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify({ assigned_pic_id: newPicId })
         });
@@ -4377,7 +4380,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify({ status, notes })
         });
@@ -4419,7 +4422,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4508,7 +4511,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify({
             filename: filename,
@@ -4556,7 +4559,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4615,7 +4618,7 @@
         method: 'POST',
         headers: {
           'Accept': 'application/json',
-          'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+          'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
         }
       });
       const data = await res.json();
@@ -4947,7 +4950,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify({
             title: titleEl.value.trim(),
@@ -4989,7 +4992,7 @@
           method: 'DELETE',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           }
         });
         const payload = await res.json().catch(() => ({}));
@@ -5035,7 +5038,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify(bodyPayload)
         });
@@ -5072,7 +5075,7 @@
           method: 'DELETE',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           }
         });
         const payload = await res.json().catch(() => ({}));
@@ -5558,7 +5561,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify(payload)
         });
@@ -5784,7 +5787,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH',
+          'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -5850,7 +5853,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -5978,7 +5981,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH',
+          'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -6098,7 +6101,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'woIWMYPIvtK0B1vbNnIM7H3FwRXImlLJNtcnSiYH'
+            'X-CSRF-TOKEN': 'iWjOrntZ8RuJ8DkRKj6OffmlKRLiZyucLEV0FrCw'
           },
           body: JSON.stringify({ target, channels, message })
         });
