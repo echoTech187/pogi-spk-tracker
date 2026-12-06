@@ -1137,7 +1137,7 @@
   @endif
 
   <!-- Modal Pratinjau Dokumen PDF (Workspace) -->
-  <div id="wsDocPreviewModal" class="fixed inset-0 z-[9999] bg-slate-950 hidden flex flex-col w-screen h-screen overflow-hidden" role="dialog" aria-modal="true" aria-label="Pratinjau Dokumen Bukti SKP">
+  <div id="wsDocPreviewModal" class="fixed inset-0 z-[10050] bg-slate-950 hidden flex flex-col w-screen h-screen overflow-hidden" role="dialog" aria-modal="true" aria-label="Pratinjau Dokumen Bukti SKP">
     <div class="bg-slate-900 text-white px-4 sm:px-6 py-2.5 flex items-center justify-between border-b border-slate-800 shrink-0 w-full">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 border border-red-500/30">
@@ -1158,13 +1158,13 @@
         </button>
       </div>
     </div>
-    <div class="flex-1 bg-slate-900/95 p-3 sm:p-8 overflow-y-auto flex justify-center items-start">
-      <div id="wsPdfDocSheet" class="bg-white shadow-2xl border border-slate-200/50 w-full max-w-[780px] p-6 sm:p-10 text-slate-900 rounded-sm"></div>
+    <div class="flex-1 min-h-0 bg-slate-900/95 p-2 sm:p-4 flex flex-col items-center">
+      <div id="wsPdfDocSheet" class="w-full max-w-6xl flex-1 min-h-0 flex flex-col gap-2.5 text-slate-900"></div>
     </div>
   </div>
 
   <!-- Modal Pratinjau PDF & Verifikasi Surat Pernyataan Akses Kemenkes (Workspace) -->
-  <div id="wsConsentPdfPreviewModal" class="fixed inset-0 z-[9999] bg-slate-950/92 backdrop-blur-md hidden flex flex-col w-screen h-screen" role="dialog" aria-modal="true" aria-label="Pratinjau Surat Pernyataan Akses Kemenkes">
+  <div id="wsConsentPdfPreviewModal" class="fixed inset-0 z-[10050] bg-slate-950/92 backdrop-blur-md hidden flex flex-col w-screen h-screen" role="dialog" aria-modal="true" aria-label="Pratinjau Surat Pernyataan Akses Kemenkes">
     <div class="px-4 sm:px-6 py-3 border-b border-white/10 bg-slate-900/90 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center shrink-0">
@@ -2925,6 +2925,50 @@
       }
     }
 
+    function buildEmbeddableDrivePreview(rawUrl) {
+      const urlStr = String(rawUrl || '').trim();
+      if (!urlStr) return { mode: 'empty', embedUrl: '' };
+
+      try {
+        const u = new URL(urlStr);
+        const host = u.hostname.toLowerCase();
+
+        // Google Drive File (/file/d/{id}/view, /open?id={id}, /uc?id={id})
+        if (host === 'drive.google.com') {
+          const fileMatch = u.pathname.match(/\/file\/d\/([^/]+)/i);
+          if (fileMatch && fileMatch[1]) {
+            return { mode: 'iframe', isGoogleDrive: true, embedUrl: `https://drive.google.com/file/d/${fileMatch[1]}/preview` };
+          }
+          const folderMatch = u.pathname.match(/\/(?:drive\/)?folders\/([^/]+)/i);
+          if (folderMatch && folderMatch[1]) {
+            return { mode: 'iframe', isGoogleDrive: true, embedUrl: `https://drive.google.com/embeddedfolderview?id=${folderMatch[1]}#list` };
+          }
+          const qId = u.searchParams.get('id');
+          if (qId) {
+            return { mode: 'iframe', isGoogleDrive: true, embedUrl: `https://drive.google.com/file/d/${encodeURIComponent(qId)}/preview` };
+          }
+        }
+
+        // Google Docs / Sheets / Slides (/document|spreadsheets|presentation/d/{id}/...)
+        if (host === 'docs.google.com') {
+          const docMatch = u.pathname.match(/\/(document|spreadsheets|presentation)\/d\/([^/]+)/i);
+          if (docMatch && docMatch[1] && docMatch[2]) {
+            return { mode: 'iframe', isGoogleDrive: true, embedUrl: `https://docs.google.com/${docMatch[1].toLowerCase()}/d/${docMatch[2]}/preview` };
+          }
+        }
+
+        if (/\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(u.pathname)) {
+          return { mode: 'image', isGoogleDrive: false, embedUrl: urlStr };
+        }
+
+        if (u.protocol === 'https:' || u.protocol === 'http:') {
+          return { mode: 'iframe', isGoogleDrive: false, embedUrl: urlStr };
+        }
+      } catch (_) {}
+
+      return { mode: 'empty', embedUrl: '' };
+    }
+
     function openWsDocPreviewModal(filename, category, driveUrl, skpValue) {
       const modal = document.getElementById('wsDocPreviewModal');
       if (!modal) return;
@@ -2944,34 +2988,51 @@
           driveBtn.classList.add('hidden');
         }
       }
+
+      const preview = buildEmbeddableDrivePreview(driveUrl);
       if (sheetEl) {
-        sheetEl.innerHTML = `
-          <div class="border-b-2 border-slate-900 pb-4 mb-6 flex items-start justify-between gap-4">
-            <div>
-              <div class="text-[10px] font-bold uppercase tracking-widest text-[#0f766e]">PP POGI &bull; ARSIP BUKTI SKP</div>
-              <h4 class="text-lg font-black text-slate-900 mt-1 break-words">${escapeHtml(filename)}</h4>
-              <div class="text-xs text-slate-600 mt-1">Ranah: <strong>${escapeHtml(category)}</strong> &bull; Kredit: <strong>+${formatNumberID(skpValue || 0)} SKP</strong></div>
+        const metaStrip = `
+          <div class="px-3.5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700/80 text-slate-200 text-[11px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
+              <strong class="text-white truncate">${escapeHtml(doc.name || '-')}</strong>
+              <span class="text-slate-500">&bull;</span>
+              <span class="font-mono text-slate-300">${escapeHtml(doc.pogiId || '-')}</span>
+              <span class="text-slate-500">&bull;</span>
+              <span class="text-slate-300 truncate">${escapeHtml(doc.hospital || '-')} (${escapeHtml(doc.branch || '-')})</span>
             </div>
-            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold shrink-0">Dokumen Terdaftar</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs mb-6">
-            <div><span class="text-slate-500">Nama Dokter:</span><div class="font-bold text-slate-900">${escapeHtml(doc.name || '-')}</div></div>
-            <div><span class="text-slate-500">NPA / POGI ID:</span><div class="font-mono font-bold text-slate-900">${escapeHtml(doc.pogiId || '-')}</div></div>
-            <div><span class="text-slate-500">Nomor STR:</span><div class="font-mono font-bold text-slate-900">${escapeHtml(doc.strNumber || '-')}</div></div>
-            <div><span class="text-slate-500">RS Jejaring / Cabang:</span><div class="font-bold text-slate-900">${escapeHtml(doc.hospital || '-')} (${escapeHtml(doc.branch || '-')})</div></div>
-          </div>
-          <div class="p-6 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 text-center space-y-3">
-            <span class="material-symbols-outlined text-4xl text-[#0f766e]">cloud_done</span>
-            <div class="text-sm font-bold text-slate-800">Berkas Fisik Tersimpan di Google Drive</div>
-            <p class="text-xs text-slate-600 max-w-md mx-auto">Untuk melihat isi berkas PDF/gambar asli resolusi penuh, klik tombol <strong>Buka di Google Drive</strong> di bawah atau pada bilah atas viewer.</p>
-            ${driveUrl ? `<a href="${escapeHtml(driveUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-extrabold transition"><span>Buka di Google Drive</span><span class="material-symbols-outlined text-sm">open_in_new</span></a>` : '<div class="text-xs text-amber-700 font-semibold">Tautan Google Drive belum terlampir.</div>'}
+            ${preview.isGoogleDrive ? '<span class="text-[10px] text-amber-300/90 shrink-0">Bila Google Drive meminta izin/gagal muat, klik <strong>Buka G-Drive</strong> di kanan atas.</span>' : ''}
           </div>
         `;
+
+        if (preview.mode === 'image' && preview.embedUrl) {
+          sheetEl.innerHTML = `
+            ${metaStrip}
+            <div class="flex-1 min-h-0 rounded-xl bg-slate-950 border border-slate-700/80 p-3 flex items-center justify-center overflow-auto">
+              <img src="${escapeHtml(preview.embedUrl)}" alt="${escapeHtml(filename || 'Pratinjau Berkas')}" class="max-w-full max-h-full object-contain rounded-lg shadow-xl" />
+            </div>
+          `;
+        } else if (preview.mode === 'iframe' && preview.embedUrl) {
+          sheetEl.innerHTML = `
+            ${metaStrip}
+            <iframe id="wsPreviewEmbedFrame" src="${escapeHtml(preview.embedUrl)}" class="w-full flex-1 min-h-0 rounded-xl border border-slate-700/80 bg-white shadow-2xl" title="Pratinjau ${escapeHtml(filename || 'Dokumen SKP')}" allow="autoplay" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          `;
+        } else {
+          sheetEl.innerHTML = `
+            ${metaStrip}
+            <div class="flex-1 min-h-0 rounded-xl bg-white p-8 flex flex-col items-center justify-center text-center space-y-3">
+              <span class="material-symbols-outlined text-4xl text-amber-600">link_off</span>
+              <div class="text-sm font-bold text-slate-900">Tautan Berkas Tidak Tersedia atau Tidak Valid</div>
+              <p class="text-xs text-slate-600 max-w-md">Pastikan berkas memiliki URL Google Drive yang sah (edit pada Repositori Berkas Cloud untuk memperbarui tautan).</p>
+            </div>
+          `;
+        }
       }
       modal.classList.remove('hidden');
     }
 
     function closeWsDocPreviewModal() {
+      const frame = document.getElementById('wsPreviewEmbedFrame');
+      if (frame) frame.src = 'about:blank';
       document.getElementById('wsDocPreviewModal')?.classList.add('hidden');
     }
 
