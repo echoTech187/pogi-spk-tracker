@@ -916,6 +916,141 @@
       </button>
     </x-slot:footer>
   </x-modal>
+
+  <!-- Modal Aksi Cepat Anggota POGI -->
+  <x-modal
+    id="doctorQuickActionModal"
+    title="Aksi Cepat Anggota"
+    subtitle="-"
+    titleId="quickActionDoctorName"
+    subtitleId="quickActionDoctorMeta"
+    avatarText="DR"
+    avatarId="quickActionAvatar"
+    maxWidth="max-w-md"
+    closeAction="closeDoctorQuickActionModal()">
+
+    <div class="space-y-3">
+      <div id="quickActionStatusStrip" class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Capaian SKP Saat Ini</span>
+          <span id="quickActionSkpSummary" class="font-black text-slate-900 tabular-nums">0 / 160 SKP</span>
+        </div>
+        <span id="quickActionStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border">Incomplete</span>
+      </div>
+
+      <div id="quickActionOtpResult" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-extrabold text-emerald-900">Tautan &amp; OTP TTD Kemenkes Siap</span>
+          <span id="quickActionOtpCode" class="px-2 py-0.5 rounded-lg bg-white border border-emerald-300 font-mono font-black text-emerald-800 tracking-widest">-</span>
+        </div>
+        <div class="flex items-center gap-2 pt-0.5">
+          <a id="quickActionInviteLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#0f766e] hover:underline truncate flex-1">Buka Tautan TTD</a>
+          <button type="button" onclick="copyQuickActionInviteUrl()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 text-[10px] font-extrabold hover:bg-emerald-100 cursor-pointer shrink-0">Salin Link</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2">
+        <button type="button" onclick="quickActionOpenDetail()" class="w-full p-3 rounded-2xl bg-white hover:bg-teal-50/60 border border-slate-200/90 hover:border-[#16b3ac] transition flex items-center justify-between gap-3 text-left cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-teal-50 text-[#0f766e] flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">badge</span>
+            </span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 text-xs">Buka Halaman Detail &amp; Portofolio</div>
+              <div class="text-[11px] text-slate-500 truncate">Lihat logbook, proyeksi 5 tahun, dan dokumen</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
+        </button>
+
+        <button type="button" onclick="quickActionVerifyModal()" class="w-full p-3 rounded-2xl bg-white hover:bg-sky-50/60 border border-slate-200/90 hover:border-sky-300 transition flex items-center justify-between gap-3 text-left cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">fact_check</span>
+            </span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 text-xs">Ringkasan &amp; Verifikasi SKP Cepat</div>
+              <div class="text-[11px] text-slate-500 truncate">Cek 3 ranah KMK 1111/2026 &amp; sahkan berkas</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
+        </button>
+
+        <button type="button" onclick="quickActionSendReminder('wa')" class="w-full p-3 rounded-2xl bg-white hover:bg-emerald-50/60 border border-slate-200/90 hover:border-emerald-300 transition flex items-center justify-between gap-3 text-left cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">chat</span>
+            </span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 text-xs">Kirim WhatsApp Pengingat SKP</div>
+              <div class="text-[11px] text-slate-500 truncate">Catat tindak lanjut &amp; buka WhatsApp anggota</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">open_in_new</span>
+        </button>
+
+        @if($canSendConsentInvite)
+        <button type="button" id="btnQuickActionConsentInvite" data-rbac="btn.doctors.consent_invite" onclick="quickActionConsentInvite()" class="w-full p-3 rounded-2xl bg-white hover:bg-amber-50/60 border border-slate-200/90 hover:border-amber-300 transition flex items-center justify-between gap-3 text-left rbac-write rbac-operational cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">verified_user</span>
+            </span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 text-xs">Buat Tautan &amp; OTP TTD Kemenkes</div>
+              <div class="text-[11px] text-slate-500 truncate">Generate tautan persetujuan &amp; kode OTP 6 digit</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
+        </button>
+        @endif
+
+        @if($canUploadWorkspaceDoc)
+        <button type="button" data-rbac="btn.doctor_detail.upload_doc" onclick="quickActionOpenUpload()" class="w-full p-3 rounded-2xl bg-white hover:bg-teal-50/60 border border-slate-200/90 hover:border-teal-300 transition flex items-center justify-between gap-3 text-left rbac-write rbac-operational cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-teal-50 text-[#0f766e] flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">upload_file</span>
+            </span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 text-xs">Unggah Bukti SKP Cepat</div>
+              <div class="text-[11px] text-slate-500 truncate">Input sertifikat/logbook Google Drive dokter ini</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
+        </button>
+        @endif
+
+        <button type="button" onclick="quickActionOpenRepository()" class="w-full p-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-slate-300 transition flex items-center justify-between gap-3 text-left cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">folder_open</span>
+            </span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 text-xs">Lihat Repositori Dokumen Cloud</div>
+              <div class="text-[11px] text-slate-500 truncate">Tinjau atau ubah status dokumen bukti SKP</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
+        </button>
+
+        <button type="button" onclick="quickActionSendReminder('email')" class="w-full p-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-slate-300 transition flex items-center justify-between gap-3 text-left cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">mail</span>
+            </span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 text-xs">Kirim Email Pengingat SKP</div>
+              <div class="text-[11px] text-slate-500 truncate">Jadwalkan notifikasi pengingat lewat email</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
+        </button>
+      </div>
+    </div>
+
+    <x-slot:footer>
+      <button type="button" onclick="closeDoctorQuickActionModal()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">Tutup</button>
+    </x-slot:footer>
+  </x-modal>
 @endsection
 
 @section('scripts')
@@ -2022,6 +2157,27 @@
 
     let isGeneratingWsConsentInvite = false;
 
+    async function generateDoctorConsentInvite(docId) {
+      const res = await fetch('/doctors/' + encodeURIComponent(docId) + '/consent-invite', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        }
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Gagal membuat tautan TTD.');
+      }
+      if (data.invite_url) {
+        try { await navigator.clipboard?.writeText(data.invite_url); } catch (e) {}
+      }
+      if (data.wa_url) {
+        window.open(data.wa_url, '_blank', 'noopener,noreferrer');
+      }
+      return data;
+    }
+
     async function sendConsentInviteFromWorkspace() {
       if (!selectedDoctorId || isGeneratingWsConsentInvite) return;
       isGeneratingWsConsentInvite = true;
@@ -2032,18 +2188,7 @@
         btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">progress_activity</span><span>Membuat Tautan &amp; OTP...</span>';
       }
       try {
-        const res = await fetch('/doctors/' + encodeURIComponent(selectedDoctorId) + '/consent-invite', {
-          method: 'POST',
-          headers: {
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-          }
-        });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          if (typeof showToast === 'function') showToast(data.message || 'Gagal membuat tautan TTD.', 'error');
-          return;
-        }
+        const data = await generateDoctorConsentInvite(selectedDoctorId);
         const msgBox = document.getElementById('wsQuickWaMessage');
         if (msgBox && data.wa_message) {
           msgBox.value = data.wa_message;
@@ -2055,15 +2200,9 @@
           otpCodeEl.innerText = data.otp_code;
           otpPill.classList.remove('hidden');
         }
-        if (data.invite_url) {
-          try { await navigator.clipboard?.writeText(data.invite_url); } catch (e) {}
-        }
-        if (data.wa_url) {
-          window.open(data.wa_url, '_blank', 'noopener,noreferrer');
-        }
         if (typeof showToast === 'function') showToast('Tautan khusus & Kode OTP TTD Kemenkes siap dikirim!', 'success');
       } catch (err) {
-        if (typeof showToast === 'function') showToast('Gagal menghubungi server.', 'error');
+        if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal menghubungi server.'), 'error');
       } finally {
         setTimeout(() => {
           isGeneratingWsConsentInvite = false;
@@ -2073,6 +2212,129 @@
           }
         }, 2500);
       }
+    }
+
+    let quickActionDocId = null;
+    let quickActionLastInviteUrl = '';
+    let isGeneratingQuickActionInvite = false;
+
+    function openDoctorQuickActionModal(docId) {
+      const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === docId);
+      if (!doc) return;
+      quickActionDocId = doc.id;
+      quickActionLastInviteUrl = '';
+
+      const stats = calculateDoctorStats(doc);
+      const initials = doc.initials || doc.avatar || 'DR';
+      const avatarEl = document.getElementById('quickActionAvatar');
+      const nameEl = document.getElementById('quickActionDoctorName');
+      const metaEl = document.getElementById('quickActionDoctorMeta');
+      const skpEl = document.getElementById('quickActionSkpSummary');
+      const badgeEl = document.getElementById('quickActionStatusBadge');
+      const otpBox = document.getElementById('quickActionOtpResult');
+
+      if (avatarEl) avatarEl.innerText = initials;
+      if (nameEl) nameEl.innerText = doc.name || 'Anggota POGI';
+      if (metaEl) metaEl.innerText = `${doc.pogiId || '-'} • ${doc.branch || doc.province || '-'}`;
+      if (skpEl) skpEl.innerText = `${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP`;
+      if (badgeEl) {
+        badgeEl.innerText = stats.isComplete ? 'Complete' : 'Incomplete';
+        badgeEl.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${stats.isComplete ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`;
+      }
+      if (otpBox) otpBox.classList.add('hidden');
+
+      const modal = document.getElementById('doctorQuickActionModal');
+      if (modal) {
+        if (!modal.dataset.quickActionBound) {
+          modal.dataset.quickActionBound = '1';
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeDoctorQuickActionModal();
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+              closeDoctorQuickActionModal();
+            }
+          });
+        }
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeDoctorQuickActionModal() {
+      const modal = document.getElementById('doctorQuickActionModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function quickActionOpenDetail() {
+      if (!quickActionDocId) return;
+      openDoctorDetail(quickActionDocId);
+    }
+
+    function quickActionOpenRepository() {
+      if (!quickActionDocId) return;
+      window.location.href = '/doctor-detail?id=' + encodeURIComponent(quickActionDocId) + '&tab=repository';
+    }
+
+    function quickActionVerifyModal() {
+      const targetId = quickActionDocId;
+      closeDoctorQuickActionModal();
+      if (targetId) openDoctorDetailModal(targetId);
+    }
+
+    function quickActionOpenUpload() {
+      const targetId = quickActionDocId;
+      closeDoctorQuickActionModal();
+      if (!targetId) return;
+      selectedDoctorId = targetId;
+      openQuickUploadModal();
+    }
+
+    async function quickActionSendReminder(channel) {
+      const targetId = quickActionDocId;
+      closeDoctorQuickActionModal();
+      if (!targetId) return;
+      selectedDoctorId = targetId;
+      activeDoctorId = targetId;
+      await sendDoctorReminder(channel);
+    }
+
+    async function quickActionConsentInvite() {
+      if (!quickActionDocId || isGeneratingQuickActionInvite) return;
+      isGeneratingQuickActionInvite = true;
+      const btn = document.getElementById('btnQuickActionConsentInvite');
+      const originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60');
+      }
+      try {
+        const data = await generateDoctorConsentInvite(quickActionDocId);
+        quickActionLastInviteUrl = data.invite_url || '';
+        const otpBox = document.getElementById('quickActionOtpResult');
+        const otpCodeEl = document.getElementById('quickActionOtpCode');
+        const linkEl = document.getElementById('quickActionInviteLink');
+        if (otpCodeEl) otpCodeEl.innerText = data.otp_code || '-';
+        if (linkEl && data.invite_url) linkEl.href = data.invite_url;
+        if (otpBox) otpBox.classList.remove('hidden');
+        if (typeof showToast === 'function') showToast('Tautan khusus & Kode OTP TTD Kemenkes berhasil dibuat!', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal membuat tautan TTD Kemenkes.'), 'error');
+      } finally {
+        isGeneratingQuickActionInvite = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+          if (originalHtml) btn.innerHTML = originalHtml;
+        }
+      }
+    }
+
+    async function copyQuickActionInviteUrl() {
+      if (!quickActionLastInviteUrl) return;
+      try {
+        await navigator.clipboard?.writeText(quickActionLastInviteUrl);
+        if (typeof showToast === 'function') showToast('Tautan TTD berhasil disalin.', 'success');
+      } catch (_) {}
     }
 
     function refreshSelectedWorkspace() {
@@ -2189,7 +2451,7 @@
                 </td>
                 <td class="py-3 px-4 text-slate-600 text-xs">${escapeHtml(lastAct)}</td>
                 <td class="py-3 px-4 text-center">
-                  <button type="button" onclick="event.stopPropagation(); openDoctorDetail('${d.id}')" title="Detail Dokter" class="text-slate-400 hover:text-slate-700 font-extrabold text-base tracking-widest px-2 py-1 rounded hover:bg-slate-100 transition">&hellip;</button>
+                  <button type="button" onclick="event.stopPropagation(); openDoctorQuickActionModal('${d.id}')" aria-label="Aksi cepat ${escapeHtml(d.name)}" title="Aksi Cepat" class="text-slate-500 hover:text-[#0f766e] font-extrabold text-base tracking-widest px-2.5 py-1 rounded-lg hover:bg-teal-50 transition cursor-pointer">&hellip;</button>
                 </td>
               </tr>
             `;
@@ -2209,7 +2471,13 @@
                 </div>
                 <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
                   <span class="font-bold text-slate-800">${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP</span>
-                  <span class="text-emerald-700 font-bold">Detail &rarr;</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="event.stopPropagation(); openDoctorQuickActionModal('${d.id}')" aria-label="Aksi cepat ${escapeHtml(d.name)}" class="px-2.5 py-1 rounded-lg bg-teal-50 text-[#0f766e] border border-teal-200/80 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
+                      <span class="material-symbols-outlined text-xs">bolt</span>
+                      <span>Aksi</span>
+                    </button>
+                    <span class="text-emerald-700 font-bold">Detail &rarr;</span>
+                  </div>
                 </div>
               </div>
             `;
