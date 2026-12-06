@@ -1028,140 +1028,118 @@
     </x-slot:footer>
   </x-modal>
 
-  <!-- Modal Aksi Cepat Anggota POGI -->
-  <x-modal
+  <!-- Popover (Anchored Floating Popup) Aksi Cepat Anggota POGI -->
+  <div
     id="doctorQuickActionModal"
-    title="Aksi Cepat Anggota"
-    subtitle="-"
-    titleId="quickActionDoctorName"
-    subtitleId="quickActionDoctorMeta"
-    avatarText="DR"
-    avatarId="quickActionAvatar"
-    maxWidth="max-w-md"
-    closeAction="closeDoctorQuickActionModal()">
+    role="menu"
+    aria-label="Menu aksi cepat anggota"
+    class="hidden fixed z-[9995] w-[300px] sm:w-[324px] max-w-[calc(100vw-24px)] max-h-[min(480px,calc(100vh-24px))] flex flex-col rounded-2xl bg-white/98 backdrop-blur-md border border-slate-200/90 shadow-2xl shadow-slate-900/15 ring-1 ring-slate-900/5 overflow-hidden">
 
-    <div class="space-y-3">
-      <div id="quickActionStatusStrip" class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Capaian SKP Saat Ini</span>
-          <span id="quickActionSkpSummary" class="font-black text-slate-900 tabular-nums">0 / 160 SKP</span>
-        </div>
-        <span id="quickActionStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border">Incomplete</span>
-      </div>
-
-      <div id="quickActionOtpResult" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-extrabold text-emerald-900">Tautan &amp; OTP TTD Kemenkes Siap</span>
-          <span id="quickActionOtpCode" class="px-2 py-0.5 rounded-lg bg-white border border-emerald-300 font-mono font-black text-emerald-800 tracking-widest">-</span>
-        </div>
-        <div class="flex items-center gap-2 pt-0.5">
-          <a id="quickActionInviteLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#0f766e] hover:underline truncate flex-1">Buka Tautan TTD</a>
-          <button type="button" onclick="copyQuickActionInviteUrl()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 text-[10px] font-extrabold hover:bg-emerald-100 cursor-pointer shrink-0">Salin Link</button>
+    <!-- Compact Popover Header -->
+    <div class="px-3.5 py-2.5 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between gap-2.5 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="quickActionAvatar" class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#16b3ac] to-[#0f766e] text-white text-xs font-extrabold flex items-center justify-center shrink-0">DR</div>
+        <div class="min-w-0">
+          <div id="quickActionDoctorName" class="text-xs font-extrabold text-slate-900 truncate">-</div>
+          <div class="text-[10px] text-slate-500 flex items-center gap-1.5 truncate">
+            <span id="quickActionDoctorMeta" class="truncate">-</span>
+            <span>&bull;</span>
+            <span id="quickActionSkpSummary" class="font-mono font-bold text-slate-700 shrink-0">0 / 160 SKP</span>
+          </div>
         </div>
       </div>
+      <span id="quickActionStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0">Incomplete</span>
+    </div>
 
-      <div class="grid grid-cols-1 gap-2">
-        <button type="button" onclick="quickActionOpenDetail()" class="w-full p-3 rounded-2xl bg-white hover:bg-teal-50/60 border border-slate-200/90 hover:border-[#16b3ac] transition flex items-center justify-between gap-3 text-left cursor-pointer">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-teal-50 text-[#0f766e] flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg">badge</span>
-            </span>
-            <div class="min-w-0">
-              <div class="font-extrabold text-slate-900 text-xs">Buka Halaman Detail &amp; Portofolio</div>
-              <div class="text-[11px] text-slate-500 truncate">Lihat logbook, proyeksi 5 tahun, dan dokumen</div>
-            </div>
-          </div>
-          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
-        </button>
-
-        <button type="button" onclick="quickActionVerifyModal()" class="w-full p-3 rounded-2xl bg-white hover:bg-sky-50/60 border border-slate-200/90 hover:border-sky-300 transition flex items-center justify-between gap-3 text-left cursor-pointer">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg">fact_check</span>
-            </span>
-            <div class="min-w-0">
-              <div class="font-extrabold text-slate-900 text-xs">Ringkasan &amp; Verifikasi SKP Cepat</div>
-              <div class="text-[11px] text-slate-500 truncate">Cek 3 ranah KMK 1111/2026 &amp; sahkan berkas</div>
-            </div>
-          </div>
-          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
-        </button>
-
-        <button type="button" onclick="quickActionSendReminder('wa')" class="w-full p-3 rounded-2xl bg-white hover:bg-emerald-50/60 border border-slate-200/90 hover:border-emerald-300 transition flex items-center justify-between gap-3 text-left cursor-pointer">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg">chat</span>
-            </span>
-            <div class="min-w-0">
-              <div class="font-extrabold text-slate-900 text-xs">Kirim WhatsApp Pengingat SKP</div>
-              <div class="text-[11px] text-slate-500 truncate">Catat tindak lanjut &amp; buka WhatsApp anggota</div>
-            </div>
-          </div>
-          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">open_in_new</span>
-        </button>
-
-        @if($canSendConsentInvite)
-        <button type="button" id="btnQuickActionConsentInvite" data-rbac="btn.doctors.consent_invite" onclick="quickActionConsentInvite()" class="w-full p-3 rounded-2xl bg-white hover:bg-amber-50/60 border border-slate-200/90 hover:border-amber-300 transition flex items-center justify-between gap-3 text-left rbac-write rbac-operational cursor-pointer">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg">verified_user</span>
-            </span>
-            <div class="min-w-0">
-              <div class="font-extrabold text-slate-900 text-xs">Buat Tautan &amp; OTP TTD Kemenkes</div>
-              <div class="text-[11px] text-slate-500 truncate">Generate tautan persetujuan &amp; kode OTP 6 digit</div>
-            </div>
-          </div>
-          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
-        </button>
-        @endif
-
-        @if($canUploadWorkspaceDoc)
-        <button type="button" data-rbac="btn.doctor_detail.upload_doc" onclick="quickActionOpenUpload()" class="w-full p-3 rounded-2xl bg-white hover:bg-teal-50/60 border border-slate-200/90 hover:border-teal-300 transition flex items-center justify-between gap-3 text-left rbac-write rbac-operational cursor-pointer">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-teal-50 text-[#0f766e] flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg">upload_file</span>
-            </span>
-            <div class="min-w-0">
-              <div class="font-extrabold text-slate-900 text-xs">Unggah Bukti SKP Cepat</div>
-              <div class="text-[11px] text-slate-500 truncate">Input sertifikat/logbook Google Drive dokter ini</div>
-            </div>
-          </div>
-          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
-        </button>
-        @endif
-
-        <button type="button" onclick="quickActionOpenRepository()" class="w-full p-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-slate-300 transition flex items-center justify-between gap-3 text-left cursor-pointer">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg">folder_open</span>
-            </span>
-            <div class="min-w-0">
-              <div class="font-extrabold text-slate-900 text-xs">Lihat Repositori Dokumen Cloud</div>
-              <div class="text-[11px] text-slate-500 truncate">Tinjau atau ubah status dokumen bukti SKP</div>
-            </div>
-          </div>
-          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
-        </button>
-
-        <button type="button" onclick="quickActionSendReminder('email')" class="w-full p-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-slate-300 transition flex items-center justify-between gap-3 text-left cursor-pointer">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg">mail</span>
-            </span>
-            <div class="min-w-0">
-              <div class="font-extrabold text-slate-900 text-xs">Kirim Email Pengingat SKP</div>
-              <div class="text-[11px] text-slate-500 truncate">Jadwalkan notifikasi pengingat lewat email</div>
-            </div>
-          </div>
-          <span class="material-symbols-outlined text-slate-400 text-base shrink-0">chevron_right</span>
-        </button>
+    <!-- OTP Result Strip (Shown inline inside popover after generating invite) -->
+    <div id="quickActionOtpResult" class="hidden mx-2.5 mt-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold text-emerald-900">Tautan &amp; OTP TTD Siap</span>
+        <span id="quickActionOtpCode" class="px-2 py-0.5 rounded-md bg-white border border-emerald-300 font-mono text-[11px] font-black text-emerald-800 tracking-widest">-</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="quickActionInviteLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#0f766e] hover:underline truncate flex-1">Buka Tautan TTD</a>
+        <button type="button" onclick="copyQuickActionInviteUrl()" class="px-2 py-0.5 rounded-md bg-white border border-emerald-200 text-emerald-800 text-[10px] font-extrabold hover:bg-emerald-100 cursor-pointer shrink-0">Salin Link</button>
       </div>
     </div>
 
-    <x-slot:footer>
-      <button type="button" onclick="closeDoctorQuickActionModal()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">Tutup</button>
-    </x-slot:footer>
-  </x-modal>
+    <!-- Scrollable Popover Action Items -->
+    <div class="p-1.5 space-y-0.5 overflow-y-auto text-xs">
+      <button type="button" role="menuitem" onclick="quickActionOpenDetail()" class="w-full px-2.5 py-2 rounded-xl hover:bg-teal-50/75 text-slate-800 hover:text-[#0f766e] transition flex items-center gap-2.5 text-left cursor-pointer">
+        <span class="w-7 h-7 rounded-lg bg-teal-50 text-[#0f766e] flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base">badge</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="font-bold text-xs leading-tight">Detail &amp; Portofolio Lengkap</div>
+          <div class="text-[10px] text-slate-500 truncate">Logbook, proyeksi 5 tahun, &amp; dokumen</div>
+        </div>
+      </button>
+
+      <button type="button" role="menuitem" onclick="quickActionVerifyModal()" class="w-full px-2.5 py-2 rounded-xl hover:bg-sky-50/75 text-slate-800 hover:text-sky-800 transition flex items-center gap-2.5 text-left cursor-pointer">
+        <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base">fact_check</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="font-bold text-xs leading-tight">Ringkasan &amp; Verifikasi SKP</div>
+          <div class="text-[10px] text-slate-500 truncate">Cek 3 ranah &amp; sahkan berkas cepat</div>
+        </div>
+      </button>
+
+      <button type="button" role="menuitem" onclick="quickActionSendReminder('wa')" class="w-full px-2.5 py-2 rounded-xl hover:bg-emerald-50/75 text-slate-800 hover:text-emerald-800 transition flex items-center gap-2.5 text-left cursor-pointer">
+        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base">chat</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="font-bold text-xs leading-tight">Kirim WhatsApp Pengingat</div>
+          <div class="text-[10px] text-slate-500 truncate">Catat tindak lanjut &amp; buka WhatsApp</div>
+        </div>
+      </button>
+
+      @if($canSendConsentInvite)
+      <button type="button" role="menuitem" id="btnQuickActionConsentInvite" data-rbac="btn.doctors.consent_invite" onclick="quickActionConsentInvite()" class="w-full px-2.5 py-2 rounded-xl hover:bg-amber-50/75 text-slate-800 hover:text-amber-900 transition flex items-center gap-2.5 text-left rbac-write rbac-operational cursor-pointer">
+        <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base">verified_user</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="font-bold text-xs leading-tight">Buat Tautan &amp; OTP TTD Kemenkes</div>
+          <div class="text-[10px] text-slate-500 truncate">Tautan persetujuan &amp; OTP 6 digit</div>
+        </div>
+      </button>
+      @endif
+
+      @if($canUploadWorkspaceDoc)
+      <button type="button" role="menuitem" data-rbac="btn.doctor_detail.upload_doc" onclick="quickActionOpenUpload()" class="w-full px-2.5 py-2 rounded-xl hover:bg-teal-50/75 text-slate-800 hover:text-[#0f766e] transition flex items-center gap-2.5 text-left rbac-write rbac-operational cursor-pointer">
+        <span class="w-7 h-7 rounded-lg bg-teal-50 text-[#0f766e] flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base">upload_file</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="font-bold text-xs leading-tight">Unggah Bukti SKP Cepat</div>
+          <div class="text-[10px] text-slate-500 truncate">Tambah sertifikat / Google Drive</div>
+        </div>
+      </button>
+      @endif
+
+      <button type="button" role="menuitem" onclick="quickActionOpenRepository()" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-100/90 text-slate-800 transition flex items-center gap-2.5 text-left cursor-pointer">
+        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base">folder_open</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="font-bold text-xs leading-tight">Repositori Dokumen Cloud</div>
+          <div class="text-[10px] text-slate-500 truncate">Tinjau &amp; ubah status dokumen</div>
+        </div>
+      </button>
+
+      <button type="button" role="menuitem" onclick="quickActionSendReminder('email')" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-100/90 text-slate-800 transition flex items-center gap-2.5 text-left cursor-pointer">
+        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base">mail</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="font-bold text-xs leading-tight">Kirim Email Pengingat SKP</div>
+          <div class="text-[10px] text-slate-500 truncate">Notifikasi resmi via email</div>
+        </div>
+      </button>
+    </div>
+  </div>
 
   @if($canAssignPic)
   <!-- Modal Alihkan PIC Dokter dari Workspace -->
@@ -3265,13 +3243,60 @@
     }
 
     let quickActionDocId = null;
+    let quickActionAnchorEl = null;
     let quickActionLastInviteUrl = '';
     let isGeneratingQuickActionInvite = false;
 
-    function openDoctorQuickActionModal(docId) {
+    function positionDoctorQuickActionPopover() {
+      const pop = document.getElementById('doctorQuickActionModal');
+      if (!pop || pop.classList.contains('hidden')) return;
+      const margin = 12;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const popW = pop.offsetWidth || Math.min(324, vw - margin * 2);
+      const popH = pop.offsetHeight || 360;
+
+      if (!quickActionAnchorEl || !document.body.contains(quickActionAnchorEl)) {
+        pop.style.left = Math.max(margin, Math.round((vw - popW) / 2)) + 'px';
+        pop.style.top = Math.max(margin, Math.round((vh - popH) / 2)) + 'px';
+        return;
+      }
+
+      const rect = quickActionAnchorEl.getBoundingClientRect();
+      // Right-align popover with anchor button, clamped inside viewport
+      let left = rect.right - popW;
+      if (left < margin) left = margin;
+      if (left + popW > vw - margin) left = Math.max(margin, vw - popW - margin);
+
+      // Place below anchor if enough room; otherwise flip above anchor
+      let top = rect.bottom + 6;
+      if (top + popH > vh - margin) {
+        const aboveTop = rect.top - popH - 6;
+        if (aboveTop >= margin) {
+          top = aboveTop;
+        } else {
+          top = Math.max(margin, vh - popH - margin);
+        }
+      }
+
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.top = Math.round(top) + 'px';
+    }
+
+    function openDoctorQuickActionModal(docId, triggerEl = null) {
+      const pop = document.getElementById('doctorQuickActionModal');
+      if (!pop) return;
+
+      // Toggle off when clicking the exact same button again
+      if (!pop.classList.contains('hidden') && quickActionDocId === docId && (!triggerEl || quickActionAnchorEl === triggerEl)) {
+        closeDoctorQuickActionModal();
+        return;
+      }
+
       const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === docId);
       if (!doc) return;
       quickActionDocId = doc.id;
+      quickActionAnchorEl = triggerEl || null;
       quickActionLastInviteUrl = '';
 
       const stats = calculateDoctorStats(doc);
@@ -3289,30 +3314,39 @@
       if (skpEl) skpEl.innerText = `${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP`;
       if (badgeEl) {
         badgeEl.innerText = stats.isComplete ? 'Complete' : 'Incomplete';
-        badgeEl.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${stats.isComplete ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`;
+        badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${stats.isComplete ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`;
       }
       if (otpBox) otpBox.classList.add('hidden');
 
-      const modal = document.getElementById('doctorQuickActionModal');
-      if (modal) {
-        if (!modal.dataset.quickActionBound) {
-          modal.dataset.quickActionBound = '1';
-          modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeDoctorQuickActionModal();
-          });
-          document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-              closeDoctorQuickActionModal();
-            }
-          });
-        }
-        modal.classList.remove('hidden');
+      if (!pop.dataset.quickActionBound) {
+        pop.dataset.quickActionBound = '1';
+        document.addEventListener('click', (e) => {
+          if (pop.classList.contains('hidden')) return;
+          if (pop.contains(e.target)) return;
+          if (quickActionAnchorEl && quickActionAnchorEl.contains(e.target)) return;
+          closeDoctorQuickActionModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !pop.classList.contains('hidden')) {
+            closeDoctorQuickActionModal();
+          }
+        });
+        window.addEventListener('resize', positionDoctorQuickActionPopover);
+        window.addEventListener('scroll', (e) => {
+          if (pop.classList.contains('hidden')) return;
+          if (e && e.target && e.target !== document && pop.contains(e.target)) return;
+          closeDoctorQuickActionModal();
+        }, true);
       }
+
+      pop.classList.remove('hidden');
+      positionDoctorQuickActionPopover();
     }
 
     function closeDoctorQuickActionModal() {
-      const modal = document.getElementById('doctorQuickActionModal');
-      if (modal) modal.classList.add('hidden');
+      const pop = document.getElementById('doctorQuickActionModal');
+      if (pop) pop.classList.add('hidden');
+      quickActionAnchorEl = null;
     }
 
     function quickActionOpenDetail() {
@@ -3366,6 +3400,7 @@
         if (otpCodeEl) otpCodeEl.innerText = data.otp_code || '-';
         if (linkEl && data.invite_url) linkEl.href = data.invite_url;
         if (otpBox) otpBox.classList.remove('hidden');
+        positionDoctorQuickActionPopover();
         if (typeof showToast === 'function') showToast('Tautan khusus & Kode OTP TTD Kemenkes berhasil dibuat!', 'success');
       } catch (err) {
         if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal membuat tautan TTD Kemenkes.'), 'error');
@@ -3505,7 +3540,7 @@
                 </td>
                 <td class="py-3 px-4 text-slate-600 text-xs">${escapeHtml(lastAct)}</td>
                 <td class="py-3 px-4 text-center">
-                  <button type="button" onclick="event.stopPropagation(); openDoctorQuickActionModal('${d.id}')" aria-label="Aksi cepat ${escapeHtml(d.name)}" title="Aksi Cepat" class="text-slate-500 hover:text-[#0f766e] font-extrabold text-base tracking-widest px-2.5 py-1 rounded-lg hover:bg-teal-50 transition cursor-pointer">&hellip;</button>
+                  <button type="button" onclick="event.stopPropagation(); openDoctorQuickActionModal('${d.id}', this)" aria-label="Aksi cepat ${escapeHtml(d.name)}" title="Aksi Cepat" class="text-slate-500 hover:text-[#0f766e] font-extrabold text-base tracking-widest px-2.5 py-1 rounded-lg hover:bg-teal-50 transition cursor-pointer">&hellip;</button>
                 </td>
               </tr>
             `;
@@ -3526,7 +3561,7 @@
                 <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
                   <span class="font-bold text-slate-800">${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP</span>
                   <div class="flex items-center gap-2">
-                    <button type="button" onclick="event.stopPropagation(); openDoctorQuickActionModal('${d.id}')" aria-label="Aksi cepat ${escapeHtml(d.name)}" class="px-2.5 py-1 rounded-lg bg-teal-50 text-[#0f766e] border border-teal-200/80 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
+                    <button type="button" onclick="event.stopPropagation(); openDoctorQuickActionModal('${d.id}', this)" aria-label="Aksi cepat ${escapeHtml(d.name)}" class="px-2.5 py-1 rounded-lg bg-teal-50 text-[#0f766e] border border-teal-200/80 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
                       <span class="material-symbols-outlined text-xs">bolt</span>
                       <span>Aksi</span>
                     </button>
