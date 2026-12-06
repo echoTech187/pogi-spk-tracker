@@ -352,7 +352,6 @@
                     <div class="flex items-center gap-2 min-w-0 flex-wrap">
                       <h2 id="wsDoctorName" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight break-words min-w-0">-</h2>
                       <span id="wsStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap shrink-0">-</span>
-                      <span id="wsHeaderConsentBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-600 border-slate-200 whitespace-nowrap shrink-0">Memuat TTD...</span>
                     </div>
                     <div class="flex items-center gap-1.5 min-w-0 mt-1 text-[11px] text-slate-600 font-medium flex-wrap">
                       <span id="wsPogiId" class="font-mono font-bold text-slate-700 shrink-0">#POGI</span>
@@ -386,10 +385,6 @@
                       <span id="wsHeaderBatchVerifyLabel">Verifikasi Pending</span>
                     </button>
                   @endif
-                  <button type="button" id="wsHeaderConsentPreviewBtn" onclick="openWsConsentPreviewModal()" title="Pratinjau PDF Surat Akses Kemenkes" class="hidden h-9 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0">
-                    <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
-                    <span>TTD PDF</span>
-                  </button>
                   <button type="button" onclick="exportSingleSelectedDoctorPdf()" title="Unduh Laporan PDF Anggota Ini" class="w-9 h-9 rounded-xl bg-white/90 hover:bg-white text-[#0f766e] border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Unduh PDF Anggota">
                     <span class="material-symbols-outlined text-base">download</span>
                   </button>
@@ -450,173 +445,170 @@
               </button>
             </div>
 
-            <!-- TAB 1: WORKSTATION EKSEKUSI TERORGANISIR (COMPACT 2-COLUMN AT MD+) -->
-            <div id="wsTab-summary">
-              <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <!-- TAB 1: WORKSTATION EKSEKUSI TERORGANISIR (SPACIOUS FULL-WIDTH STACKED SECTIONS) -->
+            <div id="wsTab-summary" class="space-y-4">
 
-                <!-- KOLOM KIRI (7/12): LANGKAH 1+2 (BERKAS & SKP) + LANGKAH 4 (SIP) -->
-                <div class="md:col-span-7 space-y-4">
-
-                  <!-- LANGKAH 1 & 2: BERKAS MASUK, TTD AKSES & CAPAIAN 3 RANAH -->
-                  <div id="wsCardStep1" class="ws-subcard p-4 space-y-3">
-                    <div id="wsCardStep2" class="space-y-3">
-                      <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <div class="flex items-center gap-2 min-w-0">
-                          <span class="w-5 h-5 rounded-full bg-teal-100 text-[#0f766e] text-[10px] font-black flex items-center justify-center shrink-0">1</span>
-                          <h3 class="text-xs font-extrabold text-slate-900">Berkas Masuk, Izin Akses &amp; Capaian SKP</h3>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                          <span id="wsInlinePendingBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">0 Berkas</span>
-                          <span id="wsStep2StatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">-</span>
-                        </div>
-                      </div>
-
-                      <div id="wsStep1ConsentQuickStrip" class="ws-soft-well px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
-                        <span class="text-slate-600">TTD Akses Kemenkes: <strong id="wsStep1ConsentStatusText" class="text-slate-800">-</strong></span>
-                        <button type="button" id="wsStep1ConsentQuickBtn" onclick="openWsConsentPreviewModal()" class="hidden text-[#0f766e] hover:underline font-bold cursor-pointer shrink-0">Tinjau PDF &rarr;</button>
-                      </div>
-
-                      <div id="wsInlinePendingEmpty" class="ws-soft-well px-3 py-2 text-[11px] text-slate-600 flex items-center justify-between gap-2">
-                        <span>Tidak ada berkas baru menunggu verifikasi.</span>
-                        <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#0f766e] font-bold hover:underline cursor-pointer shrink-0">Semua Berkas &rarr;</button>
-                      </div>
-
-                      <div id="wsInlinePendingBox" class="hidden space-y-2">
-                        <div id="wsInlinePendingList" class="space-y-2 max-h-48 overflow-y-auto pr-0.5"></div>
-                      </div>
-
-                      <div id="wsStep2DomainPills" class="grid grid-cols-3 gap-2 text-[10px]"></div>
-
-                      <div class="p-2.5 rounded-xl bg-teal-50/55 border border-teal-200/70 text-[11px] space-y-1">
-                        <div id="wsStep2DeficitTitle" class="font-bold text-slate-900">-</div>
-                        <div id="wsStep2DeficitDetail" class="text-slate-600 leading-relaxed">-</div>
-                        <div class="text-[11px] text-slate-500 pt-0.5">Cek SATUSEHAT terakhir: <strong id="wsStep2KemenkesTime" class="text-slate-700">-</strong></div>
-                      </div>
-
-                      <div class="flex items-center gap-2 flex-wrap pt-1">
-                        <button type="button" onclick="trackAndOpenKemenkesForSelected()" class="flex-1 min-w-[140px] h-8 px-3 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                          <span class="material-symbols-outlined text-sm">health_and_safety</span>
-                          <span>Buka SATUSEHAT</span>
-                        </button>
-                        @if($canUploadWorkspaceDoc)
-                        <button type="button" data-rbac="btn.doctor_detail.upload_doc" onclick="openQuickUploadModal()" class="h-8 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 text-[11px] font-bold transition inline-flex items-center gap-1.5 cursor-pointer rbac-write">
-                          <span class="material-symbols-outlined text-sm text-[#0f766e]">upload_file</span>
-                          <span>Unggah Bukti</span>
-                        </button>
-                        @endif
-                        <button type="button" onclick="switchWorkspaceTab('detector')" class="h-8 px-2.5 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold transition cursor-pointer">Cek Kosong</button>
-                      </div>
+              <!-- BAGIAN 1: LANGKAH 1 & 2 — BERKAS MASUK, IZIN AKSES & TARGET 3 RANAH -->
+              <div id="wsCardStep1" class="ws-subcard p-4 sm:p-5 space-y-3.5">
+                <div id="wsCardStep2" class="space-y-3.5">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-5 h-5 rounded-full bg-teal-100 text-[#0f766e] text-[10px] font-black flex items-center justify-center shrink-0">1</span>
+                      <h3 class="text-xs font-extrabold text-slate-900">Berkas SKP, Izin Akses Kemenkes &amp; Capaian 3 Ranah</h3>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span id="wsInlinePendingBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">0 Berkas</span>
+                      <span id="wsStep2StatusPill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">-</span>
                     </div>
                   </div>
 
-                  <!-- LANGKAH 4: STATUS & REKOMENDASI SIP -->
-                  <div id="wsCardStep4" class="ws-subcard p-4 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-black flex items-center justify-center shrink-0">4</span>
-                        <h3 class="text-xs font-extrabold text-slate-900 truncate">Status SIP &amp; Pengelola</h3>
+                  <!-- Baris 2-Kolom Lapang: Status TTD Akses vs Berkas Pending -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+                    <div id="wsStep1ConsentQuickStrip" class="ws-soft-well px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-[10px] font-semibold text-slate-500">TTD Akses Kemenkes</div>
+                        <strong id="wsStep1ConsentStatusText" class="text-slate-800 block truncate">-</strong>
                       </div>
-                      <span id="wsStep4SipBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0">-</span>
+                      <button type="button" id="wsStep1ConsentQuickBtn" onclick="openWsConsentPreviewModal()" class="hidden px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#0f766e] hover:bg-teal-50 font-bold cursor-pointer shrink-0">Tinjau PDF</button>
                     </div>
 
-                    <div class="ws-soft-well p-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
-                      <div>
-                        <span class="text-[10px] text-slate-500 block">Nomor SIP</span>
-                        <span id="wsCardSip" class="font-mono font-bold text-slate-900">-</span>
+                    <div id="wsInlinePendingEmpty" class="ws-soft-well px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-[10px] font-semibold text-slate-500">Verifikasi Berkas Masuk</div>
+                        <span class="text-slate-700 font-semibold block truncate">Tidak ada berkas baru menunggu</span>
                       </div>
-                      <div>
-                        <span class="text-[10px] text-slate-500 block">Berlaku Hingga</span>
-                        <span id="wsCardSipExp" class="font-mono font-semibold text-slate-800">-</span>
-                      </div>
-                      <div>
-                        <span class="text-[10px] text-slate-500 block">Pengajuan SIP</span>
-                        <span id="wsStep4SipStage" class="font-bold text-[#0f766e]">Belum ada</span>
-                      </div>
-                      <div>
-                        <span class="text-[10px] text-slate-500 block">Pengelola (PIC)</span>
-                        <strong id="wsCardPicName" class="font-bold text-slate-800">-</strong>
-                      </div>
-                    </div>
-
-                    <div class="flex items-center justify-end text-[11px]">
-                      <a href="{{ url('/sip') }}" class="text-[#0f766e] hover:underline font-bold">Kelola Pengajuan SIP &rarr;</a>
+                      <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#0f766e] font-bold hover:underline cursor-pointer shrink-0">Semua Berkas &rarr;</button>
                     </div>
                   </div>
 
+                  <div id="wsInlinePendingBox" class="hidden space-y-2">
+                    <div id="wsInlinePendingList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+                  </div>
+
+                  <!-- Target 3 Ranah KMK 1111 -->
+                  <div id="wsStep2DomainPills" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]"></div>
+
+                  <!-- Ringkasan Kekurangan & Aksi SATUSEHAT -->
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2.5 border-t border-slate-200/70">
+                    <div class="text-[11px] space-y-0.5 min-w-0">
+                      <div id="wsStep2DeficitTitle" class="font-bold text-slate-900">-</div>
+                      <div id="wsStep2DeficitDetail" class="text-slate-600 leading-relaxed">-</div>
+                      <div class="text-slate-500">Cek SATUSEHAT terakhir: <strong id="wsStep2KemenkesTime" class="text-slate-700">-</strong></div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap shrink-0">
+                      <button type="button" onclick="trackAndOpenKemenkesForSelected()" class="h-8 px-3 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-sm">health_and_safety</span>
+                        <span>Buka SATUSEHAT</span>
+                      </button>
+                      @if($canUploadWorkspaceDoc)
+                      <button type="button" data-rbac="btn.doctor_detail.upload_doc" onclick="openQuickUploadModal()" class="h-8 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 text-[11px] font-bold transition inline-flex items-center gap-1.5 cursor-pointer rbac-write">
+                        <span class="material-symbols-outlined text-sm text-[#0f766e]">upload_file</span>
+                        <span>Unggah Bukti</span>
+                      </button>
+                      @endif
+                      <button type="button" onclick="switchWorkspaceTab('detector')" class="h-8 px-3 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold transition cursor-pointer">Cek Berkas Kosong</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BAGIAN 2: LANGKAH 3 — HUBUNGI & KIRIM PENGINGAT DOKTER (FULL WIDTH) -->
+              <div id="wsCardStep3" class="ws-subcard p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center shrink-0">3</span>
+                    <h3 class="text-xs font-extrabold text-slate-900">Hubungi &amp; Kirim Pengingat ke Dokter</h3>
+                  </div>
+                  <div class="flex items-center gap-2.5 flex-wrap text-[11px] text-slate-600">
+                    <span class="inline-flex items-center gap-1 font-mono font-bold text-slate-800"><span class="material-symbols-outlined text-sm text-[#0f766e]">call</span><span id="wsCardPhone">-</span></span>
+                    <span class="text-slate-300">&bull;</span>
+                    <span class="inline-flex items-center gap-1 truncate max-w-[200px]"><span class="material-symbols-outlined text-sm text-slate-500">mail</span><span id="wsCardEmail" class="truncate">-</span></span>
+                    <span id="wsStep3LastFollowup" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-600 border border-slate-200/70 whitespace-nowrap">-</span>
+                  </div>
                 </div>
 
-                <!-- KOLOM KANAN (5/12): LANGKAH 3 (KOMUNIKASI) & FEED RINGKAS -->
-                <div class="md:col-span-5 space-y-4">
+                <textarea id="wsQuickWaMessage" rows="3" aria-label="Pesan pengingat untuk dokter" class="w-full p-3 rounded-xl bg-white border border-slate-200/90 text-xs text-slate-800 leading-relaxed focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/20 resize-y"></textarea>
 
-                  <!-- LANGKAH 3: PENGIRIMAN PENGINGAT KE DOKTER -->
-                  <div id="wsCardStep3" class="ws-subcard p-4 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center shrink-0">3</span>
-                        <h3 class="text-xs font-extrabold text-slate-900 truncate">Hubungi &amp; Pengingat</h3>
-                      </div>
-                      <span id="wsStep3LastFollowup" class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-600 border border-slate-200/70 whitespace-nowrap shrink-0">-</span>
+                <div id="wsInviteOtpPill" class="hidden px-3 py-2 rounded-xl bg-teal-50 border border-teal-200/80 text-[11px] font-semibold text-teal-900 flex items-center justify-between gap-2">
+                  <span>Tautan WA tersalin &bull; Kode OTP:</span>
+                  <code id="wsInviteOtpCode" class="font-mono text-xs font-extrabold tracking-wider text-slate-900">------</code>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                  @if($canSendReminder)
+                    <button type="button" data-rbac="btn.doctors.send_reminder" onclick="sendCustomDoctorFollowUp('wa')" class="h-8 px-4 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-bold transition inline-flex items-center gap-1.5 cursor-pointer rbac-operational">
+                      <span class="material-symbols-outlined text-sm">send</span>
+                      <span>Kirim &amp; Catat Pengingat</span>
+                    </button>
+                    <button type="button" data-rbac="btn.doctors.send_reminder" onclick="openDirectWhatsAppChat()" class="h-8 px-3.5 rounded-xl bg-white hover:bg-teal-50/70 text-[#0f766e] border border-teal-200/90 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer rbac-operational">
+                      <span>Buka WhatsApp &rarr;</span>
+                    </button>
+                  @else
+                    <div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-500">
+                      Mode Hanya-Lihat (Pengingat dikirim oleh Admin POGI)
                     </div>
+                  @endif
+                  @if($canSendConsentInvite)
+                    <button type="button" data-rbac="btn.doctors.consent_invite" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="sm:ml-auto h-8 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90 text-[11px] font-bold transition inline-flex items-center gap-1.5 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken & OTP untuk TTD Surat Akses Kemenkes">
+                      <span class="material-symbols-outlined text-sm text-[#0f766e]">draw</span>
+                      <span>Buat Tautan &amp; OTP TTD Kemenkes</span>
+                    </button>
+                  @endif
+                </div>
+              </div>
 
-                    <div class="ws-soft-well px-3 py-2 space-y-1 text-[11px] text-slate-600">
-                      <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="material-symbols-outlined text-sm text-[#0f766e] shrink-0">call</span>
-                        <span id="wsCardPhone" class="font-mono font-bold text-slate-800 truncate">-</span>
-                      </div>
-                      <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="material-symbols-outlined text-sm text-slate-500 shrink-0">mail</span>
-                        <span id="wsCardEmail" class="text-[11px] text-slate-600 truncate">-</span>
-                      </div>
+              <!-- BAGIAN 3: LANGKAH 4 (STATUS SIP) & RIWAYAT AKTIVITAS (2 KOLOM LEGA) -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+
+                <!-- STATUS & REKOMENDASI SIP -->
+                <div id="wsCardStep4" class="ws-subcard p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-black flex items-center justify-center shrink-0">4</span>
+                      <h3 class="text-xs font-extrabold text-slate-900">Status SIP &amp; Pengelola</h3>
                     </div>
+                    <span id="wsStep4SipBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0">-</span>
+                  </div>
 
-                    <textarea id="wsQuickWaMessage" rows="4" aria-label="Pesan pengingat untuk dokter" class="w-full p-2.5 rounded-xl bg-white border border-slate-200/90 text-xs text-slate-800 leading-relaxed focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/20 resize-y"></textarea>
-
-                    <div class="space-y-2 pt-1">
-                      <div id="wsInviteOtpPill" class="hidden px-3 py-2 rounded-xl bg-teal-50 border border-teal-200/80 text-[11px] font-semibold text-teal-900 flex items-center justify-between gap-2">
-                        <span>Tautan tersalin &bull; OTP:</span>
-                        <code id="wsInviteOtpCode" class="font-mono text-xs font-extrabold tracking-wider text-slate-900">------</code>
-                      </div>
-                      <div class="grid grid-cols-2 gap-2">
-                        @if($canSendReminder)
-                          <button type="button" data-rbac="btn.doctors.send_reminder" onclick="sendCustomDoctorFollowUp('wa')" class="w-full h-8 px-2.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-bold transition inline-flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                            <span class="material-symbols-outlined text-sm">send</span>
-                            <span>Kirim</span>
-                          </button>
-                          <button type="button" data-rbac="btn.doctors.send_reminder" onclick="openDirectWhatsAppChat()" class="w-full h-8 px-2.5 rounded-xl bg-white hover:bg-teal-50/70 text-[#0f766e] border border-teal-200/90 text-[11px] font-bold transition inline-flex items-center justify-center gap-1 cursor-pointer rbac-operational">
-                            <span>WhatsApp &rarr;</span>
-                          </button>
-                        @else
-                          <div class="col-span-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-500 text-center">
-                            Mode Hanya-Lihat
-                          </div>
-                        @endif
-                      </div>
-                      @if($canSendConsentInvite)
-                        <button type="button" data-rbac="btn.doctors.consent_invite" id="wsBtnSendConsentInvite" onclick="sendConsentInviteFromWorkspace()" class="w-full h-8 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90 text-[11px] font-bold transition inline-flex items-center justify-center gap-1.5 rbac-operational cursor-pointer" title="Buat tautan khusus bertoken & OTP untuk TTD Surat Akses Kemenkes">
-                          <span class="material-symbols-outlined text-sm text-[#0f766e]">draw</span>
-                          <span>Buat Tautan &amp; OTP TTD</span>
-                        </button>
-                      @endif
+                  <div class="ws-soft-well p-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
+                    <div>
+                      <span class="text-[10px] text-slate-500 block">Nomor SIP</span>
+                      <span id="wsCardSip" class="font-mono font-bold text-slate-900">-</span>
+                    </div>
+                    <div>
+                      <span class="text-[10px] text-slate-500 block">Berlaku Hingga</span>
+                      <span id="wsCardSipExp" class="font-mono font-semibold text-slate-800">-</span>
+                    </div>
+                    <div>
+                      <span class="text-[10px] text-slate-500 block">Pengajuan SIP</span>
+                      <span id="wsStep4SipStage" class="font-bold text-[#0f766e]">Belum ada</span>
+                    </div>
+                    <div>
+                      <span class="text-[10px] text-slate-500 block">Pengelola (PIC)</span>
+                      <strong id="wsCardPicName" class="font-bold text-slate-800">-</strong>
                     </div>
                   </div>
 
-                  <!-- RINGKASAN AKTIVITAS & KEGIATAN (TABBED COMPACT CARD) -->
-                  <div class="ws-subcard p-4 space-y-2.5 text-xs">
-                    <div class="flex items-center justify-between gap-2">
-                      <div class="inline-flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 text-[11px]">
-                        <button type="button" id="wsFeedTabBtn-logs" onclick="switchWsMiniFeed('logs')" class="px-2 py-1 rounded-md bg-white text-slate-900 font-bold shadow-2xs cursor-pointer">Riwayat Aksi</button>
-                        <button type="button" id="wsFeedTabBtn-events" onclick="switchWsMiniFeed('events')" class="px-2 py-1 rounded-md text-slate-600 font-semibold cursor-pointer">Kegiatan SKP</button>
-                      </div>
-                      <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[11px] text-[#0f766e] font-bold hover:underline cursor-pointer">Semua &rarr;</button>
-                    </div>
-                    <div id="wsAdminLogsList" class="space-y-1.5 text-[11px] max-h-52 overflow-y-auto pr-0.5">
-                      <div class="text-slate-500 py-3 text-center">Memuat riwayat tindakan...</div>
-                    </div>
-                    <div id="wsMiniTimeline" class="hidden space-y-1.5 text-[11px] max-h-52 overflow-y-auto pr-0.5">
-                      <div class="text-slate-500 py-3 text-center">Memuat catatan SKP...</div>
-                    </div>
+                  <div class="flex items-center justify-end text-[11px]">
+                    <a href="{{ url('/sip') }}" class="text-[#0f766e] hover:underline font-bold">Kelola Pengajuan SIP &rarr;</a>
                   </div>
+                </div>
 
+                <!-- RINGKASAN AKTIVITAS & KEGIATAN (TABBED COMPACT CARD) -->
+                <div class="ws-subcard p-4 space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="inline-flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 text-[11px]">
+                      <button type="button" id="wsFeedTabBtn-logs" onclick="switchWsMiniFeed('logs')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 font-bold shadow-2xs cursor-pointer">Riwayat Aksi</button>
+                      <button type="button" id="wsFeedTabBtn-events" onclick="switchWsMiniFeed('events')" class="px-2.5 py-1 rounded-md text-slate-600 font-semibold cursor-pointer">Kegiatan SKP</button>
+                    </div>
+                    <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[11px] text-[#0f766e] font-bold hover:underline cursor-pointer">Lihat Semua &rarr;</button>
+                  </div>
+                  <div id="wsAdminLogsList" class="space-y-1.5 text-[11px] max-h-44 overflow-y-auto pr-0.5">
+                    <div class="text-slate-500 py-3 text-center">Memuat riwayat tindakan...</div>
+                  </div>
+                  <div id="wsMiniTimeline" class="hidden space-y-1.5 text-[11px] max-h-44 overflow-y-auto pr-0.5">
+                    <div class="text-slate-500 py-3 text-center">Memuat catatan SKP...</div>
+                  </div>
                 </div>
 
               </div>
