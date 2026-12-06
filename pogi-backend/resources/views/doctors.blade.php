@@ -429,30 +429,10 @@
               </div>
             </div>
 
-            <!-- SEGMENTED SUB-TABS (PANDUAN LANGKAH + TAB REFERENSI LENGKAP) -->
-            <div class="neu-inset p-1 rounded-xl flex items-center gap-1 overflow-x-auto max-w-full">
-              <button type="button" id="wsTabBtn-summary" onclick="switchWorkspaceTab('summary')" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-extrabold shadow-2xs transition cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5">
-                Panduan Langkah (1–4)
-              </button>
-              <button type="button" id="wsTabBtn-domains" onclick="switchWorkspaceTab('domains')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5">
-                Proyeksi 5 Tahun
-              </button>
-              <button type="button" id="wsTabBtn-timeline" onclick="switchWorkspaceTab('timeline')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5">
-                Semua Berkas &amp; Kegiatan
-              </button>
-              <button type="button" id="wsTabBtn-detector" onclick="switchWorkspaceTab('detector')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5">
-                <span>Checklist Berkas</span>
-                <span id="wsTabDetectorDot" class="hidden w-2 h-2 rounded-full bg-rose-500"></span>
-              </button>
-              <button type="button" id="wsTabBtn-network" onclick="switchWorkspaceTab('network')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5">
-                Profil STR &amp; Sejawat
-              </button>
-            </div>
-
-            <!-- TAB 1: STEP-FOCUSED WORKSPACE (1 LANGKAH AKTIF SEKALIGUS, RINGKAS & TERPANDU) -->
+            <!-- STEP-FOCUSED WORKSPACE (SATU LEVEL NAVIGASI: LANGKAH 1-4 TANPA SUB-TAB GANDA) -->
             <div id="wsTab-summary" class="space-y-4">
 
-              <!-- LANGKAH 1 CANVAS: IZIN AKSES KEMENKES -->
+              <!-- LANGKAH 1 CANVAS: IZIN AKSES KEMENKES & STR -->
               <div id="wsStepCanvas-1" class="ws-subcard p-4 sm:p-5 space-y-4">
                 <div class="flex items-start justify-between gap-3 flex-wrap border-b border-slate-200/70 pb-3">
                   <div class="flex items-start gap-2.5">
@@ -469,13 +449,23 @@
                   <div class="text-slate-500 text-center py-2">Memuat status surat pernyataan akses Kemenkes...</div>
                 </div>
 
+                <div class="ws-soft-well px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-slate-500 font-semibold">Nomor STR Aktif:</span>
+                    <strong id="wsStep1StrNumber" class="font-mono text-slate-900">-</strong>
+                  </div>
+                  @if($canAssignPic)
+                    <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openWsChangePicModal()" class="text-[11px] font-bold text-[#0f766e] hover:underline cursor-pointer">Alihkan PIC Binaan &rarr;</button>
+                  @endif
+                </div>
+
                 <div id="wsInviteOtpPill" class="hidden px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200/80 text-[11px] font-semibold text-teal-900 flex items-center justify-between gap-2 flex-wrap">
                   <span>Tautan WA disalin ke clipboard &bull; Kode OTP 6 Digit:</span>
                   <code id="wsInviteOtpCode" class="font-mono text-sm font-extrabold tracking-widest text-slate-900 bg-white px-2.5 py-0.5 rounded-lg border border-teal-200">------</code>
                 </div>
 
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 flex-wrap">
-                  <button type="button" onclick="switchWorkspaceTab('network')" class="text-[11px] font-bold text-slate-600 hover:text-[#0f766e] hover:underline cursor-pointer">Lihat Detail Identitas STR &amp; Sejawat &rarr;</button>
+                  <button type="button" onclick="openSelectedDoctorFullDetail()" class="text-[11px] font-bold text-slate-600 hover:text-[#0f766e] hover:underline cursor-pointer">Buka Portofolio &amp; Sejawat Cabang &rarr;</button>
                   <button type="button" onclick="setWorkspaceFocusStep(2)" class="h-8 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer">
                     <span>Lanjut Langkah 2: Berkas &amp; Kelengkapan</span>
                     <span class="material-symbols-outlined text-sm">arrow_forward</span>
@@ -514,7 +504,7 @@
                 <div class="space-y-2">
                   <div class="flex items-center justify-between text-[11px]">
                     <span class="font-extrabold text-slate-800">B. Deteksi Kelengkapan Dokumen Wajib (KMK 1111/2026)</span>
-                    <button type="button" onclick="switchWorkspaceTab('detector')" class="text-[#0f766e] font-bold hover:underline cursor-pointer">Buka Checklist Lengkap &rarr;</button>
+                    <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#0f766e] font-bold hover:underline cursor-pointer">Buka Portofolio &amp; Berkas &rarr;</button>
                   </div>
                   <div id="wsStep2MissingSummaryBox" class="ws-soft-well p-3 text-[11px] space-y-2">Memuat deteksi kelengkapan dokumen...</div>
                 </div>
@@ -571,6 +561,15 @@
                   <div id="wsStep2DeficitDetail" class="text-slate-600 leading-relaxed">-</div>
                 </div>
 
+                <!-- Ritme Siklus 5 Tahun (Ringkas) -->
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-extrabold text-slate-700">Ritme Pemenuhan Siklus 5 Tahun</span>
+                    <span id="wsStep3ProrataSummary" class="text-[10px] font-semibold text-slate-500">-</span>
+                  </div>
+                  <div id="wsStep3YearMiniStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]"></div>
+                </div>
+
                 <!-- Form Pengingat WA / Email -->
                 <div class="space-y-2.5 pt-1">
                   <div class="flex items-center justify-between gap-2 flex-wrap text-[11px]">
@@ -594,7 +593,7 @@
                         <span>Buka WhatsApp &rarr;</span>
                       </button>
                     @endif
-                    <button type="button" onclick="switchWorkspaceTab('domains')" class="sm:ml-auto text-[11px] font-bold text-[#0f766e] hover:underline cursor-pointer">Lihat Proyeksi 5 Tahun &rarr;</button>
+                    <button type="button" onclick="openSelectedDoctorFullDetail()" class="sm:ml-auto text-[11px] font-bold text-[#0f766e] hover:underline cursor-pointer">Buka Portofolio Lengkap &rarr;</button>
                   </div>
                 </div>
 
@@ -678,113 +677,6 @@
                 </div>
               </div>
 
-            </div>
-
-            <!-- TAB 2: PROYEKSI 5 TAHUN & KOMPOSISI 3 RANAH -->
-            <div id="wsTab-domains" class="hidden space-y-4">
-              <!-- Proyeksi 5 Tahun (Tahun 1-5) + Target Prorata -->
-              <div class="ws-subcard p-4 sm:p-5 space-y-4">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 border-b border-slate-200/70 pb-3">
-                  <div>
-                    <h3 class="text-sm font-extrabold text-slate-900">Ritme &amp; Proyeksi Pemenuhan 5 Tahun (Target {{ (int) $reg->target_total_credits }} SKP)</h3>
-                    <p id="wsMilestoneCycleText" class="text-[11px] text-slate-600 mt-0.5">Memuat periode siklus...</p>
-                  </div>
-                  <div id="wsMilestoneProrataBox" class="ws-soft-well px-3 py-1.5 text-[11px] font-semibold text-slate-700 self-start md:self-auto">
-                    Prorata: -
-                  </div>
-                </div>
-                <div id="wsMilestoneCardsGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
-                  <div class="col-span-full text-center text-xs text-slate-400 py-4">Memuat proyeksi 5 tahun...</div>
-                </div>
-              </div>
-
-              <!-- Rincian Komposisi 3 Ranah (KMK 1111/2026) -->
-              <div class="ws-subcard p-4 sm:p-5 space-y-4">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <h3 id="wsDomainTitle" class="text-sm font-extrabold text-slate-900">Rincian Komposisi 3 Ranah KMK No. HK.01.07/MENKES/1111/2026</h3>
-                      <span id="wsDomainYearBadge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#16b3ac] text-white"></span>
-                    </div>
-                    <p id="wsDomainSubtitle" class="text-[11px] text-slate-600 mt-0.5">Pembelajaran 20–40% ({{ (float)$reg->target_pembelajaran_credits }}–{{ (float)$reg->max_pembelajaran_credits }} SKP) &bull; Pelayanan 60–80% ({{ (float)$reg->target_pelayanan_credits }}–{{ (float)$reg->max_pelayanan_credits }} SKP) &bull; Pengabdian 2–10% ({{ (float)$reg->target_pengabdian_credits }}–{{ (float)$reg->max_pengabdian_credits }} SKP)</p>
-                  </div>
-                  <div class="flex items-center gap-2 flex-wrap shrink-0">
-                    <div id="wsDomainScopeToggle" class="hidden neu-inset inline-flex items-center gap-1 p-1 rounded-xl text-[11px]">
-                      <button type="button" id="wsBtnScopeAnnual" onclick="setWsDomainScopeMode('annual')" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold shadow-2xs cursor-pointer">Tahun Terpilih</button>
-                      <button type="button" id="wsBtnScopeCumulative" onclick="setWsDomainScopeMode('cumulative')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-medium cursor-pointer">Kumulatif s/d Tahun Ini</button>
-                    </div>
-                    <button type="button" id="wsBtnResetYearFilter" onclick="filterWsByYear(null)" class="hidden px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">Semua Tahun</button>
-                    <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1.5 rounded-xl bg-teal-50 text-[#0f766e] border border-teal-200/80 text-xs font-bold cursor-pointer">Portofolio Lengkap &rarr;</button>
-                  </div>
-                </div>
-                <div id="wsDomainsDetailGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
-              </div>
-            </div>
-
-            <!-- TAB 3: LOGBOOK KEGIATAN & REPOSITORI CLOUD DOKUMEN LENGKAP -->
-            <div id="wsTab-timeline" class="hidden ws-subcard p-4 sm:p-5 space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div>
-                  <h3 class="text-sm font-extrabold text-slate-900">Logbook Kegiatan &amp; Repositori Cloud Dokter</h3>
-                  <p class="text-[11px] text-slate-600 mt-0.5">Seluruh kegiatan SKP, status sinkronisasi Kemenkes, pratinjau dokumen, &amp; aksi verifikasi</p>
-                </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  @if($canUploadWorkspaceDoc)
-                    <button type="button" data-rbac="btn.doctor_detail.upload_doc" onclick="openQuickUploadModal()" class="px-3 py-1.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
-                      <span class="material-symbols-outlined text-sm">upload_file</span>
-                      <span>Unggah Berkas Baru</span>
-                    </button>
-                  @endif
-                  <button type="button" onclick="openSelectedDoctorFullDetail()" class="px-3 py-1.5 rounded-xl bg-teal-50 text-[#0f766e] border border-teal-200/80 text-xs font-bold cursor-pointer">Buka Portofolio &rarr;</button>
-                </div>
-              </div>
-
-              <!-- Filter Bar: Tahun Siklus, Ranah, & Pencarian -->
-              <div class="ws-soft-well p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-[11px]">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-bold text-slate-500 mr-1">Tahun:</span>
-                  <button type="button" id="wsTlYear-all" onclick="filterWsByYear(null)" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold shadow-2xs cursor-pointer">Semua</button>
-                  @for($yrIdx = 1; $yrIdx <= 5; $yrIdx++)
-                    <button type="button" id="wsTlYear-{{ $yrIdx }}" onclick="filterWsByYear({{ $yrIdx }})" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-semibold cursor-pointer">Thn {{ $yrIdx }}</button>
-                  @endfor
-                </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <select id="wsTlDomainSelect" onchange="filterWsByDomain(this.value || null)" aria-label="Filter ranah SKP" class="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
-                    <option value="">Semua Ranah</option>
-                    <option value="Pelayanan">Pelayanan</option>
-                    <option value="Pembelajaran">Pembelajaran</option>
-                    <option value="Pengabdian">Pengabdian</option>
-                  </select>
-                  <div class="relative min-w-[170px] flex-1 sm:flex-none">
-                    <span class="material-symbols-outlined text-sm text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2">search</span>
-                    <input type="text" id="wsTlSearchInput" oninput="setWsTimelineSearch(this.value)" placeholder="Cari kegiatan / berkas..." class="w-full h-8 pl-8 pr-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
-                  </div>
-                </div>
-              </div>
-
-              <div id="wsFullTimelineContainer" class="grid grid-cols-1 xl:grid-cols-2 gap-4 text-xs"></div>
-            </div>
-
-            <!-- TAB 4: MISSING DOCUMENT DETECTOR (KMK 1111/2026) -->
-            <div id="wsTab-detector" class="hidden ws-subcard p-4 sm:p-5 space-y-4 text-xs">
-              <div id="wsDetectorAlertBox" class="p-4 rounded-2xl border text-xs space-y-2">
-                <div class="text-slate-400 py-2 text-center">Menganalisis kelengkapan dokumen &amp; kecukupan SKP...</div>
-              </div>
-              <div id="wsDetectorItemsContainer" class="space-y-2.5"></div>
-            </div>
-
-            <!-- TAB 5: DATA STR, SIP, SURAT AKSES KEMENKES & SEJAWAT -->
-            <div id="wsTab-network" class="hidden ws-subcard p-4 sm:p-5 space-y-4 text-xs">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                  <h3 class="text-sm font-extrabold text-slate-900">Data STR, SIP, Surat Akses Kemenkes &amp; Sejawat</h3>
-                  <p class="text-[11px] text-slate-600 mt-0.5">Kelola persetujuan akses akun SATUSEHAT, status STR/SIP, PIC binaan, &amp; dokter sejawat cabang</p>
-                </div>
-                <a href="{{ url('/sip') }}" class="px-3 py-1.5 rounded-xl bg-teal-50 text-[#0f766e] border border-teal-200/80 font-bold">Buka Dashboard SIP &rarr;</a>
-              </div>
-              <div id="wsConsentDetailCard" class="p-4 rounded-2xl border bg-slate-50 border-slate-200/80 space-y-3"></div>
-              <div id="wsNetworkDetailContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
-              <div id="wsPeersDetailSection" class="space-y-2 pt-2 border-t border-slate-200/70"></div>
             </div>
 
           </div>
@@ -1439,7 +1331,6 @@
     let activeDoctorId = null;
     let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
     let workspaceMode = @json($defaultDoctorsView);
-    let currentWorkspaceTab = 'summary';
     const workspaceCache = {};
 
     let doctorPagination = { page: 1, limit: 10, total: LIVE_DATABASE_DOCTORS.length || 0 };
@@ -1565,13 +1456,10 @@
     const CAN_CREATE_SIP = @json($canCreateSip);
     const CAN_ADVANCE_SIP = @json($canAdvanceSip);
 
-    let wsSelectedYear = null;
-    let wsSelectedDomain = null;
-    let wsDomainScopeMode = 'annual';
-    let wsTimelineSearch = '';
     let wsCurrentRemoteData = null;
     let wsLastRenderedDocId = null;
     let wsActiveStep = 1;
+    let wsPriorityStep = 1;
     let wsUserPickedStep = false;
 
     function initDoctorSelect2() {
@@ -1616,20 +1504,6 @@
           ? 'px-3 py-1.5 rounded-lg bg-[#16b3ac] text-white shadow-2xs transition inline-flex items-center gap-1 cursor-pointer'
           : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1 cursor-pointer';
       }
-    }
-
-    function switchWorkspaceTab(tab) {
-      currentWorkspaceTab = tab;
-      ['summary', 'domains', 'timeline', 'detector', 'network'].forEach(key => {
-        const panel = document.getElementById('wsTab-' + key);
-        const btn = document.getElementById('wsTabBtn-' + key);
-        if (panel) panel.classList.toggle('hidden', key !== tab);
-        if (btn) {
-          btn.className = key === tab
-            ? 'px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-extrabold shadow-2xs transition cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5'
-            : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5';
-        }
-      });
     }
 
     function populateInstitutionFilter(doctors) {
@@ -1936,16 +1810,8 @@
       selectedDoctorId = doc.id;
       if (wsLastRenderedDocId !== doc.id) {
         wsLastRenderedDocId = doc.id;
-        wsSelectedYear = null;
-        wsSelectedDomain = null;
-        wsDomainScopeMode = 'annual';
-        wsTimelineSearch = '';
         wsUserPickedStep = false;
         wsActiveStep = 1;
-        const sInput = document.getElementById('wsTlSearchInput');
-        if (sInput) sInput.value = '';
-        const dSel = document.getElementById('wsTlDomainSelect');
-        if (dSel) dSel.value = '';
       }
       if (emptyEl) emptyEl.classList.add('hidden');
       if (activeEl) activeEl.classList.remove('hidden');
@@ -1966,6 +1832,7 @@
       setTxt('wsBottomHospital', doc.hospital || '-', true);
       setTxt('wsMetaPic', doc.assignedTo || 'Belum Ditentukan');
       setTxt('wsCardPicName', doc.assignedTo || 'Belum Ditentukan');
+      setTxt('wsStep1StrNumber', doc.strNumber || '-');
       setTxt('wsProcessSub', `${doc.currentYearLabel || 'Tahun ke-5'} (${doc.remainingMonthsLabel || 'Aktif'})`);
 
       const statusBadge = document.getElementById('wsStatusBadge');
@@ -1994,12 +1861,14 @@
       }
 
       const cachedSummary = workspaceCache[doc.id] || null;
+      wsPriorityStep = selectAutoPriorityStep(doc, cachedSummary);
       if (!wsUserPickedStep) {
-        wsActiveStep = selectAutoPriorityStep(doc, cachedSummary);
+        wsActiveStep = wsPriorityStep;
       }
       renderWsProcessAndGuide(doc, cachedSummary);
       renderWsStep1ConsentCard(doc, cachedSummary);
       renderWsStep2MissingSummary(cachedSummary);
+      renderWsStep3MilestonesMini(doc, cachedSummary);
       renderWsStep4SipWizard(doc, cachedSummary);
       setWorkspaceFocusStep(wsActiveStep, false);
 
@@ -2075,8 +1944,6 @@
         }
       }
 
-      renderWorkspaceMilestonesAndDomains(doc, workspaceCache[doc.id] || null);
-      renderWorkspaceConsentAndNetwork(doc, workspaceCache[doc.id] || null);
       loadWorkspaceLazyData(doc.id);
     }
 
@@ -2132,14 +1999,18 @@
         if (picEl && doc.assignedTo) picEl.innerText = doc.assignedTo;
         const cardPicEl = document.getElementById('wsCardPicName');
         if (cardPicEl && doc.assignedTo) cardPicEl.innerText = doc.assignedTo;
+        const strEl = document.getElementById('wsStep1StrNumber');
+        if (strEl && doc.strNumber) strEl.innerText = doc.strNumber;
       }
 
+      wsPriorityStep = selectAutoPriorityStep(doc, data);
       if (!wsUserPickedStep) {
-        wsActiveStep = selectAutoPriorityStep(doc, data);
+        wsActiveStep = wsPriorityStep;
       }
       renderWsProcessAndGuide(doc, data);
       renderWsStep1ConsentCard(doc, data);
       renderWsStep2MissingSummary(data);
+      renderWsStep3MilestonesMini(doc, data);
       renderWsStep4SipWizard(doc, data);
       setWorkspaceFocusStep(wsActiveStep, false);
 
@@ -2162,10 +2033,6 @@
         } else {
           headerConsentBtn.classList.add('hidden');
         }
-      }
-      const detDot = document.getElementById('wsTabDetectorDot');
-      if (detDot) {
-        detDot.classList.toggle('hidden', !(missingDocs.hasMissing || (Array.isArray(missingDocs.items) && missingDocs.items.length > 0)));
       }
       const batchBtn = document.getElementById('wsHeaderBatchVerifyBtn');
       const batchLbl = document.getElementById('wsHeaderBatchVerifyLabel');
@@ -2276,11 +2143,6 @@
               </div>
             `).join('');
       }
-
-      renderWorkspaceMilestonesAndDomains(doc, data);
-      renderWorkspaceTimelineAndDocs(doc, data);
-      renderWorkspaceDetector(doc, data);
-      renderWorkspaceConsentAndNetwork(doc, data);
     }
 
     function toggleDesktopAdvancedFilters() {
@@ -2336,9 +2198,6 @@
       wsActiveStep = target;
       if (manual) {
         wsUserPickedStep = true;
-        if (currentWorkspaceTab !== 'summary') {
-          switchWorkspaceTab('summary');
-        }
       }
 
       [1, 2, 3, 4].forEach(n => {
@@ -2347,6 +2206,11 @@
           canvas.classList.toggle('hidden', n !== target);
         }
       });
+
+      const bannerEl = document.getElementById('wsNextActionBanner');
+      if (bannerEl) {
+        bannerEl.classList.toggle('hidden', target === Number(wsPriorityStep || 1));
+      }
 
       const tiles = document.querySelectorAll('#wsProcessSteps .ws-step-tile');
       tiles.forEach(tile => {
@@ -2364,29 +2228,15 @@
       });
     }
 
-    function focusWsStepCard(cardId, targetTab = 'summary') {
-      if (cardId === 'wsCardStep1' || cardId === 'wsStepCanvas-1') {
-        setWorkspaceFocusStep(1, true);
-        return;
-      }
+    function focusWsStepCard(cardId) {
       if (cardId === 'wsCardStep2' || cardId === 'wsStepCanvas-2') {
         setWorkspaceFocusStep(2, true);
-        return;
-      }
-      if (cardId === 'wsCardStep3' || cardId === 'wsStepCanvas-3') {
+      } else if (cardId === 'wsCardStep3' || cardId === 'wsStepCanvas-3') {
         setWorkspaceFocusStep(3, true);
-        return;
-      }
-      if (cardId === 'wsCardStep4' || cardId === 'wsStepCanvas-4') {
+      } else if (cardId === 'wsCardStep4' || cardId === 'wsStepCanvas-4') {
         setWorkspaceFocusStep(4, true);
-        return;
-      }
-      switchWorkspaceTab(targetTab);
-      const el = document.getElementById(cardId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.classList.add('ring-2', 'ring-[#16b3ac]');
-        setTimeout(() => el.classList.remove('ring-2', 'ring-[#16b3ac]'), 1400);
+      } else {
+        setWorkspaceFocusStep(1, true);
       }
     }
 
@@ -2512,15 +2362,17 @@
       }
 
       boxEl.className = 'p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2 text-[11px]';
-      const topItems = items.slice(0, 3);
       boxEl.innerHTML = `
         <div class="font-bold text-amber-900">${escapeHtml(det.summary || `${items.length} dokumen atau target ranah belum lengkap.`)}</div>
-        <div class="space-y-1.5">
-          ${topItems.map(it => `
-            <div class="flex items-center justify-between gap-2 bg-white/90 px-2.5 py-1.5 rounded-lg border border-amber-200/70">
+        <div class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
+          ${items.map(it => `
+            <div class="flex items-start sm:items-center justify-between gap-2 bg-white/90 px-2.5 py-2 rounded-lg border border-amber-200/70">
               <div class="min-w-0">
-                <span class="font-mono text-[10px] font-bold text-slate-500 mr-1">${escapeHtml(it.code || '')}</span>
-                <span class="font-bold text-slate-900">${escapeHtml(it.name || '-')}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-[10px] font-bold text-slate-500">${escapeHtml(it.code || '')}</span>
+                  <span class="font-bold text-slate-900">${escapeHtml(it.name || '-')}</span>
+                </div>
+                ${it.reason ? `<div class="text-[10px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(it.reason)}</div>` : ''}
               </div>
               ${CAN_UPLOAD_WORKSPACE_DOC ? `
                 <button type="button" onclick="openQuickUploadModal('${escapeHtml((it.domain || 'Pembelajaran')).replace(/'/g, "\\'")}', '${escapeHtml((it.name || '')).replace(/'/g, "\\'")}', '${escapeHtml((it.code || '')).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[10px] font-bold shrink-0 cursor-pointer">
@@ -2529,8 +2381,40 @@
             </div>
           `).join('')}
         </div>
-        ${items.length > 3 ? `<div class="text-[10px] text-amber-800 font-semibold">+${items.length - 3} dokumen lainnya di tab Checklist Berkas.</div>` : ''}
       `;
+    }
+
+    function renderWsStep3MilestonesMini(doc, data) {
+      const stripEl = document.getElementById('wsStep3YearMiniStrip');
+      const sumEl = document.getElementById('wsStep3ProrataSummary');
+      if (!doc || !stripEl) return;
+
+      const ms = (data && data.milestone_tracker) || null;
+      if (!ms || !Array.isArray(ms.years)) {
+        if (sumEl) sumEl.innerText = `${doc.currentYearLabel || 'Siklus 5 Tahun'}`;
+        stripEl.innerHTML = '<div class="col-span-full text-slate-400 py-1">Menghitung ritme tahunan...</div>';
+        return;
+      }
+
+      if (sumEl) {
+        const okPace = Number(ms.achieved_total || 0) >= Number(ms.prorated_target || 0);
+        sumEl.innerHTML = `Prorata Thn-${ms.current_year}: <strong class="text-slate-800">${formatNumberID(ms.prorated_target)}</strong> &bull; Capaian: <strong class="${okPace ? 'text-emerald-700' : 'text-rose-600'}">${formatNumberID(ms.achieved_total)} SKP</strong>`;
+      }
+
+      stripEl.innerHTML = ms.years.map(yr => {
+        const tone = yr.is_complete
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          : (yr.is_current ? 'bg-teal-50 border-[#16b3ac] text-[#0f766e]' : 'bg-slate-50 border-slate-200/80 text-slate-600');
+        return `
+          <div class="px-2 py-1.5 rounded-lg border ${tone} space-y-0.5">
+            <div class="flex items-center justify-between gap-1 font-bold">
+              <span>Thn ${yr.year_num}</span>
+              <span class="font-mono">${Number(yr.progress_pct || 0)}%</span>
+            </div>
+            <div class="text-[9px] font-mono opacity-85">Target ${formatNumberID(yr.target_cumulative)} SKP</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderWsStep4SipWizard(doc, data) {
@@ -2809,512 +2693,39 @@
         }).join('');
       }
 
-      // Smart Next Action Banner
+      // Smart Next Action Banner: hanya tampil bila admin sedang melihat langkah di luar prioritas utama
       const textEl = document.getElementById('wsNextActionText');
       const ctaWrap = document.getElementById('wsNextActionCtaWrap');
       const bannerEl = document.getElementById('wsNextActionBanner');
       if (!textEl || !ctaWrap || !bannerEl) return;
 
+      const isViewingPriority = Number(wsActiveStep) === Number(wsPriorityStep || 1);
       if (pendingItems.length > 0 && CAN_APPROVE_PENDING) {
-        bannerEl.className = 'px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs';
-        textEl.innerText = `Langkah 2: Ada ${pendingItems.length} berkas bukti SKP menunggu verifikasi Anda.`;
-        ctaWrap.innerHTML = `<button type="button" onclick="setWorkspaceFocusStep(2, true)" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-extrabold cursor-pointer">Buka Langkah 2 &amp; Sahkan &rarr;</button>`;
+        bannerEl.className = `${isViewingPriority ? 'hidden ' : ''}px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs`;
+        textEl.innerText = `Prioritas Langkah 2: Ada ${pendingItems.length} berkas bukti SKP menunggu verifikasi Anda.`;
+        ctaWrap.innerHTML = `<button type="button" onclick="setWorkspaceFocusStep(2, true)" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-extrabold cursor-pointer">Buka Langkah 2 &rarr;</button>`;
       } else if (hasActiveConsent && consentVerifStatus !== 'VERIFIED' && consent && consent.signature_data_url) {
-        bannerEl.className = 'px-3 py-2 rounded-xl bg-teal-50 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs';
-        textEl.innerText = `Langkah 1: Dokter sudah tanda tangan Surat Akses Kemenkes — silakan tinjau & verifikasi PDF-nya.`;
-        ctaWrap.innerHTML = `<button type="button" onclick="openWsConsentPreviewModal()" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold cursor-pointer">Tinjau &amp; Verifikasi PDF &rarr;</button>`;
+        bannerEl.className = `${isViewingPriority ? 'hidden ' : ''}px-3 py-2 rounded-xl bg-teal-50 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs`;
+        textEl.innerText = `Prioritas Langkah 1: Dokter sudah tanda tangan Surat Akses Kemenkes — silakan tinjau & verifikasi PDF-nya.`;
+        ctaWrap.innerHTML = `<button type="button" onclick="openWsConsentPreviewModal()" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold cursor-pointer">Tinjau PDF (Langkah 1) &rarr;</button>`;
       } else if (!hasActiveConsent && CAN_SEND_CONSENT_INVITE) {
-        bannerEl.className = 'px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs';
-        textEl.innerText = `Langkah 1: Dokter belum menandatangani Surat Akses ID Kemenkes. Kirim tautan & kode OTP via WA.`;
-        ctaWrap.innerHTML = `<button type="button" onclick="sendConsentInviteFromWorkspace()" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold cursor-pointer">Buat Tautan &amp; OTP TTD WA</button>`;
+        bannerEl.className = `${isViewingPriority ? 'hidden ' : ''}px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs`;
+        textEl.innerText = `Prioritas Langkah 1: Dokter belum menandatangani Surat Akses ID Kemenkes.`;
+        ctaWrap.innerHTML = `<button type="button" onclick="setWorkspaceFocusStep(1, true)" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold cursor-pointer">Buka Langkah 1 &rarr;</button>`;
       } else if (!stats.isComplete) {
         const remTot = formatNumberID(Math.max(0, stats.target - stats.achieved).toFixed(1));
-        bannerEl.className = 'px-3 py-2 rounded-xl bg-teal-50/85 border border-teal-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs';
+        bannerEl.className = `${isViewingPriority ? 'hidden ' : ''}px-3 py-2 rounded-xl bg-teal-50/85 border border-teal-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs`;
         textEl.innerText = missingDocs.hasMissing
-          ? `Langkah 2–3: Kekurangan ${remTot} SKP & ${missingDocs.missingCount} berkas wajib belum lengkap. Hubungi dokter atau cek SATUSEHAT.`
-          : `Langkah 3: Kekurangan ${remTot} SKP. Kirim pengingat WhatsApp atau cek pembaruan di SATUSEHAT.`;
+          ? `Prioritas Langkah 2–3: Kekurangan ${remTot} SKP & ${missingDocs.missingCount} berkas wajib belum lengkap.`
+          : `Prioritas Langkah 3: Kekurangan ${remTot} SKP — kirim pengingat ke dokter.`;
         ctaWrap.innerHTML = `
-          ${missingDocs.hasMissing ? `<button type="button" onclick="setWorkspaceFocusStep(2, true)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold cursor-pointer">Cek Langkah 2 (Berkas)</button>` : ''}
-          <button type="button" onclick="setWorkspaceFocusStep(3, true)" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold cursor-pointer">Buka Langkah 3 (Kirim WA) &rarr;</button>
+          ${missingDocs.hasMissing ? `<button type="button" onclick="setWorkspaceFocusStep(2, true)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold cursor-pointer">Langkah 2</button>` : ''}
+          <button type="button" onclick="setWorkspaceFocusStep(3, true)" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold cursor-pointer">Buka Langkah 3 &rarr;</button>
         `;
       } else {
-        bannerEl.className = 'px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs';
-        textEl.innerText = `Langkah 4: Seluruh syarat 160 SKP & berkas terpenuhi! Dokter siap untuk rekomendasi SIP.`;
+        bannerEl.className = `${isViewingPriority ? 'hidden ' : ''}px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs`;
+        textEl.innerText = `Prioritas Langkah 4: Seluruh syarat 160 SKP & berkas terpenuhi! Dokter siap untuk rekomendasi SIP.`;
         ctaWrap.innerHTML = `<button type="button" onclick="setWorkspaceFocusStep(4, true)" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold cursor-pointer">Proses Langkah 4 (SIP) &rarr;</button>`;
-      }
-    }
-
-    function filterWsByYear(yr) {
-      wsSelectedYear = (yr !== null && Number(wsSelectedYear) === Number(yr)) ? null : yr;
-      const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId) || null;
-      if (doc) {
-        renderWorkspaceMilestonesAndDomains(doc, wsCurrentRemoteData);
-        renderWorkspaceTimelineAndDocs(doc, wsCurrentRemoteData);
-      }
-    }
-
-    function setWsDomainScopeMode(mode) {
-      wsDomainScopeMode = mode === 'cumulative' ? 'cumulative' : 'annual';
-      const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId) || null;
-      if (doc) {
-        renderWorkspaceMilestonesAndDomains(doc, wsCurrentRemoteData);
-        renderWorkspaceTimelineAndDocs(doc, wsCurrentRemoteData);
-      }
-    }
-
-    function filterWsByDomain(domainVal) {
-      wsSelectedDomain = domainVal ? domainVal : null;
-      const sel = document.getElementById('wsTlDomainSelect');
-      if (sel) sel.value = wsSelectedDomain || '';
-      const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId) || null;
-      if (doc) {
-        renderWorkspaceMilestonesAndDomains(doc, wsCurrentRemoteData);
-        renderWorkspaceTimelineAndDocs(doc, wsCurrentRemoteData);
-      }
-    }
-
-    function setWsTimelineSearch(q) {
-      wsTimelineSearch = String(q || '').trim().toLowerCase();
-      const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId) || null;
-      if (doc) renderWorkspaceTimelineAndDocs(doc, wsCurrentRemoteData);
-    }
-
-    function renderWorkspaceMilestonesAndDomains(doc, data) {
-      if (!doc) return;
-      const stats = calculateDoctorStats(doc);
-      const reg = window.ACTIVE_REGULATION_SETTINGS || {};
-      const ms = (data && data.milestone_tracker) || null;
-
-      // 5-Year Milestone Header & Cards
-      const cycEl = document.getElementById('wsMilestoneCycleText');
-      const proEl = document.getElementById('wsMilestoneProrataBox');
-      const cardsEl = document.getElementById('wsMilestoneCardsGrid');
-
-      if (ms) {
-        if (cycEl) {
-          cycEl.innerHTML = `Siklus Periode: <strong class="text-slate-800">${escapeHtml(ms.start_date)} s/d ${escapeHtml(ms.end_date)}</strong> &bull; Posisi Saat Ini: <strong class="text-[#0f766e]">Tahun ke-${ms.current_year}</strong> (Sisa ${escapeHtml(ms.remaining_months_label || '-')})`;
-        }
-        if (proEl) {
-          const okPace = Number(ms.achieved_total || 0) >= Number(ms.prorated_target || 0);
-          proEl.innerHTML = `Target Prorata Saat Ini: <strong class="text-slate-900">${formatNumberID(ms.prorated_target)} SKP</strong> &bull; Realisasi: <strong class="${okPace ? 'text-emerald-700' : 'text-rose-600'}">${formatNumberID(ms.achieved_total)} SKP</strong>`;
-        }
-        if (cardsEl && Array.isArray(ms.years)) {
-          cardsEl.innerHTML = ms.years.map((yr, idx) => {
-            const isSelected = Number(wsSelectedYear) === Number(yr.year_num);
-            const colSpan = idx === 4 ? 'col-span-2 lg:col-span-1' : '';
-            const cardCls = isSelected
-              ? 'ring-2 ring-[#16b3ac] border-[#16b3ac] bg-teal-50/75'
-              : (yr.is_current
-                  ? 'ring-1 ring-[#16b3ac]/50 border-[#16b3ac]/40 bg-teal-50/35'
-                  : (yr.is_complete ? 'border-emerald-200/90 bg-emerald-50/35' : 'border-slate-200/80 bg-slate-50/75'));
-            const badgeCls = yr.is_complete
-              ? 'bg-emerald-100 text-emerald-800'
-              : (yr.is_current ? 'bg-[#0f766e] text-white' : 'bg-white text-slate-600 border border-slate-200');
-            return `
-              <button type="button" onclick="filterWsByYear(${yr.year_num})" class="${colSpan} text-left p-3 rounded-2xl border ${cardCls} hover:border-[#16b3ac] transition space-y-2 cursor-pointer">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-extrabold text-slate-900">Tahun ${yr.year_num}</span>
-                  <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold whitespace-nowrap ${badgeCls}">${escapeHtml(yr.status_label)}</span>
-                </div>
-                <div>
-                  <div class="text-[10px] text-slate-500">Target Kumulatif</div>
-                  <div class="text-base font-black font-mono text-slate-900">${formatNumberID(yr.target_cumulative)} <span class="text-[10px] font-semibold text-slate-500">SKP</span></div>
-                </div>
-                <div class="w-full h-1.5 rounded-full bg-slate-200/90 overflow-hidden">
-                  <div class="h-full rounded-full ${yr.is_complete ? 'bg-emerald-500' : (yr.is_current ? 'bg-[#16b3ac]' : 'bg-slate-400')}" style="width:${Number(yr.progress_pct || 0)}%"></div>
-                </div>
-                <div class="flex items-center justify-between text-[10px] text-slate-500 font-semibold">
-                  <span>Progres: ${Number(yr.progress_pct || 0)}%</span>
-                  <span class="text-[#0f766e] font-bold">${isSelected ? 'Aktif ✓' : 'Filter'}</span>
-                </div>
-              </button>
-            `;
-          }).join('');
-        }
-      } else {
-        if (cycEl) cycEl.innerText = `${doc.cyclePeriodLabel || 'Siklus 5 Tahun'} • ${doc.currentYearLabel || ''}`;
-        if (proEl) proEl.innerText = `Realisasi Total: ${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP`;
-      }
-
-      // Sync Year Toggle Controls
-      const scopeToggle = document.getElementById('wsDomainScopeToggle');
-      const resetBtn = document.getElementById('wsBtnResetYearFilter');
-      const yearBadge = document.getElementById('wsDomainYearBadge');
-      const btnAnnual = document.getElementById('wsBtnScopeAnnual');
-      const btnCum = document.getElementById('wsBtnScopeCumulative');
-      const entries = (data && Array.isArray(data.entries)) ? data.entries : [];
-
-      let achPemb = stats.pembelajaran.achieved;
-      let achPel = stats.pelayanan.achieved;
-      let achPeng = stats.pengabdian.achieved;
-      let minPemb = stats.pembelajaran.target;
-      let minPel = stats.pelayanan.target;
-      let minPeng = stats.pengabdian.target;
-      let maxPemb = Number(reg.max_pembelajaran_credits || 64);
-      let maxPel = Number(reg.max_pelayanan_credits || 128);
-      let maxPeng = Number(reg.max_pengabdian_credits || 16);
-
-      if (wsSelectedYear !== null) {
-        if (scopeToggle) scopeToggle.classList.remove('hidden');
-        if (resetBtn) resetBtn.classList.remove('hidden');
-        if (yearBadge) {
-          yearBadge.classList.remove('hidden');
-          yearBadge.innerText = wsDomainScopeMode === 'cumulative' ? `Kumulatif Thn 1–${wsSelectedYear}` : `Tahun ke-${wsSelectedYear}`;
-        }
-        if (btnAnnual && btnCum) {
-          btnAnnual.className = wsDomainScopeMode === 'annual' ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold shadow-2xs cursor-pointer' : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-medium cursor-pointer';
-          btnCum.className = wsDomainScopeMode === 'cumulative' ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold shadow-2xs cursor-pointer' : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-medium cursor-pointer';
-        }
-        const mult = wsDomainScopeMode === 'cumulative' ? Number(wsSelectedYear) : 1;
-        minPemb = Math.round((minPemb / 5) * mult * 10) / 10;
-        minPel = Math.round((minPel / 5) * mult * 10) / 10;
-        minPeng = Math.round((minPeng / 5) * mult * 10) / 10;
-        maxPemb = Math.round((maxPemb / 5) * mult * 10) / 10;
-        maxPel = Math.round((maxPel / 5) * mult * 10) / 10;
-        maxPeng = Math.round((maxPeng / 5) * mult * 10) / 10;
-
-        achPemb = 0; achPel = 0; achPeng = 0;
-        entries.forEach(e => {
-          const yMatch = wsDomainScopeMode === 'cumulative'
-            ? Number(e.cycle_year || 1) <= Number(wsSelectedYear)
-            : Number(e.cycle_year || 1) === Number(wsSelectedYear);
-          const stat = String(e.status || '').toUpperCase();
-          if (yMatch && (stat === 'DONE' || stat === 'VERIFIED')) {
-            const cr = Number(e.credit !== undefined ? e.credit : (e.credits || 0));
-            const cat = String(e.category || e.domain || '').toUpperCase();
-            if (cat.includes('PELAYANAN')) achPel += cr;
-            else if (cat.includes('PENGABDIAN')) achPeng += cr;
-            else achPemb += cr;
-          }
-        });
-      } else {
-        if (scopeToggle) scopeToggle.classList.add('hidden');
-        if (resetBtn) resetBtn.classList.add('hidden');
-        if (yearBadge) yearBadge.classList.add('hidden');
-      }
-
-      // Sync Timeline year buttons
-      const allYBtn = document.getElementById('wsTlYear-all');
-      if (allYBtn) {
-        allYBtn.className = wsSelectedYear === null
-          ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold shadow-2xs cursor-pointer'
-          : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-semibold cursor-pointer';
-      }
-      for (let i = 1; i <= 5; i++) {
-        const yBtn = document.getElementById(`wsTlYear-${i}`);
-        if (yBtn) {
-          yBtn.className = Number(wsSelectedYear) === i
-            ? 'px-2.5 py-1 rounded-lg bg-[#0f766e] text-white font-bold shadow-2xs cursor-pointer'
-            : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-semibold cursor-pointer';
-        }
-      }
-
-      const domains = [
-        { key: 'Pembelajaran', title: '1. Pembelajaran', ach: achPemb, min: minPemb, max: maxPemb, tone: 'emerald' },
-        { key: 'Pelayanan', title: '2. Pelayanan', ach: achPel, min: minPel, max: maxPel, tone: 'sky' },
-        { key: 'Pengabdian', title: '3. Pengabdian', ach: achPeng, min: minPeng, max: maxPeng, tone: 'amber' },
-      ];
-      const domGridEl = document.getElementById('wsDomainsDetailGrid');
-      if (domGridEl) {
-        domGridEl.innerHTML = domains.map(dom => {
-          const pct = dom.min > 0 ? Math.min(100, Math.round((dom.ach / dom.min) * 100)) : 100;
-          const isDomSelected = wsSelectedDomain === dom.key;
-          return `
-            <div onclick="filterWsByDomain('${isDomSelected ? '' : dom.key}'); switchWorkspaceTab('timeline');" class="p-3.5 rounded-2xl bg-slate-50 border ${isDomSelected ? 'ring-2 ring-[#16b3ac] border-[#16b3ac]' : 'border-slate-200/80 hover:border-[#16b3ac]/60'} space-y-2 text-xs cursor-pointer transition">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold text-slate-800">${dom.title}</span>
-                <span class="font-mono font-black text-${dom.tone}-700">${pct}%</span>
-              </div>
-              <div class="text-lg font-black font-mono text-slate-900">${formatNumberID(Math.round(dom.ach * 10) / 10)} <span class="text-xs font-semibold text-slate-400">/ min ${formatNumberID(dom.min)} SKP</span></div>
-              <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-                <div class="h-full bg-[#16b3ac] rounded-full" style="width:${pct}%"></div>
-              </div>
-              <div class="flex items-center justify-between text-[10px] text-slate-500">
-                <span>Plafon maks: ${formatNumberID(dom.max)} SKP</span>
-                <span class="text-[#0f766e] font-bold">Lihat Entri &rarr;</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    function renderWorkspaceTimelineAndDocs(doc, data) {
-      const fullTimelineEl = document.getElementById('wsFullTimelineContainer');
-      if (!fullTimelineEl) return;
-      const allEntries = (data && Array.isArray(data.entries)) ? data.entries : [];
-      const allDocs = (data && Array.isArray(data.documents)) ? data.documents : [];
-
-      const matchFilter = (item, isDoc) => {
-        if (wsSelectedYear !== null) {
-          const cy = Number(item.cycle_year || 1);
-          if (wsDomainScopeMode === 'cumulative' ? cy > Number(wsSelectedYear) : cy !== Number(wsSelectedYear)) {
-            return false;
-          }
-        }
-        if (wsSelectedDomain) {
-          const dom = String(item.category || item.domain || '').toLowerCase();
-          if (!dom.includes(wsSelectedDomain.toLowerCase())) return false;
-        }
-        if (wsTimelineSearch) {
-          const hay = isDoc
-            ? `${item.file_name || item.filename || ''} ${item.category || item.domain || ''}`.toLowerCase()
-            : `${item.title || ''} ${item.category || item.domain || ''} ${item.organizer || ''}`.toLowerCase();
-          if (!hay.includes(wsTimelineSearch)) return false;
-        }
-        return true;
-      };
-
-      const entries = allEntries.filter(e => matchFilter(e, false));
-      const docs = allDocs.filter(d => matchFilter(d, true));
-
-      const entriesHtml = entries.length === 0
-        ? '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-500 text-center">Tidak ada entri kegiatan yang cocok dengan filter.</div>'
-        : entries.map(e => {
-            const st = String(e.status || '').toUpperCase();
-            const badgeCls = e.statusClass || (st === 'DONE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (st === 'REJECTED' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'));
-            const stLbl = e.statusLabel || formatEntryStatusLabel(e.status);
-            return `
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="font-bold text-slate-900 leading-snug break-words">${escapeHtml(e.title)}</div>
-                    <div class="text-[10px] text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                      <span class="font-semibold text-slate-700">${escapeHtml(formatDomainLabel(e.domain))}</span>
-                      <span>&bull;</span>
-                      <span>Thn ${Number(e.cycle_year || 1)} (${escapeHtml(e.date)})</span>
-                      ${e.organizer ? `<span>&bull; ${escapeHtml(e.organizer)}</span>` : ''}
-                      ${e.eventId ? `<span class="px-1.5 py-0.2 rounded bg-teal-50 text-[#0f766e] border border-teal-200 font-mono">EVT-${escapeHtml(e.eventId)}</span>` : ''}
-                    </div>
-                  </div>
-                  <span class="font-mono font-black text-[#0f766e] shrink-0">+${formatNumberID(e.credit)} SKP</span>
-                </div>
-                <div class="flex items-center justify-between gap-2 pt-1">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(stLbl)}</span>
-                  <span class="text-[10px] font-semibold ${e.has_document ? 'text-emerald-700' : 'text-slate-400'}">${e.has_document ? 'Bukti Terlampir' : 'Belum Ada Berkas'}</span>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-      const docsHtml = docs.length === 0
-        ? '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-500 text-center">Belum ada berkas bukti yang cocok dengan filter.</div>'
-        : docs.map(d => {
-            const fname = d.filename || d.file_name || 'Berkas';
-            const cat = formatDomainLabel(d.category || d.domain || 'Pembelajaran');
-            const drive = d.driveUrl || d.google_drive_url || d.drive_url || '';
-            const st = String(d.status || 'NOT_SUBMITTED').toUpperCase();
-            const safeId = escapeHtml(doc.id);
-            const safeDocId = escapeHtml(d.id);
-            const stSelector = CAN_CHANGE_DOC_STATUS
-              ? `<select onchange="handleWsDocStatusChange('${safeId}', '${safeDocId}', this.value)" aria-label="Status dokumen" class="h-7 px-2 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#16b3ac] cursor-pointer">
-                  <option value="NOT_SUBMITTED" ${st === 'NOT_SUBMITTED' ? 'selected' : ''}>Draf / Belum Diajukan</option>
-                  <option value="SUBMITTED" ${st === 'SUBMITTED' || st === 'PENDING' ? 'selected' : ''}>Menunggu Verifikasi</option>
-                  <option value="DONE" ${st === 'DONE' ? 'selected' : ''}>Disahkan (Kemenkes)</option>
-                  <option value="REJECTED" ${st === 'REJECTED' ? 'selected' : ''}>Ditolak / Perbaikan</option>
-                </select>`
-              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${st === 'DONE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (st === 'REJECTED' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200')}">${escapeHtml(formatEntryStatusLabel(st))}</span>`;
-            return `
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="font-bold text-slate-900 break-words">${escapeHtml(fname)}</div>
-                    <div class="text-[10px] text-slate-500 mt-0.5">
-                      <span class="font-semibold text-slate-700">${escapeHtml(cat)}</span> &bull; Thn ${Number(d.cycle_year || 1)} &bull; Diunggah: ${escapeHtml(d.uploadedInternal || d.uploaded_at || '-')}
-                    </div>
-                    <div class="text-[10px] text-slate-400">Sinkron Kemenkes: ${escapeHtml(d.uploadedKemenkes || '-')}</div>
-                  </div>
-                  <span class="font-mono font-bold text-[#0f766e] shrink-0">+${formatNumberID(d.skpValue || 0)} SKP</span>
-                </div>
-                <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-slate-200/70">
-                  <div>${stSelector}</div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="openWsDocPreviewModal('${escapeHtml(fname).replace(/'/g, "\\'")}', '${escapeHtml(cat).replace(/'/g, "\\'")}', '${escapeHtml(drive).replace(/'/g, "\\'")}', ${Number(d.skpValue || 0)})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px] cursor-pointer">Pratinjau</button>
-                    ${drive ? `<a href="${escapeHtml(drive)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#0f766e] font-bold text-[10px] hover:bg-emerald-50">G-Drive &rarr;</a>` : ''}
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-      fullTimelineEl.innerHTML = `
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-black text-slate-700 uppercase text-[10px]">Logbook Kegiatan SKP (${entries.length})</span>
-            ${wsSelectedDomain ? `<button type="button" onclick="filterWsByDomain(null)" class="text-[10px] font-bold text-[#0f766e] hover:underline cursor-pointer">Hapus Filter Ranah</button>` : ''}
-          </div>
-          <div class="space-y-2 max-h-[460px] overflow-y-auto pr-0.5">${entriesHtml}</div>
-        </div>
-        <div class="space-y-2">
-          <div class="font-black text-slate-700 uppercase text-[10px]">Repositori Berkas Cloud (${docs.length})</div>
-          <div class="space-y-2 max-h-[460px] overflow-y-auto pr-0.5">${docsHtml}</div>
-        </div>
-      `;
-    }
-
-    function renderWorkspaceDetector(doc, data) {
-      const alertBox = document.getElementById('wsDetectorAlertBox');
-      const itemsEl = document.getElementById('wsDetectorItemsContainer');
-      if (!alertBox || !itemsEl) return;
-
-      const det = (data && data.missing_docs) || { hasMissing: false, missingCount: 0, items: [] };
-      const items = Array.isArray(det.items) ? det.items : [];
-      const hasAnyIssue = !!det.hasMissing || items.length > 0;
-      const first = items[0] || null;
-
-      if (hasAnyIssue) {
-        alertBox.className = 'p-4 rounded-2xl bg-amber-50/85 border border-amber-200 text-xs space-y-2';
-        alertBox.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <div class="flex items-start gap-2.5">
-              <span class="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">warning</span>
-              <div>
-                <h4 class="font-extrabold text-amber-900 text-sm">${det.hasMissing ? 'Missing Document Detector Aktif (KMK 1111/2026)' : 'Kekurangan Kredit SKP Ranah Terdeteksi'}</h4>
-                <p class="text-amber-800 text-xs mt-1 leading-relaxed">${escapeHtml(det.summary || 'Terdapat dokumen wajib atau target SKP yang belum lengkap.')}</p>
-              </div>
-            </div>
-            ${CAN_UPLOAD_WORKSPACE_DOC ? `
-              <button type="button" onclick="openQuickUploadModal('${escapeHtml((first && first.domain) || 'Pembelajaran').replace(/'/g, "\\'")}', '${escapeHtml((first && first.name) || '').replace(/'/g, "\\'")}', '${escapeHtml((first && first.code) || '').replace(/'/g, "\\'")}')" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shrink-0 transition inline-flex items-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm">add_circle</span>
-                <span>Unggah Berkas Susulan</span>
-              </button>` : ''}
-          </div>
-        `;
-        itemsEl.innerHTML = items.map(it => `
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-mono text-[10px] font-bold text-slate-700">${escapeHtml(it.code)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${escapeHtml(it.statusBadgeClass || 'bg-amber-50 text-amber-800 border-amber-200')}">${escapeHtml(it.status)}</span>
-                <span class="text-[10px] font-bold text-slate-500">Ranah: ${escapeHtml(it.domain)}</span>
-              </div>
-              <div class="font-extrabold text-slate-900 text-xs">${escapeHtml(it.name)}</div>
-              <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(it.reason)}</p>
-            </div>
-            ${CAN_UPLOAD_WORKSPACE_DOC ? `
-              <button type="button" onclick="openQuickUploadModal('${escapeHtml(it.domain || 'Pembelajaran').replace(/'/g, "\\'")}', '${escapeHtml(it.name || '').replace(/'/g, "\\'")}', '${escapeHtml(it.code || '').replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white font-bold text-[11px] shrink-0 inline-flex items-center gap-1 cursor-pointer">
-                <span class="material-symbols-outlined text-sm">upload_file</span>
-                <span>Unggah</span>
-              </button>` : ''}
-          </div>
-        `).join('');
-      } else {
-        alertBox.className = 'p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs';
-        alertBox.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start sm:items-center gap-2.5">
-              <span class="material-symbols-outlined text-[#16b3ac] text-xl shrink-0">verified_user</span>
-              <div>
-                <h4 class="font-extrabold text-emerald-950 text-sm">Seluruh Dokumen Lengkap &amp; Terverifikasi</h4>
-                <p class="text-emerald-800 text-xs mt-0.5">${escapeHtml(det.summary || 'Semua dokumen wajib dan target 3 ranah telah terpenuhi.')}</p>
-              </div>
-            </div>
-            ${CAN_UPLOAD_WORKSPACE_DOC ? `
-              <button type="button" onclick="openQuickUploadModal()" class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs shrink-0 inline-flex items-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm">upload_file</span>
-                <span>Unggah Tambahan</span>
-              </button>` : ''}
-          </div>
-        `;
-        itemsEl.innerHTML = '';
-      }
-    }
-
-    function renderWorkspaceConsentAndNetwork(doc, data) {
-      if (!doc) return;
-      const consent = data && data.kemenkes_consent ? data.kemenkes_consent : null;
-      const hasActiveConsent = !!(data && data.has_active_consent);
-      const consentEl = document.getElementById('wsConsentDetailCard');
-
-      if (consentEl) {
-        const verStatus = String((consent && consent.admin_verification_status) || 'PENDING_REVIEW').toUpperCase();
-        const verBadge = hasActiveConsent
-          ? (verStatus === 'VERIFIED'
-              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Terverifikasi Admin</span>'
-              : (verStatus === 'REVISION_REQUIRED'
-                  ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">Perlu Perbaikan</span>'
-                  : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Menunggu Verifikasi Admin</span>'))
-          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Belum TTD Aktif</span>';
-
-        consentEl.className = `p-4 rounded-2xl border space-y-3 ${hasActiveConsent ? 'bg-gradient-to-r from-emerald-50/80 via-teal-50/50 to-white border-emerald-200/80' : 'bg-gradient-to-r from-amber-50/80 to-white border-amber-200/80'}`;
-        consentEl.innerHTML = `
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <span class="material-symbols-outlined text-xl ${hasActiveConsent ? 'text-emerald-700' : 'text-amber-700'} shrink-0 mt-0.5">${hasActiveConsent ? 'verified_user' : 'draw'}</span>
-              <div class="min-w-0 space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-black text-slate-900">Surat Pernyataan Pemberian Akses ID Kemenkes</span>
-                  ${verBadge}
-                </div>
-                ${consent ? `
-                  <div class="text-[11px] text-slate-600">
-                    No. Surat: <strong class="font-mono text-slate-800">${escapeHtml(consent.letter_number || '-')}</strong> &bull;
-                    ID Kemenkes: <strong class="font-mono text-slate-800">${escapeHtml(consent.kemenkes_membership_id || consent.kemenkes_id_number || '-')}</strong> &bull;
-                    Berlaku s.d. <strong class="text-slate-800">${escapeHtml(consent.valid_until || '-')}</strong>
-                  </div>
-                  ${consent.admin_verified_by_name ? `<div class="text-[11px] text-slate-600">Diperiksa oleh: <strong>${escapeHtml(consent.admin_verified_by_name)}</strong>${consent.admin_verification_notes ? ` &bull; Catatan: <em>${escapeHtml(consent.admin_verification_notes)}</em>` : ''}</div>` : ''}
-                ` : `<div class="text-[11px] text-slate-600">Dokter belum menandatangani surat persetujuan akses Kemenkes. Kirimkan tautan TTD &amp; OTP via WhatsApp agar dokter dapat langsung TTD.</div>`}
-              </div>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap shrink-0">
-              ${(consent && consent.signature_data_url) ? `
-                <button type="button" onclick="openWsConsentPreviewModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer">
-                  <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
-                  <span>${CAN_VERIFY_CONSENT ? 'Pratinjau & Verifikasi PDF' : 'Pratinjau PDF Surat'}</span>
-                </button>` : ''}
-              ${CAN_SEND_CONSENT_INVITE ? `
-                <button type="button" onclick="sendConsentInviteFromWorkspace()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
-                  <span class="material-symbols-outlined text-sm">chat</span>
-                  <span>${hasActiveConsent ? 'Kirim Ulang Tautan TTD WA' : 'Buat Tautan & OTP TTD WA'}</span>
-                </button>` : ''}
-            </div>
-          </div>
-        `;
-      }
-
-      const netEl = document.getElementById('wsNetworkDetailContainer');
-      const sipApp = data && data.sip_application ? data.sip_application : null;
-      if (netEl) {
-        netEl.innerHTML = `
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-[10px] font-bold uppercase text-slate-400">Lokasi Praktik &amp; PIC Pendamping</div>
-              ${CAN_ASSIGN_PIC ? `<button type="button" onclick="openWsChangePicModal()" class="text-[11px] font-bold text-[#0f766e] hover:underline cursor-pointer">Alihkan PIC</button>` : ''}
-            </div>
-            <div class="font-black text-slate-900">${escapeHtml(doc.hospital || '-')}</div>
-            <div class="text-slate-600">${escapeHtml(doc.branch || '-')} &bull; ${escapeHtml(doc.province || '-')}</div>
-            <div class="text-[11px] text-sky-800 font-semibold pt-1">PIC Binaan: <strong>${escapeHtml(doc.assignedTo || 'Belum Ditentukan')}</strong></div>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-            <div class="text-[10px] font-bold uppercase text-slate-400">Identitas STR &amp; SIP Aktif</div>
-            <div class="font-mono font-bold text-slate-900">STR: ${escapeHtml(doc.strNumber || '-')}</div>
-            <div class="font-mono text-slate-700">SIP: ${escapeHtml(doc.sipNumber || '-')} (s.d. ${escapeHtml(doc.sipExpiry || '-')})</div>
-            <div class="text-[11px] text-slate-600 pt-1">Pipeline SIP: <strong>${sipApp ? `${escapeHtml(sipApp.code)} &bull; ${escapeHtml(sipApp.stage)}` : 'Belum ada pengajuan aktif'}</strong></div>
-          </div>
-        `;
-      }
-
-      const peersEl = document.getElementById('wsPeersDetailSection');
-      const peers = data && Array.isArray(data.peers) ? data.peers : [];
-      if (peersEl) {
-        if (peers.length === 0) {
-          peersEl.innerHTML = '<div class="text-[11px] text-slate-400">Tidak ada data sejawat cabang lain untuk ditampilkan.</div>';
-        } else {
-          peersEl.innerHTML = `
-            <div class="text-[10px] font-black uppercase text-slate-500">Dokter Sejawat Satu Cabang (${peers.length})</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              ${peers.map(p => `
-                <button type="button" onclick="selectWorkspaceDoctor('${escapeHtml(p.id)}')" class="p-2.5 rounded-xl bg-slate-50 hover:bg-teal-50/70 border border-slate-200/80 text-left flex items-center justify-between gap-2 transition cursor-pointer">
-                  <div class="min-w-0">
-                    <div class="font-bold text-slate-900 truncate">${escapeHtml(p.name)}</div>
-                    <div class="text-[10px] text-slate-500 truncate">${escapeHtml(p.hospital || '-')}</div>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${String(p.status).toUpperCase() === 'COMPLETE' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'} shrink-0">${String(p.status).toUpperCase() === 'COMPLETE' ? 'Tuntas' : 'Belum'}</span>
-                </button>
-              `).join('')}
-            </div>
-          `;
-        }
       }
     }
 
@@ -3329,7 +2740,6 @@
           cancelText: 'Batal',
         });
         if (inputReason === null) {
-          if (wsCurrentRemoteData) renderWorkspaceTimelineAndDocs((LIVE_DATABASE_DOCTORS || []).find(d => d.id === doctorId), wsCurrentRemoteData);
           return;
         }
         reason = inputReason;
@@ -3376,8 +2786,8 @@
       const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId);
       if (!doc) return;
       if (wsCurrentRemoteData && wsCurrentRemoteData.missing_docs && wsCurrentRemoteData.missing_docs.hasMissing) {
-        if (typeof showToast === 'function') showToast('Berkas wajib belum lengkap. Lengkapi dokumen susulan pada tab Kelengkapan Berkas terlebih dahulu.', 'warning');
-        switchWorkspaceTab('detector');
+        if (typeof showToast === 'function') showToast('Berkas wajib belum lengkap. Lengkapi dokumen susulan pada Langkah 2 terlebih dahulu.', 'warning');
+        setWorkspaceFocusStep(2, true);
         return;
       }
       const ok = await window.pogiConfirm({
@@ -4075,11 +3485,6 @@
 
     function openSelectedDoctorVerifyDocs() {
       if (!selectedDoctorId) return;
-      if (workspaceMode === 'workspace') {
-        switchWorkspaceTab('timeline');
-        document.getElementById('wsTab-timeline')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        return;
-      }
       window.location.href = '/doctor-detail?id=' + encodeURIComponent(selectedDoctorId) + '&tab=repository';
     }
 
