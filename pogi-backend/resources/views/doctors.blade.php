@@ -3838,7 +3838,9 @@
         : entries.map(e => {
             const safeEntryId = escapeHtml(e.id);
             const domEnum = normalizeApiDomainEnum(e.domain || e.category);
-            if (wsModalEditingEntryId === e.id && canManageDocs) {
+            const st = String(e.status || '').toUpperCase();
+            const isVerified = (st === 'DONE' || st === 'VERIFIED');
+            if (wsModalEditingEntryId === e.id && canManageDocs && !isVerified) {
               const rawDate = String(e.raw_date || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
               return `
                 <form onsubmit="saveWsEntryEdit(event, '${safeDocIdOwner}', '${safeEntryId}')" class="p-3 rounded-xl bg-teal-50/70 border border-[#16b3ac] space-y-2">
@@ -3873,7 +3875,6 @@
               `;
             }
 
-            const st = String(e.status || '').toUpperCase();
             const badgeCls = e.statusClass || (st === 'DONE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (st === 'REJECTED' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'));
             const stLbl = e.statusLabel || formatEntryStatusLabel(e.status);
             return `
@@ -3890,7 +3891,7 @@
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(stLbl)}</span>
                     <span class="text-[10px] font-semibold ${e.has_document ? 'text-emerald-700' : 'text-slate-400'}">${e.has_document ? 'Bukti Terlampir' : 'Belum Ada Berkas'}</span>
                   </div>
-                  ${canManageDocs ? `
+                  ${(canManageDocs && !isVerified) ? `
                     <div class="flex items-center gap-1 shrink-0 rbac-operational">
                       <button type="button" onclick="startWsEntryEdit('${safeEntryId}')" aria-label="Edit kegiatan ${escapeHtml(e.title)}" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-[#0f766e] text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer">
                         <span class="material-symbols-outlined text-xs">edit</span>
@@ -3913,11 +3914,12 @@
             const cat = formatDomainLabel(d.category || d.domain || 'Pembelajaran');
             const drive = d.driveUrl || d.google_drive_url || d.drive_url || '';
             const st = String(d.status || 'NOT_SUBMITTED').toUpperCase();
+            const isVerifiedDoc = (st === 'DONE' || st === 'VERIFIED');
             const safeItemId = escapeHtml(d.id);
             const hasEntry = !!d.skp_entry_id;
             const domEnum = normalizeApiDomainEnum(d.domain || d.category);
 
-            if (wsModalEditingDocId === d.id && canManageDocs) {
+            if (wsModalEditingDocId === d.id && canManageDocs && !isVerifiedDoc) {
               return `
                 <form onsubmit="saveWsDocEdit(event, '${safeDocIdOwner}', '${safeItemId}', ${hasEntry})" class="p-3 rounded-xl bg-teal-50/70 border border-[#16b3ac] space-y-2">
                   <div class="text-[10px] font-extrabold uppercase text-[#0f766e]">Edit Berkas Bukti SKP</div>
@@ -3952,14 +3954,14 @@
               `;
             }
 
-            const stSelector = CAN_CHANGE_DOC_STATUS
+            const stSelector = (CAN_CHANGE_DOC_STATUS && !isVerifiedDoc)
               ? `<select onchange="handleWsDocStatusChange('${safeDocIdOwner}', '${safeItemId}', this.value)" aria-label="Status dokumen" class="h-7 px-2 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#16b3ac] cursor-pointer">
                   <option value="NOT_SUBMITTED" ${st === 'NOT_SUBMITTED' ? 'selected' : ''}>Draf / Belum Diajukan</option>
                   <option value="SUBMITTED" ${st === 'SUBMITTED' || st === 'PENDING' ? 'selected' : ''}>Menunggu Verifikasi</option>
                   <option value="DONE" ${st === 'DONE' ? 'selected' : ''}>Disahkan (Kemenkes)</option>
                   <option value="REJECTED" ${st === 'REJECTED' ? 'selected' : ''}>Ditolak / Perbaikan</option>
                 </select>`
-              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${st === 'DONE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (st === 'REJECTED' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200')}">${escapeHtml(formatEntryStatusLabel(st))}</span>`;
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${isVerifiedDoc ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (st === 'REJECTED' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200')}">${isVerifiedDoc ? '&check; Disahkan (Kemenkes)' : escapeHtml(formatEntryStatusLabel(st))}</span>`;
             return `
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
                 <div class="flex items-start justify-between gap-2">
@@ -3974,7 +3976,7 @@
                   <div class="flex items-center gap-1.5 flex-wrap shrink-0">
                     <button type="button" onclick="openWsDocPreviewModal('${escapeHtml(fname).replace(/'/g, "\\'")}', '${escapeHtml(cat).replace(/'/g, "\\'")}', '${escapeHtml(drive).replace(/'/g, "\\'")}', ${Number(d.skpValue || 0)})" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px] cursor-pointer">Pratinjau</button>
                     ${drive ? `<a href="${escapeHtml(drive)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[#0f766e] font-bold text-[10px] hover:bg-emerald-50">G-Drive &rarr;</a>` : ''}
-                    ${canManageDocs ? `
+                    ${(canManageDocs && !isVerifiedDoc) ? `
                       <button type="button" onclick="startWsDocEdit('${safeItemId}')" aria-label="Edit berkas ${escapeHtml(fname)}" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-[#0f766e] text-[10px] font-bold inline-flex items-center gap-0.5 cursor-pointer rbac-operational">
                         <span class="material-symbols-outlined text-xs">edit</span>
                         <span>Edit</span>

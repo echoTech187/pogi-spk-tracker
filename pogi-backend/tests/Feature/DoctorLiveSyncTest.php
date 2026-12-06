@@ -744,7 +744,30 @@ class DoctorLiveSyncTest extends TestCase
             $this->actingAs($adminCabang)->deleteJson("/doctors/{$doctorId}/documents/{$docId}")
                 ->assertStatus(403);
 
-            // 1. Admin POGI mengedit entri logbook (ubah ranah ke PELAYANAN & kredit ke 12.5)
+            // 0. Item berstatus DONE (terverifikasi) TIDAK BOLEH diedit atau dihapus (422)
+            $this->actingAs($adminPogi)->putJson("/doctors/{$doctorId}/entries/{$entryId}", [
+                'title' => 'Harus Ditolak Karena Final',
+                'domain' => 'PELAYANAN',
+                'activity_date' => now()->toDateString(),
+                'credit_amount' => 10,
+            ])->assertStatus(422);
+
+            $this->actingAs($adminPogi)->deleteJson("/doctors/{$doctorId}/entries/{$entryId}")
+                ->assertStatus(422);
+
+            $this->actingAs($superAdmin)->putJson("/doctors/{$doctorId}/documents/{$docId}", [
+                'file_name' => 'Harus_Ditolak.pdf',
+                'google_drive_url' => 'https://drive.google.com/file/d/blocked/view',
+            ])->assertStatus(422);
+
+            $this->actingAs($adminPogi)->deleteJson("/doctors/{$doctorId}/documents/{$docId}")
+                ->assertStatus(422);
+
+            // Kembalikan ke status belum diverifikasi (SUBMITTED) untuk uji edit & hapus normal
+            DB::table('skp_entries')->where('id', $entryId)->update(['status' => 'SUBMITTED']);
+            DB::table('doctor_documents')->where('id', $docId)->update(['is_verified' => false]);
+
+            // 1. Admin POGI mengedit entri logbook (ubah ranah ke PELAYANAN & kredit pending ke 12.5)
             $editEntryRes = $this->actingAs($adminPogi)->putJson("/doctors/{$doctorId}/entries/{$entryId}", [
                 'title' => 'Workshop Fetomaternal Terkoreksi',
                 'domain' => 'PELAYANAN',
@@ -753,9 +776,7 @@ class DoctorLiveSyncTest extends TestCase
             ]);
             $editEntryRes->assertStatus(200)
                 ->assertJsonPath('success', true)
-                ->assertJsonPath('data.pelayanan', 12.5)
-                ->assertJsonPath('data.pembelajaran', 0)
-                ->assertJsonPath('data.totalCredits', 12.5);
+                ->assertJsonPath('data.pendingCredits', 12.5);
 
             // 2. Super Admin mengedit metadata dokumen & kredit terkait
             $editDocRes = $this->actingAs($superAdmin)->putJson("/doctors/{$doctorId}/documents/{$docId}", [
@@ -766,24 +787,25 @@ class DoctorLiveSyncTest extends TestCase
             ]);
             $editDocRes->assertStatus(200)
                 ->assertJsonPath('success', true)
-                ->assertJsonPath('data.pengabdian', 4)
-                ->assertJsonPath('data.totalCredits', 4);
+                ->assertJsonPath('data.pendingCredits', 4);
 
             $updatedDoc = DB::table('doctor_documents')->where('id', $docId)->first();
             $this->assertEquals('Sertifikat_Fetomaternal_Benar.pdf', $updatedDoc->file_name);
             $this->assertEquals('https://drive.google.com/file/d/new999/view', $updatedDoc->google_drive_url);
 
-            // 3. Hapus dokumen (soft delete)
+            // 3. Hapus dokumen (soft delete) -> pendingCredits turun menjadi 0
             $delDocRes = $this->actingAs($adminPogi)->deleteJson("/doctors/{$doctorId}/documents/{$docId}");
-            $delDocRes->assertStatus(200)->assertJsonPath('success', true);
+            $delDocRes->assertStatus(200)
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('data.pendingCredits', 0);
             $this->assertNotNull(DB::table('doctor_documents')->where('id', $docId)->value('deleted_at'));
 
-            // 4. Hapus entri logbook -> kredit kembali 0
+            // 4. Hapus entri logbook -> entri terhapus & kredit tetap 0
             $delEntryRes = $this->actingAs($adminPogi)->deleteJson("/doctors/{$doctorId}/entries/{$entryId}");
             $delEntryRes->assertStatus(200)
                 ->assertJsonPath('success', true)
                 ->assertJsonPath('data.totalCredits', 0)
-                ->assertJsonPath('data.pengabdian', 0);
+                ->assertJsonPath('data.pendingCredits', 0);
 
             $this->assertNull(DB::table('skp_entries')->where('id', $entryId)->first());
         } finally {

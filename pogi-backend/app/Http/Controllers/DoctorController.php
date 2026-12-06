@@ -1268,6 +1268,31 @@ class DoctorController extends Controller
     }
 
     /**
+     * Periksa apakah dokumen bukti sudah disahkan/terverifikasi sehingga bersifat final.
+     */
+    private function isDocumentVerifiedLocked(object $doc): bool
+    {
+        if (!empty($doc->is_verified)) {
+            return true;
+        }
+        if (!empty($doc->skp_entry_id)) {
+            $entryStatus = strtoupper((string) (DB::table('skp_entries')->where('id', $doc->skp_entry_id)->value('status') ?? ''));
+            if (in_array($entryStatus, ['DONE', 'VERIFIED'], true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Periksa apakah entri kegiatan SKP sudah terverifikasi sehingga bersifat final.
+     */
+    private function isSkpEntryVerifiedLocked(object $entry): bool
+    {
+        return in_array(strtoupper((string) ($entry->status ?? '')), ['DONE', 'VERIFIED'], true);
+    }
+
+    /**
      * Perbarui metadata berkas bukti SKP (nama berkas, tautan G-Drive, ranah, & nilai SKP terkait).
      */
     public function updateDocument(Request $request, string $id, string $docId): JsonResponse
@@ -1292,6 +1317,9 @@ class DoctorController extends Controller
 
         if (!$doc) {
             return response()->json(['success' => false, 'message' => 'Dokumen tidak ditemukan.'], 404);
+        }
+        if ($this->isDocumentVerifiedLocked($doc)) {
+            return response()->json(['success' => false, 'message' => 'Berkas yang sudah disahkan/terverifikasi bersifat final dan tidak dapat diedit atau dihapus.'], 422);
         }
 
         $user = Auth::user();
@@ -1375,6 +1403,9 @@ class DoctorController extends Controller
         if (!$doc) {
             return response()->json(['success' => false, 'message' => 'Dokumen tidak ditemukan.'], 404);
         }
+        if ($this->isDocumentVerifiedLocked($doc)) {
+            return response()->json(['success' => false, 'message' => 'Berkas yang sudah disahkan/terverifikasi bersifat final dan tidak dapat diedit atau dihapus.'], 422);
+        }
 
         $user = Auth::user();
         $now = Carbon::now();
@@ -1456,6 +1487,9 @@ class DoctorController extends Controller
         if (!$entry) {
             return response()->json(['success' => false, 'message' => 'Entri kegiatan SKP tidak ditemukan.'], 404);
         }
+        if ($this->isSkpEntryVerifiedLocked($entry)) {
+            return response()->json(['success' => false, 'message' => 'Kegiatan SKP yang sudah terverifikasi bersifat final dan tidak dapat diedit atau dihapus.'], 422);
+        }
 
         $user = Auth::user();
         $now = Carbon::now();
@@ -1524,6 +1558,9 @@ class DoctorController extends Controller
 
         if (!$entry) {
             return response()->json(['success' => false, 'message' => 'Entri kegiatan SKP tidak ditemukan.'], 404);
+        }
+        if ($this->isSkpEntryVerifiedLocked($entry)) {
+            return response()->json(['success' => false, 'message' => 'Kegiatan SKP yang sudah terverifikasi bersifat final dan tidak dapat diedit atau dihapus.'], 422);
         }
 
         $user = Auth::user();
