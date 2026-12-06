@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi">
+  <meta name="csrf-token" content="ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1195,8 +1195,8 @@
                     </div>
                   </div>
                 </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <div class="ws-subcard flex items-center gap-2.5 px-3 py-1.5 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                  <div class="ws-subcard flex items-center gap-2 px-2.5 sm:px-3 py-1.5 shrink-0">
                     <div>
                       <div class="text-[10px] font-semibold text-slate-500 leading-none">Capaian SKP</div>
                       <div id="wsGaugeCredits" class="text-xs font-extrabold font-mono text-slate-900 mt-0.5 tabular-nums">0 / 160 SKP</div>
@@ -1209,16 +1209,18 @@
                       <span class="material-symbols-outlined text-sm">verified</span>
                       <span id="wsHeaderBatchVerifyLabel">Verifikasi Pending</span>
                     </button>
-                                    <button type="button" onclick="exportSingleSelectedDoctorPdf()" title="Unduh Laporan PDF Anggota Ini" class="w-9 h-9 rounded-xl bg-white/90 hover:bg-white text-[#0f766e] border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Unduh PDF Anggota">
-                    <span class="material-symbols-outlined text-base">download</span>
-                  </button>
-                  <button type="button" onclick="openSelectedDoctorFullDetail()" title="Buka Portofolio Lengkap" class="h-9 px-3 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0">
-                    <span>Portofolio</span>
-                    <span class="material-symbols-outlined text-sm">open_in_new</span>
-                  </button>
-                  <button type="button" onclick="refreshSelectedWorkspace()" aria-label="Muat ulang data anggota" title="Muat Ulang Data" class="w-9 h-9 rounded-xl bg-white/90 hover:bg-white text-slate-600 border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0">
-                    <span class="material-symbols-outlined text-base">refresh</span>
-                  </button>
+                                    <div class="inline-flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="exportSingleSelectedDoctorPdf()" title="Unduh Laporan PDF Anggota Ini" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/90 hover:bg-white text-[#0f766e] border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Unduh PDF Anggota">
+                      <span class="material-symbols-outlined text-base">download</span>
+                    </button>
+                    <button type="button" onclick="openSelectedDoctorFullDetail()" title="Buka Portofolio Lengkap" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer whitespace-nowrap shrink-0">
+                      <span>Portofolio</span>
+                      <span class="material-symbols-outlined text-sm">open_in_new</span>
+                    </button>
+                    <button type="button" onclick="refreshSelectedWorkspace()" aria-label="Muat ulang data anggota" title="Muat Ulang Data" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/90 hover:bg-white text-slate-600 border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0">
+                      <span class="material-symbols-outlined text-base">refresh</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -1313,7 +1315,7 @@
                   <div id="wsStep2DomainPills" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]"></div>
 
                   <!-- Ringkasan Kekurangan & Aksi SATUSEHAT -->
-                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2.5 border-t border-slate-200/70">
+                  <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-2.5 border-t border-slate-200/70">
                     <div class="text-[11px] space-y-0.5 min-w-0">
                       <div id="wsStep2DeficitTitle" class="font-bold text-slate-900">-</div>
                       <div id="wsStep2DeficitDetail" class="text-slate-600 leading-relaxed">-</div>
@@ -1371,8 +1373,8 @@
                                   </div>
               </div>
 
-              <!-- BAGIAN 3: LANGKAH 4 (STATUS SIP) & RIWAYAT AKTIVITAS (2 KOLOM LEGA) -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+              <!-- BAGIAN 3: LANGKAH 4 (STATUS SIP) & RIWAYAT AKTIVITAS (2 KOLOM DI XL+) -->
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
 
                 <!-- STATUS & REKOMENDASI SIP -->
                 <div id="wsCardStep4" class="ws-subcard p-4 space-y-3">
@@ -3455,12 +3457,12 @@
         logsEl.innerHTML = adminLogs.length === 0
           ? '<div class="text-slate-500 py-3 text-center">Belum ada catatan tindakan pengelola untuk anggota ini.</div>'
           : adminLogs.map(log => `
-              <div class="ws-soft-well px-3 py-2 flex items-center justify-between gap-2">
+              <div class="ws-soft-well px-3 py-2 flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="font-bold text-slate-800 truncate">${escapeHtml(log.action)}</div>
-                  <div class="text-[11px] text-slate-500 truncate mt-0.5">Oleh: ${escapeHtml(log.actor)}</div>
+                  <div class="font-bold text-slate-800 leading-snug">${escapeHtml(log.action)}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Oleh: ${escapeHtml(log.actor)}</div>
                 </div>
-                <span class="text-[11px] font-mono tabular-nums text-slate-500 shrink-0">${escapeHtml(log.date)}</span>
+                <span class="text-[10px] font-mono tabular-nums text-slate-500 whitespace-nowrap shrink-0 pt-0.5">${escapeHtml(log.date)}</span>
               </div>
             `).join('');
       }
@@ -4113,7 +4115,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi'
+            'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5'
           },
           body: JSON.stringify({ status: newStatus, reason })
         });
@@ -4166,7 +4168,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi'
+            'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5'
           }
         });
         const data = await res.json().catch(() => ({}));
@@ -4225,7 +4227,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi'
+            'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5'
           },
           body: JSON.stringify({ assigned_pic_id: newPicId })
         });
@@ -4363,7 +4365,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi'
+            'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5'
           },
           body: JSON.stringify({ status, notes })
         });
@@ -4405,7 +4407,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi'
+            'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4494,7 +4496,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi'
+            'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5'
           },
           body: JSON.stringify({
             filename: filename,
@@ -4542,7 +4544,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi'
+            'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4601,7 +4603,7 @@
         method: 'POST',
         headers: {
           'Accept': 'application/json',
-          'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi'
+          'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5'
         }
       });
       const data = await res.json();
@@ -5121,7 +5123,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi'
+            'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5'
           },
           body: JSON.stringify(payload)
         });
@@ -5340,7 +5342,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi',
+          'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -5406,7 +5408,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi'
+            'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -5534,7 +5536,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi',
+          'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -5654,7 +5656,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'BxCdr3rDT8eaI1eBEIJTSsVHninetCdD2eCHzVBi'
+            'X-CSRF-TOKEN': 'ni2CcDjWIiJAygH8JxpG4igDWPSll7mgNVpRSaK5'
           },
           body: JSON.stringify({ target, channels, message })
         });
