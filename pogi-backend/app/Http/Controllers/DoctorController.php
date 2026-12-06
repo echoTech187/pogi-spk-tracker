@@ -2056,9 +2056,11 @@ class DoctorController extends Controller
             'admin_logs' => $adminLogs,
             'my_recent_logs' => $myRecentLogs,
             'sip_application' => $latestSipApp ? [
+                'id' => $latestSipApp->id,
                 'code' => $latestSipApp->application_code,
                 'stage' => $latestSipApp->stage,
                 'type' => $latestSipApp->application_type,
+                'facility_name' => $latestSipApp->facility_name,
                 'recommendation_number' => $latestSipApp->recommendation_letter_number,
                 'updated_at' => $latestSipApp->updated_at ? Carbon::parse($latestSipApp->updated_at)->format('d M Y') : '-',
             ] : null,
