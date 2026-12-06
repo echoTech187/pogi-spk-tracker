@@ -1240,6 +1240,335 @@ class DoctorController extends Controller
     }
 
     /**
+     * Validasi otorisasi operasional & lingkup PIC/Cabang untuk perubahan dokumen atau entri SKP.
+     *
+     * @return array{doctor: ?object, error: ?JsonResponse}
+     */
+    private function resolveOperationalDoctorScope(string $id): array
+    {
+        $user = Auth::user();
+        $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+        if (!$user || !\App\Support\Rbac::can(['btn.doctor_detail.doc_status', 'btn.doctor_detail.upload_doc'], $user)) {
+            return ['doctor' => null, 'error' => response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403)];
+        }
+
+        $doctor = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
+        if (!$doctor) {
+            return ['doctor' => null, 'error' => response()->json(['success' => false, 'message' => 'Dokter tidak ditemukan.'], 404)];
+        }
+
+        if ($roleVal === 'ADMIN_CABANG' && $doctor->branch_id !== $user->branch_id) {
+            return ['doctor' => null, 'error' => response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar cabang Anda.'], 403)];
+        }
+        if ($roleVal === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
+            return ['doctor' => null, 'error' => response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar binaan PIC Anda.'], 403)];
+        }
+
+        return ['doctor' => $doctor, 'error' => null];
+    }
+
+    /**
+     * Perbarui metadata berkas bukti SKP (nama berkas, tautan G-Drive, ranah, & nilai SKP terkait).
+     */
+    public function updateDocument(Request $request, string $id, string $docId): JsonResponse
+    {
+        $scope = $this->resolveOperationalDoctorScope($id);
+        if ($scope['error']) {
+            return $scope['error'];
+        }
+
+        $validated = $request->validate([
+            'file_name' => 'required|string|max:255',
+            'google_drive_url' => 'required|url|max:1000',
+            'domain' => 'nullable|string|in:PEMBELAJARAN,PELAYANAN,PENGABDIAN',
+            'credit_amount' => 'nullable|numeric|min:0|max:160',
+        ]);
+
+        $doc = DB::table('doctor_documents')
+            ->where('id', $docId)
+            ->where('doctor_id', $id)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!$doc) {
+            return response()->json(['success' => false, 'message' => 'Dokumen tidak ditemukan.'], 404);
+        }
+
+        $user = Auth::user();
+        $now = Carbon::now();
+        $newFileName = trim($validated['file_name']);
+        $newDriveUrl = trim($validated['google_drive_url']);
+
+        DB::transaction(function () use ($doc, $docId, $validated, $newFileName, $newDriveUrl, $now) {
+            $docUpdate = [
+                'file_name' => $newFileName,
+                'google_drive_url' => $newDriveUrl,
+                'sha256_checksum' => hash('sha256', $newDriveUrl),
+            ];
+            if (!empty($validated['domain'])) {
+                $docUpdate['document_type'] = 'SERTIFIKAT_' . $validated['domain'];
+            }
+            DB::table('doctor_documents')->where('id', $docId)->update($docUpdate);
+
+            if ($doc->skp_entry_id) {
+                $entryUpdate = ['updated_at' => $now];
+                if (!empty($validated['domain'])) {
+                    $catRow = DB::table('event_categories')->where('domain', $validated['domain'])->first();
+                    $entryUpdate['domain'] = $validated['domain'];
+                    if ($catRow) {
+                        $entryUpdate['category_id'] = $catRow->id;
+                    }
+                }
+                if (array_key_exists('credit_amount', $validated) && $validated['credit_amount'] !== null) {
+                    $entryUpdate['credit_amount'] = round((float) $validated['credit_amount'], 2);
+                }
+                DB::table('skp_entries')->where('id', $doc->skp_entry_id)->update($entryUpdate);
+            }
+        });
+
+        $recalc = $this->recalculateDoctorSkpState($id, $now);
+
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $user->id,
+            'action' => 'UPDATE_DOCTOR_DOCUMENT',
+            'entity_name' => 'doctor_documents',
+            'entity_id' => $docId,
+            'old_values' => json_encode([
+                'file_name' => $doc->file_name,
+                'google_drive_url' => $doc->google_drive_url,
+            ]),
+            'new_values' => json_encode([
+                'doctor_id' => $id,
+                'file_name' => $newFileName,
+                'google_drive_url' => $newDriveUrl,
+                'total_credits' => $recalc['totalCredits'],
+            ]),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => $now,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Berkas {$newFileName} berhasil diperbarui.",
+            'data' => $recalc,
+        ]);
+    }
+
+    /**
+     * Hapus lunak (soft-delete) berkas bukti SKP dokter & hitung ulang akumulasi pending/total SKP.
+     */
+    public function deleteDocument(Request $request, string $id, string $docId): JsonResponse
+    {
+        $scope = $this->resolveOperationalDoctorScope($id);
+        if ($scope['error']) {
+            return $scope['error'];
+        }
+
+        $doc = DB::table('doctor_documents')
+            ->where('id', $docId)
+            ->where('doctor_id', $id)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!$doc) {
+            return response()->json(['success' => false, 'message' => 'Dokumen tidak ditemukan.'], 404);
+        }
+
+        $user = Auth::user();
+        $now = Carbon::now();
+
+        DB::transaction(function () use ($doc, $docId, $now) {
+            DB::table('doctor_documents')->where('id', $docId)->update([
+                'deleted_at' => $now,
+                'is_verified' => false,
+            ]);
+
+            if ($doc->skp_entry_id) {
+                $remainingDocs = DB::table('doctor_documents')
+                    ->where('skp_entry_id', $doc->skp_entry_id)
+                    ->whereNull('deleted_at')
+                    ->count();
+                if ($remainingDocs === 0) {
+                    $entry = DB::table('skp_entries')->where('id', $doc->skp_entry_id)->first();
+                    if ($entry && strtoupper((string) $entry->status) !== 'DONE') {
+                        DB::table('skp_entries')->where('id', $doc->skp_entry_id)->update([
+                            'status' => 'NOT_SUBMITTED',
+                            'updated_at' => $now,
+                        ]);
+                    }
+                }
+            }
+        });
+
+        $recalc = $this->recalculateDoctorSkpState($id, $now);
+
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $user->id,
+            'action' => 'DELETE_DOCTOR_DOCUMENT',
+            'entity_name' => 'doctor_documents',
+            'entity_id' => $docId,
+            'old_values' => json_encode([
+                'doctor_id' => $id,
+                'file_name' => $doc->file_name,
+                'google_drive_url' => $doc->google_drive_url,
+            ]),
+            'new_values' => json_encode([
+                'deleted_at' => $now->toIso8601String(),
+                'total_credits' => $recalc['totalCredits'],
+            ]),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => $now,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Berkas {$doc->file_name} berhasil dihapus.",
+            'data' => $recalc,
+        ]);
+    }
+
+    /**
+     * Perbarui entri logbook kegiatan SKP dokter (judul, ranah, tanggal, & kredit) dan hitung ulang SKP.
+     */
+    public function updateSkpEntry(Request $request, string $id, string $entryId): JsonResponse
+    {
+        $scope = $this->resolveOperationalDoctorScope($id);
+        if ($scope['error']) {
+            return $scope['error'];
+        }
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:250',
+            'domain' => 'required|string|in:PEMBELAJARAN,PELAYANAN,PENGABDIAN',
+            'activity_date' => 'required|date',
+            'credit_amount' => 'required|numeric|min:0|max:160',
+        ]);
+
+        $entry = DB::table('skp_entries')
+            ->where('id', $entryId)
+            ->where('doctor_id', $id)
+            ->first();
+
+        if (!$entry) {
+            return response()->json(['success' => false, 'message' => 'Entri kegiatan SKP tidak ditemukan.'], 404);
+        }
+
+        $user = Auth::user();
+        $now = Carbon::now();
+        $catRow = DB::table('event_categories')->where('domain', $validated['domain'])->first();
+
+        $updatePayload = [
+            'title' => trim($validated['title']),
+            'domain' => $validated['domain'],
+            'activity_date' => Carbon::parse($validated['activity_date'])->toDateString(),
+            'credit_amount' => round((float) $validated['credit_amount'], 2),
+            'updated_at' => $now,
+        ];
+        if ($catRow) {
+            $updatePayload['category_id'] = $catRow->id;
+        }
+
+        DB::table('skp_entries')->where('id', $entryId)->update($updatePayload);
+        $recalc = $this->recalculateDoctorSkpState($id, $now);
+
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $user->id,
+            'action' => 'UPDATE_SKP_ENTRY',
+            'entity_name' => 'skp_entries',
+            'entity_id' => $entryId,
+            'old_values' => json_encode([
+                'title' => $entry->title,
+                'domain' => $entry->domain,
+                'activity_date' => $entry->activity_date,
+                'credit_amount' => (float) $entry->credit_amount,
+            ]),
+            'new_values' => json_encode([
+                'doctor_id' => $id,
+                'title' => $updatePayload['title'],
+                'domain' => $updatePayload['domain'],
+                'activity_date' => $updatePayload['activity_date'],
+                'credit_amount' => $updatePayload['credit_amount'],
+                'total_credits' => $recalc['totalCredits'],
+            ]),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => $now,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Kegiatan SKP \"{$updatePayload['title']}\" berhasil diperbarui.",
+            'data' => $recalc,
+        ]);
+    }
+
+    /**
+     * Hapus entri logbook kegiatan SKP dokter & hitung ulang akumulasi 3 ranah.
+     */
+    public function deleteSkpEntry(Request $request, string $id, string $entryId): JsonResponse
+    {
+        $scope = $this->resolveOperationalDoctorScope($id);
+        if ($scope['error']) {
+            return $scope['error'];
+        }
+
+        $entry = DB::table('skp_entries')
+            ->where('id', $entryId)
+            ->where('doctor_id', $id)
+            ->first();
+
+        if (!$entry) {
+            return response()->json(['success' => false, 'message' => 'Entri kegiatan SKP tidak ditemukan.'], 404);
+        }
+
+        $user = Auth::user();
+        $now = Carbon::now();
+
+        DB::transaction(function () use ($entryId, $now) {
+            DB::table('doctor_documents')
+                ->where('skp_entry_id', $entryId)
+                ->update(['skp_entry_id' => null]);
+
+            DB::table('skp_entries')->where('id', $entryId)->delete();
+        });
+
+        $recalc = $this->recalculateDoctorSkpState($id, $now);
+
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $user->id,
+            'action' => 'DELETE_SKP_ENTRY',
+            'entity_name' => 'skp_entries',
+            'entity_id' => $entryId,
+            'old_values' => json_encode([
+                'doctor_id' => $id,
+                'title' => $entry->title,
+                'domain' => $entry->domain,
+                'credit_amount' => (float) $entry->credit_amount,
+                'status' => $entry->status,
+            ]),
+            'new_values' => json_encode([
+                'deleted' => true,
+                'total_credits' => $recalc['totalCredits'],
+            ]),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => $now,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Kegiatan SKP \"{$entry->title}\" berhasil dihapus.",
+            'data' => $recalc,
+        ]);
+    }
+
+    /**
      * Alihkan / Tentukan Admin PIC pengelola dokter.
      * HANYA DAPAT DIAKSES OLEH SUPER_ADMIN.
      */

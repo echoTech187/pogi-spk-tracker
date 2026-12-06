@@ -126,6 +126,18 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/doctors/{id}/documents/{docId}/status', [DoctorController::class, 'updateDocumentStatus'])
         ->name('doctors.update-doc-status')
         ->middleware('perm:btn.doctor_detail.doc_status|btn.portal.upload_doc');
+    Route::put('/doctors/{id}/documents/{docId}', [DoctorController::class, 'updateDocument'])
+        ->name('doctors.update-doc')
+        ->middleware('perm:btn.doctor_detail.doc_status|btn.doctor_detail.upload_doc');
+    Route::delete('/doctors/{id}/documents/{docId}', [DoctorController::class, 'deleteDocument'])
+        ->name('doctors.delete-doc')
+        ->middleware('perm:btn.doctor_detail.doc_status|btn.doctor_detail.upload_doc');
+    Route::put('/doctors/{id}/entries/{entryId}', [DoctorController::class, 'updateSkpEntry'])
+        ->name('doctors.update-entry')
+        ->middleware('perm:btn.doctor_detail.doc_status|btn.doctor_detail.upload_doc');
+    Route::delete('/doctors/{id}/entries/{entryId}', [DoctorController::class, 'deleteSkpEntry'])
+        ->name('doctors.delete-entry')
+        ->middleware('perm:btn.doctor_detail.doc_status|btn.doctor_detail.upload_doc');
 
     // 2.5 Ubah & Tentukan PIC Pengelola Dokter
     Route::post('/doctors/batch-assign-pic', [DoctorController::class, 'batchAssignPic'])

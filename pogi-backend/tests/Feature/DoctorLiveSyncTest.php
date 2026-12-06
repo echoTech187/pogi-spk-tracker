@@ -650,4 +650,148 @@ class DoctorLiveSyncTest extends TestCase
             DB::table('users')->where('id', $dokterUser->id)->delete();
         }
     }
+
+    public function test_admin_can_edit_and_delete_logbook_entry_and_document_with_recalc_and_rbac(): void
+    {
+        $superAdmin = $this->getSuperAdmin();
+        $adminPogi = $this->getAdminPogi();
+        $adminPusat = User::where('role', 'ADMIN_PUSAT')->first()
+            ?? User::factory()->create([
+                'id' => (string) \Illuminate\Support\Str::uuid(),
+                'role' => 'ADMIN_PUSAT',
+                'is_active' => true,
+            ]);
+        $adminCabang = $this->getAdminCabang();
+        $branch = DB::table('pogi_branches')->first();
+        $catRow = DB::table('event_categories')->first();
+
+        $doctorId = (string) \Illuminate\Support\Str::uuid();
+        $periodId = (string) \Illuminate\Support\Str::uuid();
+        $entryId = (string) \Illuminate\Support\Str::uuid();
+        $docId = (string) \Illuminate\Support\Str::uuid();
+
+        DB::table('doctors')->insert([
+            'id' => $doctorId,
+            'full_name' => 'dr. Edit Hapus Logbook Test, Sp.OG',
+            'specialization_title' => 'Sp.OG',
+            'npa_pogi' => 'POGI-ED-' . rand(100, 999),
+            'str_number' => '32.73.888.2.26.' . rand(1000, 9999),
+            'email' => 'edithapus.' . substr($doctorId, 0, 8) . '@pogi.or.id',
+            'branch_id' => $branch?->id,
+            'province_id' => $branch?->province_id ?? '31',
+            'assigned_pic_id' => $adminPogi->id,
+            'status' => 'INCOMPLETE',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('doctor_skp_periods')->insert([
+            'id' => $periodId,
+            'doctor_id' => $doctorId,
+            'cycle_number' => 1,
+            'start_date' => now()->startOfYear()->toDateString(),
+            'end_date' => now()->addYears(5)->subDay()->toDateString(),
+            'target_total_credits' => 160.0,
+            'target_pembelajaran_credits' => 32.0,
+            'target_pelayanan_credits' => 96.0,
+            'target_pengabdian_credits' => 3.2,
+            'target_flexibility_credits' => 0.0,
+            'achieved_pembelajaran_credits' => 5.0,
+            'achieved_pelayanan_credits' => 0.0,
+            'achieved_pengabdian_credits' => 0.0,
+            'achieved_total_credits' => 5.0,
+            'is_active' => true,
+            'is_completed' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('skp_entries')->insert([
+            'id' => $entryId,
+            'doctor_id' => $doctorId,
+            'period_id' => $periodId,
+            'category_id' => $catRow->id,
+            'domain' => 'PEMBELAJARAN',
+            'title' => 'Simposium Salah Input',
+            'activity_date' => now()->toDateString(),
+            'credit_amount' => 5.0,
+            'status' => 'DONE',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('doctor_documents')->insert([
+            'id' => $docId,
+            'doctor_id' => $doctorId,
+            'skp_entry_id' => $entryId,
+            'document_type' => 'SERTIFIKAT_PEMBELAJARAN',
+            'file_name' => 'Berkas_Salah_Nama.pdf',
+            'google_drive_url' => 'https://drive.google.com/file/d/old123/view',
+            'is_verified' => true,
+            'uploaded_by_user_id' => $superAdmin->id,
+            'created_at' => now(),
+        ]);
+
+        try {
+            // View-only roles (ADMIN_PUSAT & ADMIN_CABANG) harus ditolak 403
+            $this->actingAs($adminPusat)->putJson("/doctors/{$doctorId}/entries/{$entryId}", [
+                'title' => 'Ditolak',
+                'domain' => 'PELAYANAN',
+                'activity_date' => now()->toDateString(),
+                'credit_amount' => 10,
+            ])->assertStatus(403);
+
+            $this->actingAs($adminCabang)->deleteJson("/doctors/{$doctorId}/documents/{$docId}")
+                ->assertStatus(403);
+
+            // 1. Admin POGI mengedit entri logbook (ubah ranah ke PELAYANAN & kredit ke 12.5)
+            $editEntryRes = $this->actingAs($adminPogi)->putJson("/doctors/{$doctorId}/entries/{$entryId}", [
+                'title' => 'Workshop Fetomaternal Terkoreksi',
+                'domain' => 'PELAYANAN',
+                'activity_date' => now()->subDay()->toDateString(),
+                'credit_amount' => 12.5,
+            ]);
+            $editEntryRes->assertStatus(200)
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('data.pelayanan', 12.5)
+                ->assertJsonPath('data.pembelajaran', 0)
+                ->assertJsonPath('data.totalCredits', 12.5);
+
+            // 2. Super Admin mengedit metadata dokumen & kredit terkait
+            $editDocRes = $this->actingAs($superAdmin)->putJson("/doctors/{$doctorId}/documents/{$docId}", [
+                'file_name' => 'Sertifikat_Fetomaternal_Benar.pdf',
+                'google_drive_url' => 'https://drive.google.com/file/d/new999/view',
+                'domain' => 'PENGABDIAN',
+                'credit_amount' => 4.0,
+            ]);
+            $editDocRes->assertStatus(200)
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('data.pengabdian', 4)
+                ->assertJsonPath('data.totalCredits', 4);
+
+            $updatedDoc = DB::table('doctor_documents')->where('id', $docId)->first();
+            $this->assertEquals('Sertifikat_Fetomaternal_Benar.pdf', $updatedDoc->file_name);
+            $this->assertEquals('https://drive.google.com/file/d/new999/view', $updatedDoc->google_drive_url);
+
+            // 3. Hapus dokumen (soft delete)
+            $delDocRes = $this->actingAs($adminPogi)->deleteJson("/doctors/{$doctorId}/documents/{$docId}");
+            $delDocRes->assertStatus(200)->assertJsonPath('success', true);
+            $this->assertNotNull(DB::table('doctor_documents')->where('id', $docId)->value('deleted_at'));
+
+            // 4. Hapus entri logbook -> kredit kembali 0
+            $delEntryRes = $this->actingAs($adminPogi)->deleteJson("/doctors/{$doctorId}/entries/{$entryId}");
+            $delEntryRes->assertStatus(200)
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('data.totalCredits', 0)
+                ->assertJsonPath('data.pengabdian', 0);
+
+            $this->assertNull(DB::table('skp_entries')->where('id', $entryId)->first());
+        } finally {
+            DB::table('doctor_documents')->where('doctor_id', $doctorId)->delete();
+            DB::table('skp_entries')->where('doctor_id', $doctorId)->delete();
+            DB::table('doctor_skp_periods')->where('doctor_id', $doctorId)->delete();
+            DB::table('audit_logs')->whereIn('entity_id', [$entryId, $docId])->delete();
+            DB::table('doctors')->where('id', $doctorId)->delete();
+        }
+    }
 }

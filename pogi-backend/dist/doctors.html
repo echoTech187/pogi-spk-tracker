@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61">
+  <meta name="csrf-token" content="m6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3862,7 +3862,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           },
           body: JSON.stringify({
             doctor_id: selectedDoctorId,
@@ -3916,7 +3916,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           },
           body: JSON.stringify(body)
         });
@@ -4039,6 +4039,19 @@
       }
     }
 
+    function syncLocalDoctorStatsFromResponse(doctorId, statsPayload) {
+      if (!doctorId || !statsPayload) return;
+      const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === doctorId);
+      if (!doc) return;
+      doc.achievedCredits = Number(statsPayload.totalCredits ?? doc.achievedCredits);
+      doc.pelayananCredits = Number(statsPayload.pelayanan ?? doc.pelayananCredits);
+      doc.pengabdianCredits = Number(statsPayload.pengabdian ?? doc.pengabdianCredits);
+      doc.pembelajaranCredits = Number(statsPayload.pembelajaran ?? doc.pembelajaranCredits);
+      doc.pendingCredits = Number(statsPayload.pendingCredits ?? 0);
+      doc.status = statsPayload.doctorStatus || doc.status;
+      doc.rawStatus = statsPayload.rawStatus || doc.rawStatus;
+    }
+
     async function handleWsDocStatusChange(doctorId, docId, newStatus) {
       let reason = '';
       if (newStatus === 'REJECTED') {
@@ -4061,7 +4074,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           },
           body: JSON.stringify({ status: newStatus, reason })
         });
@@ -4071,16 +4084,7 @@
           loadWorkspaceLazyData(doctorId, true);
           return;
         }
-        const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === doctorId);
-        if (doc && data.data) {
-          doc.achievedCredits = Number(data.data.totalCredits ?? doc.achievedCredits);
-          doc.pelayananCredits = Number(data.data.pelayanan ?? doc.pelayananCredits);
-          doc.pengabdianCredits = Number(data.data.pengabdian ?? doc.pengabdianCredits);
-          doc.pembelajaranCredits = Number(data.data.pembelajaran ?? doc.pembelajaranCredits);
-          doc.pendingCredits = Number(data.data.pendingCredits ?? 0);
-          doc.status = data.data.doctorStatus || doc.status;
-          doc.rawStatus = data.data.rawStatus || doc.rawStatus;
-        }
+        syncLocalDoctorStatsFromResponse(doctorId, data.data);
         invalidateWorkspaceCache();
         bumpMyActionCounters();
         renderAdminWorkAgenda();
@@ -4114,7 +4118,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           }
         });
         const data = await res.json().catch(() => ({}));
@@ -4173,7 +4177,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           },
           body: JSON.stringify({ assigned_pic_id: newPicId })
         });
@@ -4312,7 +4316,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           },
           body: JSON.stringify({ status, notes })
         });
@@ -4354,7 +4358,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4443,7 +4447,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           },
           body: JSON.stringify({
             filename: filename,
@@ -4491,7 +4495,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4550,7 +4554,7 @@
         method: 'POST',
         headers: {
           'Accept': 'application/json',
-          'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+          'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
         }
       });
       const data = await res.json();
@@ -4802,8 +4806,13 @@
       }
     }
 
+    let wsModalEditingEntryId = null;
+    let wsModalEditingDocId = null;
+
     function openSelectedDoctorVerifyDocs() {
       if (!selectedDoctorId) return;
+      wsModalEditingEntryId = null;
+      wsModalEditingDocId = null;
       const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId) || null;
       const titleEl = document.getElementById('wsAllDocsTitle');
       const subEl = document.getElementById('wsAllDocsSubtitle');
@@ -4827,8 +4836,197 @@
     }
 
     function closeWsAllDocsModal() {
+      wsModalEditingEntryId = null;
+      wsModalEditingDocId = null;
       const modal = document.getElementById('wsAllDocsLogbookModal');
       if (modal) modal.classList.add('hidden');
+    }
+
+    function startWsEntryEdit(entryId) {
+      wsModalEditingEntryId = entryId || null;
+      wsModalEditingDocId = null;
+      renderWsAllDocsModalBody();
+    }
+
+    function cancelWsModalEdit() {
+      wsModalEditingEntryId = null;
+      wsModalEditingDocId = null;
+      renderWsAllDocsModalBody();
+    }
+
+    function startWsDocEdit(docId) {
+      wsModalEditingDocId = docId || null;
+      wsModalEditingEntryId = null;
+      renderWsAllDocsModalBody();
+    }
+
+    function normalizeApiDomainEnum(label) {
+      const upper = String(label || '').toUpperCase();
+      if (upper.includes('PELAYANAN')) return 'PELAYANAN';
+      if (upper.includes('PENGABDIAN')) return 'PENGABDIAN';
+      return 'PEMBELAJARAN';
+    }
+
+    async function saveWsEntryEdit(e, doctorId, entryId) {
+      e.preventDefault();
+      const titleEl = document.getElementById(`wsEditEntryTitle-${entryId}`);
+      const domainEl = document.getElementById(`wsEditEntryDomain-${entryId}`);
+      const dateEl = document.getElementById(`wsEditEntryDate-${entryId}`);
+      const creditEl = document.getElementById(`wsEditEntryCredit-${entryId}`);
+      const btn = document.getElementById(`wsEditEntrySaveBtn-${entryId}`);
+      if (!titleEl || !domainEl || !dateEl || !creditEl) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Menyimpan...';
+      }
+      try {
+        const res = await fetch(`/doctors/${encodeURIComponent(doctorId)}/entries/${encodeURIComponent(entryId)}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
+          },
+          body: JSON.stringify({
+            title: titleEl.value.trim(),
+            domain: domainEl.value,
+            activity_date: dateEl.value,
+            credit_amount: Number(creditEl.value || 0),
+          })
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.success) {
+          throw new Error(payload.message || 'Gagal memperbarui kegiatan SKP.');
+        }
+        wsModalEditingEntryId = null;
+        syncLocalDoctorStatsFromResponse(doctorId, payload.data);
+        invalidateWorkspaceCache();
+        applyDoctorFilters();
+        await loadWorkspaceLazyData(doctorId, true);
+        if (typeof showToast === 'function') showToast(payload.message || 'Kegiatan SKP diperbarui.', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal memperbarui kegiatan SKP.'), 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = 'Simpan';
+        }
+      }
+    }
+
+    async function deleteWsEntry(doctorId, entryId, entryTitle) {
+      const ok = await window.pogiConfirm({
+        title: 'Hapus Entri Kegiatan SKP',
+        message: `Hapus "${entryTitle}" dari logbook? Akumulasi SKP dokter akan dihitung ulang otomatis.`,
+        confirmText: 'Ya, Hapus',
+        cancelText: 'Batal',
+      });
+      if (!ok) return;
+
+      try {
+        const res = await fetch(`/doctors/${encodeURIComponent(doctorId)}/entries/${encodeURIComponent(entryId)}`, {
+          method: 'DELETE',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
+          }
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.success) {
+          throw new Error(payload.message || 'Gagal menghapus kegiatan SKP.');
+        }
+        if (wsModalEditingEntryId === entryId) wsModalEditingEntryId = null;
+        syncLocalDoctorStatsFromResponse(doctorId, payload.data);
+        invalidateWorkspaceCache();
+        applyDoctorFilters();
+        await loadWorkspaceLazyData(doctorId, true);
+        if (typeof showToast === 'function') showToast(payload.message || 'Kegiatan SKP berhasil dihapus.', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal menghapus kegiatan SKP.'), 'error');
+      }
+    }
+
+    async function saveWsDocEdit(e, doctorId, docId, hasEntry) {
+      e.preventDefault();
+      const nameEl = document.getElementById(`wsEditDocName-${docId}`);
+      const urlEl = document.getElementById(`wsEditDocUrl-${docId}`);
+      const domainEl = document.getElementById(`wsEditDocDomain-${docId}`);
+      const creditEl = document.getElementById(`wsEditDocCredit-${docId}`);
+      const btn = document.getElementById(`wsEditDocSaveBtn-${docId}`);
+      if (!nameEl || !urlEl) return;
+
+      const bodyPayload = {
+        file_name: nameEl.value.trim(),
+        google_drive_url: urlEl.value.trim(),
+      };
+      if (hasEntry && domainEl && creditEl) {
+        bodyPayload.domain = domainEl.value;
+        bodyPayload.credit_amount = Number(creditEl.value || 0);
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Menyimpan...';
+      }
+      try {
+        const res = await fetch(`/doctors/${encodeURIComponent(doctorId)}/documents/${encodeURIComponent(docId)}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
+          },
+          body: JSON.stringify(bodyPayload)
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.success) {
+          throw new Error(payload.message || 'Gagal memperbarui berkas.');
+        }
+        wsModalEditingDocId = null;
+        syncLocalDoctorStatsFromResponse(doctorId, payload.data);
+        invalidateWorkspaceCache();
+        applyDoctorFilters();
+        await loadWorkspaceLazyData(doctorId, true);
+        if (typeof showToast === 'function') showToast(payload.message || 'Berkas berhasil diperbarui.', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal memperbarui berkas.'), 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = 'Simpan';
+        }
+      }
+    }
+
+    async function deleteWsDoc(doctorId, docId, fileName) {
+      const ok = await window.pogiConfirm({
+        title: 'Hapus Berkas Bukti SKP',
+        message: `Hapus berkas "${fileName}" dari repositori dokter? Status pending/kelengkapan akan diperbarui.`,
+        confirmText: 'Ya, Hapus',
+        cancelText: 'Batal',
+      });
+      if (!ok) return;
+
+      try {
+        const res = await fetch(`/doctors/${encodeURIComponent(doctorId)}/documents/${encodeURIComponent(docId)}`, {
+          method: 'DELETE',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
+          }
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.success) {
+          throw new Error(payload.message || 'Gagal menghapus berkas.');
+        }
+        if (wsModalEditingDocId === docId) wsModalEditingDocId = null;
+        syncLocalDoctorStatsFromResponse(doctorId, payload.data);
+        invalidateWorkspaceCache();
+        applyDoctorFilters();
+        await loadWorkspaceLazyData(doctorId, true);
+        if (typeof showToast === 'function') showToast(payload.message || 'Berkas berhasil dihapus.', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal menghapus berkas.'), 'error');
+      }
     }
 
     function renderWsAllDocsModalBody() {
@@ -4844,6 +5042,8 @@
       const domFilter = String((document.getElementById('wsModalDomainFilter') && document.getElementById('wsModalDomainFilter').value) || '').toLowerCase();
       const allEntries = Array.isArray(data.entries) ? data.entries : [];
       const allDocs = Array.isArray(data.documents) ? data.documents : [];
+      const canManageDocs = CAN_CHANGE_DOC_STATUS || CAN_UPLOAD_WORKSPACE_DOC;
+      const safeDocIdOwner = escapeHtml(selectedDoctorId);
 
       const matchItem = (it, isDoc) => {
         if (domFilter) {
@@ -4865,6 +5065,43 @@
       const entriesHtml = entries.length === 0
         ? '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-500 text-center">Tidak ada entri kegiatan yang cocok.</div>'
         : entries.map(e => {
+            const safeEntryId = escapeHtml(e.id);
+            const domEnum = normalizeApiDomainEnum(e.domain || e.category);
+            if (wsModalEditingEntryId === e.id && canManageDocs) {
+              const rawDate = String(e.raw_date || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
+              return `
+                <form onsubmit="saveWsEntryEdit(event, '${safeDocIdOwner}', '${safeEntryId}')" class="p-3 rounded-xl bg-teal-50/70 border border-[#16b3ac] space-y-2">
+                  <div class="text-[10px] font-extrabold uppercase text-[#0f766e]">Edit Entri Kegiatan SKP</div>
+                  <div>
+                    <label for="wsEditEntryTitle-${safeEntryId}" class="block text-[10px] font-bold text-slate-700 mb-0.5">Judul Kegiatan</label>
+                    <input id="wsEditEntryTitle-${safeEntryId}" type="text" required value="${escapeHtml(e.title || '')}" class="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-[#16b3ac]" />
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <div>
+                      <label for="wsEditEntryDomain-${safeEntryId}" class="block text-[10px] font-bold text-slate-700 mb-0.5">Ranah</label>
+                      <select id="wsEditEntryDomain-${safeEntryId}" class="w-full h-8 px-2 rounded-lg bg-white border border-slate-300 text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-[#16b3ac]">
+                        <option value="PEMBELAJARAN" ${domEnum === 'PEMBELAJARAN' ? 'selected' : ''}>Pembelajaran</option>
+                        <option value="PELAYANAN" ${domEnum === 'PELAYANAN' ? 'selected' : ''}>Pelayanan</option>
+                        <option value="PENGABDIAN" ${domEnum === 'PENGABDIAN' ? 'selected' : ''}>Pengabdian</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="wsEditEntryDate-${safeEntryId}" class="block text-[10px] font-bold text-slate-700 mb-0.5">Tanggal</label>
+                      <input id="wsEditEntryDate-${safeEntryId}" type="date" required value="${escapeHtml(rawDate)}" class="w-full h-8 px-2 rounded-lg bg-white border border-slate-300 text-[11px] text-slate-800 focus:outline-none focus:border-[#16b3ac]" />
+                    </div>
+                    <div>
+                      <label for="wsEditEntryCredit-${safeEntryId}" class="block text-[10px] font-bold text-slate-700 mb-0.5">SKP</label>
+                      <input id="wsEditEntryCredit-${safeEntryId}" type="number" step="0.5" min="0" max="160" required value="${Number(e.credit || 0)}" class="w-full h-8 px-2 rounded-lg bg-white border border-slate-300 text-[11px] font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16b3ac]" />
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-end gap-1.5 pt-1">
+                    <button type="button" onclick="cancelWsModalEdit()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-[11px] font-bold cursor-pointer">Batal</button>
+                    <button type="submit" id="wsEditEntrySaveBtn-${safeEntryId}" class="px-3 py-1 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold cursor-pointer">Simpan</button>
+                  </div>
+                </form>
+              `;
+            }
+
             const st = String(e.status || '').toUpperCase();
             const badgeCls = e.statusClass || (st === 'DONE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (st === 'REJECTED' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'));
             const stLbl = e.statusLabel || formatEntryStatusLabel(e.status);
@@ -4877,15 +5114,27 @@
                   </div>
                   <span class="font-mono font-black text-[#0f766e] shrink-0">+${formatNumberID(e.credit)} SKP</span>
                 </div>
-                <div class="flex items-center justify-between gap-2 pt-0.5">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(stLbl)}</span>
-                  <span class="text-[10px] font-semibold ${e.has_document ? 'text-emerald-700' : 'text-slate-400'}">${e.has_document ? 'Bukti Terlampir' : 'Belum Ada Berkas'}</span>
+                <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-slate-200/60">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(stLbl)}</span>
+                    <span class="text-[10px] font-semibold ${e.has_document ? 'text-emerald-700' : 'text-slate-400'}">${e.has_document ? 'Bukti Terlampir' : 'Belum Ada Berkas'}</span>
+                  </div>
+                  ${canManageDocs ? `
+                    <div class="flex items-center gap-1 shrink-0 rbac-operational">
+                      <button type="button" onclick="startWsEntryEdit('${safeEntryId}')" aria-label="Edit kegiatan ${escapeHtml(e.title)}" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-[#0f766e] text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer">
+                        <span class="material-symbols-outlined text-xs">edit</span>
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" onclick="deleteWsEntry('${safeDocIdOwner}', '${safeEntryId}', '${escapeHtml(e.title || 'Kegiatan SKP').replace(/'/g, "\\'")}')" aria-label="Hapus kegiatan ${escapeHtml(e.title)}" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-rose-200/80 text-rose-700 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer">
+                        <span class="material-symbols-outlined text-xs">delete</span>
+                        <span>Hapus</span>
+                      </button>
+                    </div>` : ''}
                 </div>
               </div>
             `;
           }).join('');
 
-      const safeDocIdOwner = escapeHtml(selectedDoctorId);
       const docsHtml = docs.length === 0
         ? '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-500 text-center">Belum ada berkas bukti yang cocok.</div>'
         : docs.map(d => {
@@ -4894,6 +5143,44 @@
             const drive = d.driveUrl || d.google_drive_url || d.drive_url || '';
             const st = String(d.status || 'NOT_SUBMITTED').toUpperCase();
             const safeItemId = escapeHtml(d.id);
+            const hasEntry = !!d.skp_entry_id;
+            const domEnum = normalizeApiDomainEnum(d.domain || d.category);
+
+            if (wsModalEditingDocId === d.id && canManageDocs) {
+              return `
+                <form onsubmit="saveWsDocEdit(event, '${safeDocIdOwner}', '${safeItemId}', ${hasEntry})" class="p-3 rounded-xl bg-teal-50/70 border border-[#16b3ac] space-y-2">
+                  <div class="text-[10px] font-extrabold uppercase text-[#0f766e]">Edit Berkas Bukti SKP</div>
+                  <div>
+                    <label for="wsEditDocName-${safeItemId}" class="block text-[10px] font-bold text-slate-700 mb-0.5">Nama Berkas</label>
+                    <input id="wsEditDocName-${safeItemId}" type="text" required value="${escapeHtml(fname)}" class="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-[#16b3ac]" />
+                  </div>
+                  <div>
+                    <label for="wsEditDocUrl-${safeItemId}" class="block text-[10px] font-bold text-slate-700 mb-0.5">Tautan Google Drive</label>
+                    <input id="wsEditDocUrl-${safeItemId}" type="url" required value="${escapeHtml(drive)}" class="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#16b3ac]" />
+                  </div>
+                  ${hasEntry ? `
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label for="wsEditDocDomain-${safeItemId}" class="block text-[10px] font-bold text-slate-700 mb-0.5">Ranah</label>
+                        <select id="wsEditDocDomain-${safeItemId}" class="w-full h-8 px-2 rounded-lg bg-white border border-slate-300 text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-[#16b3ac]">
+                          <option value="PEMBELAJARAN" ${domEnum === 'PEMBELAJARAN' ? 'selected' : ''}>Pembelajaran</option>
+                          <option value="PELAYANAN" ${domEnum === 'PELAYANAN' ? 'selected' : ''}>Pelayanan</option>
+                          <option value="PENGABDIAN" ${domEnum === 'PENGABDIAN' ? 'selected' : ''}>Pengabdian</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="wsEditDocCredit-${safeItemId}" class="block text-[10px] font-bold text-slate-700 mb-0.5">Kredit SKP</label>
+                        <input id="wsEditDocCredit-${safeItemId}" type="number" step="0.5" min="0" max="160" required value="${Number(d.skpValue || 0)}" class="w-full h-8 px-2 rounded-lg bg-white border border-slate-300 text-[11px] font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16b3ac]" />
+                      </div>
+                    </div>` : ''}
+                  <div class="flex items-center justify-end gap-1.5 pt-1">
+                    <button type="button" onclick="cancelWsModalEdit()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-[11px] font-bold cursor-pointer">Batal</button>
+                    <button type="submit" id="wsEditDocSaveBtn-${safeItemId}" class="px-3 py-1 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold cursor-pointer">Simpan</button>
+                  </div>
+                </form>
+              `;
+            }
+
             const stSelector = CAN_CHANGE_DOC_STATUS
               ? `<select onchange="handleWsDocStatusChange('${safeDocIdOwner}', '${safeItemId}', this.value)" aria-label="Status dokumen" class="h-7 px-2 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#16b3ac] cursor-pointer">
                   <option value="NOT_SUBMITTED" ${st === 'NOT_SUBMITTED' ? 'selected' : ''}>Draf / Belum Diajukan</option>
@@ -4913,9 +5200,18 @@
                 </div>
                 <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-slate-200/70">
                   <div>${stSelector}</div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="openWsDocPreviewModal('${escapeHtml(fname).replace(/'/g, "\\'")}', '${escapeHtml(cat).replace(/'/g, "\\'")}', '${escapeHtml(drive).replace(/'/g, "\\'")}', ${Number(d.skpValue || 0)})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px] cursor-pointer">Pratinjau</button>
-                    ${drive ? `<a href="${escapeHtml(drive)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#0f766e] font-bold text-[10px] hover:bg-emerald-50">G-Drive &rarr;</a>` : ''}
+                  <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                    <button type="button" onclick="openWsDocPreviewModal('${escapeHtml(fname).replace(/'/g, "\\'")}', '${escapeHtml(cat).replace(/'/g, "\\'")}', '${escapeHtml(drive).replace(/'/g, "\\'")}', ${Number(d.skpValue || 0)})" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px] cursor-pointer">Pratinjau</button>
+                    ${drive ? `<a href="${escapeHtml(drive)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[#0f766e] font-bold text-[10px] hover:bg-emerald-50">G-Drive &rarr;</a>` : ''}
+                    ${canManageDocs ? `
+                      <button type="button" onclick="startWsDocEdit('${safeItemId}')" aria-label="Edit berkas ${escapeHtml(fname)}" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-[#0f766e] text-[10px] font-bold inline-flex items-center gap-0.5 cursor-pointer rbac-operational">
+                        <span class="material-symbols-outlined text-xs">edit</span>
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" onclick="deleteWsDoc('${safeDocIdOwner}', '${safeItemId}', '${escapeHtml(fname).replace(/'/g, "\\'")}')" aria-label="Hapus berkas ${escapeHtml(fname)}" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-rose-200/80 text-rose-700 text-[10px] font-bold inline-flex items-center gap-0.5 cursor-pointer rbac-operational">
+                        <span class="material-symbols-outlined text-xs">delete</span>
+                        <span>Hapus</span>
+                      </button>` : ''}
                   </div>
                 </div>
               </div>
@@ -5201,7 +5497,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           },
           body: JSON.stringify(payload)
         });
@@ -5427,7 +5723,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61',
+          'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
@@ -5493,7 +5789,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -5621,7 +5917,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61',
+          'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -5741,7 +6037,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'vQxNb1euMuqqVHwUCyjYRV42Way9c0diGCFysS61'
+            'X-CSRF-TOKEN': 'm6mY5OUJG1mxQK3LxzPsxP0PqgfyDPxZIEEOqjwB'
           },
           body: JSON.stringify({ target, channels, message })
         });
