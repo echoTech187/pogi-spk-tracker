@@ -1188,8 +1188,8 @@
       </div>
     </div>
     <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
-      <div class="flex-1 min-h-0 p-2 sm:p-4 bg-slate-900/60 flex">
-        <iframe id="wsConsentPdfFrame" class="w-full h-full rounded-xl border border-white/10 bg-white shadow-2xl" title="Pratinjau PDF Surat Pernyataan Akses Kemenkes"></iframe>
+      <div class="flex-1 min-h-0 bg-slate-950 flex">
+        <iframe id="wsConsentPdfFrame" class="w-full h-full border-0 bg-white" title="Pratinjau PDF Surat Pernyataan Akses Kemenkes"></iframe>
       </div>
       @if($canVerifyConsent)
       <aside id="wsConsentVerifyAside" class="hidden w-full lg:w-[360px] xl:w-[390px] border-t lg:border-t-0 lg:border-l border-white/10 bg-white/95 backdrop-blur-md p-4 sm:p-5 flex-col justify-between gap-4 overflow-y-auto shrink-0" data-rbac="btn.doctor_detail.verify_consent">
@@ -3034,7 +3034,7 @@
       const blobUrl = window.PogiConsentPdf.getBlobUrl(consent);
       const frame = document.getElementById('wsConsentPdfFrame');
       if (!blobUrl) return;
-      if (frame) frame.src = blobUrl + '#toolbar=1&navpanes=0';
+      if (frame) frame.src = blobUrl + '#toolbar=0&navpanes=0&view=FitH';
 
       const metaEl = document.getElementById('wsConsentPreviewMeta');
       if (metaEl) metaEl.textContent = `No. ${consent.letter_number || '-'} • ID Kepesertaan: ${consent.kemenkes_membership_id || consent.kemenkes_id_number || '-'} • Berlaku s.d. ${consent.valid_until || '-'}`;
