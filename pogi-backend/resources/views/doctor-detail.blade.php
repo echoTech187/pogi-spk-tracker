@@ -165,7 +165,7 @@
       </div>
 
       <!-- Doctor Metadata Grid -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
         <div class="neu-inset p-3.5 rounded-2xl">
           <div class="text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[14px] text-[#16b3ac]" aria-hidden="true">badge</span>
@@ -330,9 +330,9 @@
       </div>
 
       <!-- 5-Year Milestone Step Cards (Tahun 1 s/d Tahun 5) -->
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
         @foreach($ms['years'] as $yr)
-          <div id="milestoneYearCard-{{ $yr['year_num'] }}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterActivitiesByYear({{ $yr['year_num'] }});}" onclick="filterActivitiesByYear({{ $yr['year_num'] }})" class="neu-card-interactive p-3.5 sm:p-4 rounded-2xl border cursor-pointer group {{ $yr['year_num'] == 5 ? 'col-span-2 lg:col-span-1 ' : '' }}{{ $yr['is_current'] ? 'ring-2 ring-[#16b3ac]/45 border-[#16b3ac]/40 bg-teal-50/40' : ($yr['is_complete'] ? 'border-emerald-200/80 bg-emerald-50/30' : 'border-white/90') }} space-y-2.5" title="Klik untuk memfilter logbook kegiatan Tahun {{ $yr['year_num'] }}">
+          <div id="milestoneYearCard-{{ $yr['year_num'] }}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterActivitiesByYear({{ $yr['year_num'] }});}" onclick="filterActivitiesByYear({{ $yr['year_num'] }})" class="neu-card-interactive p-3.5 sm:p-4 rounded-2xl border cursor-pointer group {{ $yr['year_num'] == 5 ? 'sm:col-span-2 lg:col-span-1 ' : '' }}{{ $yr['is_current'] ? 'ring-2 ring-[#16b3ac]/45 border-[#16b3ac]/40 bg-teal-50/40' : ($yr['is_complete'] ? 'border-emerald-200/80 bg-emerald-50/30' : 'border-white/90') }} space-y-2.5" title="Klik untuk memfilter logbook kegiatan Tahun {{ $yr['year_num'] }}">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-extrabold whitespace-nowrap {{ $yr['is_current'] ? 'text-[#0d9488]' : 'text-slate-800' }}">Tahun {{ $yr['year_num'] }}</span>
               <span class="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold whitespace-nowrap {{ $yr['is_complete'] ? 'bg-emerald-100 text-emerald-800' : ($yr['is_current'] ? 'bg-gradient-to-r from-[#16b3ac] to-[#0d9488] text-white shadow-2xs' : 'bg-white/80 text-slate-600 border border-slate-200/80') }}">
@@ -675,27 +675,16 @@
 
   @if($canUploadDocs)
   <!-- Modal Unggah Berkas Baru ke Cloud Internal (RULES.md Bab 1.2) -->
-  <div id="uploadDoctorDocModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold">
-            <span class="material-symbols-outlined text-xl">cloud_upload</span>
-          </div>
-          <div>
-            <h3 class="font-black text-slate-900 text-sm">Unggah Berkas ke Object Storage</h3>
-            <p class="text-xs text-slate-500">Penyimpanan cloud internal &bull; Standar KMK Kemenkes</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeUploadDoctorDocModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-6 py-4 flex-1 overflow-y-auto space-y-3.5 text-xs bg-white min-h-0">
+  <x-drawer-bottom
+    id="uploadDoctorDocModal"
+    title-id="uploadDoctorDocModalTitle"
+    title="Unggah Berkas ke Object Storage"
+    subtitle="Penyimpanan cloud internal &bull; Standar KMK Kemenkes"
+    icon="cloud_upload"
+    max-width="max-w-lg"
+    close-action="closeUploadDoctorDocModal()"
+    close-aria-label="Tutup dialog unggah berkas"
+  >
         <!-- Contextual Missing Document Banner -->
         <div id="uploadContextBanner" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -711,14 +700,14 @@
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Nama Berkas Bukti (File PDF)</label>
+          <label for="newDocFilename" class="block font-bold text-slate-700 mb-1">Nama Berkas Bukti (File PDF)</label>
           <input type="text" id="newDocFilename" placeholder="contoh: Sertifikat_Webinar_USG_2026.pdf"
             class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-700" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Ranah / Kategori Dokumen</label>
+            <label for="newDocCategory" class="block font-bold text-slate-700 mb-1">Ranah / Kategori Dokumen</label>
             <select id="newDocCategory" onchange="autoSuggestSkpByCategory(this.value)"
               class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-700">
               <option value="Pembelajaran">Pembelajaran (Sertifikat Workshop/Webinar)</option>
@@ -728,7 +717,7 @@
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1 flex items-center justify-between">
+            <label for="newDocSkpValue" class="block font-bold text-slate-700 mb-1 flex items-center justify-between">
               <span>Nilai SKP</span>
               <span class="text-[10px] text-emerald-700 font-bold">Kredit SKP</span>
             </label>
@@ -741,7 +730,7 @@
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1 flex items-center justify-between">
+          <label for="newDocDriveUrl" class="block font-bold text-slate-700 mb-1 flex items-center justify-between">
             <span class="flex items-center gap-1.5 text-slate-800">
               <span class="material-symbols-outlined text-sm text-sky-600">cloud</span>
               <span>URL / Tautan Google Drive Berkas Bukti</span>
@@ -759,25 +748,21 @@
         <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
           <strong>Perhatian:</strong> Berkas, tautan Google Drive, dan nilai SKP akan tersimpan di penyimpanan cloud internal sistem Energi Cipta. Admin akan melakukan pengecekan kelengkapan sebelum mengunggah manual ke portal Kemenkes.
         </div>
-      </div>
-
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-4 px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="closeUploadDoctorDocModal()"
-          class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
-        <button type="button" onclick="submitNewDoctorDocument()"
-          class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
-          <span class="material-symbols-outlined text-sm">cloud_done</span>
-          <span>Simpan ke Cloud Internal</span>
-        </button>
-      </div>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeUploadDoctorDocModal()"
+        class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
+      <button type="button" onclick="submitNewDoctorDocument()"
+        class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+        <span class="material-symbols-outlined text-sm">cloud_done</span>
+        <span>Simpan ke Cloud Internal</span>
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
   @endif
 
   <!-- Modal Pratinjau Dokumen PDF Realistis (Full-Screen Document Viewer) -->
   <div id="doctorDocPreviewModal"
-    class="fixed inset-0 z-[9999] bg-slate-950 hidden flex flex-col w-screen h-screen overflow-hidden" role="dialog" aria-modal="true">
+    class="fixed inset-0 z-[9999] bg-slate-950 hidden flex flex-col w-screen h-screen overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="previewDocTitle">
 
     <!-- Viewer Toolbar Header (Full Width & Clean) -->
     <div id="doctorDocPreviewModalHeader"
@@ -834,9 +819,9 @@
         </a>
 
         <!-- Close Button -->
-        <button type="button" onclick="closeDoctorDocPreviewModal()" title="Tutup Pratinjau (ESC)"
+        <button type="button" aria-label="Tutup pratinjau dokumen" onclick="closeDoctorDocPreviewModal()" title="Tutup Pratinjau (ESC)"
           class="p-2 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition cursor-pointer border border-slate-700 ml-1">
-          <span class="material-symbols-outlined text-lg">close</span>
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
       </div>
     </div>
@@ -853,26 +838,16 @@
   </div>
 
   <!-- Modal Ganti PIC Dokter Binaan -->
-  <div id="changeDoctorPicModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold">
-            <span class="material-symbols-outlined text-xl">assignment_ind</span>
-          </div>
-          <div>
-            <h3 class="font-black text-slate-900 text-sm">Pengaturan Dokter Binaan</h3>
-            <p class="text-xs text-slate-500">Tentukan PIC Admin POGI untuk dokter ini</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeChangePicModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-6 py-4 flex-1 overflow-y-auto space-y-4 text-xs bg-white min-h-0">
+  <x-drawer-bottom
+    id="changeDoctorPicModal"
+    title-id="changeDoctorPicModalTitle"
+    title="Pengaturan Dokter Binaan"
+    subtitle="Tentukan PIC Admin POGI untuk dokter ini"
+    icon="assignment_ind"
+    max-width="max-w-md"
+    close-action="closeChangePicModal()"
+    close-aria-label="Tutup dialog ganti PIC"
+  >
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5 text-xs">
           <div class="flex justify-between">
             <span class="text-slate-500">Nama Dokter:</span>
@@ -885,7 +860,7 @@
         </div>
 
         <div class="space-y-1.5 text-xs">
-          <label class="block font-bold text-slate-700">Pilih PIC Admin Baru</label>
+          <label for="modalChangePicSelect" class="block font-bold text-slate-700">Pilih PIC Admin Baru</label>
           <select id="modalChangePicSelect" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
             @foreach(($adminPogiList ?? []) as $adm)
               <option value="{{ $adm->id }}">{{ $adm->full_name }} (ADMIN_POGI)</option>
@@ -893,18 +868,14 @@
           </select>
           <p class="text-[11px] text-slate-400">Pengalihan akan dicatat secara otomatis dalam log audit sistem.</p>
         </div>
-      </div>
-
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-4 px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="closeChangePicModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
-        <button type="button" onclick="submitChangePic()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
-          <span class="material-symbols-outlined text-sm">check</span>
-          <span>Simpan &amp; Alihkan</span>
-        </button>
-      </div>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeChangePicModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
+      <button type="button" onclick="submitChangePic()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+        <span class="material-symbols-outlined text-sm">check</span>
+        <span>Simpan &amp; Alihkan</span>
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- Modal Pratinjau PDF & Verifikasi Surat Pernyataan Akses Kemenkes (Fullscreen Live-Preview) -->
   <div id="consentPdfPreviewModal"
@@ -982,29 +953,22 @@
   </div>
 
   <!-- Modal Konfirmasi Sukses Verifikasi Kredit SKP (Feedback Reaktif Lengkap) -->
-  <div id="doctorVerificationSuccessModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div
-      class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-in fade-in zoom-in-95 duration-200">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5">
-          <div id="modalVerifiedCheckLottie" class="w-11 h-11 aspect-square rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shrink-0 p-1"
-            data-lottie="/assets/lottie/pogi-verified-check.json" data-lottie-trigger="once" aria-hidden="true">
-            <span data-lottie-fallback class="material-symbols-outlined text-xl text-[#16b3ac]">verified</span>
-          </div>
-          <div>
-            <h3 class="font-black text-slate-900 text-sm">Verifikasi Kredit Berhasil!</h3>
-            <p class="text-xs text-slate-500">Kredit SKP telah disahkan &amp; status diperbarui</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeDoctorVerificationModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
+  <x-drawer-bottom
+    id="doctorVerificationSuccessModal"
+    heading-tag="h3"
+    title-id="doctorVerificationSuccessTitle"
+    title="Verifikasi Kredit Berhasil!"
+    subtitle="Kredit SKP telah disahkan &amp; status diperbarui"
+    max-width="max-w-md"
+    close-action="closeDoctorVerificationModal()"
+    close-aria-label="Tutup"
+  >
+    <x-slot:headerIcon>
+      <div id="modalVerifiedCheckLottie" class="w-11 h-11 aspect-square rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shrink-0 p-1"
+        data-lottie="/assets/lottie/pogi-verified-check.json" data-lottie-trigger="once" aria-hidden="true">
+        <span data-lottie-fallback class="material-symbols-outlined text-xl text-[#16b3ac]">verified</span>
       </div>
-
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-6 py-4 flex-1 overflow-y-auto space-y-4 text-xs bg-white min-h-0">
+    </x-slot:headerIcon>
         <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100/80 space-y-2.5 text-xs">
           <div class="flex items-center justify-between pb-2 border-b border-emerald-100">
             <span class="text-slate-600">Dokter Sasaran:</span>
@@ -1044,18 +1008,14 @@
           💡 <strong>Catatan Sistem:</strong> Seluruh tabel <em>Logbook Kegiatan</em> dan berkas bukti di <em>Repositori
             Cloud</em> telah diperbarui ke status <strong>Terverifikasi Kemenkes (DONE)</strong>.
         </div>
-      </div>
-
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-4 px-6 flex items-center justify-end border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="closeDoctorVerificationModal()"
-          class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
-          <span class="material-symbols-outlined text-base">check</span>
-          <span>Selesai &amp; Tutup</span>
-        </button>
-      </div>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeDoctorVerificationModal()"
+        class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
+        <span class="material-symbols-outlined text-base">check</span>
+        <span>Selesai &amp; Tutup</span>
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- Scripts -->
   <script>
@@ -1838,9 +1798,9 @@
             <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
-                  <span class="font-mono text-slate-400 text-[10px] block">${act.date}</span>
-                  <h4 class="font-bold text-slate-900 text-xs mt-0.5 leading-snug break-words">${act.title}</h4>
-                  ${act.eventId ? `<div class="text-[10px] text-slate-400 font-mono mt-1 flex items-center gap-1.5"><a href="/events" target="_blank" title="Buka Katalog Master Events" class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-bold border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 transition inline-flex items-center gap-1"><span>ID: ${act.eventId}</span><span class="material-symbols-outlined text-[10px]">open_in_new</span></a></div>` : ''}
+                  <span class="font-mono text-slate-400 text-[10px] block">${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.date) : act.date}</span>
+                  <h4 class="font-bold text-slate-900 text-xs mt-0.5 leading-snug break-words">${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.title) : act.title}</h4>
+                  ${act.eventId ? `<div class="text-[10px] text-slate-400 font-mono mt-1 flex items-center gap-1.5"><a href="/events" target="_blank" title="Buka Katalog Master Events" class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-bold border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 transition inline-flex items-center gap-1"><span>ID: ${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.eventId) : act.eventId}</span><span class="material-symbols-outlined text-[10px]">open_in_new</span></a></div>` : ''}
                 </div>
                 <div class="shrink-0 text-right">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-black ${valColor} bg-slate-50 border border-slate-200 font-mono">
@@ -1851,7 +1811,7 @@
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
                 <div class="flex items-center gap-1.5 min-w-0 flex-1">
                   ${catBadge}
-                  <span class="text-slate-500 truncate text-[11px]">${act.organizer || '-'}</span>
+                  <span class="text-slate-500 truncate text-[11px]">${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.organizer || '-') : (act.organizer || '-')}</span>
                 </div>
                 <div class="shrink-0">
                   ${statusBtn}
@@ -1887,14 +1847,14 @@
 
         return `
           <tr>
-            <td class="py-3 px-3 font-mono text-slate-500 text-[11px]">${act.date}</td>
+            <td class="py-3 px-3 font-mono text-slate-500 text-[11px]">${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.date) : act.date}</td>
             <td class="py-3 px-3">
-              <div class="font-bold text-slate-900 leading-snug">${act.title}</div>
-              ${act.eventId ? `<div class="text-[10px] text-slate-400 font-mono mt-0.5 flex items-center gap-1.5"><a href="/events" target="_blank" title="Buka Katalog Master Events" class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-bold border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 transition inline-flex items-center gap-1"><span>ID: ${act.eventId}</span><span class="material-symbols-outlined text-[10px]">open_in_new</span></a><span class="text-slate-500">Katalog Master Events</span></div>` : ''}
+              <div class="font-bold text-slate-900 leading-snug">${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.title) : act.title}</div>
+              ${act.eventId ? `<div class="text-[10px] text-slate-400 font-mono mt-0.5 flex items-center gap-1.5"><a href="/events" target="_blank" title="Buka Katalog Master Events" class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-bold border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 transition inline-flex items-center gap-1"><span>ID: ${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.eventId) : act.eventId}</span><span class="material-symbols-outlined text-[10px]">open_in_new</span></a><span class="text-slate-500">Katalog Master Events</span></div>` : ''}
             </td>
             <td class="py-3 px-3">${catBadge}</td>
             <td class="py-3 px-3 text-center font-bold ${valColor}">${act.credits !== undefined ? act.credits : (act.credit || 0)}</td>
-            <td class="py-3 px-3 text-slate-600">${act.organizer || '-'}</td>
+            <td class="py-3 px-3 text-slate-600">${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.organizer || '-') : (act.organizer || '-')}</td>
             <td class="py-3 px-3 text-center">
               ${(() => {
                 if (isPending) {
@@ -2530,7 +2490,10 @@
             if ($cat.hasClass('select2-hidden-accessible')) {
               $cat.select2('destroy');
             }
-            $cat.select2({ width: '100%' }).off('change.autoSuggest').on('change.autoSuggest', function() {
+            $cat.select2({
+              width: '100%',
+              dropdownParent: $('#uploadDoctorDocModal')
+            }).off('change.autoSuggest').on('change.autoSuggest', function() {
               autoSuggestSkpByCategory(this.value);
             });
             $cat.val(defaultCat).trigger('change');
@@ -2719,7 +2682,8 @@
             $picSelect.select2('destroy');
           }
           $picSelect.select2({
-            width: '100%'
+            width: '100%',
+            dropdownParent: $('#changeDoctorPicModal')
           });
           if (select && select.value) {
             $picSelect.val(select.value).trigger('change.select2');
@@ -2771,8 +2735,26 @@
       });
     }
 
-    function handleDocStatusChange(fileId, newStatus) {
+    async function handleDocStatusChange(fileId, newStatus) {
       if (!activeDoctor) return;
+
+      let rejectReason = null;
+      if (newStatus === 'REJECTED') {
+        rejectReason = typeof window.pogiPrompt === 'function'
+          ? await window.pogiPrompt({
+              title: 'Alasan Penolakan Berkas SKP',
+              message: 'Masukkan alasan penolakan agar dokter dapat memperbaiki dan mengunggah ulang berkas yang sesuai:',
+              placeholder: 'Contoh: Sertifikat tidak terbaca / tanggal di luar periode SKP aktif',
+              confirmText: 'Tolak Berkas',
+              cancelText: 'Batal',
+              required: true
+            })
+          : null;
+        if (rejectReason === null) {
+          renderDoctorRepositoryAndDetector(activeDoctor.id);
+          return;
+        }
+      }
 
       fetch(`/doctors/${activeDoctor.id}/documents/${fileId}/status`, {
         method: 'POST',
@@ -2781,7 +2763,7 @@
           'X-CSRF-TOKEN': '{{ csrf_token() }}',
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ status: newStatus })
+        body: JSON.stringify({ status: newStatus, reason: rejectReason })
       })
       .then(async res => {
         const data = await res.json().catch(() => ({}));
@@ -2994,23 +2976,12 @@
           </div>
         </div>
 
-        <!-- Official Signatures & Seal -->
+        <!-- Official Signatures & Seal (Ruang Kosong TTD) -->
         <div class="pt-8 grid grid-cols-2 gap-8 font-sans text-xs mt-6">
           <div class="text-center space-y-1">
             <div class="text-[10px] text-slate-500 uppercase tracking-wider">Mengetahui &amp; Meregistrasi:</div>
             <div class="font-bold text-slate-800 text-[11px]">KETUA PENGURUS CABANG POGI</div>
-            <div class="h-16 flex items-center justify-center relative my-1">
-              <div class="w-16 h-16 rounded-full border-2 border-emerald-700 text-emerald-700 p-0.5 flex items-center justify-center text-center font-bold text-[6px] uppercase tracking-tighter opacity-80 rotate-[-12deg] absolute">
-                <div class="border border-dashed border-emerald-700 rounded-full w-full h-full flex flex-col items-center justify-center leading-tight">
-                  <span>* POGI *</span>
-                  <span class="font-black text-[7px]">TERDAFTAR</span>
-                  <span>CABANG ${((doc.province || 'NAS').substring(0, 6)).toUpperCase()}</span>
-                </div>
-              </div>
-              <div class="font-serif italic text-base text-slate-800 tracking-wider relative z-10 pt-2">
-                dr. Budi Santoso, Sp.OG(K)
-              </div>
-            </div>
+            <div class="h-16 my-1" aria-hidden="true"></div>
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               Ketua POGI Cabang
             </div>
@@ -3020,18 +2991,7 @@
           <div class="text-center space-y-1">
             <div class="text-[10px] text-slate-500 uppercase tracking-wider">Ditetapkan Secara Sah Oleh:</div>
             <div class="font-bold text-slate-800 text-[11px]">${isStr ? 'KONSIL KEDOKTERAN INDONESIA' : 'KEPALA DINAS KESEHATAN'}</div>
-            <div class="h-16 flex items-center justify-center relative my-1">
-              <div class="w-16 h-16 rounded-full border-2 border-blue-800 text-blue-800 p-0.5 flex items-center justify-center text-center font-bold text-[6px] uppercase tracking-tighter opacity-80 rotate-[8deg] absolute">
-                <div class="border border-dashed border-blue-800 rounded-full w-full h-full flex flex-col items-center justify-center leading-tight">
-                  <span>* REPUBLIK INDONESIA *</span>
-                  <span class="font-black text-[7px]">${isStr ? 'KKI PUSAT' : 'DINKES'}</span>
-                  <span>SAH RESMI</span>
-                </div>
-              </div>
-              <div class="font-serif italic text-base text-slate-800 tracking-wider relative z-10 pt-2">
-                Prof. Dr. dr. H. Soemantri, Sp.OG(K)
-              </div>
-            </div>
+            <div class="h-16 my-1" aria-hidden="true"></div>
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               ${isStr ? 'Ketua Divisi Registrasi KKI' : 'Kepala Dinas / DPMPTSP'}
             </div>
@@ -3166,23 +3126,12 @@
           <strong>Pernyataan Kepatuhan Komite Medis:</strong> Seluruh tindakan kedokteran di atas telah diverifikasi dan diaudit silang dengan sistem <em>Electronic Medical Records</em> (RME) Rumah Sakit serta dinyatakan memenuhi ketentuan kredit ranah Pelayanan Medis KMK 1111/2026.
         </div>
 
-        <!-- Dual Verification Signatures -->
+        <!-- Dual Verification Signatures (Ruang Kosong TTD) -->
         <div class="pt-6 grid grid-cols-2 gap-8 font-sans text-xs mt-4">
           <div class="text-center space-y-1">
             <div class="text-[10px] text-slate-500 uppercase tracking-wider">Disahkan Oleh:</div>
             <div class="font-bold text-slate-800 text-[11px]">KOMITE MEDIS / DIREKSI PELAYANAN</div>
-            <div class="h-16 flex items-center justify-center relative my-1">
-              <div class="w-16 h-16 rounded-full border-2 border-sky-800 text-sky-800 p-0.5 flex items-center justify-center text-center font-bold text-[6px] uppercase tracking-tighter opacity-80 rotate-[-8deg] absolute">
-                <div class="border border-dashed border-sky-800 rounded-full w-full h-full flex flex-col items-center justify-center leading-tight">
-                  <span>* KOMITE MEDIS *</span>
-                  <span class="font-black text-[7px]">TERVERIFIKASI</span>
-                  <span>${((doc.hospital || 'RS').substring(0, 8)).toUpperCase()}</span>
-                </div>
-              </div>
-              <div class="font-serif italic text-base text-slate-800 tracking-wider relative z-10 pt-2">
-                dr. Hendra Gunawan, Sp.B, MARS
-              </div>
-            </div>
+            <div class="h-16 my-1" aria-hidden="true"></div>
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               Ketua Subkomite Kredensial RS
             </div>
@@ -3192,11 +3141,7 @@
           <div class="text-center space-y-1">
             <div class="text-[10px] text-slate-500 uppercase tracking-wider">Dokter DPJP Bersangkutan:</div>
             <div class="font-bold text-slate-800 text-[11px]">DOKTER PENANGGUNG JAWAB (DPJP)</div>
-            <div class="h-16 flex items-center justify-center relative my-1">
-              <div class="font-serif italic text-base text-slate-800 tracking-wider pt-2">
-                ${doc.name}
-              </div>
-            </div>
+            <div class="h-16 my-1" aria-hidden="true"></div>
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               ${doc.name}
             </div>
@@ -3266,13 +3211,11 @@
             <div class="text-[11px] text-emerald-800">Sesuai KMK No. HK.01.07/MENKES/1111/2026</div>
           </div>
 
-          <!-- Dual Signatures & QR -->
+          <!-- Dual Signatures & QR (Ruang Kosong TTD) -->
           <div class="pt-6 grid grid-cols-3 gap-4 items-end text-center text-xs">
             <div class="space-y-1">
               <div class="text-[10px] text-slate-500">Ketua Kolegium Obgyn Indonesia</div>
-              <div class="h-14 flex items-center justify-center">
-                <span class="font-serif italic text-base text-slate-800">Prof. Dr. dr. H. Soemantri, Sp.OG(K)</span>
-              </div>
+              <div class="h-14" aria-hidden="true"></div>
               <div class="font-bold text-slate-900 border-t border-slate-300 pt-1">Ketua Kolegium</div>
             </div>
 
@@ -3297,9 +3240,7 @@
 
             <div class="space-y-1">
               <div class="text-[10px] text-slate-500">Ketua Panitia Pelaksana</div>
-              <div class="h-14 flex items-center justify-center">
-                <span class="font-serif italic text-base text-slate-800">dr. Budi Santoso, Sp.OG(K)</span>
-              </div>
+              <div class="h-14" aria-hidden="true"></div>
               <div class="font-bold text-slate-900 border-t border-slate-300 pt-1">Ketua Bidang Ilmiah POGI</div>
             </div>
           </div>
@@ -3421,23 +3362,12 @@
           </div>
         </div>
 
-        <!-- Branch Signatures -->
+        <!-- Branch Signatures (Ruang Kosong TTD) -->
         <div class="pt-6 grid grid-cols-2 gap-8 font-sans text-xs mt-4">
           <div class="text-center space-y-1">
             <div class="text-[10px] text-slate-500 uppercase tracking-wider">Mengetahui &amp; Mengesahkan:</div>
             <div class="font-bold text-slate-800 text-[11px]">KETUA POGI CABANG ${doc.province.toUpperCase()}</div>
-            <div class="h-16 flex items-center justify-center relative my-1">
-              <div class="w-16 h-16 rounded-full border-2 border-emerald-700 text-emerald-700 p-0.5 flex items-center justify-center text-center font-bold text-[6px] uppercase tracking-tighter opacity-80 rotate-[-12deg] absolute">
-                <div class="border border-dashed border-emerald-700 rounded-full w-full h-full flex flex-col items-center justify-center leading-tight">
-                  <span>* POGI *</span>
-                  <span class="font-black text-[7px]">PENGABDIAN SAH</span>
-                  <span>CABANG ${((doc.province || 'NAS').substring(0, 6)).toUpperCase()}</span>
-                </div>
-              </div>
-              <div class="font-serif italic text-base text-slate-800 tracking-wider relative z-10 pt-2">
-                dr. Budi Santoso, Sp.OG(K)
-              </div>
-            </div>
+            <div class="h-16 my-1" aria-hidden="true"></div>
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               Ketua POGI Cabang
             </div>
@@ -3447,11 +3377,7 @@
           <div class="text-center space-y-1">
             <div class="text-[10px] text-slate-500 uppercase tracking-wider">Dokter Koordinator Pelaksana:</div>
             <div class="font-bold text-slate-800 text-[11px]">DOKTER PENANGGUNG JAWAB LAPANGAN</div>
-            <div class="h-16 flex items-center justify-center relative my-1">
-              <div class="font-serif italic text-base text-slate-800 tracking-wider pt-2">
-                ${doc.name}
-              </div>
-            </div>
+            <div class="h-16 my-1" aria-hidden="true"></div>
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               ${doc.name}
             </div>
@@ -3531,13 +3457,11 @@
           </p>
         </div>
 
-        <!-- Director Signature -->
+        <!-- Director Signature (Ruang Kosong TTD) -->
         <div class="pt-8 grid grid-cols-2 gap-8 font-sans text-xs mt-6">
           <div class="text-center space-y-1">
             <div class="text-[10px] text-slate-500">Dokter yang Menerima Tugas:</div>
-            <div class="h-16 flex items-center justify-center">
-              <span class="font-serif italic text-base text-slate-800">${doc.name}</span>
-            </div>
+            <div class="h-16" aria-hidden="true"></div>
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               ${doc.name}
             </div>
@@ -3546,16 +3470,7 @@
 
           <div class="text-center space-y-1">
             <div class="text-[10px] text-slate-500">Ditetapkan di ${doc.province || 'Jawa Barat'}, Direktur RS:</div>
-            <div class="h-16 flex items-center justify-center relative my-1">
-              <div class="w-16 h-16 rounded-full border-2 border-slate-800 text-slate-800 p-0.5 flex items-center justify-center text-center font-bold text-[6px] uppercase tracking-tighter opacity-80 rotate-[-5deg] absolute">
-                <div class="border border-dashed border-slate-800 rounded-full w-full h-full flex flex-col items-center justify-center leading-tight">
-                  <span>* DIREKSI RS *</span>
-                  <span class="font-black text-[7px]">CAP DINAS</span>
-                  <span>PELAYANAN</span>
-                </div>
-              </div>
-              <span class="font-serif italic text-base text-slate-800 relative z-10 pt-2">Dr. dr. H. Achmad Fauzi, Sp.OG, MARS</span>
-            </div>
+            <div class="h-16 my-1" aria-hidden="true"></div>
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               Direktur Utama Rumah Sakit
             </div>
@@ -3633,9 +3548,7 @@
         <div class="pt-8 grid grid-cols-2 gap-8 font-sans text-xs mt-6">
           <div class="text-center space-y-1">
             <div class="text-[10px] text-slate-500">Mengesahkan, Pengurus POGI:</div>
-            <div class="h-16 flex items-center justify-center">
-              <span class="font-serif italic text-base text-slate-800">dr. Budi Santoso, Sp.OG(K)</span>
-            </div>
+            <div class="h-16" aria-hidden="true"></div>
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               Ketua POGI Cabang
             </div>
@@ -3643,9 +3556,7 @@
 
           <div class="text-center space-y-1">
             <div class="text-[10px] text-slate-500">Dokter Pemilik Berkas:</div>
-            <div class="h-16 flex items-center justify-center">
-              <span class="font-serif italic text-base text-slate-800">${doc.name}</span>
-            </div>
+            <div class="h-16" aria-hidden="true"></div>
             <div class="font-bold text-slate-900 border-t border-slate-300 pt-1 inline-block min-w-[150px]">
               ${doc.name}
             </div>
@@ -4058,7 +3969,13 @@
         if (data.wa_url) {
           window.open(data.wa_url, '_blank', 'noopener,noreferrer');
         }
-        if (typeof showToast === 'function') showToast('Tautan undangan & Kode OTP khusus dokter berhasil dibuat!', 'success');
+        if (typeof showToast === 'function') {
+          if (data.wa_missing) {
+            showToast(data.message || 'Tautan & OTP berhasil dibuat, namun No. WhatsApp dokter belum diisi.', 'warning');
+          } else {
+            showToast('Tautan undangan & Kode OTP khusus dokter berhasil dibuat!', 'success');
+          }
+        }
       } catch (err) {
         if (typeof showToast === 'function') showToast('Gagal menghubungi server.', 'error');
       } finally {

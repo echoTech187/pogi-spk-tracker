@@ -172,14 +172,14 @@
     <div id="sipTabApplications" class="p-4 sm:p-6 space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Cari Dokter / Kode / No. Rekomendasi</label>
+          <label for="sipSearchInput" class="block font-bold text-slate-700 mb-1">Cari Dokter / Kode / No. Rekomendasi</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
             <input id="sipSearchInput" type="text" oninput="renderSipTable()" placeholder="Nama dokter, kode SIP, cabang..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
           </div>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Tahap Pengurusan</label>
+          <label for="sipStageFilter" class="block font-bold text-slate-700 mb-1">Tahap Pengurusan</label>
           <select id="sipStageFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
             <option value="ALL">Semua Tahap</option>
             @foreach(($allStageMeta ?? $stageMeta) as $key => $meta)
@@ -188,7 +188,7 @@
           </select>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Jenis Permohonan</label>
+          <label for="sipTypeFilter" class="block font-bold text-slate-700 mb-1">Jenis Permohonan</label>
           <select id="sipTypeFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
             <option value="ALL">Semua Jenis</option>
             <option value="PERPANJANGAN">Perpanjangan SIP</option>
@@ -197,7 +197,7 @@
           </select>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Cabang POGI</label>
+          <label for="sipBranchFilter" class="block font-bold text-slate-700 mb-1">Cabang POGI</label>
           <select id="sipBranchFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
             <option value="ALL">Semua Cabang</option>
             @foreach($branches ?? [] as $br)
@@ -207,7 +207,9 @@
         </div>
       </div>
 
-      <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+      <div id="sipMobileCards" class="md:hidden space-y-3"></div>
+
+      <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200/80">
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500">
             <tr>
@@ -233,7 +235,9 @@
         <input id="prioritySearchInput" type="text" oninput="renderPriorityTable()" placeholder="Cari nama dokter atau cabang..." class="w-full sm:w-64 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
       </div>
 
-      <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+      <div id="priorityMobileCards" class="md:hidden space-y-3"></div>
+
+      <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200/80">
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500">
             <tr>
@@ -254,20 +258,21 @@
 </div>
 
 <!-- MODAL 1: AJUKAN PENGURUSAN SIP -->
-<div id="createSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden" role="dialog" aria-modal="true" aria-label="Ajukan Pengurusan SIP Baru">
-  <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
+<x-drawer-bottom
+  id="createSipModal"
+  heading-tag="h3"
+  title="Ajukan Pengurusan SIP Baru / Perpanjangan"
+  subtitle="Permohonan tercatat langsung ke database &amp; audit trail POGI"
+  icon="verified_user"
+  max-width="max-w-lg"
+  close-action="closeCreateSipModal()"
+  close-aria-label="Tutup"
+  form-id="createSipForm"
+  form-onsubmit="submitCreateSip(event)"
+  body-class="text-xs space-y-4"
+>
       <div>
-        <h3 class="font-black text-sm text-slate-900">Ajukan Pengurusan SIP Baru / Perpanjangan</h3>
-        <p class="text-[11px] text-slate-500">Permohonan tercatat langsung ke database &amp; audit trail POGI</p>
-      </div>
-      <button type="button" onclick="closeCreateSipModal()" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer" aria-label="Tutup">
-        <span class="material-symbols-outlined">close</span>
-      </button>
-    </div>
-    <form id="createSipForm" onsubmit="submitCreateSip(event)" class="p-5 space-y-4 text-xs overflow-y-auto flex-1 min-h-0">
-      <div>
-        <label class="block font-bold text-slate-700 mb-1">Pilih Dokter Anggota POGI</label>
+        <label for="createSipDoctorId" class="block font-bold text-slate-700 mb-1">Pilih Dokter Anggota POGI</label>
         <select id="createSipDoctorId" onchange="onCreateDoctorChange()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
           <option value="">-- Pilih Dokter --</option>
           @foreach($doctorOptions ?? [] as $opt)
@@ -279,9 +284,18 @@
         <div id="createSipSkpHint" class="text-[11px] text-slate-500 mt-1"></div>
       </div>
 
+      <div>
+        <label for="createSipTargetSip" class="block font-bold text-slate-700 mb-1">Target Slot SIP Praktik (PP 28/2024)</label>
+        <select id="createSipTargetSip" onchange="onCreateTargetSipChange()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+          <option value="PRIMARY">SIP Utama (Faskes Utama Dokter)</option>
+          <option value="NEW_ADDITIONAL">+ SIP Praktik Tambahan Baru (SIP-2 / SIP-3)</option>
+        </select>
+        <p class="text-[10px] text-slate-400 mt-1">Pilih SIP spesifik yang diperpanjang/dimutasi agar nomor SIP tambahan &amp; siklus 5 tahun tidak saling tertimpa.</p>
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Jenis Pengurusan</label>
+          <label for="createSipType" class="block font-bold text-slate-700 mb-1">Jenis Pengurusan</label>
           <select id="createSipType" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
             <option value="PERPANJANGAN">Perpanjangan SIP</option>
             <option value="BARU">Penerbitan SIP Baru</option>
@@ -301,36 +315,36 @@
       </div>
 
       <div>
-        <label class="block font-bold text-slate-700 mb-1">Catatan Awal Berkas / Kendala</label>
+        <label for="createSipNotes" class="block font-bold text-slate-700 mb-1">Catatan Awal Berkas / Kendala</label>
         <textarea id="createSipNotes" rows="3" placeholder="Contoh: STR seumur hidup sudah terlampir, menunggu verifikasi rekomendasi cabang..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]"></textarea>
       </div>
 
-      <div class="pt-2 flex items-center justify-end gap-2">
-        <button type="button" onclick="closeCreateSipModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">Batal</button>
-        <button type="submit" id="createSipSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold shadow-xs cursor-pointer">Simpan Pengajuan</button>
-      </div>
-    </form>
-  </div>
-</div>
+  <x-slot:footer>
+    <button type="button" onclick="closeCreateSipModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Batal</button>
+    <button type="submit" id="createSipSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs cursor-pointer">Simpan Pengajuan</button>
+  </x-slot:footer>
+</x-drawer-bottom>
 
 <!-- MODAL 2: PROSES & PERBARUI TAHAP SIP -->
-<div id="advanceSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden" role="dialog" aria-modal="true" aria-label="Perbarui Tahap Pengurusan SIP">
-  <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
-      <div>
-        <h3 id="advanceModalTitle" class="font-black text-sm text-slate-900">Perbarui Tahap Pengurusan SIP</h3>
-        <p id="advanceModalSubtitle" class="text-[11px] text-slate-500">Kode &amp; Dokter</p>
-      </div>
-      <button type="button" onclick="closeAdvanceSipModal()" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer" aria-label="Tutup">
-        <span class="material-symbols-outlined">close</span>
-      </button>
-    </div>
-
-    <form id="advanceSipForm" onsubmit="submitAdvanceSip(event)" class="p-5 space-y-4 text-xs overflow-y-auto flex-1 min-h-0">
+<x-drawer-bottom
+  id="advanceSipModal"
+  heading-tag="h3"
+  title-id="advanceModalTitle"
+  subtitle-id="advanceModalSubtitle"
+  title="Perbarui Tahap Pengurusan SIP"
+  subtitle="Kode &amp; Dokter"
+  icon="fact_check"
+  max-width="max-w-xl"
+  close-action="closeAdvanceSipModal()"
+  close-aria-label="Tutup"
+  form-id="advanceSipForm"
+  form-onsubmit="submitAdvanceSip(event)"
+  body-class="text-xs space-y-4"
+>
       <input type="hidden" id="advAppId" />
 
       <div>
-        <label class="block font-bold text-slate-700 mb-1">Tahap Alur Pengurusan SIP</label>
+        <label for="advStage" class="block font-bold text-slate-700 mb-1">Tahap Alur Pengurusan SIP</label>
         <select id="advStage" onchange="toggleStageFields()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
           @foreach(($allStageMeta ?? $stageMeta) as $key => $meta)
             <option value="{{ $key }}">{{ $meta['label'] }}</option>
@@ -351,11 +365,11 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block font-bold text-slate-700 mb-1">No. Surat Rekomendasi POGI</label>
+          <label for="advRecNumber" class="block font-bold text-slate-700 mb-1">No. Surat Rekomendasi POGI</label>
           <input id="advRecNumber" type="text" placeholder="Otomatis jika dikosongkan" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">No. Berkas Dinkes / PTSP</label>
+          <label for="advDinkesNumber" class="block font-bold text-slate-700 mb-1">No. Berkas Dinkes / PTSP</label>
           <input id="advDinkesNumber" type="text" placeholder="Opsional saat proses PTSP" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
         </div>
       </div>
@@ -378,21 +392,21 @@
       </div>
 
       <div>
-        <label class="block font-bold text-slate-700 mb-1">Catatan Verifikator / Progress</label>
+        <label for="advNotes" class="block font-bold text-slate-700 mb-1">Catatan Verifikator / Progress</label>
         <textarea id="advNotes" rows="3" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]"></textarea>
       </div>
 
-      <div class="pt-2 flex items-center justify-end gap-2">
-        <button type="button" onclick="closeAdvanceSipModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">Batal</button>
-        <button type="submit" id="advSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold shadow-xs cursor-pointer">Simpan Pembaruan</button>
-      </div>
-    </form>
-  </div>
-</div>
+  <x-slot:footer>
+    <button type="button" onclick="closeAdvanceSipModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Batal</button>
+    <button type="submit" id="advSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs cursor-pointer">Simpan Pembaruan</button>
+  </x-slot:footer>
+</x-drawer-bottom>
 
+<script src="/js/vendor/jspdf.umd.min.js"></script>
 <script>
 const SIP_APPS = @json($sipAppsJson);
 const PRIORITY_DOCS = @json($priorityDocsJson);
+const DOCTOR_OPTIONS = @json($doctorOptionsJson);
 const STAGE_META = @json($stageMetaJson);
 const CAN_MANAGE_SIP = @json($canManageSip ?? false);
 const CAN_CREATE_SIP = @json($canCreateSip ?? false);
@@ -457,6 +471,7 @@ function getFilteredApps() {
 
 function renderSipTable() {
   const tbody = document.getElementById('sipTableBody');
+  const mobileWrap = document.getElementById('sipMobileCards');
   const rows = getFilteredApps();
 
   if (rows.length === 0) {
@@ -468,6 +483,13 @@ function renderSipTable() {
         </td>
       </tr>
     `;
+    if (mobileWrap) {
+      mobileWrap.innerHTML = `
+        <div class="p-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-center text-xs text-slate-500">
+          Tidak ada permohonan SIP sesuai filter.
+        </div>
+      `;
+    }
     return;
   }
 
@@ -480,9 +502,12 @@ function renderSipTable() {
       a.issued_sip_number ? `SIP: ${escapeHtml(a.issued_sip_number)}` : '',
     ].filter(Boolean).join('<br>') || '<span class="text-slate-400">Menunggu Verifikasi</span>';
 
+    const recBtn = (a.recommendation_letter_number && a.stage !== 'REVISI_DITOLAK' && a.stage !== 'DIBATALKAN')
+      ? `<button type="button" onclick="exportSuratRekomendasiPdf('${escapeHtml(a.id)}')" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[11px] transition cursor-pointer inline-flex items-center gap-1" title="Cetak Surat Rekomendasi POGI (PDF)"><span class="material-symbols-outlined text-sm">description</span><span>Surat Rek.</span></button>`
+      : '';
     const actionBtn = CAN_MANAGE_SIP
-      ? `<button type="button" onclick="openAdvanceSipModal('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-[11px] transition cursor-pointer">Proses Tahap</button>`
-      : `<a href="{{ url('/doctor-detail') }}?id=${encodeURIComponent(a.doctor_id)}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition inline-block">Detail SKP</a>`;
+      ? `<div class="inline-flex items-center justify-end gap-1.5">${recBtn}<button type="button" onclick="openAdvanceSipModal('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-[11px] transition cursor-pointer">Proses Tahap</button></div>`
+      : `<div class="inline-flex items-center justify-end gap-1.5">${recBtn}<a href="{{ url('/doctor-detail') }}?id=${encodeURIComponent(a.doctor_id)}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition inline-block">Detail SKP</a></div>`;
 
     return `
       <tr class="hover:bg-slate-50/70 transition align-top">
@@ -512,10 +537,48 @@ function renderSipTable() {
       </tr>
     `;
   }).join('');
+
+  if (mobileWrap) {
+    mobileWrap.innerHTML = rows.map(a => {
+      const meta = STAGE_META[a.stage] || STAGE_META.PENGAJUAN;
+      const skpOk = a.skp_verified || a.skp_status === 'COMPLETE';
+      const recBtn = (a.recommendation_letter_number && a.stage !== 'REVISI_DITOLAK' && a.stage !== 'DIBATALKAN')
+        ? `<button type="button" onclick="exportSuratRekomendasiPdf('${escapeHtml(a.id)}')" class="flex-1 py-2 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 font-bold text-xs cursor-pointer">Cetak Surat Rek.</button>`
+        : '';
+      const mainBtn = CAN_MANAGE_SIP
+        ? `<button type="button" onclick="openAdvanceSipModal('${escapeHtml(a.id)}')" class="flex-1 py-2 rounded-xl bg-[#16b3ac] text-white font-bold text-xs cursor-pointer">Proses Tahap SIP</button>`
+        : `<a href="{{ url('/doctor-detail') }}?id=${encodeURIComponent(a.doctor_id)}" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs text-center">Detail SKP Dokter</a>`;
+      const actionBtn = `<div class="flex items-center gap-2">${recBtn}${mainBtn}</div>`;
+
+      return `
+        <div class="p-4 rounded-2xl border border-slate-200/90 bg-white space-y-2.5 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-mono font-extrabold text-slate-900">${escapeHtml(a.application_code)}</div>
+              <a href="{{ url('/doctor-detail') }}?id=${encodeURIComponent(a.doctor_id)}" class="font-bold text-slate-800 hover:text-[#16b3ac] block truncate">${escapeHtml(a.doctor_name)}</a>
+              <div class="text-[11px] text-slate-500">${escapeHtml(a.branch)} &bull; ${escapeHtml(a.facility_name)}</div>
+            </div>
+            <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${meta.badge}">
+              ${meta.step > 0 ? `T${meta.step}/5: ` : ''}${escapeHtml(meta.short)}
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+            <span class="px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-700">${escapeHtml(a.application_type)}</span>
+            <span class="px-2 py-0.5 rounded-full font-bold border ${skpOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+              ${skpOk ? 'SKP Memenuhi' : 'Perlu Cek SKP'} (${Number(a.total_skp).toFixed(1)})
+            </span>
+          </div>
+          <div class="text-[11px] text-slate-500 truncate">${escapeHtml(a.notes || '-')}</div>
+          ${actionBtn}
+        </div>
+      `;
+    }).join('');
+  }
 }
 
 function renderPriorityTable() {
   const tbody = document.getElementById('priorityTableBody');
+  const mobileWrap = document.getElementById('priorityMobileCards');
   const q = (document.getElementById('prioritySearchInput')?.value || '').trim().toLowerCase();
   const rows = PRIORITY_DOCS.filter(d => !q || `${d.name} ${d.branch} ${d.institution} ${d.sip_number}`.toLowerCase().includes(q));
 
@@ -525,6 +588,13 @@ function renderPriorityTable() {
         <td colspan="6" class="py-10 px-4 text-center text-slate-400">Seluruh masa berlaku SIP dokter dalam cakupan dalam kondisi aktif (&gt; 6 bulan).</td>
       </tr>
     `;
+    if (mobileWrap) {
+      mobileWrap.innerHTML = `
+        <div class="p-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-center text-xs text-slate-500">
+          Seluruh masa berlaku SIP dokter aktif (&gt; 6 bulan).
+        </div>
+      `;
+    }
     return;
   }
 
@@ -534,14 +604,18 @@ function renderPriorityTable() {
       ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-black">EXPIRED / BELUM ADA</span>`
       : `<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-black">SISA ${d.days_left} HARI</span>`;
 
+    const slotBadge = d.target_practice_sip_id
+      ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[9px] font-bold">${escapeHtml(d.slot_label || 'SIP Tambahan')}</span>`
+      : `<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-bold">SIP Utama</span>`;
     const action = CAN_CREATE_SIP
-      ? `<button type="button" onclick="openCreateSipModal('${escapeHtml(d.id)}')" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-[11px] transition cursor-pointer">Ajukan Perpanjangan</button>`
+      ? `<button type="button" onclick="openCreateSipModal('${escapeHtml(d.id)}', '${escapeHtml(d.target_practice_sip_id || 'PRIMARY')}')" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-[11px] transition cursor-pointer">Ajukan Perpanjangan</button>`
       : `<a href="{{ url('/doctor-detail') }}?id=${encodeURIComponent(d.id)}" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-[11px]">Lihat Profil</a>`;
 
     return `
       <tr class="hover:bg-slate-50/70 transition">
         <td class="py-3 px-4 font-bold text-slate-900">
           <a href="{{ url('/doctor-detail') }}?id=${encodeURIComponent(d.id)}" class="hover:text-[#16b3ac]">${escapeHtml(d.name)}</a>
+          ${slotBadge}
           <div class="text-[10px] text-slate-400 font-mono">NPA: ${escapeHtml(d.npa_pogi)}</div>
         </td>
         <td class="py-3 px-4 text-slate-600">
@@ -562,17 +636,49 @@ function renderPriorityTable() {
       </tr>
     `;
   }).join('');
+
+  if (mobileWrap) {
+    mobileWrap.innerHTML = rows.map(d => {
+      const isExpired = d.sip_status === 'EXPIRED';
+      const badge = isExpired
+        ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-black">EXPIRED / BELUM ADA</span>`
+        : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-black">SISA ${d.days_left} HARI</span>`;
+      const action = CAN_CREATE_SIP
+        ? `<button type="button" onclick="openCreateSipModal('${escapeHtml(d.id)}', '${escapeHtml(d.target_practice_sip_id || 'PRIMARY')}')" class="w-full py-2 rounded-xl bg-[#16b3ac] text-white font-bold text-xs cursor-pointer">Ajukan Perpanjangan</button>`
+        : `<a href="{{ url('/doctor-detail') }}?id=${encodeURIComponent(d.id)}" class="block w-full py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs text-center">Lihat Profil</a>`;
+
+      return `
+        <div class="p-4 rounded-2xl border border-slate-200/90 bg-white space-y-2.5 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <a href="{{ url('/doctor-detail') }}?id=${encodeURIComponent(d.id)}" class="font-bold text-slate-900 hover:text-[#16b3ac] block truncate">${escapeHtml(d.name)}</a>
+              <div class="text-[11px] text-slate-500">${escapeHtml(d.slot_label || 'SIP Utama')} &bull; ${escapeHtml(d.branch)} &bull; ${escapeHtml(d.institution)}</div>
+            </div>
+            ${badge}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+            <span class="font-mono">SIP: ${escapeHtml(d.sip_number)}</span>
+            <span class="font-mono font-bold">${escapeHtml(d.sip_expiry_label)}</span>
+          </div>
+          ${action}
+        </div>
+      `;
+    }).join('');
+  }
 }
 
-function openCreateSipModal(preselectDoctorId = '') {
+function openCreateSipModal(preselectDoctorId = '', preselectTargetSip = 'PRIMARY') {
   const modal = document.getElementById('createSipModal');
   const select = document.getElementById('createSipDoctorId');
   const instSelect = document.getElementById('createSipInstitutionId');
+  const facInput = document.getElementById('createSipFacility');
   if (instSelect) instSelect.value = '';
+  if (facInput) facInput.value = '';
   if (preselectDoctorId) {
     select.value = preselectDoctorId;
+    document.getElementById('createSipType').value = 'PERPANJANGAN';
   }
-  onCreateDoctorChange();
+  onCreateDoctorChange(preselectTargetSip);
   modal.classList.remove('hidden');
 }
 
@@ -580,21 +686,58 @@ function closeCreateSipModal() {
   document.getElementById('createSipModal').classList.add('hidden');
 }
 
-function onCreateDoctorChange() {
+function onCreateDoctorChange(preferredTarget = 'PRIMARY') {
   const select = document.getElementById('createSipDoctorId');
   const opt = select.options[select.selectedIndex];
   const facInput = document.getElementById('createSipFacility');
+  const targetSel = document.getElementById('createSipTargetSip');
   const hint = document.getElementById('createSipSkpHint');
+
   if (!opt || !opt.value) {
     hint.textContent = '';
+    if (targetSel) {
+      targetSel.innerHTML = `<option value="PRIMARY">SIP Utama (Faskes Utama Dokter)</option><option value="NEW_ADDITIONAL">+ SIP Praktik Tambahan Baru (SIP-2 / SIP-3)</option>`;
+    }
     return;
   }
-  if (!facInput.value) {
+
+  const docObj = DOCTOR_OPTIONS.find(d => d.id === opt.value);
+  if (targetSel && docObj) {
+    const extraOpts = (docObj.additional_sips || []).map((ex, idx) =>
+      `<option value="${escapeHtml(ex.id)}" data-facility="${escapeHtml(ex.facility_name)}" data-inst-id="${escapeHtml(ex.institution_id || '')}">SIP-${idx + 2} (Tambahan) — ${escapeHtml(ex.facility_name)} (${escapeHtml(ex.sip_number)})</option>`
+    ).join('');
+    targetSel.innerHTML = `
+      <option value="PRIMARY" data-facility="${escapeHtml(docObj.institution)}" data-inst-id="${escapeHtml(docObj.primary_institution_id || '')}">SIP Utama — ${escapeHtml(docObj.institution)} (${escapeHtml(docObj.sip_number)})</option>
+      ${extraOpts}
+      <option value="NEW_ADDITIONAL" data-facility="" data-inst-id="">+ SIP Praktik Tambahan Baru (SIP-2 / SIP-3)</option>
+    `;
+    targetSel.value = preferredTarget || 'PRIMARY';
+    onCreateTargetSipChange();
+  } else if (!facInput.value) {
     facInput.value = opt.getAttribute('data-facility') || '';
   }
+
   const skp = opt.getAttribute('data-skp') || '0';
   const status = opt.getAttribute('data-status') || 'INCOMPLETE';
   hint.textContent = `Status SKP saat ini: ${status} (${Number(skp).toFixed(1)} dari 160 SKP KMK 1111/2026).`;
+}
+
+function onCreateTargetSipChange() {
+  const targetSel = document.getElementById('createSipTargetSip');
+  const instSelect = document.getElementById('createSipInstitutionId');
+  const facInput = document.getElementById('createSipFacility');
+  const typeSel = document.getElementById('createSipType');
+  if (!targetSel) return;
+
+  const selectedOpt = targetSel.options[targetSel.selectedIndex];
+  if (!selectedOpt) return;
+  const instId = selectedOpt.getAttribute('data-inst-id') || '';
+  const fac = selectedOpt.getAttribute('data-facility') || '';
+  if (instSelect) instSelect.value = instId;
+  if (facInput) facInput.value = fac;
+  if (targetSel.value === 'NEW_ADDITIONAL' && typeSel) {
+    typeSel.value = 'BARU';
+  }
 }
 
 function onCreateInstitutionSelectChange() {
@@ -612,6 +755,7 @@ async function submitCreateSip(e) {
   e.preventDefault();
   const btn = document.getElementById('createSipSubmitBtn');
   btn.disabled = true;
+  const targetSipVal = document.getElementById('createSipTargetSip')?.value || 'PRIMARY';
   try {
     const res = await fetch(`{{ route('sip.store') }}`, {
       method: 'POST',
@@ -623,6 +767,7 @@ async function submitCreateSip(e) {
       body: JSON.stringify({
         doctor_id: document.getElementById('createSipDoctorId').value,
         application_type: document.getElementById('createSipType').value,
+        target_practice_sip_id: targetSipVal || null,
         institution_id: document.getElementById('createSipInstitutionId')?.value || null,
         facility_name: document.getElementById('createSipFacility').value,
         notes: document.getElementById('createSipNotes').value,
@@ -658,8 +803,9 @@ function openAdvanceSipModal(appId) {
   document.getElementById('advNotes').value = app.notes || '';
   const rolloverWrap = document.getElementById('advRolloverWrap');
   const rolloverChk = document.getElementById('advStartNewCycle');
+  const isSecondary = Boolean(app.target_practice_sip_id);
   if (rolloverWrap) rolloverWrap.classList.toggle('hidden', app.application_type !== 'PERPANJANGAN');
-  if (rolloverChk) rolloverChk.checked = app.application_type === 'PERPANJANGAN';
+  if (rolloverChk) rolloverChk.checked = (app.application_type === 'PERPANJANGAN' && !isSecondary);
   toggleStageFields();
   document.getElementById('advanceSipModal').classList.remove('hidden');
 }
@@ -712,6 +858,89 @@ async function submitAdvanceSip(e) {
   } finally {
     btn.disabled = false;
   }
+}
+
+function exportSuratRekomendasiPdf(appId) {
+  const app = SIP_APPS.find(item => item.id === appId);
+  if (!app) return;
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    if (typeof showToast === 'function') showToast('Generator PDF sedang disiapkan, silakan coba sesaat lagi.', 'warning');
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const margin = 20;
+  let y = 22;
+
+  // Kop Resmi POGI
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(15, 118, 110);
+  doc.text('PERKUMPULAN OBSTETRI DAN GINEKOLOGI INDONESIA (POGI)', 105, y, { align: 'center' });
+  y += 6;
+  doc.setFontSize(10);
+  doc.setTextColor(51, 65, 85);
+  doc.text(String(app.branch || 'PENGURUS PUSAT POGI').toUpperCase(), 105, y, { align: 'center' });
+  y += 4;
+  doc.setDrawColor(22, 179, 172);
+  doc.setLineWidth(0.7);
+  doc.line(margin, y, 210 - margin, y);
+  y += 10;
+
+  // Judul & Nomor Surat
+  doc.setFontSize(12);
+  doc.setTextColor(15, 23, 42);
+  doc.text('SURAT REKOMENDASI PENGURUSAN SURAT IZIN PRAKTIK (SIP)', 105, y, { align: 'center' });
+  y += 6;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text(`Nomor: ${app.recommendation_letter_number || app.application_code}`, 105, y, { align: 'center' });
+  y += 12;
+
+  // Pembuka
+  const intro = 'Dengan ini Pengurus Perkumpulan Obstetri dan Ginekologi Indonesia (POGI) menerangkan bahwa anggota berikut telah memenuhi syarat etika profesi serta kecukupan Satuan Kredit Profesi (SKP) sesuai KMK RI No. HK.01.07/MENKES/1111/2026:';
+  const introLines = doc.splitTextToSize(intro, 170);
+  doc.text(introLines, margin, y);
+  y += introLines.length * 5.2 + 4;
+
+  const rows = [
+    ['Nama Lengkap & Gelar', String(app.doctor_name || '-')],
+    ['Nomor Pokok Anggota (NPA)', String(app.npa_pogi || '-')],
+    ['Nomor STR Aktif / Seumur Hidup', String(app.str_number || '-')],
+    ['Jenis Permohonan SIP', `${app.application_type || '-'} (${app.application_code || '-'})`],
+    ['Cabang POGI', String(app.branch || '-')],
+    ['Faskes / RS Tujuan Praktik', String(app.facility_name || '-')],
+    ['Capaian & Status SKP', `${Number(app.total_skp || 0).toFixed(1)} SKP (${app.skp_status || 'COMPLETE'})`],
+  ];
+
+  rows.forEach(([label, val]) => {
+    doc.setFont('helvetica', 'bold');
+    doc.text(label, margin, y);
+    doc.setFont('helvetica', 'normal');
+    const wrapped = doc.splitTextToSize(`: ${val}`, 105);
+    doc.text(wrapped, margin + 62, y);
+    y += Math.max(6.5, wrapped.length * 5.2);
+  });
+
+  y += 6;
+  const closing = 'Surat Rekomendasi ini diterbitkan sebagai syarat kelengkapan pengurusan Surat Izin Praktik (SIP) pada Dinas Kesehatan / PTSP setempat dan berlaku sebagaimana mestinya sesuai PP No. 28 Tahun 2024.';
+  const closingLines = doc.splitTextToSize(closing, 170);
+  doc.text(closingLines, margin, y);
+  y += closingLines.length * 5.2 + 16;
+
+  // Tanda tangan POGI
+  doc.text(`Ditetapkan pada tanggal: ${app.recommendation_issued_at || new Date().toLocaleDateString('id-ID')}`, 125, y);
+  y += 6;
+  doc.setFont('helvetica', 'bold');
+  doc.text(`${app.branch || 'Pengurus Pusat POGI'}`, 125, y);
+  y += 22;
+  doc.text(String(app.handler_name || 'Ketua / Verifikator POGI'), 125, y);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(100, 116, 139);
+  doc.text('Dokumen diterbitkan secara elektronik oleh POGI SKP Tracker.', margin, 282);
+
+  doc.save(`Surat-Rekomendasi-POGI-${String(app.application_code || 'SIP')}.pdf`);
 }
 
 function exportSipPdf() {

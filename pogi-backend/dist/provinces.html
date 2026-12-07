@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="jqWzbUJkLQ0kpjAt4aRZonCrYCED8dEftLgU7buH">
+  <meta name="csrf-token" content="DcTQvZhXaGe4yT9MtAyBEx85pCwe7gNkUScxszNn">
   <title>POGI SKP Tracker - Monitoring Kepatuhan 38 Provinsi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
-  <!-- Tailwind CSS & CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -26,15 +26,57 @@
   <!-- SheetJS (Excel XLSX Import & Export - deferred agar tidak render-blocking) -->
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
-  <!-- Core Styles -->
+  <!-- Core Styles & Reusable Drawer-Bottom Component -->
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/drawer-bottom.css">
   <style>
     /* =========================================================
        Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
        ========================================================= */
     .select2-container {
-      width: 100% !important;
-      display: block !important;
+      width: 100%;
+      display: block;
+    }
+    .select2-container.select2-container--inline-auto {
+      width: auto !important;
+      min-width: 155px !important;
+      max-width: 100% !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+    .select2-container.select2-container--compact {
+      width: auto !important;
+      min-width: 70px !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+    .select2-container.select2-container--compact .select2-selection--single {
+      height: 30px !important;
+      border-radius: 0.625rem !important;
+      padding: 0 2px !important;
+      background-color: #ffffff !important;
+    }
+    .select2-container.select2-container--compact .select2-selection--single .select2-selection__rendered {
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      line-height: 28px !important;
+      padding-left: 8px !important;
+      padding-right: 22px !important;
+    }
+    .select2-container.select2-container--pill {
+      min-width: 108px !important;
+    }
+    .select2-container.select2-container--pill .select2-selection--single {
+      height: 26px !important;
+      border-radius: 9999px !important;
+      padding: 0 4px !important;
+    }
+    .select2-container.select2-container--pill .select2-selection--single .select2-selection__rendered {
+      font-size: 10px !important;
+      font-weight: 800 !important;
+      line-height: 24px !important;
+      padding-left: 8px !important;
+      padding-right: 20px !important;
     }
     .select2-container .select2-selection--single {
       height: 38px !important;
@@ -184,63 +226,7 @@
       scrollbar-width: none !important;
     }
 
-    /* Responsive Mobile Bottom-Sheet Drawer Rules (< sm / < 640px) */
     @media (max-width: 639.98px) {
-      .fixed.inset-0.z-\[9999\],
-      .fixed.inset-0.z-50,
-      .pogi-modal-overlay {
-        padding: 0 !important;
-        align-items: flex-end !important;
-        justify-content: center !important;
-      }
-
-      .pogi-modal-card {
-        width: 100% !important;
-        max-width: 100% !important;
-        height: auto !important;
-        max-height: 88dvh !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
-        border-radius: 1.5rem 1.5rem 0 0 !important;
-        margin: 0 !important;
-        border-bottom: none !important;
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
-        will-change: transform;
-      }
-
-      .pogi-modal-card.pogi-drawer-expanded {
-        max-height: 100dvh !important;
-        border-radius: 0 !important;
-      }
-
-      .pogi-modal-card.pogi-drawer-dragging {
-        transition: none !important;
-      }
-
-      #kpiDrilldownModal #kpiModalFooterActions {
-        width: 100% !important;
-        display: flex !important;
-        gap: 0 !important;
-      }
-
-      #kpiDrilldownModal #kpiModalFooterActions > button,
-      #kpiDrilldownModal #kpiModalFooterActions > a {
-        flex: 1 1 0% !important;
-        border-radius: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
-        outline: none !important;
-        padding: 0.95rem 0.5rem !important;
-        justify-content: center !important;
-        text-align: center !important;
-      }
-
-      #kpiDrilldownModal div:has(> #kpiModalFooterActions) {
-        padding: 0 !important;
-        border-top: none !important;
-      }
-
       /* Global Mobile Responsive Guardrails */
       html, body, main {
         overflow-x: hidden !important;
@@ -391,19 +377,6 @@
     main .text-slate-400 {
       color: #64748b !important;
     }
-    /* Unifikasi seluruh modal & backdrop agar modern, soft Glassmorphic-Neumorphic */
-    .pogi-modal-overlay {
-      background-color: rgba(15, 23, 42, 0.45) !important;
-      backdrop-filter: blur(10px) !important;
-      -webkit-backdrop-filter: blur(10px) !important;
-    }
-    .pogi-modal-card {
-      background: linear-gradient(145deg, rgba(248, 250, 252, 0.94), rgba(235, 241, 246, 0.96)) !important;
-      backdrop-filter: blur(18px) !important;
-      -webkit-backdrop-filter: blur(18px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.92) !important;
-      box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
-    }
     @media (min-width: 1024px) {
       #appSidebar {
         transition: width 0.22s ease, transform 0.3s ease-in-out;
@@ -453,7 +426,7 @@
   <!-- Top Brand Header -->
   <div id="sidebarHeaderRow" class="px-4 py-4 border-b border-white/80 flex items-center justify-between gap-2">
     <a href="/dashboard" class="flex items-center gap-2.5 min-w-0">
-      <div class=" w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
+      <div class="w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
         <img src="/logo.png" alt="Logo POGI" width="32" height="32" class="w-full h-full object-contain">
       </div>
       <div class="sidebar-brand-text min-w-0">
@@ -528,27 +501,27 @@
         KELOLA DATA INDUK
       </div>
       <nav class="space-y-1">
-                <a href="/manage?tab=doctor" data-rbac="menu.manage.doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=doctor" data-rbac="menu.manage.doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">person</span>
           <span>Data Dokter</span>
         </a>
-                        <a href="/manage?tab=institution" data-rbac="menu.manage.institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=institution" data-rbac="menu.manage.institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">domain</span>
           <span>Fasilitas Kesehatan</span>
         </a>
-                        <a href="/manage?tab=event" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=event" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">calendar_month</span>
           <span>Kegiatan SKP</span>
         </a>
-                        <a href="/manage?tab=category" data-rbac="menu.manage.category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=category" data-rbac="menu.manage.category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">category</span>
           <span>Kategori Kegiatan</span>
         </a>
-                        <a href="/manage?tab=user" data-rbac="menu.manage.user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=user" data-rbac="menu.manage.user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
           <span>Pengguna &amp; Wewenang</span>
         </a>
-                        <a href="/manage?tab=settings" data-rbac="menu.manage.settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=settings" data-rbac="menu.manage.settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">tune</span>
           <span>Regulasi Kredit SKP</span>
         </a>
@@ -563,18 +536,18 @@
   
   <!-- Bottom Profile Card -->
   <div class="p-3">
-    <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl  flex items-center justify-between gap-2 shadow-2xs">
+    <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl flex items-center justify-between gap-2 shadow-2xs">
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="sidebarUserAvatar" class="w-9 h-9 rounded-full bg-[#16b3ac] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
           DI
         </div>
         <div class="min-w-0" id="sidebarUserInfo">
           <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">Dian Imas</div>
-          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">super@example.com</div>
+          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">demo.admin@pogi.or.id</div>
         </div>
       </div>
       <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
-        <span class="material-symbols-outlined text-lg">unfold_more</span>
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
       </button>
     </div>
   </div>
@@ -686,17 +659,17 @@
               </button>
             </div>
             <div id="notifListContainer" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
-              <div class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer" onclick="window.location.href='/doctors?filter=pending'">
+                            <a href="/doctors?status=INCOMPLETE" class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer">
                 <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
                   <span class="material-symbols-outlined text-base">pending_actions</span>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">19 jam yang lalu</div>
+                  <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">1 hari yang lalu</div>
                 </div>
-              </div>
-            </div>
+              </a>
+                          </div>
                         <div class="px-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs" data-rbac="header.activity_link">
               <a href="/activity" class="text-slate-600 hover:text-[#16b3ac] font-bold flex items-center gap-1 transition">
                 <span>Buka Log Aktivitas Lengkap</span>
@@ -811,107 +784,23 @@
   <!-- Global Application Modals (Outside Main Stacking Context for Full Viewport Overlay) -->
   
   <script>
-    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"super@example.com","role":"SUPER_ADMIN","branch":"Pusat"};
+    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
     window.AUTH_PERMISSIONS = {"menu.dashboard":true,"menu.admin_performance":true,"page.admin_performance":true,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":true,"page.provinces":true,"menu.events":true,"menu.activity":true,"menu.reports":true,"page.reports":true,"menu.manage":true,"menu.kmk_2026":true,"menu.rbac":true,"menu.lms_plataran":true,"menu.manage.doctor":true,"menu.manage.institution":true,"menu.manage.event":true,"menu.manage.category":true,"menu.manage.user":true,"menu.manage.settings":true,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":true,"btn.dashboard.switch_scope":true,"btn.dashboard.follow_up":true,"btn.performance.rebalance":true,"btn.doctors.add":true,"btn.doctors.wa_blast":true,"btn.doctors.send_reminder":true,"btn.doctors.consent_invite":true,"btn.doctors.approve_pending":true,"btn.doctors.pic_assign":true,"btn.doctor_detail.verify_credits":true,"btn.doctor_detail.upload_doc":true,"btn.doctor_detail.doc_status":true,"btn.doctor_detail.verify_consent":true,"btn.sip.create":true,"btn.sip.advance":true,"btn.sip.export":true,"btn.events.register":true,"btn.events.manage_shortcut":true,"btn.events.export":true,"btn.activity.export":true,"btn.activity.cron_sim":true,"btn.manage.create":true,"btn.manage.import":true,"btn.manage.edit":true,"btn.manage.delete":true,"btn.manage.export":true,"btn.manage.settings_save":true,"menu.portal_skp":true,"menu.portal_documents":true,"menu.portal_deficits":true,"menu.portal_consent":true,"btn.portal.upload_doc":true,"btn.portal.consent_sign":true};
     window.AUTH_RBAC_RULES = {"menu.dashboard":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.dashboard\"]"]},"menu.admin_performance":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.admin_performance\"]"]},"page.admin_performance":{"allowed":true,"type":"PAGE","selectors":[]},"menu.doctors":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.doctors\"]"]},"menu.doctor_detail":{"allowed":true,"type":"PAGE","selectors":[]},"menu.sip":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.sip\"]"]},"menu.provinces":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.provinces\"]"]},"page.provinces":{"allowed":true,"type":"PAGE","selectors":[]},"menu.events":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.events\"]"]},"menu.activity":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.activity\"]"]},"menu.reports":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.reports\"]"]},"page.reports":{"allowed":true,"type":"PAGE","selectors":[]},"menu.manage":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage\"]"]},"menu.kmk_2026":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.kmk_2026\"]"]},"menu.rbac":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.rbac\"]"]},"menu.lms_plataran":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.lms_plataran\"]"]},"menu.manage.doctor":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.doctor\"]"]},"menu.manage.institution":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.institution\"]"]},"menu.manage.event":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.event\"]"]},"menu.manage.category":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.category\"]"]},"menu.manage.user":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.user\"]"]},"menu.manage.settings":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.settings\"]"]},"header.portal_kemenkes":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.portal_kemenkes\"]"]},"header.notifications":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.notifications\"]"]},"header.activity_link":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.activity_link\"]"]},"btn.dashboard.switch_scope":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.switch_scope\"]"]},"btn.dashboard.follow_up":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.follow_up\"]"]},"btn.performance.rebalance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.performance.rebalance\"]"]},"btn.doctors.add":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.add\"]"]},"btn.doctors.wa_blast":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.wa_blast\"]","#btnWaBlastMassal"]},"btn.doctors.send_reminder":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.send_reminder\"]"]},"btn.doctors.consent_invite":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.consent_invite\"]","#wsBtnSendConsentInvite"]},"btn.doctors.approve_pending":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.approve_pending\"]"]},"btn.doctors.pic_assign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.pic_assign\"]"]},"btn.doctor_detail.verify_credits":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_credits\"]"]},"btn.doctor_detail.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.upload_doc\"]"]},"btn.doctor_detail.doc_status":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.doc_status\"]"]},"btn.doctor_detail.verify_consent":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_consent\"]"]},"btn.sip.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.create\"]"]},"btn.sip.advance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.advance\"]"]},"btn.sip.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.export\"]"]},"btn.events.register":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.register\"]"]},"btn.events.manage_shortcut":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.manage_shortcut\"]"]},"btn.events.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.export\"]"]},"btn.activity.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.activity.export\"]"]},"btn.activity.cron_sim":{"allowed":true,"type":"FEATURE","selectors":["[data-rbac=\"btn.activity.cron_sim\"]"]},"btn.manage.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.create\"]"]},"btn.manage.import":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.import\"]"]},"btn.manage.edit":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.edit\"]"]},"btn.manage.delete":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.delete\"]"]},"btn.manage.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.export\"]"]},"btn.manage.settings_save":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.settings_save\"]"]},"menu.portal_skp":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_skp\"]"]},"menu.portal_documents":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_documents\"]"]},"menu.portal_deficits":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_deficits\"]"]},"menu.portal_consent":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_consent\"]"]},"btn.portal.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.upload_doc\"]"]},"btn.portal.consent_sign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.consent_sign\"]"]}};
-    window.AUTH_ROLE_META = {"code":"SUPER_ADMIN","name":"Super Admin Sistem","color":"purple","is_locked_full":true};
+    window.AUTH_ROLE_META = {"code":"SUPER_ADMIN","name":"Super Admin Sistem","color":"purple","scope_type":"NATIONAL","is_locked_full":true};
+    window.ACTIVE_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
   </script>
   <!-- Core Scripts -->
   <script src="/js/vendor/lottie.min.js"></script>
   <script src="/js/pogi_lottie.js"></script>
+  <script src="/js/drawer-bottom.js"></script>
   <script src="/js/navigation.js"></script>
     <script src="/js/pdf_exporter.js"></script>
   <script>
     
-    // MedCred Standard Pagination Component
-    function renderMedCredPaginationControls({ containerId, currentPage, totalPages, totalItems, startIdx, endIdx, itemLabel, onPageChangeFn, onLimitChangeFn, currentLimit, limits = [10, 25, 50] }) {
-      const el = document.getElementById(containerId);
-      if (!el) return;
-
-      if (totalItems === 0) {
-        el.innerHTML = '<div class="text-slate-400 text-xs py-1 text-center w-full">Tidak ada data untuk ditampilkan</div>';
-        return;
-      }
-
-      let btnsHtml = '';
-
-      // Prev Button
-      const isFirst = currentPage <= 1;
-      btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage - 1})" ${isFirst ? 'disabled class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-          <span class="material-symbols-outlined text-sm">chevron_left</span>
-          <span class="hidden sm:inline">Sebelumnya</span>
-          <span class="sm:hidden">Prev</span>
-        </button>
-      `;
-
-      // Page numbers with smart responsive window
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-      const maxButtons = isMobile ? 3 : 5;
-      let startP = Math.max(1, currentPage - Math.floor(maxButtons / 2));
-      let endP = Math.min(totalPages, startP + maxButtons - 1);
-      if (endP - startP < maxButtons - 1) {
-        startP = Math.max(1, endP - maxButtons + 1);
-      }
-
-      if (startP > 1) {
-        btnsHtml += `<button type="button" onclick="${onPageChangeFn}(1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
-        if (startP > 2) {
-          btnsHtml += `<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>`;
-        }
-      }
-
-      for (let p = startP; p <= endP; p++) {
-        const isActive = (p === currentPage);
-        btnsHtml += `
-          <button type="button" onclick="${onPageChangeFn}(${p})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
-            ${p}
-          </button>
-        `;
-      }
-
-      if (endP < totalPages) {
-        if (endP < totalPages - 1) {
-          btnsHtml += `<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>`;
-        }
-        btnsHtml += `<button type="button" onclick="${onPageChangeFn}(${totalPages})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
-      }
-
-      // Next Button
-      const isLast = currentPage >= totalPages;
-      btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage + 1})" ${isLast ? 'disabled class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-          <span class="hidden sm:inline">Selanjutnya</span>
-          <span class="sm:hidden">Next</span>
-          <span class="material-symbols-outlined text-sm">chevron_right</span>
-        </button>
-      `;
-
-      let limitSelectorHtml = '';
-      if (onLimitChangeFn && limits && limits.length > 0) {
-        limitSelectorHtml = `
-          <div class="flex items-center gap-1 shrink-0">
-            <span class="text-slate-400 text-[11px]">Tampilkan:</span>
-            <select onchange="${onLimitChangeFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-xs font-bold focus:outline-none">
-              ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${l}</option>`).join('')}
-            </select>
-          </div>
-        `;
-      }
-
-      el.innerHTML = `
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-2 w-full sm:w-auto text-slate-500 font-medium text-xs">
-            <div class="text-[11px] sm:text-xs text-slate-600 text-center sm:text-left">
-              Menampilkan <strong class="text-slate-900">${startIdx} — ${endIdx}</strong> dari <strong class="text-slate-900">${totalItems}</strong> <span class="hidden sm:inline">${itemLabel}</span><span class="sm:hidden">data</span>
-            </div>
-            ${limitSelectorHtml ? `<div class="self-center sm:self-auto">${limitSelectorHtml}</div>` : ''}
-          </div>
-          <div class="flex items-center justify-center gap-1 sm:gap-1.5 flex-nowrap w-full sm:w-auto overflow-x-auto no-scrollbar py-0.5">
-            ${btnsHtml}
-          </div>
-        </div>
-      `;
+    // Delegated Shared Pagination Component
+    function renderMedCredPaginationControls(opts) {
+      return window.pogiRenderPagination(opts);
     }
 
 

@@ -16,7 +16,7 @@
       </div>
 
       <!-- Quick Action Buttons -->
-      <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
+      <div class="grid grid-cols-1 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
         @rbac('btn.performance.rebalance')
         <button type="button" data-rbac="btn.performance.rebalance" onclick="openWorkloadRebalanceModal()" class="w-full sm:w-auto px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs rbac-operational cursor-pointer active:scale-95">
           <span class="material-symbols-outlined text-sm text-emerald-400">tune</span>
@@ -44,7 +44,7 @@
         </div>
         <div class="mt-2 flex items-center gap-1.5 flex-wrap">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-[#16b3ac] border border-emerald-200">
-            &check; On-Track SLA (-37%)
+            &check; Sesuai SLA (-37%)
           </span>
           <span class="text-[11px] text-slate-400">Target &lt; 24 Jam</span>
         </div>
@@ -58,13 +58,13 @@
         </div>
         <div class="flex items-baseline gap-2">
           <span id="kpiTeamApproval" class="text-2xl sm:text-3xl font-black text-[#16b3ac] font-mono">{{ $summary['avgTeamApproval'] ?? 98.2 }}%</span>
-          <span class="text-xs text-slate-400 font-medium">Approval</span>
+          <span class="text-xs text-slate-400 font-medium">Persetujuan</span>
         </div>
         <div class="mt-2 flex items-center gap-1.5 flex-wrap">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-[#16b3ac] border border-emerald-200">
             Sangat Teliti
           </span>
-          <span class="text-[11px] text-slate-400">Rejection rate &lt; 2%</span>
+          <span class="text-[11px] text-slate-400">Tingkat penolakan &lt; 2%</span>
         </div>
       </div>
 
@@ -110,7 +110,7 @@
       <!-- SLA Benchmarking Bar Chart Panel (2 Cols) -->
       <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-xs space-y-4">
         <div>
-          <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Perbandingan Kecepatan SLA Pemrosesan per Admin</h3>
+          <h2 class="font-extrabold text-sm sm:text-base text-slate-900">Perbandingan Kecepatan SLA Pemrosesan per Admin</h2>
           <p class="text-xs text-slate-500 mt-0.5">Batas waktu maksimal SLA adalah 24 jam. Semakin rendah bar, semakin cepat admin merespons berkas.</p>
         </div>
 
@@ -124,8 +124,8 @@
       <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-xs space-y-4 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-1">
-            <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Kapasitas &amp; Beban Kerja</h3>
-            <span class="material-symbols-outlined text-amber-600 text-lg">pie_chart</span>
+            <h2 class="font-extrabold text-sm sm:text-base text-slate-900">Kapasitas &amp; Beban Kerja</h2>
+            <span class="material-symbols-outlined text-amber-600 text-lg" aria-hidden="true">pie_chart</span>
           </div>
           <p class="text-xs text-slate-500">Distribusi {{ $summary['totalAssignedDocs'] ?? 0 }} dokter binaan ke dalam tim admin operasional.</p>
 
@@ -158,7 +158,7 @@
     <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden space-y-4 p-4 sm:p-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Leaderboard Evaluasi Kinerja Personil Admin</h3>
+          <h2 class="font-extrabold text-sm sm:text-base text-slate-900">Leaderboard Evaluasi Kinerja Personil Admin</h2>
           <p class="text-xs text-slate-500 mt-0.5">Penilaian tertimbang berdasarkan Kecepatan SLA (35%), Akurasi Kemenkes (30%), Volume Berkas (20%), dan Kepatuhan Dokter (15%).</p>
         </div>
 
@@ -166,11 +166,11 @@
         <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
           <input type="text" id="adminSearchInput" onkeyup="filterAdminTable()" placeholder="Cari admin..." class="w-full sm:w-48 px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15 shadow-2xs transition">
           <div class="w-full sm:w-52">
-            <select id="adminTierFilter" class="w-full">
+            <select id="adminTierFilter" aria-label="Filter Tier Kinerja Admin" class="w-full">
               <option value="ALL">Semua Tier Kinerja</option>
-              <option value="Top Performer">Top Performer 🌟</option>
-              <option value="Good Performer">Good Performer ✅</option>
-              <option value="Needs Attention">Needs Attention ⚠️</option>
+              <option value="Top Performer">Kinerja Unggul 🌟</option>
+              <option value="Good Performer">Kinerja Baik ✅</option>
+              <option value="Needs Attention">Perlu Pendampingan ⚠️</option>
             </select>
           </div>
         </div>
@@ -208,26 +208,18 @@
 
 @section('modals')
   <!-- MODAL 1: Detail Kinerja & Log Aktivitas Admin (Drill-Down Modal) -->
-  <div id="adminDetailModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="modalAdminAvatar" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-black text-sm shrink-0">
-            SR
-          </div>
-          <div class="min-w-0">
-            <h3 id="modalAdminName" class="font-black text-slate-900 text-sm leading-snug tracking-tight truncate">Administrator POGI</h3>
-            <p id="modalAdminRole" class="text-xs text-slate-500 truncate">Lead Admin POGI Tim Data Pusat</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeAdminDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-4 sm:space-y-5 text-xs bg-white min-h-0">
+  <x-drawer-bottom
+    id="adminDetailModal"
+    heading-tag="h3"
+    avatar-id="modalAdminAvatar"
+    avatar-text="SR"
+    title-id="modalAdminName"
+    subtitle-id="modalAdminRole"
+    title="Administrator POGI"
+    subtitle="Lead Admin POGI Tim Data Pusat"
+    close-action="closeAdminDetailModal()"
+    close-aria-label="Tutup"
+  >
         <!-- 3 Highlights Cards in Modal -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div class="p-3 sm:p-4 rounded-2xl bg-white border border-slate-200/80 text-center shadow-2xs">
@@ -267,87 +259,59 @@
             <!-- Rendered via JS -->
           </div>
         </div>
-      </div>
-
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-3 sm:p-4 px-4 sm:px-6 flex items-center justify-end border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="closeAdminDetailModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">Tutup</button>
-      </div>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeAdminDetailModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">Tutup</button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- MODAL 2: Redistribusi Beban Dokter (Workload Rebalancer) -->
-  <div id="workloadRebalanceModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-none sm:rounded-3xl max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span class="material-symbols-outlined text-xl">balance</span>
-          </div>
-          <div class="min-w-0">
-            <h3 class="font-black text-slate-900 text-sm truncate">Redistribusi Beban Kerja</h3>
-            <p class="text-xs text-slate-500 truncate">Penyeimbangan kuota dokter binaan admin</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeWorkloadRebalanceModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-4 text-xs bg-white min-h-0">
+  <x-drawer-bottom
+    id="workloadRebalanceModal"
+    heading-tag="h3"
+    title="Redistribusi Beban Kerja"
+    subtitle="Penyeimbangan kuota dokter binaan admin"
+    icon="balance"
+    max-width="max-w-lg"
+    close-action="closeWorkloadRebalanceModal()"
+    close-aria-label="Tutup"
+  >
         <div class="p-3.5 sm:p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 text-xs text-emerald-900 leading-relaxed shadow-2xs">
           <strong class="text-emerald-700">Manajemen Kapasitas:</strong> Pindahkan penugasan dokter dari admin yang memiliki beban tinggi ke admin yang berkapasitas longgar agar SLA &lt; 24 jam tetap terjaga.
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Pilih Dokter yang Akan Dialihkan</label>
+          <label for="rebalanceDoctorSelect" class="block font-bold text-slate-700 mb-1.5">Pilih Dokter yang Akan Dialihkan</label>
           <select id="rebalanceDoctorSelect" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
             <!-- Rendered via JS -->
           </select>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Admin Penerima Tugas Baru</label>
+          <label for="rebalanceTargetAdminSelect" class="block font-bold text-slate-700 mb-1.5">Admin Penerima Tugas Baru</label>
           <select id="rebalanceTargetAdminSelect" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
             <!-- Rendered via JS -->
           </select>
         </div>
-      </div>
-
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-3 sm:p-4 px-4 sm:px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="closeWorkloadRebalanceModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
-        <button type="button" onclick="submitRebalance()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
-          <span class="material-symbols-outlined text-sm">check</span>
-          <span>Simpan &amp; Alihkan Dokter</span>
-        </button>
-      </div>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeWorkloadRebalanceModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
+      <button type="button" onclick="submitRebalance()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+        <span class="material-symbols-outlined text-sm">check</span>
+        <span>Simpan &amp; Alihkan Dokter</span>
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- MODAL 3: Alihkan Dokter Asuhan Spesifik Admin (Targeted Transfer Modal) -->
-  <div id="adminDoctorTransferModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-none sm:rounded-3xl max-w-xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span class="material-symbols-outlined text-xl">swap_horiz</span>
-          </div>
-          <div class="min-w-0">
-            <h3 class="font-black text-slate-900 text-sm leading-snug tracking-tight truncate">Alihkan Dokter Asuhan: <span id="transferOriginAdminName">-</span></h3>
-            <p class="text-xs text-slate-500 truncate">Pindahkan tanggung jawab verifikasi dokter binaan ke personil admin lain</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeAdminDoctorTransferModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-4 text-xs bg-white min-h-0">
+  <x-drawer-bottom
+    id="adminDoctorTransferModal"
+    heading-tag="h3"
+    subtitle="Pindahkan tanggung jawab verifikasi dokter binaan ke personil admin lain"
+    icon="swap_horiz"
+    max-width="max-w-xl"
+    close-action="closeAdminDoctorTransferModal()"
+    close-aria-label="Tutup"
+  >
+    <x-slot:headerTitle>Alihkan Dokter Asuhan: <span id="transferOriginAdminName">-</span></x-slot:headerTitle>
         <!-- Ringkasan Admin Asal -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <div>
@@ -362,7 +326,7 @@
 
         <!-- Target Admin Dropdown -->
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5 flex items-center justify-between flex-wrap gap-1">
+          <label for="transferTargetAdminSelect" class="block font-bold text-slate-700 mb-1.5 flex items-center justify-between flex-wrap gap-1">
             <span>Pilih Admin Penerima Tugas Baru <span class="text-rose-500 font-bold">*</span></span>
             <span class="text-[10px] text-slate-400 font-normal">Kapasitas aman: &le; 40 dokter</span>
           </label>
@@ -374,10 +338,10 @@
         <!-- Daftar Dokter Asuhan (Checklist) -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <label class="font-bold text-slate-700 text-xs flex items-center gap-1.5">
+            <span class="font-bold text-slate-700 text-xs flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
               <span>Pilih Dokter yang Akan Dipindahkan:</span>
-            </label>
+            </span>
             <label class="inline-flex items-center gap-1.5 font-bold text-xs text-[#16b3ac] hover:text-[#129993] cursor-pointer">
               <input type="checkbox" id="transferSelectAllDocs" onchange="toggleTransferSelectAll(this)" class="w-3.5 h-3.5 rounded text-[#16b3ac] border-slate-300 focus:ring-[#16b3ac]" />
               <span>Pilih Semua</span>
@@ -391,40 +355,25 @@
         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-[11px] text-emerald-900 leading-relaxed">
           <strong>Pencatatan Otomatis:</strong> Seluruh mutasi dokter binaan akan langsung tersinkronisasi ke basis data dan dicatat pada Jejak Audit Sistem.
         </div>
-      </div>
-
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-3 sm:p-4 px-4 sm:px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="closeAdminDoctorTransferModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
-        <button type="button" id="btnSubmitDoctorTransfer" onclick="submitDoctorTransfer()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-          <span class="material-symbols-outlined text-sm">swap_horiz</span>
-          <span id="btnSubmitTransferText">Alihkan (0) Dokter Terpilih</span>
-        </button>
-      </div>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeAdminDoctorTransferModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
+      <button type="button" id="btnSubmitDoctorTransfer" onclick="submitDoctorTransfer()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-sm">swap_horiz</span>
+        <span id="btnSubmitTransferText">Alihkan (0) Dokter Terpilih</span>
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- MODAL 4: Auto-Balance & Rekomendasi Kuota Cerdas -->
-  <div id="autoBalanceModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span class="material-symbols-outlined text-xl">auto_fix_high</span>
-          </div>
-          <div class="min-w-0">
-            <h3 class="font-black text-slate-900 text-sm leading-snug tracking-tight truncate">Rekomendasi Auto-Balance Beban Kerja</h3>
-            <p class="text-xs text-slate-500 truncate">Algoritma pemerataan kuota dokter asuhan tim admin berbasis SLA &amp; kapasitas</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeAutoBalanceModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-4 text-xs bg-white min-h-0">
+  <x-drawer-bottom
+    id="autoBalanceModal"
+    heading-tag="h3"
+    title="Rekomendasi Auto-Balance Beban Kerja"
+    subtitle="Algoritma pemerataan kuota dokter asuhan tim admin berbasis SLA &amp; kapasitas"
+    icon="auto_fix_high"
+    close-action="closeAutoBalanceModal()"
+    close-aria-label="Tutup"
+  >
         <!-- Highlight Status Beban Tim -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div class="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-center shadow-2xs">
@@ -456,18 +405,14 @@
             <!-- Populated dynamically via JS -->
           </div>
         </div>
-      </div>
-
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-3 sm:p-4 px-4 sm:px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="closeAutoBalanceModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
-        <button type="button" id="btnExecuteAutoBalance" onclick="executeAutoBalance()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-          <span class="material-symbols-outlined text-sm">auto_fix_high</span>
-          <span id="btnExecuteAutoBalanceText">Terapkan Penyeimbangan Otomatis</span>
-        </button>
-      </div>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeAutoBalanceModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
+      <button type="button" id="btnExecuteAutoBalance" onclick="executeAutoBalance()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-sm">auto_fix_high</span>
+        <span id="btnExecuteAutoBalanceText">Terapkan Penyeimbangan Otomatis</span>
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 @endsection
 
 @section('scripts')
@@ -657,11 +602,11 @@
                     ${rankBadge}
                   </div>
                   <div class="w-9 h-9 rounded-xl ${a.avatarBg} flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
-                    ${a.avatar}
+                    ${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.avatar) : a.avatar}
                   </div>
                   <div class="min-w-0">
-                    <div class="font-extrabold text-slate-900 text-sm truncate">${a.name}</div>
-                    <div class="text-[11px] text-slate-400 font-medium">${a.role}</div>
+                    <div class="font-extrabold text-slate-900 text-sm truncate">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.name) : a.name}</div>
+                    <div class="text-[11px] text-slate-400 font-medium">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.role) : a.role}</div>
                   </div>
                 </div>
                 <div class="shrink-0 text-right">
@@ -671,7 +616,7 @@
               </div>
 
               <!-- 4 Key Metrics Grid -->
-              <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Dokter Binaan</div>
                   <div class="font-mono font-black text-slate-900 text-xs mt-0.5">${a.doctorCount} Dokter</div>
@@ -732,11 +677,11 @@
               <td class="py-3 px-3">
                 <div class="flex items-center gap-2.5">
                   <div class="w-8 h-8 rounded-xl ${a.avatarBg} flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
-                    ${a.avatar}
+                    ${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.avatar) : a.avatar}
                   </div>
                   <div>
-                    <div class="font-bold text-slate-900">${a.displayName}</div>
-                    <div class="text-[10px] text-slate-400">${a.role}</div>
+                    <div class="font-bold text-slate-900">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.displayName) : a.displayName}</div>
+                    <div class="text-[10px] text-slate-400">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.role) : a.role}</div>
                   </div>
                 </div>
               </td>
@@ -950,7 +895,8 @@
             $(this).select2('destroy');
           }
           $(this).select2({
-            width: '100%'
+            width: '100%',
+            dropdownParent: $('#workloadRebalanceModal')
           });
         });
       }
@@ -1070,7 +1016,8 @@
           $targetSelect.select2('destroy');
         }
         $targetSelect.select2({
-          width: '100%'
+          width: '100%',
+          dropdownParent: $('#adminDoctorTransferModal')
         }).off('change.select2Transfer').on('change.select2Transfer', function() {
           updateTransferDocCount();
         });

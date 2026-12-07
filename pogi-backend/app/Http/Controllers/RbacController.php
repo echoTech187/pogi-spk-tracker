@@ -111,6 +111,7 @@ class RbacController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'description' => ['nullable', 'string', 'max:500'],
             'color' => ['nullable', 'string', 'in:purple,indigo,emerald,sky,teal,amber,rose,slate'],
+            'scope_type' => ['nullable', 'string', 'in:NATIONAL,BRANCH,PIC,SELF'],
             'copy_from_role' => ['nullable', 'string', 'max:64'],
         ]);
 
@@ -132,6 +133,7 @@ class RbacController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'description' => ['nullable', 'string', 'max:500'],
             'color' => ['nullable', 'string', 'in:purple,indigo,emerald,sky,teal,amber,rose,slate'],
+            'scope_type' => ['nullable', 'string', 'in:NATIONAL,BRANCH,PIC,SELF'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 

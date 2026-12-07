@@ -22,8 +22,8 @@ class ManageController extends Controller
      */
     public function index(Request $request): View
     {
-        $data = $this->manageRepo->getAllMasterData();
         $user = Auth::user();
+        $data = $this->manageRepo->getAllMasterData($user);
         $roleStr = $user?->role instanceof \App\Domain\Entities\SystemRole
             ? $user->role->value
             : strtoupper((string) ($user?->role ?? ''));
@@ -51,6 +51,17 @@ class ManageController extends Controller
         $data['canSaveSettings'] = \App\Support\Rbac::can('btn.manage.settings_save', $user);
         $data['canMutateMasterData'] = $data['canCreateMaster'] || $data['canImportMaster'] || $data['canEditMaster'] || $data['canDeleteMaster'];
         $data['rbacRoles'] = app(\App\Application\Services\RbacService::class)->getMatrix()['roles'] ?? [];
+        $counts = $data['masterCounts'] ?? [];
+        $cap = (int) ($data['ssrCap'] ?? 500);
+        $data['manageServerPagination'] = [
+            'enabled' => (($counts['doctor'] ?? 0) > $cap)
+                || (($counts['institution'] ?? 0) > $cap)
+                || (($counts['event'] ?? 0) > $cap)
+                || (($counts['user'] ?? 0) > $cap),
+            'cap' => $cap,
+            'totals' => $counts,
+            'api_base' => url('/api/manage'),
+        ];
 
         return view('manage', $data);
     }
@@ -102,13 +113,41 @@ class ManageController extends Controller
                 return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
             }
 
+            $actor = Auth::user();
+            $scopeService = app(\App\Domain\Services\AccessScopeService::class);
             if ($entityType === 'user') {
-                $targetRole = strtoupper((string) ($v['role'] ?? ''));
-                if ($targetRole === 'SUPER_ADMIN' && $this->resolveActorRoleValue() !== 'SUPER_ADMIN') {
+                $guard = $scopeService->validateUserMutation(
+                    $actor,
+                    null,
+                    (string) ($v['role'] ?? ''),
+                    $v['branch_id'] ?? null,
+                    $v['account_status'] ?? 'ACTIVE'
+                );
+                if (!$guard['allowed']) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Akses ditolak: Hanya Super Admin yang dapat membuat akun Super Admin.',
+                        'message' => 'Akses ditolak: ' . ($guard['message'] ?? 'Tidak berwenang membuat pengguna ini.'),
                     ], 403);
+                }
+            } elseif ($entityType === 'doctor' && !$scopeService->isNational($actor)) {
+                $actorScope = $scopeService->resolveScope($actor);
+                if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+                    if (empty($actor?->branch_id)) {
+                        return response()->json(['success' => false, 'message' => 'Akun cabang belum ditautkan ke cabang POGI.'], 403);
+                    }
+                    if (!empty($v['branch_id']) && (string) $v['branch_id'] !== (string) $actor->branch_id) {
+                        return response()->json(['success' => false, 'message' => 'Anda hanya dapat menambahkan dokter pada cabang POGI Anda sendiri.'], 403);
+                    }
+                    $v['branch_id'] = $actor->branch_id;
+                } elseif ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_PIC) {
+                    $v['assigned_pic_id'] = $actor?->id;
+                } else {
+                    return response()->json(['success' => false, 'message' => 'Peran Anda tidak berwenang menambahkan data dokter lain.'], 403);
+                }
+            } elseif ($entityType === 'institution' && !$scopeService->isNational($actor)) {
+                $actorScope = $scopeService->resolveScope($actor);
+                if ($actorScope !== \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+                    return response()->json(['success' => false, 'message' => 'Hanya Super Admin atau Admin Cabang yang dapat menambahkan faskes.'], 403);
                 }
             }
 
@@ -147,7 +186,35 @@ class ManageController extends Controller
 
         $entityType = $validated['entity_type'];
         $rows = $validated['rows'];
-        $actorId = Auth::id();
+        $actor = Auth::user();
+        $actorId = $actor?->id;
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $actorScope = $scopeService->resolveScope($actor);
+
+        if (!$scopeService->isNational($actor)) {
+            if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_SELF) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak: Peran Anda tidak berwenang mengimpor data master.'], 403);
+            }
+            if (in_array($entityType, ['event', 'category'], true)) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak: Impor Event dan Kategori SKP hanya tersedia untuk Pengurus Pusat (Nasional).'], 403);
+            }
+            if ($entityType === 'institution' && $actorScope !== \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak: Hanya Admin Pusat atau Admin Cabang yang dapat mengimpor faskes.'], 403);
+            }
+            if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH && empty($actor?->branch_id)) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak: Akun cabang belum ditautkan ke cabang POGI.'], 403);
+            }
+        }
+
+        $branchProvName = null;
+        if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH && !empty($actor?->branch_id)) {
+            $branchRow = DB::table('pogi_branches as b')
+                ->leftJoin('provinces as p', 'b.province_id', '=', 'p.id')
+                ->where('b.id', $actor->branch_id)
+                ->select('p.name as province_name')
+                ->first();
+            $branchProvName = $branchRow?->province_name;
+        }
 
         $successCount = 0;
         $failedCount = 0;
@@ -166,8 +233,20 @@ class ManageController extends Controller
                     continue;
                 }
 
+                if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+                    if ($entityType === 'doctor' || $entityType === 'institution') {
+                        $cleanRow['branch_id'] = $actor->branch_id;
+                        if (!empty($branchProvName)) {
+                            $cleanRow['province'] = $branchProvName;
+                        }
+                    }
+                } elseif ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_PIC && $entityType === 'doctor') {
+                    $cleanRow['assigned_pic_id'] = $actorId;
+                    unset($cleanRow['assigned_to']);
+                }
+
                 try {
-                    $item = $this->manageRepo->createEntity($entityType, $cleanRow, $actorId);
+                    $item = DB::transaction(fn () => $this->manageRepo->createEntity($entityType, $cleanRow, $actorId));
                     $createdItems[] = $item;
                     $successCount++;
                 } catch (\Throwable $e) {
@@ -274,8 +353,8 @@ class ManageController extends Controller
                 'category' => $find(['category', 'kategori', 'kategorikegiatan']),
                 'date' => $find(['date', 'event_date', 'tanggal', 'jadwal', 'tanggalpelaksanaan']),
                 'event_time' => $find(['event_time', 'jampelaksanaan', 'jam', 'waktu']),
-                'registration_start_date' => $find(['registration_start_date', 'tanggalmulaipendaftaran', 'mulaidaftar', 'start_date']),
-                'registration_end_date' => $find(['registration_end_date', 'tanggalberakhirpendaftaran', 'tutupdaftar', 'end_date']),
+                'registration_start_date' => $find(['registration_start_date', 'tanggalmulaipendaftaran', 'tanggalmulaidaftar', 'mulaidaftar', 'start_date']),
+                'registration_end_date' => $find(['registration_end_date', 'tanggalberakhirpendaftaran', 'tanggalberakhirdaftar', 'tutupdaftar', 'end_date']),
                 'organizer' => $find(['organizer', 'penyelenggara']) ?? 'PP POGI',
                 'kemenkes_accreditation_number' => $find(['kemenkes_accreditation_number', 'noakreditasi', 'akreditasi']),
                 'plataran_sehat_course_id' => $find(['plataran_sehat_course_id', 'courseid', 'courseidplataransehat']),
@@ -321,15 +400,17 @@ class ManageController extends Controller
             return response()->json(['success' => false, 'message' => 'Pengguna tidak ditemukan.'], 404);
         }
 
-        $actorRole = $this->resolveActorRoleValue();
-        $targetCurrentRole = $targetUser->role instanceof \App\Domain\Entities\SystemRole
-            ? $targetUser->role->value
-            : strtoupper((string) ($targetUser->role ?? ''));
-        $requestedRole = strtoupper((string) ($v['role'] ?? ''));
-        if (($targetCurrentRole === 'SUPER_ADMIN' || $requestedRole === 'SUPER_ADMIN') && $actorRole !== 'SUPER_ADMIN') {
+        $guard = app(\App\Domain\Services\AccessScopeService::class)->validateUserMutation(
+            Auth::user(),
+            $targetUser,
+            $v['role'] ?? null,
+            $targetUser->branch_id ?? null,
+            $v['account_status'] ?? null
+        );
+        if (!$guard['allowed']) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akses ditolak: Hanya Super Admin yang dapat mengelola akun atau peran Super Admin.',
+                'message' => 'Akses ditolak: ' . ($guard['message'] ?? 'Tidak berwenang mengubah akun pengguna ini.'),
             ], 403);
         }
 
@@ -355,19 +436,49 @@ class ManageController extends Controller
                 return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
             }
 
+            $actor = Auth::user();
+            $scopeService = app(\App\Domain\Services\AccessScopeService::class);
             if ($type === 'user') {
                 $targetUser = \App\Models\User::find($id);
-                $actorRole = $this->resolveActorRoleValue();
-                $targetCurrentRole = $targetUser?->role instanceof \App\Domain\Entities\SystemRole
-                    ? $targetUser->role->value
-                    : strtoupper((string) ($targetUser?->role ?? ''));
-                $requestedRole = strtoupper((string) ($v['role'] ?? ''));
-                if (($targetCurrentRole === 'SUPER_ADMIN' || $requestedRole === 'SUPER_ADMIN') && $actorRole !== 'SUPER_ADMIN') {
+                if (!$targetUser) {
+                    return response()->json(['success' => false, 'message' => 'Pengguna tidak ditemukan.'], 404);
+                }
+                $guard = $scopeService->validateUserMutation(
+                    $actor,
+                    $targetUser,
+                    $v['role'] ?? null,
+                    $v['branch_id'] ?? null,
+                    $v['account_status'] ?? null
+                );
+                if (!$guard['allowed']) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Akses ditolak: Hanya Super Admin yang dapat mengubah akun atau peran Super Admin.',
+                        'message' => 'Akses ditolak: ' . ($guard['message'] ?? 'Tidak berwenang mengubah akun ini.'),
                     ], 403);
                 }
+            } elseif ($type === 'doctor' && !$scopeService->isNational($actor)) {
+                $targetDoc = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
+                if (!$targetDoc || !$scopeService->canAccessDoctor($actor, $targetDoc)) {
+                    return response()->json(['success' => false, 'message' => 'Akses ditolak: Dokter berada di luar cakupan peran Anda.'], 403);
+                }
+                $actorScope = $scopeService->resolveScope($actor);
+                if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+                    $v['branch_id'] = $actor->branch_id;
+                } else {
+                    unset($v['branch_id']);
+                }
+                unset($v['assigned_pic_id'], $v['assigned_to']);
+            } elseif ($type === 'institution' && !$scopeService->isNational($actor)) {
+                $actorScope = $scopeService->resolveScope($actor);
+                $targetInst = DB::table('institutions')->where('id', $id)->first();
+                if ($actorScope !== \App\Domain\Services\AccessScopeService::SCOPE_BRANCH
+                    || empty($actor?->branch_id)
+                    || !$targetInst
+                    || (string) ($targetInst->branch_id ?? '') !== (string) $actor->branch_id) {
+                    return response()->json(['success' => false, 'message' => 'Akses ditolak: Faskes berada di luar cakupan peran Anda.'], 403);
+                }
+            } elseif (in_array($type, ['event', 'category'], true) && !$scopeService->isNational($actor)) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak: Master Event dan Kategori SKP hanya dapat diubah oleh Pengurus Pusat (Nasional).'], 403);
             }
 
             $this->manageRepo->updateEntity($type, $id, $v, Auth::id());
@@ -407,17 +518,35 @@ class ManageController extends Controller
                 return response()->json(['success' => false, 'message' => 'Tidak dapat menghapus akun Anda sendiri yang sedang login.'], 422);
             }
 
+            $actor = Auth::user();
+            $scopeService = app(\App\Domain\Services\AccessScopeService::class);
             if ($type === 'user') {
                 $targetUser = \App\Models\User::find($id);
-                $targetCurrentRole = $targetUser?->role instanceof \App\Domain\Entities\SystemRole
-                    ? $targetUser->role->value
-                    : strtoupper((string) ($targetUser?->role ?? ''));
-                if ($targetCurrentRole === 'SUPER_ADMIN' && $this->resolveActorRoleValue() !== 'SUPER_ADMIN') {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Akses ditolak: Hanya Super Admin yang dapat menghapus akun Super Admin.',
-                    ], 403);
+                if ($targetUser) {
+                    $guard = $scopeService->validateUserMutation($actor, $targetUser);
+                    if (!$guard['allowed']) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Akses ditolak: ' . ($guard['message'] ?? 'Tidak berwenang menghapus akun ini.'),
+                        ], 403);
+                    }
                 }
+            } elseif ($type === 'doctor' && !$scopeService->isNational($actor)) {
+                $targetDoc = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
+                if (!$targetDoc || !$scopeService->canAccessDoctor($actor, $targetDoc)) {
+                    return response()->json(['success' => false, 'message' => 'Akses ditolak: Dokter berada di luar cakupan peran Anda.'], 403);
+                }
+            } elseif ($type === 'institution' && !$scopeService->isNational($actor)) {
+                $actorScope = $scopeService->resolveScope($actor);
+                $targetInst = DB::table('institutions')->where('id', $id)->first();
+                if ($actorScope !== \App\Domain\Services\AccessScopeService::SCOPE_BRANCH
+                    || empty($actor?->branch_id)
+                    || !$targetInst
+                    || (string) ($targetInst->branch_id ?? '') !== (string) $actor->branch_id) {
+                    return response()->json(['success' => false, 'message' => 'Akses ditolak: Faskes berada di luar cakupan peran Anda.'], 403);
+                }
+            } elseif (in_array($type, ['event', 'category'], true) && !$scopeService->isNational($actor)) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak: Master Event dan Kategori SKP hanya dapat dihapus oleh Pengurus Pusat (Nasional).'], 403);
             }
 
             $this->manageRepo->deleteEntity($type, $id, Auth::id());
@@ -639,26 +768,67 @@ class ManageController extends Controller
         $validated = $request->validate([
             'regulation_name' => 'required|string|max:150',
             'target_total_credits' => 'required|numeric|min:1',
+            'cycle_years' => 'nullable|integer|min:1|max:10',
             'pct_pelayanan' => 'required|numeric|min:0|max:100',
             'target_pelayanan_credits' => 'required|numeric|min:0',
+            'max_pct_pelayanan' => 'nullable|numeric|min:0|max:100',
             'pct_pembelajaran' => 'required|numeric|min:0|max:100',
             'target_pembelajaran_credits' => 'required|numeric|min:0',
+            'max_pct_pembelajaran' => 'nullable|numeric|min:0|max:100',
             'pct_pengabdian' => 'required|numeric|min:0|max:100',
             'target_pengabdian_credits' => 'required|numeric|min:0',
+            'max_pct_pengabdian' => 'nullable|numeric|min:0|max:100',
+            'max_pct_flexibility' => 'nullable|numeric|min:0|max:100',
             'description' => 'nullable|string',
         ]);
+
+        $pctPel = (float) $validated['pct_pelayanan'];
+        $pctPemb = (float) $validated['pct_pembelajaran'];
+        $pctPeng = (float) $validated['pct_pengabdian'];
+        if (($pctPel + $pctPemb + $pctPeng) > 100.01) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Total persentase minimum tiga ranah (Pelayanan + Pembelajaran + Pengabdian) tidak boleh melebihi 100%.',
+            ], 422);
+        }
+
+        $tgtTotal = (float) $validated['target_total_credits'];
+        $tgtPel = (float) $validated['target_pelayanan_credits'];
+        $tgtPemb = (float) $validated['target_pembelajaran_credits'];
+        $tgtPeng = (float) $validated['target_pengabdian_credits'];
+        if (($tgtPel + $tgtPemb + $tgtPeng) > ($tgtTotal + 0.01)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Jumlah minimum kredit SKP ketiga ranah tidak boleh melebihi Total Target SKP.',
+            ], 422);
+        }
 
         $settings = \App\Models\SkpRegulationSetting::getActiveSettings();
         $oldValues = $settings->toArray();
 
         $settings->regulation_name = $validated['regulation_name'];
         $settings->target_total_credits = (float) $validated['target_total_credits'];
+        if (array_key_exists('cycle_years', $validated) && $validated['cycle_years'] !== null) {
+            $settings->cycle_years = (int) $validated['cycle_years'];
+        }
         $settings->pct_pelayanan = (float) $validated['pct_pelayanan'];
         $settings->target_pelayanan_credits = (float) $validated['target_pelayanan_credits'];
+        if (array_key_exists('max_pct_pelayanan', $validated) && $validated['max_pct_pelayanan'] !== null) {
+            $settings->max_pct_pelayanan = max((float) $validated['pct_pelayanan'], (float) $validated['max_pct_pelayanan']);
+        }
         $settings->pct_pembelajaran = (float) $validated['pct_pembelajaran'];
         $settings->target_pembelajaran_credits = (float) $validated['target_pembelajaran_credits'];
+        if (array_key_exists('max_pct_pembelajaran', $validated) && $validated['max_pct_pembelajaran'] !== null) {
+            $settings->max_pct_pembelajaran = max((float) $validated['pct_pembelajaran'], (float) $validated['max_pct_pembelajaran']);
+        }
         $settings->pct_pengabdian = (float) $validated['pct_pengabdian'];
         $settings->target_pengabdian_credits = (float) $validated['target_pengabdian_credits'];
+        if (array_key_exists('max_pct_pengabdian', $validated) && $validated['max_pct_pengabdian'] !== null) {
+            $settings->max_pct_pengabdian = max((float) $validated['pct_pengabdian'], (float) $validated['max_pct_pengabdian']);
+        }
+        if (array_key_exists('max_pct_flexibility', $validated) && $validated['max_pct_flexibility'] !== null) {
+            $settings->max_pct_flexibility = (float) $validated['max_pct_flexibility'];
+        }
         if ($request->filled('description')) {
             $settings->description = $validated['description'];
         }
@@ -699,5 +869,217 @@ class ManageController extends Controller
             return $this->updateSettings($request);
         }
         return $this->getSettings();
+    }
+
+    /**
+     * Server-side paginated endpoint Master Data (doctor, institution, event, category, user) untuk skalabilitas.
+     */
+    public function paginatedMaster(Request $request, string $entity): JsonResponse
+    {
+        $entity = strtolower(trim($entity));
+        $user = Auth::user();
+        $roleStr = $this->resolveActorRoleValue();
+
+        $permMap = [
+            'doctor' => ['menu.manage.doctor', 'menu.manage'],
+            'institution' => ['menu.manage.institution', 'menu.manage'],
+            'event' => ['menu.manage.event', 'menu.manage'],
+            'category' => ['menu.manage.category', 'menu.manage'],
+            'user' => ['menu.manage.user'],
+        ];
+
+        if (!isset($permMap[$entity])) {
+            return response()->json(['success' => false, 'message' => 'Entitas master tidak dikenali.'], 404);
+        }
+
+        if (!\App\Support\Rbac::can($permMap[$entity], $user)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak untuk entitas ini.'], 403);
+        }
+
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $userScope = $scopeService->resolveScope($user);
+
+        if ($entity === 'user' && $userScope !== \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL) {
+            return response()->json(['success' => false, 'message' => 'Hanya peran Nasional yang dapat mengakses daftar pengguna.'], 403);
+        }
+
+        $perPage = min(100, max(5, (int) $request->query('per_page', 25)));
+        $q = trim((string) $request->query('q', ''));
+        $status = strtoupper(trim((string) $request->query('status', 'ALL')));
+        $provinceFilter = trim((string) $request->query('province', 'ALL'));
+        $typeFilter = trim((string) $request->query('type', 'ALL'));
+        $roleFilter = trim((string) $request->query('role', 'ALL'));
+
+        if ($entity === 'doctor') {
+            $query = DB::table('doctors')
+                ->leftJoin('pogi_branches', 'doctors.branch_id', '=', 'pogi_branches.id')
+                ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
+                ->leftJoin('institutions', 'doctors.primary_institution_id', '=', 'institutions.id')
+                ->leftJoin('users as pic', 'doctors.assigned_pic_id', '=', 'pic.id')
+                ->leftJoin('users as doc_user', 'doctors.user_id', '=', 'doc_user.id')
+                ->leftJoin('doctor_skp_periods as period', function ($join) {
+                    $join->on('doctors.id', '=', 'period.doctor_id')->where('period.is_active', true);
+                })
+                ->whereNull('doctors.deleted_at')
+                ->select(
+                    'doctors.id',
+                    'doctors.full_name as name',
+                    'doctors.npa_pogi',
+                    'doctors.npa_pogi as pogiId',
+                    'doctors.str_number',
+                    'doctors.str_number as strNumber',
+                    'doctors.sip_number',
+                    'doctors.sip_expiry_date',
+                    'doctors.email',
+                    'doctors.whatsapp_number as phone',
+                    'doctors.plataran_sehat_username',
+                    DB::raw('COALESCE(doc_user.is_active, 1) as doc_is_active'),
+                    'doctors.status as compliance_status',
+                    'doctors.branch_id',
+                    'doctors.province_id',
+                    'doctors.primary_institution_id',
+                    'doctors.assigned_pic_id',
+                    'pogi_branches.branch_name as branch',
+                    'provinces.name as province',
+                    'institutions.name as hospital',
+                    'institutions.name as institution',
+                    'pic.full_name as assigned_to',
+                    'pic.full_name as assigned_pic_name',
+                    'period.start_date as period_start',
+                    'period.end_date as period_end',
+                    'period.achieved_total_credits as total_skp',
+                    'doctors.updated_at'
+                );
+
+            $scopeService->applyDoctorQueryScope($query, $user, 'doctors');
+
+            if ($q !== '') {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('doctors.full_name', 'like', "%{$q}%")
+                        ->orWhere('doctors.npa_pogi', 'like', "%{$q}%")
+                        ->orWhere('doctors.str_number', 'like', "%{$q}%")
+                        ->orWhere('doctors.email', 'like', "%{$q}%");
+                });
+            }
+            if ($provinceFilter !== '' && strtoupper($provinceFilter) !== 'ALL') {
+                $query->where('provinces.name', $provinceFilter);
+            }
+            if ($status === 'ACTIVE') {
+                $query->whereRaw('COALESCE(doc_user.is_active, 1) = 1');
+            } elseif ($status === 'INACTIVE') {
+                $query->whereRaw('COALESCE(doc_user.is_active, 1) = 0');
+            } elseif (in_array($status, ['COMPLETE', 'INCOMPLETE'], true)) {
+                $query->where('doctors.status', $status);
+            }
+            $paginator = $query->orderBy('doctors.full_name')->paginate($perPage);
+            $items = collect($paginator->items())->map(function ($row) {
+                $isActive = (bool) ($row->doc_is_active ?? true);
+                $row->is_active = $isActive;
+                $row->status = $isActive ? 'Active' : 'Non-Active';
+                $row->raw_status = $isActive ? 'ACTIVE' : 'INACTIVE';
+                return $row;
+            })->all();
+        } elseif ($entity === 'institution') {
+            $query = DB::table('institutions')
+                ->leftJoin('provinces', 'institutions.province_id', '=', 'provinces.id')
+                ->leftJoin('pogi_branches', 'institutions.branch_id', '=', 'pogi_branches.id')
+                ->select(
+                    'institutions.*',
+                    'provinces.name as province_name',
+                    'provinces.name as province',
+                    'pogi_branches.branch_name'
+                );
+            if ($userScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+                if (empty($user?->branch_id)) {
+                    $query->whereRaw('1 = 0');
+                } else {
+                    $query->where('institutions.branch_id', $user->branch_id);
+                }
+            } elseif ($userScope !== \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL) {
+                $scopeService->applyBranchColumnScope($query, $user, 'institutions.branch_id');
+            }
+            if ($q !== '') {
+                $query->where(fn ($sub) => $sub->where('institutions.name', 'like', "%{$q}%")->orWhere('institutions.city', 'like', "%{$q}%")->orWhere('institutions.code', 'like', "%{$q}%"));
+            }
+            if ($provinceFilter !== '' && strtoupper($provinceFilter) !== 'ALL') {
+                $query->where('provinces.name', $provinceFilter);
+            }
+            if ($typeFilter !== '' && strtoupper($typeFilter) !== 'ALL') {
+                $query->where('institutions.institution_type', $typeFilter);
+            }
+            $paginator = $query->orderBy('institutions.name')->paginate($perPage);
+            $items = $paginator->items();
+        } elseif ($entity === 'event') {
+            $query = DB::table('skp_events')
+                ->leftJoin('event_categories', 'skp_events.category_id', '=', 'event_categories.id')
+                ->select(
+                    'skp_events.id',
+                    'skp_events.category_id',
+                    'skp_events.title as name',
+                    'skp_events.title',
+                    'skp_events.event_date as date',
+                    'skp_events.event_time',
+                    'skp_events.registration_start_date',
+                    'skp_events.registration_end_date',
+                    'skp_events.is_active',
+                    'skp_events.credit_value as credits',
+                    'skp_events.credit_value as creditsDisplay',
+                    'skp_events.organizer',
+                    'skp_events.kemenkes_accreditation_number',
+                    'skp_events.plataran_sehat_course_id',
+                    'event_categories.name as category',
+                    'event_categories.domain as type'
+                );
+            if ($q !== '') {
+                $query->where(fn ($sub) => $sub->where('skp_events.title', 'like', "%{$q}%")->orWhere('event_categories.name', 'like', "%{$q}%"));
+            }
+            if ($typeFilter !== '' && strtoupper($typeFilter) !== 'ALL') {
+                $query->where('event_categories.domain', strtoupper($typeFilter));
+            }
+            $paginator = $query->orderByDesc('skp_events.event_date')->paginate($perPage);
+            $items = $paginator->items();
+        } elseif ($entity === 'category') {
+            $query = DB::table('event_categories')
+                ->select('event_categories.*', 'event_categories.domain as type');
+            if ($q !== '') {
+                $query->where('name', 'like', "%{$q}%");
+            }
+            if ($typeFilter !== '' && strtoupper($typeFilter) !== 'ALL') {
+                $query->where('domain', strtoupper($typeFilter));
+            }
+            $paginator = $query->orderBy('name')->paginate($perPage);
+            $items = $paginator->items();
+        } else {
+            $query = DB::table('users')
+                ->leftJoin('pogi_branches', 'users.branch_id', '=', 'pogi_branches.id')
+                ->select('users.id', 'users.full_name as name', 'users.email', 'users.phone_number', 'users.role as raw_role', 'users.role', 'users.branch_id', 'users.is_active', 'users.account_status', 'pogi_branches.branch_name');
+            if ($q !== '') {
+                $query->where(fn ($sub) => $sub->where('users.full_name', 'like', "%{$q}%")->orWhere('users.email', 'like', "%{$q}%"));
+            }
+            if ($roleFilter !== '' && strtoupper($roleFilter) !== 'ALL') {
+                $enumMapped = \App\Infrastructure\Persistence\Repositories\EloquentManageRepository::ROLE_ENUM_MAP[$roleFilter] ?? strtoupper($roleFilter);
+                $query->where('users.role', $enumMapped);
+            }
+            if (in_array($status, ['ACTIVE', 'INACTIVE', 'BLOCK'], true)) {
+                $query->where('users.account_status', $status);
+            }
+            $paginator = $query->orderBy('users.full_name')->paginate($perPage);
+            $items = collect($paginator->items())->map(function ($u) {
+                $u->role = \App\Infrastructure\Persistence\Repositories\EloquentManageRepository::ROLE_DISPLAY_MAP[$u->raw_role] ?? $u->raw_role;
+                return $u;
+            })->all();
+        }
+
+        return response()->json([
+            'success' => true,
+            'entity' => $entity,
+            'data' => $items,
+            'meta' => [
+                'total' => $paginator->total(),
+                'page' => $paginator->currentPage(),
+                'per_page' => $paginator->perPage(),
+                'last_page' => $paginator->lastPage(),
+            ],
+        ]);
     }
 }

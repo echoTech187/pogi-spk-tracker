@@ -1,0 +1,295 @@
+/**
+ * POGI Reusable Bottom-Sheet Drawer Engine (drawer-bottom.js)
+ * Single source of truth JS untuk gesture swipe, pill handle, flush footer actions,
+ * dan portal responsive drawer (< 640px untuk modal, < 1024px untuk split-pane).
+ */
+(function initPogiDrawerComponent() {
+  if (typeof window === 'undefined' || window.__pogiDrawerInit) return;
+  window.__pogiDrawerInit = true;
+
+  function portalToBody(el) {
+    if (!el) return;
+    if (!el._pogiOrigParent) {
+      el._pogiOrigParent = el.parentNode;
+      el._pogiNextSibling = el.nextSibling;
+    }
+    if (el.parentNode !== document.body) {
+      document.body.appendChild(el);
+    }
+  }
+
+  function restoreToOrigin(el) {
+    if (!el || !el._pogiOrigParent) return;
+    if (el.parentNode !== el._pogiOrigParent) {
+      const ref = (el._pogiNextSibling && el._pogiNextSibling.parentNode === el._pogiOrigParent)
+        ? el._pogiNextSibling
+        : null;
+      el._pogiOrigParent.insertBefore(el, ref);
+    }
+  }
+
+  function syncBodyScrollLock() {
+    const hasOpenModal = Boolean(document.querySelector('.pogi-modal-overlay:not(.hidden)'));
+    const hasOpenDrawer = Boolean(document.querySelector('.pogi-drawer-sheet.pogi-drawer-active'));
+    document.body.style.overflow = (hasOpenModal || hasOpenDrawer) ? 'hidden' : '';
+  }
+
+  function normalizeFooterActions(card) {
+    if (!card) return;
+    const candidates = [
+      card.querySelector(':scope > .sticky.bottom-0'),
+      card.querySelector(':scope > form > .sticky.bottom-0'),
+      card.querySelector(':scope > .border-t'),
+      card.querySelector(':scope > form > .border-t'),
+      card.querySelector('[data-drawer-actions]')
+    ].filter(Boolean);
+
+    // Tangani footer dinamis seperti window.pogiConfirm & window.pogiPrompt
+    if (candidates.length === 0) {
+      const lastChild = card.lastElementChild;
+      if (lastChild && lastChild.tagName === 'DIV' && lastChild.children.length > 0) {
+        const allActionEls = Array.from(lastChild.children).every((ch) => ch.tagName === 'BUTTON' || ch.tagName === 'A');
+        if (allActionEls) candidates.push(lastChild);
+      }
+    }
+
+    candidates.forEach((footer) => {
+      if (footer.classList.contains('pogi-drawer-action-bar')) return;
+      const children = Array.from(footer.children);
+      if (children.length === 0) return;
+
+      const allButtonsOrLinks = children.every((ch) => ch.tagName === 'BUTTON' || ch.tagName === 'A');
+      if (allButtonsOrLinks) {
+        footer.classList.add('pogi-drawer-action-bar');
+        return;
+      }
+
+      if (children.length === 1 && children[0].tagName === 'DIV') {
+        const innerBtns = Array.from(children[0].children);
+        if (innerBtns.length > 0 && innerBtns.every((ch) => ch.tagName === 'BUTTON' || ch.tagName === 'A')) {
+          footer.classList.add('pogi-drawer-action-bar-parent');
+          children[0].classList.add('pogi-drawer-action-bar');
+        }
+      }
+
+      // Tangani footer dengan keterangan opsional di kiri + tombol aksi di kanan (mis. auditDetailModal / archiveModal):
+      // sembunyikan info meta sekunder di mobile (< 640px) saat hanya ada 1 tombol utama agar seragam flush bottom
+      const nonBtnEls = children.filter((ch) => ch.tagName !== 'BUTTON' && ch.tagName !== 'A');
+      const btnEls = children.filter((ch) => ch.tagName === 'BUTTON' || ch.tagName === 'A');
+      if (nonBtnEls.length === 1 && btnEls.length >= 1) {
+        nonBtnEls[0].classList.add('hidden', 'sm:flex');
+        footer.classList.add('pogi-drawer-action-bar');
+      }
+    });
+  }
+
+  function attachSwipe(card, opts = {}) {
+    if (!card) return;
+    const breakpoint = Number(opts.breakpoint || card.dataset.pogiDrawerBreakpoint || 640);
+    card.dataset.pogiDrawerBreakpoint = String(breakpoint);
+    if (typeof opts.onClose === 'function') {
+      card.__pogiOnDrawerClose = opts.onClose;
+    }
+
+    normalizeFooterActions(card);
+
+    let handleWrap = card.querySelector(':scope > .pogi-drawer-handle-wrap');
+    if (!handleWrap) {
+      handleWrap = document.createElement('div');
+      handleWrap.className = 'pogi-drawer-handle-wrap flex justify-center pt-2.5 pb-1 shrink-0 cursor-grab active:cursor-grabbing touch-none';
+      handleWrap.innerHTML = '<span class="w-10 h-1.5 rounded-full bg-slate-300/90 block" aria-hidden="true"></span>';
+      card.insertBefore(handleWrap, card.firstChild);
+    }
+    handleWrap.classList.remove('sm:hidden', 'lg:hidden');
+    handleWrap.classList.add(breakpoint >= 1024 ? 'lg:hidden' : 'sm:hidden');
+
+    if (card.dataset.pogiDrawerBound === '1') return;
+    card.dataset.pogiDrawerBound = '1';
+
+    let startY = 0;
+    let currentDeltaY = 0;
+    let isDragging = false;
+
+    const getBodyEl = () => card.querySelector(opts.bodySelector || '.modal-body-scrollable, .overflow-y-auto, [id$="Body"], [id$="DrawerBody"]');
+
+    const canStartDrag = (target) => {
+      const bp = Number(card.dataset.pogiDrawerBreakpoint || 640);
+      if (window.innerWidth >= bp) return false;
+      if (!target || !target.closest) return false;
+      if (target.closest('.pogi-drawer-handle-wrap, .pogi-drawer-header, .modal-header-sticky')) return true;
+      const bodyEl = getBodyEl();
+      if (bodyEl && bodyEl.scrollTop <= 0 && !target.closest('input, textarea, select, button, a')) {
+        return true;
+      }
+      return false;
+    };
+
+    card.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || !canStartDrag(e.target)) return;
+      startY = e.touches[0].clientY;
+      currentDeltaY = 0;
+      isDragging = true;
+      card.classList.add('pogi-drawer-dragging');
+    }, { passive: true });
+
+    card.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      const deltaY = e.touches[0].clientY - startY;
+      currentDeltaY = deltaY;
+      if (deltaY > 0) {
+        card.style.transform = `translateY(${deltaY}px)`;
+      } else {
+        const damped = Math.max(-32, deltaY * 0.25);
+        card.style.transform = `translateY(${damped}px)`;
+      }
+    }, { passive: true });
+
+    const finishDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      card.classList.remove('pogi-drawer-dragging');
+
+      const remainingHeight = card.offsetHeight - currentDeltaY;
+      if (currentDeltaY > 90 || (currentDeltaY > 0 && remainingHeight < window.innerHeight * 0.15)) {
+        card.style.transform = 'translateY(100%)';
+        setTimeout(() => {
+          card.style.transform = '';
+          card.classList.remove('pogi-drawer-expanded');
+          if (typeof card.__pogiOnDrawerClose === 'function') {
+            card.__pogiOnDrawerClose();
+            return;
+          }
+          const overlay = card.closest('.pogi-modal-overlay, [role="dialog"], [role="alertdialog"]');
+          const closeBtn = card.querySelector('[aria-label*="Tutup"], [aria-label*="Close"], [data-pogi-cancel]');
+          if (closeBtn) {
+            closeBtn.click();
+          } else if (overlay) {
+            overlay.classList.add('hidden');
+          }
+        }, 180);
+      } else {
+        if (currentDeltaY < -50) {
+          card.classList.add('pogi-drawer-expanded');
+        } else if (currentDeltaY > 30) {
+          card.classList.remove('pogi-drawer-expanded');
+        }
+        card.style.transform = '';
+      }
+      currentDeltaY = 0;
+    };
+
+    card.addEventListener('touchend', finishDrag, { passive: true });
+    card.addEventListener('touchcancel', finishDrag, { passive: true });
+  }
+
+  function openResponsiveDrawer(panelEl, backdropEl, opts = {}) {
+    if (!panelEl) return;
+    const breakpoint = Number(opts.breakpoint || 1024);
+    const zBackdrop = String(opts.zIndexBackdrop || 9980);
+    const zDrawer = String(opts.zIndexDrawer || 9985);
+
+    if (backdropEl) {
+      portalToBody(backdropEl);
+      backdropEl.classList.remove('hidden');
+      backdropEl.classList.add('pogi-drawer-backdrop');
+      backdropEl.style.display = 'block';
+      backdropEl.style.position = 'fixed';
+      backdropEl.style.inset = '0';
+      backdropEl.style.width = '100vw';
+      backdropEl.style.height = '100dvh';
+      backdropEl.style.zIndex = zBackdrop;
+    }
+
+    portalToBody(panelEl);
+    panelEl.classList.remove('hidden', 'pogi-drawer-expanded', 'pogi-drawer-dragging');
+    panelEl.classList.add('pogi-drawer-sheet', 'pogi-drawer-active');
+    panelEl.style.zIndex = zDrawer;
+    panelEl.style.transform = '';
+
+    const bodyEl = opts.bodySelector
+      ? panelEl.querySelector(opts.bodySelector)
+      : panelEl.querySelector('.modal-body-scrollable, .overflow-y-auto, [id$="Body"], [id$="DrawerBody"]');
+    if (bodyEl) bodyEl.scrollTop = 0;
+
+    attachSwipe(panelEl, {
+      breakpoint,
+      bodySelector: opts.bodySelector,
+      onClose: opts.onClose
+    });
+    syncBodyScrollLock();
+  }
+
+  function closeResponsiveDrawer(panelEl, backdropEl) {
+    if (backdropEl) {
+      backdropEl.classList.add('hidden');
+      backdropEl.classList.remove('pogi-drawer-backdrop');
+      backdropEl.style.display = '';
+      backdropEl.style.position = '';
+      backdropEl.style.inset = '';
+      backdropEl.style.width = '';
+      backdropEl.style.height = '';
+      backdropEl.style.zIndex = '';
+      restoreToOrigin(backdropEl);
+    }
+
+    if (panelEl) {
+      panelEl.classList.remove('pogi-drawer-active', 'pogi-drawer-expanded', 'pogi-drawer-dragging');
+      panelEl.classList.add('hidden');
+      panelEl.style.zIndex = '';
+      panelEl.style.transform = '';
+      panelEl.style.display = '';
+      restoreToOrigin(panelEl);
+    }
+    syncBodyScrollLock();
+  }
+
+  function scanDrawers() {
+    document.querySelectorAll('.pogi-modal-card').forEach((card) => attachSwipe(card, { breakpoint: 640 }));
+  }
+
+  window.PogiDrawer = {
+    attachSwipe,
+    normalizeFooterActions,
+    openResponsiveDrawer,
+    closeResponsiveDrawer,
+    syncBodyScrollLock,
+    scanDrawers
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scanDrawers);
+  } else {
+    scanDrawers();
+  }
+  window.addEventListener('load', scanDrawers);
+
+  function startObserver() {
+    if (typeof MutationObserver === 'undefined' || !document.body) return;
+    const mo = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === 'childList') {
+          m.addedNodes.forEach((node) => {
+            if (!node || node.nodeType !== 1) return;
+            if (node.matches && node.matches('.pogi-modal-card')) attachSwipe(node, { breakpoint: 640 });
+            node.querySelectorAll?.('.pogi-modal-card').forEach((card) => attachSwipe(card, { breakpoint: 640 }));
+          });
+        } else if (m.type === 'attributes' && m.attributeName === 'class' && m.target?.classList?.contains('pogi-modal-overlay')) {
+          if (m.target.classList.contains('hidden')) {
+            const card = m.target.querySelector('.pogi-modal-card');
+            if (card) {
+              card.classList.remove('pogi-drawer-expanded', 'pogi-drawer-dragging');
+              card.style.transform = '';
+            }
+          }
+        }
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+
+  if (document.body) {
+    startObserver();
+  } else {
+    document.addEventListener('DOMContentLoaded', startObserver);
+  }
+})();

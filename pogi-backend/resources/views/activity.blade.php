@@ -17,7 +17,7 @@
       </div>
 
       <!-- Action Toolbar Header -->
-      <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0 w-full sm:w-auto">
+      <div class="grid grid-cols-1 sm:flex sm:items-center gap-2 shrink-0 w-full sm:w-auto">
         <button type="button" onclick="triggerRefreshActivityLog()" class="h-10 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer active:scale-95 whitespace-nowrap" title="Muat ulang jejak audit terbaru dari basis data">
           <span class="material-symbols-outlined text-base text-[#16b3ac]" id="refreshIcon">refresh</span>
           <span>Segarkan Log</span>
@@ -33,10 +33,10 @@
 
     <!-- 4 Modern Metric Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-      <!-- Active Users -->
+      <!-- Pengguna Aktif -->
       <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
         <div class="flex items-center justify-between gap-3">
-          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Users</span>
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pengguna Aktif</span>
           <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
             <span class="material-symbols-outlined text-[18px]">group</span>
           </div>
@@ -52,10 +52,10 @@
         </div>
       </div>
 
-      <!-- Total Audit Logs -->
+      <!-- Total Catatan Audit -->
       <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
         <div class="flex items-center justify-between gap-3">
-          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Audit Logs</span>
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Catatan Audit</span>
           <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#16b3ac] border border-teal-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
             <span class="material-symbols-outlined text-[18px]">receipt_long</span>
           </div>
@@ -117,7 +117,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="font-black text-base text-slate-900 leading-tight">Riwayat Transaksi &amp; Verifikasi Kredit SKP</h3>
+              <h2 class="font-black text-base text-slate-900 leading-tight">Riwayat Transaksi &amp; Verifikasi Kredit SKP</h2>
               <span class="text-[10px] font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200/70">Audit Trail SHA-256</span>
             </div>
             <p class="text-xs text-slate-400 mt-1">Daftar rekaman kronologis aktivitas operasional, penugasan PIC, sinkronisasi SATUSEHAT, dan otomasi latar belakang.</p>
@@ -202,26 +202,18 @@
   </div>
 
   <!-- MODAL: DETAIL JEJAK AUDIT (AUDIT LOG INSPECTOR) -->
-  <div id="auditDetailModal" class="pogi-modal-overlay fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 transition-opacity" role="dialog" aria-modal="true">
-    <div class="pogi-modal-card bg-white w-full sm:max-w-xl h-full sm:h-auto max-h-full sm:max-h-[90vh] rounded-none sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden relative z-10">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span class="material-symbols-outlined text-xl">policy</span>
-          </div>
-          <div class="min-w-0">
-            <h3 class="text-sm font-black text-slate-900 leading-snug tracking-tight truncate">Detail Jejak Audit Operasional</h3>
-            <p class="text-xs text-slate-500 font-mono truncate" id="modalAuditId">UUID: -</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeAuditDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-6 space-y-4 flex-1 overflow-y-auto bg-white text-xs min-h-0">
+  <x-drawer-bottom
+    id="auditDetailModal"
+    heading-tag="h3"
+    title-id="auditDetailModalTitle"
+    subtitle-id="modalAuditId"
+    title="Detail Jejak Audit Operasional"
+    subtitle="UUID: -"
+    icon="policy"
+    max-width="max-w-xl"
+    close-action="closeAuditDetailModal()"
+    close-aria-label="Tutup"
+  >
         <!-- User & Timestamp Bar -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-2xs text-xs">
           <div>
@@ -264,111 +256,21 @@
           </div>
           <pre id="modalJsonPayload" class="p-4 rounded-2xl bg-slate-900 text-emerald-400 font-mono text-[11px] overflow-x-auto max-h-48 leading-normal border border-slate-800 select-all whitespace-pre-wrap shadow-inner"></pre>
         </div>
-      </div>
-
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-4 px-6 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between shrink-0 sticky bottom-0 z-20">
-        <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Integritas Log: <strong class="text-emerald-700 font-bold">Terverifikasi</strong>
-        </span>
-        <button type="button" onclick="closeAuditDetailModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">
-          Tutup
-        </button>
-      </div>
-    </div>
-  </div>
+    <x-slot:footer>
+      <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Integritas Log: <strong class="text-emerald-700 font-bold">Terverifikasi</strong>
+      </span>
+      <button type="button" onclick="closeAuditDetailModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">
+        Tutup
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <script src="/js/pdf_exporter.js"></script>
   <script>
-    // MedCred Standard Pagination Component
-    function renderMedCredPaginationControls({ containerId, currentPage, totalPages, totalItems, startIdx, endIdx, itemLabel, onPageChangeFn, onLimitChangeFn, currentLimit, limits = [10, 25, 50] }) {
-      const el = document.getElementById(containerId);
-      if (!el) return;
-
-      if (totalItems === 0) {
-        el.innerHTML = '<div class="text-slate-400 text-xs py-1 text-center w-full">Tidak ada data untuk ditampilkan</div>';
-        return;
-      }
-
-      let btnsHtml = '';
-
-      // Prev Button
-      const isFirst = currentPage <= 1;
-      btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage - 1})" ${isFirst ? 'disabled class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-          <span class="material-symbols-outlined text-sm">chevron_left</span>
-          <span class="hidden sm:inline">Sebelumnya</span>
-          <span class="sm:hidden">Prev</span>
-        </button>
-      `;
-
-      // Page numbers with smart responsive window
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-      const maxButtons = isMobile ? 3 : 5;
-      let startP = Math.max(1, currentPage - Math.floor(maxButtons / 2));
-      let endP = Math.min(totalPages, startP + maxButtons - 1);
-      if (endP - startP < maxButtons - 1) {
-        startP = Math.max(1, endP - maxButtons + 1);
-      }
-
-      if (startP > 1) {
-        btnsHtml += `<button type="button" onclick="${onPageChangeFn}(1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
-        if (startP > 2) {
-          btnsHtml += `<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>`;
-        }
-      }
-
-      for (let p = startP; p <= endP; p++) {
-        const isActive = (p === currentPage);
-        btnsHtml += `
-          <button type="button" onclick="${onPageChangeFn}(${p})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
-            ${p}
-          </button>
-        `;
-      }
-
-      if (endP < totalPages) {
-        if (endP < totalPages - 1) {
-          btnsHtml += `<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>`;
-        }
-        btnsHtml += `<button type="button" onclick="${onPageChangeFn}(${totalPages})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
-      }
-
-      // Next Button
-      const isLast = currentPage >= totalPages;
-      btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage + 1})" ${isLast ? 'disabled class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-          <span class="hidden sm:inline">Selanjutnya</span>
-          <span class="sm:hidden">Next</span>
-          <span class="material-symbols-outlined text-sm">chevron_right</span>
-        </button>
-      `;
-
-      let limitSelectorHtml = '';
-      if (onLimitChangeFn && limits && limits.length > 0) {
-        limitSelectorHtml = `
-          <div class="flex items-center gap-1 shrink-0">
-            <span class="text-slate-400 text-[11px]">Tampilkan:</span>
-            <select onchange="${onLimitChangeFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-xs font-bold focus:outline-none">
-              ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${l}</option>`).join('')}
-            </select>
-          </div>
-        `;
-      }
-
-      el.innerHTML = `
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-2 w-full sm:w-auto text-slate-500 font-medium text-xs">
-            <div class="text-[11px] sm:text-xs text-slate-600 text-center sm:text-left">
-              Menampilkan <strong class="text-slate-900">${startIdx} — ${endIdx}</strong> dari <strong class="text-slate-900">${totalItems}</strong> <span class="hidden sm:inline">${itemLabel}</span><span class="sm:hidden">data</span>
-            </div>
-            ${limitSelectorHtml ? `<div class="self-center sm:self-auto">${limitSelectorHtml}</div>` : ''}
-          </div>
-          <div class="flex items-center justify-center gap-1 sm:gap-1.5 flex-nowrap w-full sm:w-auto overflow-x-auto no-scrollbar py-0.5">
-            ${btnsHtml}
-          </div>
-        </div>
-      `;
+    // Delegated Shared Pagination Component
+    function renderMedCredPaginationControls(opts) {
+      return window.pogiRenderPagination(opts);
     }
 
     let LIVE_SERVER_LOGS = @json($logs ?? []);
@@ -670,35 +572,36 @@
           tbody.innerHTML = pageActivities.map(a => {
             const { badgeStyle, dotColor, label: catLabel } = getActivityCategoryMeta(a.category);
 
-            const initial = (a.actor || 'S').charAt(0).toUpperCase();
+            const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+            const initial = esc((a.actor || 'S').charAt(0).toUpperCase());
 
             return `
-              <tr class="hover:bg-slate-50/80 transition-colors group cursor-pointer" onclick="openAuditDetailModal('${a.id}')">
+              <tr role="button" tabindex="0" class="hover:bg-slate-50/80 transition-colors group cursor-pointer" onclick="openAuditDetailModal('${esc(a.id)}')">
                 <td class="py-3.5 px-5">
                   <div class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-50 to-emerald-100 border border-emerald-200/80 text-[#16b3ac] font-black text-xs flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                       ${initial}
                     </div>
                     <div class="min-w-0">
-                      <div class="font-bold text-slate-900 text-xs truncate max-w-[200px]">${a.actor}</div>
-                      <div class="text-[10px] font-semibold text-slate-400 font-mono mt-0.5">${a.role || 'USER'}</div>
+                      <div class="font-bold text-slate-900 text-xs truncate max-w-[200px]">${esc(a.actor)}</div>
+                      <div class="text-[10px] font-semibold text-slate-400 font-mono mt-0.5">${esc(a.role || 'USER')}</div>
                     </div>
                   </div>
                 </td>
-                <td class="py-3.5 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">${a.action}</td>
+                <td class="py-3.5 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">${esc(a.action)}</td>
                 <td class="py-3.5 px-4 text-slate-600 max-w-xl text-xs font-medium leading-relaxed">
-                  <div class="line-clamp-2">${a.details}</div>
+                  <div class="line-clamp-2">${esc(a.details)}</div>
                 </td>
                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold ${badgeStyle} border shadow-2xs">
                     <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
-                    <span>${catLabel}</span>
+                    <span>${esc(catLabel)}</span>
                   </span>
                 </td>
-                <td class="py-3.5 px-4 text-slate-400 font-mono text-[11px] whitespace-nowrap">${a.timestamp}</td>
+                <td class="py-3.5 px-4 text-slate-400 font-mono text-[11px] whitespace-nowrap">${esc(a.timestamp)}</td>
                 <td class="py-3.5 px-5 text-right whitespace-nowrap">
-                  <button type="button" onclick="event.stopPropagation(); openAuditDetailModal('${a.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-[#16b3ac] hover:text-white text-slate-500 transition shadow-2xs cursor-pointer" title="Lihat Rincian Jejak Audit">
-                    <span class="material-symbols-outlined text-sm">visibility</span>
+                  <button type="button" aria-label="Lihat rincian jejak audit" onclick="event.stopPropagation(); openAuditDetailModal('${esc(a.id)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-[#16b3ac] hover:text-white text-slate-500 transition shadow-2xs cursor-pointer" title="Lihat Rincian Jejak Audit">
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">visibility</span>
                   </button>
                 </td>
               </tr>
@@ -729,29 +632,30 @@
           mobileContainer.innerHTML = pageActivities.map(a => {
             const { badgeStyle, dotColor, label: catLabel } = getActivityCategoryMeta(a.category);
 
-            const initial = (a.actor || 'S').charAt(0).toUpperCase();
+            const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+            const initial = esc((a.actor || 'S').charAt(0).toUpperCase());
 
             return `
-              <div class="bg-white rounded-2xl border border-slate-200/90 p-4 space-y-2.5 shadow-2xs hover:border-[#16b3ac]/50 transition cursor-pointer" onclick="openAuditDetailModal('${a.id}')">
+              <div role="button" tabindex="0" class="bg-white rounded-2xl border border-slate-200/90 p-4 space-y-2.5 shadow-2xs hover:border-[#16b3ac]/50 transition cursor-pointer" onclick="openAuditDetailModal('${esc(a.id)}')">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-50 to-emerald-100 border border-emerald-200/80 text-[#16b3ac] font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
                       ${initial}
                     </div>
                     <div class="min-w-0">
-                      <div class="font-bold text-slate-900 text-xs truncate max-w-[150px] sm:max-w-none">${a.actor}</div>
-                      <div class="text-[10px] font-mono text-slate-400 leading-none mt-0.5">${a.role || 'USER'}</div>
+                      <div class="font-bold text-slate-900 text-xs truncate max-w-[150px] sm:max-w-none">${esc(a.actor)}</div>
+                      <div class="text-[10px] font-mono text-slate-400 leading-none mt-0.5">${esc(a.role || 'USER')}</div>
                     </div>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeStyle} border shrink-0 self-start">
                     <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
-                    <span>${catLabel}</span>
+                    <span>${esc(catLabel)}</span>
                   </span>
                 </div>
-                <div class="font-bold text-slate-800 text-xs">${a.action}</div>
-                <div class="text-slate-600 text-xs leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100">${a.details}</div>
+                <div class="font-bold text-slate-800 text-xs">${esc(a.action)}</div>
+                <div class="text-slate-600 text-xs leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100">${esc(a.details)}</div>
                 <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-slate-400 font-mono text-[10px]">
-                  <span>${a.timestamp}</span>
+                  <span>${esc(a.timestamp)}</span>
                   <span class="text-[#16b3ac] font-bold flex items-center gap-0.5">Detail <span class="material-symbols-outlined text-xs">arrow_forward</span></span>
                 </div>
               </div>

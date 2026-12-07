@@ -242,7 +242,7 @@ function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches, scope
       const safeId = escapeGlobalSearchHtml(d.id);
 
       html += `
-        <div onclick="selectGlobalSearchResult('${safeId}')" class="p-3 hover:bg-slate-50 transition cursor-pointer flex items-center gap-3">
+        <div role="button" tabindex="0" onclick="selectGlobalSearchResult('${safeId}')" class="p-3 hover:bg-slate-50 transition cursor-pointer flex items-center gap-3">
           <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-[#16b3ac] font-black text-xs flex items-center justify-center shrink-0">
             ${initials}
           </div>
@@ -478,7 +478,7 @@ window.pogiConfirm = function (options) {
       : 'bg-[#16b3ac] hover:bg-[#129993] text-white';
 
     overlay.innerHTML = `
-      <div class="bg-[#ebf1f6]/95 backdrop-blur-xl rounded-3xl max-w-md w-full border border-white/90 shadow-2xl overflow-hidden animate-scale-in">
+      <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-3xl max-w-md w-full border border-white/90 shadow-2xl overflow-hidden animate-scale-in">
         <div class="p-5 bg-white/75 border-b border-white/80 flex items-start gap-3">
           <div class="w-10 h-10 rounded-2xl ${opts.danger ? 'bg-rose-100 text-rose-600' : 'bg-teal-100 text-[#16b3ac]'} flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">${opts.danger ? 'warning' : 'help'}</span>
@@ -489,8 +489,8 @@ window.pogiConfirm = function (options) {
           </div>
         </div>
         <div class="p-4 bg-white/65 flex items-center justify-end gap-2">
-          <button type="button" data-pogi-cancel class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer transition-colors">${opts.cancelText}</button>
-          <button type="button" data-pogi-ok class="px-4 py-2 rounded-xl ${btnCls} text-xs font-extrabold shadow-sm cursor-pointer transition-colors">${opts.confirmText}</button>
+          <button type="button" data-pogi-cancel class="min-h-[36px] px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer transition-colors">${opts.cancelText}</button>
+          <button type="button" data-pogi-ok class="min-h-[36px] px-4 py-2 rounded-xl ${btnCls} text-xs font-extrabold shadow-sm cursor-pointer transition-colors">${opts.confirmText}</button>
         </div>
       </div>
     `;
@@ -527,15 +527,15 @@ window.pogiPrompt = function (options) {
     overlay.setAttribute('aria-labelledby', 'pogiPromptTitle');
     overlay.className = 'pogi-modal-overlay fixed inset-0 z-[10000] bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4';
     overlay.innerHTML = `
-      <div class="bg-[#ebf1f6]/95 backdrop-blur-xl rounded-3xl max-w-md w-full border border-white/90 shadow-2xl overflow-hidden animate-scale-in">
+      <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-3xl max-w-md w-full border border-white/90 shadow-2xl overflow-hidden animate-scale-in">
         <div class="p-5 bg-white/75 border-b border-white/80">
           <h3 id="pogiPromptTitle" class="font-extrabold text-slate-900 text-sm">${opts.title}</h3>
           <p class="text-xs text-slate-600 mt-1">${opts.message}</p>
           <input type="text" data-pogi-input class="neu-inset mt-3 w-full px-3.5 py-2.5 rounded-2xl text-base sm:text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40" />
         </div>
         <div class="p-4 bg-white/65 flex items-center justify-end gap-2">
-          <button type="button" data-pogi-cancel class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"> ${opts.cancelText}</button>
-          <button type="button" data-pogi-ok class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">${opts.confirmText}</button>
+          <button type="button" data-pogi-cancel class="min-h-[36px] px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer">${opts.cancelText}</button>
+          <button type="button" data-pogi-ok class="min-h-[36px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">${opts.confirmText}</button>
         </div>
       </div>
     `;
@@ -982,12 +982,187 @@ document.addEventListener('DOMContentLoaded', () => {
 // (overflow-hidden / transform / anim), berposisi fixed inset-0 level body,
 // dan memiliki z-[9999] agar backdrop overlay menutupi 100% layar (sidebar & header).
 // =========================================================================
+window.pogiEscapeHtml = window.pogiEscapeHtml || function (val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
+window.pogiGetCsrfToken = window.pogiGetCsrfToken || function () {
+  return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+};
+
+/**
+ * Shared accessible pagination component (minimum 36px touch targets + Select2 hydration).
+ */
+window.pogiRenderPagination = window.pogiRenderPagination || function ({
+  containerId,
+  currentPage,
+  totalPages,
+  totalItems,
+  startIdx,
+  endIdx,
+  itemLabel = 'data',
+  onPageChangeFn,
+  onLimitChangeFn = null,
+  currentLimit = 25,
+  limits = [10, 25, 50],
+  compact = false,
+}) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+
+  if (!totalItems || totalItems === 0) {
+    el.innerHTML = '<div class="text-slate-400 text-xs py-1 text-center w-full">Tidak ada data untuk ditampilkan</div>';
+    return;
+  }
+
+  let btnsHtml = '';
+  const isFirst = currentPage <= 1;
+  btnsHtml += `
+    <button type="button" aria-label="Halaman sebelumnya" onclick="${onPageChangeFn}(${currentPage - 1})" ${isFirst ? 'disabled class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
+      <span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_left</span>
+      <span class="hidden sm:inline">${compact ? 'Prev' : 'Sebelumnya'}</span>
+      ${compact ? '' : '<span class="sm:hidden">Prev</span>'}
+    </button>
+  `;
+
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+  const maxButtons = isMobile ? 3 : (compact ? 4 : 5);
+  let startP = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+  let endP = Math.min(totalPages, startP + maxButtons - 1);
+  if (endP - startP < maxButtons - 1) {
+    startP = Math.max(1, endP - maxButtons + 1);
+  }
+
+  if (!compact && startP > 1) {
+    btnsHtml += `<button type="button" aria-label="Halaman 1" onclick="${onPageChangeFn}(1)" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
+    if (startP > 2) {
+      btnsHtml += '<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>';
+    }
+  }
+
+  for (let p = startP; p <= endP; p++) {
+    const isActive = (p === currentPage);
+    btnsHtml += `
+      <button type="button" aria-label="Halaman ${p}" ${isActive ? 'aria-current="page"' : ''} onclick="${onPageChangeFn}(${p})" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+        ${p}
+      </button>
+    `;
+  }
+
+  if (!compact && endP < totalPages) {
+    if (endP < totalPages - 1) {
+      btnsHtml += '<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>';
+    }
+    btnsHtml += `<button type="button" aria-label="Halaman ${totalPages}" onclick="${onPageChangeFn}(${totalPages})" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
+  }
+
+  const isLast = currentPage >= totalPages;
+  btnsHtml += `
+    <button type="button" aria-label="Halaman berikutnya" onclick="${onPageChangeFn}(${currentPage + 1})" ${isLast ? 'disabled class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
+      <span class="hidden sm:inline">${compact ? 'Next' : 'Selanjutnya'}</span>
+      ${compact ? '' : '<span class="sm:hidden">Next</span>'}
+      <span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</span>
+    </button>
+  `;
+
+  let limitSelectorHtml = '';
+  if (onLimitChangeFn && limits && limits.length > 0) {
+    limitSelectorHtml = `
+      <div class="flex items-center gap-1.5 shrink-0">
+        ${compact ? '' : '<span class="text-slate-400 text-[11px]">Tampilkan:</span>'}
+        <select aria-label="Jumlah data per halaman" onchange="${onLimitChangeFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-xs font-bold focus:outline-none">
+          ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${compact ? `${l}/hal` : l}</option>`).join('')}
+        </select>
+      </div>
+    `;
+  }
+
+  if (compact) {
+    el.innerHTML = `
+      <div class="flex items-center justify-between gap-2 flex-wrap w-full">
+        <div class="text-[11px] text-slate-500">
+          <strong class="text-slate-900">${startIdx}–${endIdx}</strong> / <strong class="text-slate-900">${totalItems}</strong> ${window.pogiEscapeHtml(itemLabel)}
+        </div>
+        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5">
+          ${limitSelectorHtml}
+          <div class="flex items-center gap-1.5">
+            ${btnsHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    el.innerHTML = `
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-2 w-full sm:w-auto text-slate-500 font-medium text-xs">
+          <div class="text-[11px] sm:text-xs text-slate-600 text-center sm:text-left">
+            Menampilkan <strong class="text-slate-900">${startIdx} — ${endIdx}</strong> dari <strong class="text-slate-900">${totalItems}</strong> <span class="hidden sm:inline">${window.pogiEscapeHtml(itemLabel)}</span><span class="sm:hidden">data</span>
+          </div>
+          ${limitSelectorHtml ? `<div class="self-center sm:self-auto">${limitSelectorHtml}</div>` : ''}
+        </div>
+        <div class="flex items-center justify-center gap-1 sm:gap-1.5 flex-nowrap w-full sm:w-auto overflow-x-auto no-scrollbar py-0.5">
+          ${btnsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  if (typeof window.pogiInitAllSelect2 === 'function') {
+    window.pogiInitAllSelect2(el);
+  }
+};
+
+// Sanitasi Formula Injection untuk ekspor Excel/CSV (awalan =, +, -, @, tab, CR)
+window.pogiSafeExcelCell = window.pogiSafeExcelCell || function (val) {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'number' || typeof val === 'boolean') return val;
+  const s = String(val);
+  return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+};
+window.pogiSafeExcelRows = window.pogiSafeExcelRows || function (rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.map((row) => {
+    if (!row || typeof row !== 'object') return row;
+    const out = {};
+    Object.keys(row).forEach((k) => {
+      out[k] = window.pogiSafeExcelCell(row[k]);
+    });
+    return out;
+  });
+};
+
+// Keyboard activation support for interactive elements using role="button" + tabindex="0"
+if (typeof document !== 'undefined' && !window.__pogiRoleButtonBound) {
+  window.__pogiRoleButtonBound = true;
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const target = e.target;
+    if (!target || target.tagName === 'BUTTON' || target.tagName === 'A' || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return;
+    const interactive = target.closest ? target.closest('[role="button"][tabindex="0"]') : null;
+    if (interactive && interactive === target) {
+      e.preventDefault();
+      interactive.click();
+    }
+  });
+}
+
+function syncModalBodyScrollLock() {
+  const anyDialogOpen = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"], [role="status"][aria-busy="true"]'))
+    .some((el) => !el.classList.contains('hidden'));
+  document.body.classList.toggle('overflow-hidden', anyDialogOpen);
+}
+
 function hoistAllModalsToBody() {
   if (typeof document === 'undefined' || !document.body) return;
 
   const modals = document.querySelectorAll('div[id$="Modal"], div[id$="modal"], .fixed.inset-0:not(#sidebarOverlay)');
   modals.forEach(modal => {
-    if (modal.id === 'sidebarOverlay') return;
+    if (modal.id === 'sidebarOverlay' || modal.id === 'doctorQuickActionModal' || modal.getAttribute('role') === 'menu') return;
 
     // Pindahkan ke root body jika masih terperangkap di dalam container / main
     if (modal.parentElement !== document.body) {
@@ -996,20 +1171,23 @@ function hoistAllModalsToBody() {
 
     // Pastikan z-index tertinggi untuk overlay layar penuh menembus sidebar (z-50) & header (z-30)
     modal.classList.remove('z-40', 'z-50', 'z-30', 'z-20', 'z-10');
-    if (!modal.classList.contains('z-[9999]')) {
+    if (!modal.classList.contains('z-[9999]') && !modal.classList.contains('z-[10050]')) {
       modal.classList.add('z-[9999]');
     }
 
-    // Pastikan atribut ARIA dialog selalu terpasang
+    // Pastikan atribut ARIA dialog selalu terpasang (kecuali loading status overlay)
     if (!modal.getAttribute('role')) modal.setAttribute('role', 'dialog');
-    if (!modal.getAttribute('aria-modal')) modal.setAttribute('aria-modal', 'true');
+    if (modal.getAttribute('role') === 'dialog' && !modal.getAttribute('aria-modal')) {
+      modal.setAttribute('aria-modal', 'true');
+    }
 
-    // Observasi buka/tutup modal untuk focus management & focus restoration (WCAG)
+    // Observasi buka/tutup modal untuk focus management, body scroll lock & focus restoration (WCAG)
     if (!modal.dataset.a11yBound) {
       modal.dataset.a11yBound = '1';
       let lastTrigger = null;
       const obs = new MutationObserver(() => {
         const isOpen = !modal.classList.contains('hidden');
+        syncModalBodyScrollLock();
         if (isOpen) {
           if (document.activeElement && !modal.contains(document.activeElement)) {
             lastTrigger = document.activeElement;
@@ -1024,6 +1202,17 @@ function hoistAllModalsToBody() {
         }
       });
       obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target !== modal) return;
+        const closeBtn = modal.querySelector('button[aria-label*="Tutup"], button[title*="Tutup"]');
+        if (closeBtn && typeof closeBtn.click === 'function') {
+          closeBtn.click();
+        } else {
+          modal.classList.add('hidden');
+          syncModalBodyScrollLock();
+        }
+      });
 
       modal.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -1136,106 +1325,7 @@ window.addEventListener('load', hoistAllModalsToBody);
   };
 })();
 
-// =========================================================================
-// MOBILE BOTTOM-SHEET DRAWER (TARIK ATAS / BAWAH UNTUK SEMUA MODAL)
-// =========================================================================
-(function initMobileBottomDrawers() {
-  if (typeof window === 'undefined' || window.__pogiDrawerInit) return;
-  window.__pogiDrawerInit = true;
-
-  function attachDrawerToCard(card) {
-    if (!card || card.dataset.pogiDrawerBound === '1') return;
-    card.dataset.pogiDrawerBound = '1';
-
-    if (!card.querySelector('.pogi-drawer-handle-wrap')) {
-      const handleWrap = document.createElement('div');
-      handleWrap.className = 'pogi-drawer-handle-wrap sm:hidden flex justify-center pt-2.5 pb-1 shrink-0 cursor-grab active:cursor-grabbing touch-none';
-      handleWrap.innerHTML = '<span class="w-10 h-1.5 rounded-full bg-slate-300/90 block" aria-hidden="true"></span>';
-      card.insertBefore(handleWrap, card.firstChild);
-    }
-
-    let startY = 0;
-    let currentDeltaY = 0;
-    let isDragging = false;
-
-    const canStartDrag = (target) => {
-      if (window.innerWidth >= 640) return false;
-      if (!target || !target.closest) return false;
-      if (target.closest('.pogi-drawer-handle-wrap, .modal-header-sticky')) return true;
-      const bodyEl = card.querySelector('.modal-body-scrollable');
-      if (bodyEl && bodyEl.scrollTop <= 0 && !target.closest('input, textarea, select, button, a')) {
-        return true;
-      }
-      return false;
-    };
-
-    card.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1 || !canStartDrag(e.target)) return;
-      startY = e.touches[0].clientY;
-      currentDeltaY = 0;
-      isDragging = true;
-      card.classList.add('pogi-drawer-dragging');
-    }, { passive: true });
-
-    card.addEventListener('touchmove', (e) => {
-      if (!isDragging || e.touches.length !== 1) return;
-      const deltaY = e.touches[0].clientY - startY;
-      currentDeltaY = deltaY;
-      if (deltaY > 0) {
-        card.style.transform = `translateY(${deltaY}px)`;
-      } else {
-        const damped = Math.max(-32, deltaY * 0.25);
-        card.style.transform = `translateY(${damped}px)`;
-      }
-    }, { passive: true });
-
-    const finishDrag = () => {
-      if (!isDragging) return;
-      isDragging = false;
-      card.classList.remove('pogi-drawer-dragging');
-
-      const remainingHeight = card.offsetHeight - currentDeltaY;
-      if (currentDeltaY > 0 && remainingHeight < window.innerHeight * 0.10) {
-        card.style.transform = 'translateY(100%)';
-        setTimeout(() => {
-          card.style.transform = '';
-          card.classList.remove('pogi-drawer-expanded');
-          const overlay = card.closest('.pogi-modal-overlay, [role="dialog"]');
-          const closeBtn = card.querySelector('[aria-label="Tutup"], [aria-label="Close"]');
-          if (closeBtn) {
-            closeBtn.click();
-          } else if (overlay) {
-            overlay.classList.add('hidden');
-          }
-        }, 180);
-      } else {
-        if (currentDeltaY < -50) {
-          card.classList.add('pogi-drawer-expanded');
-        } else if (currentDeltaY > 30) {
-          card.classList.remove('pogi-drawer-expanded');
-        }
-        card.style.transform = '';
-      }
-      currentDeltaY = 0;
-    };
-
-    card.addEventListener('touchend', finishDrag, { passive: true });
-    card.addEventListener('touchcancel', finishDrag, { passive: true });
-  }
-
-  function scanDrawers() {
-    document.querySelectorAll('.pogi-modal-card').forEach(attachDrawerToCard);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', scanDrawers);
-  } else {
-    scanDrawers();
-  }
-  window.addEventListener('load', scanDrawers);
-})();
-
-// Global Mobile Filter Drawer-Bottom Helper
+// Global Mobile Filter Drawer-Bottom Helper (Memakai Komponen Reusable public/js/drawer-bottom.js -> window.PogiDrawer)
 (function () {
   let activeDrawerId = null;
 
@@ -1244,7 +1334,7 @@ window.addEventListener('load', hoistAllModalsToBody);
     if (!bd) {
       bd = document.createElement('div');
       bd.id = 'pogiMobileFilterBackdrop';
-      bd.style.cssText = 'position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 9999; display: none;';
+      bd.className = 'hidden pogi-drawer-backdrop';
       bd.addEventListener('click', window.closeMobileFilterDrawer);
       document.body.appendChild(bd);
     }
@@ -1257,23 +1347,64 @@ window.addEventListener('load', hoistAllModalsToBody);
     if (!el) return;
     activeDrawerId = drawerId;
     const bd = ensureBackdrop();
-    bd.style.display = 'block';
 
-    if (!el._origParent) {
-      el._origParent = el.parentNode;
-      el._nextSibling = el.nextSibling;
-    }
-    document.body.appendChild(el);
-
-    el.classList.remove('hidden', 'sm:contents');
-    el.style.cssText = 'position: fixed; left: 0; right: 0; bottom: 0; width: 100%; max-width: 100vw; box-sizing: border-box; z-index: 10000; background: #ffffff; border-radius: 24px 24px 0 0; padding: 12px 16px 0 16px; max-height: 82dvh; overflow-x: hidden; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; box-shadow: 0 -10px 30px rgba(15,23,42,0.15); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);';
-
-    Array.from(el.children).forEach((child) => {
-      if (!child.classList.contains('pogi-filter-drawer-head') && !child.classList.contains('pogi-filter-drawer-foot')) {
-        child.style.minWidth = '0';
-        child.style.maxWidth = '100%';
+    if (!el.querySelector('.pogi-filter-drawer-body')) {
+      const bodyGrid = document.createElement('div');
+      bodyGrid.className = 'pogi-filter-drawer-body grid grid-cols-2 gap-3 p-4 overflow-y-auto flex-1 min-h-0';
+      while (el.firstChild) {
+        const ch = el.firstChild;
+        if (ch.nodeType === 1) {
+          ch.style.minWidth = '0';
+          ch.style.maxWidth = '100%';
+        }
+        bodyGrid.appendChild(ch);
       }
-    });
+      el.appendChild(bodyGrid);
+    }
+
+    if (!el.querySelector('.pogi-drawer-header')) {
+      const title = el.getAttribute('data-mobile-filter-drawer') || 'Filter Data';
+      const head = document.createElement('div');
+      head.className = 'pogi-drawer-header px-4 pb-3 pt-1 flex items-center justify-between gap-2.5 shrink-0 sticky top-0 z-20';
+      head.innerHTML = `
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">tune</span>
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm text-slate-900 leading-snug truncate"></div>
+            <div class="text-[11px] text-slate-500 truncate">Sesuaikan kriteria penyaringan data</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeMobileFilterDrawer()" aria-label="Tutup filter" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+        </button>
+      `;
+      const titleEl = head.querySelector('.font-extrabold');
+      if (titleEl) titleEl.textContent = title;
+      el.prepend(head);
+    }
+
+    if (!el.querySelector('.pogi-filter-drawer-foot')) {
+      const foot = document.createElement('div');
+      foot.className = 'pogi-filter-drawer-foot pogi-drawer-action-bar shrink-0 sticky bottom-0 z-20';
+      foot.innerHTML = `
+        <button type="button" onclick="closeMobileFilterDrawer()" class="text-slate-700 font-bold text-xs cursor-pointer">Tutup</button>
+        <button type="button" onclick="closeMobileFilterDrawer()" class="bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs cursor-pointer">Terapkan Filter</button>
+      `;
+      el.appendChild(foot);
+    }
+
+    el.classList.remove('sm:contents');
+    if (window.PogiDrawer) {
+      window.PogiDrawer.openResponsiveDrawer(el, bd, {
+        breakpoint: 640,
+        zIndexBackdrop: 9998,
+        zIndexDrawer: 9999,
+        bodySelector: '.pogi-filter-drawer-body',
+        onClose: window.closeMobileFilterDrawer
+      });
+    }
 
     if (window.jQuery && $.fn.select2) {
       $(el).find('select.select2-hidden-accessible').each(function () {
@@ -1284,48 +1415,14 @@ window.addEventListener('load', hoistAllModalsToBody);
         }
       });
     }
-
-    if (!el.querySelector('.pogi-filter-drawer-head')) {
-      const title = el.getAttribute('data-mobile-filter-drawer') || 'Filter Data';
-      const head = document.createElement('div');
-      head.className = 'pogi-filter-drawer-head col-span-2 pb-2.5 mb-1 border-b border-slate-100';
-      head.style.gridColumn = '1 / -1';
-      head.innerHTML = `
-        <div class="flex justify-center pb-2.5">
-          <span class="w-10 h-1.5 rounded-full bg-slate-300/90 block" aria-hidden="true"></span>
-        </div>
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-xl bg-teal-50 text-[#16b3ac] flex items-center justify-center">
-              <span class="material-symbols-outlined text-base">tune</span>
-            </span>
-            <span class="font-extrabold text-sm text-slate-900">${title}</span>
-          </div>
-          <button type="button" onclick="closeMobileFilterDrawer()" aria-label="Tutup filter" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
-            <span class="material-symbols-outlined text-base">close</span>
-          </button>
-        </div>
-      `;
-      el.prepend(head);
-    }
-
-    if (!el.querySelector('.pogi-filter-drawer-foot')) {
-      const foot = document.createElement('div');
-      foot.className = 'pogi-filter-drawer-foot col-span-2 mt-2';
-      foot.style.cssText = 'grid-column: 1 / -1; margin: 8px -16px 0 -16px;';
-      foot.innerHTML = `
-        <button type="button" onclick="closeMobileFilterDrawer()" style="border-radius: 0; padding: 0.95rem 1rem; width: calc(100% + 32px); display: block;" class="bg-[#16b3ac] text-white font-extrabold text-xs text-center">
-          Terapkan Filter
-        </button>
-      `;
-      el.appendChild(foot);
-    }
   };
 
   window.closeMobileFilterDrawer = function () {
     const bd = document.getElementById('pogiMobileFilterBackdrop');
-    if (bd) bd.style.display = 'none';
-    if (!activeDrawerId) return;
+    if (!activeDrawerId) {
+      if (bd) bd.style.display = 'none';
+      return;
+    }
     const el = document.getElementById(activeDrawerId);
     if (el) {
       if (window.jQuery && $.fn.select2) {
@@ -1333,22 +1430,30 @@ window.addEventListener('load', hoistAllModalsToBody);
           try { $(this).select2('close'); } catch (_) {}
         });
       }
-      Array.from(el.children).forEach((child) => {
-        if (!child.classList.contains('pogi-filter-drawer-head') && !child.classList.contains('pogi-filter-drawer-foot')) {
-          child.style.minWidth = '';
-          child.style.maxWidth = '';
-        }
-      });
-      el.style.cssText = '';
-      el.classList.add('hidden', 'sm:contents');
-      if (el._origParent) {
-        el._origParent.insertBefore(el, el._nextSibling || null);
+      if (window.PogiDrawer) {
+        window.PogiDrawer.closeResponsiveDrawer(el, bd);
       }
+      el.querySelector('.pogi-drawer-handle-wrap')?.remove();
+      el.querySelector('.pogi-drawer-header')?.remove();
+      el.querySelector('.pogi-filter-drawer-foot')?.remove();
+      const bodyGrid = el.querySelector('.pogi-filter-drawer-body');
+      if (bodyGrid) {
+        while (bodyGrid.firstChild) {
+          const ch = bodyGrid.firstChild;
+          if (ch.nodeType === 1) {
+            ch.style.minWidth = '';
+            ch.style.maxWidth = '';
+          }
+          el.appendChild(ch);
+        }
+        bodyGrid.remove();
+      }
+      el.classList.add('hidden', 'sm:contents');
     }
     activeDrawerId = null;
   };
 
-  // Global Mobile Select2 Option Drawer-Bottom Picker (intercepts select2:opening on < 640px)
+  // Global Mobile Select2 Option Drawer-Bottom Picker (Memakai Komponen PogiDrawer Terpadu)
   function bindSelect2MobileDrawer() {
     if (!window.jQuery || !document) return;
     const $doc = window.jQuery(document);
@@ -1358,8 +1463,12 @@ window.addEventListener('load', hoistAllModalsToBody);
     function closeCustomSelectDrawer() {
       const bd = document.getElementById('pogiSelectOptionBackdrop');
       const dr = document.getElementById('pogiSelectOptionDrawer');
-      if (bd) bd.style.display = 'none';
-      if (dr) dr.style.display = 'none';
+      if (window.PogiDrawer) {
+        window.PogiDrawer.closeResponsiveDrawer(dr, bd);
+      } else {
+        if (bd) bd.style.display = 'none';
+        if (dr) dr.style.display = 'none';
+      }
     }
 
     function openCustomSelectDrawer(selectEl) {
@@ -1367,7 +1476,7 @@ window.addEventListener('load', hoistAllModalsToBody);
       if (!bd) {
         bd = document.createElement('div');
         bd.id = 'pogiSelectOptionBackdrop';
-        bd.style.cssText = 'position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 10050; display: none;';
+        bd.className = 'hidden pogi-drawer-backdrop';
         bd.addEventListener('click', closeCustomSelectDrawer);
         document.body.appendChild(bd);
       }
@@ -1376,14 +1485,19 @@ window.addEventListener('load', hoistAllModalsToBody);
       if (!dr) {
         dr = document.createElement('div');
         dr.id = 'pogiSelectOptionDrawer';
-        dr.style.cssText = 'position: fixed; left: 0; right: 0; bottom: 0; width: 100%; max-width: 100vw; max-height: 78dvh; z-index: 10051; background: #ffffff; border-radius: 24px 24px 0 0; box-shadow: 0 -10px 35px rgba(15, 23, 42, 0.22); display: none; flex-direction: column; overflow: hidden;';
+        dr.className = 'hidden pogi-drawer-sheet';
         document.body.appendChild(dr);
       }
 
       let labelText = 'Pilih Opsi';
-      if (selectEl && selectEl.id) {
-        const lbl = document.querySelector(`label[for="${selectEl.id}"]`);
-        if (lbl && lbl.textContent.trim()) labelText = lbl.textContent.trim();
+      if (selectEl) {
+        const lbl = (selectEl.id ? document.querySelector(`label[for="${selectEl.id}"]`) : null)
+          || selectEl.closest('div')?.querySelector('label');
+        if (lbl && lbl.textContent.trim()) {
+          labelText = lbl.textContent.replace(/\s*\*\s*$/, '').trim();
+        } else if (selectEl.getAttribute('aria-label')) {
+          labelText = selectEl.getAttribute('aria-label').trim();
+        }
       }
 
       const options = Array.from(selectEl.options || []).map((o) => ({
@@ -1392,30 +1506,34 @@ window.addEventListener('load', hoistAllModalsToBody);
         disabled: o.disabled,
       }));
       const currentVal = String(selectEl.value ?? '');
-      const showSearch = options.length >= 8;
+      const showSearch = options.length >= 6;
 
       dr.innerHTML = `
-        <div style="flex-shrink: 0; padding: 12px 16px 10px 16px; border-bottom: 1px solid #f1f5f9;">
-          <div style="display: flex; justify-content: center; padding-bottom: 8px;">
-            <span style="width: 40px; height: 6px; border-radius: 9999px; background: #cbd5e1; display: block;"></span>
-          </div>
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-            <span style="font-weight: 800; font-size: 14px; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${labelText}</span>
-            <button type="button" id="pogiSelectOptionCloseBtn" aria-label="Tutup pilihan" style="width: 32px; height: 32px; border-radius: 9999px; background: #f1f5f9; color: #475569; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer;">
-              <span class="material-symbols-outlined" style="font-size: 18px;">close</span>
+        <div class="pogi-drawer-header px-4 pb-3 pt-1 shrink-0 sticky top-0 z-20">
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">list</span>
+              </div>
+              <span id="pogiSelectOptionTitle" class="font-extrabold text-sm text-slate-900 truncate"></span>
+            </div>
+            <button type="button" id="pogiSelectOptionCloseBtn" aria-label="Tutup pilihan" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center border-none bg-transparent cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
             </button>
           </div>
-          ${showSearch ? `<input type="text" id="pogiSelectOptionSearch" placeholder="Cari ${labelText}..." style="margin-top: 10px; width: 100%; height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 13px; outline: none; box-sizing: border-box;" />` : ''}
+          ${showSearch ? `<input type="text" id="pogiSelectOptionSearch" placeholder="Cari pilihan..." class="mt-2.5 w-full h-9 px-3 rounded-xl border border-slate-200 bg-white/90 text-xs font-semibold text-slate-800 outline-none focus:border-[#16b3ac]" />` : ''}
         </div>
-        <div id="pogiSelectOptionList" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 12px 18px 12px;"></div>
+        <div id="pogiSelectOptionList" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-1"></div>
       `;
+      const titleSpan = dr.querySelector('#pogiSelectOptionTitle');
+      if (titleSpan) titleSpan.textContent = labelText;
 
       const listEl = dr.querySelector('#pogiSelectOptionList');
       const renderList = (query = '') => {
         const q = query.trim().toLowerCase();
         const filtered = q ? options.filter((o) => o.text.toLowerCase().includes(q)) : options;
         if (!filtered.length) {
-          listEl.innerHTML = '<div style="padding: 20px; text-align: center; font-size: 12px; color: #94a3b8;">Tidak ada pilihan yang cocok.</div>';
+          listEl.innerHTML = '<div class="py-6 text-center text-xs text-slate-500">Tidak ada pilihan yang cocok.</div>';
           return;
         }
         listEl.innerHTML = '';
@@ -1424,8 +1542,17 @@ window.addEventListener('load', hoistAllModalsToBody);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.disabled = !!opt.disabled;
-          btn.style.cssText = `width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; border: none; margin-bottom: 4px; font-size: 13px; font-weight: ${isSel ? '700' : '500'}; background: ${isSel ? '#f0fdf4' : 'transparent'}; color: ${isSel ? '#0d9488' : '#334155'}; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;`;
-          btn.innerHTML = `<span style="overflow: hidden; text-overflow: ellipsis;">${opt.text}</span>${isSel ? '<span class="material-symbols-outlined" style="font-size: 18px; color: #16b3ac; flex-shrink: 0;">check</span>' : ''}`;
+          btn.className = `w-full text-left px-3.5 py-3 rounded-xl border-none text-xs flex items-center justify-between gap-2 cursor-pointer transition ${isSel ? 'bg-emerald-50 text-[#0d9488] font-bold' : 'bg-white/60 hover:bg-white text-slate-700 font-medium'}`;
+          const lblSpan = document.createElement('span');
+          lblSpan.className = 'truncate';
+          lblSpan.textContent = opt.text;
+          btn.appendChild(lblSpan);
+          if (isSel) {
+            const chk = document.createElement('span');
+            chk.className = 'material-symbols-outlined text-lg text-[#16b3ac] shrink-0';
+            chk.textContent = 'check';
+            btn.appendChild(chk);
+          }
           btn.addEventListener('click', () => {
             selectEl.value = opt.value;
             window.jQuery(selectEl).trigger('change');
@@ -1439,11 +1566,19 @@ window.addEventListener('load', hoistAllModalsToBody);
       dr.querySelector('#pogiSelectOptionCloseBtn').addEventListener('click', closeCustomSelectDrawer);
       const searchEl = dr.querySelector('#pogiSelectOptionSearch');
       if (searchEl) {
+        searchEl.placeholder = `Cari ${labelText}...`;
         searchEl.addEventListener('input', (ev) => renderList(ev.target.value));
       }
 
-      bd.style.display = 'block';
-      dr.style.display = 'flex';
+      if (window.PogiDrawer) {
+        window.PogiDrawer.openResponsiveDrawer(dr, bd, {
+          breakpoint: 640,
+          zIndexBackdrop: 10050,
+          zIndexDrawer: 10051,
+          bodySelector: '#pogiSelectOptionList',
+          onClose: closeCustomSelectDrawer
+        });
+      }
     }
 
     $doc.on('select2:opening', function (e) {
@@ -1453,11 +1588,155 @@ window.addEventListener('load', hoistAllModalsToBody);
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindSelect2MobileDrawer);
-  } else {
-    bindSelect2MobileDrawer();
+  // Global Zero-Exception Select2 Upgrade Engine
+  function patchSelectValueSetter() {
+    if (typeof HTMLSelectElement === 'undefined') return;
+    const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    if (!desc || !desc.set || HTMLSelectElement.prototype.__pogiSelect2ValPatched) return;
+
+    Object.defineProperty(HTMLSelectElement.prototype, 'value', {
+      configurable: true,
+      enumerable: true,
+      get: function () {
+        return desc.get.call(this);
+      },
+      set: function (val) {
+        desc.set.call(this, val);
+        if (this.classList && this.classList.contains('select2-hidden-accessible') && !this.__pogiSyncingVal && window.jQuery && $.fn.select2) {
+          this.__pogiSyncingVal = true;
+          try {
+            window.jQuery(this).trigger('change.select2');
+          } finally {
+            this.__pogiSyncingVal = false;
+          }
+        }
+      },
+    });
+    HTMLSelectElement.prototype.__pogiSelect2ValPatched = true;
   }
-  window.addEventListener('load', bindSelect2MobileDrawer);
+
+  function initSelect2Element(sel) {
+    if (!sel || sel.tagName !== 'SELECT' || !window.jQuery || !$.fn.select2) return;
+    if (sel.classList.contains('no-select2') || sel.classList.contains('select2-hidden-accessible') || $(sel).data('select2')) return;
+
+    const $sel = window.jQuery(sel);
+    const modalEl = sel.closest('.pogi-modal-overlay, [role="dialog"], .fixed.inset-0');
+    const cls = String(sel.className || '');
+    const styleAttr = String(sel.getAttribute('style') || '');
+    const onchangeAttr = String(sel.getAttribute('onchange') || '');
+
+    const isPill = cls.includes('rounded-full') || styleAttr.includes('min-height: 0');
+    const isCompact = isPill || (!cls.includes('w-full') && (
+      cls.includes('rounded-lg')
+      || Boolean(sel.closest('[id*="Pagination"], [class*="pagination"]'))
+      || onchangeAttr.includes('Limit')
+      || styleAttr.includes('width: auto')
+    ));
+    const isInlineAuto = !isCompact && !cls.includes('w-full');
+
+    const opts = {
+      width: isCompact ? 'style' : (isInlineAuto ? 'resolve' : '100%'),
+      minimumResultsForSearch: (!isCompact && sel.options.length >= 6) ? 0 : Infinity,
+    };
+
+    if (modalEl) {
+      opts.dropdownParent = window.jQuery(modalEl);
+    }
+
+    $sel.select2(opts);
+
+    const $c = $sel.next('.select2-container');
+    if (isCompact) {
+      $c.addClass('select2-container--compact');
+      if (isPill) {
+        $c.addClass('select2-container--pill');
+      }
+    } else if (isInlineAuto) {
+      $c.addClass('select2-container--inline-auto');
+    }
+  }
+
+  let s2RafQueued = false;
+  window.pogiInitAllSelect2 = function (root) {
+    if (!window.jQuery || !$.fn.select2) return;
+    patchSelectValueSetter();
+    const scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll('select').forEach((sel) => {
+      initSelect2Element(sel);
+    });
+  };
+
+  function observeDynamicSelects() {
+    if (typeof MutationObserver === 'undefined' || !document.body || document.body.__pogiSelect2Observed) return;
+    document.body.__pogiSelect2Observed = true;
+
+    const pendingOptionSelects = new Set();
+    const observer = new MutationObserver((mutations) => {
+      let hasNewSelect = false;
+      for (const m of mutations) {
+        if (m.type === 'childList') {
+          if (m.target && m.target.tagName === 'SELECT') {
+            pendingOptionSelects.add(m.target);
+          }
+          m.addedNodes.forEach((node) => {
+            if (node && node.nodeType === 1) {
+              if (node.tagName === 'SELECT' || (node.querySelector && node.querySelector('select'))) {
+                hasNewSelect = true;
+              }
+            }
+          });
+        } else if (m.type === 'attributes' && m.target && m.target.tagName === 'SELECT' && m.attributeName === 'disabled') {
+          if (window.jQuery && m.target.classList.contains('select2-hidden-accessible')) {
+            window.jQuery(m.target).prop('disabled', m.target.disabled).trigger('change.select2');
+          }
+        }
+      }
+
+      if ((hasNewSelect || pendingOptionSelects.size > 0) && !s2RafQueued) {
+        s2RafQueued = true;
+        window.requestAnimationFrame(() => {
+          s2RafQueued = false;
+          if (hasNewSelect) {
+            window.pogiInitAllSelect2(document);
+          }
+          if (pendingOptionSelects.size > 0 && window.jQuery && $.fn.select2) {
+            pendingOptionSelects.forEach((sel) => {
+              if (!sel.isConnected) return;
+              if (sel.classList.contains('select2-hidden-accessible')) {
+                window.jQuery(sel).trigger('change.select2');
+              } else {
+                initSelect2Element(sel);
+              }
+            });
+            pendingOptionSelects.clear();
+          }
+        });
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled'],
+    });
+  }
+
+  function bootGlobalSelect2() {
+    bindSelect2MobileDrawer();
+    observeDynamicSelects();
+    // Defer one tick so page-specific scripts with custom Select2 options run first
+    setTimeout(() => window.pogiInitAllSelect2(document), 0);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootGlobalSelect2);
+  } else {
+    bootGlobalSelect2();
+  }
+  window.addEventListener('load', () => {
+    bindSelect2MobileDrawer();
+    window.pogiInitAllSelect2(document);
+  });
 })();
 

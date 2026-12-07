@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="jqWzbUJkLQ0kpjAt4aRZonCrYCED8dEftLgU7buH">
+  <meta name="csrf-token" content="DcTQvZhXaGe4yT9MtAyBEx85pCwe7gNkUScxszNn">
   <title>POGI SKP Tracker - Laporan &amp; Analisis Realisasi SKP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
-  <!-- Tailwind CSS & CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -26,15 +26,57 @@
   <!-- SheetJS (Excel XLSX Import & Export - deferred agar tidak render-blocking) -->
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
-  <!-- Core Styles -->
+  <!-- Core Styles & Reusable Drawer-Bottom Component -->
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/drawer-bottom.css">
   <style>
     /* =========================================================
        Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
        ========================================================= */
     .select2-container {
-      width: 100% !important;
-      display: block !important;
+      width: 100%;
+      display: block;
+    }
+    .select2-container.select2-container--inline-auto {
+      width: auto !important;
+      min-width: 155px !important;
+      max-width: 100% !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+    .select2-container.select2-container--compact {
+      width: auto !important;
+      min-width: 70px !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+    .select2-container.select2-container--compact .select2-selection--single {
+      height: 30px !important;
+      border-radius: 0.625rem !important;
+      padding: 0 2px !important;
+      background-color: #ffffff !important;
+    }
+    .select2-container.select2-container--compact .select2-selection--single .select2-selection__rendered {
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      line-height: 28px !important;
+      padding-left: 8px !important;
+      padding-right: 22px !important;
+    }
+    .select2-container.select2-container--pill {
+      min-width: 108px !important;
+    }
+    .select2-container.select2-container--pill .select2-selection--single {
+      height: 26px !important;
+      border-radius: 9999px !important;
+      padding: 0 4px !important;
+    }
+    .select2-container.select2-container--pill .select2-selection--single .select2-selection__rendered {
+      font-size: 10px !important;
+      font-weight: 800 !important;
+      line-height: 24px !important;
+      padding-left: 8px !important;
+      padding-right: 20px !important;
     }
     .select2-container .select2-selection--single {
       height: 38px !important;
@@ -184,63 +226,7 @@
       scrollbar-width: none !important;
     }
 
-    /* Responsive Mobile Bottom-Sheet Drawer Rules (< sm / < 640px) */
     @media (max-width: 639.98px) {
-      .fixed.inset-0.z-\[9999\],
-      .fixed.inset-0.z-50,
-      .pogi-modal-overlay {
-        padding: 0 !important;
-        align-items: flex-end !important;
-        justify-content: center !important;
-      }
-
-      .pogi-modal-card {
-        width: 100% !important;
-        max-width: 100% !important;
-        height: auto !important;
-        max-height: 88dvh !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
-        border-radius: 1.5rem 1.5rem 0 0 !important;
-        margin: 0 !important;
-        border-bottom: none !important;
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
-        will-change: transform;
-      }
-
-      .pogi-modal-card.pogi-drawer-expanded {
-        max-height: 100dvh !important;
-        border-radius: 0 !important;
-      }
-
-      .pogi-modal-card.pogi-drawer-dragging {
-        transition: none !important;
-      }
-
-      #kpiDrilldownModal #kpiModalFooterActions {
-        width: 100% !important;
-        display: flex !important;
-        gap: 0 !important;
-      }
-
-      #kpiDrilldownModal #kpiModalFooterActions > button,
-      #kpiDrilldownModal #kpiModalFooterActions > a {
-        flex: 1 1 0% !important;
-        border-radius: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
-        outline: none !important;
-        padding: 0.95rem 0.5rem !important;
-        justify-content: center !important;
-        text-align: center !important;
-      }
-
-      #kpiDrilldownModal div:has(> #kpiModalFooterActions) {
-        padding: 0 !important;
-        border-top: none !important;
-      }
-
       /* Global Mobile Responsive Guardrails */
       html, body, main {
         overflow-x: hidden !important;
@@ -391,19 +377,6 @@
     main .text-slate-400 {
       color: #64748b !important;
     }
-    /* Unifikasi seluruh modal & backdrop agar modern, soft Glassmorphic-Neumorphic */
-    .pogi-modal-overlay {
-      background-color: rgba(15, 23, 42, 0.45) !important;
-      backdrop-filter: blur(10px) !important;
-      -webkit-backdrop-filter: blur(10px) !important;
-    }
-    .pogi-modal-card {
-      background: linear-gradient(145deg, rgba(248, 250, 252, 0.94), rgba(235, 241, 246, 0.96)) !important;
-      backdrop-filter: blur(18px) !important;
-      -webkit-backdrop-filter: blur(18px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.92) !important;
-      box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
-    }
     @media (min-width: 1024px) {
       #appSidebar {
         transition: width 0.22s ease, transform 0.3s ease-in-out;
@@ -453,7 +426,7 @@
   <!-- Top Brand Header -->
   <div id="sidebarHeaderRow" class="px-4 py-4 border-b border-white/80 flex items-center justify-between gap-2">
     <a href="/dashboard" class="flex items-center gap-2.5 min-w-0">
-      <div class=" w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
+      <div class="w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
         <img src="/logo.png" alt="Logo POGI" width="32" height="32" class="w-full h-full object-contain">
       </div>
       <div class="sidebar-brand-text min-w-0">
@@ -528,27 +501,27 @@
         KELOLA DATA INDUK
       </div>
       <nav class="space-y-1">
-                <a href="/manage?tab=doctor" data-rbac="menu.manage.doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=doctor" data-rbac="menu.manage.doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">person</span>
           <span>Data Dokter</span>
         </a>
-                        <a href="/manage?tab=institution" data-rbac="menu.manage.institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=institution" data-rbac="menu.manage.institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">domain</span>
           <span>Fasilitas Kesehatan</span>
         </a>
-                        <a href="/manage?tab=event" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=event" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">calendar_month</span>
           <span>Kegiatan SKP</span>
         </a>
-                        <a href="/manage?tab=category" data-rbac="menu.manage.category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=category" data-rbac="menu.manage.category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">category</span>
           <span>Kategori Kegiatan</span>
         </a>
-                        <a href="/manage?tab=user" data-rbac="menu.manage.user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=user" data-rbac="menu.manage.user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
           <span>Pengguna &amp; Wewenang</span>
         </a>
-                        <a href="/manage?tab=settings" data-rbac="menu.manage.settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=settings" data-rbac="menu.manage.settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">tune</span>
           <span>Regulasi Kredit SKP</span>
         </a>
@@ -563,18 +536,18 @@
   
   <!-- Bottom Profile Card -->
   <div class="p-3">
-    <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl  flex items-center justify-between gap-2 shadow-2xs">
+    <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl flex items-center justify-between gap-2 shadow-2xs">
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="sidebarUserAvatar" class="w-9 h-9 rounded-full bg-[#16b3ac] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
           DI
         </div>
         <div class="min-w-0" id="sidebarUserInfo">
           <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">Dian Imas</div>
-          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">super@example.com</div>
+          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">demo.admin@pogi.or.id</div>
         </div>
       </div>
       <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
-        <span class="material-symbols-outlined text-lg">unfold_more</span>
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
       </button>
     </div>
   </div>
@@ -686,17 +659,17 @@
               </button>
             </div>
             <div id="notifListContainer" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
-              <div class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer" onclick="window.location.href='/doctors?filter=pending'">
+                            <a href="/doctors?status=INCOMPLETE" class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer">
                 <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
                   <span class="material-symbols-outlined text-base">pending_actions</span>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">19 jam yang lalu</div>
+                  <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">1 hari yang lalu</div>
                 </div>
-              </div>
-            </div>
+              </a>
+                          </div>
                         <div class="px-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs" data-rbac="header.activity_link">
               <a href="/activity" class="text-slate-600 hover:text-[#16b3ac] font-bold flex items-center gap-1 transition">
                 <span>Buka Log Aktivitas Lengkap</span>
@@ -769,16 +742,16 @@
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap">
         <!-- Month Navigator -->
         <div class="flex items-center bg-white border border-slate-200/90 rounded-xl shadow-2xs overflow-hidden text-xs">
-          <button type="button" onclick="changeMonthStep(-1)" title="Bulan Sebelumnya" class="p-2 hover:bg-slate-50 text-slate-600 border-r border-slate-100 transition flex items-center justify-center cursor-pointer">
-            <span class="material-symbols-outlined text-base">chevron_left</span>
+          <button type="button" aria-label="Bulan Sebelumnya" onclick="changeMonthStep(-1)" title="Bulan Sebelumnya" class="p-2 hover:bg-slate-50 text-slate-600 border-r border-slate-100 transition flex items-center justify-center cursor-pointer">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">chevron_left</span>
           </button>
           <button type="button" onclick="toggleMonthPickerModal(true)" class="px-3.5 py-2 font-bold text-slate-800 hover:text-[#16b3ac] hover:bg-emerald-50/50 transition flex items-center gap-1.5 select-none whitespace-nowrap cursor-pointer">
             <span class="material-symbols-outlined text-sm text-[#16b3ac]">calendar_month</span>
             <span id="currentMonthLabel">Desember 2026</span>
             <span class="material-symbols-outlined text-xs text-slate-400">expand_more</span>
           </button>
-          <button type="button" onclick="changeMonthStep(1)" title="Bulan Berikutnya" class="p-2 hover:bg-slate-50 text-slate-600 border-l border-slate-100 transition flex items-center justify-center cursor-pointer">
-            <span class="material-symbols-outlined text-base">chevron_right</span>
+          <button type="button" aria-label="Bulan Berikutnya" onclick="changeMonthStep(1)" title="Bulan Berikutnya" class="p-2 hover:bg-slate-50 text-slate-600 border-l border-slate-100 transition flex items-center justify-center cursor-pointer">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">chevron_right</span>
           </button>
         </div>
 
@@ -813,16 +786,16 @@
             <div id="cardTargetValue" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono tracking-tight">0,00</div>
             <div class="mt-2">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold">
-                <span id="cardTargetSubtitle">0 dokter &times; 2,67 credits</span>
+                <span id="cardTargetSubtitle">0 dokter &times; 2,67 SKP</span>
               </span>
             </div>
           </div>
         </div>
 
-        <!-- Card 2: Realization -->
+        <!-- Card 2: Realisasi -->
         <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
           <div class="flex items-center justify-between gap-3 mb-2">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Realization</span>
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Realisasi</span>
             <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
               <span class="material-symbols-outlined text-[18px]">trending_up</span>
             </div>
@@ -832,7 +805,7 @@
             <div class="mt-2">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span id="cardRealSubtitle">0% of target</span>
+                <span id="cardRealSubtitle">0% dari target</span>
               </span>
             </div>
           </div>
@@ -857,10 +830,10 @@
           </div>
         </div>
 
-        <!-- Card 4: Waiting for validation -->
+        <!-- Card 4: Menunggu Validasi -->
         <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
           <div class="flex items-center justify-between gap-3 mb-2">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Waiting for Validation</span>
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Menunggu Validasi</span>
             <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
               <span class="material-symbols-outlined text-[18px]">hourglass_top</span>
             </div>
@@ -881,22 +854,22 @@
           <!-- 4 CHARTS GRID (2x2) - Persis Gambar 2 dengan Layout Lega & Rapih -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
 
-            <!-- Chart 1 (Top-Left): Target vs realization -->
+            <!-- Chart 1 (Top-Left): Target vs Realisasi -->
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="border-b border-slate-100 pb-2">
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs realization</h2>
-                <p class="text-xs text-slate-400 font-normal mt-0.5">Total credits per month, Jan - Des 2026.</p>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs Realisasi</h2>
+                <p class="text-xs text-slate-400 font-normal mt-0.5">Total kredit SKP per bulan, Jan - Des 2026.</p>
               </div>
               <div class="h-72 relative">
                 <canvas id="chartMonth"></canvas>
               </div>
             </div>
 
-            <!-- Chart 2 (Top-Right): Target vs realization by SKP type -->
+            <!-- Chart 2 (Top-Right): Target vs Realisasi per Ranah SKP -->
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-2">
                 <div class="min-w-0">
-                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs realization by SKP type</h2>
+                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs Realisasi per Ranah SKP</h2>
                   <p id="chartTypeSubtitle" class="text-xs text-slate-400 font-normal mt-0.5">Pengabdian 0% &middot; Pelayanan 0% &middot; Pembelajaran 0%</p>
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap self-start sm:self-auto shrink-0">
@@ -916,26 +889,26 @@
               </div>
             </div>
 
-            <!-- Chart 3 (Bottom-Left): Realization by SKP type (Donut with Center Value) -->
+            <!-- Chart 3 (Bottom-Left): Realisasi per Ranah SKP -->
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="border-b border-slate-100 pb-2">
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Realization by SKP type</h2>
-                <p class="text-xs text-slate-400 font-normal mt-0.5">Share of Done credits this month.</p>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Realisasi per Ranah SKP</h2>
+                <p class="text-xs text-slate-400 font-normal mt-0.5">Proporsi kredit SKP Disahkan pada bulan berjalan.</p>
               </div>
               <div class="h-72 relative flex items-center justify-center">
                 <canvas id="chartDonut"></canvas>
                 <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-4">
                   <span id="donutCenterValue" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono leading-none">0,0</span>
-                  <span class="text-xs text-slate-400 font-semibold mt-1">credits</span>
+                  <span class="text-xs text-slate-400 font-semibold mt-1">kredit SKP</span>
                 </div>
               </div>
             </div>
 
-            <!-- Chart 4 (Bottom-Right): SKP type by status -->
+            <!-- Chart 4 (Bottom-Right): Ranah SKP berdasarkan Status -->
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="border-b border-slate-100 pb-2">
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">SKP type by status</h2>
-                <p class="text-xs text-slate-400 font-normal mt-0.5">Credits of every entry on events this month, by entry status.</p>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Ranah SKP Berdasarkan Status</h2>
+                <p class="text-xs text-slate-400 font-normal mt-0.5">Akumulasi kredit kegiatan bulan ini berdasarkan status verifikasi.</p>
               </div>
               <div class="h-72 relative">
                 <canvas id="chartStatusHorizontal"></canvas>
@@ -951,28 +924,28 @@
   <!-- ========================================================================= -->
   <!-- MODAL POPUP 1: PILIHAN BULAN (PERSIS BPJS DI CHAT WHATSAPP)               -->
   <!-- ========================================================================= -->
-  <div id="monthPickerModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden transition-opacity" role="dialog" aria-modal="true">
-    <div
-      class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-md h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col overflow-hidden animate-scale-in relative z-10">
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span class="material-symbols-outlined text-xl">calendar_month</span>
-          </div>
-          <div>
-            <h3 class="font-black text-sm text-slate-900 leading-snug">Pilih Bulan Laporan</h3>
-            <p class="text-xs text-slate-500">Rekapitulasi berkas SKP bulanan</p>
+  <div id="monthPickerModal" role="dialog" aria-modal="true" aria-labelledby="monthPickerModalTitle" onclick="if(event.target === this) { toggleMonthPickerModal(false) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
+      <!-- Modal Header (Sticky) -->
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+                      <div id="monthPickerModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+              <span id="monthPickerModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">calendar_month</span>
+            </div>
+                    <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="monthPickerModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Pilih Bulan Laporan</h3>
+                          </div>
+            <p id="monthPickerModalSubtitle" class="text-xs text-slate-600 truncate" >Rekapitulasi berkas SKP bulanan</p>
           </div>
         </div>
-        <button type="button" onclick="toggleMonthPickerModal(false)"
-          class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
+        <button type="button" aria-label="Tutup" title="Tutup" onclick="toggleMonthPickerModal(false)" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
       </div>
 
-      <div class="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto bg-white text-xs min-h-0">
-        <div class="flex items-center justify-between px-1">
+                        <div id="monthPickerModalBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0 ">
+            <div class="flex items-center justify-between px-1">
           <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tahun Laporan</span>
           <span class="text-xs font-black text-slate-900 bg-white border border-slate-200/80 px-3 py-1 rounded-xl shadow-2xs">Tahun 2026</span>
         </div>
@@ -1009,42 +982,69 @@
           <span>Cutoff: Akhir Bulan (23:59 WIB)</span>
           <span class="text-emerald-700 font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>File PDF otomatis tersedia</span>
         </div>
-      </div>
-
-      <div class="p-4 px-6 bg-slate-50/80 border-t border-slate-100 flex items-center justify-end shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="toggleMonthPickerModal(false)"
-          class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">
-          Tutup
-        </button>
-      </div>
-    </div>
+          </div>
+                          <div id="monthPickerModalFooter" class="p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-between gap-2 border-t border-white/80 bg-white/75 backdrop-blur-md shrink-0 sticky bottom-0 z-20">
+            <button type="button" onclick="toggleMonthPickerModal(false)"
+        class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">
+        Tutup
+      </button>
+          </div>
+                  </div>
   </div>
 
   <!-- ========================================================================= -->
   <!-- MODAL POPUP 2: ARSIP FLASHBACK DOKUMEN (DIRAPIKAN TOTAL - MAX-W-5XL)      -->
   <!-- ========================================================================= -->
-  <div id="archiveModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden transition-opacity" role="dialog" aria-modal="true">
-    <div
-      class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col overflow-hidden animate-scale-in relative z-10">
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20">
+  <div id="archiveModal" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle" onclick="if(event.target === this) { openArchiveModal(false) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-5xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
+      <!-- Modal Header (Sticky) -->
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span class="material-symbols-outlined text-xl">folder_zip</span>
-          </div>
-          <div class="min-w-0">
-            <h3 class="font-black text-sm text-slate-900 leading-snug tracking-tight truncate">Arsip File Laporan Bulanan (PDF Siap Unduh)</h3>
-            <p class="text-xs text-slate-500 truncate">File tersimpan per bulan untuk kebutuhan flashback &amp; lampiran penagihan invoice</p>
+                      <div id="archiveModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+              <span id="archiveModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">folder_zip</span>
+            </div>
+                    <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="archiveModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Arsip File Laporan Bulanan (PDF Siap Unduh)</h3>
+                          </div>
+            <p id="archiveModalSubtitle" class="text-xs text-slate-600 truncate" >File tersimpan per bulan untuk kebutuhan flashback &amp;amp; lampiran penagihan invoice</p>
           </div>
         </div>
-        <button type="button" onclick="openArchiveModal(false)"
-          class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
+        <button type="button" aria-label="Tutup" title="Tutup" onclick="openArchiveModal(false)" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
       </div>
 
-      <div class="p-4 sm:p-6 flex-1 overflow-y-auto bg-white min-h-0">
-        <div class="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+                        <div id="archiveModalBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0 ">
+            <!-- Mobile Touch Cards (< md) -->
+        <div class="md:hidden space-y-3">
+                      <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#16b3ac]"></span>                  <span>Bulan 12/2026 (Aktif)</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 border border-emerald-200/80 text-[#16b3ac]">
+                  Tersedia (Resmi)
+                </span>
+              </div>
+              <div class="text-[11px] text-slate-500">
+                Cutoff: <strong class="text-slate-700">31/12/2026</strong>
+                &bull; 31 Dec 2026, 23:59 WIB
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="printOnePogiMonthlyReportPdf('12/2026')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-sm text-[#16b3ac]">description</span>
+                  <span>Lap. Bulanan</span>
+                </button>
+                <button type="button" onclick="printOfficialSkpReportPdf('12/2026')" class="px-3 py-2 rounded-xl bg-[#16b3ac] text-white font-extrabold text-[11px] inline-flex items-center justify-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-sm">assessment</span>
+                  <span>Laporan SKP</span>
+                </button>
+              </div>
+            </div>
+                  </div>
+
+        <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50/80 border-b border-slate-200/80 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
@@ -1087,20 +1087,18 @@
                           </tbody>
           </table>
         </div>
+          </div>
+                          <div id="archiveModalFooter" class="p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-between gap-2 border-t border-white/80 bg-white/75 backdrop-blur-md shrink-0 sticky bottom-0 z-20">
+            <div class="flex items-center gap-1.5 text-xs text-slate-500">
+        <span class="material-symbols-outlined text-sm text-[#16b3ac]">verified</span>
+        <span>Sistem Penyimpanan Terpadu PP POGI &bull; Cutoff Akhir Bulan</span>
       </div>
-
-      <div
-        class="p-4 px-6 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 shrink-0 sticky bottom-0 z-20">
-        <div class="flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-[#16b3ac]">verified</span>
-          <span>Sistem Penyimpanan Terpadu PP POGI &bull; Cutoff Akhir Bulan</span>
-        </div>
-        <button type="button" onclick="openArchiveModal(false)"
-          class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">
-          Tutup
-        </button>
-      </div>
-    </div>
+      <button type="button" onclick="openArchiveModal(false)"
+        class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">
+        Tutup
+      </button>
+          </div>
+                  </div>
   </div>
 
 
@@ -1115,7 +1113,7 @@
   </script>
 
   <script>
-    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"super@example.com","role":"SUPER_ADMIN","branch":"Pusat"};
+    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
   </script>
   <script src="/js/navigation.js"></script>
   <script src="/js/pdf_exporter.js"></script>
@@ -1126,7 +1124,7 @@
     let chartStatusInstance = null;
 
     const LIVE_MONTHLY_DATA = [{"period_month":1,"period_year":2026,"name":"Januari 2026","short":"Jan","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":0,"total_doctors":1,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":0,"status_breakdown":{"PEMBELAJARAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"Belum Ada Snapshot"},{"period_month":2,"period_year":2026,"name":"Februari 2026","short":"Feb","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":0,"total_doctors":1,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":0,"status_breakdown":{"PEMBELAJARAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"Belum Ada Snapshot"},{"period_month":3,"period_year":2026,"name":"Maret 2026","short":"Mar","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":0,"total_doctors":1,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":0,"status_breakdown":{"PEMBELAJARAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"Belum Ada Snapshot"},{"period_month":4,"period_year":2026,"name":"April 2026","short":"Apr","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":0,"total_doctors":1,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":0,"status_breakdown":{"PEMBELAJARAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"Belum Ada Snapshot"},{"period_month":5,"period_year":2026,"name":"Mei 2026","short":"Mei","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":0,"total_doctors":1,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":0,"status_breakdown":{"PEMBELAJARAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"Belum Ada Snapshot"},{"period_month":6,"period_year":2026,"name":"Juni 2026","short":"Jun","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":0,"total_doctors":1,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":0,"status_breakdown":{"PEMBELAJARAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"Belum Ada Snapshot"},{"period_month":7,"period_year":2026,"name":"Juli 2026","short":"Jul","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":0,"total_doctors":1,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":0,"status_breakdown":{"PEMBELAJARAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"Belum Ada Snapshot"},{"period_month":8,"period_year":2026,"name":"Agustus 2026","short":"Agu","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":0,"total_doctors":1,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":0,"status_breakdown":{"PEMBELAJARAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"Belum Ada Snapshot"},{"period_month":9,"period_year":2026,"name":"September 2026","short":"Sep","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":0,"total_doctors":1,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":0,"status_breakdown":{"PEMBELAJARAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"Belum Ada Snapshot"},{"period_month":10,"period_year":2026,"name":"Oktober 2026","short":"Okt","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":0,"total_doctors":1,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":0,"status_breakdown":{"PEMBELAJARAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"Belum Ada Snapshot"},{"period_month":11,"period_year":2026,"name":"November 2026","short":"Nov","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":0,"total_doctors":1,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":0,"status_breakdown":{"PEMBELAJARAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"Belum Ada Snapshot"},{"period_month":12,"period_year":2026,"name":"Desember 2026","short":"Des","target":2.67,"target_pel":1.6,"target_peng":0.05,"target_pemb":0.53,"real":1.5,"total_doctors":0,"complete":0,"incomplete":0,"pending_skp":0,"pending_doctors":0,"pel":0,"peng":0,"pemb":1.5,"status_breakdown":{"PEMBELAJARAN":{"DONE":1.5,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"update":"02 Dec 2026, 11:02 WIB"}];
-    const LIVE_REPORT_PDF_CONTEXT = {"metrics":{"total_reports":1,"total_verified_skp":1.5,"total_doctors":1,"complete_doctors":0,"incomplete_doctors":1,"pending_doctors":0,"compliance_rate":0},"regulation":{"id":1,"regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"pct_pelayanan":60,"target_pelayanan_credits":96,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pct_pelayanan":80,"max_pelayanan_credits":128,"max_pct_pembelajaran":40,"max_pembelajaran_credits":64,"max_pct_pengabdian":10,"max_pengabdian_credits":16},"totalRecords":1,"domainBreakdown":{"PEMBELAJARAN":{"DONE":1.5,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"topDoctors":[{"name":"dr. Budi Santoso, Sp.OG","province":"Banten","status":"INCOMPLETE","total_skp":"1.50","pemb_skp":"1.50","pel_skp":"0.00","peng_skp":"0.00"}],"topEvents":[{"title":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal","event_date":"2026-12-19","credit_value":"1.50","domain":"PEMBELAJARAN","participants":1},{"title":"Webinar Kesehatan Jiwa di Layanan Primer \u0026 Postpartum","event_date":"2026-12-19","credit_value":"1.00","domain":"PEMBELAJARAN","participants":0},{"title":"Webinar Vaksinasi Dewasa \u0026 Imunisasi Kehamilan","event_date":"2026-12-19","credit_value":"0.50","domain":"PEMBELAJARAN","participants":0},{"title":"Penyuluhan Gizi Seimbang Ibu Hamil \u0026 Cegah Stunting","event_date":"2026-12-19","credit_value":"0.50","domain":"PENGABDIAN","participants":0},{"title":"Tindakan Medis Terjadwal Triwulan IV (Sectio Caesarea)","event_date":"2026-12-19","credit_value":"2.00","domain":"PELAYANAN","participants":0},{"title":"Jaga IGD Maternal PONEK Oktober-November","event_date":"2026-12-19","credit_value":"1.00","domain":"PELAYANAN","participants":0},{"title":"Bakti Sosial Pemeriksaan Lansia \u0026 Kesehatan Reproduksi","event_date":"2026-12-19","credit_value":"0.50","domain":"PENGABDIAN","participants":0},{"title":"Workshop USG Point-of-Care Fetomaternal","event_date":"2026-12-19","credit_value":"2.00","domain":"PEMBELAJARAN","participants":0}],"topProvinces":[{"name":"Banten","doctors_count":1,"complete_count":"0"}]};
+    const LIVE_REPORT_PDF_CONTEXT = {"metrics":{"total_reports":1,"total_verified_skp":1.5,"total_doctors":1,"complete_doctors":0,"incomplete_doctors":1,"pending_doctors":0,"compliance_rate":0},"regulation":{"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16},"totalRecords":1,"domainBreakdown":{"PEMBELAJARAN":{"DONE":1.5,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PELAYANAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0},"PENGABDIAN":{"DONE":0,"SUBMITTED":0,"REJECTED":0,"NOT_SUBMITTED":0}},"topDoctors":[{"name":"dr. Budi Santoso, Sp.OG","province":"Banten","status":"INCOMPLETE","total_skp":"1.50","pemb_skp":"1.50","pel_skp":"0.00","peng_skp":"0.00"}],"topEvents":[{"title":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal","event_date":"2026-12-19","credit_value":"1.50","domain":"PEMBELAJARAN","participants":1},{"title":"Webinar Kesehatan Jiwa di Layanan Primer \u0026 Postpartum","event_date":"2026-12-19","credit_value":"1.00","domain":"PEMBELAJARAN","participants":0},{"title":"Webinar Vaksinasi Dewasa \u0026 Imunisasi Kehamilan","event_date":"2026-12-19","credit_value":"0.50","domain":"PEMBELAJARAN","participants":0},{"title":"Penyuluhan Gizi Seimbang Ibu Hamil \u0026 Cegah Stunting","event_date":"2026-12-19","credit_value":"0.50","domain":"PENGABDIAN","participants":0},{"title":"Tindakan Medis Terjadwal Triwulan IV (Sectio Caesarea)","event_date":"2026-12-19","credit_value":"2.00","domain":"PELAYANAN","participants":0},{"title":"Jaga IGD Maternal PONEK Oktober-November","event_date":"2026-12-19","credit_value":"1.00","domain":"PELAYANAN","participants":0},{"title":"Bakti Sosial Pemeriksaan Lansia \u0026 Kesehatan Reproduksi","event_date":"2026-12-19","credit_value":"0.50","domain":"PENGABDIAN","participants":0},{"title":"Workshop USG Point-of-Care Fetomaternal","event_date":"2026-12-19","credit_value":"2.00","domain":"PEMBELAJARAN","participants":0}],"topProvinces":[{"name":"Banten","doctors_count":1,"complete_count":"0"}]};
     window.LIVE_MONTHLY_DATA = LIVE_MONTHLY_DATA;
     window.LIVE_REPORT_PDF_CONTEXT = LIVE_REPORT_PDF_CONTEXT;
     const monthlyData = Array.isArray(LIVE_MONTHLY_DATA) ? LIVE_MONTHLY_DATA : [];
@@ -1189,17 +1187,20 @@
       const elTargetVal = document.getElementById('cardTargetValue');
       if (elTargetVal) elTargetVal.innerText = targetVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const elTargetSub = document.getElementById('cardTargetSubtitle');
-      if (elTargetSub) elTargetSub.innerHTML = `${tDocs} doctors &times; 2,67 credits`;
+      const perDocMonthlyTarget = tDocs > 0
+        ? (targetVal / tDocs)
+        : (Number(window.ACTIVE_REGULATION_SETTINGS?.target_total_credits || 160) / Math.max(1, Number(window.ACTIVE_REGULATION_SETTINGS?.cycle_years || 5) * 12));
+      if (elTargetSub) elTargetSub.innerHTML = `${tDocs} dokter &times; ${perDocMonthlyTarget.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SKP`;
 
-      // Update Card 2 (Realization)
+      // Update Card 2 (Realisasi)
       const elRealVal = document.getElementById('cardRealValue');
       if (elRealVal) elRealVal.innerText = realVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const elRealSub = document.getElementById('cardRealSubtitle');
       if (elRealSub) {
         if (realPct >= 100) {
-          elRealSub.innerHTML = `<span class="text-emerald-700 font-bold">${realPct}%</span> of target (melampaui)`;
+          elRealSub.innerHTML = `<span class="text-emerald-700 font-bold">${realPct}%</span> dari target (melampaui)`;
         } else {
-          elRealSub.innerHTML = `<span class="text-slate-600 font-bold">${realPct}%</span> of target`;
+          elRealSub.innerHTML = `<span class="text-slate-600 font-bold">${realPct}%</span> dari target`;
         }
       }
 
@@ -1301,7 +1302,7 @@
           labels: monthlyData.map(d => d.short),
           datasets: [
             {
-              label: 'Realization',
+              label: 'Realisasi',
               data: monthlyData.map(d => d.real),
               backgroundColor: '#16b3ac',
               hoverBackgroundColor: '#129993',
@@ -1335,7 +1336,7 @@
         data: {
           labels: ['Pengabdian', 'Pelayanan', 'Pembelajaran'],
           datasets: [
-            { label: 'Realization', data: [curPeng, curPel, curPemb], backgroundColor: ['#d97706', '#0284c7', '#16b3ac'], borderRadius: 4 },
+            { label: 'Realisasi', data: [curPeng, curPel, curPemb], backgroundColor: ['#d97706', '#0284c7', '#16b3ac'], borderRadius: 4 },
             { label: 'Target', data: [curTargetPeng, curTargetPel, curTargetPemb], backgroundColor: '#cbd5e1', borderRadius: 4 }
           ]
         },
@@ -1386,10 +1387,10 @@
         data: {
           labels: ['Pengabdian', 'Pelayanan', 'Pembelajaran'],
           datasets: [
-            { label: 'Done', data: [sb.PENGABDIAN?.DONE || 0, sb.PELAYANAN?.DONE || 0, sb.PEMBELAJARAN?.DONE || 0], backgroundColor: '#16b3ac', stack: 'status' },
-            { label: 'Not submitted', data: [sb.PENGABDIAN?.NOT_SUBMITTED || 0, sb.PELAYANAN?.NOT_SUBMITTED || 0, sb.PEMBELAJARAN?.NOT_SUBMITTED || 0], backgroundColor: '#94a3b8', stack: 'status' },
-            { label: 'Submitted', data: [sb.PENGABDIAN?.SUBMITTED || 0, sb.PELAYANAN?.SUBMITTED || 0, sb.PEMBELAJARAN?.SUBMITTED || 0], backgroundColor: '#0ea5e9', stack: 'status' },
-            { label: 'Rejected', data: [sb.PENGABDIAN?.REJECTED || 0, sb.PELAYANAN?.REJECTED || 0, sb.PEMBELAJARAN?.REJECTED || 0], backgroundColor: '#ef4444', stack: 'status' }
+            { label: 'Disahkan', data: [sb.PENGABDIAN?.DONE || 0, sb.PELAYANAN?.DONE || 0, sb.PEMBELAJARAN?.DONE || 0], backgroundColor: '#16b3ac', stack: 'status' },
+            { label: 'Belum Diajukan', data: [sb.PENGABDIAN?.NOT_SUBMITTED || 0, sb.PELAYANAN?.NOT_SUBMITTED || 0, sb.PEMBELAJARAN?.NOT_SUBMITTED || 0], backgroundColor: '#94a3b8', stack: 'status' },
+            { label: 'Menunggu Verifikasi', data: [sb.PENGABDIAN?.SUBMITTED || 0, sb.PELAYANAN?.SUBMITTED || 0, sb.PEMBELAJARAN?.SUBMITTED || 0], backgroundColor: '#0ea5e9', stack: 'status' },
+            { label: 'Ditolak', data: [sb.PENGABDIAN?.REJECTED || 0, sb.PELAYANAN?.REJECTED || 0, sb.PEMBELAJARAN?.REJECTED || 0], backgroundColor: '#ef4444', stack: 'status' }
           ]
         },
         options: {
@@ -1429,14 +1430,16 @@
   <!-- Global Application Modals (Outside Main Stacking Context for Full Viewport Overlay) -->
   
   <script>
-    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"super@example.com","role":"SUPER_ADMIN","branch":"Pusat"};
+    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
     window.AUTH_PERMISSIONS = {"menu.dashboard":true,"menu.admin_performance":true,"page.admin_performance":true,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":true,"page.provinces":true,"menu.events":true,"menu.activity":true,"menu.reports":true,"page.reports":true,"menu.manage":true,"menu.kmk_2026":true,"menu.rbac":true,"menu.lms_plataran":true,"menu.manage.doctor":true,"menu.manage.institution":true,"menu.manage.event":true,"menu.manage.category":true,"menu.manage.user":true,"menu.manage.settings":true,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":true,"btn.dashboard.switch_scope":true,"btn.dashboard.follow_up":true,"btn.performance.rebalance":true,"btn.doctors.add":true,"btn.doctors.wa_blast":true,"btn.doctors.send_reminder":true,"btn.doctors.consent_invite":true,"btn.doctors.approve_pending":true,"btn.doctors.pic_assign":true,"btn.doctor_detail.verify_credits":true,"btn.doctor_detail.upload_doc":true,"btn.doctor_detail.doc_status":true,"btn.doctor_detail.verify_consent":true,"btn.sip.create":true,"btn.sip.advance":true,"btn.sip.export":true,"btn.events.register":true,"btn.events.manage_shortcut":true,"btn.events.export":true,"btn.activity.export":true,"btn.activity.cron_sim":true,"btn.manage.create":true,"btn.manage.import":true,"btn.manage.edit":true,"btn.manage.delete":true,"btn.manage.export":true,"btn.manage.settings_save":true,"menu.portal_skp":true,"menu.portal_documents":true,"menu.portal_deficits":true,"menu.portal_consent":true,"btn.portal.upload_doc":true,"btn.portal.consent_sign":true};
     window.AUTH_RBAC_RULES = {"menu.dashboard":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.dashboard\"]"]},"menu.admin_performance":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.admin_performance\"]"]},"page.admin_performance":{"allowed":true,"type":"PAGE","selectors":[]},"menu.doctors":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.doctors\"]"]},"menu.doctor_detail":{"allowed":true,"type":"PAGE","selectors":[]},"menu.sip":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.sip\"]"]},"menu.provinces":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.provinces\"]"]},"page.provinces":{"allowed":true,"type":"PAGE","selectors":[]},"menu.events":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.events\"]"]},"menu.activity":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.activity\"]"]},"menu.reports":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.reports\"]"]},"page.reports":{"allowed":true,"type":"PAGE","selectors":[]},"menu.manage":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage\"]"]},"menu.kmk_2026":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.kmk_2026\"]"]},"menu.rbac":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.rbac\"]"]},"menu.lms_plataran":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.lms_plataran\"]"]},"menu.manage.doctor":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.doctor\"]"]},"menu.manage.institution":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.institution\"]"]},"menu.manage.event":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.event\"]"]},"menu.manage.category":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.category\"]"]},"menu.manage.user":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.user\"]"]},"menu.manage.settings":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.settings\"]"]},"header.portal_kemenkes":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.portal_kemenkes\"]"]},"header.notifications":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.notifications\"]"]},"header.activity_link":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.activity_link\"]"]},"btn.dashboard.switch_scope":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.switch_scope\"]"]},"btn.dashboard.follow_up":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.follow_up\"]"]},"btn.performance.rebalance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.performance.rebalance\"]"]},"btn.doctors.add":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.add\"]"]},"btn.doctors.wa_blast":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.wa_blast\"]","#btnWaBlastMassal"]},"btn.doctors.send_reminder":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.send_reminder\"]"]},"btn.doctors.consent_invite":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.consent_invite\"]","#wsBtnSendConsentInvite"]},"btn.doctors.approve_pending":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.approve_pending\"]"]},"btn.doctors.pic_assign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.pic_assign\"]"]},"btn.doctor_detail.verify_credits":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_credits\"]"]},"btn.doctor_detail.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.upload_doc\"]"]},"btn.doctor_detail.doc_status":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.doc_status\"]"]},"btn.doctor_detail.verify_consent":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_consent\"]"]},"btn.sip.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.create\"]"]},"btn.sip.advance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.advance\"]"]},"btn.sip.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.export\"]"]},"btn.events.register":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.register\"]"]},"btn.events.manage_shortcut":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.manage_shortcut\"]"]},"btn.events.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.export\"]"]},"btn.activity.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.activity.export\"]"]},"btn.activity.cron_sim":{"allowed":true,"type":"FEATURE","selectors":["[data-rbac=\"btn.activity.cron_sim\"]"]},"btn.manage.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.create\"]"]},"btn.manage.import":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.import\"]"]},"btn.manage.edit":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.edit\"]"]},"btn.manage.delete":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.delete\"]"]},"btn.manage.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.export\"]"]},"btn.manage.settings_save":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.settings_save\"]"]},"menu.portal_skp":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_skp\"]"]},"menu.portal_documents":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_documents\"]"]},"menu.portal_deficits":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_deficits\"]"]},"menu.portal_consent":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_consent\"]"]},"btn.portal.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.upload_doc\"]"]},"btn.portal.consent_sign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.consent_sign\"]"]}};
-    window.AUTH_ROLE_META = {"code":"SUPER_ADMIN","name":"Super Admin Sistem","color":"purple","is_locked_full":true};
+    window.AUTH_ROLE_META = {"code":"SUPER_ADMIN","name":"Super Admin Sistem","color":"purple","scope_type":"NATIONAL","is_locked_full":true};
+    window.ACTIVE_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
   </script>
   <!-- Core Scripts -->
   <script src="/js/vendor/lottie.min.js"></script>
   <script src="/js/pogi_lottie.js"></script>
+  <script src="/js/drawer-bottom.js"></script>
   <script src="/js/navigation.js"></script>
   </body>
 </html>

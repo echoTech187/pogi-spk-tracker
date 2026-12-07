@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="jqWzbUJkLQ0kpjAt4aRZonCrYCED8dEftLgU7buH">
+  <meta name="csrf-token" content="DcTQvZhXaGe4yT9MtAyBEx85pCwe7gNkUScxszNn">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
-  <!-- Tailwind CSS & CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -26,15 +26,57 @@
   <!-- SheetJS (Excel XLSX Import & Export - deferred agar tidak render-blocking) -->
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
-  <!-- Core Styles -->
+  <!-- Core Styles & Reusable Drawer-Bottom Component -->
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/drawer-bottom.css">
   <style>
     /* =========================================================
        Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
        ========================================================= */
     .select2-container {
-      width: 100% !important;
-      display: block !important;
+      width: 100%;
+      display: block;
+    }
+    .select2-container.select2-container--inline-auto {
+      width: auto !important;
+      min-width: 155px !important;
+      max-width: 100% !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+    .select2-container.select2-container--compact {
+      width: auto !important;
+      min-width: 70px !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+    .select2-container.select2-container--compact .select2-selection--single {
+      height: 30px !important;
+      border-radius: 0.625rem !important;
+      padding: 0 2px !important;
+      background-color: #ffffff !important;
+    }
+    .select2-container.select2-container--compact .select2-selection--single .select2-selection__rendered {
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      line-height: 28px !important;
+      padding-left: 8px !important;
+      padding-right: 22px !important;
+    }
+    .select2-container.select2-container--pill {
+      min-width: 108px !important;
+    }
+    .select2-container.select2-container--pill .select2-selection--single {
+      height: 26px !important;
+      border-radius: 9999px !important;
+      padding: 0 4px !important;
+    }
+    .select2-container.select2-container--pill .select2-selection--single .select2-selection__rendered {
+      font-size: 10px !important;
+      font-weight: 800 !important;
+      line-height: 24px !important;
+      padding-left: 8px !important;
+      padding-right: 20px !important;
     }
     .select2-container .select2-selection--single {
       height: 38px !important;
@@ -184,63 +226,7 @@
       scrollbar-width: none !important;
     }
 
-    /* Responsive Mobile Bottom-Sheet Drawer Rules (< sm / < 640px) */
     @media (max-width: 639.98px) {
-      .fixed.inset-0.z-\[9999\],
-      .fixed.inset-0.z-50,
-      .pogi-modal-overlay {
-        padding: 0 !important;
-        align-items: flex-end !important;
-        justify-content: center !important;
-      }
-
-      .pogi-modal-card {
-        width: 100% !important;
-        max-width: 100% !important;
-        height: auto !important;
-        max-height: 88dvh !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
-        border-radius: 1.5rem 1.5rem 0 0 !important;
-        margin: 0 !important;
-        border-bottom: none !important;
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
-        will-change: transform;
-      }
-
-      .pogi-modal-card.pogi-drawer-expanded {
-        max-height: 100dvh !important;
-        border-radius: 0 !important;
-      }
-
-      .pogi-modal-card.pogi-drawer-dragging {
-        transition: none !important;
-      }
-
-      #kpiDrilldownModal #kpiModalFooterActions {
-        width: 100% !important;
-        display: flex !important;
-        gap: 0 !important;
-      }
-
-      #kpiDrilldownModal #kpiModalFooterActions > button,
-      #kpiDrilldownModal #kpiModalFooterActions > a {
-        flex: 1 1 0% !important;
-        border-radius: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
-        outline: none !important;
-        padding: 0.95rem 0.5rem !important;
-        justify-content: center !important;
-        text-align: center !important;
-      }
-
-      #kpiDrilldownModal div:has(> #kpiModalFooterActions) {
-        padding: 0 !important;
-        border-top: none !important;
-      }
-
       /* Global Mobile Responsive Guardrails */
       html, body, main {
         overflow-x: hidden !important;
@@ -391,19 +377,6 @@
     main .text-slate-400 {
       color: #64748b !important;
     }
-    /* Unifikasi seluruh modal & backdrop agar modern, soft Glassmorphic-Neumorphic */
-    .pogi-modal-overlay {
-      background-color: rgba(15, 23, 42, 0.45) !important;
-      backdrop-filter: blur(10px) !important;
-      -webkit-backdrop-filter: blur(10px) !important;
-    }
-    .pogi-modal-card {
-      background: linear-gradient(145deg, rgba(248, 250, 252, 0.94), rgba(235, 241, 246, 0.96)) !important;
-      backdrop-filter: blur(18px) !important;
-      -webkit-backdrop-filter: blur(18px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.92) !important;
-      box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
-    }
     @media (min-width: 1024px) {
       #appSidebar {
         transition: width 0.22s ease, transform 0.3s ease-in-out;
@@ -453,7 +426,7 @@
   <!-- Top Brand Header -->
   <div id="sidebarHeaderRow" class="px-4 py-4 border-b border-white/80 flex items-center justify-between gap-2">
     <a href="/dashboard" class="flex items-center gap-2.5 min-w-0">
-      <div class=" w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
+      <div class="w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
         <img src="/logo.png" alt="Logo POGI" width="32" height="32" class="w-full h-full object-contain">
       </div>
       <div class="sidebar-brand-text min-w-0">
@@ -528,27 +501,27 @@
         KELOLA DATA INDUK
       </div>
       <nav class="space-y-1">
-                <a href="/manage?tab=doctor" data-rbac="menu.manage.doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=doctor" data-rbac="menu.manage.doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">person</span>
           <span>Data Dokter</span>
         </a>
-                        <a href="/manage?tab=institution" data-rbac="menu.manage.institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=institution" data-rbac="menu.manage.institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">domain</span>
           <span>Fasilitas Kesehatan</span>
         </a>
-                        <a href="/manage?tab=event" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=event" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">calendar_month</span>
           <span>Kegiatan SKP</span>
         </a>
-                        <a href="/manage?tab=category" data-rbac="menu.manage.category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=category" data-rbac="menu.manage.category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">category</span>
           <span>Kategori Kegiatan</span>
         </a>
-                        <a href="/manage?tab=user" data-rbac="menu.manage.user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=user" data-rbac="menu.manage.user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
           <span>Pengguna &amp; Wewenang</span>
         </a>
-                        <a href="/manage?tab=settings" data-rbac="menu.manage.settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=settings" data-rbac="menu.manage.settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">tune</span>
           <span>Regulasi Kredit SKP</span>
         </a>
@@ -563,18 +536,18 @@
   
   <!-- Bottom Profile Card -->
   <div class="p-3">
-    <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl  flex items-center justify-between gap-2 shadow-2xs">
+    <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl flex items-center justify-between gap-2 shadow-2xs">
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="sidebarUserAvatar" class="w-9 h-9 rounded-full bg-[#16b3ac] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
           DI
         </div>
         <div class="min-w-0" id="sidebarUserInfo">
           <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">Dian Imas</div>
-          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">super@example.com</div>
+          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">demo.admin@pogi.or.id</div>
         </div>
       </div>
       <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
-        <span class="material-symbols-outlined text-lg">unfold_more</span>
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
       </button>
     </div>
   </div>
@@ -686,17 +659,17 @@
               </button>
             </div>
             <div id="notifListContainer" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
-              <div class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer" onclick="window.location.href='/doctors?filter=pending'">
+                            <a href="/doctors?status=INCOMPLETE" class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer">
                 <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
                   <span class="material-symbols-outlined text-base">pending_actions</span>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">19 jam yang lalu</div>
+                  <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">1 hari yang lalu</div>
                 </div>
-              </div>
-            </div>
+              </a>
+                          </div>
                         <div class="px-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs" data-rbac="header.activity_link">
               <a href="/activity" class="text-slate-600 hover:text-[#16b3ac] font-bold flex items-center gap-1 transition">
                 <span>Buka Log Aktivitas Lengkap</span>
@@ -1020,7 +993,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="text-base font-extrabold text-slate-900">Komposisi Kecukupan SKP Dokter Spesialis (Total 160 SKP / 5 Tahun)</h2>
-              <p class="text-xs text-slate-500">KMK 1111/2026: Pembelajaran 20%–40%, Pelayanan 60%–80%, Pengabdian 2%–10% &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>.</p>
+              <p class="text-xs text-slate-500">KMK No. HK.01.07/MENKES/1111/2026: Pembelajaran 20%–40%, Pelayanan 60%–80%, Pengabdian 2%–10% &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>.</p>
             </div>
             <span class="text-xs font-bold text-[#16b3ac] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
               Rata-rata Akumulasi: 1.6%
@@ -1211,7 +1184,7 @@
                   <p class="text-[11px] text-slate-500 mt-0.5">Klik provinsi untuk melihat sebaran faskes.</p>
                 </div>
                 <div id="topProvincesList" class="space-y-1.5 text-xs font-medium max-h-72 overflow-y-auto pr-0.5">
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Banten')"
                        onmouseleave="resetMapProvince('Banten')"
                        onclick="openProvinceHospitalsModal('Banten')">
@@ -1226,7 +1199,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Aceh')"
                        onmouseleave="resetMapProvince('Aceh')"
                        onclick="openProvinceHospitalsModal('Aceh')">
@@ -1241,7 +1214,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Bali')"
                        onmouseleave="resetMapProvince('Bali')"
                        onclick="openProvinceHospitalsModal('Bali')">
@@ -1256,7 +1229,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Bengkulu')"
                        onmouseleave="resetMapProvince('Bengkulu')"
                        onclick="openProvinceHospitalsModal('Bengkulu')">
@@ -1271,7 +1244,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('DI Yogyakarta')"
                        onmouseleave="resetMapProvince('DI Yogyakarta')"
                        onclick="openProvinceHospitalsModal('DI Yogyakarta')">
@@ -1286,7 +1259,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('DKI Jakarta')"
                        onmouseleave="resetMapProvince('DKI Jakarta')"
                        onclick="openProvinceHospitalsModal('DKI Jakarta')">
@@ -1301,7 +1274,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Gorontalo')"
                        onmouseleave="resetMapProvince('Gorontalo')"
                        onclick="openProvinceHospitalsModal('Gorontalo')">
@@ -1316,7 +1289,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Jambi')"
                        onmouseleave="resetMapProvince('Jambi')"
                        onclick="openProvinceHospitalsModal('Jambi')">
@@ -1331,7 +1304,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Jawa Barat')"
                        onmouseleave="resetMapProvince('Jawa Barat')"
                        onclick="openProvinceHospitalsModal('Jawa Barat')">
@@ -1346,7 +1319,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Jawa Tengah')"
                        onmouseleave="resetMapProvince('Jawa Tengah')"
                        onclick="openProvinceHospitalsModal('Jawa Tengah')">
@@ -1361,7 +1334,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Jawa Timur')"
                        onmouseleave="resetMapProvince('Jawa Timur')"
                        onclick="openProvinceHospitalsModal('Jawa Timur')">
@@ -1376,7 +1349,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Kalimantan Barat')"
                        onmouseleave="resetMapProvince('Kalimantan Barat')"
                        onclick="openProvinceHospitalsModal('Kalimantan Barat')">
@@ -1391,7 +1364,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Kalimantan Selatan')"
                        onmouseleave="resetMapProvince('Kalimantan Selatan')"
                        onclick="openProvinceHospitalsModal('Kalimantan Selatan')">
@@ -1406,7 +1379,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Kalimantan Tengah')"
                        onmouseleave="resetMapProvince('Kalimantan Tengah')"
                        onclick="openProvinceHospitalsModal('Kalimantan Tengah')">
@@ -1421,7 +1394,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Kalimantan Timur')"
                        onmouseleave="resetMapProvince('Kalimantan Timur')"
                        onclick="openProvinceHospitalsModal('Kalimantan Timur')">
@@ -1436,7 +1409,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Kalimantan Utara')"
                        onmouseleave="resetMapProvince('Kalimantan Utara')"
                        onclick="openProvinceHospitalsModal('Kalimantan Utara')">
@@ -1451,7 +1424,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Kepulauan Bangka Belitung')"
                        onmouseleave="resetMapProvince('Kepulauan Bangka Belitung')"
                        onclick="openProvinceHospitalsModal('Kepulauan Bangka Belitung')">
@@ -1466,7 +1439,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Kepulauan Riau')"
                        onmouseleave="resetMapProvince('Kepulauan Riau')"
                        onclick="openProvinceHospitalsModal('Kepulauan Riau')">
@@ -1481,7 +1454,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Lampung')"
                        onmouseleave="resetMapProvince('Lampung')"
                        onclick="openProvinceHospitalsModal('Lampung')">
@@ -1496,7 +1469,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Maluku')"
                        onmouseleave="resetMapProvince('Maluku')"
                        onclick="openProvinceHospitalsModal('Maluku')">
@@ -1511,7 +1484,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Maluku Utara')"
                        onmouseleave="resetMapProvince('Maluku Utara')"
                        onclick="openProvinceHospitalsModal('Maluku Utara')">
@@ -1526,7 +1499,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Nusa Tenggara Barat')"
                        onmouseleave="resetMapProvince('Nusa Tenggara Barat')"
                        onclick="openProvinceHospitalsModal('Nusa Tenggara Barat')">
@@ -1541,7 +1514,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Nusa Tenggara Timur')"
                        onmouseleave="resetMapProvince('Nusa Tenggara Timur')"
                        onclick="openProvinceHospitalsModal('Nusa Tenggara Timur')">
@@ -1556,7 +1529,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Papua')"
                        onmouseleave="resetMapProvince('Papua')"
                        onclick="openProvinceHospitalsModal('Papua')">
@@ -1571,7 +1544,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Papua Barat')"
                        onmouseleave="resetMapProvince('Papua Barat')"
                        onclick="openProvinceHospitalsModal('Papua Barat')">
@@ -1586,7 +1559,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Papua Barat Daya')"
                        onmouseleave="resetMapProvince('Papua Barat Daya')"
                        onclick="openProvinceHospitalsModal('Papua Barat Daya')">
@@ -1601,7 +1574,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Papua Pegunungan')"
                        onmouseleave="resetMapProvince('Papua Pegunungan')"
                        onclick="openProvinceHospitalsModal('Papua Pegunungan')">
@@ -1616,7 +1589,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Papua Selatan')"
                        onmouseleave="resetMapProvince('Papua Selatan')"
                        onclick="openProvinceHospitalsModal('Papua Selatan')">
@@ -1631,7 +1604,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Papua Tengah')"
                        onmouseleave="resetMapProvince('Papua Tengah')"
                        onclick="openProvinceHospitalsModal('Papua Tengah')">
@@ -1646,7 +1619,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Riau')"
                        onmouseleave="resetMapProvince('Riau')"
                        onclick="openProvinceHospitalsModal('Riau')">
@@ -1661,7 +1634,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Sulawesi Barat')"
                        onmouseleave="resetMapProvince('Sulawesi Barat')"
                        onclick="openProvinceHospitalsModal('Sulawesi Barat')">
@@ -1676,7 +1649,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Sulawesi Selatan')"
                        onmouseleave="resetMapProvince('Sulawesi Selatan')"
                        onclick="openProvinceHospitalsModal('Sulawesi Selatan')">
@@ -1691,7 +1664,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Sulawesi Tengah')"
                        onmouseleave="resetMapProvince('Sulawesi Tengah')"
                        onclick="openProvinceHospitalsModal('Sulawesi Tengah')">
@@ -1706,7 +1679,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Sulawesi Tenggara')"
                        onmouseleave="resetMapProvince('Sulawesi Tenggara')"
                        onclick="openProvinceHospitalsModal('Sulawesi Tenggara')">
@@ -1721,7 +1694,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Sulawesi Utara')"
                        onmouseleave="resetMapProvince('Sulawesi Utara')"
                        onclick="openProvinceHospitalsModal('Sulawesi Utara')">
@@ -1736,7 +1709,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Sumatera Barat')"
                        onmouseleave="resetMapProvince('Sumatera Barat')"
                        onclick="openProvinceHospitalsModal('Sumatera Barat')">
@@ -1751,7 +1724,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Sumatera Selatan')"
                        onmouseleave="resetMapProvince('Sumatera Selatan')"
                        onclick="openProvinceHospitalsModal('Sumatera Selatan')">
@@ -1766,7 +1739,7 @@
                       </span>
                     </div>
                   </div>
-                                                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                                                    <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('Sumatera Utara')"
                        onmouseleave="resetMapProvince('Sumatera Utara')"
                        onclick="openProvinceHospitalsModal('Sumatera Utara')">
@@ -1817,7 +1790,7 @@
                     <div class="text-[11px] text-slate-600 truncate mt-0.5">Simposium Akhir Tahun Kardiologi Klinis &amp; Maternal (1.50 SKP PEMBELAJARAN) - dr. Budi Santoso, Sp.OG</div>
                   </div>
                 </div>
-                <div class="text-[10px] text-slate-400 font-medium shrink-0">4 hari yang lalu</div>
+                <div class="text-[10px] text-slate-400 font-medium shrink-0">5 hari yang lalu</div>
               </div>
                       </div>
         </div>
@@ -1827,29 +1800,30 @@
 
   <!-- Global Application Modals (Outside Main Stacking Context for Full Viewport Overlay) -->
     <!-- Modal Follow-Up Massal (Terhubung ke MySQL Live - Full Viewport Overlay z-[9999]) -->
-  <div id="fuModal" onclick="if(event.target.id === 'fuModal') closeFollowUpModal()" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-none sm:rounded-3xl max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
+  <div id="fuModal" role="dialog" aria-modal="true" aria-labelledby="fuModalTitle" onclick="if(event.target === this) { closeFollowUpModal() }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold">
-            <span class="material-symbols-outlined text-xl">forward_to_inbox</span>
-          </div>
-          <div>
-            <h3 class="font-black text-slate-900 text-sm">Kirim Follow-Up (FU) Pemenuhan SKP</h3>
-            <p class="text-xs text-slate-500">Pengiriman pengingat langsung via WhatsApp Web/App &amp; pencatatan riwayat sistem</p>
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+                      <div id="fuModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+              <span id="fuModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">forward_to_inbox</span>
+            </div>
+                    <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="fuModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Kirim Follow-Up (FU) Pemenuhan SKP</h3>
+                          </div>
+            <p id="fuModalSubtitle" class="text-xs text-slate-600 truncate" >Pengingat langsung via WhatsApp &amp;amp; pencatatan riwayat sistem</p>
           </div>
         </div>
-        <button type="button" onclick="closeFollowUpModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
+        <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeFollowUpModal()" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
       </div>
 
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-3.5 text-xs bg-white min-h-0">
-        <div>
-          <label class="font-bold text-slate-700 block mb-1">Target Penerima Follow-Up:</label>
-          <select id="fuTarget" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+                        <div id="fuModalBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0 ">
+            <div>
+          <label for="fuTarget" class="font-bold text-slate-700 block mb-1.5">Target Penerima Follow-Up:</label>
+          <select id="fuTarget" class="w-full px-3 py-2.5 bg-white border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
                           <option value="lowest_5" selected>5 Cabang Kepatuhan Terendah (Banten)</option>
                         <option value="all_incomplete">Semua 1 Dokter Incomplete (Semua Wilayah Nasional (38 Provinsi))</option>
                           <option value="banten">Khusus Cabang Banten (1 Dokter Terdata)</option>
@@ -1857,22 +1831,22 @@
         </div>
 
         <div>
-          <label class="font-bold text-slate-700 block mb-1">Kanal Pengiriman Notifikasi:</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="p-2.5 rounded-xl border border-teal-300 bg-teal-50/50 flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="fuChannelWa" checked class="rounded text-[#16b3ac] focus:ring-[#16b3ac]" />
-              <span class="font-bold text-slate-800">WhatsApp (Buka WhatsApp Web/App)</span>
+          <span class="font-bold text-slate-700 block mb-1.5">Kanal Pengiriman Notifikasi:</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label for="fuChannelWa" class="p-3 rounded-xl border border-teal-300/90 bg-teal-50/70 flex items-center gap-2.5 cursor-pointer min-h-[44px] shadow-2xs">
+              <input type="checkbox" id="fuChannelWa" checked class="w-4 h-4 rounded text-[#16b3ac] focus:ring-[#16b3ac] shrink-0" />
+              <span class="font-bold text-slate-800 text-xs leading-snug">WhatsApp Web / App</span>
             </label>
-            <label class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="fuChannelEmail" checked class="rounded text-[#16b3ac] focus:ring-[#16b3ac]" />
-              <span class="font-bold text-slate-800">Email Resmi Cabang</span>
+            <label for="fuChannelEmail" class="p-3 rounded-xl border border-slate-200/90 bg-white flex items-center gap-2.5 cursor-pointer min-h-[44px] shadow-2xs">
+              <input type="checkbox" id="fuChannelEmail" checked class="w-4 h-4 rounded text-[#16b3ac] focus:ring-[#16b3ac] shrink-0" />
+              <span class="font-bold text-slate-800 text-xs leading-snug">Email Dokter / Cabang</span>
             </label>
           </div>
         </div>
 
         <div>
-          <label class="font-bold text-slate-700 block mb-1">Pesan Pengingat Standar POGI:</label>
-          <textarea id="fuMessage" rows="3" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">Yth. Pengurus Cabang POGI & Direksi RS Jejaring. Berdasarkan pemantauan sistem kepatuhan SKP terkini, mohon bantuan percepatan pengajuan logbook Pelayanan, Pengabdian, dan Pembelajaran dokter spesialis Obgyn agar memenuhi standar wajib 160 SKP Kemenkes RI.</textarea>
+          <label for="fuMessage" class="font-bold text-slate-700 block mb-1.5">Pesan Pengingat Standar POGI:</label>
+          <textarea id="fuMessage" rows="5" class="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 rounded-xl text-slate-700 text-xs leading-relaxed shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#16b3ac] resize-y">Yth. Pengurus Cabang POGI & Direksi RS Jejaring. Berdasarkan pemantauan sistem kepatuhan SKP terkini, mohon bantuan percepatan pengajuan logbook Pelayanan, Pengabdian, dan Pembelajaran dokter spesialis Obgyn agar memenuhi standar wajib 160 SKP Kemenkes RI.</textarea>
         </div>
 
         <div id="fuWaResultBox" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-2">
@@ -1886,119 +1860,117 @@
           <p class="text-[11px] text-emerald-700 leading-relaxed">Riwayat pengingat telah dicatat ke sistem. Klik tombol <strong>Buka WhatsApp &rarr;</strong> pada dokter tujuan untuk mengirim pesan langsung melalui WhatsApp Web/App:</p>
           <div id="fuWaResultList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
         </div>
-      </div>
-
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-3 sm:p-4 px-4 sm:px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="closeFollowUpModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
-                <button type="button" id="btnSendFuSubmit" data-rbac="btn.dashboard.follow_up" onclick="sendFollowUpAction()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 rbac-operational cursor-pointer">
-          <span class="material-symbols-outlined text-sm">send</span>
-          <span>Kirimkan Notifikasi FU Sekarang</span>
-        </button>
-              </div>
-    </div>
+          </div>
+                          <div id="fuModalFooter" class="p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-between gap-2 border-t border-white/80 bg-white/75 backdrop-blur-md shrink-0 sticky bottom-0 z-20">
+            <button type="button" onclick="closeFollowUpModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
+            <button type="button" id="btnSendFuSubmit" data-rbac="btn.dashboard.follow_up" onclick="sendFollowUpAction()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 rbac-operational cursor-pointer">
+        <span class="material-symbols-outlined text-sm" aria-hidden="true">send</span>
+        <span>Kirim Notifikasi FU</span>
+      </button>
+          </div>
+                  </div>
   </div>
 
   <!-- MODAL DRILL-DOWN AKUNTABILITAS 4 KARTU METRIK UTAMA -->
-  <div id="kpiDrilldownModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs" role="dialog" aria-modal="true">
-    <div class="w-full sm:max-w-3xl bg-white sm:rounded-3xl rounded-t-3xl border border-slate-200/90 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <!-- Sticky Header -->
-      <div class="p-4 sm:p-5 px-5 sm:px-6 border-b border-slate-100 flex items-start justify-between gap-3 bg-white shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="kpiModalIconBox" class="w-10 h-10 rounded-xl bg-emerald-50 text-[#16b3ac] flex items-center justify-center shrink-0">
-            <span id="kpiModalIcon" class="material-symbols-outlined text-xl">analytics</span>
-          </div>
-          <div class="min-w-0">
-            <h3 id="kpiModalTitle" class="text-sm sm:text-base font-black text-slate-900 truncate">Rincian Audit Data</h3>
-            <p id="kpiModalSubtitle" class="text-[11px] text-slate-500 mt-0.5">Pembuktian data metrik </p>
+  <div id="kpiDrilldownModal" role="dialog" aria-modal="true" aria-labelledby="kpiModalTitle" onclick="if(event.target === this) { closeKpiDrilldownModal() }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-3xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
+      <!-- Modal Header (Sticky) -->
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+                      <div id="kpiModalIconBox" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+              <span id="kpiModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">analytics</span>
+            </div>
+                    <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="kpiModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Rincian Audit Data</h3>
+                          </div>
+            <p id="kpiModalSubtitle" class="text-xs text-slate-600 truncate" >Pembuktian data metrik</p>
           </div>
         </div>
-        <button type="button" onclick="closeKpiDrilldownModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
+        <button type="button" aria-label="Tutup" title="Tutup" onclick="closeKpiDrilldownModal()" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
       </div>
 
-      <!-- Scrollable Body -->
-      <div id="kpiModalBody" class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-4 text-xs bg-white min-h-0">
+                        <div id="kpiModalBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0 ">
+            
+          </div>
+                          <div id="kpiDrilldownModalFooter" class="p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-between gap-2 border-t border-white/80 bg-white/75 backdrop-blur-md shrink-0 sticky bottom-0 z-20">
+            <div id="kpiModalFooterActions" class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5 sm:gap-2">
+        <button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 text-xs font-bold transition cursor-pointer">Tutup</button>
       </div>
-
-      <!-- Sticky Footer -->
-      <div class="p-3.5 sm:p-4 px-5 sm:px-6 border-t border-slate-100 bg-slate-50/90 flex items-center justify-end gap-2 flex-wrap shrink-0">
-        <div id="kpiModalFooterActions" class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5 sm:gap-2">
-          <button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 text-xs font-bold transition cursor-pointer">Tutup</button>
-        </div>
-      </div>
-    </div>
+          </div>
+                  </div>
   </div>
 
   <!-- MODAL MASTER-DETAIL PROVINSI -> RUMAH SAKIT & DOKTER -->
-  <div id="provinceHospitalsModal" onclick="if(event.target.id === 'provinceHospitalsModal') closeProvinceHospitalsModal()" class="fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[30px] max-w-6xl w-full h-full sm:h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-white/90 animate-scale-in">
-      <!-- Sticky Top Header -->
-      <div class="px-5 py-4 bg-white/65 backdrop-blur-md border-b border-white/80 flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-[#0284c7] text-white flex items-center justify-center shadow-md shrink-0">
-            <span class="material-symbols-outlined text-xl">local_hospital</span>
-          </div>
-          <div class="min-w-0">
+  <div id="provinceHospitalsModal" role="dialog" aria-modal="true" aria-labelledby="provModalTitle" onclick="if(event.target === this) { closeProvinceHospitalsModal() }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-6xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 sm:h-[90vh]">
+      <!-- Modal Header (Sticky) -->
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-[#0284c7] text-white flex items-center justify-center shadow-md shrink-0">
+        <span class="material-symbols-outlined text-xl">local_hospital</span>
+      </div>
+                    <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="provModalTitle" class="font-black text-slate-900 text-sm sm:text-base truncate">Memuat Provinsi...</h3>
-              <span id="provModalRatePill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200">0% Tuntas</span>
-            </div>
-            <p id="provModalSubtitle" class="text-xs text-slate-500 truncate mt-0.5">Mengambil data rumah sakit &amp; dokter spesialis Obgyn...</p>
+              <h3 id="provModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Memuat Provinsi...</h3>
+                              <span id="provModalRatePill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200">0% Tuntas</span>
+                          </div>
+            <p id="provModalSubtitle" class="text-xs text-slate-600 truncate" >Mengambil data rumah sakit &amp;amp; dokter spesialis Obgyn...</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="closeProvinceHospitalsModal()" class=" w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer" title="Tutup">
-            <span class="material-symbols-outlined text-lg">close</span>
-          </button>
-        </div>
+        <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeProvinceHospitalsModal()" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+        </button>
       </div>
 
-      <!-- Loading State -->
-      <div id="provModalLoading" class="flex-1 flex flex-col items-center justify-center p-8 text-slate-500 gap-2">
-        <span class="material-symbols-outlined text-3xl text-[#16b3ac] animate-spin">progress_activity</span>
-        <p class="text-xs font-bold">Memuat daftar rumah sakit &amp; dokter...</p>
-      </div>
-
-      <!-- Master-Detail Two-Column Body (Mirip Gambar 2) -->
-      <div id="provModalBody" class="hidden flex-1 min-h-0 p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
-        <!-- Kiri: Daftar Rumah Sakit (Master List) -->
-        <div class="neu-surface lg:col-span-4 rounded-3xl flex flex-col min-h-0 overflow-hidden">
-          <div class="p-4 border-b border-white/70 space-y-2.5 shrink-0">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm">Daftar Rumah Sakit</h4>
-              <p id="provModalRsShowing" class="text-[11px] text-slate-400 mt-0.5">Menampilkan 0 rumah sakit</p>
-            </div>
-            <div class="relative">
-              <span class="material-symbols-outlined text-slate-400 text-[16px] absolute left-3 top-2.5 pointer-events-none">search</span>
-              <input id="provModalRsSearch" type="text" oninput="renderProvinceHospitalList()" placeholder="Cari nama RS, kota, atau kode RS..." class="neu-inset w-full pl-9 pr-3 py-2 rounded-2xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition" />
-            </div>
-          </div>
-          <div id="provModalHospitalList" class="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-0"></div>
-        </div>
-
-        <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih (di mobile tampil sebagai drawer-bottom saat RS diklik) -->
-        <div id="provModalDetailBackdrop" onclick="closeProvinceHospitalDetailDrawer()" style="position: fixed; inset: 0; z-index: 9999;" class="hidden bg-slate-900/45 lg:hidden"></div>
-        <div id="provModalDetailPanel" class="hidden lg:block neu-surface lg:col-span-8 rounded-3xl overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0"></div>
-      </div>
+                        <!-- Loading State -->
+    <div id="provModalLoading" class="flex-1 flex flex-col items-center justify-center p-8 text-slate-500 gap-2">
+      <span class="material-symbols-outlined text-3xl text-[#16b3ac] animate-spin">progress_activity</span>
+      <p class="text-xs font-bold">Memuat daftar rumah sakit &amp; dokter...</p>
     </div>
+
+    <!-- Master-Detail Two-Column Body -->
+    <div id="provModalBody" class="hidden flex-1 min-h-0 p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
+      <!-- Kiri: Daftar Rumah Sakit (Master List) -->
+      <div class="neu-surface lg:col-span-4 rounded-3xl flex flex-col min-h-0 overflow-hidden">
+        <div class="p-4 border-b border-white/70 space-y-2.5 shrink-0">
+          <div>
+            <h4 class="font-extrabold text-slate-900 text-sm">Daftar Rumah Sakit</h4>
+            <p id="provModalRsShowing" class="text-[11px] text-slate-400 mt-0.5">Menampilkan 0 rumah sakit</p>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined text-slate-400 text-[16px] absolute left-3 top-2.5 pointer-events-none">search</span>
+            <input id="provModalRsSearch" type="text" oninput="renderProvinceHospitalList()" placeholder="Cari nama RS, kota, atau kode RS..." class="neu-inset w-full pl-9 pr-3 py-2 rounded-2xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition" />
+          </div>
+        </div>
+        <div id="provModalHospitalList" class="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-0"></div>
+      </div>
+
+      <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih (di mobile tampil sebagai komponen PogiDrawer) -->
+      <div id="provModalDetailBackdrop" onclick="closeProvinceHospitalDetailDrawer()" class="hidden lg:hidden" aria-hidden="true"></div>
+      <div id="provModalDetailPanel" class="hidden lg:block pogi-drawer-sheet neu-surface lg:col-span-8 rounded-3xl overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0"></div>
+    </div>
+                          </div>
   </div>
 
   <script>
-    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"super@example.com","role":"SUPER_ADMIN","branch":"Pusat"};
+    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
     window.AUTH_PERMISSIONS = {"menu.dashboard":true,"menu.admin_performance":true,"page.admin_performance":true,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":true,"page.provinces":true,"menu.events":true,"menu.activity":true,"menu.reports":true,"page.reports":true,"menu.manage":true,"menu.kmk_2026":true,"menu.rbac":true,"menu.lms_plataran":true,"menu.manage.doctor":true,"menu.manage.institution":true,"menu.manage.event":true,"menu.manage.category":true,"menu.manage.user":true,"menu.manage.settings":true,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":true,"btn.dashboard.switch_scope":true,"btn.dashboard.follow_up":true,"btn.performance.rebalance":true,"btn.doctors.add":true,"btn.doctors.wa_blast":true,"btn.doctors.send_reminder":true,"btn.doctors.consent_invite":true,"btn.doctors.approve_pending":true,"btn.doctors.pic_assign":true,"btn.doctor_detail.verify_credits":true,"btn.doctor_detail.upload_doc":true,"btn.doctor_detail.doc_status":true,"btn.doctor_detail.verify_consent":true,"btn.sip.create":true,"btn.sip.advance":true,"btn.sip.export":true,"btn.events.register":true,"btn.events.manage_shortcut":true,"btn.events.export":true,"btn.activity.export":true,"btn.activity.cron_sim":true,"btn.manage.create":true,"btn.manage.import":true,"btn.manage.edit":true,"btn.manage.delete":true,"btn.manage.export":true,"btn.manage.settings_save":true,"menu.portal_skp":true,"menu.portal_documents":true,"menu.portal_deficits":true,"menu.portal_consent":true,"btn.portal.upload_doc":true,"btn.portal.consent_sign":true};
     window.AUTH_RBAC_RULES = {"menu.dashboard":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.dashboard\"]"]},"menu.admin_performance":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.admin_performance\"]"]},"page.admin_performance":{"allowed":true,"type":"PAGE","selectors":[]},"menu.doctors":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.doctors\"]"]},"menu.doctor_detail":{"allowed":true,"type":"PAGE","selectors":[]},"menu.sip":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.sip\"]"]},"menu.provinces":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.provinces\"]"]},"page.provinces":{"allowed":true,"type":"PAGE","selectors":[]},"menu.events":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.events\"]"]},"menu.activity":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.activity\"]"]},"menu.reports":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.reports\"]"]},"page.reports":{"allowed":true,"type":"PAGE","selectors":[]},"menu.manage":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage\"]"]},"menu.kmk_2026":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.kmk_2026\"]"]},"menu.rbac":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.rbac\"]"]},"menu.lms_plataran":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.lms_plataran\"]"]},"menu.manage.doctor":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.doctor\"]"]},"menu.manage.institution":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.institution\"]"]},"menu.manage.event":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.event\"]"]},"menu.manage.category":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.category\"]"]},"menu.manage.user":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.user\"]"]},"menu.manage.settings":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.settings\"]"]},"header.portal_kemenkes":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.portal_kemenkes\"]"]},"header.notifications":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.notifications\"]"]},"header.activity_link":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.activity_link\"]"]},"btn.dashboard.switch_scope":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.switch_scope\"]"]},"btn.dashboard.follow_up":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.follow_up\"]"]},"btn.performance.rebalance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.performance.rebalance\"]"]},"btn.doctors.add":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.add\"]"]},"btn.doctors.wa_blast":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.wa_blast\"]","#btnWaBlastMassal"]},"btn.doctors.send_reminder":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.send_reminder\"]"]},"btn.doctors.consent_invite":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.consent_invite\"]","#wsBtnSendConsentInvite"]},"btn.doctors.approve_pending":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.approve_pending\"]"]},"btn.doctors.pic_assign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.pic_assign\"]"]},"btn.doctor_detail.verify_credits":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_credits\"]"]},"btn.doctor_detail.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.upload_doc\"]"]},"btn.doctor_detail.doc_status":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.doc_status\"]"]},"btn.doctor_detail.verify_consent":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_consent\"]"]},"btn.sip.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.create\"]"]},"btn.sip.advance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.advance\"]"]},"btn.sip.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.export\"]"]},"btn.events.register":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.register\"]"]},"btn.events.manage_shortcut":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.manage_shortcut\"]"]},"btn.events.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.export\"]"]},"btn.activity.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.activity.export\"]"]},"btn.activity.cron_sim":{"allowed":true,"type":"FEATURE","selectors":["[data-rbac=\"btn.activity.cron_sim\"]"]},"btn.manage.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.create\"]"]},"btn.manage.import":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.import\"]"]},"btn.manage.edit":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.edit\"]"]},"btn.manage.delete":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.delete\"]"]},"btn.manage.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.export\"]"]},"btn.manage.settings_save":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.settings_save\"]"]},"menu.portal_skp":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_skp\"]"]},"menu.portal_documents":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_documents\"]"]},"menu.portal_deficits":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_deficits\"]"]},"menu.portal_consent":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_consent\"]"]},"btn.portal.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.upload_doc\"]"]},"btn.portal.consent_sign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.consent_sign\"]"]}};
-    window.AUTH_ROLE_META = {"code":"SUPER_ADMIN","name":"Super Admin Sistem","color":"purple","is_locked_full":true};
+    window.AUTH_ROLE_META = {"code":"SUPER_ADMIN","name":"Super Admin Sistem","color":"purple","scope_type":"NATIONAL","is_locked_full":true};
+    window.ACTIVE_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
   </script>
   <!-- Core Scripts -->
   <script src="/js/vendor/lottie.min.js"></script>
   <script src="/js/pogi_lottie.js"></script>
+  <script src="/js/drawer-bottom.js"></script>
   <script src="/js/navigation.js"></script>
     <script src="/assets/data/indonesia-38-provinces.js"></script>
   <script src="/js/pdf_exporter.js"></script>
   <script>
-    const POGI_SERVER_DATA = {"totalDoctors":1,"avgProgressPct":1,"completeCount":0,"incompleteCount":1,"pendingCount":0,"completePct":0,"incompletePct":100,"avgPelayananPct":0,"avgPengabdianPct":0,"avgPembelajaranPct":4.7,"avgAccumulationPct":1.6,"lowestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"highestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"provincesData":[{"id":"11","name":"Aceh","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"51","name":"Bali","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"36","name":"Banten","doctors":1,"complete":0,"incomplete":1,"completionRate":0},{"id":"17","name":"Bengkulu","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"34","name":"DI Yogyakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"31","name":"DKI Jakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"75","name":"Gorontalo","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"15","name":"Jambi","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"32","name":"Jawa Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"33","name":"Jawa Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"35","name":"Jawa Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"61","name":"Kalimantan Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"63","name":"Kalimantan Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"62","name":"Kalimantan Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"64","name":"Kalimantan Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"65","name":"Kalimantan Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"19","name":"Kepulauan Bangka Belitung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"21","name":"Kepulauan Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"18","name":"Lampung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"81","name":"Maluku","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"82","name":"Maluku Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"52","name":"Nusa Tenggara Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"53","name":"Nusa Tenggara Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"92","name":"Papua","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"91","name":"Papua Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"96","name":"Papua Barat Daya","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"95","name":"Papua Pegunungan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"93","name":"Papua Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"94","name":"Papua Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"14","name":"Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"76","name":"Sulawesi Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"73","name":"Sulawesi Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"72","name":"Sulawesi Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"74","name":"Sulawesi Tenggara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"71","name":"Sulawesi Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"13","name":"Sumatera Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"16","name":"Sumatera Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"12","name":"Sumatera Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0}],"topProvinces":[{"name":"Banten","doctors":1,"completionRate":0}],"scopeOptions":[{"id":"all","name":"Semua Wilayah Nasional (38 Provinsi)","count":1},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","count":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","count":0},{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","count":1},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","count":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","count":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","count":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","count":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","count":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","count":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","count":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","count":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","count":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","count":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","count":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","count":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","count":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","count":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","count":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","count":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","count":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","count":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","count":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","count":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","count":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","count":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","count":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","count":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","count":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","count":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","count":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","count":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","count":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","count":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","count":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","count":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","count":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","count":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","count":0}],"recentActivities":[{"actor":"Vivi","action":"Verifikasi Kredit SKP","details":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal (1.50 SKP PEMBELAJARAN) - dr. Budi Santoso, Sp.OG","timestamp":"4 hari yang lalu","category":"Verification"}],"activeScope":"all","activeScopeLabel":"Semua Wilayah Nasional (38 Provinsi)","isFromLiveDatabase":true,"targetPelayanan":96,"targetPengabdian":3.2,"targetPembelajaran":32,"targetTotal":160,"targetFleksibilitas":0,"avgFleksibilitasPct":0,"avgTotalSkp":1.5,"sumTotalSkp":1.5,"avgPelayananSkp":0,"avgPengabdianSkp":0,"avgPembelajaranSkp":1.5,"activeAccountsCount":1,"inactiveAccountsCount":0,"blockAccountsCount":0,"branchesCount":1,"institutionsCount":1,"cycleYearCounts":{"1":1,"2":0,"3":0,"4":0,"5":0},"progressDistribution":{"0-24":1,"25-49":0,"50-74":0,"75-99":0,"100":0},"topBranchesPreview":[{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","total":1,"complete":0},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","total":0,"complete":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","total":0,"complete":0},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","total":0,"complete":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","total":0,"complete":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","total":0,"complete":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","total":0,"complete":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","total":0,"complete":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","total":0,"complete":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","total":0,"complete":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","total":0,"complete":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","total":0,"complete":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","total":0,"complete":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","total":0,"complete":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","total":0,"complete":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","total":0,"complete":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","total":0,"complete":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","total":0,"complete":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","total":0,"complete":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","total":0,"complete":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","total":0,"complete":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","total":0,"complete":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","total":0,"complete":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","total":0,"complete":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","total":0,"complete":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","total":0,"complete":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","total":0,"complete":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","total":0,"complete":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","total":0,"complete":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","total":0,"complete":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","total":0,"complete":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","total":0,"complete":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","total":0,"complete":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","total":0,"complete":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","total":0,"complete":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","total":0,"complete":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","total":0,"complete":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","total":0,"complete":0}],"topInstitutionsPreview":[{"id":"31e2617a-bf1b-484a-a602-bb11b77b7372","name":"RS Bethsaida Serpong","total":1,"complete":0}],"incompleteTriage":{"waitingVerification":0,"criticalYear45":0,"deficitPelayanan":1,"deficitPembelajaran":1,"deficitPengabdian":1},"completeDoctorsList":[],"incompleteDoctorsList":[{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Budi Santoso, Sp.OG","branch":"POGI Cabang Banten","province":"Banten","total":1.5,"targetTotal":160,"pct":0.9,"cycleYear":1,"pendingItems":0,"pendingSkp":0,"shortages":["Pelayanan -96","Pembelajaran -30.5","Pengabdian -3.2"]}],"syncedAt":"07 Dec 2026, 09.42 WIB"};
+    const POGI_SERVER_DATA = {"totalDoctors":1,"avgProgressPct":1,"completeCount":0,"incompleteCount":1,"pendingCount":0,"completePct":0,"incompletePct":100,"avgPelayananPct":0,"avgPengabdianPct":0,"avgPembelajaranPct":4.7,"avgAccumulationPct":1.6,"lowestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"highestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"provincesData":[{"id":"11","name":"Aceh","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"51","name":"Bali","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"36","name":"Banten","doctors":1,"complete":0,"incomplete":1,"completionRate":0},{"id":"17","name":"Bengkulu","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"34","name":"DI Yogyakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"31","name":"DKI Jakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"75","name":"Gorontalo","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"15","name":"Jambi","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"32","name":"Jawa Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"33","name":"Jawa Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"35","name":"Jawa Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"61","name":"Kalimantan Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"63","name":"Kalimantan Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"62","name":"Kalimantan Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"64","name":"Kalimantan Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"65","name":"Kalimantan Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"19","name":"Kepulauan Bangka Belitung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"21","name":"Kepulauan Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"18","name":"Lampung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"81","name":"Maluku","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"82","name":"Maluku Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"52","name":"Nusa Tenggara Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"53","name":"Nusa Tenggara Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"92","name":"Papua","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"91","name":"Papua Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"96","name":"Papua Barat Daya","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"95","name":"Papua Pegunungan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"93","name":"Papua Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"94","name":"Papua Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"14","name":"Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"76","name":"Sulawesi Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"73","name":"Sulawesi Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"72","name":"Sulawesi Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"74","name":"Sulawesi Tenggara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"71","name":"Sulawesi Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"13","name":"Sumatera Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"16","name":"Sumatera Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"12","name":"Sumatera Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0}],"topProvinces":[{"name":"Banten","doctors":1,"completionRate":0}],"scopeOptions":[{"id":"all","name":"Semua Wilayah Nasional (38 Provinsi)","count":1},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","count":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","count":0},{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","count":1},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","count":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","count":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","count":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","count":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","count":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","count":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","count":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","count":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","count":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","count":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","count":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","count":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","count":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","count":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","count":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","count":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","count":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","count":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","count":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","count":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","count":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","count":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","count":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","count":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","count":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","count":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","count":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","count":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","count":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","count":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","count":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","count":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","count":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","count":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","count":0}],"recentActivities":[{"actor":"Vivi","action":"Verifikasi Kredit SKP","details":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal (1.50 SKP PEMBELAJARAN) - dr. Budi Santoso, Sp.OG","timestamp":"5 hari yang lalu","category":"Verification"}],"activeScope":"all","activeScopeLabel":"Semua Wilayah Nasional (38 Provinsi)","isFromLiveDatabase":true,"targetPelayanan":96,"targetPengabdian":3.2,"targetPembelajaran":32,"targetTotal":160,"targetFleksibilitas":0,"avgFleksibilitasPct":0,"avgTotalSkp":1.5,"sumTotalSkp":1.5,"avgPelayananSkp":0,"avgPengabdianSkp":0,"avgPembelajaranSkp":1.5,"activeAccountsCount":1,"inactiveAccountsCount":0,"blockAccountsCount":0,"branchesCount":1,"institutionsCount":1,"cycleYearCounts":{"1":1,"2":0,"3":0,"4":0,"5":0},"progressDistribution":{"0-24":1,"25-49":0,"50-74":0,"75-99":0,"100":0},"topBranchesPreview":[{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","total":1,"complete":0},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","total":0,"complete":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","total":0,"complete":0},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","total":0,"complete":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","total":0,"complete":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","total":0,"complete":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","total":0,"complete":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","total":0,"complete":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","total":0,"complete":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","total":0,"complete":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","total":0,"complete":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","total":0,"complete":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","total":0,"complete":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","total":0,"complete":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","total":0,"complete":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","total":0,"complete":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","total":0,"complete":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","total":0,"complete":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","total":0,"complete":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","total":0,"complete":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","total":0,"complete":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","total":0,"complete":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","total":0,"complete":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","total":0,"complete":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","total":0,"complete":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","total":0,"complete":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","total":0,"complete":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","total":0,"complete":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","total":0,"complete":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","total":0,"complete":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","total":0,"complete":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","total":0,"complete":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","total":0,"complete":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","total":0,"complete":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","total":0,"complete":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","total":0,"complete":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","total":0,"complete":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","total":0,"complete":0}],"topInstitutionsPreview":[{"id":"31e2617a-bf1b-484a-a602-bb11b77b7372","name":"RS Bethsaida Serpong","total":1,"complete":0}],"incompleteTriage":{"waitingVerification":0,"criticalYear45":0,"deficitPelayanan":1,"deficitPembelajaran":1,"deficitPengabdian":1},"completeDoctorsList":[],"incompleteDoctorsList":[{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Budi Santoso, Sp.OG","branch":"POGI Cabang Banten","province":"Banten","total":1.5,"targetTotal":160,"pct":0.9,"cycleYear":1,"pendingItems":0,"pendingSkp":0,"shortages":["Pelayanan -96","Pembelajaran -30.5","Pengabdian -3.2"]}],"syncedAt":"07 Dec 2026, 14.44 WIB"};
     let leafletMap = null;
     let geoJsonLayer = null;
     const provinceLayerMap = {};
@@ -2027,6 +1999,7 @@
         ? POGI_SERVER_DATA.recentActivities.slice(0, 3)
         : [];
       if (acts.length > 0) {
+        const esc = typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml : (v) => String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
         container.innerHTML = acts.map(a => `
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3 text-xs">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -2034,11 +2007,11 @@
                 <span class="material-symbols-outlined text-base">task_alt</span>
               </div>
               <div class="min-w-0">
-                <div class="font-bold text-slate-900">${a.action} &bull; <span class="text-slate-500 font-normal">${a.actor}</span></div>
-                <div class="text-[11px] text-slate-600 truncate mt-0.5">${a.details}</div>
+                <div class="font-bold text-slate-900">${esc(a.action)} &bull; <span class="text-slate-500 font-normal">${esc(a.actor)}</span></div>
+                <div class="text-[11px] text-slate-600 truncate mt-0.5">${esc(a.details)}</div>
               </div>
             </div>
-            <div class="text-[10px] text-slate-400 font-medium shrink-0">${a.timestamp}</div>
+            <div class="text-[10px] text-slate-400 font-medium shrink-0">${esc(a.timestamp)}</div>
           </div>
         `).join('');
       }
@@ -2066,7 +2039,7 @@
         }
 
         return `
-          <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+          <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                onmouseenter="highlightMapProvince('${item.name}')"
                onmouseleave="resetMapProvince('${item.name}')"
                onclick="openProvinceHospitalsModal('${item.name}')">
@@ -2280,7 +2253,7 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': 'jqWzbUJkLQ0kpjAt4aRZonCrYCED8dEftLgU7buH',
+            'X-CSRF-TOKEN': 'DcTQvZhXaGe4yT9MtAyBEx85pCwe7gNkUScxszNn',
             'Accept': 'application/json'
           },
           body: JSON.stringify({ target, channels, message })
@@ -2314,10 +2287,12 @@
             if (recipients.length === 1 && validRecipients.length === 1) {
               window.open(validRecipients[0].wa_url, '_blank', 'noopener,noreferrer');
             }
-            showToast(`Riwayat follow-up dicatat & tautan WhatsApp Web/App siap untuk ${recipients.length} dokter (${data.target_label}).`, 'success');
+            const toastType = (emailChecked && data.email_configured === false) ? 'warning' : 'success';
+            showToast(data.message || `Riwayat follow-up dicatat & tautan WhatsApp Web/App siap untuk ${recipients.length} dokter (${data.target_label}).`, toastType);
           } else {
             closeFollowUpModal();
-            showToast(`Sukses: ${data.recipients_count} notifikasi berhasil dicatat (${data.target_label})!`, 'success');
+            const toastType = (emailChecked && data.email_configured === false) ? 'warning' : 'success';
+            showToast(data.message || `Sukses: ${data.recipients_count} notifikasi berhasil dicatat (${data.target_label}).`, toastType);
           }
         } else {
           showToast(data.message || 'Gagal mengirimkan notifikasi follow-up.', 'error');
@@ -2337,7 +2312,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'jqWzbUJkLQ0kpjAt4aRZonCrYCED8dEftLgU7buH'
+          'X-CSRF-TOKEN': 'DcTQvZhXaGe4yT9MtAyBEx85pCwe7gNkUScxszNn'
         },
         body: JSON.stringify({
           doctor_id: doctorId || null,
@@ -2465,10 +2440,10 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${insts.map(rs => `
-                  <div onclick="window.location.href='/doctors?institution=' + encodeURIComponent(${JSON.stringify(rs.name)}) + ${JSON.stringify(branchSuffix)}"
+                  <div role="button" tabindex="0" onclick="window.location.href='/doctors?institution=' + encodeURIComponent(${JSON.stringify(rs.name)}) + ${JSON.stringify(branchSuffix)}"
                     class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
                     <span class="font-bold text-slate-800 truncate">${escKpiHtml(rs.name)}</span>
-                    <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${rs.total} Dr (${rs.complete} Complete)</span>
+                    <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${rs.total} Dr (${rs.complete} Tuntas)</span>
                   </div>
                 `).join('')}
               </div>
@@ -2481,14 +2456,14 @@
                 <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Sebaran Semua Cabang POGI / Provinsi (${branches.length} Wilayah)</h4>
                 <span class="text-[10px] font-medium text-slate-400">Klik cabang untuk filter wilayah</span>
               </div>
-              <input type="text" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama provinsi atau cabang POGI..."
+              <input type="text" aria-label="Cari nama provinsi atau cabang POGI" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama provinsi atau cabang POGI..."
                 class="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
                 ${branches.map(b => `
-                  <div data-search="${escKpiHtml(b.name)}" onclick="${b.id ? `selectOrgScope(${JSON.stringify(b.id)})` : `window.location.href='/doctors'`}"
+                  <div role="button" tabindex="0" data-search="${escKpiHtml(b.name)}" onclick="${b.id ? `selectOrgScope(${JSON.stringify(b.id)})` : `window.location.href='/doctors'`}"
                     class="kpi-drill-row flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
                     <span class="font-bold text-slate-800 truncate">${escKpiHtml(b.name)}</span>
-                    <span class="text-[11px] font-bold ${b.total > 0 ? 'text-[#16b3ac]' : 'text-slate-400'} shrink-0">${b.total} Dr (${b.complete} Complete)</span>
+                    <span class="text-[11px] font-bold ${b.total > 0 ? 'text-[#16b3ac]' : 'text-slate-400'} shrink-0">${b.total} Dr (${b.complete} Tuntas)</span>
                   </div>
                 `).join('')}
               </div>
@@ -2497,7 +2472,7 @@
         );
 
         bodyEl.innerHTML = `
-          <div class="grid grid-cols-3 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/80 text-center">
               <div class="text-[10px] font-bold text-emerald-700 uppercase">Akun Aktif</div>
               <div class="text-xl font-black text-emerald-900 mt-0.5">${d.activeAccountsCount || 0}</div>
@@ -2587,27 +2562,44 @@
         iconEl.innerText = 'check_circle';
 
         const rowsHtml = list.length > 0 ? list.map(doc => `
-          <tr class="kpi-drill-row hover:bg-slate-50 cursor-pointer" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+          <tr role="button" tabindex="0" class="kpi-drill-row hover:bg-slate-50 cursor-pointer" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
             <td class="py-2.5 px-3">
               <div class="font-bold text-slate-900">${escKpiHtml(doc.name)}</div>
-              <div class="text-[10px] text-slate-400">${escKpiHtml(doc.branch)} &bull; Thn ke-${doc.cycleYear}</div>
+              <div class="text-[11px] text-slate-500">${escKpiHtml(doc.branch)} &bull; Thn ke-${doc.cycleYear}</div>
             </td>
             <td class="py-2.5 px-2 text-right font-mono">${doc.pemb}</td>
             <td class="py-2.5 px-2 text-right font-mono">${doc.pel}</td>
             <td class="py-2.5 px-2 text-right font-mono">${doc.peng}</td>
             <td class="py-2.5 px-3 text-right font-black text-emerald-700 font-mono">${doc.total} SKP</td>
           </tr>
-        `).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada dokter berstatus Complete pada scope ini.</td></tr>`;
+        `).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada dokter berstatus Tuntas pada scope ini.</td></tr>`;
+
+        const completeCardsHtml = list.length > 0 ? list.map(doc => `
+          <div role="button" tabindex="0" class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-emerald-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 text-xs truncate">${escKpiHtml(doc.name)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 truncate">${escKpiHtml(doc.branch)} &bull; Thn ke-${doc.cycleYear}</div>
+              </div>
+              <span class="shrink-0 font-mono text-xs font-black text-emerald-700">${doc.total} SKP</span>
+            </div>
+            <div class="text-[11px] text-slate-600 flex items-center justify-between pt-1.5 border-t border-slate-100">
+              <span>Pel ${doc.pel} &bull; Pemb ${doc.pemb} &bull; Peng ${doc.peng}</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Tuntas</span>
+            </div>
+          </div>
+        `).join('') : `<div class="p-6 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">Belum ada dokter berstatus Tuntas pada scope ini.</div>`;
 
         bodyEl.innerHTML = `
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
-            <strong>Kriteria Audit Complete:</strong> Status berubah menjadi <strong>COMPLETE</strong> hanya jika dokumen terverifikasi seluruhnya (<em>0 pending &amp; 0 missing</em>) dan ketiga ranah memenuhi komposisi baku Dokter Spesialis tanpa komposisi bebas.
+            <strong>Kriteria Audit Tuntas (Complete):</strong> Status berubah menjadi <strong>COMPLETE</strong> hanya jika dokumen terverifikasi seluruhnya (<em>0 pending &amp; 0 berkas belum lengkap</em>) dan ketiga ranah memenuhi komposisi baku Dokter Spesialis tanpa komposisi bebas.
           </div>
-          <input type="text" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama dokter atau cabang pada daftar Complete..."
+          <input type="text" aria-label="Cari nama dokter atau cabang pada daftar Tuntas" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama dokter atau cabang pada daftar Tuntas..."
             class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
-          <div class="rounded-xl border border-slate-200 overflow-x-auto">
+          <div class="sm:hidden space-y-2">${completeCardsHtml}</div>
+          <div class="hidden sm:block rounded-xl border border-slate-200 overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500 font-bold">
                 <tr>
                   <th class="py-2 px-3" scope="col">Dokter Sp.OG &amp; Cabang</th>
                   <th class="py-2 px-2 text-right" scope="col">Pemb.</th>
@@ -2634,7 +2626,7 @@
           const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
           const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
           return `
-            <tr class="kpi-drill-row hover:bg-slate-50 cursor-pointer" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+            <tr role="button" tabindex="0" class="kpi-drill-row hover:bg-slate-50 cursor-pointer" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
               <td class="py-2.5 px-3">
                 <div class="font-bold text-slate-900">${escKpiHtml(doc.name)}</div>
                 <div class="text-[10px] text-slate-400">${escKpiHtml(doc.branch)} &bull; <span class="${doc.cycleYear >= 4 ? 'text-amber-700 font-bold' : ''}">Thn ke-${doc.cycleYear}</span></div>
@@ -2645,13 +2637,13 @@
               </td>
             </tr>
           `;
-        }).join('') : `<tr><td colspan="3" class="py-8 text-center text-slate-400">Seluruh dokter pada scope ini sudah berstatus Complete!</td></tr>`;
+        }).join('') : `<tr><td colspan="3" class="py-8 text-center text-slate-400">Seluruh dokter pada scope ini sudah berstatus Tuntas!</td></tr>`;
 
         const cardsHtml = list.length ? list.map(doc => {
           const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
           const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
           return `
-            <div class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-teal-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+            <div role="button" tabindex="0" class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-teal-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="font-bold text-slate-900 text-xs">${escKpiHtml(doc.name)}</div>
@@ -3061,104 +3053,54 @@
       const panel = document.getElementById('provModalDetailPanel');
       const backdrop = document.getElementById('provModalDetailBackdrop');
       if (!panel) return;
-      if (backdrop) backdrop.classList.remove('hidden');
-
-      panel.classList.remove('hidden', 'rounded-3xl');
-      panel.classList.add(
-        'fixed', 'inset-x-0', 'bottom-0',
-        'max-h-[88dvh]', 'rounded-t-3xl', 'rounded-b-none',
-        'shadow-2xl', 'bg-white'
-      );
-      panel.style.position = 'fixed';
-      panel.style.left = '0';
-      panel.style.right = '0';
-      panel.style.bottom = '0';
-      panel.style.maxHeight = '50dvh';
-      panel.style.height = 'auto';
-      panel.style.display = 'flex';
-      panel.style.flexDirection = 'column';
-      panel.style.overflow = 'hidden';
-      panel.style.padding = '0';
-      panel.style.background = '#ffffff';
-      panel.style.borderRadius = '24px 24px 0 0';
-      panel.style.zIndex = '10000';
-      panel.style.transform = 'translateY(0)';
-      panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.2s ease';
 
       if (!panel.querySelector('#provModalDetailDrawerBody')) {
         const bodyWrap = document.createElement('div');
         bodyWrap.id = 'provModalDetailDrawerBody';
-        bodyWrap.style.cssText = 'flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px;';
-        bodyWrap.className = 'space-y-4';
+        bodyWrap.className = 'flex-1 min-h-0 overflow-y-auto p-4 space-y-4';
         while (panel.firstChild) {
           bodyWrap.appendChild(panel.firstChild);
         }
         panel.appendChild(bodyWrap);
       }
 
-      const bodyEl = panel.querySelector('#provModalDetailDrawerBody');
-      if (bodyEl) bodyEl.scrollTop = 0;
-
       if (!panel.querySelector('#provModalDetailDrawerHandle')) {
         const handle = document.createElement('div');
         handle.id = 'provModalDetailDrawerHandle';
-        handle.style.cssText = 'flex-shrink: 0; padding: 10px 16px; background: rgba(255,255,255,0.98); border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; z-index: 20; cursor: grab;';
-        handle.className = 'lg:hidden';
+        handle.className = 'pogi-drawer-header lg:hidden shrink-0 px-4 pb-3 pt-1 flex items-center justify-between gap-2.5 sticky top-0 z-20';
         handle.innerHTML = `
-          <div class="w-8"></div>
-          <div class="w-10 h-1.5 rounded-full bg-slate-300"></div>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">local_hospital</span>
+            </div>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm text-slate-900 leading-snug truncate">Detail Rumah Sakit</div>
+              <div class="text-[11px] text-slate-500 truncate">Daftar dokter binaan di faskes terpilih</div>
+            </div>
+          </div>
           <button type="button" onclick="closeProvinceHospitalDetailDrawer()" aria-label="Tutup detail rumah sakit"
-            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
-            <span class="material-symbols-outlined text-base">close</span>
+            class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
           </button>
         `;
         panel.prepend(handle);
       }
 
-      if (!panel.dataset.drawerSwipeBound) {
-        panel.dataset.drawerSwipeBound = '1';
-        let startY = 0;
-        let currentY = 0;
-        let dragging = false;
+      if (!panel.querySelector('#provModalDetailDrawerFooter')) {
+        const foot = document.createElement('div');
+        foot.id = 'provModalDetailDrawerFooter';
+        foot.className = 'lg:hidden pogi-drawer-action-bar shrink-0 sticky bottom-0 z-20';
+        foot.innerHTML = `<button type="button" onclick="closeProvinceHospitalDetailDrawer()" class="text-slate-700 font-bold text-xs cursor-pointer">Tutup</button>`;
+        panel.appendChild(foot);
+      }
 
-        panel.addEventListener('touchstart', (e) => {
-          if (window.innerWidth >= 1024) return;
-          const bodyEl = panel.querySelector('#provModalDetailDrawerBody');
-          const scrollTop = bodyEl ? bodyEl.scrollTop : panel.scrollTop;
-          if (scrollTop > 2 && !e.target.closest('#provModalDetailDrawerHandle')) return;
-          startY = e.touches[0].clientY;
-          currentY = startY;
-          dragging = true;
-          panel.style.transition = 'none';
-        }, { passive: true });
-
-        panel.addEventListener('touchmove', (e) => {
-          if (!dragging) return;
-          currentY = e.touches[0].clientY;
-          const dy = currentY - startY;
-          if (dy > 0) {
-            panel.style.transform = `translateY(${dy}px)`;
-          } else if (dy < -30) {
-            panel.style.maxHeight = '100dvh';
-            panel.style.borderRadius = '0';
-          }
-        }, { passive: true });
-
-        panel.addEventListener('touchend', () => {
-          if (!dragging) return;
-          dragging = false;
-          const dy = currentY - startY;
-          panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.2s ease';
-          const remainingHeight = panel.offsetHeight - dy;
-          if (dy > 0 && remainingHeight < window.innerHeight * 0.10) {
-            closeProvinceHospitalDetailDrawer();
-          } else if (dy > 60 && panel.style.maxHeight === '100dvh') {
-            panel.style.maxHeight = '50dvh';
-            panel.style.borderRadius = '24px 24px 0 0';
-            panel.style.transform = 'translateY(0)';
-          } else {
-            panel.style.transform = 'translateY(0)';
-          }
+      if (window.PogiDrawer) {
+        window.PogiDrawer.openResponsiveDrawer(panel, backdrop, {
+          breakpoint: 1024,
+          zIndexBackdrop: 10000,
+          zIndexDrawer: 10001,
+          bodySelector: '#provModalDetailDrawerBody',
+          onClose: closeProvinceHospitalDetailDrawer
         });
       }
     }
@@ -3166,35 +3108,15 @@
     function closeProvinceHospitalDetailDrawer() {
       const panel = document.getElementById('provModalDetailPanel');
       const backdrop = document.getElementById('provModalDetailBackdrop');
-      if (backdrop) backdrop.classList.add('hidden');
-      if (!panel) return;
-      panel.style.position = '';
-      panel.style.left = '';
-      panel.style.right = '';
-      panel.style.bottom = '';
-      panel.style.maxHeight = '';
-      panel.style.height = '';
-      panel.style.display = '';
-      panel.style.flexDirection = '';
-      panel.style.overflow = '';
-      panel.style.padding = '';
-      panel.style.background = '';
-      panel.style.borderRadius = '';
-      panel.style.zIndex = '';
-      panel.style.transform = '';
-      panel.style.transition = '';
-      panel.classList.add('hidden', 'rounded-3xl');
-      panel.classList.remove(
-        'fixed', 'inset-x-0', 'bottom-0',
-        'max-h-[88dvh]', 'rounded-t-3xl', 'rounded-b-none',
-        'shadow-2xl', 'bg-white'
-      );
+      if (window.PogiDrawer) {
+        window.PogiDrawer.closeResponsiveDrawer(panel, backdrop);
+      }
     }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         const panel = document.getElementById('provModalDetailPanel');
-        if (window.innerWidth < 1024 && panel && panel.classList.contains('fixed')) {
+        if (window.innerWidth < 1024 && panel && panel.classList.contains('pogi-drawer-active')) {
           closeProvinceHospitalDetailDrawer();
           return;
         }

@@ -18,6 +18,7 @@ class DoctorSkpPeriod extends Model
         'id',
         'doctor_id',
         'cycle_number',
+        'regulation_tier_code',
         'start_date',
         'end_date',
         'target_total_credits',

@@ -1,6 +1,6 @@
 # Dashboard Nasional & Shared Layout Chrome
 
-Owns: `pogi-backend/resources/views/dashboard.blade.php`, `pogi-backend/resources/views/layouts/**`, `pogi-backend/resources/views/components/modal.blade.php`, `pogi-backend/app/Http/Controllers/DashboardController.php`, `pogi-backend/app/Providers/AppServiceProvider.php`, `pogi-backend/public/css/**`, `pogi-backend/public/js/**`
+Owns: `pogi-backend/resources/views/dashboard.blade.php`, `pogi-backend/resources/views/emails/skp-followup-reminder.blade.php`, `pogi-backend/resources/views/layouts/**`, `pogi-backend/resources/views/components/modal.blade.php`, `pogi-backend/resources/views/components/drawer-bottom.blade.php`, `pogi-backend/app/Http/Controllers/DashboardController.php`, `pogi-backend/app/Mail/SkpFollowUpReminderMail.php`, `pogi-backend/app/Providers/AppServiceProvider.php`, `pogi-backend/public/css/**`, `pogi-backend/public/js/**`
 Preconditions: signed in as `SUPER_ADMIN`, `ADMIN_PUSAT`, `ADMIN_POGI`, or `ADMIN_CABANG`
 
 ## Reach
@@ -19,3 +19,8 @@ Preconditions: signed in as `SUPER_ADMIN`, `ADMIN_PUSAT`, `ADMIN_POGI`, or `ADMI
 - Method: cli
 - Drive: `cd pogi-backend && php artisan test --filter=UiAccessibilityAndHeaderScopeTest`
 - Expect: `ADMIN_CABANG` sees only own branch count and `#main-content` skip link
+
+### dashboard-followup-channels: verify WA & queued Email follow-up channel dispatch
+- Method: cli
+- Drive: `cd pogi-backend && php artisan test --filter=Prioritas3OperationalIntegrationTest`
+- Expect: Unconfigured SMTP reports `SKIPPED_UNCONFIGURED`, configured SMTP queues `SkpFollowUpReminderMail`, and missing WA numbers are skipped

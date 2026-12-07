@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Application\UseCases\Doctor\GetDashboardSummaryUseCase;
 use App\Domain\Entities\SystemRole;
+use App\Mail\SkpFollowUpReminderMail;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -22,13 +24,16 @@ class DashboardController extends Controller
         $user = $request->user();
         $branchId = null;
 
-        // Multi-tenant automatic branch scoping for Admin Cabang & PIC scoping for Admin POGI
-        $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+        // Multi-tenant automatic scoping via RBAC scope_type (NATIONAL, BRANCH, PIC, SELF)
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $scope = $scopeService->resolveScope($user);
         $picUserId = null;
-        if ($roleStr === 'ADMIN_CABANG') {
-            $branchId = $user->branch_id ?: '__unassigned_branch__';
-        } elseif ($roleStr === 'ADMIN_POGI') {
-            $picUserId = $user->id;
+        if ($scope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+            $branchId = $user?->branch_id ?: '__unassigned_branch__';
+        } elseif ($scope === \App\Domain\Services\AccessScopeService::SCOPE_PIC) {
+            $picUserId = $user?->id;
+        } elseif ($scope === \App\Domain\Services\AccessScopeService::SCOPE_SELF) {
+            $branchId = '__self_isolated__';
         } elseif (\App\Support\Rbac::can('btn.dashboard.switch_scope', $user)) {
             if ($request->filled('branch')) {
                 $branchId = (string) $request->query('branch');
@@ -96,9 +101,10 @@ class DashboardController extends Controller
         }
 
         $user = $request->user();
-        $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $userScope = $scopeService->resolveScope($user);
 
-        if ($roleStr === 'ADMIN_CABANG') {
+        if ($userScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
             $userBranchProvId = $user?->branch_id
                 ? DB::table('pogi_branches')->where('id', $user->branch_id)->value('province_id')
                 : null;
@@ -109,13 +115,13 @@ class DashboardController extends Controller
 
         $branchRow = DB::table('pogi_branches')
             ->where('province_id', $matchedProvince->id)
-            ->when($roleStr === 'ADMIN_CABANG', fn($q) => $q->where('id', $user->branch_id))
+            ->when($userScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH, fn($q) => $q->where('id', $user->branch_id))
             ->orderBy('branch_name')
             ->first(['id', 'branch_name', 'branch_code']);
 
         $institutionsQuery = DB::table('institutions')
             ->where('province_id', $matchedProvince->id)
-            ->when($roleStr === 'ADMIN_CABANG', fn($q) => $q->where('branch_id', $user->branch_id))
+            ->when($userScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH, fn($q) => $q->where('branch_id', $user->branch_id))
             ->orderBy('name');
         $institutions = $institutionsQuery->get([
             'id', 'name', 'code', 'institution_type', 'hospital_class', 'city', 'address', 'branch_id'
@@ -130,15 +136,7 @@ class DashboardController extends Controller
             ->whereNull('d.deleted_at')
             ->where('d.province_id', $matchedProvince->id);
 
-        if ($roleStr === 'ADMIN_POGI') {
-            $doctorsQuery->where('d.assigned_pic_id', $user->id);
-        } elseif ($roleStr === 'ADMIN_CABANG') {
-            if (empty($user->branch_id)) {
-                $doctorsQuery->whereRaw('1 = 0');
-            } else {
-                $doctorsQuery->where('d.branch_id', $user->branch_id);
-            }
-        }
+        $scopeService->applyDoctorQueryScope($doctorsQuery, $user, 'd');
 
         $doctors = $doctorsQuery->orderBy('d.full_name')->get([
             'd.id',
@@ -348,17 +346,8 @@ class DashboardController extends Controller
             ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
             ->whereNull('doctors.deleted_at');
 
-        // Admin POGI hanya mengirim blast ke dokter binaan PIC-nya sendiri; Admin Cabang terbatas cabangnya
-        $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
-        if ($roleStr === 'ADMIN_POGI') {
-            $query->where('doctors.assigned_pic_id', $user->id);
-        } elseif ($roleStr === 'ADMIN_CABANG') {
-            if (empty($user->branch_id)) {
-                $query->whereRaw('1 = 0');
-            } else {
-                $query->where('doctors.branch_id', $user->branch_id);
-            }
-        }
+        // Gunakan AccessScopeService untuk isolasi konsisten antar-peran
+        app(\App\Domain\Services\AccessScopeService::class)->applyDoctorQueryScope($query, $user, 'doctors');
 
         $targetLabel = 'Semua Dokter Incomplete';
 
@@ -430,10 +419,18 @@ class DashboardController extends Controller
             'created_at' => Carbon::now(),
         ]);
 
-        // 2. Masukkan ke wa_message_queue riil & siapkan tautan langsung wa.me
+        // 2. Masukkan ke wa_message_queue riil (hanya bila kanal WhatsApp & nomor valid) dan antrekan Email riil bila SMTP aktif
         $now = Carbon::now();
+        $wantsWa = in_array('whatsapp', $channels, true);
+        $wantsEmail = in_array('email', $channels, true);
+        $mailDriver = (string) config('mail.default', 'log');
+        $emailConfigured = !in_array($mailDriver, ['log', 'array', '', null], true)
+            && ($mailDriver !== 'smtp' || !empty(config('mail.mailers.smtp.host')));
+
         $queueRows = [];
         $recipientList = [];
+        $emailQueuedCount = 0;
+
         foreach ($targetDoctors as $doc) {
             $personalMsg = str_replace(
                 ['[Nama Dokter]', '[Provinsi]', '[Cabang]'],
@@ -450,36 +447,94 @@ class DashboardController extends Controller
                     $waDigits = '62' . $waDigits;
                 }
             }
-            $waUrl = $waDigits !== ''
+            $waUrl = ($wantsWa && $waDigits !== '' && strlen($waDigits) >= 9)
                 ? ('https://wa.me/' . $waDigits . '?text=' . rawurlencode($personalMsg))
                 : null;
+
+            $recipientEmail = trim((string) ($doc->email ?? ''));
+            $emailSentToDoc = false;
+            if ($wantsEmail && $emailConfigured && $recipientEmail !== '' && filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
+                Mail::to($recipientEmail)->queue(new SkpFollowUpReminderMail(
+                    doctorName: (string) $doc->full_name,
+                    branchName: (string) ($doc->branch_name ?? ($doc->province_name ?? '-')),
+                    messageBody: $personalMsg,
+                    targetLabel: $targetLabel
+                ));
+                $emailQueuedCount++;
+                $emailSentToDoc = true;
+            }
 
             $recipientList[] = [
                 'id' => $doc->id,
                 'name' => $doc->full_name,
                 'phone' => $rawPhone !== '' ? $rawPhone : null,
+                'email' => $recipientEmail !== '' ? $recipientEmail : null,
+                'email_queued' => $emailSentToDoc,
                 'branch' => $doc->branch_name ?? ($doc->province_name ?? '-'),
                 'wa_url' => $waUrl,
             ];
 
-            $queueRows[] = [
-                'id' => (string) Str::uuid(),
-                'campaign_id' => $campaignId,
-                'doctor_id' => $doc->id,
-                'recipient_phone' => $waDigits !== '' ? ('+' . $waDigits) : '',
-                'recipient_name' => $doc->full_name,
-                'message_body' => $personalMsg,
-                'status' => 'QUEUED',
-                'retry_count' => 0,
-                'jitter_ms' => rand(2500, 6000),
-                'scheduled_at' => $now,
-                'created_at' => $now,
-            ];
+            if ($wantsWa && $waDigits !== '' && strlen($waDigits) >= 9) {
+                $queueRows[] = [
+                    'id' => (string) Str::uuid(),
+                    'campaign_id' => $campaignId,
+                    'doctor_id' => $doc->id,
+                    'recipient_phone' => '+' . $waDigits,
+                    'recipient_name' => $doc->full_name,
+                    'message_body' => $personalMsg,
+                    'status' => 'QUEUED',
+                    'retry_count' => 0,
+                    'jitter_ms' => rand(2500, 6000),
+                    'scheduled_at' => $now,
+                    'created_at' => $now,
+                ];
+            }
         }
 
         if (!empty($queueRows)) {
             foreach (array_chunk($queueRows, 50) as $chunk) {
                 DB::table('wa_message_queue')->insert($chunk);
+            }
+        }
+
+        // L-2 Hybrid Smart Dispatch: target kecil (<= 5 email) langsung dikirim sebelum respons kembali agar tidak menunggu cron harian
+        $mailDrainedImmediately = false;
+        if ($emailQueuedCount > 0 && $emailQueuedCount <= 5
+            && config('queue.default', 'database') !== 'sync'
+            && !(Mail::getFacadeRoot() instanceof \Illuminate\Support\Testing\Fakes\MailFake)) {
+            try {
+                \Illuminate\Support\Facades\Artisan::call('queue:work', [
+                    '--stop-when-empty' => true,
+                    '--max-time' => 10,
+                    '--tries' => 3,
+                ]);
+                $mailDrainedImmediately = true;
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        $emailStatus = match (true) {
+            !$wantsEmail => 'NOT_REQUESTED',
+            !$emailConfigured => 'SKIPPED_UNCONFIGURED',
+            $emailQueuedCount === 0 => 'NO_VALID_RECIPIENT_EMAIL',
+            $mailDrainedImmediately => 'SENT',
+            default => 'QUEUED',
+        };
+
+        $summaryParts = ["{$totalRecipients} dokter target dicatat ({$targetLabel})"];
+        if ($wantsWa) {
+            $summaryParts[] = count($queueRows) > 0
+                ? count($queueRows) . ' antrean/tautan WhatsApp siap dibuka'
+                : 'tidak ada nomor WhatsApp valid untuk diantrekan';
+        }
+        if ($wantsEmail) {
+            if (!$emailConfigured) {
+                $summaryParts[] = 'kanal Email dilewati karena SMTP belum dikonfigurasi pada server';
+            } elseif ($emailQueuedCount > 0) {
+                $summaryParts[] = "{$emailQueuedCount} email masuk antrean kirim";
+            } else {
+                $summaryParts[] = 'tidak ada alamat email dokter valid';
             }
         }
 
@@ -494,6 +549,10 @@ class DashboardController extends Controller
                 'target' => $targetLabel,
                 'recipients' => $totalRecipients,
                 'channels' => $channels,
+                'wa_queued_count' => count($queueRows),
+                'email_configured' => $emailConfigured,
+                'email_queued_count' => $emailQueuedCount,
+                'email_status' => $emailStatus,
             ]),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
@@ -504,9 +563,13 @@ class DashboardController extends Controller
             'success' => true,
             'campaign_id' => $campaignId,
             'recipients_count' => $totalRecipients,
+            'wa_queued_count' => count($queueRows),
+            'email_configured' => $emailConfigured,
+            'email_queued_count' => $emailQueuedCount,
+            'email_status' => $emailStatus,
             'target_label' => $targetLabel,
             'recipients' => $recipientList,
-            'message' => "Pengingat berhasil dicatat untuk {$totalRecipients} dokter dan siap dibuka di WhatsApp Web/App.",
+            'message' => implode('; ', $summaryParts) . '.',
         ]);
     }
 }

@@ -247,6 +247,22 @@ class DoctorLiveSyncTest extends TestCase
             'updated_at' => now(),
         ]);
 
+        // Sertakan berkas bukti fisik agar lolos guard verifikasi berkas
+        DB::table('doctor_documents')->insert([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'doctor_id' => $doctor->id,
+            'skp_entry_id' => $entryId,
+            'document_type' => 'SERTIFIKAT_PEMBELAJARAN',
+            'file_name' => 'Sertifikat Simposium Obgyn Live Test.pdf',
+            'google_drive_url' => 'https://drive.google.com/file/d/live-test-cert/view',
+            'mime_type' => 'application/pdf',
+            'storage_bucket' => 'google-drive',
+            'sha256_checksum' => hash('sha256', 'https://drive.google.com/file/d/live-test-cert/view'),
+            'is_verified' => false,
+            'uploaded_by_user_id' => $admin->id,
+            'created_at' => now(),
+        ]);
+
         $response = $this->actingAs($admin)->postJson("/doctors/{$doctor->id}/verify-credits");
 
         $response->assertStatus(200);

@@ -3,7 +3,7 @@
 @section('title', 'POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI')
 @section('styles')
   <style>
-    #workspaceLeftColumn {
+    #workspaceLeftColumn:not(.hidden) {
       display: flex;
       flex-direction: column;
     }
@@ -322,11 +322,25 @@
         <div id="workspacePagination" class="px-4 py-2.5 border-t border-slate-200/65 text-xs shrink-0"></div>
       </div>
 
-      <!-- RIGHT COLUMN: ACTIVE DOCTOR MASTER-DETAIL CANVAS -->
-      <div id="workspaceDetailPane" class="lg:col-span-8 flex flex-col">
+      {{-- RIGHT COLUMN: ACTIVE DOCTOR MASTER-DETAIL CANVAS (Memakai Komponen Reusable drawer-bottom) --}}
+      <x-drawer-bottom
+        id="workspaceDetailPane"
+        mode="responsive"
+        backdrop-id="workspaceDetailBackdrop"
+        header-id="mobileWorkspaceBackBar"
+        body-id="workspaceDrawerBody"
+        footer-id="mobileWorkspaceFooter"
+        panel-class="lg:col-span-8 lg:flex flex-col"
+        body-class="space-y-3"
+        title="Detail Anggota"
+        subtitle="Pendampingan & kelengkapan 160 SKP"
+        icon="clinical_notes"
+        close-action="closeMobileWorkspaceDetail()"
+        close-aria-label="Tutup detail anggota"
+      >
 
         <!-- Empty State (shown if 0 matches) -->
-        <div id="workspaceEmptyState" class="hidden neu-surface rounded-3xl p-10 text-center space-y-3 flex-1 flex flex-col items-center justify-center">
+        <div id="workspaceEmptyState" class="hidden neu-surface rounded-3xl p-10 text-center space-y-3 lg:flex-1 flex flex-col items-center justify-center">
           <div class=" w-12 h-12 rounded-2xl text-slate-400 mx-auto flex items-center justify-center">
             <span class="material-symbols-outlined text-2xl">person_search</span>
           </div>
@@ -336,7 +350,7 @@
         </div>
 
         <!-- Active Canvas -->
-        <div id="workspaceActiveContent" class="neu-surface rounded-3xl overflow-hidden flex-1 flex flex-col">
+        <div id="workspaceActiveContent" class="neu-surface rounded-2xl lg:rounded-3xl lg:overflow-hidden lg:flex-1 flex flex-col">
 
           <!-- COMPACT DOCTOR HEADER + 4-STEP WORKFLOW & NEXT ACTION GUIDE -->
           <div class="p-4 sm:p-6 space-y-4 flex-1">
@@ -585,7 +599,7 @@
                 <div id="wsStep4SipWizardBar" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]"></div>
 
                 <!-- STR/SIP/PIC Summary -->
-                <div class="ws-soft-well p-3.5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
+                <div class="ws-soft-well p-3.5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-[11px]">
                   <div>
                     <span class="text-[10px] text-slate-500 block">Nomor SIP Saat Ini</span>
                     <span id="wsCardSip" class="font-mono font-bold text-slate-900">-</span>
@@ -640,7 +654,7 @@
 
           </div>
         </div>
-      </div>
+      </x-drawer-bottom>
     </div>
 
     <!-- ========================================================================= -->
@@ -651,15 +665,15 @@
         <table class="w-full text-left text-xs whitespace-nowrap">
           <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
             <tr>
-              <th class="py-3 px-4" scope="col">Name</th>
+              <th class="py-3 px-4" scope="col">Nama Dokter</th>
               <th class="py-3 px-4" scope="col">SKP</th>
-              <th class="py-3 px-4" scope="col">Pending</th>
+              <th class="py-3 px-4" scope="col">Menunggu Verifikasi</th>
               <th class="py-3 px-4 text-center" scope="col">Tahun Berjalan</th>
               <th class="py-3 px-4" scope="col">Pengabdian</th>
               <th class="py-3 px-4" scope="col">Pelayanan</th>
               <th class="py-3 px-4" scope="col">Pembelajaran</th>
               <th class="py-3 px-4 text-center" scope="col">Status</th>
-              <th class="py-3 px-4" scope="col">Last Activity</th>
+              <th class="py-3 px-4" scope="col">Aktivitas Terakhir</th>
               <th class="py-3 px-4 text-center" scope="col">Aksi</th>
             </tr>
           </thead>
@@ -723,7 +737,7 @@
     <div class="space-y-4">
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-2xs space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <label class="font-extrabold text-slate-800 text-xs">1. Sasaran Penerima Pengingat</label>
+          <label for="waBlastTargetSelect" class="font-extrabold text-slate-800 text-xs">1. Sasaran Penerima Pengingat</label>
           <span id="waBlastRecipientBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[#16b3ac] font-black text-[11px] shadow-2xs">
             {{ $metrics['incomplete'] ?? 0 }} Anggota Belum Terpenuhi
           </span>
@@ -735,7 +749,7 @@
       </div>
 
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-2xs space-y-2.5">
-        <label class="font-extrabold text-slate-800 text-xs block">2. Saluran Pengiriman</label>
+        <span class="font-extrabold text-slate-800 text-xs block">2. Saluran Pengiriman</span>
         <div class="flex flex-wrap gap-4">
           <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
             <input type="checkbox" id="waBlastChWhatsapp" checked class="w-4 h-4 rounded text-[#16b3ac] border-slate-300 focus:ring-[#16b3ac]" />
@@ -749,7 +763,7 @@
       </div>
 
       <div class="space-y-2">
-        <label class="font-extrabold text-slate-800 text-xs block">3. Susunan Pesan Pengingat</label>
+        <label for="waBlastMessageInput" class="font-extrabold text-slate-800 text-xs block">3. Susunan Pesan Pengingat</label>
         <textarea id="waBlastMessageInput" rows="4" class="w-full p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 leading-relaxed shadow-2xs transition hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">Dengan hormat [Nama Dokter] (Cabang [Cabang] - [Provinsi]), kami sampaikan pengingat agar segera melengkapi bukti kegiatan SKP (tautan Google Drive) pada portal PP POGI sebelum batas pelaporan akhir bulan.</textarea>
       </div>
     </div>
@@ -789,13 +803,13 @@
       </div>
 
       <div>
-        <label class="block font-bold text-slate-700 mb-1">Nama Kegiatan / Berkas Sertifikat (PDF)</label>
+        <label for="quickUploadFilename" class="block font-bold text-slate-700 mb-1">Nama Kegiatan / Berkas Sertifikat (PDF)</label>
         <input id="quickUploadFilename" type="text" required placeholder="Contoh: Sertifikat_Workshop_USG_2026.pdf" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Ranah KMK 1111/2026</label>
+          <label for="quickUploadCategory" class="block font-bold text-slate-700 mb-1">Ranah KMK 1111/2026</label>
           <select id="quickUploadCategory" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
             <option value="Pembelajaran">1. Pembelajaran (20–40%)</option>
             <option value="Pelayanan">2. Pelayanan (60–80%)</option>
@@ -803,13 +817,13 @@
           </select>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Jumlah Kredit SKP</label>
+          <label for="quickUploadSkpValue" class="block font-bold text-slate-700 mb-1">Jumlah Kredit SKP</label>
           <input id="quickUploadSkpValue" type="number" step="0.5" min="0" value="3.0" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
         </div>
       </div>
 
       <div>
-        <label class="block font-bold text-slate-700 mb-1">Tautan Google Drive Bukti Fisik <span class="text-rose-600">*</span></label>
+        <label for="quickUploadDriveUrl" class="block font-bold text-slate-700 mb-1">Tautan Google Drive Bukti Fisik <span class="text-rose-600">*</span></label>
         <input id="quickUploadDriveUrl" type="url" required placeholder="https://drive.google.com/file/d/..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
       </div>
 
@@ -1115,84 +1129,25 @@
   <script src="/js/kemenkes_consent_pdf.js"></script>
   <script>
     function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return window.pogiEscapeHtml(str);
     }
 
-    // MedCred Standard Pagination Component
-    function renderMedCredPaginationControls({ containerId, currentPage, totalPages, totalItems, startIdx, endIdx, itemLabel, onPageChangeFn, onLimitChangeFn, currentLimit, limits = [10, 25, 50] }) {
-      const el = document.getElementById(containerId);
-      if (!el) return;
-
-      if (totalItems === 0) {
-        el.innerHTML = '<div class="text-slate-400 text-xs py-1 text-center w-full">Tidak ada data untuk ditampilkan</div>';
-        return;
-      }
-
-      let btnsHtml = '';
-      const isFirst = currentPage <= 1;
-      btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage - 1})" ${isFirst ? 'disabled class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-          <span class="material-symbols-outlined text-sm">chevron_left</span>
-          <span class="hidden sm:inline">Prev</span>
-        </button>
-      `;
-
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-      const maxButtons = isMobile ? 3 : 4;
-      let startP = Math.max(1, currentPage - Math.floor(maxButtons / 2));
-      let endP = Math.min(totalPages, startP + maxButtons - 1);
-      if (endP - startP < maxButtons - 1) {
-        startP = Math.max(1, endP - maxButtons + 1);
-      }
-
-      for (let p = startP; p <= endP; p++) {
-        const isActive = (p === currentPage);
-        btnsHtml += `
-          <button type="button" onclick="${onPageChangeFn}(${p})" class="w-7 h-7 rounded-lg text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
-            ${p}
-          </button>
-        `;
-      }
-
-      const isLast = currentPage >= totalPages;
-      btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage + 1})" ${isLast ? 'disabled class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-          <span class="hidden sm:inline">Next</span>
-          <span class="material-symbols-outlined text-sm">chevron_right</span>
-        </button>
-      `;
-
-      let limitSelectorHtml = '';
-      if (onLimitChangeFn && limits && limits.length > 0) {
-        limitSelectorHtml = `
-          <div class="flex items-center gap-1 shrink-0">
-            <select onchange="${onLimitChangeFn}(this.value)" style="min-height: 0 !important; height: 28px !important; padding: 0 8px !important; font-size: 11px !important;" class="border border-slate-200 rounded-lg bg-white text-slate-700 text-[11px] font-bold focus:outline-none">
-              ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${l}/hal</option>`).join('')}
-            </select>
-          </div>
-        `;
-      }
-
-      el.innerHTML = `
-        <div class="flex items-center justify-between gap-2 flex-wrap w-full">
-          <div class="text-[11px] text-slate-500">
-            <strong class="text-slate-900">${startIdx}–${endIdx}</strong> / <strong class="text-slate-900">${totalItems}</strong> ${itemLabel}
-          </div>
-          <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5">
-            ${limitSelectorHtml}
-            <div class="flex items-center gap-1.5">
-              ${btnsHtml}
-            </div>
-          </div>
-        </div>
-      `;
+    // Delegated Shared Pagination Component
+    function renderMedCredPaginationControls(opts) {
+      return window.pogiRenderPagination({ ...opts, compact: true });
     }
 
+    @php
+      $defaultServerPagination = $serverPagination ?? [
+        'enabled' => false,
+        'total' => count($doctors ?? []),
+        'loaded' => count($doctors ?? []),
+        'per_page' => 50,
+        'api_url' => route('api.doctors.index'),
+      ];
+    @endphp
     const LIVE_DATABASE_DOCTORS = @json($doctors ?? []);
+    const POGI_SERVER_PAGINATION = @json($defaultServerPagination);
     const LIVE_SERVER_PROVINCES = @json($provinces ?? []);
     const LIVE_SERVER_INSTITUTIONS = @json($institutions ?? []);
     const ACTIVE_REGULATION_SETTINGS = @json($regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings());
@@ -1205,7 +1160,50 @@
     let activeDoctorId = null;
     let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
     let workspaceMode = @json($defaultDoctorsView);
+    let mobileWorkspaceDetailOpen = false;
     const workspaceCache = {};
+
+    function syncMobileWorkspaceColumns() {
+      const leftCol = document.getElementById('workspaceLeftColumn');
+      const rightCol = document.getElementById('workspaceDetailPane');
+      const backdrop = document.getElementById('workspaceDetailBackdrop');
+      if (!leftCol || !rightCol) return;
+
+      leftCol.classList.remove('hidden');
+      leftCol.classList.add('flex');
+
+      if (window.innerWidth >= 1024) {
+        if (window.PogiDrawer) {
+          window.PogiDrawer.closeResponsiveDrawer(rightCol, backdrop);
+        }
+        rightCol.classList.remove('hidden');
+        rightCol.classList.add('flex');
+        return;
+      }
+
+      if (mobileWorkspaceDetailOpen && workspaceMode === 'workspace') {
+        if (window.PogiDrawer) {
+          window.PogiDrawer.openResponsiveDrawer(rightCol, backdrop, {
+            breakpoint: 1024,
+            zIndexBackdrop: 9980,
+            zIndexDrawer: 9985,
+            bodySelector: '#workspaceDrawerBody',
+            onClose: closeMobileWorkspaceDetail
+          });
+        }
+      } else {
+        if (window.PogiDrawer) {
+          window.PogiDrawer.closeResponsiveDrawer(rightCol, backdrop);
+        }
+        rightCol.classList.remove('flex');
+      }
+    }
+
+    function closeMobileWorkspaceDetail() {
+      mobileWorkspaceDetailOpen = false;
+      syncMobileWorkspaceColumns();
+      renderWorkspaceListOnly();
+    }
 
     let doctorPagination = { page: 1, limit: 10, total: LIVE_DATABASE_DOCTORS.length || 0 };
     let currentFilteredDoctors = null;
@@ -1272,9 +1270,23 @@
 
       initDoctorSelect2();
       applyDoctorFilters();
+      syncMobileWorkspaceColumns();
+      window.addEventListener('resize', syncMobileWorkspaceColumns);
 
-      // Navigasi keyboard ↑ / ↓ di daftar antrean dokter
+      // Navigasi keyboard ↑ / ↓ di daftar antrean dokter & Escape tutup drawer-bottom mobile
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && window.innerWidth < 1024 && mobileWorkspaceDetailOpen) {
+          const hasHigherOverlay = Boolean(
+            document.querySelector('.pogi-modal-overlay:not(.hidden)')
+            || (document.getElementById('wsDocPreviewModal') && !document.getElementById('wsDocPreviewModal').classList.contains('hidden'))
+            || (document.getElementById('wsConsentPdfPreviewModal') && !document.getElementById('wsConsentPdfPreviewModal').classList.contains('hidden'))
+            || (document.getElementById('doctorQuickActionModal') && !document.getElementById('doctorQuickActionModal').classList.contains('hidden'))
+          );
+          if (!hasHigherOverlay) {
+            closeMobileWorkspaceDetail();
+            return;
+          }
+        }
         if (workspaceMode !== 'workspace') return;
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -1378,6 +1390,12 @@
           ? 'px-3 py-1.5 rounded-lg bg-[#16b3ac] text-white shadow-2xs transition inline-flex items-center gap-1 cursor-pointer'
           : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1 cursor-pointer';
       }
+
+      mobileWorkspaceDetailOpen = false;
+      syncMobileWorkspaceColumns();
+      if (workspaceMode === 'workspace' && typeof renderWorkspaceListOnly === 'function') {
+        renderWorkspaceListOnly();
+      }
     }
 
     function populateInstitutionFilter(doctors) {
@@ -1417,6 +1435,10 @@
     }
 
     function changeDoctorPage(p) {
+      if (POGI_SERVER_PAGINATION && POGI_SERVER_PAGINATION.enabled) {
+        fetchServerDoctorPage(p);
+        return;
+      }
       const list = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
       const totalPages = Math.max(1, Math.ceil(list.length / doctorPagination.limit));
       if (p < 1) p = 1;
@@ -1428,6 +1450,10 @@
     function setDoctorPageLimit(limit) {
       doctorPagination.limit = parseInt(limit, 10) || 10;
       doctorPagination.page = 1;
+      if (POGI_SERVER_PAGINATION && POGI_SERVER_PAGINATION.enabled) {
+        fetchServerDoctorPage(1);
+        return;
+      }
       renderDoctorTable(currentFilteredDoctors, false);
     }
 
@@ -1463,8 +1489,9 @@
       const tgtPemb = Number(d.targetPembelajaranCredits || reg.target_pembelajaran_credits || 32.0);
       const pct = target > 0 ? Math.min(100, Math.round((achieved / target) * 100)) : 0;
 
-      const currentYear = Math.min(5, Math.max(1, Number(d.currentYear || 1)));
-      const yearRatio = currentYear / 5;
+      const cycleYears = Math.max(1, Number(reg.cycle_years || 5));
+      const currentYear = Math.min(cycleYears, Math.max(1, Number(d.currentYear || 1)));
+      const yearRatio = currentYear / cycleYears;
       const yearTarget = Math.round(target * yearRatio * 10) / 10;
       const yearPct = yearTarget > 0 ? Math.min(100, Math.round((achieved / yearTarget) * 100)) : 0;
       const isYearComplete = isComp || (achieved + 0.0001 >= yearTarget);
@@ -1490,10 +1517,50 @@
     let workspaceVisibleCount = WORKSPACE_BATCH_SIZE;
     let workspaceScrollObserver = null;
     let workspaceLazyLock = false;
+    let serverPageLoaded = 1;
+    let serverPageExhausted = !Boolean(POGI_SERVER_PAGINATION && POGI_SERVER_PAGINATION.enabled);
+
+    async function fetchMoreDoctorsFromServer() {
+      if (!POGI_SERVER_PAGINATION || !POGI_SERVER_PAGINATION.enabled || serverPageExhausted) return false;
+      try {
+        const nextPage = Math.ceil(LIVE_DATABASE_DOCTORS.length / (POGI_SERVER_PAGINATION.per_page || 50)) + 1;
+        if (nextPage <= serverPageLoaded) return false;
+        const url = `${POGI_SERVER_PAGINATION.api_url}?page=${nextPage}&per_page=${POGI_SERVER_PAGINATION.per_page || 50}`;
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const payload = await res.json();
+        if (res.ok && payload.success && Array.isArray(payload.data) && payload.data.length > 0) {
+          const existingIds = new Set(LIVE_DATABASE_DOCTORS.map(d => d.id));
+          payload.data.forEach(item => {
+            if (!existingIds.has(item.id)) LIVE_DATABASE_DOCTORS.push(item);
+          });
+          serverPageLoaded = payload.meta?.page || nextPage;
+          if (serverPageLoaded >= (payload.meta?.last_page || nextPage)) {
+            serverPageExhausted = true;
+          }
+          return true;
+        }
+        serverPageExhausted = true;
+      } catch (e) {
+        // non-fatal fallback to loaded SSR dataset
+      }
+      return false;
+    }
 
     function loadMoreWorkspaceDoctors(force = false) {
       const allDoctors = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
-      if (workspaceVisibleCount >= allDoctors.length) return false;
+      if (workspaceVisibleCount >= allDoctors.length) {
+        if (POGI_SERVER_PAGINATION && POGI_SERVER_PAGINATION.enabled && !serverPageExhausted && !workspaceLazyLock) {
+          workspaceLazyLock = true;
+          fetchMoreDoctorsFromServer().then((added) => {
+            if (added && typeof applyDoctorFilters === 'function') {
+              applyDoctorFilters();
+            }
+          }).finally(() => {
+            workspaceLazyLock = false;
+          });
+        }
+        return false;
+      }
       if (!force && workspaceLazyLock) return false;
 
       workspaceLazyLock = true;
@@ -1510,6 +1577,8 @@
 
     function selectWorkspaceDoctor(docId) {
       selectedDoctorId = docId;
+      mobileWorkspaceDetailOpen = true;
+      syncMobileWorkspaceColumns();
       const allDoctors = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
       const foundIdx = allDoctors.findIndex(d => d.id === docId);
       if (foundIdx >= 0 && foundIdx >= workspaceVisibleCount) {
@@ -1517,8 +1586,13 @@
       }
       renderWorkspaceListOnly();
       renderSelectedDoctorCanvas();
-      const cardEl = document.querySelector(`[data-doc-card="${docId}"]`);
-      if (cardEl) cardEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (window.innerWidth < 1024) {
+        const rightCol = document.getElementById('workspaceDetailPane');
+        if (rightCol) rightCol.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      } else {
+        const cardEl = document.querySelector(`[data-doc-card="${docId}"]`);
+        if (cardEl) cardEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
     }
 
     function renderWorkspaceListOnly() {
@@ -1552,13 +1626,13 @@
         const cardsHtml = visibleDoctors.map(d => {
           const stats = calculateDoctorStats(d);
           const prio = getDoctorWorkPriority(d);
-          const isSelected = d.id === selectedDoctorId;
+          const isSelected = (d.id === selectedDoctorId) && (mobileWorkspaceDetailOpen || window.innerWidth >= 1024);
           const pctTone = stats.isYearComplete
             ? 'bg-teal-50 text-[#0f766e] border-teal-200/80'
             : (stats.yearPct >= 75 ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80' : (stats.yearPct >= 45 ? 'bg-amber-50 text-amber-800 border-amber-200/80' : 'bg-rose-50 text-rose-700 border-rose-200/80'));
 
           return `
-            <div onclick="selectWorkspaceDoctor('${escapeHtml(d.id)}')" data-doc-card="${escapeHtml(d.id)}"
+            <div role="button" tabindex="0" onclick="selectWorkspaceDoctor('${escapeHtml(d.id)}')" data-doc-card="${escapeHtml(d.id)}"
               class="p-3.5 rounded-xl transition cursor-pointer ${isSelected
                 ? 'bg-white border-white ring-2 ring-[#16b3ac]/15'
                 : 'bg-white/75 border-slate-200/80 hover:border-slate-300 hover:bg-white'}">
@@ -1676,6 +1750,9 @@
     }
 
     function renderSelectedDoctorCanvas() {
+      if (window.innerWidth < 1024 && !mobileWorkspaceDetailOpen) {
+        return;
+      }
       const list = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
       const doc = list.find(x => x.id === selectedDoctorId) || list[0] || null;
       const emptyEl = document.getElementById('workspaceEmptyState');
@@ -3344,7 +3421,13 @@
           otpCodeEl.innerText = data.otp_code;
           otpPill.classList.remove('hidden');
         }
-        if (typeof showToast === 'function') showToast('Tautan khusus & Kode OTP TTD Kemenkes siap dikirim!', 'success');
+        if (typeof showToast === 'function') {
+          if (data.wa_missing) {
+            showToast(data.message || 'Tautan & OTP berhasil dibuat, namun No. WhatsApp dokter belum diisi.', 'warning');
+          } else {
+            showToast('Tautan khusus & Kode OTP TTD Kemenkes siap dikirim!', 'success');
+          }
+        }
       } catch (err) {
         if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal menghubungi server.'), 'error');
       } finally {
@@ -3913,7 +3996,7 @@
                     <input id="wsEditDocUrl-${safeItemId}" type="url" required value="${escapeHtml(drive)}" class="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#16b3ac]" />
                   </div>
                   ${hasEntry ? `
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
                         <label for="wsEditDocDomain-${safeItemId}" class="block text-[10px] font-bold text-slate-700 mb-0.5">Ranah</label>
                         <select id="wsEditDocDomain-${safeItemId}" class="w-full h-8 px-2 rounded-lg bg-white border border-slate-300 text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-[#16b3ac]">
@@ -3936,7 +4019,7 @@
             }
 
             const stSelector = (CAN_CHANGE_DOC_STATUS && !isVerifiedDoc)
-              ? `<select onchange="handleWsDocStatusChange('${safeDocIdOwner}', '${safeItemId}', this.value)" aria-label="Status dokumen" class="h-7 px-2 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#16b3ac] cursor-pointer">
+              ? `<select onchange="handleWsDocStatusChange('${safeDocIdOwner}', '${safeItemId}', this.value)" aria-label="Status dokumen" class="h-9 min-h-[36px] px-2 rounded-lg bg-white border border-slate-300 text-xs sm:text-[11px] font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#16b3ac] cursor-pointer">
                   <option value="NOT_SUBMITTED" ${st === 'NOT_SUBMITTED' ? 'selected' : ''}>Draf / Belum Diajukan</option>
                   <option value="SUBMITTED" ${st === 'SUBMITTED' || st === 'PENDING' ? 'selected' : ''}>Menunggu Verifikasi</option>
                   <option value="DONE" ${st === 'DONE' ? 'selected' : ''}>Disahkan (Kemenkes)</option>
@@ -3992,7 +4075,7 @@
       sendDoctorReminder(channel);
     }
 
-    function renderDoctorTable(customList, resetPage = true) {
+    function renderDoctorTable(customList, resetPage = true, isServerPage = false) {
       if (resetPage) {
         doctorPagination.page = 1;
         workspaceVisibleCount = WORKSPACE_BATCH_SIZE;
@@ -4001,15 +4084,29 @@
       }
       const allDoctors = customList || LIVE_DATABASE_DOCTORS || [];
       currentFilteredDoctors = allDoctors;
-      doctorPagination.total = allDoctors.length;
 
-      const totalPages = Math.max(1, Math.ceil(doctorPagination.total / doctorPagination.limit));
-      if (doctorPagination.page > totalPages) doctorPagination.page = totalPages;
-      if (doctorPagination.page < 1) doctorPagination.page = 1;
+      let totalPages = 1;
+      let start = 0;
+      let end = allDoctors.length;
+      let pageDoctors = allDoctors;
 
-      const start = (doctorPagination.page - 1) * doctorPagination.limit;
-      const end = Math.min(start + doctorPagination.limit, doctorPagination.total);
-      const pageDoctors = allDoctors.slice(start, end);
+      if (isServerPage && serverDoctorMeta) {
+        doctorPagination.total = Number(serverDoctorMeta.total || allDoctors.length);
+        doctorPagination.page = Number(serverDoctorMeta.page || 1);
+        const srvPerPage = Number(serverDoctorMeta.per_page || doctorPagination.limit || 25);
+        totalPages = Math.max(1, Number(serverDoctorMeta.last_page || Math.ceil(doctorPagination.total / srvPerPage)));
+        start = (doctorPagination.page - 1) * srvPerPage;
+        end = Math.min(start + allDoctors.length, doctorPagination.total);
+        pageDoctors = allDoctors;
+      } else {
+        doctorPagination.total = allDoctors.length;
+        totalPages = Math.max(1, Math.ceil(doctorPagination.total / doctorPagination.limit));
+        if (doctorPagination.page > totalPages) doctorPagination.page = totalPages;
+        if (doctorPagination.page < 1) doctorPagination.page = 1;
+        start = (doctorPagination.page - 1) * doctorPagination.limit;
+        end = Math.min(start + doctorPagination.limit, doctorPagination.total);
+        pageDoctors = allDoctors.slice(start, end);
+      }
 
       const headingTotalCount = document.getElementById('headingTotalCount');
       if (headingTotalCount) headingTotalCount.innerText = `${doctorPagination.total} Anggota`;
@@ -4053,7 +4150,7 @@
             const pendingVal = stats.pendingCredits;
             const lastAct = stats.lastActivity;
             return `
-              <tr class="hover:bg-slate-50/90 transition cursor-pointer" onclick="openDoctorDetail('${d.id}')">
+              <tr role="button" tabindex="0" class="hover:bg-slate-50/90 transition cursor-pointer" onclick="openDoctorDetail('${d.id}')">
                 <td class="py-3 px-4">
                   <div class="font-bold text-slate-900 text-xs">${escapeHtml(d.name)}</div>
                   <div class="text-[10px] text-slate-400 font-mono mt-0.5 flex items-center gap-1.5">
@@ -4091,7 +4188,7 @@
           mobileContainer.innerHTML = pageDoctors.map(d => {
             const stats = calculateDoctorStats(d);
             return `
-              <div onclick="openDoctorDetail('${d.id}')" class="p-3.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs space-y-2 cursor-pointer">
+              <div role="button" tabindex="0" onclick="openDoctorDetail('${d.id}')" class="p-3.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs space-y-2 cursor-pointer">
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <div class="font-bold text-slate-900 text-xs">${escapeHtml(d.name)}</div>
@@ -4282,7 +4379,67 @@
       }
     }
 
+    let activeDoctorSearchCtrl = null;
+    let serverDoctorMeta = null;
+
+    async function fetchServerDoctorPage(pageNum = 1) {
+      if (!POGI_SERVER_PAGINATION || !POGI_SERVER_PAGINATION.enabled || !POGI_SERVER_PAGINATION.api_url) return false;
+      if (activeDoctorSearchCtrl) activeDoctorSearchCtrl.abort();
+      activeDoctorSearchCtrl = new AbortController();
+
+      const q = (document.getElementById('searchDoctorInput')?.value || '').trim();
+      const picVal = document.getElementById('picFilter')?.value || 'ALL';
+      const sipVal = document.getElementById('sipStatusFilter')?.value || 'ALL';
+      const prov = document.getElementById('provinceFilter')?.value || 'ALL';
+      const inst = document.getElementById('institutionFilter')?.value || 'ALL';
+      let effStatus = document.getElementById('statusFilter')?.value || 'ALL';
+      if (currentPipelineFilter === 'complete') effStatus = 'COMPLETE';
+      else if (currentPipelineFilter === 'incomplete') effStatus = 'INCOMPLETE';
+      else if (currentPipelineFilter === 'pending') effStatus = 'PENDING_REVIEW';
+      else if (effStatus === 'Complete') effStatus = 'COMPLETE';
+      else if (effStatus === 'Incomplete') effStatus = 'INCOMPLETE';
+
+      const qs = new URLSearchParams({
+        page: String(pageNum),
+        per_page: String(doctorPagination.limit || 25),
+        q,
+        pic: picVal,
+        sip_status: sipVal,
+        province: prov,
+        institution: inst,
+        status: effStatus,
+        pipeline: currentPipelineFilter || 'all',
+        preset: activeWorkAgendaPreset || '',
+      });
+
+      try {
+        const res = await fetch(`${POGI_SERVER_PAGINATION.api_url}?${qs.toString()}`, {
+          headers: { 'Accept': 'application/json' },
+          signal: activeDoctorSearchCtrl.signal,
+        });
+        const payload = await res.json();
+        if (res.ok && payload.success && Array.isArray(payload.data)) {
+          serverDoctorMeta = payload.meta || { total: payload.data.length, page: pageNum, per_page: doctorPagination.limit, last_page: 1 };
+          const existingIds = new Set((LIVE_DATABASE_DOCTORS || []).map(x => x.id));
+          payload.data.forEach(item => {
+            if (!existingIds.has(item.id)) LIVE_DATABASE_DOCTORS.push(item);
+          });
+          renderDoctorTable(payload.data, false, true);
+          renderAdminWorkAgenda();
+          return true;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return true;
+      }
+      return false;
+    }
+
     function applyDoctorFilters() {
+      if (POGI_SERVER_PAGINATION && POGI_SERVER_PAGINATION.enabled) {
+        fetchServerDoctorPage(1);
+        return;
+      }
+      serverDoctorMeta = null;
       const q = (document.getElementById('searchDoctorInput') ? document.getElementById('searchDoctorInput').value : '').toLowerCase().trim();
       const picVal = document.getElementById('picFilter') ? document.getElementById('picFilter').value : 'ALL';
       const sipVal = document.getElementById('sipStatusFilter') ? document.getElementById('sipStatusFilter').value : 'ALL';
@@ -4364,6 +4521,8 @@
 
     function resetDoctorFilters() {
       activeWorkAgendaPreset = null;
+      mobileWorkspaceDetailOpen = false;
+      syncMobileWorkspaceColumns();
       if (document.getElementById('searchDoctorInput')) document.getElementById('searchDoctorInput').value = '';
       if (document.getElementById('topGlobalSearchInput')) document.getElementById('topGlobalSearchInput').value = '';
       if (document.getElementById('picFilter')) document.getElementById('picFilter').value = 'ALL';
@@ -4418,7 +4577,7 @@
       setDoctorsViewMode('workspace');
       selectWorkspaceDoctor(docId);
       const detailPane = document.getElementById('workspaceDetailPane');
-      if (detailPane) detailPane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (detailPane && window.innerWidth >= 1024) detailPane.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function openDoctorDetailModal(docId) {

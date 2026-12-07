@@ -7,6 +7,20 @@
       "runtime": "vercel-php@0.7.4"
     }
   },
+  "crons": [
+    {
+      "path": "/api/cron/wa-reminder",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/monthly-cutoff",
+      "schedule": "59 16 28-31 * *"
+    },
+    {
+      "path": "/api/cron/tick",
+      "schedule": "0 2 * * *"
+    }
+  ],
   "routes": [
     {
       "src": "/(css|js|assets)/(.*)",
@@ -36,6 +50,6 @@
     "LOG_CHANNEL": "stderr",
     "SESSION_DRIVER": "cookie",
     "SESSION_ENCRYPT": "true",
-    "CACHE_STORE": "array"
+    "CACHE_STORE": "database"
   }
 }

@@ -373,7 +373,8 @@
               placeholder="{{ $hasLmsPassword ? 'Masukkan kata sandi baru jika ingin memperbarui...' : 'Masukkan kata sandi akun Plataran Sehat / Kemenkes Anda' }}"
               class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]"  autocomplete="new-password" />
             <button type="button" onclick="toggleStep2PasswordVisibility()"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+              aria-label="Tampilkan atau sembunyikan kata sandi"
               title="Tampilkan / Sembunyikan kata sandi">
               <span id="step2PasswordEyeIcon" class="material-symbols-outlined text-base">visibility</span>
             </button>

@@ -417,6 +417,8 @@ const PogiPdfExporter = {
     .sig-seal-wrap {
       display: flex;
       justify-content: center;
+      min-height: 58px;
+      height: 58px;
       margin-bottom: 8px;
     }
     .sig-digital-seal {
@@ -608,13 +610,7 @@ const PogiPdfExporter = {
     <div class="sig-box">
       <div class="sig-title">Mengetahui &amp; Mengesahkan,</div>
       <div class="sig-role">Ketua Komisi P2KB PP POGI</div>
-      <div class="sig-seal-wrap">
-        <div class="sig-digital-seal">
-          <div class="seal-header">KOMISI P2KB PP POGI</div>
-          <div class="seal-check">&#10004; SAH &amp; TERVERIFIKASI</div>
-          <div class="seal-footer">SEKRETARIAT PUSAT JAKARTA</div>
-        </div>
-      </div>
+      <div class="sig-seal-wrap" aria-hidden="true"></div>
       <div class="sig-name">Prof. Dr. dr. Yudi M. Hidayat, Sp.OG, Subsp. Onk</div>
       <div class="sig-id">NPA POGI: 01.99.102847 &bull; ID KKI: 31.11.2001.0829</div>
     </div>
@@ -622,13 +618,7 @@ const PogiPdfExporter = {
     <div class="sig-box">
       <div class="sig-title">Jakarta, ${formattedDate}</div>
       <div class="sig-role">Tim Verifikator &amp; Administrator Sistem SPRIN</div>
-      <div class="sig-seal-wrap">
-        <div class="sig-digital-seal sig-seal-operator">
-          <div class="seal-header">PORTAL PLATARAN SEHAT</div>
-          <div class="seal-check">&#10004; SYSTEM AUDIT PASSED</div>
-          <div class="seal-footer">POGI DATA CENTER 2026</div>
-        </div>
-      </div>
+      <div class="sig-seal-wrap" aria-hidden="true"></div>
       <div class="sig-name">${getActivePdfUserName()}</div>
       <div class="sig-id">ID Otorisasi: POGI-SPRIN-VERIF-${today.getFullYear()} &bull; SIP Online</div>
     </div>
@@ -637,7 +627,7 @@ const PogiPdfExporter = {
   <!-- FOOTER RESMI DOKUMEN -->
   <div class="doc-footer">
     <div class="footer-left">
-      <div class="footer-legal">Dokumen elektronik ini diterbitkan secara sah oleh Pengurus Pusat Perkumpulan Obstetri dan Ginekologi Indonesia (PP POGI) melalui Sistem POGI SKP Tracker &amp; SPRIN. Dokumen sah tanpa cap basah berdasarkan UU ITE No. 11/2008 &amp; Permenkes No. 24/2022.</div>
+      <div class="footer-legal">Dokumen elektronik ini diterbitkan oleh Pengurus Pusat Perkumpulan Obstetri dan Ginekologi Indonesia (PP POGI) melalui Sistem POGI SKP Tracker &amp; SPRIN untuk pengesahan tanda tangan pejabat berwenang.</div>
       <div class="footer-meta">Terhubung API SATUSEHAT &amp; Portal Plataran Sehat Kemenkes RI &bull; Dicetak: ${formattedDate} ${formattedTime}</div>
     </div>
     <div class="footer-right">
@@ -732,9 +722,17 @@ function exportDoctorsPdf(customDocs) {
   } else if (period === '2026') {
     periodHeader = 'Tahun 2026 (Target 32.0)';
     periodSubtitle = 'Tahun Berjalan 2026';
-  } else if (period === '5YEARS') {
-    periodHeader = 'Siklus 5 Thn (Target 160)';
-    periodSubtitle = 'Siklus 5 Tahun Penuh';
+  }
+  const reg = (typeof window !== 'undefined' && window.SKP_REGULATION) ? window.SKP_REGULATION : {};
+  const regTotal = Number(reg.targetTotal || 160);
+  const regCycles = Math.max(1, Number(reg.cycleYears || 5));
+  const minPel = Number(reg.targetPelayanan || 96);
+  const minPeng = Number(reg.targetPengabdian || 3.2);
+  const minPemb = Number(reg.targetPembelajaran || 32);
+
+  if (period === '5YEARS') {
+    periodHeader = `Siklus ${regCycles} Thn (Target ${regTotal})`;
+    periodSubtitle = `Siklus ${regCycles} Tahun Penuh (KMK 1111/2026)`;
   }
 
   const total = docs.length;
@@ -746,9 +744,9 @@ function exportDoctorsPdf(customDocs) {
     { label: 'No', align: 'center', thStyle: 'width: 25px;' },
     { label: 'Dokter Obgyn & No Anggota', thStyle: 'width: 170px;' },
     { label: 'Cabang Provinsi & RS Jejaring', thStyle: 'width: 160px;' },
-    { label: `● Pelayanan (${period === '5YEARS' ? 'Min 80' : 'Tgt ' + (period === '2026' ? '16.0' : '4.0')})`, align: 'center', thStyle: 'width: 85px;' },
-    { label: `● Pengabdian (${period === '5YEARS' ? 'Min 30' : 'Tgt ' + (period === '2026' ? '6.0' : '1.5')})`, align: 'center', thStyle: 'width: 85px;' },
-    { label: `● Pembelajaran (${period === '5YEARS' ? 'Min 50' : 'Tgt ' + (period === '2026' ? '10.0' : '2.5')})`, align: 'center', thStyle: 'width: 90px;' },
+    { label: `● Pelayanan (${period === '5YEARS' ? 'Min ' + minPel : 'Tgt ' + (minPel / regCycles).toFixed(1)})`, align: 'center', thStyle: 'width: 85px;' },
+    { label: `● Pengabdian (${period === '5YEARS' ? 'Min ' + minPeng : 'Tgt ' + (minPeng / regCycles).toFixed(1)})`, align: 'center', thStyle: 'width: 85px;' },
+    { label: `● Pembelajaran (${period === '5YEARS' ? 'Min ' + minPemb : 'Tgt ' + (minPemb / regCycles).toFixed(1)})`, align: 'center', thStyle: 'width: 90px;' },
     { label: periodHeader, align: 'center', thStyle: 'width: 90px;' },
     { label: 'Pending', align: 'center', thStyle: 'width: 55px;' },
     { label: 'Status SKP', align: 'center', thStyle: 'width: 75px;' }
@@ -757,7 +755,7 @@ function exportDoctorsPdf(customDocs) {
   const rows = docs.map((d, idx) => {
     const s = (typeof PogiStore !== 'undefined' && PogiStore.getDoctorPeriodStats)
       ? PogiStore.getDoctorPeriodStats(d, period)
-      : { isComplete: d.status === 'Complete', achieved: d.q4Credits || 0, pelayanan: { achieved: d.pelayananCredits || 0, target: 56 }, pengabdian: { achieved: d.pengabdianCredits || 0, target: 8 }, pembelajaran: { achieved: d.pembelajaranCredits || 0, target: 72 }, pendingCredits: d.pendingCredits || 0 };
+      : { isComplete: d.status === 'Complete', achieved: d.q4Credits || 0, pelayanan: { achieved: d.pelayananCredits || 0, target: minPel }, pengabdian: { achieved: d.pengabdianCredits || 0, target: minPeng }, pembelajaran: { achieved: d.pembelajaranCredits || 0, target: minPemb }, pendingCredits: d.pendingCredits || 0 };
 
     const statusBadge = s.isComplete
       ? '<span class="badge badge-complete">&#10003; Complete</span>'
@@ -1397,15 +1395,15 @@ function printOfficialSkpReportPdf(monthName) {
     columnStyles: { 0: { halign: 'left' }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } }
   });
 
-  // 6. FORMAL SIGNATURE BOX
+  // 6. FORMAL SIGNATURE BOX (ruang kosong untuk tanda tangan)
   const ySig = doc.lastAutoTable.finalY + 16;
   const signerName = typeof getActivePdfUserName === 'function' ? getActivePdfUserName() : 'Admin POGI';
   doc.autoTable({
     startY: ySig,
     margin: { left: 40, right: 40 },
     body: [[
-      'Mengetahui & Mengesahkan,\nKetua Komisi P2KB PP POGI\n\n[TERVERIFIKASI RESMI DIGITAL]\n\nProf. Dr. dr. Yudi M. Hidayat, Sp.OG, Subsp. Onk\nNPA POGI: 01.99.102847',
-      'Jakarta, ' + (selected.update || new Date().toLocaleDateString('id-ID')) + '\nTim Verifikator & Administrator Sistem SPRIN\n\n[PORTAL PLATARAN SEHAT AUDITED]\n\n' + signerName + '\nID: POGI-SPRIN-VERIF-2026'
+      'Mengetahui & Mengesahkan,\nKetua Komisi P2KB PP POGI\n\n\n\n\nProf. Dr. dr. Yudi M. Hidayat, Sp.OG, Subsp. Onk\nNPA POGI: 01.99.102847',
+      'Jakarta, ' + (selected.update || new Date().toLocaleDateString('id-ID')) + '\nTim Verifikator & Administrator Sistem SPRIN\n\n\n\n\n' + signerName + '\nID: POGI-SPRIN-VERIF-2026'
     ]],
     theme: 'plain',
     styles: { font: 'helvetica', fontSize: 7.5, textColor: [15, 23, 42], cellPadding: 6, halign: 'center' }
@@ -1617,15 +1615,15 @@ function printOnePogiMonthlyReportPdf(monthName) {
     headStyles: { fillColor: [15, 118, 110], textColor: [255, 255, 255], fontStyle: 'bold' }
   });
 
-  // 5. Formal Signatures on Page 2
+  // 5. Formal Signatures on Page 2 (ruang kosong untuk tanda tangan)
   curY = doc.lastAutoTable.finalY + 18;
   const signerName = typeof getActivePdfUserName === 'function' ? getActivePdfUserName() : 'Admin POGI';
   doc.autoTable({
     startY: curY,
     margin: { left: 40, right: 40 },
     body: [[
-      'Mengetahui & Mengesahkan,\nKetua Komisi P2KB PP POGI\n\n[TERVERIFIKASI RESMI DIGITAL]\n\nProf. Dr. dr. Yudi M. Hidayat, Sp.OG, Subsp. Onk\nNPA POGI: 01.99.102847',
-      'Jakarta, ' + (selected.update || new Date().toLocaleDateString('id-ID')) + '\nTim Verifikator & Administrator Sistem SPRIN\n\n[PORTAL PLATARAN SEHAT AUDITED]\n\n' + signerName + '\nID Otorisasi: POGI-SPRIN-VERIF-2026'
+      'Mengetahui & Mengesahkan,\nKetua Komisi P2KB PP POGI\n\n\n\n\nProf. Dr. dr. Yudi M. Hidayat, Sp.OG, Subsp. Onk\nNPA POGI: 01.99.102847',
+      'Jakarta, ' + (selected.update || new Date().toLocaleDateString('id-ID')) + '\nTim Verifikator & Administrator Sistem SPRIN\n\n\n\n\n' + signerName + '\nID Otorisasi: POGI-SPRIN-VERIF-2026'
     ]],
     theme: 'plain',
     styles: { font: 'helvetica', fontSize: 7.5, textColor: [15, 23, 42], cellPadding: 6, halign: 'center' }

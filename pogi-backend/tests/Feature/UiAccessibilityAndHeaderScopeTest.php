@@ -72,4 +72,42 @@ class UiAccessibilityAndHeaderScopeTest extends TestCase
             $response->assertDontSee($globalIncomplete . ' Perlu FU', false);
         }
     }
+
+    public function test_fase3_ui_polyfills_mobile_guards_and_indonesian_copy_consistency(): void
+    {
+        $styleCss = file_get_contents(public_path('css/style.css'));
+        $this->assertStringContainsString('@keyframes scaleIn', $styleCss);
+        $this->assertStringContainsString('.shadow-2xs', $styleCss);
+        $this->assertStringContainsString('.backdrop-blur-xs', $styleCss);
+
+        $navJs = file_get_contents(public_path('js/navigation.js'));
+        $this->assertStringContainsString('window.pogiEscapeHtml', $navJs);
+        $this->assertStringContainsString("modal.id === 'doctorQuickActionModal'", $navJs);
+        $this->assertStringNotContainsString('calc(100% + 32px)', $navJs);
+
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->first();
+        $this->assertNotNull($superAdmin);
+
+        $drawerCss = file_get_contents(public_path('css/drawer-bottom.css'));
+        $this->assertStringContainsString('.pogi-modal-overlay:has(.pogi-modal-card)', $drawerCss);
+        $this->assertStringContainsString('.pogi-drawer-sheet.pogi-drawer-active', $drawerCss);
+
+        $this->actingAs($superAdmin)->get('/dashboard')
+            ->assertStatus(200)
+            ->assertSee('css/drawer-bottom.css', false)
+            ->assertSee('js/drawer-bottom.js', false)
+            ->assertDontSee('>unfold_more<', false)
+            ->assertSee('>logout<', false);
+
+        $this->actingAs($superAdmin)->get('/reports')
+            ->assertStatus(200)
+            ->assertSee('Target vs Realisasi')
+            ->assertSee('Menunggu Validasi')
+            ->assertDontSee('Waiting for Validation');
+
+        $this->actingAs($superAdmin)->get('/sip')
+            ->assertStatus(200)
+            ->assertSee('id="sipMobileCards"', false)
+            ->assertSee('id="priorityMobileCards"', false);
+    }
 }

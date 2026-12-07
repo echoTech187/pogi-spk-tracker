@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
-  <!-- Tailwind CSS & CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='{{ asset('css/tailwind.bundle.css') }}';document.head.appendChild(l);"></script>
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -26,15 +26,57 @@
   <!-- SheetJS (Excel XLSX Import & Export - deferred agar tidak render-blocking) -->
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
-  <!-- Core Styles -->
+  <!-- Core Styles & Reusable Drawer-Bottom Component -->
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/drawer-bottom.css') }}">
   <style>
     /* =========================================================
        Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
        ========================================================= */
     .select2-container {
-      width: 100% !important;
-      display: block !important;
+      width: 100%;
+      display: block;
+    }
+    .select2-container.select2-container--inline-auto {
+      width: auto !important;
+      min-width: 155px !important;
+      max-width: 100% !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+    .select2-container.select2-container--compact {
+      width: auto !important;
+      min-width: 70px !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+    .select2-container.select2-container--compact .select2-selection--single {
+      height: 30px !important;
+      border-radius: 0.625rem !important;
+      padding: 0 2px !important;
+      background-color: #ffffff !important;
+    }
+    .select2-container.select2-container--compact .select2-selection--single .select2-selection__rendered {
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      line-height: 28px !important;
+      padding-left: 8px !important;
+      padding-right: 22px !important;
+    }
+    .select2-container.select2-container--pill {
+      min-width: 108px !important;
+    }
+    .select2-container.select2-container--pill .select2-selection--single {
+      height: 26px !important;
+      border-radius: 9999px !important;
+      padding: 0 4px !important;
+    }
+    .select2-container.select2-container--pill .select2-selection--single .select2-selection__rendered {
+      font-size: 10px !important;
+      font-weight: 800 !important;
+      line-height: 24px !important;
+      padding-left: 8px !important;
+      padding-right: 20px !important;
     }
     .select2-container .select2-selection--single {
       height: 38px !important;
@@ -184,63 +226,7 @@
       scrollbar-width: none !important;
     }
 
-    /* Responsive Mobile Bottom-Sheet Drawer Rules (< sm / < 640px) */
     @media (max-width: 639.98px) {
-      .fixed.inset-0.z-\[9999\],
-      .fixed.inset-0.z-50,
-      .pogi-modal-overlay {
-        padding: 0 !important;
-        align-items: flex-end !important;
-        justify-content: center !important;
-      }
-
-      .pogi-modal-card {
-        width: 100% !important;
-        max-width: 100% !important;
-        height: auto !important;
-        max-height: 88dvh !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
-        border-radius: 1.5rem 1.5rem 0 0 !important;
-        margin: 0 !important;
-        border-bottom: none !important;
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
-        will-change: transform;
-      }
-
-      .pogi-modal-card.pogi-drawer-expanded {
-        max-height: 100dvh !important;
-        border-radius: 0 !important;
-      }
-
-      .pogi-modal-card.pogi-drawer-dragging {
-        transition: none !important;
-      }
-
-      #kpiDrilldownModal #kpiModalFooterActions {
-        width: 100% !important;
-        display: flex !important;
-        gap: 0 !important;
-      }
-
-      #kpiDrilldownModal #kpiModalFooterActions > button,
-      #kpiDrilldownModal #kpiModalFooterActions > a {
-        flex: 1 1 0% !important;
-        border-radius: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
-        outline: none !important;
-        padding: 0.95rem 0.5rem !important;
-        justify-content: center !important;
-        text-align: center !important;
-      }
-
-      #kpiDrilldownModal div:has(> #kpiModalFooterActions) {
-        padding: 0 !important;
-        border-top: none !important;
-      }
-
       /* Global Mobile Responsive Guardrails */
       html, body, main {
         overflow-x: hidden !important;
@@ -391,19 +377,6 @@
     main .text-slate-400 {
       color: #64748b !important;
     }
-    /* Unifikasi seluruh modal & backdrop agar modern, soft Glassmorphic-Neumorphic */
-    .pogi-modal-overlay {
-      background-color: rgba(15, 23, 42, 0.45) !important;
-      backdrop-filter: blur(10px) !important;
-      -webkit-backdrop-filter: blur(10px) !important;
-    }
-    .pogi-modal-card {
-      background: linear-gradient(145deg, rgba(248, 250, 252, 0.94), rgba(235, 241, 246, 0.96)) !important;
-      backdrop-filter: blur(18px) !important;
-      -webkit-backdrop-filter: blur(18px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.92) !important;
-      box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
-    }
     @media (min-width: 1024px) {
       #appSidebar {
         transition: width 0.22s ease, transform 0.3s ease-in-out;
@@ -478,10 +451,12 @@
     window.AUTH_PERMISSIONS = {!! json_encode(\App\Support\Rbac::permissions()) !!};
     window.AUTH_RBAC_RULES = {!! json_encode(\App\Support\Rbac::uiRules()) !!};
     window.AUTH_ROLE_META = {!! json_encode(\App\Support\Rbac::roleMeta()) !!};
+    window.ACTIVE_REGULATION_SETTINGS = {!! json_encode($activeRegulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings()) !!};
   </script>
   <!-- Core Scripts -->
   <script src="{{ asset('js/vendor/lottie.min.js') }}"></script>
   <script src="{{ asset('js/pogi_lottie.js') }}"></script>
+  <script src="{{ asset('js/drawer-bottom.js') }}"></script>
   <script src="{{ asset('js/navigation.js') }}"></script>
   @yield('scripts')
 </body>

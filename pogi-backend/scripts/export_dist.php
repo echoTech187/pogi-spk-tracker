@@ -42,7 +42,44 @@ foreach ($entries as $e) {
 }
 echo "[export_dist] Public assets copied.\n";
 
-// 2. Set Super Admin session for full data access
+$allowRaw = in_array('--raw', $argv ?? [], true);
+$allowProdDemo = in_array('--allow-production-demo', $argv ?? [], true);
+
+if (app()->environment('production') && !$allowProdDemo) {
+    fwrite(STDERR, "[export_dist] ABORT: Dilarang mengekspor static dist/*.html langsung dari basis data APP_ENV=production tanpa flag --allow-production-demo.\n");
+    exit(1);
+}
+
+/**
+ * Redact PII & sensitive operational fields from static Git-committed dist/*.html exports.
+ */
+function sanitizeStaticExportHtml(string $html): string
+{
+    $replacements = [
+        // Redact decrypted LMS passwords
+        '/"plataran_sehat_password"\s*:\s*"[^"]*"/i' => '"plataran_sehat_password":""',
+        // Redact email fields in embedded JSON & AUTH_USER
+        '/"email"\s*:\s*"[^"]*@[^"]*"/i' => '"email":"demo@pogi.or.id"',
+        // Redact phone / WhatsApp numbers in embedded JSON
+        '/"(whatsapp_number|phone|phone_number)"\s*:\s*"\+?\d[\d\s\-]{5,}"/i' => '"$1":"+628000000000"',
+        // Redact STR & SIP numbers in embedded JSON
+        '/"(strNumber|str_number)"\s*:\s*"[^"]+"/i' => '"$1":"00.00.000.0.00.000000"',
+        '/"(sipNumber|sip_number|issued_sip_number)"\s*:\s*"[^"]+"/i' => '"$1":"SIP-DEMO-000"',
+        // Redact NIK / address / birth metadata
+        '/"(nik_hash|nik|birth_place|birth_date|address)"\s*:\s*"[^"]+"/i' => '"$1":"-"',
+    ];
+
+    foreach ($replacements as $pattern => $replacement) {
+        $html = preg_replace($pattern, $replacement, $html) ?? $html;
+    }
+
+    // Mask real seeded admin identity if printed in sidebar/AUTH_USER
+    $html = str_ireplace(['super@example.com', 'cut.simatupang@pogi.or.id'], ['demo.admin@pogi.or.id', 'dokter.demo@pogi.or.id'], $html);
+
+    return $html;
+}
+
+// 2. Set Super Admin session for UI shell rendering
 $user = App\Models\User::where('role', 'SUPER_ADMIN')->first() ?? App\Models\User::first() ?? new App\Models\User([
     'id' => 'auth-user',
     'full_name' => 'Dian Ratnasari',
@@ -88,6 +125,7 @@ try {
 Auth::login($user);
 
 $req = Illuminate\Http\Request::create('/', 'GET');
+$req->setUserResolver(fn () => $user);
 
 foreach ($pages as $slug => [$ctrlClass, $method]) {
     try {
@@ -101,6 +139,10 @@ foreach ($pages as $slug => [$ctrlClass, $method]) {
 
         // Fix asset URLs to be root-relative for static hosting (e.g. Vercel)
         $html = preg_replace('#https?://(?:localhost|127\.0\.0\.1)(?::\d+)?/#', '/', $html);
+
+        if (!$allowRaw) {
+            $html = sanitizeStaticExportHtml($html);
+        }
 
         file_put_contents("$distDir/$slug.html", $html);
         echo "  [OK] $slug.html (" . strlen($html) . " bytes)\n";

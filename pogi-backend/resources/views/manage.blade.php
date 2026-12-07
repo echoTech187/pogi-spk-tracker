@@ -31,19 +31,19 @@
     <div class="p-1 sm:p-1.5 bg-slate-100/90 rounded-2xl flex items-center gap-1 sm:gap-1.5 text-xs font-bold text-slate-600 border border-slate-200/70 overflow-x-auto no-scrollbar scrollbar-none">
       <button type="button" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="py-2 px-3 sm:px-3.5 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center gap-1.5 font-black cursor-pointer shrink-0 whitespace-nowrap">
         <span class="material-symbols-outlined text-sm text-[#16b3ac]">person</span>
-        <span><span class="sm:hidden">Dokter</span><span class="hidden sm:inline">1. Doctor</span></span>
+        <span><span class="sm:hidden">Dokter</span><span class="hidden sm:inline">1. Data Dokter</span></span>
       </button>
       <button type="button" onclick="switchManageTab('institution')" id="tab-btn-institution" class="py-2 px-3 sm:px-3.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
         <span class="material-symbols-outlined text-sm">domain</span>
-        <span><span class="sm:hidden">RS Jejaring</span><span class="hidden sm:inline">2. Institution (RS Jejaring)</span></span>
+        <span><span class="sm:hidden">RS Jejaring</span><span class="hidden sm:inline">2. Fasilitas Kesehatan</span></span>
       </button>
       <button type="button" onclick="switchManageTab('event')" id="tab-btn-event" class="py-2 px-3.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
         <span class="material-symbols-outlined text-sm">calendar_month</span>
-        <span><span class="sm:hidden">Kegiatan SKP</span><span class="hidden sm:inline">3. SKP Event Master</span></span>
+        <span><span class="sm:hidden">Kegiatan SKP</span><span class="hidden sm:inline">3. Katalog Kegiatan SKP</span></span>
       </button>
       <button type="button" onclick="switchManageTab('category')" id="tab-btn-category" class="py-2 px-3.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
         <span class="material-symbols-outlined text-sm">category</span>
-        <span><span class="sm:hidden">Kategori</span><span class="hidden sm:inline">4. Event Category</span></span>
+        <span><span class="sm:hidden">Kategori</span><span class="hidden sm:inline">4. Kategori Kegiatan</span></span>
       </button>
       <button type="button" onclick="switchManageTab('user')" id="tab-btn-user" class="py-2 px-3.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
         <span class="material-symbols-outlined text-sm">manage_accounts</span>
@@ -63,15 +63,15 @@
       <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Cari Nama Dokter / Nomor STR</label>
+            <label for="searchManageDoctorInput" class="block font-bold text-slate-700 mb-1 text-xs">Cari Nama Dokter / Nomor STR</label>
             <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none" aria-hidden="true">search</span>
               <input id="searchManageDoctorInput" onkeyup="filterManageDoctorTable()" type="text" placeholder="Ketik nama spesialis atau STR..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-700" />
             </div>
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Provinsi / Wilayah Cabang</label>
+            <label for="manageDoctorProvFilter" class="block font-bold text-slate-700 mb-1 text-xs">Provinsi / Wilayah Cabang</label>
             <select id="manageDoctorProvFilter" onchange="filterManageDoctorTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Cabang (38 Provinsi)</option>
             <option value="Aceh">Aceh</option>
@@ -116,7 +116,7 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Status Dokter</label>
+            <label for="manageDoctorStatusFilter" class="block font-bold text-slate-700 mb-1 text-xs">Status Dokter</label>
             <select id="manageDoctorStatusFilter" onchange="filterManageDoctorTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Status</option>
               <option value="ACTIVE">Active (Aktif)</option>
@@ -129,7 +129,7 @@
           <div class="flex items-center">
             <button type="button" onclick="resetManageDoctorFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
           </div>
-          <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
+          <div class="grid grid-cols-1 sm:flex sm:items-center gap-2">
             @if($canImportMaster)
             <button type="button" data-rbac="btn.manage.import" onclick="openManageImportModal('doctor')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Dokter dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
@@ -143,7 +143,7 @@
             </button>
             @endif
             @if($canCreateMaster)
-            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">person_add</span>
               <span>Tambah Dokter</span>
             </button>
@@ -155,7 +155,7 @@
       <!-- Table (Persis Format doctors.html) -->
       <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left text-xs whitespace-nowrap min-w-[950px]">
+          <table class="w-full text-left text-xs whitespace-nowrap min-w-full">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
                 <th class="py-3 px-4 min-w-[200px]" scope="col">Nama Dokter</th>
@@ -193,7 +193,7 @@
       <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Cari Rumah Sakit / Klinik / Alamat</label>
+            <label for="searchManageInstInput" class="block font-bold text-slate-700 mb-1 text-xs">Cari Rumah Sakit / Klinik / Alamat</label>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>
               <input id="searchManageInstInput" onkeyup="filterManageInstTable()" type="text" placeholder="Ketik nama rumah sakit..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-700" />
@@ -201,7 +201,7 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Provinsi / Wilayah</label>
+            <label for="manageInstProvFilter" class="block font-bold text-slate-700 mb-1 text-xs">Provinsi / Wilayah</label>
             <select id="manageInstProvFilter" onchange="filterManageInstTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Provinsi (38 Wilayah)</option>
             <option value="Aceh">Aceh</option>
@@ -246,7 +246,7 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Tipe Faskes</label>
+            <label for="manageInstTypeFilter" class="block font-bold text-slate-700 mb-1 text-xs">Tipe Faskes</label>
             <select id="manageInstTypeFilter" onchange="filterManageInstTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Tipe Faskes</option>
               @php
@@ -263,7 +263,7 @@
           <div class="flex items-center">
             <button type="button" onclick="resetManageInstFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
           </div>
-          <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
+          <div class="grid grid-cols-1 sm:flex sm:items-center gap-2">
             @if($canImportMaster)
             <button type="button" data-rbac="btn.manage.import" onclick="openManageImportModal('institution')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data RS / Faskes dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
@@ -277,7 +277,7 @@
             </button>
             @endif
             @if($canCreateMaster)
-            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">domain_add</span>
               <span>Tambah Institusi</span>
             </button>
@@ -289,7 +289,7 @@
       <!-- Table -->
       <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left text-xs whitespace-nowrap min-w-[850px]">
+          <table class="w-full text-left text-xs whitespace-nowrap min-w-full">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
                 <th class="py-3 px-4" scope="col">Rumah Sakit &amp; Faskes</th>
@@ -325,7 +325,7 @@
       <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Cari Event / Topik Ilmiah</label>
+            <label for="searchManageEventInput" class="block font-bold text-slate-700 mb-1 text-xs">Cari Event / Topik Ilmiah</label>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>
               <input id="searchManageEventInput" onkeyup="filterManageEventTable()" type="text" placeholder="Ketik nama workshop, PIT..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-700" />
@@ -333,7 +333,7 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Subbidang / Ranah SKP</label>
+            <label for="manageEventTypeFilter" class="block font-bold text-slate-700 mb-1 text-xs">Subbidang / Ranah SKP</label>
             <select id="manageEventTypeFilter" onchange="filterManageEventTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Ranah (3 Subbidang)</option>
               <option value="Pembelajaran">3. Pembelajaran (Ilmiah/Workshop)</option>
@@ -343,7 +343,7 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Status Event</label>
+            <label for="manageEventStatusFilter" class="block font-bold text-slate-700 mb-1 text-xs">Status Event</label>
             <select id="manageEventStatusFilter" onchange="filterManageEventTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Status</option>
               <option value="Dibuka">Dibuka (Pendaftaran Aktif)</option>
@@ -356,7 +356,7 @@
           <div class="flex items-center">
             <button type="button" onclick="resetManageEventFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
           </div>
-          <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+          <div class="grid grid-cols-1 sm:flex items-center gap-2 w-full sm:w-auto">
             @if($canImportMaster)
             <button type="button" data-rbac="btn.manage.import" onclick="openManageImportModal('event')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Event SKP dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
@@ -370,7 +370,7 @@
             </button>
             @endif
             @if($canCreateMaster)
-            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">add_circle</span>
               <span>Tambah Event SKP</span>
             </button>
@@ -382,7 +382,7 @@
       <!-- Table -->
       <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left text-xs whitespace-nowrap min-w-[850px]">
+          <table class="w-full text-left text-xs whitespace-nowrap min-w-full">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
                 <th class="py-3 px-4" scope="col">Event &amp; Kegiatan Ilmiah</th>
@@ -418,7 +418,7 @@
       <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Cari Kategori Kegiatan</label>
+            <label for="searchManageCatInput" class="block font-bold text-slate-700 mb-1 text-xs">Cari Kategori Kegiatan</label>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>
               <input id="searchManageCatInput" onkeyup="filterManageCatTable()" type="text" placeholder="Ketik nama kategori..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-700" />
@@ -426,7 +426,7 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Ranah SKP Acuan</label>
+            <label for="manageCatTypeFilter" class="block font-bold text-slate-700 mb-1 text-xs">Ranah SKP Acuan</label>
             <select id="manageCatTypeFilter" onchange="filterManageCatTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Ranah</option>
               <option value="Pembelajaran">Pembelajaran</option>
@@ -436,7 +436,7 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Status Kategori</label>
+            <label for="manageCatStatusFilter" class="block font-bold text-slate-700 mb-1 text-xs">Status Kategori</label>
             <select id="manageCatStatusFilter" onchange="filterManageCatTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Status</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -449,7 +449,7 @@
           <div class="flex items-center">
             <button type="button" onclick="resetManageCatFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
           </div>
-          <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+          <div class="grid grid-cols-1 sm:flex items-center gap-2 w-full sm:w-auto">
             @if($canImportMaster)
             <button type="button" data-rbac="btn.manage.import" onclick="openManageImportModal('category')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Kategori dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
@@ -463,7 +463,7 @@
             </button>
             @endif
             @if($canCreateMaster)
-            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+            <button type="button" data-rbac="btn.manage.create" onclick="openActiveAddModal()" class="px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">category</span>
               <span>Tambah Kategori</span>
             </button>
@@ -475,7 +475,7 @@
       <!-- Table -->
       <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left text-xs whitespace-nowrap min-w-[750px]">
+          <table class="w-full text-left text-xs whitespace-nowrap min-w-full">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
                 <th class="py-3 px-4" scope="col">Kategori Kegiatan SKP</th>
@@ -510,7 +510,7 @@
       <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Cari Pengguna / Email</label>
+            <label for="searchManageUserInput" class="block font-bold text-slate-700 mb-1 text-xs">Cari Pengguna / Email</label>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>
               <input id="searchManageUserInput" onkeyup="filterManageUserTable()" type="text" placeholder="Ketik nama admin atau email..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-700" />
@@ -518,7 +518,7 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Peran / Hak Akses</label>
+            <label for="manageUserRoleFilter" class="block font-bold text-slate-700 mb-1 text-xs">Peran / Hak Akses</label>
             <select id="manageUserRoleFilter" onchange="filterManageUserTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Role (5 Role)</option>
               <option value="Super Admin">Super Admin</option>
@@ -530,7 +530,7 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1 text-xs">Status Akun</label>
+            <label for="manageUserStatusFilter" class="block font-bold text-slate-700 mb-1 text-xs">Status Akun</label>
             <select id="manageUserStatusFilter" onchange="filterManageUserTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Status</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -563,7 +563,7 @@
       <!-- Table -->
       <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left text-xs whitespace-nowrap min-w-[800px]">
+          <table class="w-full text-left text-xs whitespace-nowrap min-w-full">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
                 <th class="py-3 px-4" scope="col">Pengguna &amp; Email</th>
@@ -627,10 +627,10 @@
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-              <label class="block text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <span class="block text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-sm text-[#16b3ac]">verified</span>
                 <span>Tabel 1 — Komposisi Pemenuhan Kecukupan SKP (Dokter &amp; Dokter Spesialis)</span>
-              </label>
+              </span>
               <span class="text-[11px] text-slate-500 font-medium">Acuan baku PP POGI sesuai lampiran KMK No. HK.01.07/MENKES/1111/2026:</span>
             </div>
 
@@ -675,20 +675,28 @@
             </div>
           </div>
 
-          <!-- Row 1: Nama Regulasi & Target Total SKP -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Row 1: Nama Regulasi, Durasi Siklus & Target Total SKP -->
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div class="sm:col-span-2 space-y-1.5">
-              <label class="block text-xs font-extrabold text-slate-700">Nama Acuan Regulasi Resmi Kemenkes</label>
+              <label for="settingRegulationName" class="block text-xs font-extrabold text-slate-700">Nama Acuan Regulasi Resmi Kemenkes</label>
               <input type="text" id="settingRegulationName" name="regulation_name" required value="{{ $skpSettings->regulation_name ?? 'KMK No. HK.01.07/MENKES/1111/2026' }}" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
               <p class="text-[10px] text-slate-400">Dicantumkan pada sertifikat, laporan penagihan, dan missing document detector.</p>
             </div>
             <div class="space-y-1.5">
-              <label class="block text-xs font-extrabold text-slate-700">Target Total SKP (5 Tahun)</label>
+              <label for="settingCycleYears" class="block text-xs font-extrabold text-slate-700">Durasi Siklus (Tahun)</label>
+              <div class="relative">
+                <input type="number" step="1" min="1" max="10" id="settingCycleYears" name="cycle_years" required value="{{ $skpSettings->cycle_years ?? 5 }}" oninput="calcSkpSettings()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Thn</span>
+              </div>
+              <p class="text-[10px] text-slate-400">Default periode resertifikasi SIP: 5 tahun.</p>
+            </div>
+            <div class="space-y-1.5">
+              <label for="settingTargetTotal" class="block text-xs font-extrabold text-slate-700">Target Total SKP Siklus</label>
               <div class="relative">
                 <input type="number" step="0.1" id="settingTargetTotal" name="target_total_credits" required value="{{ $skpSettings->target_total_credits ?? 160 }}" oninput="calcSkpSettings()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
                 <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SKP</span>
               </div>
-              <p class="text-[10px] text-slate-400">Standar POGI: 160 SKP (Rata-rata 32 SKP/tahun, 8 SKP/triwulan).</p>
+              <p class="text-[10px] text-slate-400">Standar POGI: 160 SKP (32 SKP/tahun).</p>
             </div>
           </div>
 
@@ -714,14 +722,20 @@
 
                 <div class="space-y-2 pt-2 border-t border-emerald-100">
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%) — Maks. 40%</label>
-                    <div class="relative">
-                      <input type="number" step="0.1" min="0" max="100" id="settingPctPembelajaran" name="pct_pembelajaran" required value="{{ $skpSettings->pct_pembelajaran ?? 20 }}" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                    <label for="settingPctPembelajaran" class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%) — Plafon Maks.</label>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div class="relative">
+                        <input type="number" step="0.1" min="0" max="100" id="settingPctPembelajaran" name="pct_pembelajaran" required value="{{ $skpSettings->pct_pembelajaran ?? 20 }}" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">%</span>
+                      </div>
+                      <div class="relative">
+                        <input type="number" step="0.1" min="0" max="100" id="settingMaxPctPembelajaran" name="max_pct_pembelajaran" aria-label="Plafon Maksimal Pembelajaran (%)" value="{{ $skpSettings->max_pct_pembelajaran ?? 40 }}" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                        <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">Max%</span>
+                      </div>
                     </div>
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal (Maks. 64 SKP)</label>
+                    <label for="settingTargetPembelajaran" class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal (Maks. 64 SKP)</label>
                     <div class="relative">
                       <input type="number" step="0.1" min="0" id="settingTargetPembelajaran" name="target_pembelajaran_credits" required value="{{ $skpSettings->target_pembelajaran_credits ?? 32 }}" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SKP</span>
@@ -744,14 +758,20 @@
 
                 <div class="space-y-2 pt-2 border-t border-sky-100">
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%) — Maks. 80%</label>
-                    <div class="relative">
-                      <input type="number" step="0.1" min="0" max="100" id="settingPctPelayanan" name="pct_pelayanan" required value="{{ $skpSettings->pct_pelayanan ?? 60 }}" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
-                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                    <label for="settingPctPelayanan" class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%) — Plafon Maks.</label>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div class="relative">
+                        <input type="number" step="0.1" min="0" max="100" id="settingPctPelayanan" name="pct_pelayanan" required value="{{ $skpSettings->pct_pelayanan ?? 60 }}" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">%</span>
+                      </div>
+                      <div class="relative">
+                        <input type="number" step="0.1" min="0" max="100" id="settingMaxPctPelayanan" name="max_pct_pelayanan" aria-label="Plafon Maksimal Pelayanan (%)" value="{{ $skpSettings->max_pct_pelayanan ?? 80 }}" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                        <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">Max%</span>
+                      </div>
                     </div>
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal (Maks. 128 SKP)</label>
+                    <label for="settingTargetPelayanan" class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal (Maks. 128 SKP)</label>
                     <div class="relative">
                       <input type="number" step="0.1" min="0" id="settingTargetPelayanan" name="target_pelayanan_credits" required value="{{ $skpSettings->target_pelayanan_credits ?? 96 }}" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
                       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SKP</span>
@@ -774,14 +794,20 @@
 
                 <div class="space-y-2 pt-2 border-t border-amber-100">
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%) — Maks. 10%</label>
-                    <div class="relative">
-                      <input type="number" step="0.1" min="0" max="100" id="settingPctPengabdian" name="pct_pengabdian" required value="{{ $skpSettings->pct_pengabdian ?? 2 }}" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                    <label for="settingPctPengabdian" class="block text-[11px] font-bold text-slate-600 mb-1">Persentase Minimal (%) — Plafon Maks.</label>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div class="relative">
+                        <input type="number" step="0.1" min="0" max="100" id="settingPctPengabdian" name="pct_pengabdian" required value="{{ $skpSettings->pct_pengabdian ?? 2 }}" oninput="calcSkpSettings()" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">%</span>
+                      </div>
+                      <div class="relative">
+                        <input type="number" step="0.1" min="0" max="100" id="settingMaxPctPengabdian" name="max_pct_pengabdian" aria-label="Plafon Maksimal Pengabdian (%)" value="{{ $skpSettings->max_pct_pengabdian ?? 10 }}" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                        <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">Max%</span>
+                      </div>
                     </div>
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal (Maks. 16 SKP)</label>
+                    <label for="settingTargetPengabdian" class="block text-[11px] font-bold text-slate-600 mb-1">Target SKP Minimal (Maks. 16 SKP)</label>
                     <div class="relative">
                       <input type="number" step="0.1" min="0" id="settingTargetPengabdian" name="target_pengabdian_credits" required value="{{ $skpSettings->target_pengabdian_credits ?? 3.2 }}" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
                       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SKP</span>
@@ -815,7 +841,7 @@
 
           <!-- Description / Catatan Kebijakan -->
           <div class="space-y-1.5">
-            <label class="block text-xs font-extrabold text-slate-700">Catatan / Keterangan Regulasi</label>
+            <label for="settingDescription" class="block text-xs font-extrabold text-slate-700">Catatan / Keterangan Regulasi</label>
             <textarea id="settingDescription" name="description" rows="2" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">{{ $skpSettings->description ?? 'Standar resmi Kemenkes RI KMK No. HK.01.07/MENKES/1111/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)' }}</textarea>
           </div>
 
@@ -863,120 +889,90 @@
 @endsection
 
 @section('modals')
-  <style>
-    @keyframes pogiModalPop {
-      from { opacity: 0; transform: scale(0.97) translateY(6px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .pogi-modal-card {
-      animation: pogiModalPop 0.16s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-  </style>
   <!-- Modal Add Generic Master Item -->
-  <div id="manageAddModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="manageAddModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span id="manageAddModalIcon" class="material-symbols-outlined text-xl">add_circle</span>
-          </div>
-          <div class="min-w-0">
-            <h3 id="manageAddModalTitle" class="font-black text-slate-900 text-sm leading-snug tracking-tight truncate">Tambah Data Master</h3>
-            <p id="manageAddModalSubtitle" class="text-xs text-slate-500 truncate">Lengkapi informasi berikut untuk menyimpan ke basis data POGI</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeManageAddModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-      <form id="manageAddForm" onsubmit="event.preventDefault(); submitManageAdd();" class="flex flex-col flex-1 min-h-0 overflow-hidden">
-        <div id="manageAddFormFields" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white min-h-0">
-          <!-- Populated dynamically based on active tab -->
-        </div>
-        <div class="p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-          <button type="button" onclick="closeManageAddModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Batal</button>
-          <button id="manageAddSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
-            <span class="material-symbols-outlined text-sm">check_circle</span>
-            <span>Simpan Data</span>
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <x-drawer-bottom
+    id="manageAddModal"
+    heading-tag="h3"
+    title-id="manageAddModalTitle"
+    subtitle-id="manageAddModalSubtitle"
+    icon-wrap-id="manageAddModalIconWrap"
+    icon-id="manageAddModalIcon"
+    body-id="manageAddFormFields"
+    title="Tambah Data Master"
+    subtitle="Lengkapi informasi berikut untuk menyimpan ke basis data POGI"
+    icon="add_circle"
+    close-action="closeManageAddModal()"
+    close-aria-label="Tutup"
+    form-id="manageAddForm"
+    form-onsubmit="event.preventDefault(); submitManageAdd();"
+  >
+    <!-- Populated dynamically based on active tab -->
+    <x-slot:footer>
+      <button type="button" onclick="closeManageAddModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Batal</button>
+      <button id="manageAddSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-sm">check_circle</span>
+        <span>Simpan Data</span>
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- Modal View Details -->
-  <div id="manageDetailModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span id="manageDetailModalIcon" class="material-symbols-outlined text-xl">visibility</span>
-          </div>
-          <div class="min-w-0">
-            <h3 id="manageDetailModalTitle" class="font-black text-slate-900 text-sm leading-snug tracking-tight truncate">Rincian Data Master</h3>
-            <p id="manageDetailModalSubtitle" class="text-xs text-slate-500 truncate">Ringkasan informasi terverifikasi pada basis data POGI</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeManageDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-      <!-- Modal Body (Scrollable) -->
-      <div id="manageDetailContent" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white min-h-0">
-        <!-- Key value pairs -->
-      </div>
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        @if($canEditMaster)
-        <button id="manageDetailEditBtn" data-rbac="btn.manage.edit" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-2xs rbac-operational">
-          <span class="material-symbols-outlined text-sm">edit_square</span>
-          <span>Edit Data</span>
-        </button>
-        @else
-        <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-slate-400">visibility</span>
-          <span>Mode Hanya-Lihat</span>
-        </span>
-        @endif
-        <button type="button" onclick="closeManageDetailModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs transition cursor-pointer">Tutup</button>
-      </div>
-    </div>
-  </div>
+  <x-drawer-bottom
+    id="manageDetailModal"
+    heading-tag="h3"
+    title-id="manageDetailModalTitle"
+    subtitle-id="manageDetailModalSubtitle"
+    icon-id="manageDetailModalIcon"
+    body-id="manageDetailContent"
+    title="Rincian Data Master"
+    subtitle="Ringkasan informasi terverifikasi pada basis data POGI"
+    icon="visibility"
+    close-action="closeManageDetailModal()"
+    close-aria-label="Tutup"
+  >
+    <!-- Key value pairs -->
+    <x-slot:footer>
+      @if($canEditMaster)
+      <button id="manageDetailEditBtn" data-rbac="btn.manage.edit" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-2xs rbac-operational">
+        <span class="material-symbols-outlined text-sm">edit_square</span>
+        <span>Edit Data</span>
+      </button>
+      @else
+      <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm text-slate-400">visibility</span>
+        <span>Mode Hanya-Lihat</span>
+      </span>
+      @endif
+      <button type="button" onclick="closeManageDetailModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs transition cursor-pointer">Tutup</button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- Modal Edit Item -->
-  <div id="manageEditModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="manageEditModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span id="manageEditModalIcon" class="material-symbols-outlined text-xl">edit_square</span>
-          </div>
-          <div class="min-w-0">
-            <h3 id="manageEditModalTitle" class="font-black text-slate-900 text-sm leading-snug tracking-tight truncate">Edit Data Master</h3>
-            <p id="manageEditModalSubtitle" class="text-xs text-slate-500 truncate">Perbarui detail entitas di bawah ini lalu simpan perubahan</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeManageEditModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-      <form id="manageEditForm" onsubmit="event.preventDefault(); submitManageEdit();" class="flex flex-col flex-1 min-h-0 overflow-hidden">
-        <div id="manageEditFormFields" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white min-h-0">
-          <!-- Populated dynamically -->
-        </div>
-        <div class="p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-          <button type="button" onclick="closeManageEditModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Batal</button>
-          <button id="manageEditSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
-            <span class="material-symbols-outlined text-sm">save</span>
-            <span>Simpan Perubahan</span>
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <x-drawer-bottom
+    id="manageEditModal"
+    heading-tag="h3"
+    title-id="manageEditModalTitle"
+    subtitle-id="manageEditModalSubtitle"
+    icon-wrap-id="manageEditModalIconWrap"
+    icon-id="manageEditModalIcon"
+    body-id="manageEditFormFields"
+    title="Edit Data Master"
+    subtitle="Perbarui detail entitas di bawah ini lalu simpan perubahan"
+    icon="edit_square"
+    close-action="closeManageEditModal()"
+    close-aria-label="Tutup"
+    form-id="manageEditForm"
+    form-onsubmit="event.preventDefault(); submitManageEdit();"
+  >
+    <!-- Populated dynamically -->
+    <x-slot:footer>
+      <button type="button" onclick="closeManageEditModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Batal</button>
+      <button id="manageEditSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-sm">save</span>
+        <span>Simpan Perubahan</span>
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   @php
     $adminPogiList = isset($adminPogiList) && count($adminPogiList) > 0 
@@ -1041,29 +1037,18 @@
     </x-slot:footer>
   </x-modal>
 
-  <!-- ========================================================================= -->
   <!-- MODAL POPUP: IMPORT EXCEL MASTER DATA (DOCTOR, INSTITUTION, EVENT, CATEGORY) -->
-  <!-- ========================================================================= -->
-  <div id="manageImportModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span class="material-symbols-outlined text-xl">upload_file</span>
-          </div>
-          <div class="min-w-0">
-            <h3 id="manageImportModalTitle" class="font-black text-slate-900 text-sm leading-snug tracking-tight truncate">Import Data Excel</h3>
-            <p id="manageImportModalSubtitle" class="text-xs text-slate-500 truncate">Unggah file spreadsheet .xlsx atau .csv untuk menambahkan data secara massal</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeManageImportModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white min-h-0">
+  <x-drawer-bottom
+    id="manageImportModal"
+    heading-tag="h3"
+    title-id="manageImportModalTitle"
+    subtitle-id="manageImportModalSubtitle"
+    title="Import Data Excel"
+    subtitle="Unggah file spreadsheet .xlsx atau .csv untuk menambahkan data secara massal"
+    icon="upload_file"
+    close-action="closeManageImportModal()"
+    close-aria-label="Tutup"
+  >
         <!-- Template Download Section -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
@@ -1082,7 +1067,7 @@
         </div>
 
         <!-- File Upload Dropzone -->
-        <div id="importDropzone" onclick="document.getElementById('importFileInput').click()" class="p-6 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#16b3ac] bg-slate-50 hover:bg-emerald-50/30 transition flex flex-col items-center justify-center text-center cursor-pointer gap-2 group">
+        <div id="importDropzone" role="button" tabindex="0" aria-label="Pilih berkas Excel atau CSV untuk pratinjau import" onclick="document.getElementById('importFileInput').click()" class="p-6 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#16b3ac] bg-slate-50 hover:bg-emerald-50/30 transition flex flex-col items-center justify-center text-center cursor-pointer gap-2 group">
           <input type="file" id="importFileInput" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleImportFileSelect(event)" />
           <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-[#16b3ac] group-hover:bg-[#16b3ac] group-hover:text-white transition flex items-center justify-center">
             <span class="material-symbols-outlined text-2xl">cloud_upload</span>
@@ -1096,33 +1081,29 @@
 
         <!-- Preview Table Section -->
         <div id="importPreviewContainer" class="hidden space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
               <span class="material-symbols-outlined text-sm text-[#16b3ac]">table_view</span>
               <span>Pratinjau Data Terbaca: <span id="importPreviewCount" class="text-[#16b3ac]">0</span> baris</span>
             </span>
-            <span class="text-[10px] text-slate-400">Menampilkan hingga 5 baris pertama</span>
+            <span class="text-[11px] text-slate-500">Menampilkan hingga 5 baris pertama</span>
           </div>
-          <div class="rounded-xl border border-slate-200 bg-white overflow-hidden overflow-x-auto max-h-48">
+          <div id="importPreviewMobileCards" class="md:hidden space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+          <div class="hidden md:block rounded-xl border border-slate-200 bg-white overflow-hidden overflow-x-auto max-h-48">
             <table class="w-full text-left text-[11px] whitespace-nowrap">
               <thead id="importPreviewThead" class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[11px]"></thead>
               <tbody id="importPreviewTbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
-      </div>
-
-      <!-- Modal Footer Sticky -->
-      <div class="p-4 px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="closeManageImportModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Batal</button>
-        <button id="importSubmitBtn" type="button" onclick="submitImportExcel()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-          <span class="material-symbols-outlined text-sm">upload</span>
-          <span id="importSubmitBtnText">Mulai Proses Import</span>
-        </button>
-      </div>
-
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeManageImportModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Batal</button>
+      <button id="importSubmitBtn" type="button" onclick="submitImportExcel()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-sm">upload</span>
+        <span id="importSubmitBtnText">Mulai Proses Import</span>
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 @endsection
 
 @section('scripts')
@@ -1141,6 +1122,17 @@
     const CAN_EDIT_MASTER = @json($canEditMaster ?? false);
     const CAN_DELETE_MASTER = @json($canDeleteMaster ?? false);
     const CAN_MUTATE_MASTER = @json($canMutateMaster ?? false);
+    @php
+      $manageServerPaginationJson = $manageServerPagination ?? [
+        'enabled' => false,
+        'cap' => 500,
+        'totals' => [],
+        'api_base' => url('/api/manage'),
+      ];
+    @endphp
+    const MANAGE_SERVER_PAGINATION = @json($manageServerPaginationJson);
+    const serverManageMeta = { doctor: null, institution: null, event: null, category: null, user: null };
+    const serverManageCtrl = { doctor: null, institution: null, event: null, category: null, user: null };
 
     function renderManageTableActions(type, id) {
       if (!CAN_EDIT_MASTER && !CAN_DELETE_MASTER) {
@@ -1197,95 +1189,9 @@
       return html;
     }
 
-    // MedCred Standard Pagination Component
-    function renderMedCredPaginationControls({ containerId, currentPage, totalPages, totalItems, startIdx, endIdx, itemLabel, onPageChangeFn, onLimitChangeFn, currentLimit, limits = [10, 25, 50] }) {
-      const el = document.getElementById(containerId);
-      if (!el) return;
-
-      if (totalItems === 0) {
-        el.innerHTML = '<div class="text-slate-400 text-xs py-1 text-center w-full">Tidak ada data untuk ditampilkan</div>';
-        return;
-      }
-
-      let btnsHtml = '';
-
-      // Prev Button
-      const isFirst = currentPage <= 1;
-      btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage - 1})" ${isFirst ? 'disabled class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-          <span class="material-symbols-outlined text-sm">chevron_left</span>
-          <span class="hidden sm:inline">Sebelumnya</span>
-          <span class="sm:hidden">Prev</span>
-        </button>
-      `;
-
-      // Page numbers with smart responsive window
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-      const maxButtons = isMobile ? 3 : 5;
-      let startP = Math.max(1, currentPage - Math.floor(maxButtons / 2));
-      let endP = Math.min(totalPages, startP + maxButtons - 1);
-      if (endP - startP < maxButtons - 1) {
-        startP = Math.max(1, endP - maxButtons + 1);
-      }
-
-      if (startP > 1) {
-        btnsHtml += `<button type="button" onclick="${onPageChangeFn}(1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
-        if (startP > 2) {
-          btnsHtml += '<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>';
-        }
-      }
-
-      for (let p = startP; p <= endP; p++) {
-        const isActive = (p === currentPage);
-        btnsHtml += `
-          <button type="button" onclick="${onPageChangeFn}(${p})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
-            ${p}
-          </button>
-        `;
-      }
-
-      if (endP < totalPages) {
-        if (endP < totalPages - 1) {
-          btnsHtml += '<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>';
-        }
-        btnsHtml += `<button type="button" onclick="${onPageChangeFn}(${totalPages})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
-      }
-
-      // Next Button
-      const isLast = currentPage >= totalPages;
-      btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage + 1})" ${isLast ? 'disabled class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-          <span class="hidden sm:inline">Selanjutnya</span>
-          <span class="sm:hidden">Next</span>
-          <span class="material-symbols-outlined text-sm">chevron_right</span>
-        </button>
-      `;
-
-      let limitSelectorHtml = '';
-      if (onLimitChangeFn && limits && limits.length > 0) {
-        limitSelectorHtml = `
-          <div class="flex items-center gap-1 shrink-0">
-            <span class="text-slate-400 text-[11px]">Tampilkan:</span>
-            <select onchange="${onLimitChangeFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-xs font-bold focus:outline-none">
-              ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${l}</option>`).join('')}
-            </select>
-          </div>
-        `;
-      }
-
-      el.innerHTML = `
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 w-full">
-          <div class="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto text-slate-500 font-medium text-xs">
-            <div class="text-[11px] sm:text-xs text-slate-600 truncate">
-              Menampilkan <strong class="text-slate-900">${startIdx} — ${endIdx}</strong> dari <strong class="text-slate-900">${totalItems}</strong> <span class="hidden sm:inline">${itemLabel}</span><span class="sm:hidden">data</span>
-            </div>
-            ${limitSelectorHtml}
-          </div>
-          <div class="flex items-center justify-center gap-1 sm:gap-1.5 flex-nowrap w-full sm:w-auto overflow-x-auto no-scrollbar py-0.5">
-            ${btnsHtml}
-          </div>
-        </div>
-      `;
+    // Delegated Shared Pagination Component
+    function renderMedCredPaginationControls(opts) {
+      return window.pogiRenderPagination(opts);
     }
 
     let currentTab = 'doctor';
@@ -1444,7 +1350,8 @@
           };
         });
 
-        const ws = XLSX.utils.json_to_sheet(exportRows);
+        const safeRows = window.pogiSafeExcelRows ? window.pogiSafeExcelRows(exportRows) : exportRows;
+        const ws = XLSX.utils.json_to_sheet(safeRows);
         ws['!cols'] = [
           { wch: 5 },  // No
           { wch: 22 }, // ID POGI
@@ -1490,7 +1397,8 @@
           'Status Faskes': inst.status || (inst.is_active ? 'Aktif' : 'Nonaktif')
         }));
 
-        const ws = XLSX.utils.json_to_sheet(exportRows);
+        const safeRows = window.pogiSafeExcelRows ? window.pogiSafeExcelRows(exportRows) : exportRows;
+        const ws = XLSX.utils.json_to_sheet(safeRows);
         ws['!cols'] = [
           { wch: 5 },  // No
           { wch: 16 }, // Kode
@@ -1532,7 +1440,8 @@
           'Status Kegiatan': ev.status || 'Dibuka'
         }));
 
-        const ws = XLSX.utils.json_to_sheet(exportRows);
+        const safeRows = window.pogiSafeExcelRows ? window.pogiSafeExcelRows(exportRows) : exportRows;
+        const ws = XLSX.utils.json_to_sheet(safeRows);
         ws['!cols'] = [
           { wch: 5 },  // No
           { wch: 40 }, // Judul
@@ -1566,7 +1475,8 @@
           'Deskripsi Kategori': c.description || '-'
         }));
 
-        const ws = XLSX.utils.json_to_sheet(exportRows);
+        const safeRows = window.pogiSafeExcelRows ? window.pogiSafeExcelRows(exportRows) : exportRows;
+        const ws = XLSX.utils.json_to_sheet(safeRows);
         ws['!cols'] = [
           { wch: 5 },  // No
           { wch: 35 }, // Nama
@@ -1698,6 +1608,8 @@
             'Kategori Kegiatan': 'Simposium Ilmiah',
             'Nilai Kredit SKP': 3.0,
             'Tanggal Pelaksanaan': '2026-12-15',
+            'Tanggal Mulai Daftar': '2026-11-15',
+            'Tanggal Berakhir Daftar': '2026-12-14',
             'Penyelenggara': 'PP POGI',
             'No Akreditasi Kemenkes': 'AKR/KEMENKES/2026/1101',
             'Course ID Plataran Sehat': 'CRS-PLT-2026-001'
@@ -1708,6 +1620,8 @@
             'Kategori Kegiatan': 'Bakti Sosial & Penyuluhan',
             'Nilai Kredit SKP': 2.0,
             'Tanggal Pelaksanaan': '2026-12-20',
+            'Tanggal Mulai Daftar': '2026-11-20',
+            'Tanggal Berakhir Daftar': '2026-12-19',
             'Penyelenggara': 'POGI Cabang Papua',
             'No Akreditasi Kemenkes': 'AKR/KEMENKES/2026/1102',
             'Course ID Plataran Sehat': 'CRS-PLT-2026-002'
@@ -1785,6 +1699,7 @@
       const container = document.getElementById('importPreviewContainer');
       const thead = document.getElementById('importPreviewThead');
       const tbody = document.getElementById('importPreviewTbody');
+      const mobileCards = document.getElementById('importPreviewMobileCards');
       const countEl = document.getElementById('importPreviewCount');
 
       if (!container || !thead || !tbody) return;
@@ -1792,14 +1707,27 @@
       countEl.innerText = rows.length;
       container.classList.remove('hidden');
 
+      const esc = window.pogiEscapeHtml || ((v) => String(v ?? ''));
       const headers = Object.keys(rows[0] || {}).slice(0, 6);
-      thead.innerHTML = '<tr><th class="py-2 px-3 w-8" scope="col">#</th>' + headers.map(h => `<th class="py-2 px-3" scope="col">${h}</th>`).join('') + '</tr>';
+      thead.innerHTML = '<tr><th class="py-2 px-3 w-8" scope="col">#</th>' + headers.map(h => `<th class="py-2 px-3" scope="col">${esc(h)}</th>`).join('') + '</tr>';
 
       const previewRows = rows.slice(0, 5);
       tbody.innerHTML = previewRows.map((r, idx) => {
-        const cells = headers.map(h => `<td class="py-2 px-3 text-slate-700">${r[h] !== undefined ? String(r[h]) : '-'}</td>`).join('');
+        const cells = headers.map(h => `<td class="py-2 px-3 text-slate-700">${r[h] !== undefined ? esc(r[h]) : '-'}</td>`).join('');
         return `<tr class="hover:bg-slate-50"><td class="py-2 px-3 font-bold text-slate-400">${idx + 1}</td>${cells}</tr>`;
       }).join('');
+
+      if (mobileCards) {
+        mobileCards.innerHTML = previewRows.map((r, idx) => {
+          const kvHtml = headers.map(h => `
+            <div class="flex items-start justify-between gap-2 text-[11px]">
+              <span class="text-slate-500 font-semibold shrink-0">${esc(h)}</span>
+              <span class="text-slate-800 font-bold text-right truncate">${r[h] !== undefined ? esc(r[h]) : '-'}</span>
+            </div>
+          `).join('');
+          return `<div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1"><div class="text-[11px] font-black text-[#16b3ac]">Baris #${idx + 1}</div>${kvHtml}</div>`;
+        }).join('');
+      }
     }
 
     async function submitImportExcel() {
@@ -1853,10 +1781,15 @@
             }
           }
 
-          closeManageImportModal();
+          const hasFailures = Number(result.failed_count || 0) > 0;
+          if (Number(result.success_count || 0) > 0 || !hasFailures) {
+            closeManageImportModal();
+          }
 
-          if (typeof showToast === 'function') {
-            showToast(result.message || 'Import data berhasil diselesaikan!', 'success');
+          if (hasFailures) {
+            const firstErrors = Array.isArray(result.errors) ? result.errors.slice(0, 2).join('; ') : '';
+            const warnMsg = (result.message || 'Sebagian data gagal diimpor.') + (firstErrors ? ' Detail: ' + firstErrors : '');
+            showToast(warnMsg, 'warning');
           } else {
             showToast(result.message || 'Import data berhasil diselesaikan!', 'success');
           }
@@ -1994,16 +1927,24 @@
     function applySkpPreset(preset) {
       const regName = document.getElementById('settingRegulationName');
       const targetTotal = document.getElementById('settingTargetTotal');
+      const cycleYears = document.getElementById('settingCycleYears');
       const pctPel = document.getElementById('settingPctPelayanan');
+      const maxPctPel = document.getElementById('settingMaxPctPelayanan');
       const pctPemb = document.getElementById('settingPctPembelajaran');
+      const maxPctPemb = document.getElementById('settingMaxPctPembelajaran');
       const pctPeng = document.getElementById('settingPctPengabdian');
+      const maxPctPeng = document.getElementById('settingMaxPctPengabdian');
       const desc = document.getElementById('settingDescription');
 
       if (regName) regName.value = 'KMK No. HK.01.07/MENKES/1111/2026';
       if (targetTotal) targetTotal.value = 160;
+      if (cycleYears) cycleYears.value = 5;
       if (pctPel) pctPel.value = 60;
+      if (maxPctPel) maxPctPel.value = 80;
       if (pctPemb) pctPemb.value = 20;
+      if (maxPctPemb) maxPctPemb.value = 40;
       if (pctPeng) pctPeng.value = 2;
+      if (maxPctPeng) maxPctPeng.value = 10;
       if (desc) desc.value = 'Standar resmi Kemenkes RI KMK No. HK.01.07/MENKES/1111/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)';
 
       calcSkpSettings();
@@ -2060,12 +2001,16 @@
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,
         target_total_credits: parseFloat(document.getElementById('settingTargetTotal').value) || 160,
+        cycle_years: parseInt(document.getElementById('settingCycleYears')?.value || '5', 10) || 5,
         pct_pelayanan: parseFloat(document.getElementById('settingPctPelayanan').value) || 60,
         target_pelayanan_credits: parseFloat(document.getElementById('settingTargetPelayanan').value) || 96,
+        max_pct_pelayanan: parseFloat(document.getElementById('settingMaxPctPelayanan')?.value || '80') || 80,
         pct_pembelajaran: parseFloat(document.getElementById('settingPctPembelajaran').value) || 20,
         target_pembelajaran_credits: parseFloat(document.getElementById('settingTargetPembelajaran').value) || 32,
+        max_pct_pembelajaran: parseFloat(document.getElementById('settingMaxPctPembelajaran')?.value || '40') || 40,
         pct_pengabdian: parseFloat(document.getElementById('settingPctPengabdian').value) || 2,
         target_pengabdian_credits: parseFloat(document.getElementById('settingTargetPengabdian').value) || 3.2,
+        max_pct_pengabdian: parseFloat(document.getElementById('settingMaxPctPengabdian')?.value || '10') || 10,
         description: document.getElementById('settingDescription').value,
         _token: token
       };
@@ -2112,7 +2057,110 @@
       }
     }
 
+    function isManageServerMode(tab) {
+      if (!MANAGE_SERVER_PAGINATION || !MANAGE_SERVER_PAGINATION.api_base) return false;
+      if (MANAGE_SERVER_PAGINATION.enabled) return true;
+      const tot = Number((MANAGE_SERVER_PAGINATION.totals && MANAGE_SERVER_PAGINATION.totals[tab]) || 0);
+      return tot > Number(MANAGE_SERVER_PAGINATION.cap || 500);
+    }
+
+    function mergeManageServerItems(tab, items) {
+      const targetKeyMap = {
+        doctor: 'LIVE_MANAGE_DOCTORS',
+        institution: 'LIVE_MANAGE_INSTITUTIONS',
+        event: 'LIVE_MANAGE_EVENTS',
+        category: 'LIVE_MANAGE_CATEGORIES',
+        user: 'LIVE_MANAGE_USERS',
+      };
+      const key = targetKeyMap[tab];
+      if (!key || !Array.isArray(window[key])) return;
+      const existingIds = new Set(window[key].map(x => x.id));
+      items.forEach(item => {
+        if (item && item.id && !existingIds.has(item.id)) {
+          window[key].push(item);
+        }
+      });
+    }
+
+    function buildManageQueryParams(tab, pageNum) {
+      const params = new URLSearchParams({
+        page: String(pageNum || 1),
+        per_page: String((managePagination[tab] && managePagination[tab].limit) || 10),
+      });
+      if (tab === 'doctor') {
+        params.set('q', (document.getElementById('searchManageDoctorInput')?.value || '').trim());
+        params.set('province', document.getElementById('manageDoctorProvFilter')?.value || 'ALL');
+        params.set('status', document.getElementById('manageDoctorStatusFilter')?.value || 'ALL');
+      } else if (tab === 'institution') {
+        params.set('q', (document.getElementById('searchManageInstInput')?.value || '').trim());
+        params.set('province', document.getElementById('manageInstProvFilter')?.value || 'ALL');
+        params.set('type', document.getElementById('manageInstTypeFilter')?.value || 'ALL');
+      } else if (tab === 'event') {
+        params.set('q', (document.getElementById('searchManageEventInput')?.value || '').trim());
+        params.set('type', document.getElementById('manageEventTypeFilter')?.value || 'ALL');
+      } else if (tab === 'category') {
+        params.set('q', (document.getElementById('searchManageCatInput')?.value || '').trim());
+        params.set('type', document.getElementById('manageCatTypeFilter')?.value || 'ALL');
+        params.set('status', document.getElementById('manageCatStatusFilter')?.value || 'ALL');
+      } else if (tab === 'user') {
+        params.set('q', (document.getElementById('searchManageUserInput')?.value || '').trim());
+        params.set('role', document.getElementById('manageUserRoleFilter')?.value || 'ALL');
+        params.set('status', document.getElementById('manageUserStatusFilter')?.value || 'ALL');
+      }
+      return params;
+    }
+
+    async function fetchManageTabFromServer(tab, pageNum = 1) {
+      if (!isManageServerMode(tab)) return false;
+      if (serverManageCtrl[tab]) serverManageCtrl[tab].abort();
+      serverManageCtrl[tab] = new AbortController();
+      const qs = buildManageQueryParams(tab, pageNum);
+      try {
+        const res = await fetch(`${MANAGE_SERVER_PAGINATION.api_base}/${encodeURIComponent(tab)}?${qs.toString()}`, {
+          headers: { 'Accept': 'application/json' },
+          signal: serverManageCtrl[tab].signal,
+        });
+        const payload = await res.json();
+        if (res.ok && payload.success && Array.isArray(payload.data)) {
+          serverManageMeta[tab] = payload.meta || { total: payload.data.length, page: pageNum, per_page: managePagination[tab].limit, last_page: 1 };
+          mergeManageServerItems(tab, payload.data);
+          triggerTabRender(tab, false, true);
+          return true;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return true;
+      }
+      return false;
+    }
+
+    function resolveManagePageSlice(tab, filteredList, resetPage = true, isServerPage = false) {
+      if (resetPage) managePagination[tab].page = 1;
+      const list = filteredList || getDefaultListForTab(tab);
+      currentFilteredCache[tab] = list;
+      const srvMeta = isServerPage ? serverManageMeta[tab] : null;
+      if (srvMeta) {
+        managePagination[tab].total = Number(srvMeta.total || list.length);
+        managePagination[tab].page = Number(srvMeta.page || 1);
+        const perPage = Number(srvMeta.per_page || managePagination[tab].limit || 10);
+        const totalPages = Math.max(1, Number(srvMeta.last_page || 1));
+        const start = (managePagination[tab].page - 1) * perPage;
+        const end = Math.min(start + list.length, managePagination[tab].total);
+        return { totalPages, start, end, rows: list };
+      }
+      managePagination[tab].total = list.length;
+      const totalPages = Math.max(1, Math.ceil(managePagination[tab].total / managePagination[tab].limit));
+      if (managePagination[tab].page > totalPages) managePagination[tab].page = totalPages;
+      if (managePagination[tab].page < 1) managePagination[tab].page = 1;
+      const start = (managePagination[tab].page - 1) * managePagination[tab].limit;
+      const end = Math.min(start + managePagination[tab].limit, managePagination[tab].total);
+      return { totalPages, start, end, rows: list.slice(start, end) };
+    }
+
     function changeManagePageTab(tab, p) {
+      if (isManageServerMode(tab)) {
+        fetchManageTabFromServer(tab, p);
+        return;
+      }
       const list = currentFilteredCache[tab] || getDefaultListForTab(tab);
       const totalPages = Math.max(1, Math.ceil(list.length / managePagination[tab].limit));
       if (p < 1) p = 1;
@@ -2124,6 +2172,10 @@
     function setManagePageLimitTab(tab, limit) {
       managePagination[tab].limit = parseInt(limit, 10) || 10;
       managePagination[tab].page = 1;
+      if (isManageServerMode(tab)) {
+        fetchManageTabFromServer(tab, 1);
+        return;
+      }
       triggerTabRender(tab, false);
     }
 
@@ -2136,30 +2188,19 @@
       return [];
     }
 
-    function triggerTabRender(tab, resetPage = false) {
-      if (tab === 'doctor') renderManageDoctorTable(currentFilteredCache.doctor, resetPage);
-      if (tab === 'institution') renderManageInstTable(currentFilteredCache.institution, resetPage);
-      if (tab === 'event') renderManageEventTable(currentFilteredCache.event, resetPage);
-      if (tab === 'category') renderManageCatTable(currentFilteredCache.category, resetPage);
-      if (tab === 'user') renderManageUserTable(currentFilteredCache.user, resetPage);
+    function triggerTabRender(tab, resetPage = false, isServerPage = false) {
+      if (tab === 'doctor') renderManageDoctorTable(currentFilteredCache.doctor, resetPage, isServerPage);
+      if (tab === 'institution') renderManageInstTable(currentFilteredCache.institution, resetPage, isServerPage);
+      if (tab === 'event') renderManageEventTable(currentFilteredCache.event, resetPage, isServerPage);
+      if (tab === 'category') renderManageCatTable(currentFilteredCache.category, resetPage, isServerPage);
+      if (tab === 'user') renderManageUserTable(currentFilteredCache.user, resetPage, isServerPage);
     }
 
     // ==========================================
     // TAB 1: DOCTOR (PERSIS FORMAT DOCTORS.HTML)
     // ==========================================
-    function renderManageDoctorTable(filteredList, resetPage = true) {
-      if (resetPage) managePagination.doctor.page = 1;
-      const allDoctors = filteredList || getDefaultListForTab('doctor');
-      currentFilteredCache.doctor = allDoctors;
-      managePagination.doctor.total = allDoctors.length;
-
-      const totalPages = Math.max(1, Math.ceil(managePagination.doctor.total / managePagination.doctor.limit));
-      if (managePagination.doctor.page > totalPages) managePagination.doctor.page = totalPages;
-      if (managePagination.doctor.page < 1) managePagination.doctor.page = 1;
-
-      const start = (managePagination.doctor.page - 1) * managePagination.doctor.limit;
-      const end = Math.min(start + managePagination.doctor.limit, managePagination.doctor.total);
-      const pageDoctors = allDoctors.slice(start, end);
+    function renderManageDoctorTable(filteredList, resetPage = true, isServerPage = false) {
+      const { totalPages, start, end, rows: pageDoctors } = resolveManagePageSlice('doctor', filteredList, resetPage, isServerPage);
 
       const tbody = document.getElementById('manageDoctorTableBody');
       const mobileContainer = document.getElementById('manageDoctorMobileCards');
@@ -2379,6 +2420,10 @@
     }
 
     function filterManageDoctorTable() {
+      if (isManageServerMode('doctor')) {
+        fetchManageTabFromServer('doctor', 1);
+        return;
+      }
       const q = (document.getElementById('searchManageDoctorInput')?.value || '').toLowerCase();
       const prov = document.getElementById('manageDoctorProvFilter')?.value || 'ALL';
       const stat = document.getElementById('manageDoctorStatusFilter')?.value || 'ALL';
@@ -2415,19 +2460,8 @@
     // ==========================================
     // TAB 2: INSTITUTION (PERSIS DENGAN FORMAT DOKTER)
     // ==========================================
-    function renderManageInstTable(filteredList, resetPage = true) {
-      if (resetPage) managePagination.institution.page = 1;
-      const allInst = filteredList || getDefaultListForTab('institution');
-      currentFilteredCache.institution = allInst;
-      managePagination.institution.total = allInst.length;
-
-      const totalPages = Math.max(1, Math.ceil(managePagination.institution.total / managePagination.institution.limit));
-      if (managePagination.institution.page > totalPages) managePagination.institution.page = totalPages;
-      if (managePagination.institution.page < 1) managePagination.institution.page = 1;
-
-      const start = (managePagination.institution.page - 1) * managePagination.institution.limit;
-      const end = Math.min(start + managePagination.institution.limit, managePagination.institution.total);
-      const pageInst = allInst.slice(start, end);
+    function renderManageInstTable(filteredList, resetPage = true, isServerPage = false) {
+      const { totalPages, start, end, rows: pageInst } = resolveManagePageSlice('institution', filteredList, resetPage, isServerPage);
 
       const tbody = document.getElementById('manageInstTableBody');
       const mobileContainer = document.getElementById('manageInstMobileCards');
@@ -2572,6 +2606,10 @@
     }
 
     function filterManageInstTable() {
+      if (isManageServerMode('institution')) {
+        fetchManageTabFromServer('institution', 1);
+        return;
+      }
       const q = (document.getElementById('searchManageInstInput')?.value || '').toLowerCase();
       const prov = document.getElementById('manageInstProvFilter')?.value || 'ALL';
       const type = document.getElementById('manageInstTypeFilter')?.value || 'ALL';
@@ -2601,19 +2639,8 @@
     // ==========================================
     // TAB 3: SKP EVENT (PERSIS FORMAT DOKTER)
     // ==========================================
-    function renderManageEventTable(filteredList, resetPage = true) {
-      if (resetPage) managePagination.event.page = 1;
-      const allEvents = filteredList || getDefaultListForTab('event');
-      currentFilteredCache.event = allEvents;
-      managePagination.event.total = allEvents.length;
-
-      const totalPages = Math.max(1, Math.ceil(managePagination.event.total / managePagination.event.limit));
-      if (managePagination.event.page > totalPages) managePagination.event.page = totalPages;
-      if (managePagination.event.page < 1) managePagination.event.page = 1;
-
-      const start = (managePagination.event.page - 1) * managePagination.event.limit;
-      const end = Math.min(start + managePagination.event.limit, managePagination.event.total);
-      const pageEvents = allEvents.slice(start, end);
+    function renderManageEventTable(filteredList, resetPage = true, isServerPage = false) {
+      const { totalPages, start, end, rows: pageEvents } = resolveManagePageSlice('event', filteredList, resetPage, isServerPage);
 
       const tbody = document.getElementById('manageEventTableBody');
       const mobileContainer = document.getElementById('manageEventMobileCards');
@@ -2759,6 +2786,10 @@
     }
 
     function filterManageEventTable() {
+      if (isManageServerMode('event')) {
+        fetchManageTabFromServer('event', 1);
+        return;
+      }
       const q = (document.getElementById('searchManageEventInput')?.value || '').toLowerCase();
       const type = document.getElementById('manageEventTypeFilter')?.value || 'ALL';
       const all = getDefaultListForTab('event');
@@ -2785,19 +2816,8 @@
     // ==========================================
     // TAB 4: EVENT CATEGORY (PERSIS FORMAT DOKTER)
     // ==========================================
-    function renderManageCatTable(filteredList, resetPage = true) {
-      if (resetPage) managePagination.category.page = 1;
-      const allCats = filteredList || getDefaultListForTab('category');
-      currentFilteredCache.category = allCats;
-      managePagination.category.total = allCats.length;
-
-      const totalPages = Math.max(1, Math.ceil(managePagination.category.total / managePagination.category.limit));
-      if (managePagination.category.page > totalPages) managePagination.category.page = totalPages;
-      if (managePagination.category.page < 1) managePagination.category.page = 1;
-
-      const start = (managePagination.category.page - 1) * managePagination.category.limit;
-      const end = Math.min(start + managePagination.category.limit, managePagination.category.total);
-      const pageCats = allCats.slice(start, end);
+    function renderManageCatTable(filteredList, resetPage = true, isServerPage = false) {
+      const { totalPages, start, end, rows: pageCats } = resolveManagePageSlice('category', filteredList, resetPage, isServerPage);
 
       const tbody = document.getElementById('manageCatTableBody');
       const mobileContainer = document.getElementById('manageCatMobileCards');
@@ -2915,6 +2935,10 @@
     }
 
     function filterManageCatTable() {
+      if (isManageServerMode('category')) {
+        fetchManageTabFromServer('category', 1);
+        return;
+      }
       const q = (document.getElementById('searchManageCatInput')?.value || '').toLowerCase();
       const type = document.getElementById('manageCatTypeFilter')?.value || 'ALL';
       const status = document.getElementById('manageCatStatusFilter')?.value || 'ALL';
@@ -2945,19 +2969,8 @@
     // ==========================================
     // TAB 5: USER MASTER (PERSIS FORMAT DOKTER)
     // ==========================================
-    function renderManageUserTable(filteredList, resetPage = true) {
-      if (resetPage) managePagination.user.page = 1;
-      const allUsers = filteredList || getDefaultListForTab('user');
-      currentFilteredCache.user = allUsers;
-      managePagination.user.total = allUsers.length;
-
-      const totalPages = Math.max(1, Math.ceil(managePagination.user.total / managePagination.user.limit));
-      if (managePagination.user.page > totalPages) managePagination.user.page = totalPages;
-      if (managePagination.user.page < 1) managePagination.user.page = 1;
-
-      const start = (managePagination.user.page - 1) * managePagination.user.limit;
-      const end = Math.min(start + managePagination.user.limit, managePagination.user.total);
-      const pageUsers = allUsers.slice(start, end);
+    function renderManageUserTable(filteredList, resetPage = true, isServerPage = false) {
+      const { totalPages, start, end, rows: pageUsers } = resolveManagePageSlice('user', filteredList, resetPage, isServerPage);
 
       const tbody = document.getElementById('manageUserTableBody');
       const mobileContainer = document.getElementById('manageUserMobileCards');
@@ -3097,6 +3110,10 @@
     }
 
     function filterManageUserTable() {
+      if (isManageServerMode('user')) {
+        fetchManageTabFromServer('user', 1);
+        return;
+      }
       const q = (document.getElementById('searchManageUserInput')?.value || '').toLowerCase();
       const role = document.getElementById('manageUserRoleFilter')?.value || 'ALL';
       const status = document.getElementById('manageUserStatusFilter')?.value || 'ALL';
@@ -3170,7 +3187,7 @@
     function uiDetailCard(icon, label, value, mono = false, copyable = false) {
       const safeVal = (value !== null && value !== undefined && value !== '') ? value : '-';
       const copyBtn = (copyable && safeVal !== '-')
-        ? `<button type="button" onclick="copyDetailText('${String(safeVal).replace(/'/g, "\\'")}')" class="ml-auto p-1 rounded-lg text-slate-400 hover:text-[#16b3ac] hover:bg-teal-50 transition cursor-pointer" title="Salin"><span class="material-symbols-outlined text-[14px]">content_copy</span></button>`
+        ? `<button type="button" onclick="copyDetailText('${String(safeVal).replace(/'/g, "\\'")}')" class="ml-auto p-1.5 min-w-[32px] min-h-[32px] rounded-lg text-slate-400 hover:text-[#16b3ac] hover:bg-teal-50 transition cursor-pointer flex items-center justify-center" aria-label="Salin teks ${String(label).replace(/"/g, '&quot;')}" title="Salin"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span></button>`
         : '';
       return `
         <div class="p-3.5 bg-white border border-slate-200/80 rounded-2xl shadow-2xs hover:border-slate-300/80 transition">
@@ -3233,25 +3250,25 @@
             ${uiDetailCard('badge', 'Nomor SIP & Masa Berlaku', (item.sip_number || '-') + (item.sip_expiry_date ? ' (s.d. ' + item.sip_expiry_date + ')' : ''), true)}
             ${uiDetailCard('call', 'No. WhatsApp', item.phone || '-', true, true)}
             ${uiDetailCard('mail', 'Email Dokter', item.email || '-', true, true)}
-            ${uiDetailCard('trending_up', 'Progres Total SKP', item.skpDisplay || ((item.qAchieved || 0) + ' / 160'))}
+            ${uiDetailCard('trending_up', 'Progres Total SKP', item.skpDisplay || ((item.qAchieved || 0) + ' / ' + ({{ (float) ($skpSettings->target_total_credits ?? 160) }})))}
           </div>
           <div class="p-4 bg-white border border-emerald-200/80 rounded-2xl shadow-2xs">
             <div class="flex items-center gap-1.5 font-extrabold text-emerald-900 text-xs mb-2.5">
               <span class="material-symbols-outlined text-[16px] text-[#16b3ac]">donut_large</span>
-              <span>Rincian Ranah SKP (Standar Kemenkes 160 SKP / 5 Tahun)</span>
+              <span>Rincian Ranah SKP (Standar Kemenkes {{ (float) ($skpSettings->target_total_credits ?? 160) }} SKP / {{ (int) ($skpSettings->cycle_years ?? 5) }} Tahun)</span>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
               <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
                 <div class="text-[10px] text-slate-500 font-bold">1. Pelayanan</div>
-                <div class="font-black text-slate-900 mt-0.5">${item.pelayanan?.achieved || 0} / 56</div>
+                <div class="font-black text-slate-900 mt-0.5">${item.pelayanan?.achieved || 0} / ${item.pelayanan?.target ?? {{ (float) ($skpSettings->target_pelayanan_credits ?? 96) }}}</div>
               </div>
               <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
                 <div class="text-[10px] text-slate-500 font-bold">2. Pengabdian</div>
-                <div class="font-black text-slate-900 mt-0.5">${item.pengabdian?.achieved || 0} / 8</div>
+                <div class="font-black text-slate-900 mt-0.5">${item.pengabdian?.achieved || 0} / ${item.pengabdian?.target ?? {{ (float) ($skpSettings->target_pengabdian_credits ?? 3.2) }}}</div>
               </div>
               <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
                 <div class="text-[10px] text-slate-500 font-bold">3. Pembelajaran</div>
-                <div class="font-black text-slate-900 mt-0.5">${item.pembelajaran?.achieved || 0} / 72</div>
+                <div class="font-black text-slate-900 mt-0.5">${item.pembelajaran?.achieved || 0} / ${item.pembelajaran?.target ?? {{ (float) ($skpSettings->target_pembelajaran_credits ?? 32) }}}</div>
               </div>
             </div>
           </div>
@@ -3341,7 +3358,7 @@
               </div>
               <div class="flex items-center gap-1.5 text-xs text-slate-600 font-mono mt-0.5 truncate">
                 <span class="truncate">${item.email}</span>
-                <button type="button" onclick="copyDetailText('${String(item.email).replace(/'/g, "\\'")}')" class="p-0.5 rounded text-slate-400 hover:text-[#16b3ac] cursor-pointer" title="Salin Email"><span class="material-symbols-outlined text-[13px]">content_copy</span></button>
+                <button type="button" onclick="copyDetailText('${String(item.email).replace(/'/g, "\\'")}')" class="p-1.5 min-w-[32px] min-h-[32px] rounded text-slate-400 hover:text-[#16b3ac] cursor-pointer flex items-center justify-center" aria-label="Salin Email" title="Salin Email"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span></button>
               </div>
             </div>
           </div>
@@ -3398,9 +3415,11 @@
     }
 
     function uiField(label, required, controlHtml, hint = '') {
+      const idMatch = String(controlHtml || '').match(/\bid="([^"]+)"/);
+      const forAttr = idMatch ? ` for="${idMatch[1]}"` : '';
       return `
         <div class="space-y-1">
-          <label class="block text-xs font-bold text-slate-700">
+          <label${forAttr} class="block text-xs font-bold text-slate-700">
             ${label} ${required ? '<span class="text-rose-500 font-extrabold">*</span>' : ''}
           </label>
           ${controlHtml}
@@ -3413,8 +3432,8 @@
       return `
         <div class="relative">
           <input type="password" id="${id}" ${isRequired ? 'required' : ''} autocomplete="new-password" minlength="8" ${onInputExpr ? `oninput="${onInputExpr}"` : ''} placeholder="${placeholder}" class="${UI_INPUT} pr-10" />
-          <button type="button" onclick="togglePasswordVisibility('${id}', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer" title="Tampilkan/Sembunyikan Password">
-            <span class="material-symbols-outlined text-[18px]">visibility</span>
+          <button type="button" aria-label="Tampilkan atau sembunyikan kata sandi" onclick="togglePasswordVisibility('${id}', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer" title="Tampilkan/Sembunyikan Password">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
           </button>
         </div>
       `;

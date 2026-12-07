@@ -39,9 +39,15 @@ class EloquentManageRepository
     /**
      * Ambil seluruh data master untuk halaman Manage via Eloquent Models.
      */
-    public function getAllMasterData(): array
+    public function getAllMasterData(?User $actor = null): array
     {
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $actorScope = $actor ? $scopeService->resolveScope($actor) : \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL;
+        $isNational = $actorScope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL;
+        $ssrCap = max(50, (int) config('app.ssr_doctor_limit', 500));
+
         $picCounts = Doctor::query()
+            ->when(!$isNational, fn ($q) => $scopeService->applyDoctorQueryScope($q, $actor, 'doctors'))
             ->select('assigned_pic_id', DB::raw('COUNT(*) as total'))
             ->whereNotNull('assigned_pic_id')
             ->groupBy('assigned_pic_id')
@@ -53,49 +59,82 @@ class EloquentManageRepository
             ->groupBy('user_id')
             ->pluck('total', 'user_id');
 
-        $users = User::query()
-            ->leftJoin('pogi_branches', 'users.branch_id', '=', 'pogi_branches.id')
-            ->select(
-                'users.id',
-                'users.full_name',
-                'users.full_name as name',
-                'users.email',
-                'users.phone_number',
-                'users.role',
-                'users.branch_id',
-                'users.is_active',
-                'users.account_status',
-                'users.email_verified_at',
-                'users.last_login_at',
-                'users.created_at',
-                'pogi_branches.branch_name'
-            )
-            ->orderBy('users.full_name')
-            ->get()
-            ->map(function ($u) use ($picCounts, $auditCounts) {
-                $obj = (object) $u->toArray();
-                $obj->raw_role = $u->role;
-                $obj->display_role = self::ROLE_DISPLAY_MAP[$u->role] ?? $u->role;
-                $obj->role = $obj->display_role;
-                $obj->is_active = (bool) ($u->is_active ?? true);
-                $obj->account_status = strtoupper((string) ($u->account_status ?: ($obj->is_active ? 'ACTIVE' : 'INACTIVE')));
-                $obj->email_verified = !empty($u->email_verified_at);
-                $obj->last_login = $u->last_login_at ? Carbon::parse($u->last_login_at)->format('d M Y, H.i') . ' WIB' : 'Belum tercatat';
-                $obj->created = $u->created_at ? Carbon::parse($u->created_at)->format('d M Y') : '-';
-                $obj->assigned_doctors_count = (int) ($picCounts[$u->id] ?? 0);
-                $obj->audit_actions_count = (int) ($auditCounts[$u->id] ?? 0);
-                return $obj;
-            });
+        $users = $isNational
+            ? User::query()
+                ->leftJoin('pogi_branches', 'users.branch_id', '=', 'pogi_branches.id')
+                ->select(
+                    'users.id',
+                    'users.full_name',
+                    'users.full_name as name',
+                    'users.email',
+                    'users.phone_number',
+                    'users.role',
+                    'users.branch_id',
+                    'users.is_active',
+                    'users.account_status',
+                    'users.email_verified_at',
+                    'users.last_login_at',
+                    'users.created_at',
+                    'pogi_branches.branch_name'
+                )
+                ->orderBy('users.full_name')
+                ->limit($ssrCap)
+                ->get()
+                ->map(function ($u) use ($picCounts, $auditCounts) {
+                    $obj = (object) $u->toArray();
+                    $obj->raw_role = $u->role;
+                    $obj->display_role = self::ROLE_DISPLAY_MAP[$u->role] ?? $u->role;
+                    $obj->role = $obj->display_role;
+                    $obj->is_active = (bool) ($u->is_active ?? true);
+                    $obj->account_status = strtoupper((string) ($u->account_status ?: ($obj->is_active ? 'ACTIVE' : 'INACTIVE')));
+                    $obj->email_verified = !empty($u->email_verified_at);
+                    $obj->last_login = $u->last_login_at ? Carbon::parse($u->last_login_at)->format('d M Y, H.i') . ' WIB' : 'Belum tercatat';
+                    $obj->created = $u->created_at ? Carbon::parse($u->created_at)->format('d M Y') : '-';
+                    $obj->assigned_doctors_count = (int) ($picCounts[$u->id] ?? 0);
+                    $obj->audit_actions_count = (int) ($auditCounts[$u->id] ?? 0);
+                    return $obj;
+                })
+            : collect();
 
-        $branches = PogiBranch::query()
+        $branchesQuery = PogiBranch::query()
             ->withCount('doctors as doctor_count')
-            ->orderBy('branch_name')
-            ->get();
+            ->orderBy('branch_name');
+        if (!$isNational) {
+            $scopeService->applyBranchColumnScope($branchesQuery, $actor, 'pogi_branches.id');
+        }
+        $branches = $branchesQuery->get();
+
+        $scopedDoctorQuery = Doctor::query();
+        if (!$isNational) {
+            $scopeService->applyDoctorQueryScope($scopedDoctorQuery, $actor, 'doctors');
+        }
+
+        $scopedInstitutionQuery = Institution::query();
+        if (!$isNational) {
+            if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+                if (empty($actor?->branch_id)) {
+                    $scopedInstitutionQuery->whereRaw('1 = 0');
+                } else {
+                    $scopedInstitutionQuery->where('branch_id', $actor->branch_id);
+                }
+            } else {
+                $scopedInstitutionQuery->whereRaw('1 = 0');
+            }
+        }
+
+        $masterCounts = [
+            'user' => $isNational ? User::count() : 0,
+            'doctor' => (clone $scopedDoctorQuery)->count(),
+            'institution' => (clone $scopedInstitutionQuery)->count(),
+            'category' => EventCategory::count(),
+            'event' => SkpEvent::count(),
+        ];
 
         $regSettings = \App\Models\SkpRegulationSetting::getActiveSettings();
-        $doctors = Doctor::query()
+        $doctors = (clone $scopedDoctorQuery)
             ->with(['province', 'branch', 'institution', 'activeSkpPeriod', 'assignedPic'])
             ->orderBy('full_name')
+            ->limit($ssrCap)
             ->get()
             ->map(function (Doctor $doc) use ($regSettings) {
                 $period = $doc->activeSkpPeriod;
@@ -164,10 +203,11 @@ class EloquentManageRepository
 
         $provinces = Province::query()->orderBy('name')->get();
 
-        $institutions = Institution::query()
+        $institutions = (clone $scopedInstitutionQuery)
             ->with('province')
             ->withCount('doctors as doctorsCount')
             ->orderBy('name')
+            ->limit($ssrCap)
             ->get()
             ->map(function (Institution $inst) {
                 $lastTimestamp = $inst->updated_at ?? $inst->created_at;
@@ -229,6 +269,7 @@ class EloquentManageRepository
         $events = SkpEvent::query()
             ->with('category')
             ->orderBy('event_date', 'desc')
+            ->limit($ssrCap)
             ->get()
             ->map(function (SkpEvent $e) use ($eventCompletions) {
                 $doneCount = (int) ($eventCompletions[$e->id] ?? 0);
@@ -280,7 +321,7 @@ class EloquentManageRepository
 
         $skpSettings = \App\Models\SkpRegulationSetting::getActiveSettings();
 
-        return compact('users', 'branches', 'doctors', 'provinces', 'institutions', 'categories', 'events', 'institutionTypes', 'adminPogiList', 'skpSettings');
+        return compact('users', 'branches', 'doctors', 'provinces', 'institutions', 'categories', 'events', 'institutionTypes', 'adminPogiList', 'skpSettings', 'masterCounts', 'ssrCap');
     }
 
     public function createEntity(string $entityType, array $v, ?string $actorId): array
@@ -308,11 +349,15 @@ class EloquentManageRepository
                 ? Institution::find($instId)
                 : (!empty($v['institution']) ? Institution::where('name', 'like', '%' . $v['institution'] . '%')->first() : null);
 
+            $tierCode = !empty($v['regulation_tier_code']) ? strtoupper(trim((string) $v['regulation_tier_code'])) : 'SP_OG';
+            $reg = \App\Models\SkpRegulationSetting::getActiveSettings($tierCode);
+            $cycleYears = max(1, (int) ($reg->cycle_years ?? 5));
+
             $npa = !empty($v['npa_pogi']) ? trim($v['npa_pogi']) : ('#POGI-' . $now->year . '-' . rand(2000, 9999));
             $provName = $provinceRow->name ?? $v['province'];
             $strNo = !empty($v['str_number']) ? trim($v['str_number']) : ('31.1.2.' . rand(100, 999) . '.1.26');
             $sipNo = !empty($v['sip_number']) ? trim($v['sip_number']) : ('446/' . rand(100, 999) . '/SIP/' . $now->year);
-            $sipExpiry = !empty($v['sip_expiry_date']) ? Carbon::parse($v['sip_expiry_date'])->toDateString() : $now->copy()->addYears(5)->toDateString();
+            $sipExpiry = !empty($v['sip_expiry_date']) ? Carbon::parse($v['sip_expiry_date'])->toDateString() : $now->copy()->addYears($cycleYears)->toDateString();
             $specTitle = !empty($v['specialization_title']) ? trim($v['specialization_title']) : 'Sp.OG';
             $docEmail = !empty($v['email']) ? strtolower(trim($v['email'])) : (Str::slug($v['name'], '.') . '@pogi-member.id');
             $docPhone = !empty($v['phone']) ? trim($v['phone']) : '+6281200000000';
@@ -389,12 +434,11 @@ class EloquentManageRepository
                 $pStart = $now->copy()->startOfYear()->toDateString();
             }
             try {
-                $pEnd = !empty($v['period_end']) ? Carbon::parse($cleanDate($v['period_end']))->toDateString() : $now->copy()->addYears(5)->endOfYear()->toDateString();
+                $pEnd = !empty($v['period_end']) ? Carbon::parse($cleanDate($v['period_end']))->toDateString() : $now->copy()->addYears($cycleYears)->endOfYear()->toDateString();
             } catch (\Throwable $e) {
-                $pEnd = $now->copy()->addYears(5)->endOfYear()->toDateString();
+                $pEnd = $now->copy()->addYears($cycleYears)->endOfYear()->toDateString();
             }
 
-            $reg = \App\Models\SkpRegulationSetting::getActiveSettings();
             DoctorSkpPeriod::create([
                 'id' => (string) Str::uuid(),
                 'doctor_id' => $doc->id,
@@ -509,6 +553,14 @@ class EloquentManageRepository
             $regEndDate = null;
             if (!empty($v['registration_end_date'])) {
                 try { $regEndDate = Carbon::parse($v['registration_end_date'])->toDateString(); } catch (\Throwable $e) {}
+            }
+            // Fallback otomatis jika impor event tidak menyertakan rentang pendaftaran agar tetap tampil di /events & /portal/deficits
+            if (!$regStartDate) {
+                $todayStr = $now->toDateString();
+                $regStartDate = ($eventDate < $todayStr) ? $eventDate : $todayStr;
+            }
+            if (!$regEndDate) {
+                $regEndDate = ($eventDate >= $regStartDate) ? $eventDate : $regStartDate;
             }
             $eventTimeRaw = !empty($v['event_time']) ? trim((string) $v['event_time']) : null;
             $eventTimeNorm = $eventTimeRaw ? (strlen($eventTimeRaw) === 5 ? $eventTimeRaw . ':00' : $eventTimeRaw) : null;
@@ -750,8 +802,15 @@ class EloquentManageRepository
             $docRecord = Str::isUuid($id) ? Doctor::find($id) : null;
             if ($docRecord) {
                 $docRecord->update($upd);
+                if (!empty($upd['branch_id']) && !empty($docRecord->user_id)) {
+                    User::where('id', $docRecord->user_id)->update(['branch_id' => $upd['branch_id']]);
+                }
             } elseif (Str::isUuid($id)) {
-                Doctor::where('id', $id)->update($upd);
+                $plainUpdate = $upd;
+                if (array_key_exists('plataran_sehat_pass_encrypted', $plainUpdate) && !empty($plainUpdate['plataran_sehat_pass_encrypted'])) {
+                    $plainUpdate['plataran_sehat_pass_encrypted'] = \Illuminate\Support\Facades\Crypt::encryptString((string) $plainUpdate['plataran_sehat_pass_encrypted']);
+                }
+                Doctor::where('id', $id)->update($plainUpdate);
             }
 
             $cleanDate = function($val) {
@@ -865,7 +924,23 @@ class EloquentManageRepository
         }
 
         if ($type === 'doctor') {
-            Doctor::where('id', $id)->delete();
+            $doc = Doctor::find($id);
+            if ($doc) {
+                if (!empty($doc->user_id)) {
+                    User::where('id', $doc->user_id)->update([
+                        'is_active' => false,
+                        'account_status' => 'INACTIVE',
+                    ]);
+                } elseif (!empty($doc->email)) {
+                    User::whereIn('role', ['DOKTER', 'USER_DOKTER'])
+                        ->whereRaw('LOWER(email) = ?', [strtolower(trim((string) $doc->email))])
+                        ->update([
+                            'is_active' => false,
+                            'account_status' => 'INACTIVE',
+                        ]);
+                }
+                $doc->delete();
+            }
         } elseif ($type === 'institution') {
             Doctor::where('primary_institution_id', $id)->update(['primary_institution_id' => null]);
             Institution::where('id', $id)->delete();
@@ -878,7 +953,11 @@ class EloquentManageRepository
             EventCategory::where('id', $id)->delete();
         } elseif ($type === 'user') {
             Doctor::where('assigned_pic_id', $id)->update(['assigned_pic_id' => null]);
-            User::where('id', $id)->forceDelete();
+            User::where('id', $id)->update([
+                'is_active' => false,
+                'account_status' => 'INACTIVE',
+            ]);
+            User::where('id', $id)->delete();
         }
 
         $this->recordAudit($actorId, 'DELETE_' . strtoupper($type), $type, $id, "Menghapus master {$type} ID: {$id}");

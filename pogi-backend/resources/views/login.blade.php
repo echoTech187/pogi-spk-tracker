@@ -12,7 +12,7 @@
   <!-- Offline-ready local compiled Tailwind CSS (0ms delay, anti-FOUC) -->
   <link rel="stylesheet" href="/css/login-fallback.css">
   <!-- Tailwind CSS CDN (Progressive Enhancement) -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
   <!-- Core Styles -->
   <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -97,8 +97,8 @@
           </div>
 
           <div class="flex items-center justify-between text-xs pt-1">
-            <label class="flex items-center gap-2 cursor-pointer text-slate-600 font-medium select-none">
-              <input type="checkbox" name="remember" checked class="w-4 h-4 rounded text-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac] border-slate-300" />
+            <label for="rememberLogin" class="flex items-center gap-2 cursor-pointer text-slate-600 font-medium select-none">
+              <input id="rememberLogin" type="checkbox" name="remember" checked class="w-4 h-4 rounded text-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac] border-slate-300" />
               <span>Ingat sesi pengurus di perangkat ini</span>
             </label>
           </div>

@@ -32,7 +32,9 @@ class KemenkesController extends Controller
         $roleStr = $user->role instanceof \App\Domain\Entities\SystemRole
             ? $user->role->value
             : strtoupper((string) ($user->role ?? ''));
-        $isOperational = in_array($roleStr, ['SUPER_ADMIN', 'ADMIN_POGI'], true);
+        $isOperational = !$user->isDoctor()
+            && $roleStr !== 'ADMIN_PUSAT'
+            && \App\Support\Rbac::can('header.portal_kemenkes', $user);
 
         $doctor = null;
         if ($doctorId) {
@@ -40,18 +42,8 @@ class KemenkesController extends Controller
             if (!$doctor) {
                 return response()->json(['success' => false, 'message' => 'Data dokter tidak ditemukan.'], 404);
             }
-            if ($roleStr === 'ADMIN_CABANG' && (empty($user->branch_id) || $doctor->branch_id !== $user->branch_id)) {
-                return response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar cabang Anda.'], 403);
-            }
-            if ($roleStr === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
-                return response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar binaan PIC Anda.'], 403);
-            }
-            if ($roleStr === 'DOKTER') {
-                $owns = ($doctor->user_id && $doctor->user_id === $user->id)
-                    || ($doctor->email && strcasecmp((string) $doctor->email, (string) $user->email) === 0);
-                if (!$owns) {
-                    return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
-                }
+            if (!app(\App\Domain\Services\AccessScopeService::class)->canAccessDoctor($user, $doctor)) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak: Dokter berada di luar cakupan wilayah/binaan peran Anda.'], 403);
             }
         }
 
@@ -118,7 +110,12 @@ class KemenkesController extends Controller
      */
     public function launchAndTrack(Request $request): RedirectResponse
     {
-        $this->trackAccess($request);
+        $response = $this->trackAccess($request);
+        if ($response->getStatusCode() >= 400) {
+            $decoded = json_decode((string) $response->getContent(), true);
+            abort($response->getStatusCode(), $decoded['message'] ?? 'Akses tracker Kemenkes ditolak.');
+        }
+
         $portalUrl = config('services.kemenkes.portal_url', 'https://satusehat.kemkes.go.id/sdmk/login');
 
         return redirect()->away($portalUrl);

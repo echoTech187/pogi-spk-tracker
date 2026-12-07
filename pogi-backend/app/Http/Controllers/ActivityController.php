@@ -7,107 +7,87 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ActivityController extends Controller
 {
     /**
-     * Tampilkan jejak audit permanen (Audit Logs) secara live dari basis data MySQL.
+     * Tampilkan jejak audit permanen (Audit Logs) secara live dari basis data MySQL (strict read-only pada GET).
      */
     public function index(Request $request): View|JsonResponse
     {
-        // 1. Pastikan log otomasi cron dasar ada jika belum tercatat di sistem
-        $cronCount = DB::table('audit_logs')
-            ->where('entity_name', 'cron_scheduler')
-            ->orWhere('action', 'like', 'CRON_%')
-            ->count();
+        // 1. Ambil jejak audit terisolasi sesuai cakupan peran (NATIONAL/BRANCH/PIC/SELF)
+        $authUser = $request->user();
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $authScope = $scopeService->resolveScope($authUser);
 
-        if ($cronCount === 0) {
-            $superAdmin = DB::table('users')->where('role', 'SUPER_ADMIN')->first();
-            $adminId = $superAdmin ? $superAdmin->id : null;
-            $incompleteDocs = DB::table('doctors')->whereNull('deleted_at')->where('status', '!=', 'COMPLETE')->count();
-
-            DB::table('audit_logs')->insert([
-                [
-                    'id' => (string) Str::uuid(),
-                    'user_id' => $adminId,
-                    'action' => 'CRON_TRIGGER_H7_REMINDER',
-                    'entity_name' => 'cron_scheduler',
-                    'entity_id' => (string) Str::uuid(),
-                    'old_values' => null,
-                    'new_values' => json_encode([
-                        'trigger' => 'H-7',
-                        'target' => "{$incompleteDocs} Dokter Incomplete (Nasional)",
-                        'channels' => ['whatsapp', 'email'],
-                        'message' => "Eksekusi otomatis pengingat rutin H-7: {$incompleteDocs} dokter status Incomplete diproses & antrean pengingat WhatsApp dijadwalkan."
-                    ]),
-                    'ip_address' => '127.0.0.1',
-                    'user_agent' => 'CronWorker/2.0',
-                    'created_at' => Carbon::now()->subDays(1)->startOfDay()->addSeconds(15),
-                ],
-                [
-                    'id' => (string) Str::uuid(),
-                    'user_id' => $adminId,
-                    'action' => 'CRON_HEALTH_CHECK_WORKER',
-                    'entity_name' => 'cron_scheduler',
-                    'entity_id' => (string) Str::uuid(),
-                    'old_values' => null,
-                    'new_values' => json_encode([
-                        'worker' => 'QueueWorker-1',
-                        'status' => 'HEALTHY',
-                        'message' => 'Pemeriksaan integritas scheduler otomasi & koneksi gateway SATUSEHAT: Status Aktif (0 antrean macet).'
-                    ]),
-                    'ip_address' => '127.0.0.1',
-                    'user_agent' => 'CronWorker/2.0',
-                    'created_at' => Carbon::now()->subDays(1)->setHour(6)->setMinute(0),
-                ],
-                [
-                    'id' => (string) Str::uuid(),
-                    'user_id' => $adminId,
-                    'action' => 'CRON_RECAP_BRANCH_ESCALATION',
-                    'entity_name' => 'cron_scheduler',
-                    'entity_id' => (string) Str::uuid(),
-                    'old_values' => null,
-                    'new_values' => json_encode([
-                        'branches' => 38,
-                        'target' => 'Admin Cabang POGI',
-                        'message' => 'Rekapitulasi otomatis berkas pending verifikasi diteruskan ke 38 Admin Cabang POGI Daerah.'
-                    ]),
-                    'ip_address' => '127.0.0.1',
-                    'user_agent' => 'CronWorker/2.0',
-                    'created_at' => Carbon::now()->subDays(1)->setHour(18)->setMinute(0),
-                ],
-                [
-                    'id' => (string) Str::uuid(),
-                    'user_id' => $adminId,
-                    'action' => 'CRON_PRE_DEADLINE_SYNC',
-                    'entity_name' => 'cron_scheduler',
-                    'entity_id' => (string) Str::uuid(),
-                    'old_values' => null,
-                    'new_values' => json_encode([
-                        'target' => 'SATUSEHAT Plataran Sehat',
-                        'message' => "Sinkronisasi pra-cutoff otomatis: pembaruan berkas dari SATUSEHAT untuk {$incompleteDocs} dokter incomplete."
-                    ]),
-                    'ip_address' => '127.0.0.1',
-                    'user_agent' => 'CronWorker/2.0',
-                    'created_at' => Carbon::now()->startOfDay()->addSeconds(10),
-                ]
-            ]);
-        }
-
-        // 2. Ambil seluruh jejak audit
-        $rawLogs = DB::table('audit_logs')
+        $rawLogsQuery = DB::table('audit_logs')
             ->leftJoin('users', 'audit_logs.user_id', '=', 'users.id')
             ->select(
                 'audit_logs.*',
                 'users.full_name as user_name',
                 'users.email as user_email',
                 'users.role as user_role'
-            )
+            );
+
+        if ($authScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+            if (empty($authUser?->branch_id)) {
+                $rawLogsQuery->whereRaw('1 = 0');
+            } else {
+                $branchIdScope = $authUser->branch_id;
+                $rawLogsQuery->where(function ($q) use ($branchIdScope) {
+                    $q->where('users.branch_id', $branchIdScope)
+                      ->orWhereIn('audit_logs.entity_id', function ($sub) use ($branchIdScope) {
+                          $sub->select('id')->from('doctors')->where('branch_id', $branchIdScope);
+                      });
+                });
+            }
+        } elseif ($authScope === \App\Domain\Services\AccessScopeService::SCOPE_PIC) {
+            $picIdScope = $authUser?->id ?: '__none__';
+            $rawLogsQuery->where(function ($q) use ($picIdScope) {
+                $q->where('audit_logs.user_id', $picIdScope)
+                  ->orWhereIn('audit_logs.entity_id', function ($sub) use ($picIdScope) {
+                      $sub->select('id')->from('doctors')->where('assigned_pic_id', $picIdScope);
+                  });
+            });
+        } elseif ($authScope === \App\Domain\Services\AccessScopeService::SCOPE_SELF) {
+            $rawLogsQuery->where('audit_logs.user_id', $authUser?->id ?: '__none__');
+        }
+
+        $rawLogs = $rawLogsQuery
             ->orderBy('audit_logs.created_at', 'desc')
             ->limit(500)
             ->get();
+
+        // Gabungkan kampanye WA Blast read-only bila scope NATIONAL agar tab Automation tetap kaya tanpa INSERT sintetis
+        if ($authScope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL && Schema::hasTable('wa_blast_campaigns')) {
+            $hasAuto = $rawLogs->contains(fn ($l) => str_contains(strtoupper($l->action ?? ''), 'CRON') || strtoupper($l->entity_name ?? '') === 'WA_BLAST_CAMPAIGNS');
+            if (!$hasAuto) {
+                $campaigns = DB::table('wa_blast_campaigns as w')
+                    ->leftJoin('users as u', 'w.created_by_user_id', '=', 'u.id')
+                    ->select(
+                        'w.id',
+                        'w.created_by_user_id as user_id',
+                        'w.trigger_type as action',
+                        DB::raw("'wa_blast_campaigns' as entity_name"),
+                        'w.id as entity_id',
+                        DB::raw('NULL as old_values'),
+                        'w.title as new_values',
+                        DB::raw("'127.0.0.1' as ip_address"),
+                        DB::raw("'Scheduler/WA' as user_agent"),
+                        'w.created_at',
+                        'u.full_name as user_name',
+                        'u.email as user_email',
+                        'u.role as user_role'
+                    )
+                    ->orderByDesc('w.created_at')
+                    ->limit(15)
+                    ->get();
+                $rawLogs = $rawLogs->concat($campaigns)->sortByDesc('created_at')->values();
+            }
+        }
 
         $logs = $rawLogs->map(function ($l) {
             $actionUpper = strtoupper($l->action ?? '');
@@ -355,7 +335,16 @@ class ActivityController extends Controller
 
         $triggerType = $request->input('trigger', 'H-7');
 
-        $incompleteCount = DB::table('doctors')->whereNull('deleted_at')->where('status', '!=', 'COMPLETE')->count();
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $incompleteQuery = DB::table('doctors')
+            ->whereNull('deleted_at')
+            ->where('status', '!=', 'COMPLETE');
+        $scopeService->applyDoctorQueryScope($incompleteQuery, $user);
+        $incompleteCount = $incompleteQuery->count();
+
+        $scopeLabel = $scopeService->isNational($user)
+            ? 'Nasional'
+            : ($scopeService->resolveScope($user) === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH ? 'Cabang' : 'Binaan');
 
         $actionName = $triggerType === 'H-2' ? 'CRON_TRIGGER_H2_CRITICAL' : 'CRON_TRIGGER_H7_REMINDER';
         $logId = (string) Str::uuid();
@@ -363,9 +352,9 @@ class ActivityController extends Controller
 
         $details = [
             'trigger' => $triggerType,
-            'target' => "{$incompleteCount} Dokter Incomplete (Nasional)",
+            'target' => "{$incompleteCount} Dokter Incomplete ({$scopeLabel})",
             'channels' => ['whatsapp', 'email'],
-            'message' => "Eksekusi trigger {$triggerType}: {$incompleteCount} dokter status Incomplete diproses & antrean pengingat dikirim."
+            'message' => "Eksekusi trigger {$triggerType}: {$incompleteCount} dokter status Incomplete ({$scopeLabel}) diproses & antrean pengingat dikirim."
         ];
 
         DB::table('audit_logs')->insert([

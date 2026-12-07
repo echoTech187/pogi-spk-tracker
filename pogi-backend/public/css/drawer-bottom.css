@@ -1,0 +1,222 @@
+/* =========================================================================
+ * POGI Reusable Bottom-Sheet Drawer & Modal Component (drawer-bottom.css)
+ * Single source of truth untuk seluruh modal (< 640px) & responsive drawer (< 1024px)
+ * baik di halaman utama (layouts/app) maupun standalone (seperti consent-invite).
+ * ========================================================================= */
+
+.pogi-modal-overlay,
+.pogi-drawer-backdrop {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+.pogi-modal-card {
+  background: linear-gradient(145deg, rgba(248, 250, 252, 0.96), rgba(235, 241, 246, 0.98)) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
+}
+
+.pogi-modal-card > .border-b,
+.pogi-modal-card > .pogi-drawer-header {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: rgba(226, 232, 240, 0.85) !important;
+}
+
+.pogi-modal-card > .pogi-drawer-handle-wrap {
+  background: rgba(255, 255, 255, 0.72) !important;
+}
+
+.pogi-modal-card > .border-t,
+.pogi-modal-card > form > .border-t {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top-color: rgba(226, 232, 240, 0.85) !important;
+}
+
+.pogi-modal-card > .overflow-y-auto,
+.pogi-modal-card > form > .overflow-y-auto {
+  background: rgba(255, 255, 255, 0.58) !important;
+}
+
+.pogi-modal-card select,
+.pogi-modal-card textarea,
+.pogi-modal-card input[type="text"],
+.pogi-modal-card input[type="email"],
+.pogi-modal-card input[type="url"],
+.pogi-modal-card input[type="number"],
+.pogi-modal-card input[type="date"] {
+  border-radius: 0.75rem !important;
+}
+
+@keyframes pogiModalPop {
+  from { opacity: 0; transform: scale(0.97) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (min-width: 640px) {
+  .pogi-modal-card {
+    animation: pogiModalPop 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pogi-modal-card,
+  .pogi-drawer-sheet.pogi-drawer-active {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Responsive Bottom-Sheet Drawer Rules (< 1024px) */
+@media (max-width: 1023.98px) {
+  .pogi-drawer-sheet.pogi-drawer-active {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: auto !important;
+    max-height: 88dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border-radius: 1.5rem 1.5rem 0 0 !important;
+    background: linear-gradient(145deg, rgba(248, 250, 252, 0.96), rgba(235, 241, 246, 0.98)) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    border-bottom: none !important;
+    box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
+    will-change: transform;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active.pogi-drawer-expanded {
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active.pogi-drawer-dragging {
+    transition: none !important;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active > .pogi-drawer-handle-wrap {
+    background: rgba(255, 255, 255, 0.72) !important;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active .pogi-drawer-header {
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.85) !important;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active .pogi-drawer-action-bar-parent {
+    padding: 0 !important;
+    border-top: none !important;
+    background: transparent !important;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active .pogi-drawer-action-bar {
+    width: 100% !important;
+    display: flex !important;
+    align-items: stretch !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-top: 1px solid rgba(226, 232, 240, 0.85) !important;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active .pogi-drawer-action-bar > button,
+  .pogi-drawer-sheet.pogi-drawer-active .pogi-drawer-action-bar > a {
+    flex: 1 1 0% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    padding: 0.95rem 0.75rem !important;
+    min-height: 48px !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+}
+
+/* Modal-Dialog Bottom-Sheet Rules (< 640px) */
+@media (max-width: 639.98px) {
+  .pogi-modal-overlay:has(.pogi-modal-card) {
+    padding: 0 !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+  }
+
+  .pogi-modal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 88dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    border-radius: 1.5rem 1.5rem 0 0 !important;
+    margin: 0 !important;
+    border-bottom: none !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
+    will-change: transform;
+  }
+
+  .pogi-modal-card.pogi-drawer-expanded {
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+  }
+
+  .pogi-modal-card.pogi-drawer-dragging {
+    transition: none !important;
+  }
+
+  .pogi-modal-card .pogi-drawer-action-bar-parent,
+  #kpiDrilldownModal div:has(> #kpiModalFooterActions) {
+    padding: 0 !important;
+    border-top: none !important;
+    background: transparent !important;
+  }
+
+  .pogi-modal-card .pogi-drawer-action-bar,
+  #kpiDrilldownModal #kpiModalFooterActions {
+    width: 100% !important;
+    display: flex !important;
+    align-items: stretch !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-top: 1px solid rgba(226, 232, 240, 0.85) !important;
+  }
+
+  .pogi-modal-card .pogi-drawer-action-bar > button,
+  .pogi-modal-card .pogi-drawer-action-bar > a,
+  #kpiDrilldownModal #kpiModalFooterActions > button,
+  #kpiDrilldownModal #kpiModalFooterActions > a {
+    flex: 1 1 0% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    padding: 0.95rem 0.75rem !important;
+    min-height: 48px !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  .pogi-drawer-action-bar > button:first-child:not([class*="bg-[#"]):not([class*="bg-teal"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-indigo"]):not([class*="bg-amber"]):not([class*="bg-slate-9"]) {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+  }
+}

@@ -52,9 +52,10 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'last_login_at'     => 'datetime',
-            'is_active'         => 'boolean',
+            'email_verified_at'   => 'datetime',
+            'last_login_at'       => 'datetime',
+            'password_changed_at' => 'datetime',
+            'is_active'           => 'boolean',
             'created_at'        => 'datetime',
             'updated_at'        => 'datetime',
             'deleted_at'        => 'datetime',

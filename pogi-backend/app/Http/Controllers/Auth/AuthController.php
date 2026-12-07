@@ -7,6 +7,7 @@ use App\Models\Doctor;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -24,7 +25,10 @@ class AuthController extends Controller
             ->where(function ($q) use ($user) {
                 $q->where('user_id', $user->id);
                 if (!empty($user->email)) {
-                    $q->orWhereRaw('LOWER(email) = ?', [strtolower(trim((string) $user->email))]);
+                    $q->orWhere(function ($sub) use ($user) {
+                        $sub->whereNull('user_id')
+                            ->whereRaw('LOWER(email) = ?', [strtolower(trim((string) $user->email))]);
+                    });
                 }
             })
             ->first(['id']);
@@ -132,6 +136,7 @@ class AuthController extends Controller
         // 4. Lakukan Login Session secara aman
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+        $request->session()->put('auth_password_version', (int) ($user->password_changed_at?->timestamp ?? 0));
 
         // 5. Catat waktu aktivitas login terakhir
         try {
@@ -227,22 +232,7 @@ class AuthController extends Controller
             ])->withInput($request->only('identifier'));
         }
 
-        // Verifikasi Kata Sandi LMS Plataran Sehat (tersimpan terenkripsi AES-256 di DB)
-        $storedLmsPass = trim((string) ($doctor->plataran_sehat_pass_encrypted ?? ''));
-        if ($storedLmsPass === '') {
-            return back()->withErrors([
-                'password' => 'Akun LMS Plataran Sehat untuk dokter ini belum diatur oleh Admin POGI. Silakan hubungi Pengurus Cabang/Admin PIC Anda.',
-            ])->withInput($request->only('identifier'));
-        }
-
-        if (!hash_equals($storedLmsPass, $password)) {
-            RateLimiter::hit($throttleKey, 60);
-            return back()->withErrors([
-                'password' => 'Kata sandi LMS Plataran Sehat yang Anda masukkan tidak sesuai.',
-            ])->withInput($request->only('identifier'));
-        }
-
-        // Resolve atau buat akun User (USER_DOKTER) yang terhubung ke profil Dokter ini
+        // Resolve akun User (DOKTER) yang sudah terhubung jika tersedia
         $portalUser = null;
         if (!empty($doctor->user_id)) {
             $candidate = User::find($doctor->user_id);
@@ -256,6 +246,42 @@ class AuthController extends Controller
             if ($candidate && $candidate->isDoctor()) {
                 $portalUser = $candidate;
             }
+        }
+
+        // Autentikasi Portal terpisah dari pencabutan Consent Kemenkes:
+        // 1) Utamakan users.password_hash jika akun portal aktif sudah ada,
+        // 2) Fallback ke plataran_sehat_pass_encrypted (dekripsi aman + kompatibilitas legacy plaintext).
+        $rawEncryptedLmsPass = trim((string) ($doctor->plataran_sehat_pass_encrypted ?? ''));
+        $storedLmsPass = '';
+        if ($rawEncryptedLmsPass !== '') {
+            try {
+                $storedLmsPass = trim((string) Crypt::decryptString($rawEncryptedLmsPass));
+            } catch (\Throwable) {
+                $storedLmsPass = $rawEncryptedLmsPass;
+            }
+        }
+        $hasCustomPortalPassword = $portalUser && !empty($portalUser->password_changed_at);
+        $hasPortalHash = $portalUser && !empty($portalUser->password_hash);
+        $matchedByPortalHash = $hasPortalHash && Hash::check($password, (string) $portalUser->password_hash);
+        // Jika dokter sudah mengubah password Portal melalui /profile, jangan izinkan fallback LMS lama menimpanya
+        $matchedByLmsPass = !$hasCustomPortalPassword && $storedLmsPass !== '' && hash_equals($storedLmsPass, $password);
+
+        if (!$hasPortalHash && $storedLmsPass === '') {
+            return back()->withErrors([
+                'password' => 'Akun Portal Dokter / LMS Plataran Sehat untuk dokter ini belum diatur oleh Admin POGI. Silakan hubungi Pengurus Cabang/Admin PIC Anda.',
+            ])->withInput($request->only('identifier'));
+        }
+
+        if (!$matchedByPortalHash && !$matchedByLmsPass) {
+            RateLimiter::hit($throttleKey, 60);
+            return back()->withErrors([
+                'password' => 'Kata sandi yang Anda masukkan tidak sesuai dengan akun Portal / LMS Plataran Sehat Anda.',
+            ])->withInput($request->only('identifier'));
+        }
+
+        if ($portalUser && $matchedByLmsPass && !$matchedByPortalHash && !$hasCustomPortalPassword) {
+            $portalUser->password_hash = Hash::make($storedLmsPass);
+            $portalUser->save();
         }
 
         if (!$portalUser) {
@@ -295,6 +321,7 @@ class AuthController extends Controller
 
         Auth::login($portalUser, $request->boolean('remember'));
         $request->session()->regenerate();
+        $request->session()->put('auth_password_version', (int) ($portalUser->password_changed_at?->timestamp ?? 0));
 
         try {
             $portalUser->update(['last_login_at' => now()]);

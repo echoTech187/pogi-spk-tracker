@@ -48,7 +48,7 @@
             </span>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 text-center text-xs bg-slate-50 p-3 rounded-2xl border border-slate-100">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs bg-slate-50 p-3 rounded-2xl border border-slate-100">
             <div>
               <span class="text-[10px] text-slate-400 font-semibold block">Capaian</span>
               <span class="font-black text-slate-900">{{ $d['achieved'] }}</span>

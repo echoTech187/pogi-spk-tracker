@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AdminPerformanceController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\CronController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\DoctorPortalController;
@@ -38,6 +39,12 @@ Route::post('/consent-akses/{token}/sign', [DoctorPortalController::class, 'sign
 Route::post('/consent-akses/{token}/credentials', [DoctorPortalController::class, 'completeInviteCredentials'])->middleware('throttle:15,1')->name('consent.invite.credentials');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/switch-role', [AuthController::class, 'switchRole'])->middleware(['auth', 'active', 'role:SUPER_ADMIN'])->name('switch-role');
+
+// Cron Endpoints (Terproteksi Bearer/Header CRON_SECRET untuk Vercel Crons)
+Route::match(['get', 'post'], '/api/cron/wa-reminder', [CronController::class, 'waReminder'])->name('api.cron.wa-reminder');
+Route::match(['get', 'post'], '/api/cron/wa-process-queue', [CronController::class, 'waProcessQueue'])->name('api.cron.wa-process-queue');
+Route::match(['get', 'post'], '/api/cron/monthly-cutoff', [CronController::class, 'monthlyCutoff'])->name('api.cron.monthly-cutoff');
+Route::match(['get', 'post'], '/api/cron/tick', [CronController::class, 'tick'])->name('api.cron.tick');
 
 Route::get('/', function (\Illuminate\Http\Request $request) {
     $user = $request->user();
@@ -80,6 +87,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/global-search', [DoctorController::class, 'globalSearch'])
         ->name('global-search')
         ->middleware('perm:menu.doctors');
+    Route::get('/api/doctors', [DoctorController::class, 'paginatedList'])
+        ->name('api.doctors.index')
+        ->middleware(['perm:menu.doctors', 'branch.scope']);
     Route::get('/doctors', [DoctorController::class, 'index'])
         ->name('doctors.index')
         ->middleware(['perm:menu.doctors', 'branch.scope']);
@@ -98,6 +108,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     // 2.4b Portal Mandiri Dokter Sp.OG (Halaman B2C Terpisah)
     Route::get('/portal/skp', [DoctorPortalController::class, 'overview'])
         ->name('doctor.portal.overview')
+        ->middleware('perm:menu.portal_skp');
+    Route::post('/portal/sip-applications', [DoctorPortalController::class, 'storeSipApplication'])
+        ->name('doctor.portal.sip.store')
         ->middleware('perm:menu.portal_skp');
     Route::get('/portal/documents', [DoctorPortalController::class, 'documents'])
         ->name('doctor.portal.documents')
@@ -134,10 +147,10 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('perm:btn.doctor_detail.doc_status|btn.portal.upload_doc');
     Route::put('/doctors/{id}/documents/{docId}', [DoctorController::class, 'updateDocument'])
         ->name('doctors.update-doc')
-        ->middleware('perm:btn.doctor_detail.doc_status|btn.doctor_detail.upload_doc');
+        ->middleware('perm:btn.doctor_detail.doc_status|btn.doctor_detail.upload_doc|btn.portal.upload_doc');
     Route::delete('/doctors/{id}/documents/{docId}', [DoctorController::class, 'deleteDocument'])
         ->name('doctors.delete-doc')
-        ->middleware('perm:btn.doctor_detail.doc_status|btn.doctor_detail.upload_doc');
+        ->middleware('perm:btn.doctor_detail.doc_status|btn.doctor_detail.upload_doc|btn.portal.upload_doc');
     Route::put('/doctors/{id}/entries/{entryId}', [DoctorController::class, 'updateSkpEntry'])
         ->name('doctors.update-entry')
         ->middleware('perm:btn.doctor_detail.doc_status|btn.doctor_detail.upload_doc');
@@ -212,6 +225,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/api/settings/skp-regulation', [ManageController::class, 'handleRegulationSettingsApi'])
         ->name('api.settings.skp-regulation')
         ->middleware('perm:menu.manage');
+    Route::get('/api/manage/{entity}', [ManageController::class, 'paginatedMaster'])
+        ->name('api.manage.paginate')
+        ->middleware('perm:menu.manage|menu.manage.doctor|menu.manage.institution|menu.manage.event|menu.manage.category|menu.manage.user');
     Route::post('/api/settings/skp-regulation', [ManageController::class, 'handleRegulationSettingsApi'])
         ->name('api.settings.skp-regulation.post')
         ->middleware('perm:btn.manage.settings_save');

@@ -172,18 +172,20 @@
         </div>
 
         @php
-          $dashTotalTgt = (float) ($summary->targetTotal ?? 160);
+          $dashReg = $activeRegulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
+          $dashTotalTgt = (float) ($summary->targetTotal ?? $dashReg->target_total_credits ?? 160);
+          $dashCycleYears = max(1, (int) ($dashReg->cycle_years ?? 5));
           $fmtDashNum = fn($v) => rtrim(rtrim(number_format((float) $v, 1, '.', ''), '0'), '.');
-          $dashPelMax = round($dashTotalTgt * 0.80, 1);
-          $dashPembMax = round($dashTotalTgt * 0.40, 1);
-          $dashPengMax = round($dashTotalTgt * 0.10, 1);
+          $dashPelMax = round($dashTotalTgt * (((float) ($dashReg->max_pct_pelayanan ?? 80)) / 100), 1);
+          $dashPembMax = round($dashTotalTgt * (((float) ($dashReg->max_pct_pembelajaran ?? 40)) / 100), 1);
+          $dashPengMax = round($dashTotalTgt * (((float) ($dashReg->max_pct_pengabdian ?? 10)) / 100), 1);
         @endphp
         <!-- 3 Subbidang Mandatory Progress Breakdown (KMK 1111/2026: Dokter & Dokter Spesialis) -->
         <div class="neu-surface p-2 md:p-3 rounded-[28px] space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900">Komposisi Kecukupan SKP Dokter Spesialis (Total {{ (int) $dashTotalTgt }} SKP / 5 Tahun)</h2>
-              <p class="text-xs text-slate-500">KMK 1111/2026: Pembelajaran 20%–40%, Pelayanan 60%–80%, Pengabdian 2%–10% &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>.</p>
+              <h2 class="text-base font-extrabold text-slate-900">Komposisi Kecukupan SKP Dokter Spesialis (Total {{ (int) $dashTotalTgt }} SKP / {{ $dashCycleYears }} Tahun)</h2>
+              <p class="text-xs text-slate-500">{{ $dashReg->regulation_name ?? 'KMK 1111/2026' }}: Pembelajaran {{ (float) ($dashReg->pct_pembelajaran ?? 20) }}%–{{ (float) ($dashReg->max_pct_pembelajaran ?? 40) }}%, Pelayanan {{ (float) ($dashReg->pct_pelayanan ?? 60) }}%–{{ (float) ($dashReg->max_pct_pelayanan ?? 80) }}%, Pengabdian {{ (float) ($dashReg->pct_pengabdian ?? 2) }}%–{{ (float) ($dashReg->max_pct_pengabdian ?? 10) }}% &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>.</p>
             </div>
             <span class="text-xs font-bold text-[#16b3ac] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
               Rata-rata Akumulasi: {{ number_format($summary->avgAccumulationPct, 1) }}%
@@ -399,7 +401,7 @@
                       $badgeColor = 'bg-amber-50 text-amber-800 border-amber-200';
                     }
                   @endphp
-                  <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                  <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        onmouseenter="highlightMapProvince('{{ addslashes($item['name']) }}')"
                        onmouseleave="resetMapProvince('{{ addslashes($item['name']) }}')"
                        onclick="openProvinceHospitalsModal('{{ addslashes($item['name']) }}')">
@@ -472,29 +474,20 @@
 
 @section('modals')
   <!-- Modal Follow-Up Massal (Terhubung ke MySQL Live - Full Viewport Overlay z-[9999]) -->
-  <div id="fuModal" onclick="if(event.target.id === 'fuModal') closeFollowUpModal()" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-none sm:rounded-3xl max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative z-10 animate-scale-in">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold">
-            <span class="material-symbols-outlined text-xl">forward_to_inbox</span>
-          </div>
-          <div>
-            <h3 class="font-black text-slate-900 text-sm">Kirim Follow-Up (FU) Pemenuhan SKP</h3>
-            <p class="text-xs text-slate-500">Pengiriman pengingat langsung via WhatsApp Web/App &amp; pencatatan riwayat sistem</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeFollowUpModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-3.5 text-xs bg-white min-h-0">
+  <x-drawer-bottom
+    id="fuModal"
+    heading-tag="h3"
+    title-id="fuModalTitle"
+    title="Kirim Follow-Up (FU) Pemenuhan SKP"
+    subtitle="Pengingat langsung via WhatsApp &amp; pencatatan riwayat sistem"
+    icon="forward_to_inbox"
+    max-width="max-w-lg"
+    close-action="closeFollowUpModal()"
+    close-aria-label="Tutup dialog"
+  >
         <div>
-          <label class="font-bold text-slate-700 block mb-1">Target Penerima Follow-Up:</label>
-          <select id="fuTarget" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+          <label for="fuTarget" class="font-bold text-slate-700 block mb-1.5">Target Penerima Follow-Up:</label>
+          <select id="fuTarget" class="w-full px-3 py-2.5 bg-white border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
             @if(count($summary->lowestProvinces) > 0)
               <option value="lowest_5" selected>5 Cabang Kepatuhan Terendah ({{ collect($summary->lowestProvinces)->pluck('name')->implode(', ') }})</option>
             @endif
@@ -506,22 +499,22 @@
         </div>
 
         <div>
-          <label class="font-bold text-slate-700 block mb-1">Kanal Pengiriman Notifikasi:</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="p-2.5 rounded-xl border border-teal-300 bg-teal-50/50 flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="fuChannelWa" checked class="rounded text-[#16b3ac] focus:ring-[#16b3ac]" />
-              <span class="font-bold text-slate-800">WhatsApp (Buka WhatsApp Web/App)</span>
+          <span class="font-bold text-slate-700 block mb-1.5">Kanal Pengiriman Notifikasi:</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label for="fuChannelWa" class="p-3 rounded-xl border border-teal-300/90 bg-teal-50/70 flex items-center gap-2.5 cursor-pointer min-h-[44px] shadow-2xs">
+              <input type="checkbox" id="fuChannelWa" checked class="w-4 h-4 rounded text-[#16b3ac] focus:ring-[#16b3ac] shrink-0" />
+              <span class="font-bold text-slate-800 text-xs leading-snug">WhatsApp Web / App</span>
             </label>
-            <label class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="fuChannelEmail" checked class="rounded text-[#16b3ac] focus:ring-[#16b3ac]" />
-              <span class="font-bold text-slate-800">Email Resmi Cabang</span>
+            <label for="fuChannelEmail" class="p-3 rounded-xl border border-slate-200/90 bg-white flex items-center gap-2.5 cursor-pointer min-h-[44px] shadow-2xs">
+              <input type="checkbox" id="fuChannelEmail" checked class="w-4 h-4 rounded text-[#16b3ac] focus:ring-[#16b3ac] shrink-0" />
+              <span class="font-bold text-slate-800 text-xs leading-snug">Email Dokter / Cabang</span>
             </label>
           </div>
         </div>
 
         <div>
-          <label class="font-bold text-slate-700 block mb-1">Pesan Pengingat Standar POGI:</label>
-          <textarea id="fuMessage" rows="3" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">Yth. Pengurus Cabang POGI & Direksi RS Jejaring. Berdasarkan pemantauan sistem kepatuhan SKP terkini, mohon bantuan percepatan pengajuan logbook Pelayanan, Pengabdian, dan Pembelajaran dokter spesialis Obgyn agar memenuhi standar wajib 160 SKP Kemenkes RI.</textarea>
+          <label for="fuMessage" class="font-bold text-slate-700 block mb-1.5">Pesan Pengingat Standar POGI:</label>
+          <textarea id="fuMessage" rows="5" class="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 rounded-xl text-slate-700 text-xs leading-relaxed shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#16b3ac] resize-y">Yth. Pengurus Cabang POGI & Direksi RS Jejaring. Berdasarkan pemantauan sistem kepatuhan SKP terkini, mohon bantuan percepatan pengajuan logbook Pelayanan, Pengabdian, dan Pembelajaran dokter spesialis Obgyn agar memenuhi standar wajib 160 SKP Kemenkes RI.</textarea>
         </div>
 
         <div id="fuWaResultBox" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-2">
@@ -535,106 +528,91 @@
           <p class="text-[11px] text-emerald-700 leading-relaxed">Riwayat pengingat telah dicatat ke sistem. Klik tombol <strong>Buka WhatsApp &rarr;</strong> pada dokter tujuan untuk mengirim pesan langsung melalui WhatsApp Web/App:</p>
           <div id="fuWaResultList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
         </div>
-      </div>
-
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-3 sm:p-4 px-4 sm:px-6 flex items-center justify-between border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="closeFollowUpModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
-        @rbac('btn.dashboard.follow_up')
-        <button type="button" id="btnSendFuSubmit" data-rbac="btn.dashboard.follow_up" onclick="sendFollowUpAction()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 rbac-operational cursor-pointer">
-          <span class="material-symbols-outlined text-sm">send</span>
-          <span>Kirimkan Notifikasi FU Sekarang</span>
-        </button>
-        @endrbac
-      </div>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeFollowUpModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
+      @rbac('btn.dashboard.follow_up')
+      <button type="button" id="btnSendFuSubmit" data-rbac="btn.dashboard.follow_up" onclick="sendFollowUpAction()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 rbac-operational cursor-pointer">
+        <span class="material-symbols-outlined text-sm" aria-hidden="true">send</span>
+        <span>Kirim Notifikasi FU</span>
+      </button>
+      @endrbac
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- MODAL DRILL-DOWN AKUNTABILITAS 4 KARTU METRIK UTAMA -->
-  <div id="kpiDrilldownModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs" role="dialog" aria-modal="true">
-    <div class="w-full sm:max-w-3xl bg-white sm:rounded-3xl rounded-t-3xl border border-slate-200/90 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <!-- Sticky Header -->
-      <div class="p-4 sm:p-5 px-5 sm:px-6 border-b border-slate-100 flex items-start justify-between gap-3 bg-white shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="kpiModalIconBox" class="w-10 h-10 rounded-xl bg-emerald-50 text-[#16b3ac] flex items-center justify-center shrink-0">
-            <span id="kpiModalIcon" class="material-symbols-outlined text-xl">analytics</span>
-          </div>
-          <div class="min-w-0">
-            <h3 id="kpiModalTitle" class="text-sm sm:text-base font-black text-slate-900 truncate">Rincian Audit Data</h3>
-            <p id="kpiModalSubtitle" class="text-[11px] text-slate-500 mt-0.5">Pembuktian data metrik </p>
-          </div>
-        </div>
-        <button type="button" onclick="closeKpiDrilldownModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
+  <x-drawer-bottom
+    id="kpiDrilldownModal"
+    heading-tag="h3"
+    title-id="kpiModalTitle"
+    subtitle-id="kpiModalSubtitle"
+    icon-wrap-id="kpiModalIconBox"
+    icon-id="kpiModalIcon"
+    body-id="kpiModalBody"
+    title="Rincian Audit Data"
+    subtitle="Pembuktian data metrik"
+    icon="analytics"
+    max-width="max-w-3xl"
+    close-action="closeKpiDrilldownModal()"
+    close-aria-label="Tutup"
+  >
+    <x-slot:footer>
+      <div id="kpiModalFooterActions" class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5 sm:gap-2">
+        <button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 text-xs font-bold transition cursor-pointer">Tutup</button>
       </div>
-
-      <!-- Scrollable Body -->
-      <div id="kpiModalBody" class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-4 text-xs bg-white min-h-0">
-      </div>
-
-      <!-- Sticky Footer -->
-      <div class="p-3.5 sm:p-4 px-5 sm:px-6 border-t border-slate-100 bg-slate-50/90 flex items-center justify-end gap-2 flex-wrap shrink-0">
-        <div id="kpiModalFooterActions" class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5 sm:gap-2">
-          <button type="button" onclick="closeKpiDrilldownModal()" class="px-3.5 py-2 text-xs font-bold transition cursor-pointer">Tutup</button>
-        </div>
-      </div>
-    </div>
-  </div>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- MODAL MASTER-DETAIL PROVINSI -> RUMAH SAKIT & DOKTER -->
-  <div id="provinceHospitalsModal" onclick="if(event.target.id === 'provinceHospitalsModal') closeProvinceHospitalsModal()" class="fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[30px] max-w-6xl w-full h-full sm:h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-white/90 animate-scale-in">
-      <!-- Sticky Top Header -->
-      <div class="px-5 py-4 bg-white/65 backdrop-blur-md border-b border-white/80 flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-[#0284c7] text-white flex items-center justify-center shadow-md shrink-0">
-            <span class="material-symbols-outlined text-xl">local_hospital</span>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="provModalTitle" class="font-black text-slate-900 text-sm sm:text-base truncate">Memuat Provinsi...</h3>
-              <span id="provModalRatePill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200">0% Tuntas</span>
-            </div>
-            <p id="provModalSubtitle" class="text-xs text-slate-500 truncate mt-0.5">Mengambil data rumah sakit &amp; dokter spesialis Obgyn...</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="closeProvinceHospitalsModal()" class=" w-9 h-9 rounded-xl text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer" title="Tutup">
-            <span class="material-symbols-outlined text-lg">close</span>
-          </button>
-        </div>
+  <x-drawer-bottom
+    id="provinceHospitalsModal"
+    heading-tag="h3"
+    title-id="provModalTitle"
+    subtitle-id="provModalSubtitle"
+    title="Memuat Provinsi..."
+    subtitle="Mengambil data rumah sakit &amp; dokter spesialis Obgyn..."
+    max-width="max-w-6xl"
+    panel-class="sm:h-[90vh]"
+    close-action="closeProvinceHospitalsModal()"
+    close-aria-label="Tutup dialog"
+    :custom-body="true"
+  >
+    <x-slot:headerIcon>
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-[#0284c7] text-white flex items-center justify-center shadow-md shrink-0">
+        <span class="material-symbols-outlined text-xl">local_hospital</span>
       </div>
+    </x-slot:headerIcon>
+    <x-slot:headerBadges>
+      <span id="provModalRatePill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200">0% Tuntas</span>
+    </x-slot:headerBadges>
 
-      <!-- Loading State -->
-      <div id="provModalLoading" class="flex-1 flex flex-col items-center justify-center p-8 text-slate-500 gap-2">
-        <span class="material-symbols-outlined text-3xl text-[#16b3ac] animate-spin">progress_activity</span>
-        <p class="text-xs font-bold">Memuat daftar rumah sakit &amp; dokter...</p>
-      </div>
-
-      <!-- Master-Detail Two-Column Body (Mirip Gambar 2) -->
-      <div id="provModalBody" class="hidden flex-1 min-h-0 p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
-        <!-- Kiri: Daftar Rumah Sakit (Master List) -->
-        <div class="neu-surface lg:col-span-4 rounded-3xl flex flex-col min-h-0 overflow-hidden">
-          <div class="p-4 border-b border-white/70 space-y-2.5 shrink-0">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm">Daftar Rumah Sakit</h4>
-              <p id="provModalRsShowing" class="text-[11px] text-slate-400 mt-0.5">Menampilkan 0 rumah sakit</p>
-            </div>
-            <div class="relative">
-              <span class="material-symbols-outlined text-slate-400 text-[16px] absolute left-3 top-2.5 pointer-events-none">search</span>
-              <input id="provModalRsSearch" type="text" oninput="renderProvinceHospitalList()" placeholder="Cari nama RS, kota, atau kode RS..." class="neu-inset w-full pl-9 pr-3 py-2 rounded-2xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition" />
-            </div>
-          </div>
-          <div id="provModalHospitalList" class="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-0"></div>
-        </div>
-
-        <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih (di mobile tampil sebagai drawer-bottom saat RS diklik) -->
-        <div id="provModalDetailBackdrop" onclick="closeProvinceHospitalDetailDrawer()" style="position: fixed; inset: 0; z-index: 9999;" class="hidden bg-slate-900/45 lg:hidden"></div>
-        <div id="provModalDetailPanel" class="hidden lg:block neu-surface lg:col-span-8 rounded-3xl overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0"></div>
-      </div>
+    <!-- Loading State -->
+    <div id="provModalLoading" class="flex-1 flex flex-col items-center justify-center p-8 text-slate-500 gap-2">
+      <span class="material-symbols-outlined text-3xl text-[#16b3ac] animate-spin">progress_activity</span>
+      <p class="text-xs font-bold">Memuat daftar rumah sakit &amp; dokter...</p>
     </div>
-  </div>
+
+    <!-- Master-Detail Two-Column Body -->
+    <div id="provModalBody" class="hidden flex-1 min-h-0 p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
+      <!-- Kiri: Daftar Rumah Sakit (Master List) -->
+      <div class="neu-surface lg:col-span-4 rounded-3xl flex flex-col min-h-0 overflow-hidden">
+        <div class="p-4 border-b border-white/70 space-y-2.5 shrink-0">
+          <div>
+            <h4 class="font-extrabold text-slate-900 text-sm">Daftar Rumah Sakit</h4>
+            <p id="provModalRsShowing" class="text-[11px] text-slate-400 mt-0.5">Menampilkan 0 rumah sakit</p>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined text-slate-400 text-[16px] absolute left-3 top-2.5 pointer-events-none">search</span>
+            <input id="provModalRsSearch" type="text" oninput="renderProvinceHospitalList()" placeholder="Cari nama RS, kota, atau kode RS..." class="neu-inset w-full pl-9 pr-3 py-2 rounded-2xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition" />
+          </div>
+        </div>
+        <div id="provModalHospitalList" class="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-0"></div>
+      </div>
+
+      <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih (di mobile tampil sebagai komponen PogiDrawer) -->
+      <div id="provModalDetailBackdrop" onclick="closeProvinceHospitalDetailDrawer()" class="hidden lg:hidden" aria-hidden="true"></div>
+      <div id="provModalDetailPanel" class="hidden lg:block pogi-drawer-sheet neu-surface lg:col-span-8 rounded-3xl overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0"></div>
+    </div>
+  </x-drawer-bottom>
 @endsection
 
 @section('scripts')
@@ -670,6 +648,7 @@
         ? POGI_SERVER_DATA.recentActivities.slice(0, 3)
         : [];
       if (acts.length > 0) {
+        const esc = typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml : (v) => String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
         container.innerHTML = acts.map(a => `
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3 text-xs">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -677,11 +656,11 @@
                 <span class="material-symbols-outlined text-base">task_alt</span>
               </div>
               <div class="min-w-0">
-                <div class="font-bold text-slate-900">${a.action} &bull; <span class="text-slate-500 font-normal">${a.actor}</span></div>
-                <div class="text-[11px] text-slate-600 truncate mt-0.5">${a.details}</div>
+                <div class="font-bold text-slate-900">${esc(a.action)} &bull; <span class="text-slate-500 font-normal">${esc(a.actor)}</span></div>
+                <div class="text-[11px] text-slate-600 truncate mt-0.5">${esc(a.details)}</div>
               </div>
             </div>
-            <div class="text-[10px] text-slate-400 font-medium shrink-0">${a.timestamp}</div>
+            <div class="text-[10px] text-slate-400 font-medium shrink-0">${esc(a.timestamp)}</div>
           </div>
         `).join('');
       }
@@ -709,7 +688,7 @@
         }
 
         return `
-          <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+          <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                onmouseenter="highlightMapProvince('${item.name}')"
                onmouseleave="resetMapProvince('${item.name}')"
                onclick="openProvinceHospitalsModal('${item.name}')">
@@ -957,10 +936,12 @@
             if (recipients.length === 1 && validRecipients.length === 1) {
               window.open(validRecipients[0].wa_url, '_blank', 'noopener,noreferrer');
             }
-            showToast(`Riwayat follow-up dicatat & tautan WhatsApp Web/App siap untuk ${recipients.length} dokter (${data.target_label}).`, 'success');
+            const toastType = (emailChecked && data.email_configured === false) ? 'warning' : 'success';
+            showToast(data.message || `Riwayat follow-up dicatat & tautan WhatsApp Web/App siap untuk ${recipients.length} dokter (${data.target_label}).`, toastType);
           } else {
             closeFollowUpModal();
-            showToast(`Sukses: ${data.recipients_count} notifikasi berhasil dicatat (${data.target_label})!`, 'success');
+            const toastType = (emailChecked && data.email_configured === false) ? 'warning' : 'success';
+            showToast(data.message || `Sukses: ${data.recipients_count} notifikasi berhasil dicatat (${data.target_label}).`, toastType);
           }
         } else {
           showToast(data.message || 'Gagal mengirimkan notifikasi follow-up.', 'error');
@@ -1108,10 +1089,10 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${insts.map(rs => `
-                  <div onclick="window.location.href='/doctors?institution=' + encodeURIComponent(${JSON.stringify(rs.name)}) + ${JSON.stringify(branchSuffix)}"
+                  <div role="button" tabindex="0" onclick="window.location.href='/doctors?institution=' + encodeURIComponent(${JSON.stringify(rs.name)}) + ${JSON.stringify(branchSuffix)}"
                     class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
                     <span class="font-bold text-slate-800 truncate">${escKpiHtml(rs.name)}</span>
-                    <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${rs.total} Dr (${rs.complete} Complete)</span>
+                    <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${rs.total} Dr (${rs.complete} Tuntas)</span>
                   </div>
                 `).join('')}
               </div>
@@ -1124,14 +1105,14 @@
                 <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Sebaran Semua Cabang POGI / Provinsi (${branches.length} Wilayah)</h4>
                 <span class="text-[10px] font-medium text-slate-400">Klik cabang untuk filter wilayah</span>
               </div>
-              <input type="text" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama provinsi atau cabang POGI..."
+              <input type="text" aria-label="Cari nama provinsi atau cabang POGI" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama provinsi atau cabang POGI..."
                 class="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
                 ${branches.map(b => `
-                  <div data-search="${escKpiHtml(b.name)}" onclick="${b.id ? `selectOrgScope(${JSON.stringify(b.id)})` : `window.location.href='/doctors'`}"
+                  <div role="button" tabindex="0" data-search="${escKpiHtml(b.name)}" onclick="${b.id ? `selectOrgScope(${JSON.stringify(b.id)})` : `window.location.href='/doctors'`}"
                     class="kpi-drill-row flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
                     <span class="font-bold text-slate-800 truncate">${escKpiHtml(b.name)}</span>
-                    <span class="text-[11px] font-bold ${b.total > 0 ? 'text-[#16b3ac]' : 'text-slate-400'} shrink-0">${b.total} Dr (${b.complete} Complete)</span>
+                    <span class="text-[11px] font-bold ${b.total > 0 ? 'text-[#16b3ac]' : 'text-slate-400'} shrink-0">${b.total} Dr (${b.complete} Tuntas)</span>
                   </div>
                 `).join('')}
               </div>
@@ -1140,7 +1121,7 @@
         );
 
         bodyEl.innerHTML = `
-          <div class="grid grid-cols-3 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/80 text-center">
               <div class="text-[10px] font-bold text-emerald-700 uppercase">Akun Aktif</div>
               <div class="text-xl font-black text-emerald-900 mt-0.5">${d.activeAccountsCount || 0}</div>
@@ -1230,27 +1211,44 @@
         iconEl.innerText = 'check_circle';
 
         const rowsHtml = list.length > 0 ? list.map(doc => `
-          <tr class="kpi-drill-row hover:bg-slate-50 cursor-pointer" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+          <tr role="button" tabindex="0" class="kpi-drill-row hover:bg-slate-50 cursor-pointer" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
             <td class="py-2.5 px-3">
               <div class="font-bold text-slate-900">${escKpiHtml(doc.name)}</div>
-              <div class="text-[10px] text-slate-400">${escKpiHtml(doc.branch)} &bull; Thn ke-${doc.cycleYear}</div>
+              <div class="text-[11px] text-slate-500">${escKpiHtml(doc.branch)} &bull; Thn ke-${doc.cycleYear}</div>
             </td>
             <td class="py-2.5 px-2 text-right font-mono">${doc.pemb}</td>
             <td class="py-2.5 px-2 text-right font-mono">${doc.pel}</td>
             <td class="py-2.5 px-2 text-right font-mono">${doc.peng}</td>
             <td class="py-2.5 px-3 text-right font-black text-emerald-700 font-mono">${doc.total} SKP</td>
           </tr>
-        `).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada dokter berstatus Complete pada scope ini.</td></tr>`;
+        `).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada dokter berstatus Tuntas pada scope ini.</td></tr>`;
+
+        const completeCardsHtml = list.length > 0 ? list.map(doc => `
+          <div role="button" tabindex="0" class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-emerald-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 text-xs truncate">${escKpiHtml(doc.name)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 truncate">${escKpiHtml(doc.branch)} &bull; Thn ke-${doc.cycleYear}</div>
+              </div>
+              <span class="shrink-0 font-mono text-xs font-black text-emerald-700">${doc.total} SKP</span>
+            </div>
+            <div class="text-[11px] text-slate-600 flex items-center justify-between pt-1.5 border-t border-slate-100">
+              <span>Pel ${doc.pel} &bull; Pemb ${doc.pemb} &bull; Peng ${doc.peng}</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Tuntas</span>
+            </div>
+          </div>
+        `).join('') : `<div class="p-6 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">Belum ada dokter berstatus Tuntas pada scope ini.</div>`;
 
         bodyEl.innerHTML = `
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
-            <strong>Kriteria Audit Complete:</strong> Status berubah menjadi <strong>COMPLETE</strong> hanya jika dokumen terverifikasi seluruhnya (<em>0 pending &amp; 0 missing</em>) dan ketiga ranah memenuhi komposisi baku Dokter Spesialis tanpa komposisi bebas.
+            <strong>Kriteria Audit Tuntas (Complete):</strong> Status berubah menjadi <strong>COMPLETE</strong> hanya jika dokumen terverifikasi seluruhnya (<em>0 pending &amp; 0 berkas belum lengkap</em>) dan ketiga ranah memenuhi komposisi baku Dokter Spesialis tanpa komposisi bebas.
           </div>
-          <input type="text" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama dokter atau cabang pada daftar Complete..."
+          <input type="text" aria-label="Cari nama dokter atau cabang pada daftar Tuntas" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama dokter atau cabang pada daftar Tuntas..."
             class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
-          <div class="rounded-xl border border-slate-200 overflow-x-auto">
+          <div class="sm:hidden space-y-2">${completeCardsHtml}</div>
+          <div class="hidden sm:block rounded-xl border border-slate-200 overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500 font-bold">
                 <tr>
                   <th class="py-2 px-3" scope="col">Dokter Sp.OG &amp; Cabang</th>
                   <th class="py-2 px-2 text-right" scope="col">Pemb.</th>
@@ -1277,7 +1275,7 @@
           const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
           const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
           return `
-            <tr class="kpi-drill-row hover:bg-slate-50 cursor-pointer" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+            <tr role="button" tabindex="0" class="kpi-drill-row hover:bg-slate-50 cursor-pointer" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
               <td class="py-2.5 px-3">
                 <div class="font-bold text-slate-900">${escKpiHtml(doc.name)}</div>
                 <div class="text-[10px] text-slate-400">${escKpiHtml(doc.branch)} &bull; <span class="${doc.cycleYear >= 4 ? 'text-amber-700 font-bold' : ''}">Thn ke-${doc.cycleYear}</span></div>
@@ -1288,13 +1286,13 @@
               </td>
             </tr>
           `;
-        }).join('') : `<tr><td colspan="3" class="py-8 text-center text-slate-400">Seluruh dokter pada scope ini sudah berstatus Complete!</td></tr>`;
+        }).join('') : `<tr><td colspan="3" class="py-8 text-center text-slate-400">Seluruh dokter pada scope ini sudah berstatus Tuntas!</td></tr>`;
 
         const cardsHtml = list.length ? list.map(doc => {
           const shortBadges = (doc.shortages || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${escKpiHtml(s)}</span>`).join(' ');
           const pendBadge = doc.pendingItems > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">${doc.pendingItems} berkas siap verif (+${doc.pendingSkp})</span>` : '';
           return `
-            <div class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-teal-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
+            <div role="button" tabindex="0" class="kpi-drill-row p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-teal-300 cursor-pointer space-y-2" data-search="${escKpiHtml(doc.name + ' ' + doc.branch + ' ' + doc.province)}" onclick="window.location.href='/doctor-detail?id=${encodeURIComponent(doc.id)}'">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="font-bold text-slate-900 text-xs">${escKpiHtml(doc.name)}</div>
@@ -1704,104 +1702,54 @@
       const panel = document.getElementById('provModalDetailPanel');
       const backdrop = document.getElementById('provModalDetailBackdrop');
       if (!panel) return;
-      if (backdrop) backdrop.classList.remove('hidden');
-
-      panel.classList.remove('hidden', 'rounded-3xl');
-      panel.classList.add(
-        'fixed', 'inset-x-0', 'bottom-0',
-        'max-h-[88dvh]', 'rounded-t-3xl', 'rounded-b-none',
-        'shadow-2xl', 'bg-white'
-      );
-      panel.style.position = 'fixed';
-      panel.style.left = '0';
-      panel.style.right = '0';
-      panel.style.bottom = '0';
-      panel.style.maxHeight = '50dvh';
-      panel.style.height = 'auto';
-      panel.style.display = 'flex';
-      panel.style.flexDirection = 'column';
-      panel.style.overflow = 'hidden';
-      panel.style.padding = '0';
-      panel.style.background = '#ffffff';
-      panel.style.borderRadius = '24px 24px 0 0';
-      panel.style.zIndex = '10000';
-      panel.style.transform = 'translateY(0)';
-      panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.2s ease';
 
       if (!panel.querySelector('#provModalDetailDrawerBody')) {
         const bodyWrap = document.createElement('div');
         bodyWrap.id = 'provModalDetailDrawerBody';
-        bodyWrap.style.cssText = 'flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px;';
-        bodyWrap.className = 'space-y-4';
+        bodyWrap.className = 'flex-1 min-h-0 overflow-y-auto p-4 space-y-4';
         while (panel.firstChild) {
           bodyWrap.appendChild(panel.firstChild);
         }
         panel.appendChild(bodyWrap);
       }
 
-      const bodyEl = panel.querySelector('#provModalDetailDrawerBody');
-      if (bodyEl) bodyEl.scrollTop = 0;
-
       if (!panel.querySelector('#provModalDetailDrawerHandle')) {
         const handle = document.createElement('div');
         handle.id = 'provModalDetailDrawerHandle';
-        handle.style.cssText = 'flex-shrink: 0; padding: 10px 16px; background: rgba(255,255,255,0.98); border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; z-index: 20; cursor: grab;';
-        handle.className = 'lg:hidden';
+        handle.className = 'pogi-drawer-header lg:hidden shrink-0 px-4 pb-3 pt-1 flex items-center justify-between gap-2.5 sticky top-0 z-20';
         handle.innerHTML = `
-          <div class="w-8"></div>
-          <div class="w-10 h-1.5 rounded-full bg-slate-300"></div>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">local_hospital</span>
+            </div>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm text-slate-900 leading-snug truncate">Detail Rumah Sakit</div>
+              <div class="text-[11px] text-slate-500 truncate">Daftar dokter binaan di faskes terpilih</div>
+            </div>
+          </div>
           <button type="button" onclick="closeProvinceHospitalDetailDrawer()" aria-label="Tutup detail rumah sakit"
-            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
-            <span class="material-symbols-outlined text-base">close</span>
+            class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
           </button>
         `;
         panel.prepend(handle);
       }
 
-      if (!panel.dataset.drawerSwipeBound) {
-        panel.dataset.drawerSwipeBound = '1';
-        let startY = 0;
-        let currentY = 0;
-        let dragging = false;
+      if (!panel.querySelector('#provModalDetailDrawerFooter')) {
+        const foot = document.createElement('div');
+        foot.id = 'provModalDetailDrawerFooter';
+        foot.className = 'lg:hidden pogi-drawer-action-bar shrink-0 sticky bottom-0 z-20';
+        foot.innerHTML = `<button type="button" onclick="closeProvinceHospitalDetailDrawer()" class="text-slate-700 font-bold text-xs cursor-pointer">Tutup</button>`;
+        panel.appendChild(foot);
+      }
 
-        panel.addEventListener('touchstart', (e) => {
-          if (window.innerWidth >= 1024) return;
-          const bodyEl = panel.querySelector('#provModalDetailDrawerBody');
-          const scrollTop = bodyEl ? bodyEl.scrollTop : panel.scrollTop;
-          if (scrollTop > 2 && !e.target.closest('#provModalDetailDrawerHandle')) return;
-          startY = e.touches[0].clientY;
-          currentY = startY;
-          dragging = true;
-          panel.style.transition = 'none';
-        }, { passive: true });
-
-        panel.addEventListener('touchmove', (e) => {
-          if (!dragging) return;
-          currentY = e.touches[0].clientY;
-          const dy = currentY - startY;
-          if (dy > 0) {
-            panel.style.transform = `translateY(${dy}px)`;
-          } else if (dy < -30) {
-            panel.style.maxHeight = '100dvh';
-            panel.style.borderRadius = '0';
-          }
-        }, { passive: true });
-
-        panel.addEventListener('touchend', () => {
-          if (!dragging) return;
-          dragging = false;
-          const dy = currentY - startY;
-          panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.2s ease';
-          const remainingHeight = panel.offsetHeight - dy;
-          if (dy > 0 && remainingHeight < window.innerHeight * 0.10) {
-            closeProvinceHospitalDetailDrawer();
-          } else if (dy > 60 && panel.style.maxHeight === '100dvh') {
-            panel.style.maxHeight = '50dvh';
-            panel.style.borderRadius = '24px 24px 0 0';
-            panel.style.transform = 'translateY(0)';
-          } else {
-            panel.style.transform = 'translateY(0)';
-          }
+      if (window.PogiDrawer) {
+        window.PogiDrawer.openResponsiveDrawer(panel, backdrop, {
+          breakpoint: 1024,
+          zIndexBackdrop: 10000,
+          zIndexDrawer: 10001,
+          bodySelector: '#provModalDetailDrawerBody',
+          onClose: closeProvinceHospitalDetailDrawer
         });
       }
     }
@@ -1809,35 +1757,15 @@
     function closeProvinceHospitalDetailDrawer() {
       const panel = document.getElementById('provModalDetailPanel');
       const backdrop = document.getElementById('provModalDetailBackdrop');
-      if (backdrop) backdrop.classList.add('hidden');
-      if (!panel) return;
-      panel.style.position = '';
-      panel.style.left = '';
-      panel.style.right = '';
-      panel.style.bottom = '';
-      panel.style.maxHeight = '';
-      panel.style.height = '';
-      panel.style.display = '';
-      panel.style.flexDirection = '';
-      panel.style.overflow = '';
-      panel.style.padding = '';
-      panel.style.background = '';
-      panel.style.borderRadius = '';
-      panel.style.zIndex = '';
-      panel.style.transform = '';
-      panel.style.transition = '';
-      panel.classList.add('hidden', 'rounded-3xl');
-      panel.classList.remove(
-        'fixed', 'inset-x-0', 'bottom-0',
-        'max-h-[88dvh]', 'rounded-t-3xl', 'rounded-b-none',
-        'shadow-2xl', 'bg-white'
-      );
+      if (window.PogiDrawer) {
+        window.PogiDrawer.closeResponsiveDrawer(panel, backdrop);
+      }
     }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         const panel = document.getElementById('provModalDetailPanel');
-        if (window.innerWidth < 1024 && panel && panel.classList.contains('fixed')) {
+        if (window.innerWidth < 1024 && panel && panel.classList.contains('pogi-drawer-active')) {
           closeProvinceHospitalDetailDrawer();
           return;
         }

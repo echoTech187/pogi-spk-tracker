@@ -6,12 +6,11 @@
 window.PogiConsentPdf = {
   formatIndoNumericDate(rawDate) {
     if (!rawDate) return '____ / ____ / 20____';
-    const d = new Date(rawDate);
-    if (isNaN(d.getTime())) {
-      const m = String(rawDate).match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (m) return `${m[3]} / ${m[2]} / ${m[1]}`;
-      return String(rawDate);
-    }
+    const trimmed = String(rawDate).trim();
+    const m = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[3]} / ${m[2]} / ${m[1]}`;
+    const d = new Date(trimmed);
+    if (isNaN(d.getTime())) return trimmed;
     const dd = String(d.getDate()).padStart(2, '0');
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const yyyy = d.getFullYear();

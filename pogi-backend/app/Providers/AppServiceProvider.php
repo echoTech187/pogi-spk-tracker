@@ -46,14 +46,20 @@ class AppServiceProvider extends ServiceProvider
             return Rbac::can($permissions);
         });
 
-        // View Composer Header: Menghindari query DB langsung di Blade & menerapkan scope role
+        // Inject global active SKP regulation settings & share to layouts
+        View::composer('layouts.app', function ($view) {
+            if (!array_key_exists('activeRegulationSettings', $view->getData())) {
+                $view->with('activeRegulationSettings', \App\Models\SkpRegulationSetting::getActiveSettings());
+            }
+        });
+
+        // View Composer Header: Menghindari query DB langsung di Blade & menerapkan scope role fail-closed
         View::composer('layouts.header', function ($view) {
             $headerUser = Auth::user() ?? ($view->getData()['user'] ?? null);
-            $rawRole = $headerUser?->role ?? 'SUPER_ADMIN';
-            $role = $rawRole instanceof SystemRole ? $rawRole->value : strtoupper((string) $rawRole);
-            $isDoctor = $headerUser?->isDoctor() ?? in_array($role, ['DOKTER', 'USER_DOKTER'], true);
+            $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+            $scope = $headerUser ? $scopeService->resolveScope($headerUser) : \App\Domain\Services\AccessScopeService::SCOPE_SELF;
 
-            if ($isDoctor) {
+            if (!$headerUser || $scope === \App\Domain\Services\AccessScopeService::SCOPE_SELF) {
                 $view->with([
                     'notifPendingCount' => 0,
                     'notifTime' => 'Baru saja',
@@ -62,20 +68,33 @@ class AppServiceProvider extends ServiceProvider
             }
 
             try {
-                $query = DB::table('doctors')
-                    ->whereNull('deleted_at')
-                    ->where('status', 'INCOMPLETE');
-                if ($role === 'ADMIN_CABANG' && !empty($headerUser?->branch_id)) {
-                    $query->where('branch_id', $headerUser->branch_id);
-                } elseif ($role === 'ADMIN_POGI' && !empty($headerUser?->id)) {
-                    $query->where('assigned_pic_id', $headerUser->id);
-                }
+                $scopeKey = match ($scope) {
+                    \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL => 'all',
+                    \App\Domain\Services\AccessScopeService::SCOPE_BRANCH => (string) ($headerUser->branch_id ?? 'none'),
+                    \App\Domain\Services\AccessScopeService::SCOPE_PIC => (string) ($headerUser->id ?? 'none'),
+                    default => 'self',
+                };
+                $cacheTtl = app()->runningUnitTests() ? now() : now()->addSeconds(60);
+                $notifStats = \Illuminate\Support\Facades\Cache::remember(
+                    "pogi.header_notif.{$scope}.{$scopeKey}",
+                    $cacheTtl,
+                    function () use ($scopeService, $headerUser) {
+                        $query = DB::table('doctors')
+                            ->whereNull('deleted_at')
+                            ->where('status', 'INCOMPLETE');
+                        $scopeService->applyDoctorQueryScope($query, $headerUser);
 
-                $count = (clone $query)->count();
-                $latest = (clone $query)->latest('updated_at')->first();
-                $notifTime = $latest && $latest->updated_at
-                    ? Carbon::parse($latest->updated_at)->diffForHumans()
-                    : 'Baru saja';
+                        $agg = $query->selectRaw('COUNT(*) as cnt, MAX(updated_at) as latest_at')->first();
+                        return [
+                            'count' => (int) ($agg->cnt ?? 0),
+                            'notifTime' => !empty($agg->latest_at)
+                                ? Carbon::parse($agg->latest_at)->diffForHumans()
+                                : 'Baru saja',
+                        ];
+                    }
+                );
+                $count = (int) ($notifStats['count'] ?? 0);
+                $notifTime = (string) ($notifStats['notifTime'] ?? 'Baru saja');
             } catch (\Throwable) {
                 $count = 0;
                 $notifTime = 'Baru saja';

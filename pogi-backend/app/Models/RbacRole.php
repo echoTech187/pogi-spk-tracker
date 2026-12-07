@@ -19,6 +19,7 @@ class RbacRole extends Model
         'name',
         'description',
         'color',
+        'scope_type',
         'is_system',
         'is_locked_full',
         'is_active',

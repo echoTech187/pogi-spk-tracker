@@ -13,15 +13,9 @@
   $sipExpiryText = !empty($doctor->sip_expiry_date)
       ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->format('d M Y')
       : '-';
-  $sipStageLabel = match (strtoupper((string) ($latestSip?->stage ?? ''))) {
-      'PENGAJUAN' => 'Pengajuan Masuk',
-      'VERIFIKASI_BERKAS' => 'Verifikasi Berkas POGI',
-      'REKOMENDASI_POGI' => 'Rekomendasi POGI Terbit',
-      'PROSES_DINKES' => 'Diproses Dinas Kesehatan',
-      'TERBIT' => 'SIP Baru Terbit',
-      'DITOLAK' => 'Perlu Revisi Berkas',
-      default => 'Belum ada pengajuan SIP',
-  };
+  $sipStages = \App\Http\Controllers\SipController::allStages();
+  $sipStageKey = strtoupper((string) ($latestSip?->stage ?? ''));
+  $sipStageLabel = $sipStages[$sipStageKey]['label'] ?? 'Belum ada pengajuan SIP';
 @endphp
 
 <div class="max-w-7xl mx-auto space-y-5 sm:space-y-6">
@@ -44,6 +38,11 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap shrink-0">
+        <button type="button" onclick="openPortalSipModal()"
+          class="px-3.5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-base">assignment_add</span>
+          <span>Ajukan Pengurusan SIP</span>
+        </button>
         <a href="{{ route('doctor.portal.documents') }}"
           class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base text-[#16b3ac]">folder_open</span>
@@ -90,6 +89,63 @@
             class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">
             Chat PIC
           </a>
+        @endif
+      </div>
+    </div>
+
+    <!-- Daftar Praktik Multi-SIP & Pengajuan SIP Mandiri -->
+    <div class="pt-3 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wider">Daftar SIP Praktik Aktif (PP 28/2024)</span>
+          <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600">{{ 1 + ($additionalSips?->count() ?? 0) }}/3 SIP</span>
+        </div>
+        <div class="space-y-1.5">
+          <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 truncate">SIP-1 (Utama): {{ $doctor->institution_name ?: 'RS Jejaring Obgyn' }}</div>
+              <div class="text-[11px] font-mono text-slate-500">{{ $doctor->sip_number ?: 'Belum terdata' }}</div>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-bold">{{ $sipExpiryText }}</span>
+          </div>
+          @foreach(($additionalSips ?? collect()) as $idx => $exSip)
+            @php
+              $exExp = !empty($exSip->sip_expiry_date) ? \Carbon\Carbon::parse($exSip->sip_expiry_date)->format('d M Y') : '-';
+            @endphp
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 truncate">SIP-{{ $idx + 2 }} (Tambahan): {{ $exSip->facility_name ?: ($exSip->resolved_institution_name ?: '-') }}</div>
+                <div class="text-[11px] font-mono text-slate-500">{{ $exSip->sip_number ?: 'Belum terdata' }}</div>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-bold">{{ $exExp }}</span>
+            </div>
+          @endforeach
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wider">Riwayat Pengajuan SIP Saya</span>
+          <button type="button" onclick="openPortalSipModal()" class="text-[11px] font-bold text-[#16b3ac] hover:underline cursor-pointer">+ Ajukan SIP</button>
+        </div>
+        @if(($sipApplications ?? collect())->isEmpty())
+          <div class="p-3 rounded-xl bg-white border border-dashed border-slate-200 text-slate-500 text-center">Belum ada permohonan SIP yang diajukan.</div>
+        @else
+          <div class="space-y-1.5">
+            @foreach($sipApplications->take(3) as $sa)
+              @php
+                $saStageKey = strtoupper((string) ($sa->stage ?? 'PENGAJUAN'));
+                $saMeta = $sipStages[$saStageKey] ?? ['short' => $saStageKey, 'badge' => 'bg-slate-100 text-slate-700 border-slate-200'];
+              @endphp
+              <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 truncate">{{ $sa->application_code }} &bull; {{ $sa->application_type }}</div>
+                  <div class="text-[11px] text-slate-500 truncate">{{ $sa->facility_name ?: ($sa->resolved_institution_name ?: '-') }}</div>
+                </div>
+                <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold border {{ $saMeta['badge'] ?? '' }}">{{ $saMeta['short'] ?? $saStageKey }}</span>
+              </div>
+            @endforeach
+          </div>
         @endif
       </div>
     </div>
@@ -157,7 +213,7 @@
         <h3 class="text-sm font-extrabold text-slate-900">Proyeksi Pemenuhan 5 Tahun</h3>
         <p class="text-xs text-slate-500 mt-0.5">Posisi Anda saat ini: <strong>Tahun ke-{{ $metrics['current_year'] }}</strong></p>
       </div>
-      <div class="grid grid-cols-5 gap-2">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
         @foreach($metrics['years'] as $yr)
           <div class="p-2.5 rounded-2xl border {{ $yr['state'] === 'CURRENT' ? 'border-[#16b3ac] bg-teal-50/70 ring-1 ring-[#16b3ac]' : 'border-slate-200 bg-slate-50/60' }} text-center space-y-1">
             <span class="text-[10px] font-black {{ $yr['state'] === 'CURRENT' ? 'text-[#0f8b85]' : 'text-slate-500' }} block">Thn {{ $yr['year'] }}</span>
@@ -209,15 +265,15 @@
                   default => 'Draf',
               };
             @endphp
-            <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
               <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-800 truncate">{{ $ent->title }}</p>
+                <p class="text-xs font-bold text-slate-800 break-words sm:truncate">{{ $ent->title }}</p>
                 <p class="text-[11px] text-slate-500 mt-0.5">
                   {{ ucfirst(strtolower((string) $ent->domain)) }} &bull;
                   {{ $ent->activity_date ? \Carbon\Carbon::parse($ent->activity_date)->format('d M Y') : '-' }}
                 </p>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border {{ $stBadge }}">{{ $stLabel }}</span>
                 <span class="text-xs font-black text-[#16b3ac] w-14 text-right">+{{ (float) $ent->credit_amount }}</span>
               </div>
@@ -228,4 +284,104 @@
     </div>
   </div>
 </div>
+
+<!-- Modal Pengajuan SIP Mandiri Portal Dokter -->
+<x-drawer-bottom
+  id="portalSipModal"
+  heading-tag="h3"
+  title-id="portalSipModalTitle"
+  title="Ajukan Pengurusan SIP Mandiri"
+  subtitle="Permohonan diteruskan ke Admin PIC &amp; POGI Cabang untuk diterbitkan Rekomendasi POGI."
+  icon="verified_user"
+  max-width="max-w-lg"
+  close-action="closePortalSipModal()"
+  close-aria-label="Tutup dialog"
+  form-onsubmit="submitPortalSipApplication(event)"
+  body-class="text-xs space-y-4"
+>
+      <div>
+        <label for="portalSipTarget" class="block font-bold text-slate-700 mb-1">Slot SIP Praktik</label>
+        <select id="portalSipTarget" onchange="syncPortalSipFacility()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+          <option value="PRIMARY" data-facility="{{ $doctor->institution_name ?: '' }}" data-inst="{{ $doctor->primary_institution_id ?: '' }}">SIP-1 (Utama) — {{ $doctor->institution_name ?: 'RS Utama' }}</option>
+          @foreach(($additionalSips ?? collect()) as $idx => $exSip)
+            <option value="{{ $exSip->id }}" data-facility="{{ $exSip->facility_name ?: ($exSip->resolved_institution_name ?: '') }}" data-inst="{{ $exSip->institution_id ?: '' }}">SIP-{{ $idx + 2 }} (Tambahan) — {{ $exSip->facility_name ?: ($exSip->resolved_institution_name ?: '-') }}</option>
+          @endforeach
+          <option value="NEW_ADDITIONAL" data-facility="" data-inst="">+ Tambah Lokasi Praktik Baru (SIP-2 / SIP-3)</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="portalSipType" class="block font-bold text-slate-700 mb-1">Jenis Permohonan</label>
+          <select id="portalSipType" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+            <option value="PERPANJANGAN">Perpanjangan SIP</option>
+            <option value="BARU">Penerbitan SIP Baru</option>
+            <option value="MUTASI_TEMPAT">Mutasi / Pindah Praktik</option>
+          </select>
+        </div>
+        <div>
+          <label for="portalSipFacility" class="block font-bold text-slate-700 mb-1">RS / Faskes Tujuan</label>
+          <select id="portalSipInstId" onchange="const opt=this.options[this.selectedIndex];if(opt&&opt.dataset.name)document.getElementById('portalSipFacility').value=opt.dataset.name;" aria-label="Pilih RS terdaftar" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold mb-1.5">
+            <option value="">-- Pilih Faskes atau Isi Manual --</option>
+            @foreach(($institutionsList ?? collect()) as $instOpt)
+              <option value="{{ $instOpt->id }}" data-name="{{ $instOpt->name }}">{{ $instOpt->name }}</option>
+            @endforeach
+          </select>
+          <input id="portalSipFacility" type="text" maxlength="180" value="{{ $doctor->institution_name ?: '' }}" placeholder="Nama RS / Klinik" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+        </div>
+      </div>
+      <div>
+        <label for="portalSipNotes" class="block font-bold text-slate-700 mb-1">Catatan Tambahan</label>
+        <textarea id="portalSipNotes" rows="2" placeholder="Opsional: keterangan berkas atau jadwal praktik..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
+      </div>
+  <x-slot:footer>
+    <button type="button" onclick="closePortalSipModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Batal</button>
+    <button type="submit" id="portalSipSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs cursor-pointer">Kirim Permohonan SIP</button>
+  </x-slot:footer>
+</x-drawer-bottom>
+
+<script>
+function openPortalSipModal() { document.getElementById('portalSipModal')?.classList.remove('hidden'); }
+function closePortalSipModal() { document.getElementById('portalSipModal')?.classList.add('hidden'); }
+function syncPortalSipFacility() {
+  const sel = document.getElementById('portalSipTarget');
+  if (!sel) return;
+  const opt = sel.options[sel.selectedIndex];
+  const facInput = document.getElementById('portalSipFacility');
+  const instSel = document.getElementById('portalSipInstId');
+  const typeSel = document.getElementById('portalSipType');
+  if (opt && facInput) facInput.value = opt.dataset.facility || '';
+  if (opt && instSel) instSel.value = opt.dataset.inst || '';
+  if (sel.value === 'NEW_ADDITIONAL' && typeSel) typeSel.value = 'BARU';
+}
+async function submitPortalSipApplication(e) {
+  e.preventDefault();
+  const btn = document.getElementById('portalSipSubmitBtn');
+  if (btn) btn.disabled = true;
+  const targetVal = document.getElementById('portalSipTarget')?.value || 'PRIMARY';
+  try {
+    const res = await fetch('{{ route("doctor.portal.sip.store") }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+      body: JSON.stringify({
+        application_type: document.getElementById('portalSipType')?.value || 'PERPANJANGAN',
+        target_practice_sip_id: targetVal || null,
+        institution_id: document.getElementById('portalSipInstId')?.value || null,
+        facility_name: document.getElementById('portalSipFacility')?.value || '',
+        notes: document.getElementById('portalSipNotes')?.value || '',
+      }),
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (typeof showToast === 'function') showToast(data.message || 'Permohonan SIP berhasil diajukan.', 'success');
+      window.location.reload();
+    } else if (typeof showToast === 'function') {
+      showToast(data.message || 'Gagal mengajukan SIP.', 'error');
+    }
+  } catch (err) {
+    if (typeof showToast === 'function') showToast('Kendala koneksi saat mengirim permohonan SIP.', 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+</script>
 @endsection

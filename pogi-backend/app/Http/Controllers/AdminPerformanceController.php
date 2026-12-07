@@ -16,18 +16,28 @@ class AdminPerformanceController extends Controller
     public function index(Request $request): View
     {
         $authUser = $request->user();
-        $authRole = $authUser?->role instanceof \App\Domain\Entities\SystemRole
-            ? $authUser->role->value
-            : strtoupper((string) ($authUser?->role ?? ''));
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $authScope = $scopeService->resolveScope($authUser);
 
-        // Ambil personil admin operasional ADMIN_POGI (untuk ADMIN_POGI, batasi hanya profil dirinya sendiri)
+        // Ambil personil admin operasional ADMIN_POGI sesuai cakupan peran
         $adminUsersQuery = DB::table('users')
             ->whereNull('deleted_at')
             ->where('is_active', true)
             ->whereIn('role', ['ADMIN_POGI', 'Admin POGI'])
             ->orderBy('full_name');
-        if ($authRole === 'ADMIN_POGI' && $authUser) {
+        if ($authScope === \App\Domain\Services\AccessScopeService::SCOPE_PIC && $authUser) {
             $adminUsersQuery->where('id', $authUser->id);
+        } elseif ($authScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+            $branchId = $authUser?->branch_id ?: '__unassigned_branch__';
+            $adminUsersQuery->whereIn('id', function ($sub) use ($branchId) {
+                $sub->select('assigned_pic_id')
+                    ->from('doctors')
+                    ->whereNull('deleted_at')
+                    ->where('branch_id', $branchId)
+                    ->whereNotNull('assigned_pic_id');
+            });
+        } elseif ($authScope === \App\Domain\Services\AccessScopeService::SCOPE_SELF) {
+            $adminUsersQuery->whereRaw('1 = 0');
         }
         $adminUsers = $adminUsersQuery->get();
 
@@ -47,54 +57,106 @@ class AdminPerformanceController extends Controller
             'bg-purple-600 text-white',
         ];
 
-        foreach ($adminUsers as $idx => $admin) {
-            // 1. Hitung dokter binaan di bawah admin ini dari tabel doctors
-            $docStatsQuery = DB::table('doctors')->whereNull('deleted_at');
-            $docStatsQuery->where('assigned_pic_id', $admin->id);
+        $adminIds = $adminUsers->pluck('id')->filter()->values()->all();
+        $docStatsByAdmin = collect();
+        $verifiedDocsByAdmin = collect();
+        $skpCountsByAdmin = collect();
+        $perfStatsByAdmin = collect();
 
-            $docStats = $docStatsQuery->selectRaw('
+        $scopedBranchId = ($authScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH)
+            ? ($authUser?->branch_id ?: '__unassigned_branch__')
+            : null;
+
+        if (!empty($adminIds)) {
+            $docStatsByAdmin = DB::table('doctors')
+                ->whereNull('deleted_at')
+                ->when($scopedBranchId, fn ($q) => $q->where('branch_id', $scopedBranchId))
+                ->whereIn('assigned_pic_id', $adminIds)
+                ->groupBy('assigned_pic_id')
+                ->selectRaw('
+                    assigned_pic_id,
                     COUNT(*) as total_docs,
                     SUM(CASE WHEN status = "COMPLETE" THEN 1 ELSE 0 END) as complete_docs
-                ')->first();
+                ')
+                ->get()
+                ->keyBy('assigned_pic_id');
 
+            $verifiedDocsByAdmin = DB::table('doctor_documents')
+                ->when($scopedBranchId, function ($q) use ($scopedBranchId) {
+                    $q->join('doctors as dd_doc', 'doctor_documents.doctor_id', '=', 'dd_doc.id')
+                        ->whereNull('dd_doc.deleted_at')
+                        ->where('dd_doc.branch_id', $scopedBranchId);
+                })
+                ->whereNull('doctor_documents.deleted_at')
+                ->whereIn('doctor_documents.verified_by_user_id', $adminIds)
+                ->where('doctor_documents.is_verified', 1)
+                ->groupBy('doctor_documents.verified_by_user_id')
+                ->selectRaw('doctor_documents.verified_by_user_id, COUNT(*) as cnt')
+                ->pluck('cnt', 'verified_by_user_id');
+
+            $skpCountsByAdmin = DB::table('skp_entries')
+                ->when($scopedBranchId, function ($q) use ($scopedBranchId) {
+                    $q->join('doctors as se_doc', 'skp_entries.doctor_id', '=', 'se_doc.id')
+                        ->whereNull('se_doc.deleted_at')
+                        ->where('se_doc.branch_id', $scopedBranchId);
+                })
+                ->whereIn('skp_entries.verified_by_user_id', $adminIds)
+                ->whereIn('skp_entries.status', ['DONE', 'REJECTED'])
+                ->groupBy('skp_entries.verified_by_user_id')
+                ->selectRaw('
+                    skp_entries.verified_by_user_id,
+                    SUM(CASE WHEN skp_entries.status = "DONE" THEN 1 ELSE 0 END) as verified_cnt,
+                    SUM(CASE WHEN skp_entries.status = "REJECTED" THEN 1 ELSE 0 END) as rejected_cnt
+                ')
+                ->get()
+                ->keyBy('verified_by_user_id');
+
+            $perfStatsByAdmin = DB::table('verifier_performance_logs')
+                ->when($scopedBranchId, function ($q) use ($scopedBranchId) {
+                    $q->join('doctors as vp_doc', 'verifier_performance_logs.doctor_id', '=', 'vp_doc.id')
+                        ->whereNull('vp_doc.deleted_at')
+                        ->where('vp_doc.branch_id', $scopedBranchId);
+                })
+                ->whereIn('verifier_performance_logs.verifier_user_id', $adminIds)
+                ->where('verifier_performance_logs.turnaround_time_seconds', '>', 0)
+                ->groupBy('verifier_performance_logs.verifier_user_id')
+                ->selectRaw('
+                    verifier_performance_logs.verifier_user_id,
+                    COUNT(*) as total_logs,
+                    AVG(verifier_performance_logs.turnaround_time_seconds) as avg_turnaround
+                ')
+                ->get()
+                ->keyBy('verifier_user_id');
+        }
+
+        foreach ($adminUsers as $idx => $admin) {
+            // 1. Ambil metrik dokter binaan hasil agregasi GROUP BY
+            $docStats = $docStatsByAdmin->get($admin->id);
             $totalDocs = (int) ($docStats->total_docs ?? 0);
             $completeDocs = (int) ($docStats->complete_docs ?? 0);
             $complianceRate = $totalDocs > 0 ? round(($completeDocs / $totalDocs) * 100, 1) : 0.0;
 
-            // 2. Hitung jumlah berkas diverifikasi secara riil dari doctor_documents & skp_entries
-            $verifiedDocsCount = DB::table('doctor_documents')
-                ->where('verified_by_user_id', $admin->id)
-                ->where('is_verified', 1)
-                ->count();
+            // 2. Ambil jumlah berkas diverifikasi dari doctor_documents & skp_entries hasil GROUP BY
+            $verifiedDocsCount = (int) ($verifiedDocsByAdmin->get($admin->id) ?? 0);
+            $skpCounts = $skpCountsByAdmin->get($admin->id);
+            $verifiedSkpCount = (int) ($skpCounts->verified_cnt ?? 0);
+            $rejectedSkpCount = (int) ($skpCounts->rejected_cnt ?? 0);
 
-            $verifiedSkpCount = DB::table('skp_entries')
-                ->where('verified_by_user_id', $admin->id)
-                ->where('status', 'DONE')
-                ->count();
+            // Hindari double-counting jika admin memverifikasi dokumen & entri SKP secara bersamaan
+            $totalDbActions = max($verifiedDocsCount, $verifiedSkpCount) + $rejectedSkpCount;
 
-            $rejectedSkpCount = DB::table('skp_entries')
-                ->where('verified_by_user_id', $admin->id)
-                ->where('status', 'REJECTED')
-                ->count();
-
-            $totalDbActions = $verifiedDocsCount + $verifiedSkpCount + $rejectedSkpCount;
-
-            // 3. Hitung performa SLA dari verifier_performance_logs
-            $perfStats = DB::table('verifier_performance_logs')
-                ->where('verifier_user_id', $admin->id)
-                ->where('turnaround_time_seconds', '>', 0)
-                ->selectRaw('
-                    COUNT(*) as total_logs,
-                    AVG(turnaround_time_seconds) as avg_turnaround
-                ')
-                ->first();
-
+            // 3. Ambil performa SLA hasil agregasi GROUP BY verifier_performance_logs
+            $perfStats = $perfStatsByAdmin->get($admin->id);
             $logsCount = (int) ($perfStats->total_logs ?? 0);
             $processedDocs = max($totalDbActions, $logsCount);
 
             // Perhitungan rata-rata SLA dalam jam (berdasarkan data riil log verifikasi)
-            $avgTurnaroundHours = ($perfStats && $perfStats->avg_turnaround && $perfStats->avg_turnaround > 0)
-                ? round($perfStats->avg_turnaround / 3600, 1)
+            $rawAvgSeconds = ($perfStats && $perfStats->avg_turnaround && $perfStats->avg_turnaround > 0)
+                ? (float) $perfStats->avg_turnaround
+                : 0.0;
+            $avgHoursExact = $rawAvgSeconds > 0 ? ($rawAvgSeconds / 3600) : 0.0;
+            $avgTurnaroundHours = $rawAvgSeconds > 0
+                ? round($avgHoursExact, 1)
                 : 0.0;
 
             // 4. Akurasi & penolakan berkas dari data riil
@@ -109,7 +171,8 @@ class AdminPerformanceController extends Controller
 
             // 5. Formula Skor RULES.md #6.2:
             // Score = (SLA * 0.35) + (Accuracy * 0.30) + (Volume * 0.20) + (Compliance * 0.15)
-            $slaScore = $avgTurnaroundHours > 0 ? max(0, min(100, (1 - ($avgTurnaroundHours / 24)) * 100)) : 0;
+            // Gunakan $rawAvgSeconds > 0 agar admin sangat cepat (< 180s -> 0.0 jam) tidak terkena penalti skor 0
+            $slaScore = $rawAvgSeconds > 0 ? max(0, min(100, (1 - ($avgHoursExact / 24)) * 100)) : 0;
             $volScore = min(100, ($totalDocs / 40) * 100);
             $overallScore = round(($slaScore * 0.35) + ($approvalRate * 0.30) + ($volScore * 0.20) + ($complianceRate * 0.15));
 
@@ -176,16 +239,14 @@ class AdminPerformanceController extends Controller
         // Urutkan leaderboard dari overallScore tertinggi ke terendah
         usort($adminsData, fn($a, $b) => $b['overallScore'] <=> $a['overallScore']);
 
-        // Hitung total dokter binaan khusus tim Admin POGI
-        $totalNationalDocs = DB::table('doctors')
-            ->whereNull('deleted_at')
-            ->when($authRole === 'ADMIN_POGI' && $authUser, fn ($q) => $q->where('assigned_pic_id', $authUser->id))
-            ->count();
-        $totalNationalComplete = DB::table('doctors')
-            ->where('status', 'COMPLETE')
-            ->whereNull('deleted_at')
-            ->when($authRole === 'ADMIN_POGI' && $authUser, fn ($q) => $q->where('assigned_pic_id', $authUser->id))
-            ->count();
+        // Hitung total dokter binaan sesuai cakupan peran
+        $totalNationalDocsQuery = DB::table('doctors')->whereNull('deleted_at');
+        $scopeService->applyDoctorQueryScope($totalNationalDocsQuery, $authUser);
+        $totalNationalDocs = $totalNationalDocsQuery->count();
+
+        $totalNationalCompleteQuery = DB::table('doctors')->where('status', 'COMPLETE')->whereNull('deleted_at');
+        $scopeService->applyDoctorQueryScope($totalNationalCompleteQuery, $authUser);
+        $totalNationalComplete = $totalNationalCompleteQuery->count();
 
         $adminCount = max(1, count($adminsData));
         $effectiveAssignedDocs = $totalAssignedTeam ?: $totalNationalDocs;
@@ -222,20 +283,25 @@ class AdminPerformanceController extends Controller
                 DB::raw('COALESCE(period.achieved_total_credits, 0) as q4Credits')
             );
 
+        $scopeService->applyDoctorQueryScope($doctorsQuery, $authUser, 'doctors');
         if (!empty($pogiAdminIds)) {
             $doctorsQuery->whereIn('doctors.assigned_pic_id', $pogiAdminIds);
-        } elseif ($authRole === 'ADMIN_POGI') {
+        } elseif ($authScope !== \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL) {
             $doctorsQuery->whereRaw('1 = 0');
         }
 
-        $doctors = $doctorsQuery->get();
+        $doctors = $doctorsQuery->limit(max(50, (int) config('app.ssr_doctor_limit', 500)))->get();
 
         $activities = collect();
 
         if (!empty($pogiAdminIds)) {
-            $auditRows = DB::table('audit_logs')
+            $auditRowsQuery = DB::table('audit_logs')
                 ->join('users', 'audit_logs.user_id', '=', 'users.id')
-                ->whereIn('audit_logs.user_id', $pogiAdminIds)
+                ->whereIn('audit_logs.user_id', $pogiAdminIds);
+            if ($scopedBranchId) {
+                $auditRowsQuery->where('users.branch_id', $scopedBranchId);
+            }
+            $auditRows = $auditRowsQuery
                 ->select(
                     'audit_logs.id',
                     'audit_logs.user_id as actor_id',
@@ -297,6 +363,7 @@ class AdminPerformanceController extends Controller
             $perfRows = DB::table('verifier_performance_logs as v')
                 ->join('users', 'v.verifier_user_id', '=', 'users.id')
                 ->leftJoin('doctors', 'v.doctor_id', '=', 'doctors.id')
+                ->when($scopedBranchId, fn ($q) => $q->where('doctors.branch_id', $scopedBranchId))
                 ->whereIn('v.verifier_user_id', $pogiAdminIds)
                 ->select(
                     'v.id',

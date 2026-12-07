@@ -44,4 +44,8 @@ return [
         'gateway_token' => env('WHATSAPP_GATEWAY_TOKEN'),
     ],
 
+    'cron' => [
+        'secret' => env('CRON_SECRET'),
+    ],
+
 ];

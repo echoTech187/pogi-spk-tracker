@@ -28,10 +28,10 @@ EXCEPTION WHEN duplicate_object THEN null; END $$;
 
 DO $$ BEGIN
     CREATE TYPE skp_domain_enum AS ENUM (
-        'PEMBELAJARAN',      -- Target min 45% (72 SKP / 5 thn)
-        'PELAYANAN',         -- Target min 35% (56 SKP / 5 thn)
-        'PENGABDIAN',        -- Target min 5%  (8 SKP / 5 thn)
-        'PUBLIKASI_ILMIAH'   -- Fleksibilitas 15% (24 SKP)
+        'PEMBELAJARAN',      -- KMK 1111/2026: Min 20% - Maks 40% (32-64 SKP)
+        'PELAYANAN',         -- KMK 1111/2026: Min 60% - Maks 80% (96-128 SKP)
+        'PENGABDIAN',        -- KMK 1111/2026: Min 2% - Maks 10% (3.2-16 SKP)
+        'PUBLIKASI_ILMIAH'   -- Legacy enum value (0% fleksibilitas bebas)
     );
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 
@@ -215,12 +215,12 @@ CREATE TABLE IF NOT EXISTS doctor_skp_periods (
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,                      -- Jatuh tempo (5 tahun)
     
-    -- Target Baku Regulasi Kemenkes
+    -- Target Baku Regulasi Kemenkes (KMK No. HK.01.07/MENKES/1111/2026)
     target_total_credits NUMERIC(5,2) NOT NULL DEFAULT 160.00,
-    target_pembelajaran_credits NUMERIC(5,2) NOT NULL DEFAULT 72.00,  -- Min 45%
-    target_pelayanan_credits NUMERIC(5,2) NOT NULL DEFAULT 56.00,      -- Min 35%
-    target_pengabdian_credits NUMERIC(5,2) NOT NULL DEFAULT 8.00,       -- Min 5%
-    target_flexibility_credits NUMERIC(5,2) NOT NULL DEFAULT 24.00,     -- Fleksibel 15%
+    target_pembelajaran_credits NUMERIC(5,2) NOT NULL DEFAULT 32.00,  -- Min 20% (Maks 40%)
+    target_pelayanan_credits NUMERIC(5,2) NOT NULL DEFAULT 96.00,      -- Min 60% (Maks 80%)
+    target_pengabdian_credits NUMERIC(5,2) NOT NULL DEFAULT 3.20,      -- Min 2%  (Maks 10%)
+    target_flexibility_credits NUMERIC(5,2) NOT NULL DEFAULT 0.00,     -- Tanpa komposisi bebas
     
     -- Akumulasi Terverifikasi (Diperbarui via Trigger / Transaksi Atomic)
     achieved_pembelajaran_credits NUMERIC(5,2) NOT NULL DEFAULT 0.00,
@@ -566,23 +566,40 @@ DECLARE
     v_total_peng NUMERIC(5,2);
     v_total NUMERIC(5,2);
     v_target_total NUMERIC(5,2);
+    v_target_pel NUMERIC(5,2);
+    v_target_pemb NUMERIC(5,2);
+    v_target_peng NUMERIC(5,2);
+    v_is_complete BOOLEAN;
 BEGIN
     v_period_id := COALESCE(NEW.period_id, OLD.period_id);
     v_doctor_id := COALESCE(NEW.doctor_id, OLD.doctor_id);
 
-    -- Hitung total kredit terverifikasi (status = 'DONE' atau 'SUBMITTED')
+    -- Hitung total kredit terverifikasi resmi (hanya DONE / VERIFIED)
     SELECT 
         COALESCE(SUM(credit_amount) FILTER (WHERE domain = 'PEMBELAJARAN'), 0),
         COALESCE(SUM(credit_amount) FILTER (WHERE domain = 'PELAYANAN'), 0),
-        COALESCE(SUM(credit_amount) FILTER (WHERE domain = 'PENGABDIAN'), 0),
-        COALESCE(SUM(credit_amount), 0)
-    INTO v_total_pemb, v_total_pel, v_total_peng, v_total
+        COALESCE(SUM(credit_amount) FILTER (WHERE domain = 'PENGABDIAN'), 0)
+    INTO v_total_pemb, v_total_pel, v_total_peng
     FROM skp_entries
-    WHERE period_id = v_period_id AND status IN ('DONE', 'SUBMITTED');
+    WHERE period_id = v_period_id AND status IN ('DONE', 'VERIFIED');
 
-    -- Dapatkan target total periode
-    SELECT target_total_credits INTO v_target_total 
+    -- Dapatkan target periode
+    SELECT target_total_credits, target_pelayanan_credits, target_pembelajaran_credits, target_pengabdian_credits
+    INTO v_target_total, v_target_pel, v_target_pemb, v_target_peng
     FROM doctor_skp_periods WHERE id = v_period_id;
+
+    v_target_total := COALESCE(v_target_total, 160.00);
+    -- Plafon maksimal per ranah sesuai KMK 1111/2026 (Pelayanan 80%, Pembelajaran 40%, Pengabdian 10%)
+    v_total := LEAST(v_total_pel, v_target_total * 0.80)
+             + LEAST(v_total_pemb, v_target_total * 0.40)
+             + LEAST(v_total_peng, v_target_total * 0.10);
+
+    v_is_complete := (
+        v_total >= v_target_total
+        AND v_total_pel >= COALESCE(v_target_pel, 96.00)
+        AND v_total_pemb >= COALESCE(v_target_pemb, 32.00)
+        AND v_total_peng >= COALESCE(v_target_peng, 3.20)
+    );
 
     -- Update akumulasi pada periode aktif
     UPDATE doctor_skp_periods
@@ -590,17 +607,17 @@ BEGIN
         achieved_pelayanan_credits = v_total_pel,
         achieved_pengabdian_credits = v_total_peng,
         achieved_total_credits = v_total,
-        is_completed = (v_total >= COALESCE(v_target_total, 160.00)),
+        is_completed = v_is_complete,
         updated_at = NOW()
     WHERE id = v_period_id;
 
     -- Sinkronisasi status dokter di tabel doctors
     UPDATE doctors
-    SET status = CASE WHEN v_total >= COALESCE(v_target_total, 160.00) THEN 'COMPLETE'::doctor_compliance_status_enum ELSE 'INCOMPLETE'::doctor_compliance_status_enum END,
+    SET status = CASE WHEN v_is_complete THEN 'COMPLETE'::doctor_compliance_status_enum ELSE 'INCOMPLETE'::doctor_compliance_status_enum END,
         dashboard_updated_at = NOW()
     WHERE id = v_doctor_id;
 
-    RETURN NEW;
+    RETURN COALESCE(NEW, OLD);
 END;
 $$ LANGUAGE plpgsql;
 

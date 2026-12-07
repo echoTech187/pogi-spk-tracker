@@ -5,13 +5,14 @@
   $rawHeaderRole = $headerUser?->role ?? 'SUPER_ADMIN';
   $headerRole = $rawHeaderRole instanceof \App\Domain\Entities\SystemRole ? $rawHeaderRole->value : strtoupper((string) $rawHeaderRole);
   $isDoctorHeader = $headerUser?->isDoctor() ?? in_array($headerRole, ['DOKTER', 'USER_DOKTER'], true);
+  $headerRoleMeta = $headerUser ? \App\Support\Rbac::roleMeta($headerUser) : [];
   $headerRoleLabel = match($headerRole) {
       'SUPER_ADMIN' => 'Super Admin Sistem',
       'ADMIN_PUSAT' => 'POGI Pusat (Monitoring All Area)',
       'ADMIN_POGI' => 'Admin POGI (Data Entry & Kemenkes)',
       'ADMIN_CABANG' => 'Admin Cabang (Monitoring Daerah)',
       'DOKTER', 'USER_DOKTER' => 'Dokter Spesialis Obgyn (Portal B2C)',
-      default => 'Pengurus'
+      default => (string) ($headerRoleMeta['name'] ?? ($headerRole ?: 'Pengurus'))
   };
   $headerInitials = collect(explode(' ', preg_replace('/^(dr\.|dr\s+|drg\.|prof\.|prof\s+)/i', '', $headerName)))->filter()->map(fn($part) => strtoupper(substr($part, 0, 1)))->take(2)->implode('') ?: 'SA';
   $notifPendingCount = $notifPendingCount ?? 0;
@@ -84,16 +85,29 @@
               </button>
             </div>
             <div id="notifListContainer" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
-              <div class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer" onclick="window.location.href='{{ url('/doctors?filter=pending') }}'">
+              @rbac('menu.doctors')
+              <a href="{{ url('/doctors?status=INCOMPLETE') }}" class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer">
                 <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
                   <span class="material-symbols-outlined text-base">pending_actions</span>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">{{ $notifPendingCount }} Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
+                  <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">{{ $notifPendingCount }} Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">{{ $notifTime }}</div>
+                </div>
+              </a>
+              @else
+              <div class="p-3.5 flex items-start gap-3">
+                <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-base">pending_actions</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">{{ $notifPendingCount }} Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
                   <div class="text-[11px] text-slate-400 mt-1 font-mono">{{ $notifTime }}</div>
                 </div>
               </div>
+              @endrbac
             </div>
             @rbac('header.activity_link')
             <div class="px-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs" data-rbac="header.activity_link">

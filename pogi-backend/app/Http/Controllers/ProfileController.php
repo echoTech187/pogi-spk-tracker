@@ -75,6 +75,30 @@ class ProfileController extends Controller
             'email.unique' => 'Alamat email sudah digunakan oleh akun lain.',
         ]);
 
+        $newEmail = strtolower(trim($validated['email']));
+        $conflictDoctor = DB::table('doctors')
+            ->whereNull('deleted_at')
+            ->whereRaw('LOWER(email) = ?', [$newEmail])
+            ->where(function ($q) use ($user) {
+                $q->whereNull('user_id')
+                    ->orWhere('user_id', '!=', $user->id);
+            })
+            ->exists();
+
+        if ($conflictDoctor) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Alamat email tersebut sudah terdaftar pada profil dokter lain.',
+                    'errors' => ['email' => ['Alamat email tersebut sudah terdaftar pada profil dokter lain.']],
+                ], 422);
+            }
+
+            return back()
+                ->withErrors(['email' => 'Alamat email tersebut sudah terdaftar pada profil dokter lain.'])
+                ->withInput();
+        }
+
         $oldValues = [
             'full_name' => $user->full_name,
             'email' => $user->email,
@@ -82,7 +106,7 @@ class ProfileController extends Controller
         ];
 
         $user->full_name = trim($validated['full_name']);
-        $user->email = strtolower(trim($validated['email']));
+        $user->email = $newEmail;
         $user->phone_number = isset($validated['phone_number']) && trim($validated['phone_number']) !== ''
             ? trim($validated['phone_number'])
             : null;
@@ -167,8 +191,13 @@ class ProfileController extends Controller
                 ->withErrors(['current_password' => 'Password saat ini tidak sesuai.']);
         }
 
+        $changedAt = now();
         $user->password_hash = Hash::make($validated['new_password']);
+        $user->password_changed_at = $changedAt;
         $user->save();
+        if ($request->hasSession()) {
+            $request->session()->put('auth_password_version', (int) $changedAt->timestamp);
+        }
 
         try {
             DB::table('audit_logs')->insert([

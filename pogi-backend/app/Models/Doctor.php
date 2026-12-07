@@ -25,6 +25,7 @@ class Doctor extends Model
         'npa_pogi',
         'full_name',
         'specialization_title',
+        'regulation_tier_code',
         'birth_place',
         'birth_date',
         'nik_encrypted',

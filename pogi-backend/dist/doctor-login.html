@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   <link rel="stylesheet" href="/css/login-fallback.css">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="h-full bg-[#16b3ac] lg:bg-[#031f1e] text-slate-800 antialiased font-sans">
@@ -50,7 +50,7 @@
         </div>
 
         <form id="pogiDoctorLoginForm" action="/doctor/login" method="POST" class="space-y-4 mt-5">
-          <input type="hidden" name="_token" value="gjq43TWDtv1GkZ0bjjpayQ6kP0uGV5hVh9ILnopU" autocomplete="off">                              
+          <input type="hidden" name="_token" value="0LGhUG1ENVTgpER0fRFjkfo3K3U21hNqgj7pO9Ld" autocomplete="off">                              
           <div>
             <label for="inputIdentifier" class="block text-xs font-bold text-white lg:text-slate-700 mb-1.5">
               Nomor STR / Email / No. HP / Username LMS
@@ -87,8 +87,8 @@
           </div>
 
           <div class="flex items-center justify-between text-xs pt-1">
-            <label class="flex items-center gap-2 cursor-pointer text-white/95 lg:text-slate-600 font-medium select-none">
-              <input type="checkbox" name="remember" checked class="w-4 h-4 rounded text-slate-900 lg:text-[#16b3ac] focus:ring-2 focus:ring-white lg:focus:ring-[#16b3ac] border-white/40 lg:border-slate-300" />
+            <label for="rememberDoctorLogin" class="flex items-center gap-2 cursor-pointer text-white/95 lg:text-slate-600 font-medium select-none">
+              <input id="rememberDoctorLogin" type="checkbox" name="remember" checked class="w-4 h-4 rounded text-slate-900 lg:text-[#16b3ac] focus:ring-2 focus:ring-white lg:focus:ring-[#16b3ac] border-white/40 lg:border-slate-300" />
               <span>Ingat sesi saya di perangkat ini</span>
             </label>
           </div>

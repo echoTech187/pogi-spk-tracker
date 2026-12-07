@@ -86,6 +86,7 @@ class RbacService
                     $table->string('name', 120);
                     $table->text('description')->nullable();
                     $table->string('color', 32)->default('teal');
+                    $table->string('scope_type', 16)->default('NATIONAL');
                     $table->boolean('is_system')->default(true);
                     $table->boolean('is_locked_full')->default(false);
                     $table->boolean('is_active')->default(true);
@@ -144,6 +145,7 @@ class RbacService
                 'name' => $r['name'],
                 'description' => $r['description'],
                 'color' => $r['color'],
+                'scope_type' => $r['scope_type'] ?? 'NATIONAL',
                 'is_system' => $r['is_system'],
                 'is_locked_full' => $r['is_locked_full'],
                 'is_active' => $r['is_active'],
@@ -305,6 +307,7 @@ class RbacService
                 'name' => $r->name,
                 'description' => $r->description,
                 'color' => $r->color ?: 'teal',
+                'scope_type' => strtoupper((string) ($r->scope_type ?? 'NATIONAL')) ?: 'NATIONAL',
                 'is_system' => (bool) $r->is_system,
                 'is_locked_full' => (bool) $r->is_locked_full,
                 'is_active' => (bool) $r->is_active,
@@ -495,6 +498,7 @@ class RbacService
             'code' => $roleCode,
             'name' => $roleInfo['name'] ?? $roleCode,
             'color' => $roleInfo['color'] ?? 'teal',
+            'scope_type' => strtoupper((string) ($roleInfo['scope_type'] ?? ($roleCode === 'ADMIN_CABANG' ? 'BRANCH' : ($roleCode === 'ADMIN_POGI' ? 'PIC' : ($roleCode === 'DOKTER' ? 'SELF' : 'NATIONAL'))))),
             'is_locked_full' => (bool) ($roleInfo['is_locked_full'] ?? ($roleCode === 'SUPER_ADMIN')),
         ];
     }
@@ -664,6 +668,16 @@ class RbacService
             throw new \InvalidArgumentException("Kode peran {$code} sudah terdaftar.");
         }
 
+        $copyFrom = !empty($data['copy_from_role']) ? $this->normalizeRoleCode($data['copy_from_role']) : null;
+        $requestedScope = !empty($data['scope_type']) ? strtoupper(trim((string) $data['scope_type'])) : null;
+        if ($requestedScope !== null && !in_array($requestedScope, ['NATIONAL', 'BRANCH', 'PIC', 'SELF'], true)) {
+            throw new \InvalidArgumentException('Cakupan data peran (scope_type) tidak valid.');
+        }
+        $inheritedScope = $copyFrom
+            ? ((string) (RbacRole::where('code', $copyFrom)->value('scope_type') ?: 'SELF'))
+            : 'SELF';
+        $scopeType = $requestedScope ?: $inheritedScope;
+
         $maxOrder = (int) RbacRole::max('sort_order');
         $role = RbacRole::create([
             'id' => (string) Str::uuid(),
@@ -671,13 +685,13 @@ class RbacService
             'name' => trim((string) $data['name']),
             'description' => $data['description'] ?? null,
             'color' => $data['color'] ?? 'teal',
+            'scope_type' => $scopeType,
             'is_system' => false,
             'is_locked_full' => false,
             'is_active' => true,
             'sort_order' => $maxOrder + 10,
         ]);
 
-        $copyFrom = !empty($data['copy_from_role']) ? $this->normalizeRoleCode($data['copy_from_role']) : null;
         $perms = RbacPermission::all();
         $sourcePerms = $copyFrom
             ? RbacRolePermission::where('role_code', $copyFrom)->pluck('allowed', 'permission_id')->all()
@@ -724,6 +738,13 @@ class RbacService
         $role->name = trim((string) ($data['name'] ?? $role->name));
         $role->description = $data['description'] ?? $role->description;
         $role->color = $data['color'] ?? $role->color;
+        if (!$role->is_locked_full && !empty($data['scope_type'])) {
+            $nextScope = strtoupper(trim((string) $data['scope_type']));
+            if (!in_array($nextScope, ['NATIONAL', 'BRANCH', 'PIC', 'SELF'], true)) {
+                throw new \InvalidArgumentException('Cakupan data peran (scope_type) tidak valid.');
+            }
+            $role->scope_type = $nextScope;
+        }
         if (!$role->is_locked_full && array_key_exists('is_active', $data)) {
             $role->is_active = (bool) $data['is_active'];
         }

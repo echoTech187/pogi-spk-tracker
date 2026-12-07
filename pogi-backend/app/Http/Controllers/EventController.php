@@ -28,7 +28,10 @@ class EventController extends Controller
             $q->where(function ($sub) use ($user) {
                 $sub->where('user_id', $user->id);
                 if (!empty($user->email)) {
-                    $sub->orWhereRaw('LOWER(email) = ?', [strtolower(trim((string) $user->email))]);
+                    $sub->orWhere(function ($emailSub) use ($user) {
+                        $emailSub->whereNull('user_id')
+                            ->whereRaw('LOWER(email) = ?', [strtolower(trim((string) $user->email))]);
+                    });
                 }
             });
             return $q->first();
@@ -44,10 +47,11 @@ class EventController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
-        $isDoctor = $user?->isDoctor() ?? false;
-        $branchId = $roleStr === 'ADMIN_CABANG' ? ($user->branch_id ?: '__unassigned_branch__') : null;
-        $picUserId = $roleStr === 'ADMIN_POGI' ? $user->id : null;
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $userScope = $scopeService->resolveScope($user);
+        $isDoctor = ($user?->isDoctor() ?? false) || $userScope === \App\Domain\Services\AccessScopeService::SCOPE_SELF;
+        $branchId = $userScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH ? ($user?->branch_id ?: '__unassigned_branch__') : null;
+        $picUserId = $userScope === \App\Domain\Services\AccessScopeService::SCOPE_PIC ? $user?->id : null;
 
         $authDoctor = $isDoctor ? $this->resolveAuthenticatedDoctor($user) : null;
         $registeredMap = $authDoctor
@@ -67,52 +71,39 @@ class EventController extends Controller
             );
 
         if ($isDoctor) {
-            if (Schema::hasColumn('skp_events', 'is_active')) {
-                $eventsQuery->where('skp_events.is_active', true);
-            }
+            $eventsQuery->where('skp_events.is_active', true);
             $now = Carbon::now();
             $today = $now->toDateString();
-            $nowDateTime = $now->format('Y-m-d H:i:s');
-            $hasRegStart = Schema::hasColumn('skp_events', 'registration_start_date');
-            $hasRegEnd = Schema::hasColumn('skp_events', 'registration_end_date');
-            $hasEventTime = Schema::hasColumn('skp_events', 'event_time');
+            $nowTime = $now->format('H:i:s');
 
-            if ($hasRegStart) {
-                $eventsQuery->whereNotNull('skp_events.registration_start_date')
-                    ->whereDate('skp_events.registration_start_date', '<=', $today);
-            }
-
-            if ($hasRegEnd) {
-                $eventsQuery->whereNotNull('skp_events.registration_end_date');
-                if ($hasEventTime) {
-                    $eventsQuery->whereRaw("CONCAT(DATE(skp_events.registration_end_date), ' ', COALESCE(skp_events.event_time, '00:00:00')) > ?", [$nowDateTime]);
-                } else {
-                    $eventsQuery->whereDate('skp_events.registration_end_date', '>=', $today);
-                }
-            } else {
-                $eventsQuery->where(function ($q) use ($hasEventTime, $nowDateTime, $today) {
-                    $q->whereNull('skp_events.event_date');
-                    if ($hasEventTime) {
-                        $q->orWhereRaw("CONCAT(DATE(skp_events.event_date), ' ', COALESCE(skp_events.event_time, '00:00:00')) > ?", [$nowDateTime]);
-                    } else {
-                        $q->orWhereDate('skp_events.event_date', '>=', $today);
-                    }
-                });
-            }
-            $eventsQuery->orderBy('skp_events.event_date', 'asc');
+            $eventsQuery->whereNotNull('skp_events.registration_start_date')
+                ->whereDate('skp_events.registration_start_date', '<=', $today)
+                ->whereNotNull('skp_events.registration_end_date')
+                ->where(function ($q) use ($today, $nowTime) {
+                    $q->whereDate('skp_events.registration_end_date', '>', $today)
+                        ->orWhere(function ($eq) use ($today, $nowTime) {
+                            $eq->whereDate('skp_events.registration_end_date', '=', $today)
+                                ->whereRaw("COALESCE(skp_events.event_time, '00:00:00') > ?", [$nowTime]);
+                        });
+                })
+                ->orderBy('skp_events.event_date', 'asc');
         } else {
             $eventsQuery->orderBy('skp_events.event_date', 'desc');
         }
 
-        $rawEvents = $eventsQuery->get();
+        $ssrEventCap = max(50, (int) config('app.ssr_doctor_limit', 500));
+        $rawEvents = $eventsQuery->limit($ssrEventCap)->get();
+        $loadedEventIds = $rawEvents->pluck('id')->all();
 
-        $participantRows = DB::table('skp_entries')
-            ->join('doctors', 'skp_entries.doctor_id', '=', 'doctors.id')
-            ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
-            ->leftJoin('institutions', 'doctors.primary_institution_id', '=', 'institutions.id')
-            ->whereNull('doctors.deleted_at')
-            ->whereNotNull('skp_entries.event_id')
-            ->whereIn('skp_entries.status', ['NOT_SUBMITTED', 'SUBMITTED', 'PENDING', 'DONE'])
+        $participantRows = empty($loadedEventIds)
+            ? collect()
+            : DB::table('skp_entries')
+                ->join('doctors', 'skp_entries.doctor_id', '=', 'doctors.id')
+                ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
+                ->leftJoin('institutions', 'doctors.primary_institution_id', '=', 'institutions.id')
+                ->whereNull('doctors.deleted_at')
+                ->whereIn('skp_entries.event_id', $loadedEventIds)
+                ->whereIn('skp_entries.status', ['NOT_SUBMITTED', 'SUBMITTED', 'PENDING', 'DONE'])
             ->when($isDoctor, fn($q) => $authDoctor ? $q->where('doctors.id', $authDoctor->id) : $q->whereRaw('1 = 0'))
             ->when($branchId, fn($q) => $q->where('doctors.branch_id', $branchId))
             ->when($picUserId, fn($q) => $q->where('doctors.assigned_pic_id', $picUserId))
@@ -287,11 +278,19 @@ class EventController extends Controller
             ], 422);
         }
 
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $userScope = $scopeService->resolveScope($user);
         $doctor = null;
-        if ($user && $user->isDoctor()) {
+        if (($user && $user->isDoctor()) || $userScope === \App\Domain\Services\AccessScopeService::SCOPE_SELF) {
             $doctor = $this->resolveAuthenticatedDoctor($user);
         } elseif ($request->filled('doctor_id')) {
             $doctor = DB::table('doctors')->where('id', $request->input('doctor_id'))->whereNull('deleted_at')->first();
+            if ($doctor && !$scopeService->canAccessDoctor($user, $doctor)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akses ditolak: Anda tidak berwenang mendaftarkan dokter di luar cakupan wilayah/binaan Anda.',
+                ], 403);
+            }
         }
         if (!$doctor) {
             return response()->json([
@@ -326,13 +325,14 @@ class EventController extends Controller
         $now = Carbon::now();
         if (!$period) {
             $periodId = (string) Str::uuid();
-            $reg = SkpRegulationSetting::getActiveSettings();
+            $reg = SkpRegulationSetting::getActiveSettings($doctor->regulation_tier_code ?? null);
+            $cycleYears = max(1, (int) ($reg->cycle_years ?? 5));
             DB::table('doctor_skp_periods')->insert([
                 'id' => $periodId,
                 'doctor_id' => $doctor->id,
                 'cycle_number' => 1,
                 'start_date' => $now->copy()->startOfYear()->toDateString(),
-                'end_date' => $now->copy()->addYears(5)->subDay()->toDateString(),
+                'end_date' => $now->copy()->addYears($cycleYears)->subDay()->toDateString(),
                 'target_total_credits' => (float) $reg->target_total_credits,
                 'target_pembelajaran_credits' => (float) $reg->target_pembelajaran_credits,
                 'target_pelayanan_credits' => (float) $reg->target_pelayanan_credits,

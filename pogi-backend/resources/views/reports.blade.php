@@ -23,16 +23,16 @@
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap">
         <!-- Month Navigator -->
         <div class="flex items-center bg-white border border-slate-200/90 rounded-xl shadow-2xs overflow-hidden text-xs">
-          <button type="button" onclick="changeMonthStep(-1)" title="Bulan Sebelumnya" class="p-2 hover:bg-slate-50 text-slate-600 border-r border-slate-100 transition flex items-center justify-center cursor-pointer">
-            <span class="material-symbols-outlined text-base">chevron_left</span>
+          <button type="button" aria-label="Bulan Sebelumnya" onclick="changeMonthStep(-1)" title="Bulan Sebelumnya" class="p-2 hover:bg-slate-50 text-slate-600 border-r border-slate-100 transition flex items-center justify-center cursor-pointer">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">chevron_left</span>
           </button>
           <button type="button" onclick="toggleMonthPickerModal(true)" class="px-3.5 py-2 font-bold text-slate-800 hover:text-[#16b3ac] hover:bg-emerald-50/50 transition flex items-center gap-1.5 select-none whitespace-nowrap cursor-pointer">
             <span class="material-symbols-outlined text-sm text-[#16b3ac]">calendar_month</span>
             <span id="currentMonthLabel">{{ $currentMonthName ?? 'Desember 2026' }}</span>
             <span class="material-symbols-outlined text-xs text-slate-400">expand_more</span>
           </button>
-          <button type="button" onclick="changeMonthStep(1)" title="Bulan Berikutnya" class="p-2 hover:bg-slate-50 text-slate-600 border-l border-slate-100 transition flex items-center justify-center cursor-pointer">
-            <span class="material-symbols-outlined text-base">chevron_right</span>
+          <button type="button" aria-label="Bulan Berikutnya" onclick="changeMonthStep(1)" title="Bulan Berikutnya" class="p-2 hover:bg-slate-50 text-slate-600 border-l border-slate-100 transition flex items-center justify-center cursor-pointer">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">chevron_right</span>
           </button>
         </div>
 
@@ -67,16 +67,16 @@
             <div id="cardTargetValue" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono tracking-tight">0,00</div>
             <div class="mt-2">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold">
-                <span id="cardTargetSubtitle">0 dokter &times; 2,67 credits</span>
+                <span id="cardTargetSubtitle">0 dokter &times; 2,67 SKP</span>
               </span>
             </div>
           </div>
         </div>
 
-        <!-- Card 2: Realization -->
+        <!-- Card 2: Realisasi -->
         <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
           <div class="flex items-center justify-between gap-3 mb-2">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Realization</span>
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Realisasi</span>
             <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
               <span class="material-symbols-outlined text-[18px]">trending_up</span>
             </div>
@@ -86,7 +86,7 @@
             <div class="mt-2">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span id="cardRealSubtitle">0% of target</span>
+                <span id="cardRealSubtitle">0% dari target</span>
               </span>
             </div>
           </div>
@@ -111,10 +111,10 @@
           </div>
         </div>
 
-        <!-- Card 4: Waiting for validation -->
+        <!-- Card 4: Menunggu Validasi -->
         <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
           <div class="flex items-center justify-between gap-3 mb-2">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Waiting for Validation</span>
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Menunggu Validasi</span>
             <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
               <span class="material-symbols-outlined text-[18px]">hourglass_top</span>
             </div>
@@ -135,22 +135,22 @@
           <!-- 4 CHARTS GRID (2x2) - Persis Gambar 2 dengan Layout Lega & Rapih -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
 
-            <!-- Chart 1 (Top-Left): Target vs realization -->
+            <!-- Chart 1 (Top-Left): Target vs Realisasi -->
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="border-b border-slate-100 pb-2">
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs realization</h2>
-                <p class="text-xs text-slate-400 font-normal mt-0.5">Total credits per month, Jan - {{ $currentMonthShort ?? 'Des' }} {{ $currentYear ?? 2026 }}.</p>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs Realisasi</h2>
+                <p class="text-xs text-slate-400 font-normal mt-0.5">Total kredit SKP per bulan, Jan - {{ $currentMonthShort ?? 'Des' }} {{ $currentYear ?? 2026 }}.</p>
               </div>
               <div class="h-72 relative">
                 <canvas id="chartMonth"></canvas>
               </div>
             </div>
 
-            <!-- Chart 2 (Top-Right): Target vs realization by SKP type -->
+            <!-- Chart 2 (Top-Right): Target vs Realisasi per Ranah SKP -->
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-2">
                 <div class="min-w-0">
-                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs realization by SKP type</h2>
+                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs Realisasi per Ranah SKP</h2>
                   <p id="chartTypeSubtitle" class="text-xs text-slate-400 font-normal mt-0.5">Pengabdian 0% &middot; Pelayanan 0% &middot; Pembelajaran 0%</p>
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap self-start sm:self-auto shrink-0">
@@ -170,26 +170,26 @@
               </div>
             </div>
 
-            <!-- Chart 3 (Bottom-Left): Realization by SKP type (Donut with Center Value) -->
+            <!-- Chart 3 (Bottom-Left): Realisasi per Ranah SKP -->
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="border-b border-slate-100 pb-2">
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Realization by SKP type</h2>
-                <p class="text-xs text-slate-400 font-normal mt-0.5">Share of Done credits this month.</p>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Realisasi per Ranah SKP</h2>
+                <p class="text-xs text-slate-400 font-normal mt-0.5">Proporsi kredit SKP Disahkan pada bulan berjalan.</p>
               </div>
               <div class="h-72 relative flex items-center justify-center">
                 <canvas id="chartDonut"></canvas>
                 <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-4">
                   <span id="donutCenterValue" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono leading-none">0,0</span>
-                  <span class="text-xs text-slate-400 font-semibold mt-1">credits</span>
+                  <span class="text-xs text-slate-400 font-semibold mt-1">kredit SKP</span>
                 </div>
               </div>
             </div>
 
-            <!-- Chart 4 (Bottom-Right): SKP type by status -->
+            <!-- Chart 4 (Bottom-Right): Ranah SKP berdasarkan Status -->
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="border-b border-slate-100 pb-2">
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">SKP type by status</h2>
-                <p class="text-xs text-slate-400 font-normal mt-0.5">Credits of every entry on events this month, by entry status.</p>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Ranah SKP Berdasarkan Status</h2>
+                <p class="text-xs text-slate-400 font-normal mt-0.5">Akumulasi kredit kegiatan bulan ini berdasarkan status verifikasi.</p>
               </div>
               <div class="h-72 relative">
                 <canvas id="chartStatusHorizontal"></canvas>
@@ -205,27 +205,16 @@
   <!-- ========================================================================= -->
   <!-- MODAL POPUP 1: PILIHAN BULAN (PERSIS BPJS DI CHAT WHATSAPP)               -->
   <!-- ========================================================================= -->
-  <div id="monthPickerModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden transition-opacity" role="dialog" aria-modal="true">
-    <div
-      class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-md h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col overflow-hidden animate-scale-in relative z-10">
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span class="material-symbols-outlined text-xl">calendar_month</span>
-          </div>
-          <div>
-            <h3 class="font-black text-sm text-slate-900 leading-snug">Pilih Bulan Laporan</h3>
-            <p class="text-xs text-slate-500">Rekapitulasi berkas SKP bulanan</p>
-          </div>
-        </div>
-        <button type="button" onclick="toggleMonthPickerModal(false)"
-          class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <div class="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto bg-white text-xs min-h-0">
+  <x-drawer-bottom
+    id="monthPickerModal"
+    heading-tag="h3"
+    title="Pilih Bulan Laporan"
+    subtitle="Rekapitulasi berkas SKP bulanan"
+    icon="calendar_month"
+    max-width="max-w-md"
+    close-action="toggleMonthPickerModal(false)"
+    close-aria-label="Tutup"
+  >
         <div class="flex items-center justify-between px-1">
           <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tahun Laporan</span>
           <span class="text-xs font-black text-slate-900 bg-white border border-slate-200/80 px-3 py-1 rounded-xl shadow-2xs">Tahun 2026</span>
@@ -263,42 +252,68 @@
           <span>Cutoff: Akhir Bulan (23:59 WIB)</span>
           <span class="text-emerald-700 font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>File PDF otomatis tersedia</span>
         </div>
-      </div>
-
-      <div class="p-4 px-6 bg-slate-50/80 border-t border-slate-100 flex items-center justify-end shrink-0 sticky bottom-0 z-20">
-        <button type="button" onclick="toggleMonthPickerModal(false)"
-          class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">
-          Tutup
-        </button>
-      </div>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="toggleMonthPickerModal(false)"
+        class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">
+        Tutup
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- ========================================================================= -->
   <!-- MODAL POPUP 2: ARSIP FLASHBACK DOKUMEN (DIRAPIKAN TOTAL - MAX-W-5XL)      -->
   <!-- ========================================================================= -->
-  <div id="archiveModal"
-    class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden transition-opacity" role="dialog" aria-modal="true">
-    <div
-      class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col overflow-hidden animate-scale-in relative z-10">
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span class="material-symbols-outlined text-xl">folder_zip</span>
-          </div>
-          <div class="min-w-0">
-            <h3 class="font-black text-sm text-slate-900 leading-snug tracking-tight truncate">Arsip File Laporan Bulanan (PDF Siap Unduh)</h3>
-            <p class="text-xs text-slate-500 truncate">File tersimpan per bulan untuk kebutuhan flashback &amp; lampiran penagihan invoice</p>
-          </div>
+  <x-drawer-bottom
+    id="archiveModal"
+    heading-tag="h3"
+    title="Arsip File Laporan Bulanan (PDF Siap Unduh)"
+    subtitle="File tersimpan per bulan untuk kebutuhan flashback &amp; lampiran penagihan invoice"
+    icon="folder_zip"
+    max-width="max-w-5xl"
+    close-action="openArchiveModal(false)"
+    close-aria-label="Tutup"
+  >
+        <!-- Mobile Touch Cards (< md) -->
+        <div class="md:hidden space-y-3">
+          @forelse($snapshots ?? [] as $s)
+            <div class="p-4 rounded-2xl border {{ $loop->first ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-white' }} space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                  @if($loop->first)<span class="w-2 h-2 rounded-full bg-[#16b3ac]"></span>@endif
+                  <span>Bulan {{ $s->period_month }}/{{ $s->period_year }} {{ $loop->first ? '(Aktif)' : '' }}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ ($s->is_locked ?? true) ? 'bg-emerald-50 border border-emerald-200/80 text-[#16b3ac]' : 'bg-slate-100 text-slate-700' }}">
+                  {{ ($s->is_locked ?? true) ? 'Tersedia (Resmi)' : 'Draft' }}
+                </span>
+              </div>
+              <div class="text-[11px] text-slate-500">
+                Cutoff: <strong class="text-slate-700">{{ \Carbon\Carbon::create((int) $s->period_year, (int) $s->period_month, 1)->endOfMonth()->format('d/m/Y') }}</strong>
+                &bull; {{ \Carbon\Carbon::parse($s->cutoff_timestamp ?? $s->created_at)->format('d M Y, H:i') }} WIB
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="printOnePogiMonthlyReportPdf('{{ $s->period_month }}/{{ $s->period_year }}')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-sm text-[#16b3ac]">description</span>
+                  <span>Lap. Bulanan</span>
+                </button>
+                <button type="button" onclick="printOfficialSkpReportPdf('{{ $s->period_month }}/{{ $s->period_year }}')" class="px-3 py-2 rounded-xl bg-[#16b3ac] text-white font-extrabold text-[11px] inline-flex items-center justify-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-sm">assessment</span>
+                  <span>Laporan SKP</span>
+                </button>
+              </div>
+            </div>
+          @empty
+            <div class="py-10 px-4 text-center space-y-2.5">
+              <div class="font-bold text-sm text-slate-800">Belum Ada Arsip Snapshot Bulanan</div>
+              <p class="text-xs text-slate-500">Arsip dibuat otomatis pada akhir bulan (23:59 WIB).</p>
+              <button type="button" onclick="printOnePogiMonthlyReportPdf('{{ ($currentMonthIndex ?? 11) + 1 }}/{{ $currentYear ?? 2026 }}')" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-sm">print</span>
+                <span>Cetak Pratinjau Bulan Berjalan</span>
+              </button>
+            </div>
+          @endforelse
         </div>
-        <button type="button" onclick="openArchiveModal(false)"
-          class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
 
-      <div class="p-4 sm:p-6 flex-1 overflow-y-auto bg-white min-h-0">
-        <div class="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+        <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50/80 border-b border-slate-200/80 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
@@ -362,21 +377,17 @@
             </tbody>
           </table>
         </div>
+    <x-slot:footer>
+      <div class="flex items-center gap-1.5 text-xs text-slate-500">
+        <span class="material-symbols-outlined text-sm text-[#16b3ac]">verified</span>
+        <span>Sistem Penyimpanan Terpadu PP POGI &bull; Cutoff Akhir Bulan</span>
       </div>
-
-      <div
-        class="p-4 px-6 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 shrink-0 sticky bottom-0 z-20">
-        <div class="flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-[#16b3ac]">verified</span>
-          <span>Sistem Penyimpanan Terpadu PP POGI &bull; Cutoff Akhir Bulan</span>
-        </div>
-        <button type="button" onclick="openArchiveModal(false)"
-          class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">
-          Tutup
-        </button>
-      </div>
-    </div>
-  </div>
+      <button type="button" onclick="openArchiveModal(false)"
+        class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">
+        Tutup
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
 
   <!-- jsPDF & AutoTable for Client-Side Dynamic PDF Generation -->
@@ -470,17 +481,20 @@
       const elTargetVal = document.getElementById('cardTargetValue');
       if (elTargetVal) elTargetVal.innerText = targetVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const elTargetSub = document.getElementById('cardTargetSubtitle');
-      if (elTargetSub) elTargetSub.innerHTML = `${tDocs} doctors &times; 2,67 credits`;
+      const perDocMonthlyTarget = tDocs > 0
+        ? (targetVal / tDocs)
+        : (Number(window.ACTIVE_REGULATION_SETTINGS?.target_total_credits || 160) / Math.max(1, Number(window.ACTIVE_REGULATION_SETTINGS?.cycle_years || 5) * 12));
+      if (elTargetSub) elTargetSub.innerHTML = `${tDocs} dokter &times; ${perDocMonthlyTarget.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SKP`;
 
-      // Update Card 2 (Realization)
+      // Update Card 2 (Realisasi)
       const elRealVal = document.getElementById('cardRealValue');
       if (elRealVal) elRealVal.innerText = realVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const elRealSub = document.getElementById('cardRealSubtitle');
       if (elRealSub) {
         if (realPct >= 100) {
-          elRealSub.innerHTML = `<span class="text-emerald-700 font-bold">${realPct}%</span> of target (melampaui)`;
+          elRealSub.innerHTML = `<span class="text-emerald-700 font-bold">${realPct}%</span> dari target (melampaui)`;
         } else {
-          elRealSub.innerHTML = `<span class="text-slate-600 font-bold">${realPct}%</span> of target`;
+          elRealSub.innerHTML = `<span class="text-slate-600 font-bold">${realPct}%</span> dari target`;
         }
       }
 
@@ -582,7 +596,7 @@
           labels: monthlyData.map(d => d.short),
           datasets: [
             {
-              label: 'Realization',
+              label: 'Realisasi',
               data: monthlyData.map(d => d.real),
               backgroundColor: '#16b3ac',
               hoverBackgroundColor: '#129993',
@@ -616,7 +630,7 @@
         data: {
           labels: ['Pengabdian', 'Pelayanan', 'Pembelajaran'],
           datasets: [
-            { label: 'Realization', data: [curPeng, curPel, curPemb], backgroundColor: ['#d97706', '#0284c7', '#16b3ac'], borderRadius: 4 },
+            { label: 'Realisasi', data: [curPeng, curPel, curPemb], backgroundColor: ['#d97706', '#0284c7', '#16b3ac'], borderRadius: 4 },
             { label: 'Target', data: [curTargetPeng, curTargetPel, curTargetPemb], backgroundColor: '#cbd5e1', borderRadius: 4 }
           ]
         },
@@ -667,10 +681,10 @@
         data: {
           labels: ['Pengabdian', 'Pelayanan', 'Pembelajaran'],
           datasets: [
-            { label: 'Done', data: [sb.PENGABDIAN?.DONE || 0, sb.PELAYANAN?.DONE || 0, sb.PEMBELAJARAN?.DONE || 0], backgroundColor: '#16b3ac', stack: 'status' },
-            { label: 'Not submitted', data: [sb.PENGABDIAN?.NOT_SUBMITTED || 0, sb.PELAYANAN?.NOT_SUBMITTED || 0, sb.PEMBELAJARAN?.NOT_SUBMITTED || 0], backgroundColor: '#94a3b8', stack: 'status' },
-            { label: 'Submitted', data: [sb.PENGABDIAN?.SUBMITTED || 0, sb.PELAYANAN?.SUBMITTED || 0, sb.PEMBELAJARAN?.SUBMITTED || 0], backgroundColor: '#0ea5e9', stack: 'status' },
-            { label: 'Rejected', data: [sb.PENGABDIAN?.REJECTED || 0, sb.PELAYANAN?.REJECTED || 0, sb.PEMBELAJARAN?.REJECTED || 0], backgroundColor: '#ef4444', stack: 'status' }
+            { label: 'Disahkan', data: [sb.PENGABDIAN?.DONE || 0, sb.PELAYANAN?.DONE || 0, sb.PEMBELAJARAN?.DONE || 0], backgroundColor: '#16b3ac', stack: 'status' },
+            { label: 'Belum Diajukan', data: [sb.PENGABDIAN?.NOT_SUBMITTED || 0, sb.PELAYANAN?.NOT_SUBMITTED || 0, sb.PEMBELAJARAN?.NOT_SUBMITTED || 0], backgroundColor: '#94a3b8', stack: 'status' },
+            { label: 'Menunggu Verifikasi', data: [sb.PENGABDIAN?.SUBMITTED || 0, sb.PELAYANAN?.SUBMITTED || 0, sb.PEMBELAJARAN?.SUBMITTED || 0], backgroundColor: '#0ea5e9', stack: 'status' },
+            { label: 'Ditolak', data: [sb.PENGABDIAN?.REJECTED || 0, sb.PELAYANAN?.REJECTED || 0, sb.PEMBELAJARAN?.REJECTED || 0], backgroundColor: '#ef4444', stack: 'status' }
           ]
         },
         options: {

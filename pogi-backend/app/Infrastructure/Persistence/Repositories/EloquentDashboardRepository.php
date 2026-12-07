@@ -135,7 +135,8 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
 
         $distinctBranches = [];
         $distinctInstitutions = [];
-        $cycleYearCounts = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
+        $cycleYears = max(1, (int) ($settings->cycle_years ?? 5));
+        $cycleYearCounts = array_fill(1, $cycleYears, 0);
         $progressDistribution = ['0-24' => 0, '25-49' => 0, '50-74' => 0, '75-99' => 0, '100' => 0];
         $branchSummaryMap = [];
         $instSummaryMap = [];
@@ -157,7 +158,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             $startDate = $row->start_date ? Carbon::parse($row->start_date) : $nowCarbon->copy()->startOfYear();
             $cycleYear = $startDate->gt($nowCarbon)
                 ? 1
-                : min(5, max(1, (int) floor($startDate->diffInMonths($nowCarbon) / 12) + 1));
+                : min($cycleYears, max(1, (int) floor($startDate->diffInMonths($nowCarbon) / 12) + 1));
             $cycleYearCounts[$cycleYear] = ($cycleYearCounts[$cycleYear] ?? 0) + 1;
 
             $docTgtTot = (float) ($row->target_total_credits ?: $targetTotal);

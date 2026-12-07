@@ -7,7 +7,7 @@
   <!-- Top Brand Header -->
   <div id="sidebarHeaderRow" class="px-4 py-4 border-b border-white/80 flex items-center justify-between gap-2">
     <a href="{{ $isDoctorRole ? route('doctor.portal.overview') : url('/dashboard') }}" class="flex items-center gap-2.5 min-w-0">
-      <div class=" w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
+      <div class="w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
         <img src="{{ asset('logo.png') }}" alt="Logo POGI" width="32" height="32" class="w-full h-full object-contain">
       </div>
       <div class="sidebar-brand-text min-w-0">
@@ -174,38 +174,39 @@
         KELOLA DATA INDUK
       </div>
       <nav class="space-y-1">
+        @php $activeManageTab = request()->is('manage*') ? request()->query('tab', 'doctor') : ''; @endphp
         @if(\App\Support\Rbac::can('menu.manage.doctor'))
-        <a href="{{ url('/manage?tab=doctor') }}" data-rbac="menu.manage.doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="{{ url('/manage?tab=doctor') }}" data-rbac="menu.manage.doctor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition {{ $activeManageTab === 'doctor' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[18px]">person</span>
           <span>Data Dokter</span>
         </a>
         @endif
         @if(\App\Support\Rbac::can('menu.manage.institution'))
-        <a href="{{ url('/manage?tab=institution') }}" data-rbac="menu.manage.institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="{{ url('/manage?tab=institution') }}" data-rbac="menu.manage.institution" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition {{ $activeManageTab === 'institution' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[18px]">domain</span>
           <span>Fasilitas Kesehatan</span>
         </a>
         @endif
         @if(\App\Support\Rbac::can('menu.manage.event'))
-        <a href="{{ url('/manage?tab=event') }}" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="{{ url('/manage?tab=event') }}" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition {{ $activeManageTab === 'event' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[18px]">calendar_month</span>
           <span>Kegiatan SKP</span>
         </a>
         @endif
         @if(\App\Support\Rbac::can('menu.manage.category'))
-        <a href="{{ url('/manage?tab=category') }}" data-rbac="menu.manage.category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="{{ url('/manage?tab=category') }}" data-rbac="menu.manage.category" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition {{ $activeManageTab === 'category' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[18px]">category</span>
           <span>Kategori Kegiatan</span>
         </a>
         @endif
         @if(\App\Support\Rbac::can('menu.manage.user'))
-        <a href="{{ url('/manage?tab=user') }}" data-rbac="menu.manage.user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="{{ url('/manage?tab=user') }}" data-rbac="menu.manage.user" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition {{ $activeManageTab === 'user' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
           <span>Pengguna &amp; Wewenang</span>
         </a>
         @endif
         @if(\App\Support\Rbac::can('menu.manage.settings'))
-        <a href="{{ url('/manage?tab=settings') }}" data-rbac="menu.manage.settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+        <a href="{{ url('/manage?tab=settings') }}" data-rbac="menu.manage.settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition {{ $activeManageTab === 'settings' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[18px]">tune</span>
           <span>Regulasi Kredit SKP</span>
         </a>
@@ -232,7 +233,7 @@
 
   <!-- Bottom Profile Card -->
   <div class="p-3">
-    <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl  flex items-center justify-between gap-2 shadow-2xs">
+    <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl flex items-center justify-between gap-2 shadow-2xs">
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="sidebarUserAvatar" class="w-9 h-9 rounded-full bg-[#16b3ac] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
           {{ $sidebarInitials }}
@@ -243,7 +244,7 @@
         </div>
       </div>
       <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
-        <span class="material-symbols-outlined text-lg">unfold_more</span>
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
       </button>
     </div>
   </div>

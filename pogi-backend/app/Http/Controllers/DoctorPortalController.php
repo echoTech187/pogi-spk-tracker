@@ -20,138 +20,6 @@ use Illuminate\View\View;
 
 class DoctorPortalController extends Controller
 {
-    /**
-     * Pastikan kolom biodata dokter & tabel persetujuan Kemenkes tersedia di runtime serverless.
-     */
-    private function ensureConsentSchema(): void
-    {
-        if (Schema::hasTable('doctors')) {
-            if (!Schema::hasColumn('doctors', 'birth_place') || !Schema::hasColumn('doctors', 'birth_date') || !Schema::hasColumn('doctors', 'address')) {
-                Schema::table('doctors', function ($table) {
-                    if (!Schema::hasColumn('doctors', 'birth_place')) {
-                        $table->string('birth_place', 120)->nullable()->after('specialization_title');
-                    }
-                    if (!Schema::hasColumn('doctors', 'birth_date')) {
-                        $table->date('birth_date')->nullable()->after('birth_place');
-                    }
-                    if (!Schema::hasColumn('doctors', 'address')) {
-                        $table->text('address')->nullable()->after('whatsapp_number');
-                    }
-                });
-            }
-        }
-
-        if (!Schema::hasTable('doctor_kemenkes_consents')) {
-            Schema::create('doctor_kemenkes_consents', function ($table) {
-                $table->char('id', 36)->primary();
-                $table->char('doctor_id', 36)->index();
-                $table->char('recipient_user_id', 36)->nullable()->index();
-                $table->string('letter_number', 80)->index();
-                $table->string('doctor_name', 180);
-                $table->string('specialization', 180);
-                $table->string('str_number', 120)->nullable();
-                $table->string('kemenkes_membership_id', 150);
-                $table->string('birth_place', 120)->nullable();
-                $table->date('birth_date')->nullable();
-                $table->text('address')->nullable();
-                $table->string('phone_email', 180)->nullable();
-                $table->string('recipient_name', 180);
-                $table->string('recipient_title', 180);
-                $table->string('recipient_contact', 180)->nullable();
-                $table->text('purpose');
-                $table->longText('signature_data_url');
-                $table->string('signed_location', 120)->nullable();
-                $table->timestamp('signed_at');
-                $table->date('valid_from');
-                $table->date('valid_until');
-                $table->string('status', 30)->default('ACTIVE')->index();
-                $table->string('admin_verification_status', 30)->default('PENDING_REVIEW')->index();
-                $table->char('admin_verified_by_user_id', 36)->nullable()->index();
-                $table->timestamp('admin_verified_at')->nullable();
-                $table->text('admin_verification_notes')->nullable();
-                $table->timestamp('revoked_at')->nullable();
-                $table->timestamps();
-            });
-        } else {
-            if (!Schema::hasColumn('doctor_kemenkes_consents', 'admin_verification_status')) {
-                Schema::table('doctor_kemenkes_consents', function ($table) {
-                    $table->string('admin_verification_status', 30)->default('PENDING_REVIEW')->index()->after('status');
-                    $table->char('admin_verified_by_user_id', 36)->nullable()->index()->after('admin_verification_status');
-                    $table->timestamp('admin_verified_at')->nullable()->after('admin_verified_by_user_id');
-                    $table->text('admin_verification_notes')->nullable()->after('admin_verified_at');
-                });
-            }
-        }
-
-        if (!Schema::hasTable('doctor_kemenkes_consent_invites')) {
-            Schema::create('doctor_kemenkes_consent_invites', function ($table) {
-                $table->char('id', 36)->primary();
-                $table->char('doctor_id', 36)->index();
-                $table->char('created_by_user_id', 36)->nullable()->index();
-                $table->string('token_hash', 64)->unique();
-                $table->string('otp_hash', 64)->nullable();
-                $table->timestamp('otp_expires_at')->nullable();
-                $table->unsignedSmallInteger('otp_attempts')->default(0);
-                $table->unsignedSmallInteger('max_otp_attempts')->default(5);
-                $table->timestamp('otp_consumed_at')->nullable();
-                $table->timestamp('locked_at')->nullable()->index();
-                $table->timestamp('last_failed_at')->nullable();
-                $table->string('last_failed_ip', 45)->nullable();
-                $table->timestamp('expires_at')->index();
-                $table->timestamp('verified_at')->nullable();
-                $table->string('verified_session_hash', 64)->nullable();
-                $table->string('verified_ua_hash', 64)->nullable();
-                $table->string('verified_ip', 45)->nullable();
-                $table->timestamp('verified_expires_at')->nullable();
-                $table->timestamp('used_at')->nullable();
-                $table->timestamp('superseded_at')->nullable();
-                $table->timestamps();
-            });
-        } else {
-            Schema::table('doctor_kemenkes_consent_invites', function ($table) {
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'otp_hash')) {
-                    $table->string('otp_hash', 64)->nullable()->after('token_hash');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'otp_expires_at')) {
-                    $table->timestamp('otp_expires_at')->nullable()->after('otp_hash');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'otp_attempts')) {
-                    $table->unsignedSmallInteger('otp_attempts')->default(0)->after('otp_expires_at');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'max_otp_attempts')) {
-                    $table->unsignedSmallInteger('max_otp_attempts')->default(5)->after('otp_attempts');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'otp_consumed_at')) {
-                    $table->timestamp('otp_consumed_at')->nullable()->after('max_otp_attempts');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'locked_at')) {
-                    $table->timestamp('locked_at')->nullable()->index()->after('otp_consumed_at');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'last_failed_at')) {
-                    $table->timestamp('last_failed_at')->nullable()->after('locked_at');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'last_failed_ip')) {
-                    $table->string('last_failed_ip', 45)->nullable()->after('last_failed_at');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'verified_session_hash')) {
-                    $table->string('verified_session_hash', 64)->nullable()->after('verified_at');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'verified_ua_hash')) {
-                    $table->string('verified_ua_hash', 64)->nullable()->after('verified_session_hash');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'verified_ip')) {
-                    $table->string('verified_ip', 45)->nullable()->after('verified_ua_hash');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'verified_expires_at')) {
-                    $table->timestamp('verified_expires_at')->nullable()->after('verified_ip');
-                }
-                if (!Schema::hasColumn('doctor_kemenkes_consent_invites', 'superseded_at')) {
-                    $table->timestamp('superseded_at')->nullable()->after('used_at');
-                }
-            });
-        }
-    }
-
     private function loadDoctorWithRelationsById(string $doctorId): ?object
     {
         return DB::table('doctors as d')
@@ -226,19 +94,17 @@ class DoctorPortalController extends Controller
             )
             ->whereNull('d.deleted_at');
 
-        if ($user->isDoctor()) {
-            $doctorQuery->where(function ($q) use ($user) {
-                $q->where('d.user_id', $user->id);
-                if (!empty($user->email)) {
-                    $q->orWhereRaw('LOWER(d.email) = ?', [strtolower(trim((string) $user->email))]);
-                }
-            });
-        } elseif ($request->filled('doctor_id')) {
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $scopeService->applyDoctorQueryScope($doctorQuery, $user, 'd');
+        if ($request->filled('doctor_id')) {
             $doctorQuery->where('d.id', $request->query('doctor_id'));
         }
 
         $doctor = $doctorQuery->orderByDesc('d.updated_at')->first();
         if (!$doctor) {
+            if ($request->filled('doctor_id') && DB::table('doctors')->where('id', $request->query('doctor_id'))->whereNull('deleted_at')->exists()) {
+                abort(403, 'Akses ditolak: Dokter berada di luar cakupan peran Anda.');
+            }
             return null;
         }
 
@@ -252,12 +118,12 @@ class DoctorPortalController extends Controller
 
         $reg = SkpRegulationSetting::getActiveSettings();
         $targetTotal = (float) ($reg->target_total_credits ?: 160.0);
-        $minPemb = (float) ($reg->target_pembelajaran_credits ?: ($targetTotal * 0.20));
-        $maxPemb = $targetTotal * 0.40;
-        $minPel = (float) ($reg->target_pelayanan_credits ?: ($targetTotal * 0.60));
-        $maxPel = $targetTotal * 0.80;
-        $minPeng = (float) ($reg->target_pengabdian_credits ?: ($targetTotal * 0.02));
-        $maxPeng = $targetTotal * 0.10;
+        $minPemb = (float) ($reg->target_pembelajaran_credits ?: ($targetTotal * (((float) ($reg->pct_pembelajaran ?? 20.0)) / 100.0)));
+        $maxPemb = $targetTotal * (((float) ($reg->max_pct_pembelajaran ?? 40.0)) / 100.0);
+        $minPel = (float) ($reg->target_pelayanan_credits ?: ($targetTotal * (((float) ($reg->pct_pelayanan ?? 60.0)) / 100.0)));
+        $maxPel = $targetTotal * (((float) ($reg->max_pct_pelayanan ?? 80.0)) / 100.0);
+        $minPeng = (float) ($reg->target_pengabdian_credits ?: ($targetTotal * (((float) ($reg->pct_pengabdian ?? 2.0)) / 100.0)));
+        $maxPeng = $targetTotal * (((float) ($reg->max_pct_pengabdian ?? 10.0)) / 100.0);
 
         $pel = (float) ($period->achieved_pelayanan_credits ?? 0);
         $pemb = (float) ($period->achieved_pembelajaran_credits ?? 0);
@@ -326,16 +192,45 @@ class DoctorPortalController extends Controller
             ->orderByDesc('updated_at')
             ->first();
 
+        $sipApplications = DB::table('sip_applications as sa')
+            ->leftJoin('institutions as inst', 'sa.institution_id', '=', 'inst.id')
+            ->where('sa.doctor_id', $doctor->id)
+            ->select('sa.*', 'inst.name as resolved_institution_name')
+            ->orderByDesc('sa.updated_at')
+            ->orderByDesc('sa.created_at')
+            ->limit(8)
+            ->get();
+
+        $additionalSips = collect();
+        if (Schema::hasTable('doctor_additional_institutions')) {
+            $additionalSips = DB::table('doctor_additional_institutions as dai')
+                ->leftJoin('institutions as ai', 'dai.institution_id', '=', 'ai.id')
+                ->where('dai.doctor_id', $doctor->id)
+                ->select('dai.*', 'ai.name as resolved_institution_name')
+                ->orderByDesc('dai.is_primary')
+                ->orderBy('dai.created_at')
+                ->get();
+        }
+
+        $institutionsList = DB::table('institutions')
+            ->orderBy('name')
+            ->get(['id', 'name', 'city', 'branch_id', 'province_id']);
+
+        $notSubmittedEntries = $entries
+            ->filter(fn ($e) => in_array(strtoupper((string) ($e->status ?? '')), ['NOT_SUBMITTED', 'REJECTED'], true))
+            ->values();
+
+        $cycleYears = max(1, (int) ($reg->cycle_years ?? 5));
         $start = $period && $period->start_date ? Carbon::parse($period->start_date) : Carbon::now()->startOfYear();
-        $end = $period && $period->end_date ? Carbon::parse($period->end_date) : $start->copy()->addYears(5)->subDay();
+        $end = $period && $period->end_date ? Carbon::parse($period->end_date) : $start->copy()->addYears($cycleYears)->subDay();
         $now = Carbon::now();
         $totalDays = max(1, $start->diffInDays($end));
         $elapsedDays = max(0, min($totalDays, $start->diffInDays($now, false) < 0 ? 0 : $start->diffInDays($now)));
-        $currentYear = min(5, max(1, (int) ceil(($elapsedDays + 1) / 365.25)));
-        $yearlyTarget = round($targetTotal / 5, 1);
+        $currentYear = min($cycleYears, max(1, (int) ceil(($elapsedDays + 1) / 365.25)));
+        $yearlyTarget = round($targetTotal / $cycleYears, 1);
 
         $years = [];
-        for ($y = 1; $y <= 5; $y++) {
+        for ($y = 1; $y <= $cycleYears; $y++) {
             $cumTarget = round($yearlyTarget * $y, 1);
             $pctYear = min(100, (int) round(($countedTotal / max(1, $cumTarget)) * 100));
             $years[] = [
@@ -448,8 +343,12 @@ class DoctorPortalController extends Controller
             'period' => $period,
             'reg' => $reg,
             'entries' => $entries,
+            'notSubmittedEntries' => $notSubmittedEntries,
             'documents' => $documents,
             'latestSip' => $latestSip,
+            'sipApplications' => $sipApplications,
+            'additionalSips' => $additionalSips,
+            'institutionsList' => $institutionsList,
             'picWaDigits' => $picWaDigits,
             'activeConsent' => $activeConsent,
             'latestConsent' => $latestConsent,
@@ -490,6 +389,125 @@ class DoctorPortalController extends Controller
         }
 
         return view('doctor-portal.overview', $ctx);
+    }
+
+    /**
+     * Pengajuan mandiri permohonan SIP (Baru / Perpanjangan / Mutasi Tempat) oleh Dokter di Portal.
+     */
+    public function storeSipApplication(Request $request): JsonResponse
+    {
+        $ctx = $this->resolvePortalContext($request);
+        if (!$ctx) {
+            return response()->json(['success' => false, 'message' => 'Profil dokter tidak ditemukan.'], 404);
+        }
+
+        $doctor = $ctx['doctor'];
+        $user = $ctx['user'];
+
+        $validated = $request->validate([
+            'application_type' => ['required', 'string', 'in:BARU,PERPANJANGAN,MUTASI_TEMPAT'],
+            'target_practice_sip_id' => ['nullable', 'string', 'max:36'],
+            'institution_id' => ['nullable', 'string', 'max:36', 'exists:institutions,id'],
+            'facility_name' => ['nullable', 'string', 'max:180'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $rawTarget = trim((string) ($validated['target_practice_sip_id'] ?? ''));
+        $resolvedTargetSipId = null;
+        $targetExtra = null;
+        $targetPracticeSlot = null;
+        if ($rawTarget === 'PRIMARY') {
+            $targetPracticeSlot = 'PRIMARY';
+        } elseif ($rawTarget === 'NEW_ADDITIONAL') {
+            $targetPracticeSlot = 'NEW_ADDITIONAL';
+        } elseif ($rawTarget !== '') {
+            if (!Schema::hasTable('doctor_additional_institutions')) {
+                return response()->json(['success' => false, 'message' => 'Tabel multi-SIP belum tersedia.'], 422);
+            }
+            $targetExtra = DB::table('doctor_additional_institutions')
+                ->where('id', $rawTarget)
+                ->where('doctor_id', $doctor->id)
+                ->first();
+            if (!$targetExtra) {
+                return response()->json(['success' => false, 'message' => 'Slot SIP tambahan yang dipilih tidak ditemukan pada profil Anda.'], 422);
+            }
+            $resolvedTargetSipId = $targetExtra->id;
+            $targetPracticeSlot = 'ADDITIONAL';
+        }
+
+        if ($validated['application_type'] === 'BARU' && Schema::hasTable('doctor_additional_institutions')) {
+            $activeSipCount = (!empty($doctor->sip_number) ? 1 : 0)
+                + DB::table('doctor_additional_institutions')->where('doctor_id', $doctor->id)->whereNotNull('sip_number')->count();
+            if ($activeSipCount >= 3) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda sudah memiliki 3 SIP aktif (batas maksimal PP 28/2024). Gunakan Perpanjangan atau Mutasi Tempat.',
+                ], 422);
+            }
+        }
+
+        $targetInstId = !empty($validated['institution_id']) ? (string) $validated['institution_id'] : null;
+        $targetInstRow = $targetInstId ? DB::table('institutions')->where('id', $targetInstId)->first() : null;
+        $resolvedInstId = $targetInstRow?->id ?? ($targetExtra?->institution_id ?? $doctor->primary_institution_id);
+        $facility = trim((string) ($validated['facility_name'] ?? ''))
+            ?: ($targetInstRow?->name ?: ($targetExtra?->facility_name ?: ($doctor->institution_name ?: '-')));
+
+        $now = Carbon::now('Asia/Jakarta');
+        $appId = (string) Str::uuid();
+        $code = sprintf('SIP-%s-%s', $now->format('Ym'), strtoupper(Str::random(4)));
+        $skpVerified = strtoupper((string) ($doctor->status ?? 'INCOMPLETE')) === 'COMPLETE';
+
+        $insertData = [
+            'id' => $appId,
+            'doctor_id' => $doctor->id,
+            'branch_id' => $doctor->branch_id,
+            'province_id' => $doctor->province_id,
+            'institution_id' => $resolvedInstId,
+            'application_code' => $code,
+            'application_type' => $validated['application_type'],
+            'stage' => 'PENGAJUAN',
+            'skp_verified' => $skpVerified,
+            'documents_complete' => false,
+            'facility_name' => $facility,
+            'notes' => !empty($validated['notes']) ? trim($validated['notes']) : 'Pengajuan mandiri dari Portal Dokter menunggu verifikasi admin POGI.',
+            'handled_by_user_id' => $user->id,
+            'submitted_at' => $now,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ];
+        if (Schema::hasColumn('sip_applications', 'target_practice_sip_id')) {
+            $insertData['target_practice_sip_id'] = $resolvedTargetSipId;
+        }
+        if (Schema::hasColumn('sip_applications', 'target_practice_slot')) {
+            $insertData['target_practice_slot'] = $targetPracticeSlot;
+        }
+        DB::table('sip_applications')->insert($insertData);
+
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $user->id,
+            'action' => 'PORTAL_SIP_APPLICATION_CREATED',
+            'entity_name' => 'sip_applications',
+            'entity_id' => $appId,
+            'new_values' => json_encode([
+                'application_code' => $code,
+                'doctor_id' => $doctor->id,
+                'doctor_name' => $doctor->full_name,
+                'application_type' => $validated['application_type'],
+                'facility_name' => $facility,
+                'message' => "Dokter {$doctor->full_name} mengajukan permohonan SIP {$code} ({$validated['application_type']}) melalui Portal Mandiri.",
+            ]),
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 250),
+            'created_at' => $now,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Permohonan SIP {$code} berhasil dikirim ke antrean POGI.",
+            'application_id' => $appId,
+            'application_code' => $code,
+        ], 201);
     }
 
     /**
@@ -572,7 +590,6 @@ class DoctorPortalController extends Controller
      */
     public function consent(Request $request): View|RedirectResponse
     {
-        $this->ensureConsentSchema();
         $ctx = $this->resolvePortalContext($request);
         if (!$ctx) {
             return redirect()->route('profile')->with('error', 'Profil dokter tidak ditemukan.');
@@ -768,6 +785,9 @@ class DoctorPortalController extends Controller
                     'is_active' => true,
                     'account_status' => 'ACTIVE',
                 ]);
+            } elseif (empty($portalUser->password_hash)) {
+                $portalUser->password_hash = Hash::make(trim($plainPassword));
+                $portalUser->save();
             }
 
             if ($doctor->user_id !== $portalUser->id) {
@@ -804,7 +824,6 @@ class DoctorPortalController extends Controller
      */
     public function signConsent(Request $request): JsonResponse
     {
-        $this->ensureConsentSchema();
         $ctx = $this->resolvePortalContext($request);
         if (!$ctx) {
             return response()->json(['success' => false, 'message' => 'Profil dokter tidak ditemukan.'], 404);
@@ -829,7 +848,6 @@ class DoctorPortalController extends Controller
      */
     public function saveKemenkesCredentials(Request $request): JsonResponse
     {
-        $this->ensureConsentSchema();
         $ctx = $this->resolvePortalContext($request);
         if (!$ctx) {
             return response()->json(['success' => false, 'message' => 'Profil dokter tidak ditemukan.'], 404);
@@ -868,7 +886,6 @@ class DoctorPortalController extends Controller
      */
     public function revokeConsent(Request $request): JsonResponse
     {
-        $this->ensureConsentSchema();
         $ctx = $this->resolvePortalContext($request);
         if (!$ctx) {
             return response()->json(['success' => false, 'message' => 'Profil dokter tidak ditemukan.'], 404);
@@ -923,7 +940,6 @@ class DoctorPortalController extends Controller
      */
     public function generateInvite(Request $request, string $id): JsonResponse
     {
-        $this->ensureConsentSchema();
         $user = $request->user();
         $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
         if (!\App\Support\Rbac::can(['btn.doctors.consent_invite'], $user)) {
@@ -934,8 +950,8 @@ class DoctorPortalController extends Controller
         if (!$doctor) {
             return response()->json(['success' => false, 'message' => 'Dokter tidak ditemukan.'], 404);
         }
-        if ($roleVal === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
-            return response()->json(['success' => false, 'message' => 'Anda hanya dapat membuat tautan untuk dokter binaan Anda sendiri.'], 403);
+        if (!app(\App\Domain\Services\AccessScopeService::class)->canAccessDoctor($user, $doctor)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak: Anda hanya dapat membuat tautan untuk dokter dalam cakupan peran Anda.'], 403);
         }
 
         $now = Carbon::now();
@@ -1034,6 +1050,10 @@ class DoctorPortalController extends Controller
 
         return response()->json([
             'success' => true,
+            'message' => $waDigits === ''
+                ? 'Tautan & OTP berhasil dibuat, namun nomor WhatsApp dokter belum diisi. Salin tautan & OTP secara manual.'
+                : 'Tautan undangan & Kode OTP khusus dokter berhasil dibuat!',
+            'wa_missing' => ($waDigits === ''),
             'invite_url' => $inviteUrl,
             'otp_code' => $otpDispatchedViaGateway ? null : $plainOtp,
             'otp_dispatched_via_gateway' => $otpDispatchedViaGateway,
@@ -1100,7 +1120,6 @@ class DoctorPortalController extends Controller
 
     private function resolveInviteRow(string $token): ?object
     {
-        $this->ensureConsentSchema();
         $clean = trim($token);
         if ($clean === '') {
             return null;
@@ -1598,6 +1617,7 @@ class DoctorPortalController extends Controller
         if ($portalUser && $portalUser->isDoctor() && $portalUser->is_active && $portalStatus === 'ACTIVE' && !$isNonDoctorSession) {
             Auth::login($portalUser, true);
             $request->session()->regenerate();
+            $request->session()->put('auth_password_version', (int) ($portalUser->password_changed_at?->timestamp ?? 0));
         }
 
         return response()->json([

@@ -63,7 +63,7 @@ class SkpEvaluator
         $targetPemb = (float) ($periodRow->target_pembelajaran_credits ?? $settings->target_pembelajaran_credits ?? 32.0);
         $targetPeng = (float) ($periodRow->target_pengabdian_credits ?? $settings->target_pengabdian_credits ?? 3.2);
 
-        $cycleYears = 5;
+        $cycleYears = max(1, (int) ($settings->cycle_years ?? 5));
         $currentYear = 1;
         if (!empty($startDate)) {
             $start = Carbon::parse($startDate);

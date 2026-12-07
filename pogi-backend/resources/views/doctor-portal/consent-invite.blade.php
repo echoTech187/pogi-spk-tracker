@@ -8,12 +8,14 @@
   <title>Persetujuan Pemberian Akses Kemenkes - POGI SKP Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/drawer-bottom.css">
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
   <style>
     body.consent-ambient {
+      font-family: 'Public Sans', 'Manrope', system-ui, sans-serif;
       background-color: #ebf1f6;
       background-image:
         radial-gradient(at 12% 10%, rgba(22, 179, 172, 0.12) 0px, transparent 48%),
@@ -36,7 +38,7 @@
       border: 1px solid rgba(255, 255, 255, 0.65);
       box-shadow: inset 4px 4px 10px rgba(148, 163, 184, 0.18), inset -4px -4px 10px rgba(255, 255, 255, 0.9);
     }
-    . {
+    .neu-pill {
       background: linear-gradient(145deg, #ffffff, #e6edf5);
       border: 1px solid rgba(255, 255, 255, 0.95);
       box-shadow: 5px 5px 12px rgba(148, 163, 184, 0.2), -4px -4px 10px rgba(255, 255, 255, 0.95);
@@ -97,7 +99,7 @@
           </div>
         </div>
 
-        <div class="neu-inset grid grid-cols-2 gap-3 p-3.5 rounded-2xl text-[11px]">
+        <div class="neu-inset grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl text-[11px]">
           <div>
             <span class="text-slate-500 font-bold block text-[10px] uppercase tracking-wider">Batas Percobaan</span>
             <span class="font-extrabold text-slate-900 mt-0.5 block">Sisa <span id="otpRemainingLabel">{{ $otpRemainingAttempts ?? 5 }}</span> / {{ $otpMaxAttempts ?? 5 }} kali</span>
@@ -188,22 +190,22 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div class="sm:col-span-2">
-                <label class="block text-xs font-extrabold text-slate-700 mb-1">ID Kepesertaan Kemenkes / Username Plataran Sehat <span class="text-rose-500">*</span></label>
+                <label for="invMembershipId" class="block text-xs font-extrabold text-slate-700 mb-1">ID Kepesertaan Kemenkes / Username Plataran Sehat <span class="text-rose-500">*</span></label>
                 <input id="invMembershipId" type="text" required value="{{ $defaultMembershipId }}" placeholder="Contoh: NIK / Email / ID Akun SATUSEHAT"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
               </div>
               <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-1">Tempat Lahir <span class="text-rose-500">*</span></label>
+                <label for="invBirthPlace" class="block text-xs font-extrabold text-slate-700 mb-1">Tempat Lahir <span class="text-rose-500">*</span></label>
                 <input id="invBirthPlace" type="text" required value="{{ $defaultBirthPlace }}" placeholder="Contoh: Surabaya"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
               </div>
               <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-1">Tanggal Lahir <span class="text-rose-500">*</span></label>
+                <label for="invBirthDate" class="block text-xs font-extrabold text-slate-700 mb-1">Tanggal Lahir <span class="text-rose-500">*</span></label>
                 <input id="invBirthDate" type="date" required value="{{ $defaultBirthDate }}"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
               </div>
               <div class="sm:col-span-2">
-                <label class="block text-xs font-extrabold text-slate-700 mb-1">Alamat Domisili / Praktik <span class="text-rose-500">*</span></label>
+                <label for="invAddress" class="block text-xs font-extrabold text-slate-700 mb-1">Alamat Domisili / Praktik <span class="text-rose-500">*</span></label>
                 <textarea id="invAddress" rows="2" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]">{{ $defaultAddress }}</textarea>
               </div>
               <div class="sm:col-span-2 p-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs">
@@ -212,16 +214,16 @@
                 <div class="text-[11px] text-slate-600">{{ $recipientInfo['title'] }} &bull; {{ $recipientInfo['contact'] }}</div>
               </div>
               <div class="sm:col-span-2">
-                <label class="block text-xs font-extrabold text-slate-700 mb-1">Tujuan Pemberian Akses <span class="text-rose-500">*</span></label>
+                <label for="invPurpose" class="block text-xs font-extrabold text-slate-700 mb-1">Tujuan Pemberian Akses <span class="text-rose-500">*</span></label>
                 <textarea id="invPurpose" rows="2" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]">{{ $defaultPurpose }}</textarea>
               </div>
               <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-1">Berlaku Sampai Dengan <span class="text-rose-500">*</span></label>
+                <label for="invValidUntil" class="block text-xs font-extrabold text-slate-700 mb-1">Berlaku Sampai Dengan <span class="text-rose-500">*</span></label>
                 <input id="invValidUntil" type="date" required min="{{ date('Y-m-d') }}" value="{{ $defaultValidUntil }}"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
               </div>
               <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-1">Kota Penandatanganan</label>
+                <label for="invLocation" class="block text-xs font-extrabold text-slate-700 mb-1">Kota Penandatanganan</label>
                 <input id="invLocation" type="text" value="{{ $defaultLocation }}"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
               </div>
@@ -291,12 +293,12 @@
 
           <form onsubmit="submitInviteStep2(event)" class="max-w-lg space-y-4">
             <div>
-              <label class="block text-xs font-extrabold text-slate-700 mb-1">ID Kepesertaan Kemenkes / Username LMS</label>
+              <label for="invStep2Username" class="block text-xs font-extrabold text-slate-700 mb-1">ID Kepesertaan Kemenkes / Username LMS</label>
               <input id="invStep2Username" type="text" required value="{{ $defaultMembershipId }}"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900" />
             </div>
             <div>
-              <label class="block text-xs font-extrabold text-slate-700 mb-1">Kata Sandi Akun Kemenkes / Plataran Sehat <span class="text-rose-500">*</span></label>
+              <label for="invStep2Password" class="block text-xs font-extrabold text-slate-700 mb-1">Kata Sandi Akun Kemenkes / Plataran Sehat <span class="text-rose-500">*</span></label>
               <input id="invStep2Password" type="password" required minlength="4" placeholder="Masukkan kata sandi LMS Kemenkes Anda"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]"  autocomplete="current-password" />
             </div>
@@ -525,40 +527,34 @@
     @endif
   </script>
 
-  <!-- Modal Pratinjau PDF Surat Pernyataan (Tautan Undangan Dokter) -->
-  <div id="invConsentPdfPreviewModal"
-    class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-none sm:rounded-2xl shadow-xl border-0 sm:border border-slate-200 w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] overflow-hidden flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70 shrink-0">
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-[#0d9488]">picture_as_pdf</span>
-          <div>
-            <h3 class="text-sm font-black text-slate-900">Pratinjau Surat Pernyataan Akses Kemenkes</h3>
-            <p id="invConsentPreviewMeta" class="text-[11px] text-slate-500">Surat pernyataan resmi yang telah Anda tandatangani.</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeInvConsentPreviewModal()"
-          class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
-        <div class="rounded-xl border border-slate-200 bg-slate-100 overflow-hidden">
-          <iframe id="invConsentPdfFrame" class="w-full h-[58vh] sm:h-[64vh] bg-slate-100" title="Pratinjau PDF Surat Pernyataan"></iframe>
-        </div>
-      </div>
-      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 shrink-0">
-        <button type="button" onclick="downloadInvConsentPdf()"
-          class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
-          <span class="material-symbols-outlined text-sm">download</span>
-          <span>Unduh PDF</span>
-        </button>
-        <button type="button" onclick="closeInvConsentPreviewModal()"
-          class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
-          Tutup
-        </button>
-      </div>
+  {{-- Modal Pratinjau PDF Surat Pernyataan (Memakai Komponen Reusable drawer-bottom) --}}
+  <x-drawer-bottom
+    id="invConsentPdfPreviewModal"
+    heading-tag="h3"
+    title="Pratinjau Surat Pernyataan Akses Kemenkes"
+    subtitle="Surat pernyataan resmi yang telah Anda tandatangani."
+    subtitle-id="invConsentPreviewMeta"
+    icon="picture_as_pdf"
+    max-width="max-w-4xl"
+    close-action="closeInvConsentPreviewModal()"
+    close-aria-label="Tutup"
+  >
+    <div class="rounded-xl border border-slate-200 bg-slate-100 overflow-hidden">
+      <iframe id="invConsentPdfFrame" class="w-full h-[58vh] sm:h-[64vh] bg-slate-100" title="Pratinjau PDF Surat Pernyataan"></iframe>
     </div>
-  </div>
+
+    <x-slot:footer>
+      <button type="button" onclick="downloadInvConsentPdf()"
+        class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
+        <span class="material-symbols-outlined text-sm">download</span>
+        <span>Unduh PDF</span>
+      </button>
+      <button type="button" onclick="closeInvConsentPreviewModal()"
+        class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
+        Tutup
+      </button>
+    </x-slot:footer>
+  </x-drawer-bottom>
+  <script src="/js/drawer-bottom.js"></script>
 </body>
 </html>

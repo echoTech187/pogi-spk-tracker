@@ -136,6 +136,58 @@ try {
 
     ensureVerifyDoctorLinked($pdo, $testDb);
 
+    // Ensure current-month cutoff snapshot & baseline event participants exist for LiveDatabaseSsrTest
+    passthru('php ' . escapeshellarg($backend . '/artisan') . ' pogi:monthly-cutoff', $cutCode);
+    $eventsWithoutDone = $pdo->query(
+        "SELECT e.id, e.category_id, e.credit_value, e.title, e.event_date " .
+        "FROM `{$testDb}`.`skp_events` e " .
+        "WHERE NOT EXISTS (SELECT 1 FROM `{$testDb}`.`skp_entries` se WHERE se.event_id = e.id AND se.status = 'DONE')"
+    )->fetchAll(PDO::FETCH_ASSOC);
+
+    if (!empty($eventsWithoutDone)) {
+        $samplePeriod = $pdo->query(
+            "SELECT p.id AS period_id, p.doctor_id FROM `{$testDb}`.`doctor_skp_periods` p " .
+            "JOIN `{$testDb}`.`doctors` d ON d.id = p.doctor_id " .
+            "WHERE d.deleted_at IS NULL AND p.is_active = 1 LIMIT 1"
+        )->fetch(PDO::FETCH_ASSOC);
+        $verifierId = $pdo->query(
+            "SELECT id FROM `{$testDb}`.`users` WHERE role = 'SUPER_ADMIN' LIMIT 1"
+        )->fetchColumn() ?: null;
+
+        if ($samplePeriod) {
+            $insertStmt = $pdo->prepare(
+                "INSERT INTO `{$testDb}`.`skp_entries` " .
+                "(id, doctor_id, period_id, event_id, category_id, domain, title, activity_date, credit_amount, status, verified_by_user_id, verified_at, created_at, updated_at) " .
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'DONE', ?, NOW(), NOW(), NOW())"
+            );
+            foreach ($eventsWithoutDone as $ev) {
+                $catDomain = 'PEMBELAJARAN';
+                if (!empty($ev['category_id'])) {
+                    $d = $pdo->query("SELECT domain FROM `{$testDb}`.`event_categories` WHERE id = " . $pdo->quote($ev['category_id']))->fetchColumn();
+                    if ($d) $catDomain = $d;
+                }
+                $entryUuid = sprintf(
+                    '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
+                    mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff),
+                    mt_rand(0, 0x0fff) | 0x4000, mt_rand(0, 0x3fff) | 0x8000,
+                    mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff)
+                );
+                $insertStmt->execute([
+                    $entryUuid,
+                    $samplePeriod['doctor_id'],
+                    $samplePeriod['period_id'],
+                    $ev['id'],
+                    $ev['category_id'],
+                    $catDomain,
+                    $ev['title'],
+                    $ev['event_date'] ?: date('Y-m-d'),
+                    $ev['credit_value'] ?: 2,
+                    $verifierId,
+                ]);
+            }
+        }
+    }
+
     echo "[OK] Isolated test database `{$testDb}` seeded cleanly.\n";
     exit(0);
 } catch (Throwable $e) {

@@ -29,7 +29,7 @@
   </div>
 
   <!-- 4 Kartu Ringkasan Status Berkas -->
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
     <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
       <span class="text-[11px] font-bold text-slate-500 block">Total Berkas Diunggah</span>
       <span class="text-2xl font-black text-slate-900 mt-1 block">{{ $metrics['total_docs'] }}</span>
@@ -80,7 +80,84 @@
         <p class="text-xs text-slate-500 max-w-md mx-auto">Berkas bukti SKP dan verifikasi kredit dikelola oleh Admin PIC POGI pendamping Anda.</p>
       </div>
     @else
-      <div class="overflow-x-auto rounded-2xl border border-slate-200">
+      <!-- Mobile Touch Cards (< md) -->
+      <div id="portalDocumentsMobileCards" class="md:hidden space-y-3">
+        @foreach($documents as $doc)
+          @php
+            $domain = strtoupper((string) ($doc->entry_domain ?? $doc->document_type ?? 'PEMBELAJARAN'));
+            $st = strtoupper((string) ($doc->computed_status ?? ($doc->is_verified ? 'DONE' : ($doc->entry_status ?? 'SUBMITTED'))));
+            $isSuperseded = !empty($doc->is_superseded_unverified);
+            $stBadge = match ($st) {
+                'DONE' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'SUBMITTED', 'PENDING' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'REJECTED' => 'bg-rose-50 text-rose-700 border-rose-200',
+                default => 'bg-slate-100 text-slate-600 border-slate-200',
+            };
+            $stLabel = match ($st) {
+                'DONE' => 'Disahkan',
+                'SUBMITTED', 'PENDING' => 'Menunggu Verifikasi',
+                'REJECTED' => 'Ditolak',
+                default => $isSuperseded ? 'Tidak Disahkan (Diganti)' : 'Draf',
+            };
+          @endphp
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5 portal-doc-card"
+            data-domain="{{ $domain }}"
+            data-status="{{ $st === 'PENDING' ? 'SUBMITTED' : $st }}"
+            data-name="{{ strtolower((string) ($doc->file_name . ' ' . ($doc->entry_title ?? ''))) }}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 text-xs break-words">{{ $doc->file_name }}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">{{ $doc->entry_title ?: 'Berkas Bukti SKP' }}</p>
+              </div>
+              <span class="shrink-0 inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold border {{ $stBadge }}">{{ $stLabel }}</span>
+            </div>
+            @if($isSuperseded)
+              <p class="text-[11px] text-slate-500">Kredit SKP kegiatan ini sudah disahkan melalui berkas pengganti yang terverifikasi.</p>
+            @elseif($st === 'REJECTED' && !empty($doc->entry_rejection_reason))
+              <p class="text-[11px] text-rose-600 font-semibold">Catatan penolakan: {{ $doc->entry_rejection_reason }}</p>
+            @endif
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">{{ ucfirst(strtolower($domain)) }}</span>
+                <span class="font-black {{ $st === 'DONE' ? 'text-[#16b3ac]' : (($isSuperseded || $st === 'REJECTED') ? 'text-slate-400 line-through' : 'text-amber-600') }}">+{{ (float) ($doc->entry_credit ?? 0) }} SKP</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                @if(!empty($doc->google_drive_url))
+                  <a href="{{ $doc->google_drive_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold">
+                    <span>Drive</span>
+                    <span class="material-symbols-outlined text-xs">open_in_new</span>
+                  </a>
+                @endif
+                @rbac('btn.portal.upload_doc')
+                  @if($st !== 'DONE' && !$isSuperseded)
+                    <button type="button"
+                      onclick="openPortalEditDocModal(this)"
+                      data-doc-id="{{ $doc->id }}"
+                      data-file-name="{{ $doc->file_name }}"
+                      data-domain="{{ $domain }}"
+                      data-credit="{{ (float) ($doc->entry_credit ?? 0) }}"
+                      data-drive-url="{{ $doc->google_drive_url }}"
+                      data-status="{{ $st }}"
+                      aria-label="Edit berkas {{ $doc->file_name }}"
+                      class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
+                      <span class="material-symbols-outlined text-xs">edit</span>
+                      <span>Edit</span>
+                    </button>
+                    <button type="button"
+                      onclick="deletePortalDocument('{{ $doc->id }}', '{{ addslashes($doc->file_name) }}')"
+                      aria-label="Hapus berkas {{ $doc->file_name }}"
+                      class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold cursor-pointer">
+                      <span class="material-symbols-outlined text-xs">delete</span>
+                    </button>
+                  @endif
+                @endrbac
+              </div>
+            </div>
+          </div>
+        @endforeach
+      </div>
+
+      <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-500">
             <tr>
@@ -88,7 +165,7 @@
               <th class="py-3 px-3" scope="col">Ranah</th>
               <th class="py-3 px-3 text-right" scope="col">Kredit SKP</th>
               <th class="py-3 px-3 text-center" scope="col">Status</th>
-              <th class="py-3 px-4 text-right" scope="col">Tautan Google Drive</th>
+              <th class="py-3 px-4 text-right" scope="col">Aksi &amp; Tautan Drive</th>
             </tr>
           </thead>
           <tbody id="portalDocumentsTableBody" class="divide-y divide-slate-100">
@@ -137,15 +214,41 @@
                   <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border {{ $stBadge }}">{{ $stLabel }}</span>
                 </td>
                 <td class="py-3 px-4 text-right">
-                  @if(!empty($doc->google_drive_url))
-                    <a href="{{ $doc->google_drive_url }}" target="_blank" rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold transition">
-                      <span>Buka Drive</span>
-                      <span class="material-symbols-outlined text-xs">open_in_new</span>
-                    </a>
-                  @else
-                    <span class="text-slate-400">-</span>
-                  @endif
+                  <div class="inline-flex items-center justify-end gap-1.5">
+                    @if(!empty($doc->google_drive_url))
+                      <a href="{{ $doc->google_drive_url }}" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold transition">
+                        <span>Buka Drive</span>
+                        <span class="material-symbols-outlined text-xs">open_in_new</span>
+                      </a>
+                    @endif
+                    @rbac('btn.portal.upload_doc')
+                      @if($st !== 'DONE' && !$isSuperseded)
+                        <button type="button"
+                          onclick="openPortalEditDocModal(this)"
+                          data-doc-id="{{ $doc->id }}"
+                          data-file-name="{{ $doc->file_name }}"
+                          data-domain="{{ $domain }}"
+                          data-credit="{{ (float) ($doc->entry_credit ?? 0) }}"
+                          data-drive-url="{{ $doc->google_drive_url }}"
+                          data-status="{{ $st }}"
+                          aria-label="Edit berkas {{ $doc->file_name }}"
+                          class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer">
+                          <span class="material-symbols-outlined text-xs">edit</span>
+                          <span>Edit</span>
+                        </button>
+                        <button type="button"
+                          onclick="deletePortalDocument('{{ $doc->id }}', '{{ addslashes($doc->file_name) }}')"
+                          aria-label="Hapus berkas {{ $doc->file_name }}"
+                          class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition cursor-pointer">
+                          <span class="material-symbols-outlined text-xs">delete</span>
+                        </button>
+                      @endif
+                    @endrbac
+                    @if(empty($doc->google_drive_url) && ($st === 'DONE' || $isSuperseded))
+                      <span class="text-slate-400">-</span>
+                    @endif
+                  </div>
                 </td>
               </tr>
             @endforeach
@@ -159,20 +262,45 @@
 
 @section('modals')
 @rbac('btn.portal.upload_doc')
-  <div id="portalUploadModal" onclick="if(event.target.id === 'portalUploadModal') closePortalUploadModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-lg w-full flex flex-col shadow-2xl overflow-hidden animate-scale-in">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-        <h3 class="font-black text-slate-900 text-sm">Unggah Bukti SKP Mandiri</h3>
-        <button type="button" onclick="closePortalUploadModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup"><span class="material-symbols-outlined text-lg">close</span></button>
-      </div>
-      <div class="p-5 sm:p-6 flex-1 overflow-y-auto space-y-4 text-xs">
+  <x-drawer-bottom
+    id="portalUploadModal"
+    heading-tag="h3"
+    title-id="portalUploadModalTitle"
+    title="Unggah Bukti SKP Mandiri"
+    icon="cloud_upload"
+    max-width="max-w-lg"
+    close-action="closePortalUploadModal()"
+    close-aria-label="Tutup dialog"
+  >
+        @if(($notSubmittedEntries ?? collect())->isNotEmpty())
+          <div>
+            <label for="portalDocEntryId" class="block font-bold text-slate-700 mb-1">Tautkan ke Kegiatan Terdaftar (Opsional)</label>
+            <select id="portalDocEntryId" onchange="onPortalEntrySelectChange()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+              <option value="">-- Unggahan Kegiatan Baru Mandiri --</option>
+              @foreach($notSubmittedEntries as $ne)
+                @php
+                  $neCat = match (strtoupper((string) ($ne->domain ?? 'PEMBELAJARAN'))) {
+                      'PELAYANAN' => 'Pelayanan',
+                      'PENGABDIAN' => 'Pengabdian',
+                      'ADMINISTRASI' => 'Administrasi',
+                      default => 'Pembelajaran',
+                  };
+                @endphp
+                <option value="{{ $ne->id }}" data-title="{{ $ne->title }}" data-category="{{ $neCat }}" data-credits="{{ (float) ($ne->credit_amount ?? 2) }}">
+                  {{ $ne->title }} ({{ $neCat }} • {{ (float) ($ne->credit_amount ?? 0) }} SKP{{ strtoupper((string) ($ne->status ?? '')) === 'REJECTED' ? ' • Ditolak/Unggah Ulang' : '' }})
+                </option>
+              @endforeach
+            </select>
+            <p class="text-[10px] text-slate-500 mt-1">Pilih kegiatan dari menu Kegiatan Ilmiah agar sertifikat ini langsung melengkapi entri yang berstatus Belum Diajukan.</p>
+          </div>
+        @endif
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Nama Dokumen / Sertifikat <span class="text-rose-500">*</span></label>
+          <label for="portalDocName" class="block font-bold text-slate-700 mb-1">Nama Dokumen / Sertifikat <span class="text-rose-500">*</span></label>
           <input type="text" id="portalDocName" placeholder="Contoh: Sertifikat_PIT_POGI_2026.pdf" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Ranah SKP <span class="text-rose-500">*</span></label>
+            <label for="portalDocCategory" class="block font-bold text-slate-700 mb-1">Ranah SKP <span class="text-rose-500">*</span></label>
             <select id="portalDocCategory" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
               <option value="Pembelajaran">Pembelajaran</option>
               <option value="Pelayanan">Pelayanan</option>
@@ -181,57 +309,163 @@
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Estimasi Kredit SKP <span class="text-rose-500">*</span></label>
+            <label for="portalDocCredits" class="block font-bold text-slate-700 mb-1">Estimasi Kredit SKP <span class="text-rose-500">*</span></label>
             <input type="number" step="0.5" min="0" id="portalDocCredits" value="4.0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold" />
           </div>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">URL Google Drive <span class="text-rose-500">*</span></label>
+          <label for="portalDocDriveUrl" class="block font-bold text-slate-700 mb-1">URL Google Drive <span class="text-rose-500">*</span></label>
           <input type="url" id="portalDocDriveUrl" required placeholder="https://drive.google.com/file/d/..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono" />
         </div>
         <label class="p-3 rounded-xl bg-teal-50/70 border border-teal-200 flex items-center gap-2.5 cursor-pointer">
           <input type="checkbox" id="portalDocSubmitNow" checked class="rounded text-[#16b3ac]" />
           <span class="font-bold text-slate-800">Ajukan langsung untuk verifikasi</span>
         </label>
-      </div>
-      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
-        <button type="button" onclick="closePortalUploadModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
-        <button type="button" id="portalDocSubmitBtn" onclick="submitPortalDocument()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold cursor-pointer">Kirim Berkas</button>
-      </div>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closePortalUploadModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
+      <button type="button" id="portalDocSubmitBtn" onclick="submitPortalDocument()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold cursor-pointer">Kirim Berkas</button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 @endrbac
 @endsection
 
 @section('scripts')
   <script>
-    function openPortalUploadModal() { document.getElementById('portalUploadModal')?.classList.remove('hidden'); }
-    function closePortalUploadModal() { document.getElementById('portalUploadModal')?.classList.add('hidden'); }
+    function onPortalEntrySelectChange() {
+      const sel = document.getElementById('portalDocEntryId');
+      if (!sel) return;
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt || !opt.value) return;
+      const nameInput = document.getElementById('portalDocName');
+      const catSel = document.getElementById('portalDocCategory');
+      const credInput = document.getElementById('portalDocCredits');
+      if (nameInput && !nameInput.value.trim()) {
+        nameInput.value = 'Sertifikat_' + String(opt.dataset.title || 'Kegiatan').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') + '.pdf';
+      }
+      if (catSel && opt.dataset.category) catSel.value = opt.dataset.category;
+      if (credInput && opt.dataset.credits) credInput.value = opt.dataset.credits;
+    }
+    let editingPortalDocId = null;
+
+    function openPortalUploadModal() {
+      editingPortalDocId = null;
+      const titleEl = document.getElementById('portalUploadModalTitle');
+      const submitBtn = document.getElementById('portalDocSubmitBtn');
+      const entryWrap = document.getElementById('portalDocEntryId')?.closest('div');
+      if (titleEl) titleEl.innerText = 'Unggah Bukti SKP Mandiri';
+      if (submitBtn) submitBtn.innerText = 'Kirim Berkas';
+      if (entryWrap) entryWrap.classList.remove('hidden');
+      document.getElementById('portalDocName').value = '';
+      document.getElementById('portalDocDriveUrl').value = '';
+      if (document.getElementById('portalDocEntryId')) document.getElementById('portalDocEntryId').value = '';
+      document.getElementById('portalDocSubmitNow').checked = true;
+      document.getElementById('portalUploadModal')?.classList.remove('hidden');
+    }
+
+    function openPortalEditDocModal(btn) {
+      editingPortalDocId = btn.dataset.docId || null;
+      if (!editingPortalDocId) return;
+      const titleEl = document.getElementById('portalUploadModalTitle');
+      const submitBtn = document.getElementById('portalDocSubmitBtn');
+      const entryWrap = document.getElementById('portalDocEntryId')?.closest('div');
+      if (titleEl) titleEl.innerText = 'Perbarui Bukti SKP Mandiri';
+      if (submitBtn) submitBtn.innerText = 'Simpan Perubahan';
+      if (entryWrap) entryWrap.classList.add('hidden');
+
+      const domMap = { PELAYANAN: 'Pelayanan', PENGABDIAN: 'Pengabdian', ADMINISTRASI: 'Administrasi', PEMBELAJARAN: 'Pembelajaran' };
+      document.getElementById('portalDocName').value = btn.dataset.fileName || '';
+      document.getElementById('portalDocCategory').value = domMap[String(btn.dataset.domain || 'PEMBELAJARAN').toUpperCase()] || 'Pembelajaran';
+      document.getElementById('portalDocCredits').value = btn.dataset.credit || '2';
+      document.getElementById('portalDocDriveUrl').value = btn.dataset.driveUrl || '';
+      const st = String(btn.dataset.status || '').toUpperCase();
+      document.getElementById('portalDocSubmitNow').checked = (st === 'REJECTED' || st === 'NOT_SUBMITTED' || st === 'SUBMITTED' || st === 'PENDING');
+      document.getElementById('portalUploadModal')?.classList.remove('hidden');
+    }
+
+    function closePortalUploadModal() {
+      editingPortalDocId = null;
+      document.getElementById('portalUploadModal')?.classList.add('hidden');
+    }
+
     async function submitPortalDocument() {
       const filename = (document.getElementById('portalDocName')?.value || '').trim();
       const driveUrl = (document.getElementById('portalDocDriveUrl')?.value || '').trim();
+      const skpEntryId = (document.getElementById('portalDocEntryId')?.value || '').trim() || null;
+      const catLabel = document.getElementById('portalDocCategory')?.value || 'Pembelajaran';
+      const credits = parseFloat(document.getElementById('portalDocCredits')?.value || '0') || 0;
+      const submitNow = Boolean(document.getElementById('portalDocSubmitNow')?.checked);
       if (!filename || !driveUrl) { if (typeof showToast === 'function') showToast('Nama dokumen & tautan Drive wajib diisi.', 'warning'); return; }
-      const res = await fetch('{{ route("doctors.upload-doc", ["id" => $doctor->id]) }}', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-        body: JSON.stringify({
-          filename: filename.toLowerCase().endsWith('.pdf') ? filename : (filename + '.pdf'),
-          category: document.getElementById('portalDocCategory')?.value || 'Pembelajaran',
-          skp_value: parseFloat(document.getElementById('portalDocCredits')?.value || '0') || 0,
-          google_drive_url: driveUrl,
-          submit_now: Boolean(document.getElementById('portalDocSubmitNow')?.checked)
-        })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) window.location.href = '{{ route("doctor.portal.documents") }}';
-      else if (typeof showToast === 'function') showToast(data.message || 'Gagal mengunggah.', 'error');
+
+      try {
+        if (editingPortalDocId) {
+          const domUpper = catLabel.toUpperCase() === 'ADMINISTRASI' ? 'PEMBELAJARAN' : catLabel.toUpperCase();
+          const res = await fetch(`/doctors/{{ $doctor->id }}/documents/${encodeURIComponent(editingPortalDocId)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+            body: JSON.stringify({
+              file_name: filename.toLowerCase().endsWith('.pdf') ? filename : (filename + '.pdf'),
+              domain: domUpper,
+              credit_amount: credits,
+              google_drive_url: driveUrl,
+              submit_now: submitNow
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.success) window.location.href = '{{ route("doctor.portal.documents") }}';
+          else if (typeof showToast === 'function') showToast(data.message || 'Gagal memperbarui berkas.', 'error');
+          return;
+        }
+
+        const res = await fetch('{{ route("doctors.upload-doc", ["id" => $doctor->id]) }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+          body: JSON.stringify({
+            filename: filename.toLowerCase().endsWith('.pdf') ? filename : (filename + '.pdf'),
+            category: catLabel,
+            skp_value: credits,
+            google_drive_url: driveUrl,
+            skp_entry_id: skpEntryId,
+            submit_now: submitNow
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) window.location.href = '{{ route("doctor.portal.documents") }}';
+        else if (typeof showToast === 'function') showToast(data.message || 'Gagal mengunggah.', 'error');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast(window.pogiFormatError ? window.pogiFormatError(err, 'Gagal menghubungi server.') : 'Gagal menghubungi server.', 'error');
+      }
+    }
+
+    async function deletePortalDocument(docId, fileName) {
+      const ok = typeof window.pogiConfirm === 'function'
+        ? await window.pogiConfirm({
+            title: 'Hapus Berkas SKP?',
+            message: `Yakin ingin menghapus "${fileName || 'berkas ini'}"? Entri kegiatan akan dikembalikan ke status Belum Diajukan jika belum memiliki berkas lain.`,
+            confirmText: 'Ya, Hapus Berkas',
+            cancelText: 'Batal',
+            variant: 'danger'
+          })
+        : false;
+      if (!ok) return;
+
+      try {
+        const res = await fetch(`/doctors/{{ $doctor->id }}/documents/${encodeURIComponent(docId)}`, {
+          method: 'DELETE',
+          headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) window.location.href = '{{ route("doctor.portal.documents") }}';
+        else if (typeof showToast === 'function') showToast(data.message || 'Gagal menghapus berkas.', 'error');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast(window.pogiFormatError ? window.pogiFormatError(err, 'Gagal menghapus berkas.') : 'Gagal menghapus berkas.', 'error');
+      }
     }
     function filterPortalDocuments() {
       const dom = document.getElementById('portalDocDomainFilter')?.value || '';
       const st = document.getElementById('portalDocStatusFilter')?.value || '';
       const q = (document.getElementById('portalDocSearch')?.value || '').trim().toLowerCase();
 
-      document.querySelectorAll('.portal-doc-row').forEach(row => {
+      document.querySelectorAll('.portal-doc-row, .portal-doc-card').forEach(row => {
         const rDom = row.getAttribute('data-domain') || '';
         const rSt = row.getAttribute('data-status') || '';
         const rName = row.getAttribute('data-name') || '';

@@ -20,7 +20,26 @@ class RunWaReminderCommand extends Command
         $trigger = strtoupper((string) $this->option('trigger')) === 'H-2' ? 'H-2' : 'H-7';
         $reg = SkpRegulationSetting::getActiveSettings();
 
-        $doctors = DB::table('doctors')
+        $templateText = 'Yth. [Nama Dokter], pengingat ' . $trigger . ' cutoff bulanan POGI SKP Tracker: kekurangan target Tahun berjalan Anda saat ini [Kekurangan] SKP. Mohon unggah tautan Google Drive bukti kegiatan melalui portal anggota.';
+        $campaignId = (string) Str::uuid();
+        DB::table('wa_blast_campaigns')->insert([
+            'id' => $campaignId,
+            'title' => "Pengingat Otomatis {$trigger} Cutoff SKP (" . $now->format('M Y') . ')',
+            'trigger_type' => $trigger,
+            'template_type' => $trigger === 'H-2' ? 'CUTOFF_H2' : 'CUTOFF_H7',
+            'message_template' => $templateText,
+            'target_filters' => json_encode(['status' => 'INCOMPLETE', 'channels' => ['whatsapp']]),
+            'total_recipients' => 0,
+            'successful_sends' => 0,
+            'failed_sends' => 0,
+            'created_by_user_id' => DB::table('users')->where('role', 'SUPER_ADMIN')->value('id'),
+            'created_at' => $now,
+        ]);
+
+        $queuedCount = 0;
+        $skippedNoPhone = 0;
+
+        DB::table('doctors')
             ->leftJoin('doctor_skp_periods as p', function ($j) {
                 $j->on('doctors.id', '=', 'p.doctor_id')->where('p.is_active', true);
             })
@@ -33,54 +52,75 @@ class RunWaReminderCommand extends Command
                 'p.start_date',
                 'p.end_date',
                 'p.target_total_credits',
+                'p.target_pelayanan_credits',
+                'p.target_pembelajaran_credits',
+                'p.target_pengabdian_credits',
+                DB::raw('COALESCE(p.achieved_pelayanan_credits, 0) as pel_credits'),
+                DB::raw('COALESCE(p.achieved_pembelajaran_credits, 0) as pemb_credits'),
+                DB::raw('COALESCE(p.achieved_pengabdian_credits, 0) as peng_credits'),
                 DB::raw('COALESCE(p.achieved_total_credits, 0) as total_credits')
             )
-            ->get();
+            ->orderBy('doctors.id')
+            ->chunkById(250, function ($chunkDoctors) use ($campaignId, $reg, $now, $trigger, &$queuedCount, &$skippedNoPhone) {
+                $queueRows = [];
+                foreach ($chunkDoctors as $doc) {
+                    $rawPhone = trim((string) ($doc->whatsapp_number ?? ''));
+                    $waDigits = preg_replace('/\D+/', '', $rawPhone);
+                    if ($waDigits !== '') {
+                        if (str_starts_with($waDigits, '0')) {
+                            $waDigits = '62' . substr($waDigits, 1);
+                        } elseif (!str_starts_with($waDigits, '62')) {
+                            $waDigits = '62' . $waDigits;
+                        }
+                    }
 
-        $templateText = 'Yth. [Nama Dokter], pengingat ' . $trigger . ' cutoff bulanan POGI SKP Tracker: kekurangan target Tahun berjalan Anda saat ini [Kekurangan] SKP. Mohon unggah tautan Google Drive bukti kegiatan melalui portal anggota.';
-        $campaignId = (string) Str::uuid();
-        DB::table('wa_blast_campaigns')->insert([
-            'id' => $campaignId,
-            'title' => "Pengingat Otomatis {$trigger} Cutoff SKP (" . $now->format('M Y') . ')',
-            'trigger_type' => $trigger,
-            'template_type' => $trigger === 'H-2' ? 'CUTOFF_H2' : 'CUTOFF_H7',
-            'message_template' => $templateText,
-            'target_filters' => json_encode(['status' => 'INCOMPLETE', 'channels' => ['whatsapp']]),
-            'total_recipients' => $doctors->count(),
-            'successful_sends' => 0,
-            'failed_sends' => 0,
-            'created_by_user_id' => DB::table('users')->where('role', 'SUPER_ADMIN')->value('id'),
-            'created_at' => $now,
-        ]);
+                    if ($waDigits === '' || strlen($waDigits) < 9) {
+                        $skippedNoPhone++;
+                        continue;
+                    }
 
-        $queueRows = [];
-        foreach ($doctors as $doc) {
-            $achieved = (float) ($doc->total_credits ?? 0);
-            $pace = SkpEvaluator::calculateAnnualPace($doc->start_date, $doc->end_date, $achieved, $reg, $now, $doc);
-            $yearNum = $pace['current_year'];
-            $shortfall = $pace['year_shortfall'];
-            $msg = "Yth. {$doc->full_name}, pengingat {$trigger} cutoff bulanan POGI SKP Tracker: kekurangan target Tahun ke-{$yearNum} Anda saat ini {$shortfall} SKP (dari target tahunan {$pace['year_target_total']} SKP). Mohon unggah tautan Google Drive bukti kegiatan melalui portal anggota.";
+                    $achieved = $reg->effectiveTotalCredits(
+                        (float) ($doc->pel_credits ?? 0),
+                        (float) ($doc->pemb_credits ?? 0),
+                        (float) ($doc->peng_credits ?? 0)
+                    );
+                    $pace = SkpEvaluator::calculateAnnualPace($doc->start_date, $doc->end_date, $achieved, $reg, $now, $doc);
+                    $yearNum = $pace['current_year'];
+                    $shortfall = $pace['year_shortfall'];
+                    $msg = "Yth. {$doc->full_name}, pengingat {$trigger} cutoff bulanan POGI SKP Tracker: kekurangan target Tahun ke-{$yearNum} Anda saat ini {$shortfall} SKP (dari target tahunan {$pace['year_target_total']} SKP). Mohon unggah tautan Google Drive bukti kegiatan melalui portal anggota.";
 
-            $queueRows[] = [
-                'id' => (string) Str::uuid(),
-                'campaign_id' => $campaignId,
-                'doctor_id' => $doc->id,
-                'recipient_phone' => $doc->whatsapp_number ?: '+6281200000000',
-                'recipient_name' => $doc->full_name,
-                'message_body' => $msg,
-                'status' => 'QUEUED',
-                'retry_count' => 0,
-                'jitter_ms' => rand(1500, 3000),
-                'scheduled_at' => $now,
-                'created_at' => $now,
-            ];
-        }
+                    $queueRows[] = [
+                        'id' => (string) Str::uuid(),
+                        'campaign_id' => $campaignId,
+                        'doctor_id' => $doc->id,
+                        'recipient_phone' => '+' . $waDigits,
+                        'recipient_name' => $doc->full_name,
+                        'message_body' => $msg,
+                        'status' => 'QUEUED',
+                        'retry_count' => 0,
+                        'jitter_ms' => rand(1500, 3000),
+                        'scheduled_at' => $now,
+                        'created_at' => $now,
+                    ];
+                }
 
-        if (!empty($queueRows)) {
-            foreach (array_chunk($queueRows, 100) as $chunk) {
-                DB::table('wa_message_queue')->insert($chunk);
-            }
-        }
+                if (!empty($queueRows)) {
+                    DB::table('wa_message_queue')->insert($queueRows);
+                    $queuedCount += count($queueRows);
+                }
+            }, 'doctors.id', 'id');
+
+        DB::table('wa_blast_campaigns')
+            ->where('id', $campaignId)
+            ->update([
+                'total_recipients' => $queuedCount,
+                'target_filters' => json_encode([
+                    'status' => 'INCOMPLETE',
+                    'channels' => ['whatsapp'],
+                    'queued_count' => $queuedCount,
+                    'skipped_no_phone' => $skippedNoPhone,
+                ]),
+            ]);
 
         DB::table('audit_logs')->insert([
             'id' => (string) Str::uuid(),
@@ -89,13 +129,15 @@ class RunWaReminderCommand extends Command
             'entity_name' => 'wa_blast_campaigns',
             'entity_id' => $campaignId,
             'new_values' => json_encode([
-                'message' => "Otomasi {$trigger}: {$doctors->count()} dokter status Incomplete dimasukkan ke antrean WA dengan jitter 1500-3000ms.",
+                'queued_count' => $queuedCount,
+                'skipped_no_phone' => $skippedNoPhone,
+                'message' => "Otomasi {$trigger}: {$queuedCount} dokter masuk antrean WA dengan jitter 1500-3000ms" . ($skippedNoPhone > 0 ? " ({$skippedNoPhone} dilewati karena nomor WA kosong/tidak valid)." : '.'),
             ]),
             'user_agent' => 'Laravel Scheduler (pogi:wa-reminder)',
             'created_at' => $now,
         ]);
 
-        $this->info("WA Reminder {$trigger}: {$doctors->count()} pesan masuk ke wa_message_queue.");
+        $this->info("WA Reminder {$trigger}: {$queuedCount} pesan masuk ke wa_message_queue, {$skippedNoPhone} dilewati (tanpa nomor WA valid).");
         return self::SUCCESS;
     }
 }

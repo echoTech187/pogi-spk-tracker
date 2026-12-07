@@ -15,12 +15,14 @@ class ProvinceController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
-        $picUserId = $roleStr === 'ADMIN_POGI' ? $user->id : null;
-        $branchId = $roleStr === 'ADMIN_CABANG' ? ($user->branch_id ?: '__unassigned_branch__') : null;
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $scope = $scopeService->resolveScope($user);
+        $picUserId = $scope === \App\Domain\Services\AccessScopeService::SCOPE_PIC ? $user?->id : null;
+        $branchId = $scope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH ? ($user?->branch_id ?: '__unassigned_branch__') : null;
+        $selfUserId = $scope === \App\Domain\Services\AccessScopeService::SCOPE_SELF ? $user?->id : null;
 
         $query = DB::table('provinces')
-            ->leftJoin('doctors', function ($join) use ($picUserId, $branchId) {
+            ->leftJoin('doctors', function ($join) use ($picUserId, $branchId, $selfUserId, $user) {
                 $join->on('provinces.id', '=', 'doctors.province_id')
                      ->whereNull('doctors.deleted_at');
                 if ($picUserId) {
@@ -28,6 +30,20 @@ class ProvinceController extends Controller
                 }
                 if ($branchId) {
                     $join->where('doctors.branch_id', '=', $branchId);
+                }
+                if ($selfUserId !== null || ($picUserId === null && $branchId === null && !$user)) {
+                    if ($selfUserId && !empty($user?->email)) {
+                        $emailLower = strtolower(trim((string) $user->email));
+                        $join->where(function ($sub) use ($selfUserId, $emailLower) {
+                            $sub->where('doctors.user_id', '=', $selfUserId)
+                                ->orWhere(function ($legacy) use ($emailLower) {
+                                    $legacy->whereNull('doctors.user_id')
+                                        ->whereRaw('LOWER(doctors.email) = ?', [$emailLower]);
+                                });
+                        });
+                    } else {
+                        $join->where('doctors.user_id', '=', $selfUserId ?: '__none__');
+                    }
                 }
             })
             ->select('provinces.id', 'provinces.name', 'provinces.region_island')
@@ -37,7 +53,7 @@ class ProvinceController extends Controller
             ->selectRaw("SUM(CASE WHEN doctors.status = 'PENDING_REVIEW' THEN 1 ELSE 0 END) as pending_count")
             ->groupBy('provinces.id', 'provinces.name', 'provinces.region_island');
 
-        if ($picUserId || $branchId) {
+        if ($picUserId || $branchId || $scope === \App\Domain\Services\AccessScopeService::SCOPE_SELF) {
             $query->havingRaw('COUNT(doctors.id) > 0');
         }
 

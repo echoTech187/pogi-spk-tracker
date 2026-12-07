@@ -95,159 +95,63 @@
 
 @section('modals')
   <!-- Modal Daftar Peserta Dokter Obgyn -->
-  <div id="eventParticipantsModal" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-white w-full sm:max-w-2xl h-full sm:h-auto max-h-full sm:max-h-[90vh] rounded-none sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden relative z-10">
-      <!-- Modal Header (Sticky) -->
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 flex items-center justify-between gap-3 border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-            <span class="material-symbols-outlined text-xl">groups</span>
-          </div>
-          <div class="min-w-0">
-            <h3 id="partModalTitle" class="font-black text-slate-900 text-xs sm:text-sm leading-snug truncate">Daftar Peserta Dokter Terverifikasi</h3>
-            <p id="partModalMeta" class="text-[11px] sm:text-xs text-slate-500 truncate">Terakreditasi PP POGI &bull; Terhubung ke Plataran Sehat</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeEventParticipants()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 cursor-pointer shrink-0" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
+  <x-drawer-bottom
+    id="eventParticipantsModal"
+    heading-tag="h3"
+    title-id="partModalTitle"
+    subtitle-id="partModalMeta"
+    title="Daftar Peserta Dokter Terverifikasi"
+    subtitle="Terakreditasi PP POGI &bull; Terhubung ke Plataran Sehat"
+    icon="groups"
+    max-width="max-w-2xl"
+    close-action="closeEventParticipants()"
+    close-aria-label="Tutup"
+    body-class="p-3 sm:p-6"
+  >
+    <!-- Desktop / Tablet Table View (>= sm) -->
+    <div class="hidden sm:block overflow-x-auto rounded-xl border border-slate-100">
+      <table class="w-full text-left text-xs whitespace-nowrap">
+        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] sticky top-0 z-10">
+          <tr>
+            <th class="py-2.5 px-3" scope="col">Nama Dokter &amp; Gelar</th>
+            <th class="py-2.5 px-3" scope="col">Provinsi Cabang</th>
+            <th class="py-2.5 px-3" scope="col">Rumah Sakit</th>
+            <th class="py-2.5 px-3 text-center" scope="col">Status</th>
+            <th class="py-2.5 px-3 text-center" scope="col">Perolehan</th>
+          </tr>
+        </thead>
+        <tbody id="partTableBody" class="divide-y divide-slate-100">
+          <!-- Dynamic rows -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Touch List (< sm) -->
+    <div id="partMobileList" class="sm:hidden space-y-2.5">
+      <!-- Dynamic mobile cards -->
+    </div>
+
+    <x-slot:footer>
+      <div class="grid grid-cols-1 sm:flex sm:items-center sm:justify-between gap-2 w-full">
+        <button type="button" onclick="exportEventParticipants()" class="h-10 sm:h-auto px-3.5 py-2 rounded-xl bg-white sm:bg-slate-100 border sm:border-0 border-slate-200 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap active:scale-95 shadow-2xs">
+          <span class="material-symbols-outlined text-sm text-[#16b3ac]">download</span>
+          <span>Ekspor <span class="hidden sm:inline">Absensi </span>Peserta</span>
+        </button>
+        <button type="button" onclick="closeEventParticipants()" class="h-10 sm:h-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center justify-center transition cursor-pointer whitespace-nowrap active:scale-95 shadow-xs">
+          Tutup
         </button>
       </div>
-
-      <!-- Modal Body (Scrollable) -->
-      <div class="flex-1 overflow-y-auto bg-white p-3 sm:p-6 min-h-0">
-        <!-- Desktop / Tablet Table View (>= sm) -->
-        <div class="hidden sm:block overflow-x-auto rounded-xl border border-slate-100">
-          <table class="w-full text-left text-xs whitespace-nowrap">
-            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] sticky top-0 z-10">
-              <tr>
-                <th class="py-2.5 px-3" scope="col">Nama Dokter &amp; Gelar</th>
-                <th class="py-2.5 px-3" scope="col">Provinsi Cabang</th>
-                <th class="py-2.5 px-3" scope="col">Rumah Sakit</th>
-                <th class="py-2.5 px-3 text-center" scope="col">Status</th>
-                <th class="py-2.5 px-3 text-center" scope="col">Perolehan</th>
-              </tr>
-            </thead>
-            <tbody id="partTableBody" class="divide-y divide-slate-100">
-              <!-- Dynamic rows -->
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Mobile Touch List (< sm) -->
-        <div id="partMobileList" class="sm:hidden space-y-2.5">
-          <!-- Dynamic mobile cards -->
-        </div>
-      </div>
-
-      <!-- Modal Footer (Sticky) -->
-      <div class="p-3.5 sm:p-4 px-4 sm:px-6 border-t border-slate-100 bg-slate-50/80 shrink-0 sticky bottom-0 z-20">
-        <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-between w-full">
-          <button type="button" onclick="exportEventParticipants()" class="h-10 sm:h-auto px-3.5 py-2 rounded-xl bg-white sm:bg-slate-100 border sm:border-0 border-slate-200 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap active:scale-95 shadow-2xs">
-            <span class="material-symbols-outlined text-sm text-[#16b3ac]">download</span>
-            <span>Ekspor <span class="hidden sm:inline">Absensi </span>Peserta</span>
-          </button>
-          <button type="button" onclick="closeEventParticipants()" class="h-10 sm:h-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center justify-center transition cursor-pointer whitespace-nowrap active:scale-95 shadow-xs">
-            Tutup
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+    </x-slot:footer>
+  </x-drawer-bottom>
 @endsection
 
 @section('scripts')
   <script src="/js/pdf_exporter.js"></script>
   <script>
     
-    // MedCred Standard Pagination Component
-    function renderMedCredPaginationControls({ containerId, currentPage, totalPages, totalItems, startIdx, endIdx, itemLabel, onPageChangeFn, onLimitChangeFn, currentLimit, limits = [10, 25, 50] }) {
-      const el = document.getElementById(containerId);
-      if (!el) return;
-
-      if (totalItems === 0) {
-        el.innerHTML = '<div class="text-slate-400 text-xs py-1 text-center w-full">Tidak ada data untuk ditampilkan</div>';
-        return;
-      }
-
-      let btnsHtml = '';
-
-      // Prev Button
-      const isFirst = currentPage <= 1;
-      btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage - 1})" ${isFirst ? 'disabled class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-          <span class="material-symbols-outlined text-sm">chevron_left</span>
-          <span class="hidden sm:inline">Sebelumnya</span>
-          <span class="sm:hidden">Prev</span>
-        </button>
-      `;
-
-      // Page numbers with smart responsive window
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-      const maxButtons = isMobile ? 3 : 5;
-      let startP = Math.max(1, currentPage - Math.floor(maxButtons / 2));
-      let endP = Math.min(totalPages, startP + maxButtons - 1);
-      if (endP - startP < maxButtons - 1) {
-        startP = Math.max(1, endP - maxButtons + 1);
-      }
-
-      if (startP > 1) {
-        btnsHtml += `<button type="button" onclick="${onPageChangeFn}(1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
-        if (startP > 2) {
-          btnsHtml += `<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>`;
-        }
-      }
-
-      for (let p = startP; p <= endP; p++) {
-        const isActive = (p === currentPage);
-        btnsHtml += `
-          <button type="button" onclick="${onPageChangeFn}(${p})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
-            ${p}
-          </button>
-        `;
-      }
-
-      if (endP < totalPages) {
-        if (endP < totalPages - 1) {
-          btnsHtml += `<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>`;
-        }
-        btnsHtml += `<button type="button" onclick="${onPageChangeFn}(${totalPages})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
-      }
-
-      // Next Button
-      const isLast = currentPage >= totalPages;
-      btnsHtml += `
-        <button type="button" onclick="${onPageChangeFn}(${currentPage + 1})" ${isLast ? 'disabled class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-          <span class="hidden sm:inline">Selanjutnya</span>
-          <span class="sm:hidden">Next</span>
-          <span class="material-symbols-outlined text-sm">chevron_right</span>
-        </button>
-      `;
-
-      let limitSelectorHtml = '';
-      if (onLimitChangeFn && limits && limits.length > 0) {
-        limitSelectorHtml = `
-          <div class="flex items-center gap-1 shrink-0">
-            <span class="text-slate-400 text-[11px]">Tampilkan:</span>
-            <select onchange="${onLimitChangeFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-xs font-bold focus:outline-none">
-              ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${l}</option>`).join('')}
-            </select>
-          </div>
-        `;
-      }
-
-      el.innerHTML = `
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-2 w-full sm:w-auto text-slate-500 font-medium text-xs">
-            <div class="text-[11px] sm:text-xs text-slate-600 text-center sm:text-left">
-              Menampilkan <strong class="text-slate-900">${startIdx} — ${endIdx}</strong> dari <strong class="text-slate-900">${totalItems}</strong> <span class="hidden sm:inline">${itemLabel}</span><span class="sm:hidden">data</span>
-            </div>
-            ${limitSelectorHtml ? `<div class="self-center sm:self-auto">${limitSelectorHtml}</div>` : ''}
-          </div>
-          <div class="flex items-center justify-center gap-1 sm:gap-1.5 flex-nowrap w-full sm:w-auto overflow-x-auto no-scrollbar py-0.5">
-            ${btnsHtml}
-          </div>
-        </div>
-      `;
+    // Delegated Shared Pagination Component
+    function renderMedCredPaginationControls(opts) {
+      return window.pogiRenderPagination(opts);
     }
 
 

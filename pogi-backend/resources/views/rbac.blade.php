@@ -108,7 +108,7 @@
 
 @section('modals')
 <!-- Sticky Unsaved Changes Action Bar (Fixed Bottom Viewport) -->
-<div id="rbacUnsavedBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[9000] w-[94vw] max-w-2xl bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-slate-700/80 px-4 py-3 flex items-center justify-between gap-3">
+<div id="rbacUnsavedBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[9000] w-[94vw] max-w-2xl bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-slate-700/80 px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
   <div class="flex items-center gap-2.5 min-w-0">
     <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
       <span class="material-symbols-outlined text-lg">pending_actions</span>
@@ -124,33 +124,30 @@
   </div>
 </div>
   <!-- Modal 1: Tambah / Edit Peran Kustom -->
-  <div id="rbacRoleModal" onclick="if(event.target.id === 'rbacRoleModal') closeRbacRoleModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-lg w-full flex flex-col shadow-2xl overflow-hidden animate-scale-in">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-            <span class="material-symbols-outlined">shield_person</span>
-          </div>
-          <div>
-            <h3 id="rbacRoleModalTitle" class="font-black text-slate-900 text-sm">Tambah Peran Kustom Baru</h3>
-            <p class="text-[11px] text-slate-500">Peran dapat langsung ditugaskan ke user dan diatur tombol/menunya.</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeRbacRoleModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <form id="rbacRoleForm" onsubmit="submitRbacRoleForm(event)" class="p-6 space-y-4 text-xs overflow-y-auto">
+  <x-drawer-bottom
+    id="rbacRoleModal"
+    heading-tag="h3"
+    title-id="rbacRoleModalTitle"
+    title="Tambah Peran Kustom Baru"
+    subtitle="Peran dapat langsung ditugaskan ke user dan diatur tombol/menunya."
+    icon="shield_person"
+    icon-bg="bg-purple-50 text-purple-600"
+    max-width="max-w-lg"
+    close-action="closeRbacRoleModal()"
+    close-aria-label="Tutup"
+    form-id="rbacRoleForm"
+    form-onsubmit="submitRbacRoleForm(event)"
+    body-class="text-xs space-y-4"
+  >
         <input type="hidden" id="rbacRoleEditMode" value="create" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Kode Peran <span class="text-rose-500">*</span></label>
+            <label for="rbacRoleCode" class="block font-bold text-slate-700 mb-1">Kode Peran <span class="text-rose-500">*</span></label>
             <input type="text" id="rbacRoleCode" required placeholder="CONTOH: AUDITOR_DAERAH" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-bold uppercase focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
             <p class="text-[10px] text-slate-400 mt-1">Huruf kapital, angka, &amp; underscore (tanpa spasi).</p>
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Warna Badge</label>
+            <label for="rbacRoleColor" class="block font-bold text-slate-700 mb-1">Warna Badge</label>
             <select id="rbacRoleColor" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]">
               <option value="teal">Teal (POGI)</option>
               <option value="indigo">Indigo (Pusat)</option>
@@ -164,70 +161,76 @@
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Nama Tampilan Peran <span class="text-rose-500">*</span></label>
+          <label for="rbacRoleName" class="block font-bold text-slate-700 mb-1">Nama Tampilan Peran <span class="text-rose-500">*</span></label>
           <input type="text" id="rbacRoleName" required placeholder="Contoh: Auditor Internal Wilayah Timur" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
         </div>
 
         <div id="rbacRoleCopyWrap">
-          <label class="block font-bold text-slate-700 mb-1">Salin Hak Akses Awal Dari</label>
-          <select id="rbacRoleCopyFrom" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]">
+          <label for="rbacRoleCopyFrom" class="block font-bold text-slate-700 mb-1">Salin Hak Akses Awal Dari</label>
+          <select id="rbacRoleCopyFrom" onchange="syncRbacRoleScopeFromCopy()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]">
             <option value="">Kosongkan (Hanya Beranda)</option>
           </select>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Deskripsi Wewenang</label>
+          <label for="rbacRoleScopeType" class="block font-bold text-slate-700 mb-1">Cakupan Data (Row-Level Scope) <span class="text-rose-500">*</span></label>
+          <select id="rbacRoleScopeType" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]">
+            <option value="SELF">Mandiri (SELF) — Hanya data dokter milik akun sendiri</option>
+            <option value="BRANCH">Cabang (BRANCH) — Terisolasi pada Cabang POGI akun</option>
+            <option value="PIC">PIC Binaan (PIC) — Hanya dokter yang ditugaskan ke akun</option>
+            <option value="NATIONAL">Nasional (NATIONAL) — Seluruh cabang &amp; dokter</option>
+          </select>
+          <p class="text-[10px] text-slate-400 mt-1">Default peran kosong adalah <strong>SELF</strong> (fail-closed) atau otomatis mewarisi cakupan peran yang disalin.</p>
+        </div>
+
+        <div>
+          <label for="rbacRoleDesc" class="block font-bold text-slate-700 mb-1">Deskripsi Wewenang</label>
           <textarea id="rbacRoleDesc" rows="2" placeholder="Ringkasan tanggung jawab peran ini..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-[#16b3ac]"></textarea>
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-          <button type="button" onclick="closeRbacRoleModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">Batal</button>
-          <button type="submit" id="rbacRoleSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold shadow-xs cursor-pointer">Simpan Peran</button>
-        </div>
-      </form>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeRbacRoleModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Batal</button>
+      <button type="submit" id="rbacRoleSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs cursor-pointer">Simpan Peran</button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- Modal 2: Tambah / Edit Aturan UI / Tombol Kustom -->
-  <div id="rbacPermissionModal" onclick="if(event.target.id === 'rbacPermissionModal') closeRbacPermissionModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl max-w-xl w-full flex flex-col shadow-2xl overflow-hidden animate-scale-in">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#16b3ac] flex items-center justify-center">
-            <span class="material-symbols-outlined">tune</span>
-          </div>
-          <div>
-            <h3 id="rbacPermModalTitle" class="font-black text-slate-900 text-sm">Tambah Aturan Visibilitas UI / Tombol</h3>
-            <p class="text-[11px] text-slate-500">Kontrol tombol/elemen lewat atribut data-rbac atau selector CSS apa pun.</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeRbacPermissionModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <form id="rbacPermForm" onsubmit="submitRbacPermissionForm(event)" class="p-6 space-y-4 text-xs overflow-y-auto max-h-[75vh]">
+  <x-drawer-bottom
+    id="rbacPermissionModal"
+    heading-tag="h3"
+    title-id="rbacPermModalTitle"
+    title="Tambah Aturan Visibilitas UI / Tombol"
+    subtitle="Kontrol tombol/elemen lewat atribut data-rbac atau selector CSS apa pun."
+    icon="tune"
+    icon-bg="bg-teal-50 text-[#16b3ac]"
+    max-width="max-w-xl"
+    close-action="closeRbacPermissionModal()"
+    close-aria-label="Tutup"
+    form-id="rbacPermForm"
+    form-onsubmit="submitRbacPermissionForm(event)"
+    body-class="text-xs space-y-4"
+  >
         <input type="hidden" id="rbacPermId" value="" />
         <input type="hidden" id="rbacPermIsSystem" value="0" />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Label Deskriptif <span class="text-rose-500">*</span></label>
+            <label for="rbacPermLabel" class="block font-bold text-slate-700 mb-1">Label Deskriptif <span class="text-rose-500">*</span></label>
             <input type="text" id="rbacPermLabel" required oninput="autoSuggestPermKey(this.value)" placeholder="Contoh: Tombol Unduh Sertifikat Massal" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Key Izin Unik <span class="text-rose-500">*</span></label>
+            <label for="rbacPermKey" class="block font-bold text-slate-700 mb-1">Key Izin Unik <span class="text-rose-500">*</span></label>
             <input type="text" id="rbacPermKey" required placeholder="custom.unduh_sertifikat" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-bold focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Modul Pengelompokan</label>
+            <label for="rbacPermModule" class="block font-bold text-slate-700 mb-1">Modul Pengelompokan</label>
             <input type="text" id="rbacPermModule" value="Aturan UI Kustom" placeholder="Nama modul..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Tipe Kontrol</label>
+            <label for="rbacPermType" class="block font-bold text-slate-700 mb-1">Tipe Kontrol</label>
             <select id="rbacPermType" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:bg-white focus:outline-none focus:border-[#16b3ac]">
               <option value="CUSTOM_UI">Aturan UI Kustom (CSS Selector)</option>
               <option value="BUTTON">Tombol &amp; Aksi UI</option>
@@ -238,51 +241,51 @@
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Target Selector CSS / DOM (Pisahkan dengan koma atau baris baru)</label>
+          <label for="rbacPermSelectors" class="block font-bold text-slate-700 mb-1">Target Selector CSS / DOM (Pisahkan dengan koma atau baris baru)</label>
           <textarea id="rbacPermSelectors" rows="2" placeholder='[data-rbac="custom.unduh_sertifikat"], #btnDownloadAll, .widget-rahasia' class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-[11px] focus:bg-white focus:outline-none focus:border-[#16b3ac]"></textarea>
           <p class="text-[10px] text-slate-400 mt-1">Setiap elemen HTML yang cocok dengan selector di atas akan otomatis disembunyikan bila peran tidak diberi izin.</p>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Catatan Endpoint / Rute (Opsional)</label>
+          <label for="rbacPermRoute" class="block font-bold text-slate-700 mb-1">Catatan Endpoint / Rute (Opsional)</label>
           <input type="text" id="rbacPermRoute" placeholder="Contoh: UI Section Header / POST /custom-action" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Deskripsi</label>
+          <label for="rbacPermDesc" class="block font-bold text-slate-700 mb-1">Deskripsi</label>
           <textarea id="rbacPermDesc" rows="2" placeholder="Penjelasan fungsi tombol atau menu ini..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-[#16b3ac]"></textarea>
         </div>
 
         <div id="rbacPermInitialRolesWrap">
-          <label class="block font-bold text-slate-700 mb-1.5">Aktifkan Awal Pada Peran:</label>
+          <span class="block font-bold text-slate-700 mb-1.5">Aktifkan Awal Pada Peran:</span>
           <div id="rbacPermInitialRolesCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-          <button type="button" onclick="closeRbacPermissionModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">Batal</button>
-          <button type="submit" id="rbacPermSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold shadow-xs cursor-pointer">Simpan Aturan</button>
-        </div>
-      </form>
-    </div>
-  </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeRbacPermissionModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Batal</button>
+      <button type="submit" id="rbacPermSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs cursor-pointer">Simpan Aturan</button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- Modal 3: Salin Preset Peran -->
-  <div id="rbacCopyPresetModal" onclick="if(event.target.id === 'rbacCopyPresetModal') closeRbacCopyPresetModal()" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="pogi-modal-card bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="font-black text-slate-900 text-sm">Salin Hak Akses Ke <span id="copyTargetRoleLabel" class="text-[#16b3ac]"></span></h3>
-        <button type="button" onclick="closeRbacCopyPresetModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
-      </div>
-      <div class="text-xs space-y-2">
-        <label class="block font-bold text-slate-700">Pilih Peran Sumber Wewenang:</label>
-        <select id="copySourceRoleSelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-[#16b3ac]"></select>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeRbacCopyPresetModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
-        <button type="button" onclick="confirmCopyRolePreset()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold cursor-pointer">Salin &amp; Terapkan</button>
-      </div>
-    </div>
-  </div>
+  <x-drawer-bottom
+    id="rbacCopyPresetModal"
+    heading-tag="h3"
+    title-id="rbacCopyPresetTitle"
+    icon="content_copy"
+    max-width="max-w-md"
+    close-action="closeRbacCopyPresetModal()"
+    close-aria-label="Tutup"
+    body-class="text-xs space-y-2"
+  >
+    <x-slot:headerTitle>Salin Hak Akses Ke <span id="copyTargetRoleLabel" class="text-[#16b3ac]"></span></x-slot:headerTitle>
+    <label for="copySourceRoleSelect" class="block font-bold text-slate-700">Pilih Peran Sumber Wewenang:</label>
+    <select id="copySourceRoleSelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-[#16b3ac]"></select>
+    <x-slot:footer>
+      <button type="button" onclick="closeRbacCopyPresetModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
+      <button type="button" onclick="confirmCopyRolePreset()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold cursor-pointer">Salin &amp; Terapkan</button>
+    </x-slot:footer>
+  </x-drawer-bottom>
 
   <!-- Global Loading Overlay saat Mutasi Matriks RBAC berlangsung -->
   <div id="rbacLoadingOverlay" class="fixed inset-0 z-[10050] bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4" role="status" aria-live="polite" aria-busy="true">
@@ -456,6 +459,14 @@
       });
       const pct = Math.round((enabledCount / totalPerms) * 100);
       const usersOnRole = Number((RBAC_STATE.userCounts && RBAC_STATE.userCounts[role.code]) || 0);
+      const scopeType = String(role.scope_type || 'SELF').toUpperCase();
+      const scopeLabelMap = {
+        NATIONAL: { text: 'Nasional', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
+        BRANCH: { text: 'Cabang', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+        PIC: { text: 'PIC Binaan', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        SELF: { text: 'Mandiri', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+      };
+      const scopeBadge = scopeLabelMap[scopeType] || scopeLabelMap.SELF;
 
       const lockTag = role.is_locked_full
         ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black"><span class="material-symbols-outlined text-[11px]">lock</span>PENUH</span>`
@@ -470,9 +481,11 @@
             <button type="button" onclick="applyRolePresetAction('${escapeRbacHtml(role.code)}', 'VIEW_ONLY')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition cursor-pointer" title="Jadikan peran ini hanya-lihat">View-Only</button>
             <button type="button" onclick="applyRolePresetAction('${escapeRbacHtml(role.code)}', 'OPERATIONAL')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold transition cursor-pointer" title="Aktifkan tombol operasional">Operasional</button>
             <button type="button" onclick="openRbacCopyPresetModal('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(role.name)}')" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[10px] font-bold transition cursor-pointer" title="Salin hak akses dari peran lain">Salin...</button>
+            ${!role.is_locked_full
+              ? `<button type="button" aria-label="Edit peran ${escapeRbacHtml(role.name)}" onclick="openEditRbacRoleModal('${escapeRbacHtml(role.code)}')" class="px-1.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-bold cursor-pointer" title="Edit peran &amp; cakupan"><span class="material-symbols-outlined text-[13px] align-middle" aria-hidden="true">edit</span></button>`
+              : ''}
             ${!role.is_system
-              ? `<button type="button" onclick="openEditRbacRoleModal('${escapeRbacHtml(role.code)}')" class="px-1.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-bold cursor-pointer" title="Edit peran"><span class="material-symbols-outlined text-[13px] align-middle">edit</span></button>
-                 <button type="button" onclick="deleteCustomRbacRole('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(role.name)}')" class="px-1.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer" title="Hapus peran kustom"><span class="material-symbols-outlined text-[13px] align-middle">delete</span></button>`
+              ? `<button type="button" aria-label="Hapus peran ${escapeRbacHtml(role.name)}" onclick="deleteCustomRbacRole('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(role.name)}')" class="px-1.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer" title="Hapus peran kustom"><span class="material-symbols-outlined text-[13px] align-middle" aria-hidden="true">delete</span></button>`
               : ''}
           </div>`;
 
@@ -482,7 +495,10 @@
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="font-extrabold text-slate-900 text-xs truncate" title="${escapeRbacHtml(role.name)}">${escapeRbacHtml(role.name)}</div>
-                <div class="text-[10px] font-mono font-bold text-slate-400 truncate mt-0.5">${escapeRbacHtml(role.code)} &bull; ${usersOnRole} User</div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                  <span class="text-[10px] font-mono font-bold text-slate-400 truncate">${escapeRbacHtml(role.code)} &bull; ${usersOnRole} User</span>
+                  <span class="px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold uppercase tracking-wider ${scopeBadge.cls}">${scopeBadge.text}</span>
+                </div>
               </div>
               ${lockTag}
             </div>
@@ -635,10 +651,10 @@
                       ${selectorsText ? `<div class="text-[10px] font-mono text-purple-700 bg-purple-50/70 border border-purple-100 rounded-md px-2 py-0.5 inline-block max-w-md truncate" title="${escapeRbacHtml(selectorsText)}">CSS: ${escapeRbacHtml(selectorsText)}</div>` : ''}
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                      <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 rounded-lg text-slate-400 hover:text-[#16b3ac] hover:bg-teal-50 transition cursor-pointer" title="Ubah label / selector CSS">
-                        <span class="material-symbols-outlined text-[16px]">edit</span>
+                      <button type="button" aria-label="Ubah izin ${escapeRbacHtml(p.label)}" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 rounded-lg text-slate-400 hover:text-[#16b3ac] hover:bg-teal-50 transition cursor-pointer" title="Ubah label / selector CSS">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
                       </button>
-                      ${!p.is_system ? `<button type="button" onclick="deleteCustomRbacPermission('${escapeRbacHtml(p.id)}', '${escapeRbacHtml(p.label)}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus aturan kustom"><span class="material-symbols-outlined text-[16px]">delete</span></button>` : ''}
+                      ${!p.is_system ? `<button type="button" aria-label="Hapus izin ${escapeRbacHtml(p.label)}" onclick="deleteCustomRbacPermission('${escapeRbacHtml(p.id)}', '${escapeRbacHtml(p.label)}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus aturan kustom"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span></button>` : ''}
                     </div>
                   </div>
                 </td>
@@ -893,6 +909,20 @@
     }
   }
 
+  function syncRbacRoleScopeFromCopy() {
+    const copyCode = document.getElementById('rbacRoleCopyFrom')?.value || '';
+    const scopeSel = document.getElementById('rbacRoleScopeType');
+    if (!scopeSel) return;
+    if (!copyCode) {
+      scopeSel.value = 'SELF';
+      return;
+    }
+    const src = RBAC_STATE.roles.find(x => x.code === copyCode);
+    if (src && src.scope_type) {
+      scopeSel.value = String(src.scope_type).toUpperCase();
+    }
+  }
+
   // Modal: Custom Role Create / Edit
   function openRbacRoleModal() {
     document.getElementById('rbacRoleEditMode').value = 'create';
@@ -902,6 +932,9 @@
     codeInput.readOnly = false;
     document.getElementById('rbacRoleName').value = '';
     document.getElementById('rbacRoleColor').value = 'teal';
+    document.getElementById('rbacRoleCopyFrom').value = '';
+    document.getElementById('rbacRoleScopeType').value = 'SELF';
+    document.getElementById('rbacRoleScopeType').disabled = false;
     document.getElementById('rbacRoleDesc').value = '';
     document.getElementById('rbacRoleCopyWrap').classList.remove('hidden');
     document.getElementById('rbacRoleModal').classList.remove('hidden');
@@ -917,6 +950,8 @@
     codeInput.readOnly = true;
     document.getElementById('rbacRoleName').value = r.name || '';
     document.getElementById('rbacRoleColor').value = r.color || 'teal';
+    document.getElementById('rbacRoleScopeType').value = String(r.scope_type || 'SELF').toUpperCase();
+    document.getElementById('rbacRoleScopeType').disabled = Boolean(r.is_locked_full);
     document.getElementById('rbacRoleDesc').value = r.description || '';
     document.getElementById('rbacRoleCopyWrap').classList.add('hidden');
     document.getElementById('rbacRoleModal').classList.remove('hidden');
@@ -935,6 +970,7 @@
       code,
       name: document.getElementById('rbacRoleName').value.trim(),
       color: document.getElementById('rbacRoleColor').value,
+      scope_type: document.getElementById('rbacRoleScopeType').value,
       description: document.getElementById('rbacRoleDesc').value.trim(),
       copy_from_role: document.getElementById('rbacRoleCopyFrom').value || null,
     };
