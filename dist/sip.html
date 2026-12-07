@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="YurTcJnfLZL9nL5F24M0ogSXR2Zu8iFbAVFvkoem">
+  <meta name="csrf-token" content="jqWzbUJkLQ0kpjAt4aRZonCrYCED8dEftLgU7buH">
   <title>POGI SKP Tracker - Dashboard Pengurusan &amp; Pemantauan SIP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -675,7 +675,7 @@
             <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
           </button>
           <!-- Notification Dropdown Menu -->
-          <div id="topNotifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
+          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-16 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
             <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
               <div class="font-bold text-slate-900 flex items-center gap-1.5">
                 <span>Pemberitahuan Sistem</span>
@@ -693,7 +693,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">22 menit yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">19 jam yang lalu</div>
                 </div>
               </div>
             </div>
@@ -968,6 +968,8 @@
                           <option value="REKOMENDASI_POGI">3. Surat Rekomendasi POGI</option>
                           <option value="PROSES_DINKES_PTSP">4. Proses Dinkes / PTSP</option>
                           <option value="SIP_TERBIT">5. SIP Resmi Terbit</option>
+                          <option value="REVISI_DITOLAK">Perlu Revisi / Ditolak Dinkes</option>
+                          <option value="DIBATALKAN">Permohonan Dibatalkan</option>
                       </select>
         </div>
         <div>
@@ -1072,18 +1074,18 @@
 </div>
 
 <!-- MODAL 1: AJUKAN PENGURUSAN SIP -->
-<div id="createSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true">
-  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+<div id="createSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden" role="dialog" aria-modal="true" aria-label="Ajukan Pengurusan SIP Baru">
+  <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
       <div>
         <h3 class="font-black text-sm text-slate-900">Ajukan Pengurusan SIP Baru / Perpanjangan</h3>
         <p class="text-[11px] text-slate-500">Permohonan tercatat langsung ke database &amp; audit trail POGI</p>
       </div>
-      <button type="button" onclick="closeCreateSipModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
+      <button type="button" onclick="closeCreateSipModal()" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer" aria-label="Tutup">
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>
-    <form id="createSipForm" onsubmit="submitCreateSip(event)" class="p-5 space-y-4 text-xs">
+    <form id="createSipForm" onsubmit="submitCreateSip(event)" class="p-5 space-y-4 text-xs overflow-y-auto flex-1 min-h-0">
       <div>
         <label class="block font-bold text-slate-700 mb-1">Pilih Dokter Anggota POGI</label>
         <select id="createSipDoctorId" onchange="onCreateDoctorChange()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
@@ -1105,8 +1107,102 @@
           </select>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Faskes / RS Tujuan Praktik</label>
-          <input id="createSipFacility" type="text" maxlength="180" placeholder="Nama RS / Klinik" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          <label for="createSipFacility" class="block font-bold text-slate-700 mb-1">Faskes / RS Tujuan Praktik</label>
+          <select id="createSipInstitutionId" onchange="onCreateInstitutionSelectChange()" aria-label="Pilih RS terdaftar" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac] mb-1.5">
+            <option value="">-- Gunakan RS Utama / Isi Manual --</option>
+                          <option value="7a3fce70-442b-467a-b84d-1e41e6b9f0a6" data-name="Klinik Pratama Sehat Sentosa">Klinik Pratama Sehat Sentosa (Jawa Barat)</option>
+                          <option value="c0cdb519-43fc-4211-bedc-00df9967569d" data-name="Puskesmas Banyumas">Puskesmas Banyumas (Jawa Tengah)</option>
+                          <option value="ff54e2e3-0519-4791-8f61-f9c369f178ee" data-name="Puskesmas Kecamatan Tebet">Puskesmas Kecamatan Tebet (DKI Jakarta)</option>
+                          <option value="bce4f89f-5e27-408f-b59b-8b966679d6e5" data-name="Puskesmas Waingapu">Puskesmas Waingapu (Nusa Tenggara Timur)</option>
+                          <option value="3c162ef2-635c-4e36-9053-554a62df7ad6" data-name="RS Antonius Pontianak">RS Antonius Pontianak (Kalimantan Barat)</option>
+                          <option value="6a7df80c-28aa-4f22-b017-6972195ba976" data-name="RS Awal Bros Batam">RS Awal Bros Batam (Kepulauan Riau)</option>
+                          <option value="f0463f50-5493-4ef8-a847-e6ded4ddfb0f" data-name="RS Awal Bros Makassar">RS Awal Bros Makassar (Sulawesi Selatan)</option>
+                          <option value="61605703-4969-4031-a5e6-83b27b0703f8" data-name="RS Awal Bros Pekanbaru">RS Awal Bros Pekanbaru (Riau)</option>
+                          <option value="31e2617a-bf1b-484a-a602-bb11b77b7372" data-name="RS Bethsaida Serpong">RS Bethsaida Serpong (Banten)</option>
+                          <option value="79ff66fb-86e6-4331-9713-6d2c8f4cbfd0" data-name="RS Dian Harapan Jayapura">RS Dian Harapan Jayapura (Papua)</option>
+                          <option value="ca756c6b-220d-4e41-9982-15639b2d7587" data-name="RS Fatmawati">RS Fatmawati (DKI Jakarta)</option>
+                          <option value="c4ef27b4-88af-473f-b382-7e56c83901a8" data-name="RS Harapan Keluarga">RS Harapan Keluarga (Nusa Tenggara Barat)</option>
+                          <option value="bbf734da-3faf-4825-bbf9-5db164b50e98" data-name="RS Husada Utama">RS Husada Utama (Jawa Timur)</option>
+                          <option value="291e83b9-218c-4f8a-bb07-7cd82247391e" data-name="RS Ibu dan Anak Aceh">RS Ibu dan Anak Aceh (Aceh)</option>
+                          <option value="d6130462-5ee7-4ba7-974a-c5992043640b" data-name="RS Ibu dan Anak Harapan Kita">RS Ibu dan Anak Harapan Kita (DKI Jakarta)</option>
+                          <option value="8e43cde4-4ae0-408b-a6df-5aaa628f1bd1" data-name="RS Imanuel Bandar Lampung">RS Imanuel Bandar Lampung (Lampung)</option>
+                          <option value="fccf960b-8f10-4fbd-9304-ff7cb75ac921" data-name="RS Murni Teguh Memorial">RS Murni Teguh Memorial (Sumatera Utara)</option>
+                          <option value="02d1a9ba-6970-40f9-9f00-f65f35fef714" data-name="RS Panti Rapih">RS Panti Rapih (DI Yogyakarta)</option>
+                          <option value="b6d81434-c857-47bf-a600-35b9bc214e54" data-name="RS Panti Wilasa">RS Panti Wilasa (Jawa Tengah)</option>
+                          <option value="df51cf65-2f7c-4622-bf72-1e9b1e5a69e5" data-name="RS PKU Muhammadiyah">RS PKU Muhammadiyah (DI Yogyakarta)</option>
+                          <option value="79453a37-6b54-403a-846d-f063cbba8e72" data-name="RS PKU Muhammadiyah Yogyakarta">RS PKU Muhammadiyah Yogyakarta (DI Yogyakarta)</option>
+                          <option value="c1420f5d-6e39-4fbd-8270-411518f58d0b" data-name="RS Pondok Indah">RS Pondok Indah (DKI Jakarta)</option>
+                          <option value="6808ef6a-834c-4a00-ae8f-cca4fcfb8da1" data-name="RS Premier Surabaya">RS Premier Surabaya (Jawa Timur)</option>
+                          <option value="a1051561-afee-495f-bd75-3dc97a5b45aa" data-name="RS Santosa Bandung">RS Santosa Bandung (Jawa Barat)</option>
+                          <option value="b2f2dab8-ca5d-4977-9736-b4c54f669834" data-name="RS Sari Mulia Banjarmasin">RS Sari Mulia Banjarmasin (Kalimantan Selatan)</option>
+                          <option value="ec57653e-3dbf-4a22-9a76-f5534b49a6f2" data-name="RS Siloam Jambi">RS Siloam Jambi (Jambi)</option>
+                          <option value="86dca2aa-596f-42b4-9c90-db78f4f1082f" data-name="RS Siloam Kupang">RS Siloam Kupang (Nusa Tenggara Timur)</option>
+                          <option value="b2b4aa2b-159f-4758-aacb-61f2b951d327" data-name="RS Siloam Lippo Village">RS Siloam Lippo Village (Banten)</option>
+                          <option value="49ef23d8-256c-4184-b6bb-e752257e8433" data-name="RS Siloam Manado">RS Siloam Manado (Sulawesi Utara)</option>
+                          <option value="7a783342-66ca-481d-b043-02a4d805b4ec" data-name="RS Siloam Semanggi">RS Siloam Semanggi (DKI Jakarta)</option>
+                          <option value="e978e254-0bfa-46c4-8d58-fe338f6295f0" data-name="RS Siti Khadijah Palembang">RS Siti Khadijah Palembang (Sumatera Selatan)</option>
+                          <option value="bb26e4e2-b532-4fda-b089-3223c9154350" data-name="RS Stella Maris Makassar">RS Stella Maris Makassar (Sulawesi Selatan)</option>
+                          <option value="e983f26c-ebb1-4be5-a9d3-ccdb552e57a4" data-name="RS Surya Husadha Denpasar">RS Surya Husadha Denpasar (Bali)</option>
+                          <option value="9e5652e2-630f-4a82-bb3d-1731c6fc9c17" data-name="RS Universitas Airlangga">RS Universitas Airlangga (Jawa Timur)</option>
+                          <option value="f022723b-85d4-47ca-a216-d828981a373a" data-name="RS Yos Sudarso Padang">RS Yos Sudarso Padang (Sumatera Barat)</option>
+                          <option value="9fae2a65-1259-4efe-92a2-d5b00a5dec3c" data-name="RSIA Pertiwi Makassar">RSIA Pertiwi Makassar (Sulawesi Selatan)</option>
+                          <option value="b297ceda-80fc-49e5-bf16-a9dbd7c09488" data-name="RSUD Abdul Wahab Sjahranie">RSUD Abdul Wahab Sjahranie (Kalimantan Timur)</option>
+                          <option value="066ddbdd-ccda-4297-8dd1-1b3626975345" data-name="RSUD Abdul Wahab Sjahranie Samarinda">RSUD Abdul Wahab Sjahranie Samarinda (Kalimantan Timur)</option>
+                          <option value="d2946854-0212-41ba-87c9-56620bc413fe" data-name="RSUD Al-Ihsan">RSUD Al-Ihsan (Jawa Barat)</option>
+                          <option value="0728b098-c8c8-45a5-a649-69427ac31f80" data-name="RSUD Arifin Achmad Pekanbaru">RSUD Arifin Achmad Pekanbaru (Riau)</option>
+                          <option value="995ff0d2-5332-4d86-8518-0ba6ba288b41" data-name="RSUD Bahteramas Kendari">RSUD Bahteramas Kendari (Sulawesi Tenggara)</option>
+                          <option value="8b3330bd-baa1-41dd-88c4-5a247e5e7353" data-name="RSUD Bali Mandara">RSUD Bali Mandara (Bali)</option>
+                          <option value="a56bef9e-f053-4089-b587-e95874482e25" data-name="RSUD Banten">RSUD Banten (Banten)</option>
+                          <option value="b3d6d3db-397c-46a6-bc03-4b3b17eafc7d" data-name="RSUD Banyumas">RSUD Banyumas (Jawa Tengah)</option>
+                          <option value="f0821c3b-997d-4db3-ba3a-09f43988e06f" data-name="RSUD Dr. (H.C.) Ir. Soekarno Bangka">RSUD Dr. (H.C.) Ir. Soekarno Bangka (Kepulauan Bangka Belitung)</option>
+                          <option value="601830c0-3291-40a7-8790-d8be4cec6e07" data-name="RSUD dr. Doris Sylvanus Palangka Raya">RSUD dr. Doris Sylvanus Palangka Raya (Kalimantan Tengah)</option>
+                          <option value="539586dc-c41f-4fb5-8582-0ff98d3148ee" data-name="RSUD Dr. H. Abdul Moeloek Bandar Lampung">RSUD Dr. H. Abdul Moeloek Bandar Lampung (Lampung)</option>
+                          <option value="977e1c35-738e-4cf1-93aa-2f5f36a51015" data-name="RSUD Dr. H. Chasan Boesoirie Ternate">RSUD Dr. H. Chasan Boesoirie Ternate (Maluku Utara)</option>
+                          <option value="df0b6423-daf9-43cc-9f27-dd7809d6682e" data-name="RSUD Dr. H. Soemarno Sosroatmodjo Bulungan">RSUD Dr. H. Soemarno Sosroatmodjo Bulungan (Kalimantan Utara)</option>
+                          <option value="8ed310a0-10fa-40de-b516-968939fa5912" data-name="RSUD Dr. M. Haulussy Ambon">RSUD Dr. M. Haulussy Ambon (Maluku)</option>
+                          <option value="157818e1-29e8-4e4e-ad9d-6aaac01851a9" data-name="RSUD Dr. Moewardi Solo">RSUD Dr. Moewardi Solo (Jawa Tengah)</option>
+                          <option value="901d0228-46df-4ed6-9553-bc0ee0fd4c2b" data-name="RSUD Dr. Pirngadi">RSUD Dr. Pirngadi (Sumatera Utara)</option>
+                          <option value="3874691f-c646-47d6-994e-00b17f35c925" data-name="RSUD Dr. Soedarso Pontianak">RSUD Dr. Soedarso Pontianak (Kalimantan Barat)</option>
+                          <option value="a1a3ba91-2250-4313-afaf-a6d51936f2c3" data-name="RSUD Dr. Soetomo">RSUD Dr. Soetomo (Jawa Timur)</option>
+                          <option value="dbe1d041-661d-4932-a8d6-6cc1a63008cc" data-name="RSUD Dr. Soetomo Surabaya">RSUD Dr. Soetomo Surabaya (Jawa Timur)</option>
+                          <option value="c2eb3dea-8372-4254-bfd1-302476e09696" data-name="RSUD Dr. Zainoel Abidin Banda Aceh">RSUD Dr. Zainoel Abidin Banda Aceh (Aceh)</option>
+                          <option value="3b28a6fc-4806-4fde-892e-055fd3ad4e66" data-name="RSUD Embung Fatimah Batam">RSUD Embung Fatimah Batam (Kepulauan Riau)</option>
+                          <option value="bddcba45-4583-4cd0-8cdd-4ce565dfc531" data-name="RSUD Jayapura">RSUD Jayapura (Papua)</option>
+                          <option value="a18a62b2-f052-4a3c-89e5-a8da69cbbf53" data-name="RSUD Kabupaten Tangerang">RSUD Kabupaten Tangerang (Banten)</option>
+                          <option value="684794b4-c331-4e3d-aa4a-53832677d654" data-name="RSUD Kanujoso Djatiwibowo Balikpapan">RSUD Kanujoso Djatiwibowo Balikpapan (Kalimantan Timur)</option>
+                          <option value="5f4ca142-3872-438a-95fd-68215cd56190" data-name="RSUD Kota Bogor">RSUD Kota Bogor (Jawa Barat)</option>
+                          <option value="3021a69b-55e9-47af-ae37-b27492a93107" data-name="RSUD Labuang Baji">RSUD Labuang Baji (Sulawesi Selatan)</option>
+                          <option value="2c0cd9ca-5ddc-42fe-a97f-c2c9579237bf" data-name="RSUD M. Yunus Bengkulu">RSUD M. Yunus Bengkulu (Bengkulu)</option>
+                          <option value="a9b4d16e-d97d-4939-80e4-c9932e155e65" data-name="RSUD Manokwari">RSUD Manokwari (Papua Barat)</option>
+                          <option value="4cb4829f-6a9e-4987-989a-4a6edb72af90" data-name="RSUD Merauke">RSUD Merauke (Papua Selatan)</option>
+                          <option value="26dac8d8-6859-48fa-99d0-a4ef275b3e3b" data-name="RSUD Nabire">RSUD Nabire (Papua Tengah)</option>
+                          <option value="97f05a62-3023-4c4b-9f61-db1d03ece4ae" data-name="RSUD Prof. Dr. H. Aloei Saboe Gorontalo">RSUD Prof. Dr. H. Aloei Saboe Gorontalo (Gorontalo)</option>
+                          <option value="41be7949-38e3-4ea5-8c96-d163b39d5044" data-name="RSUD Prof. Dr. W. Z. Johannes Kupang">RSUD Prof. Dr. W. Z. Johannes Kupang (Nusa Tenggara Timur)</option>
+                          <option value="07f69fcc-182b-4e34-acf3-ff05b5b4f1e3" data-name="RSUD Provinsi NTB Mataram">RSUD Provinsi NTB Mataram (Nusa Tenggara Barat)</option>
+                          <option value="0f96331d-7ded-4539-883f-99684b683ca7" data-name="RSUD Raden Mattaher Jambi">RSUD Raden Mattaher Jambi (Jambi)</option>
+                          <option value="1d7ba765-cd16-44e6-80fe-a7e6f35457a5" data-name="RSUD Regional Sulawesi Barat Mamuju">RSUD Regional Sulawesi Barat Mamuju (Sulawesi Barat)</option>
+                          <option value="a05a6375-009b-455a-aa23-1f3f6a0063bd" data-name="RSUD Saiful Anwar Malang">RSUD Saiful Anwar Malang (Jawa Timur)</option>
+                          <option value="13a82dab-85d1-442d-bb48-d9b8722c9443" data-name="RSUD Sele Be Solu Sorong">RSUD Sele Be Solu Sorong (Papua Barat Daya)</option>
+                          <option value="138b9704-54c4-4457-b596-2163df872b57" data-name="RSUD Tarakan">RSUD Tarakan (DKI Jakarta)</option>
+                          <option value="0cb8c423-a7af-4a12-a41a-24784061772e" data-name="RSUD Ulin Banjarmasin">RSUD Ulin Banjarmasin (Kalimantan Selatan)</option>
+                          <option value="c3bdf7c0-c06b-4f84-9672-d670291e6d99" data-name="RSUD Undata Palu">RSUD Undata Palu (Sulawesi Tengah)</option>
+                          <option value="4b833110-0812-4162-8548-ff66f2625403" data-name="RSUD Wamena">RSUD Wamena (Papua Pegunungan)</option>
+                          <option value="7a4771ca-8003-41c2-9fe7-8d64c9b7bade" data-name="RSUP Dr. Cipto Mangunkusumo">RSUP Dr. Cipto Mangunkusumo (DKI Jakarta)</option>
+                          <option value="d451f0a5-0ad7-465a-b2bc-cb522604d90d" data-name="RSUP Dr. Hasan Sadikin">RSUP Dr. Hasan Sadikin (Jawa Barat)</option>
+                          <option value="033fb33d-dc52-4c06-ba3c-ded627e206a2" data-name="RSUP Dr. Hasan Sadikin Bandung">RSUP Dr. Hasan Sadikin Bandung (Jawa Barat)</option>
+                          <option value="9457f6f0-7224-45c8-937d-09414dd8edc2" data-name="RSUP Dr. Kariadi Semarang">RSUP Dr. Kariadi Semarang (Jawa Tengah)</option>
+                          <option value="64003399-45c6-4d80-b750-82dab0631fd2" data-name="RSUP Dr. M. Djamil Padang">RSUP Dr. M. Djamil Padang (Sumatera Barat)</option>
+                          <option value="c59cdaf1-65a9-4aa0-a947-09348fb26856" data-name="RSUP Dr. Mohammad Hoesin Palembang">RSUP Dr. Mohammad Hoesin Palembang (Sumatera Selatan)</option>
+                          <option value="5c218926-6a4f-481e-86b9-12281de973d4" data-name="RSUP Dr. Sardjito Yogyakarta">RSUP Dr. Sardjito Yogyakarta (DI Yogyakarta)</option>
+                          <option value="39c89ab2-44ec-4e34-a0f5-e7f919de8f49" data-name="RSUP Dr. Wahidin Sudirohusodo">RSUP Dr. Wahidin Sudirohusodo (Sulawesi Selatan)</option>
+                          <option value="a4f3a287-973a-4698-bcf0-2be724ab27a8" data-name="RSUP Fatmawati">RSUP Fatmawati (DKI Jakarta)</option>
+                          <option value="e5da29a5-7978-402d-9739-addfaf38e4cf" data-name="RSUP H. Adam Malik Medan">RSUP H. Adam Malik Medan (Sumatera Utara)</option>
+                          <option value="643b19ff-18f7-4d9f-9228-c870dd40c8eb" data-name="RSUP Persahabatan">RSUP Persahabatan (DKI Jakarta)</option>
+                          <option value="690a07c4-481c-4f76-8357-1c40f4029e6e" data-name="RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah)">RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah) (Bali)</option>
+                          <option value="bae7b869-46dc-42e2-bbc9-ce25576b72ca" data-name="RSUP Prof. Dr. R. D. Kandou Manado">RSUP Prof. Dr. R. D. Kandou Manado (Sulawesi Utara)</option>
+                          <option value="303c0686-8799-432c-8429-a55ef7d10344" data-name="RSUPN Dr. Cipto Mangunkusumo">RSUPN Dr. Cipto Mangunkusumo (DKI Jakarta)</option>
+                      </select>
+          <input id="createSipFacility" type="text" maxlength="180" placeholder="Nama RS / Klinik" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
         </div>
       </div>
 
@@ -1124,19 +1220,19 @@
 </div>
 
 <!-- MODAL 2: PROSES & PERBARUI TAHAP SIP -->
-<div id="advanceSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true">
-  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+<div id="advanceSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden" role="dialog" aria-modal="true" aria-label="Perbarui Tahap Pengurusan SIP">
+  <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
       <div>
         <h3 id="advanceModalTitle" class="font-black text-sm text-slate-900">Perbarui Tahap Pengurusan SIP</h3>
         <p id="advanceModalSubtitle" class="text-[11px] text-slate-500">Kode &amp; Dokter</p>
       </div>
-      <button type="button" onclick="closeAdvanceSipModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
+      <button type="button" onclick="closeAdvanceSipModal()" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer" aria-label="Tutup">
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>
 
-    <form id="advanceSipForm" onsubmit="submitAdvanceSip(event)" class="p-5 space-y-4 text-xs">
+    <form id="advanceSipForm" onsubmit="submitAdvanceSip(event)" class="p-5 space-y-4 text-xs overflow-y-auto flex-1 min-h-0">
       <input type="hidden" id="advAppId" />
 
       <div>
@@ -1147,6 +1243,8 @@
                       <option value="REKOMENDASI_POGI">3. Surat Rekomendasi POGI</option>
                       <option value="PROSES_DINKES_PTSP">4. Proses Dinkes / PTSP</option>
                       <option value="SIP_TERBIT">5. SIP Resmi Terbit</option>
+                      <option value="REVISI_DITOLAK">Perlu Revisi / Ditolak Dinkes</option>
+                      <option value="DIBATALKAN">Permohonan Dibatalkan</option>
                   </select>
       </div>
 
@@ -1172,15 +1270,21 @@
         </div>
       </div>
 
-      <div id="advIssuedFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 hidden">
-        <div>
-          <label class="block font-bold text-emerald-900 mb-1">Nomor SIP Resmi Terbit <span class="text-rose-600">*</span></label>
-          <input id="advIssuedSipNumber" type="text" placeholder="Contoh: 503/SIP.SpOG/2026/001" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+      <div id="advIssuedFields" class="space-y-3 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="advIssuedSipNumber" class="block font-bold text-emerald-900 mb-1">Nomor SIP Resmi Terbit <span class="text-rose-600">*</span></label>
+            <input id="advIssuedSipNumber" type="text" placeholder="Contoh: 503/SIP.SpOG/2026/001" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          </div>
+          <div>
+            <label for="advIssuedSipExpiry" class="block font-bold text-emerald-900 mb-1">Berlaku Sampai Tanggal <span class="text-rose-600">*</span></label>
+            <input id="advIssuedSipExpiry" type="date" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          </div>
         </div>
-        <div>
-          <label class="block font-bold text-emerald-900 mb-1">Berlaku Sampai Tanggal <span class="text-rose-600">*</span></label>
-          <input id="advIssuedSipExpiry" type="date" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
-        </div>
+        <label id="advRolloverWrap" class="flex items-center gap-2 cursor-pointer text-[11px] text-emerald-950 font-semibold">
+          <input id="advStartNewCycle" type="checkbox" checked class="rounded border-emerald-300 text-[#16b3ac] focus:ring-[#16b3ac]" />
+          <span>Otomatis buka siklus 5 tahun SKP baru (reset target Tahun ke-1) saat Perpanjangan SIP terbit</span>
+        </label>
       </div>
 
       <div>
@@ -1199,7 +1303,7 @@
 <script>
 const SIP_APPS = [];
 const PRIORITY_DOCS = [];
-const STAGE_META = {"PENGAJUAN":{"step":1,"label":"1. Pengajuan SIP","short":"Pengajuan","desc":"Permohonan baru \/ perpanjangan \/ mutasi diterima portal.","badge":"bg-slate-100 text-slate-700 border-slate-200"},"CEK_SKP_BERKAS":{"step":2,"label":"2. Cek Kecukupan SKP \u0026 Berkas","short":"Cek SKP \u0026 Berkas","desc":"Verifikasi 160 SKP (KMK 1111\/2026), STR aktif, \u0026 bukti fisik.","badge":"bg-amber-50 text-amber-800 border-amber-200"},"REKOMENDASI_POGI":{"step":3,"label":"3. Surat Rekomendasi POGI","short":"Rekomendasi POGI","desc":"Penerbitan surat rekomendasi resmi oleh POGI Cabang \/ Pusat.","badge":"bg-sky-50 text-sky-700 border-sky-200"},"PROSES_DINKES_PTSP":{"step":4,"label":"4. Proses Dinkes \/ PTSP","short":"Dinkes \/ PTSP","desc":"Pengajuan aktif di Dinas Kesehatan \/ Mal Pelayanan Publik.","badge":"bg-indigo-50 text-indigo-700 border-indigo-200"},"SIP_TERBIT":{"step":5,"label":"5. SIP Resmi Terbit","short":"SIP Terbit","desc":"Nomor \u0026 masa berlaku SIP baru tersinkron ke profil dokter.","badge":"bg-emerald-50 text-[#16b3ac] border-emerald-200"}};
+const STAGE_META = {"PENGAJUAN":{"step":1,"label":"1. Pengajuan SIP","short":"Pengajuan","desc":"Permohonan baru \/ perpanjangan \/ mutasi diterima portal.","badge":"bg-slate-100 text-slate-700 border-slate-200"},"CEK_SKP_BERKAS":{"step":2,"label":"2. Cek Kecukupan SKP \u0026 Berkas","short":"Cek SKP \u0026 Berkas","desc":"Verifikasi 160 SKP (KMK 1111\/2026), STR aktif, \u0026 bukti fisik.","badge":"bg-amber-50 text-amber-800 border-amber-200"},"REKOMENDASI_POGI":{"step":3,"label":"3. Surat Rekomendasi POGI","short":"Rekomendasi POGI","desc":"Penerbitan surat rekomendasi resmi oleh POGI Cabang \/ Pusat.","badge":"bg-sky-50 text-sky-700 border-sky-200"},"PROSES_DINKES_PTSP":{"step":4,"label":"4. Proses Dinkes \/ PTSP","short":"Dinkes \/ PTSP","desc":"Pengajuan aktif di Dinas Kesehatan \/ Mal Pelayanan Publik.","badge":"bg-indigo-50 text-indigo-700 border-indigo-200"},"SIP_TERBIT":{"step":5,"label":"5. SIP Resmi Terbit","short":"SIP Terbit","desc":"Nomor \u0026 masa berlaku SIP baru tersinkron ke profil dokter.","badge":"bg-emerald-50 text-[#16b3ac] border-emerald-200"},"REVISI_DITOLAK":{"step":0,"label":"Perlu Revisi \/ Ditolak Dinkes","short":"Perlu Revisi","desc":"Berkas dikembalikan oleh POGI atau Dinkes\/PTSP untuk perbaikan.","badge":"bg-rose-50 text-rose-700 border-rose-200"},"DIBATALKAN":{"step":0,"label":"Permohonan Dibatalkan","short":"Dibatalkan","desc":"Permohonan pengurusan SIP dibatalkan dan ditutup.","badge":"bg-slate-100 text-slate-500 border-slate-200"}};
 const CAN_MANAGE_SIP = true;
 const CAN_CREATE_SIP = true;
 
@@ -1309,7 +1413,7 @@ function renderSipTable() {
         </td>
         <td class="py-3.5 px-4">
           <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${meta.badge}">
-            Tahap ${meta.step}/5: ${escapeHtml(meta.short)}
+            ${meta.step > 0 ? `Tahap ${meta.step}/5: ` : ''}${escapeHtml(meta.short)}
           </span>
           <div class="text-[10px] text-slate-400 mt-1 max-w-[220px] truncate" title="${escapeHtml(a.notes || '')}">${escapeHtml(a.notes || '-')}</div>
         </td>
@@ -1373,6 +1477,8 @@ function renderPriorityTable() {
 function openCreateSipModal(preselectDoctorId = '') {
   const modal = document.getElementById('createSipModal');
   const select = document.getElementById('createSipDoctorId');
+  const instSelect = document.getElementById('createSipInstitutionId');
+  if (instSelect) instSelect.value = '';
   if (preselectDoctorId) {
     select.value = preselectDoctorId;
   }
@@ -1401,6 +1507,17 @@ function onCreateDoctorChange() {
   hint.textContent = `Status SKP saat ini: ${status} (${Number(skp).toFixed(1)} dari 160 SKP KMK 1111/2026).`;
 }
 
+function onCreateInstitutionSelectChange() {
+  const instSelect = document.getElementById('createSipInstitutionId');
+  const facInput = document.getElementById('createSipFacility');
+  if (!instSelect || !facInput) return;
+  const opt = instSelect.options[instSelect.selectedIndex];
+  const instName = opt ? (opt.getAttribute('data-name') || '') : '';
+  if (instName) {
+    facInput.value = instName;
+  }
+}
+
 async function submitCreateSip(e) {
   e.preventDefault();
   const btn = document.getElementById('createSipSubmitBtn');
@@ -1416,6 +1533,7 @@ async function submitCreateSip(e) {
       body: JSON.stringify({
         doctor_id: document.getElementById('createSipDoctorId').value,
         application_type: document.getElementById('createSipType').value,
+        institution_id: document.getElementById('createSipInstitutionId')?.value || null,
         facility_name: document.getElementById('createSipFacility').value,
         notes: document.getElementById('createSipNotes').value,
       }),
@@ -1448,6 +1566,10 @@ function openAdvanceSipModal(appId) {
   document.getElementById('advIssuedSipNumber').value = app.issued_sip_number || app.current_sip_number || '';
   document.getElementById('advIssuedSipExpiry').value = app.issued_sip_expiry_date || '';
   document.getElementById('advNotes').value = app.notes || '';
+  const rolloverWrap = document.getElementById('advRolloverWrap');
+  const rolloverChk = document.getElementById('advStartNewCycle');
+  if (rolloverWrap) rolloverWrap.classList.toggle('hidden', app.application_type !== 'PERPANJANGAN');
+  if (rolloverChk) rolloverChk.checked = app.application_type === 'PERPANJANGAN';
   toggleStageFields();
   document.getElementById('advanceSipModal').classList.remove('hidden');
 }
@@ -1485,6 +1607,7 @@ async function submitAdvanceSip(e) {
         dinkes_submission_number: document.getElementById('advDinkesNumber').value,
         issued_sip_number: stage === 'SIP_TERBIT' ? document.getElementById('advIssuedSipNumber').value : null,
         issued_sip_expiry_date: stage === 'SIP_TERBIT' ? document.getElementById('advIssuedSipExpiry').value : null,
+        start_new_cycle: document.getElementById('advStartNewCycle')?.checked ?? true,
         notes: document.getElementById('advNotes').value,
       }),
     });

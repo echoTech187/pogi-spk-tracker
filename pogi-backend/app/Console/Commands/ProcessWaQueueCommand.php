@@ -33,28 +33,47 @@ class ProcessWaQueueCommand extends Command
             $jitterMs = max(1500, min(3000, (int) ($item->jitter_ms ?: rand(1500, 3000))));
             usleep($jitterMs * 1000);
 
-            $status = 'SENT';
+            $status = 'PENDING_MANUAL_WA';
+            $failureReason = 'Gateway WhatsApp API belum dikonfigurasi — gunakan pengiriman wa.me manual.';
+
             if (!empty($gatewayUrl)) {
                 try {
                     $resp = Http::withToken((string) $gatewayToken)
                         ->timeout(10)
                         ->post($gatewayUrl, [
-                            'to' => $item->phone_number,
+                            'to' => $item->recipient_phone,
                             'message' => $item->message_body,
                         ]);
-                    $status = $resp->successful() ? 'SENT' : 'FAILED';
+                    if ($resp->successful()) {
+                        $status = 'SENT';
+                        $failureReason = null;
+                    } else {
+                        $status = 'FAILED';
+                        $failureReason = 'Gateway HTTP ' . $resp->status();
+                    }
                 } catch (\Throwable $e) {
                     $status = 'FAILED';
+                    $failureReason = 'Gateway timeout / koneksi gagal';
                 }
             }
 
+            $now = Carbon::now('Asia/Jakarta');
             DB::table('wa_message_queue')
                 ->where('id', $item->id)
                 ->update([
                     'status' => $status,
-                    'sent_at' => Carbon::now('Asia/Jakarta'),
-                    'updated_at' => Carbon::now('Asia/Jakarta'),
+                    'retry_count' => $status === 'FAILED' ? ((int) $item->retry_count + 1) : (int) $item->retry_count,
+                    'sent_at' => $status === 'SENT' ? $now : null,
+                    'failure_reason' => $failureReason,
                 ]);
+
+            if (!empty($item->campaign_id)) {
+                if ($status === 'SENT') {
+                    DB::table('wa_blast_campaigns')->where('id', $item->campaign_id)->increment('successful_sends');
+                } elseif ($status === 'FAILED') {
+                    DB::table('wa_blast_campaigns')->where('id', $item->campaign_id)->increment('failed_sends');
+                }
+            }
 
             $sentCount++;
         }

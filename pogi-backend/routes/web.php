@@ -37,9 +37,13 @@ Route::post('/consent-akses/{token}/verify', [DoctorPortalController::class, 've
 Route::post('/consent-akses/{token}/sign', [DoctorPortalController::class, 'signInviteConsent'])->middleware('throttle:15,1')->name('consent.invite.sign');
 Route::post('/consent-akses/{token}/credentials', [DoctorPortalController::class, 'completeInviteCredentials'])->middleware('throttle:15,1')->name('consent.invite.credentials');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
-Route::post('/switch-role', [AuthController::class, 'switchRole'])->middleware(['auth', 'role:SUPER_ADMIN'])->name('switch-role');
+Route::post('/switch-role', [AuthController::class, 'switchRole'])->middleware(['auth', 'active', 'role:SUPER_ADMIN'])->name('switch-role');
 
-Route::get('/', function () {
+Route::get('/', function (\Illuminate\Http\Request $request) {
+    $user = $request->user();
+    if ($user && $user->isDoctor()) {
+        return redirect()->route('doctor.portal.overview');
+    }
     return redirect()->route('dashboard');
 });
 
@@ -66,9 +70,11 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // 2.2 Sesi Kemenkes Tracker (Auto-Log Aktivitas Kinerja Admin ke DB)
     Route::post('/kemenkes/track-access', [KemenkesController::class, 'trackAccess'])
-        ->name('kemenkes.track');
+        ->name('kemenkes.track')
+        ->middleware('perm:header.portal_kemenkes');
     Route::get('/kemenkes/launch', [KemenkesController::class, 'launchAndTrack'])
-        ->name('kemenkes.launch');
+        ->name('kemenkes.launch')
+        ->middleware('perm:header.portal_kemenkes');
 
     // 2.3 Direktori Dokter (Dengan Isolasi Cabang Otomatis untuk ADMIN_CABANG)
     Route::get('/global-search', [DoctorController::class, 'globalSearch'])
@@ -157,6 +163,12 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/sip/applications/{id}/stage', [SipController::class, 'advanceStage'])
         ->name('sip.advance-stage')
         ->middleware('perm:btn.sip.advance');
+    Route::post('/doctors/{id}/sips', [DoctorController::class, 'upsertPracticeSip'])
+        ->name('doctors.sips.store')
+        ->middleware('perm:btn.sip.create|btn.doctor_detail.upload_doc');
+    Route::delete('/doctors/{id}/sips/{sipId}', [DoctorController::class, 'deletePracticeSip'])
+        ->name('doctors.sips.destroy')
+        ->middleware('perm:btn.sip.create|btn.doctor_detail.upload_doc');
 
     Route::get('/provinces', [ProvinceController::class, 'index'])
         ->name('provinces')

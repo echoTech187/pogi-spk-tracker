@@ -32,7 +32,7 @@ window.PogiConsentPdf = {
       if (typeof showToast === 'function') {
         showToast('Library PDF sedang dimuat, silakan coba beberapa detik lagi.', 'warning');
       } else {
-        alert('Library PDF belum siap. Silakan muat ulang halaman.');
+        console.warn('Library PDF belum siap. Silakan muat ulang halaman.');
       }
       return null;
     }

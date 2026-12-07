@@ -283,6 +283,24 @@
       </div>
     </div>
   </div>
+
+  <!-- Global Loading Overlay saat Mutasi Matriks RBAC berlangsung -->
+  <div id="rbacLoadingOverlay" class="fixed inset-0 z-[10050] bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4" role="status" aria-live="polite" aria-busy="true">
+    <div class="bg-white/95 border border-slate-200/90 rounded-3xl max-w-sm w-full p-6 shadow-2xl flex flex-col items-center text-center gap-3.5">
+      <div class="relative w-14 h-14 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full border-4 border-teal-100"></div>
+        <div class="w-14 h-14 rounded-full border-4 border-[#16b3ac] border-t-transparent motion-safe:animate-spin"></div>
+        <span class="material-symbols-outlined text-[#0f8b85] text-xl absolute">admin_panel_settings</span>
+      </div>
+      <div class="space-y-1">
+        <h3 id="rbacLoadingTitle" class="font-black text-slate-900 text-sm">Memproses Matriks RBAC...</h3>
+        <p id="rbacLoadingSubtitle" class="text-[11px] text-slate-500 leading-relaxed">Menyimpan perubahan dan menyinkronkan keamanan endpoint. Mohon tunggu sebentar...</p>
+      </div>
+      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+        <div class="h-full w-2/3 bg-gradient-to-r from-[#16b3ac] to-emerald-400 rounded-full motion-safe:animate-pulse"></div>
+      </div>
+    </div>
+  </div>
 @endsection
 
 @section('scripts')
@@ -296,6 +314,30 @@
 
   let RBAC_PENDING = {}; // { [roleCode]: { [permKey]: bool } }
   let RBAC_COPY_TARGET_ROLE = null;
+  let RBAC_BUSY = false;
+
+  function setRbacLoading(active, title = 'Memproses Matriks RBAC...', subtitle = 'Menyimpan perubahan dan menyinkronkan keamanan endpoint. Mohon tunggu sebentar...') {
+    RBAC_BUSY = Boolean(active);
+    const overlay = document.getElementById('rbacLoadingOverlay');
+    const titleEl = document.getElementById('rbacLoadingTitle');
+    const subEl = document.getElementById('rbacLoadingSubtitle');
+    if (titleEl && title) titleEl.textContent = title;
+    if (subEl && subtitle) subEl.textContent = subtitle;
+    if (overlay) {
+      overlay.classList.toggle('hidden', !RBAC_BUSY);
+      overlay.setAttribute('aria-busy', RBAC_BUSY ? 'true' : 'false');
+    }
+    const barSaveBtn = document.querySelector('#rbacUnsavedBar button[onclick="saveRbacMatrixChanges()"]');
+    const topSaveBtn = document.getElementById('topSaveRbacBtn');
+    const roleBtn = document.getElementById('rbacRoleSubmitBtn');
+    const permBtn = document.getElementById('rbacPermSubmitBtn');
+    [barSaveBtn, roleBtn, permBtn].forEach(el => {
+      if (el) el.disabled = RBAC_BUSY;
+    });
+    if (topSaveBtn && RBAC_BUSY) {
+      topSaveBtn.disabled = true;
+    }
+  }
 
   const ROLE_COLOR_CLASSES = {
     purple: { badge: 'bg-purple-50 text-purple-700 border-purple-200', bar: 'bg-purple-600' },
@@ -693,6 +735,7 @@
   }
 
   async function saveRbacMatrixChanges() {
+    if (RBAC_BUSY) return;
     const payloadChanges = {};
     Object.keys(RBAC_PENDING).forEach(rc => {
       Object.keys(RBAC_PENDING[rc] || {}).forEach(pk => {
@@ -705,8 +748,7 @@
 
     if (Object.keys(payloadChanges).length === 0) return;
 
-    const btn = document.getElementById('topSaveRbacBtn');
-    if (btn) btn.disabled = true;
+    setRbacLoading(true, 'Menyimpan Perubahan Matriks...', 'Memperbarui aturan hak akses di database dan cache sistem.');
 
     try {
       const res = await fetch('/rbac/matrix', {
@@ -733,11 +775,13 @@
     } catch (e) {
       if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan saat menyimpan.', 'error');
     } finally {
+      setRbacLoading(false);
       syncUnsavedUi();
     }
   }
 
   async function applyRolePresetAction(roleCode, preset, sourceRole = null) {
+    if (RBAC_BUSY) return;
     const labelMap = {
       VIEW_ONLY: 'Mode Hanya-Lihat (View-Only)',
       OPERATIONAL: 'Mode Operasional',
@@ -755,6 +799,12 @@
       if (!ok) return;
     }
 
+    setRbacLoading(
+      true,
+      `Menerapkan ${labelMap[preset] || preset}...`,
+      `Memperbarui izin peran ${roleCode} dan menyegarkan matriks akses.`
+    );
+
     try {
       const res = await fetch('/rbac/preset', {
         method: 'POST',
@@ -768,12 +818,16 @@
         RBAC_STATE.matrix = data.data.matrix;
         delete RBAC_PENDING[roleCode];
         renderRbacMatrix();
+        syncUnsavedUi();
         if (typeof showToast === 'function') showToast(data.message || 'Preset berhasil diterapkan.', 'success');
       } else {
         if (typeof showToast === 'function') showToast(data.message || 'Gagal menerapkan preset.', 'error');
       }
     } catch (e) {
       if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    } finally {
+      setRbacLoading(false);
+      syncUnsavedUi();
     }
   }
 
@@ -801,6 +855,7 @@
   }
 
   async function confirmResetAllRbac() {
+    if (RBAC_BUSY) return;
     const ok = await window.pogiConfirm({
       title: 'Reset Seluruh Matriks RBAC?',
       message: 'Seluruh Matriks RBAC untuk semua peran sistem akan dikembalikan ke standar resmi POGI. Perubahan manual sebelumnya akan ditimpa.',
@@ -811,6 +866,7 @@
     if (!ok) {
       return;
     }
+    setRbacLoading(true, 'Mereset Matriks RBAC...', 'Mengembalikan hak akses seluruh peran sistem ke standar resmi POGI.');
     try {
       const res = await fetch('/rbac/reset', {
         method: 'POST',
@@ -824,12 +880,16 @@
         RBAC_STATE.matrix = data.data.matrix;
         RBAC_PENDING = {};
         renderRbacMatrix();
+        syncUnsavedUi();
         if (typeof showToast === 'function') showToast(data.message || 'RBAC di-reset ke default.', 'success');
       } else {
         if (typeof showToast === 'function') showToast(data.message || 'Gagal mereset RBAC.', 'error');
       }
     } catch (e) {
       if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    } finally {
+      setRbacLoading(false);
+      syncUnsavedUi();
     }
   }
 
@@ -868,6 +928,7 @@
 
   async function submitRbacRoleForm(e) {
     e.preventDefault();
+    if (RBAC_BUSY) return;
     const mode = document.getElementById('rbacRoleEditMode').value;
     const code = document.getElementById('rbacRoleCode').value.trim().toUpperCase();
     const payload = {
@@ -879,6 +940,7 @@
     };
     const url = mode === 'edit' ? `/rbac/roles/${encodeURIComponent(code)}/update` : '/rbac/roles';
 
+    setRbacLoading(true, mode === 'edit' ? 'Memperbarui Peran...' : 'Menambahkan Peran Kustom...', 'Menyimpan konfigurasi peran dan daftar wewenangnya.');
     try {
       const res = await fetch(url, {
         method: 'POST',
@@ -899,10 +961,13 @@
       }
     } catch (err) {
       if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    } finally {
+      setRbacLoading(false);
     }
   }
 
   async function deleteCustomRbacRole(code, name) {
+    if (RBAC_BUSY) return;
     const ok = await window.pogiConfirm({
       title: `Hapus Peran "${name}"?`,
       message: `Peran kustom "${name}" (${code}) akan dihapus permanen. Pastikan tidak ada pengguna aktif pada peran ini.`,
@@ -911,6 +976,7 @@
       danger: true,
     });
     if (!ok) return;
+    setRbacLoading(true, 'Menghapus Peran Kustom...', `Menghapus peran ${code} dari matriks hak akses.`);
     try {
       const res = await fetch(`/rbac/roles/${encodeURIComponent(code)}`, {
         method: 'DELETE',
@@ -924,12 +990,16 @@
         delete RBAC_PENDING[code];
         populateRbacFilterOptions();
         renderRbacMatrix();
+        syncUnsavedUi();
         if (typeof showToast === 'function') showToast(data.message, 'success');
       } else {
         if (typeof showToast === 'function') showToast(data.message || 'Gagal menghapus peran.', 'error');
       }
     } catch (err) {
       if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    } finally {
+      setRbacLoading(false);
+      syncUnsavedUi();
     }
   }
 
@@ -999,6 +1069,7 @@
 
   async function submitRbacPermissionForm(e) {
     e.preventDefault();
+    if (RBAC_BUSY) return;
     const id = document.getElementById('rbacPermId').value;
     const initialRoles = Array.from(document.querySelectorAll('.rbac-init-role:checked')).map(el => el.value);
     const payload = {
@@ -1013,6 +1084,7 @@
     };
 
     const url = id ? `/rbac/permissions/${encodeURIComponent(id)}/update` : '/rbac/permissions';
+    setRbacLoading(true, id ? 'Memperbarui Aturan UI...' : 'Menambahkan Aturan UI...', 'Menyimpan definisi izin dan selector UI ke katalog RBAC.');
     try {
       const res = await fetch(url, {
         method: 'POST',
@@ -1033,10 +1105,13 @@
       }
     } catch (err) {
       if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    } finally {
+      setRbacLoading(false);
     }
   }
 
   async function deleteCustomRbacPermission(id, label) {
+    if (RBAC_BUSY) return;
     const ok = await window.pogiConfirm({
       title: 'Hapus Aturan RBAC Kustom?',
       message: `Aturan kustom "${label}" akan dihapus permanen dari katalog RBAC.`,
@@ -1045,6 +1120,7 @@
       danger: true,
     });
     if (!ok) return;
+    setRbacLoading(true, 'Menghapus Aturan Kustom...', 'Menghapus aturan akses dari katalog dan matriks RBAC.');
     try {
       const res = await fetch(`/rbac/permissions/${encodeURIComponent(id)}`, {
         method: 'DELETE',
@@ -1063,6 +1139,8 @@
       }
     } catch (err) {
       if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+    } finally {
+      setRbacLoading(false);
     }
   }
 

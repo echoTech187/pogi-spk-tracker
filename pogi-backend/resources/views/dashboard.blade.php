@@ -17,12 +17,14 @@
               </p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto relative z-10">
+          @rbac('header.portal_kemenkes')
+          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto relative z-10" data-rbac="header.portal_kemenkes">
             <button type="button" onclick="launchKemenkesPortal()" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5 border border-white/30 cursor-pointer" title="Otomatis catat jam kerja/sesi Kemenkes ke log kinerja admin">
               <span class="material-symbols-outlined text-base">open_in_new</span>
               <span>Akses Portal Kemenkes</span>
             </button>
           </div>
+          @endrbac
         </div>
 
         @php

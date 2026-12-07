@@ -26,13 +26,15 @@ class DashboardController extends Controller
         $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
         $picUserId = null;
         if ($roleStr === 'ADMIN_CABANG') {
-            $branchId = $user->branch_id;
+            $branchId = $user->branch_id ?: '__unassigned_branch__';
         } elseif ($roleStr === 'ADMIN_POGI') {
             $picUserId = $user->id;
-        } elseif ($request->filled('branch')) {
-            $branchId = (string) $request->query('branch');
-        } elseif ($request->filled('scope') && $request->query('scope') !== 'all') {
-            $branchId = (string) $request->query('scope');
+        } elseif (\App\Support\Rbac::can('btn.dashboard.switch_scope', $user)) {
+            if ($request->filled('branch')) {
+                $branchId = (string) $request->query('branch');
+            } elseif ($request->filled('scope') && $request->query('scope') !== 'all') {
+                $branchId = (string) $request->query('scope');
+            }
         }
 
         $summary = $this->getDashboardSummaryUseCase->execute($branchId, $picUserId);
@@ -96,13 +98,24 @@ class DashboardController extends Controller
         $user = $request->user();
         $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
 
+        if ($roleStr === 'ADMIN_CABANG') {
+            $userBranchProvId = $user?->branch_id
+                ? DB::table('pogi_branches')->where('id', $user->branch_id)->value('province_id')
+                : null;
+            if (empty($userBranchProvId) || (string) $userBranchProvId !== (string) $matchedProvince->id) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak untuk wilayah di luar cabang Anda.'], 403);
+            }
+        }
+
         $branchRow = DB::table('pogi_branches')
             ->where('province_id', $matchedProvince->id)
+            ->when($roleStr === 'ADMIN_CABANG', fn($q) => $q->where('id', $user->branch_id))
             ->orderBy('branch_name')
             ->first(['id', 'branch_name', 'branch_code']);
 
         $institutionsQuery = DB::table('institutions')
             ->where('province_id', $matchedProvince->id)
+            ->when($roleStr === 'ADMIN_CABANG', fn($q) => $q->where('branch_id', $user->branch_id))
             ->orderBy('name');
         $institutions = $institutionsQuery->get([
             'id', 'name', 'code', 'institution_type', 'hospital_class', 'city', 'address', 'branch_id'
@@ -120,7 +133,11 @@ class DashboardController extends Controller
         if ($roleStr === 'ADMIN_POGI') {
             $doctorsQuery->where('d.assigned_pic_id', $user->id);
         } elseif ($roleStr === 'ADMIN_CABANG') {
-            $doctorsQuery->where('d.branch_id', $user->branch_id);
+            if (empty($user->branch_id)) {
+                $doctorsQuery->whereRaw('1 = 0');
+            } else {
+                $doctorsQuery->where('d.branch_id', $user->branch_id);
+            }
         }
 
         $doctors = $doctorsQuery->orderBy('d.full_name')->get([
@@ -164,9 +181,8 @@ class DashboardController extends Controller
             $pen = (float) $d->pengabdian_credits;
             $tot = (float) $d->total_credits;
             $target = max(1.0, (float) $d->target_total_credits);
-            $isComp = $reg->isDoctorCompositionComplete($pel, $pem, $pen)
-                || strtoupper((string) $d->status) === 'COMPLETE'
-                || (bool) $d->is_completed;
+            $isComp = \App\Domain\Services\SkpEvaluator::isCompositionComplete($pel, $pem, $pen, 0.0, $reg)
+                && strtoupper((string) $d->status) === 'COMPLETE';
             $pendingCnt = (int) ($pendingCounts[$d->id] ?? 0);
 
             $rawPhone = trim((string) ($d->whatsapp_number ?? ''));
@@ -319,24 +335,40 @@ class DashboardController extends Controller
         $messageTemplate = $validated['message'];
         $channels = $validated['channels'] ?? ['whatsapp'];
 
+        if (empty($doctorId) && !\App\Support\Rbac::can(['btn.dashboard.follow_up', 'btn.doctors.wa_blast'], $user)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak: Peran Anda hanya diizinkan mengirim pengingat per dokter.',
+            ], 403);
+        }
+
         // Query dokter target dari basis data MySQL live
         $query = DB::table('doctors')
             ->leftJoin('pogi_branches', 'doctors.branch_id', '=', 'pogi_branches.id')
             ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
             ->whereNull('doctors.deleted_at');
 
-        // Admin POGI hanya mengirim blast ke dokter binaan PIC-nya sendiri
+        // Admin POGI hanya mengirim blast ke dokter binaan PIC-nya sendiri; Admin Cabang terbatas cabangnya
         $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
         if ($roleStr === 'ADMIN_POGI') {
             $query->where('doctors.assigned_pic_id', $user->id);
+        } elseif ($roleStr === 'ADMIN_CABANG') {
+            if (empty($user->branch_id)) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->where('doctors.branch_id', $user->branch_id);
+            }
         }
 
         $targetLabel = 'Semua Dokter Incomplete';
 
         if ($doctorId) {
             $query->where('doctors.id', $doctorId);
-            $docName = DB::table('doctors')->where('id', $doctorId)->value('full_name');
-            $targetLabel = $docName ?: 'Dokter Terpilih';
+            $scopedDoc = (clone $query)->select('doctors.full_name')->first();
+            if (!$scopedDoc) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak atau dokter tidak ditemukan dalam cakupan Anda.'], 403);
+            }
+            $targetLabel = $scopedDoc->full_name ?: 'Dokter Terpilih';
         } else {
             $query->where('doctors.status', '!=', 'COMPLETE');
             if ($target === 'lowest_5') {

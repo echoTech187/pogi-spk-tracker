@@ -418,16 +418,17 @@ function showToast(message, type = 'success') {
   if (!container) {
     container = document.createElement('div');
     container.id = 'toastContainer';
-    container.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0';
+    container.className = 'fixed bottom-5 right-5 z-[10060] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0';
     document.body.appendChild(container);
   }
 
   const toast = document.createElement('div');
-  const icon = type === 'success' ? 'check_circle' : type === 'warning' ? 'warning' : 'info';
-  const bg = type === 'success' ? 'bg-[#16b3ac] text-white' : type === 'warning' ? 'bg-amber-600 text-white' : 'bg-slate-900 text-white';
+  const icon = type === 'success' ? 'check_circle' : type === 'error' ? 'error' : type === 'warning' ? 'warning' : 'info';
+  const bg = type === 'success' ? 'bg-[#16b3ac] text-white' : type === 'error' ? 'bg-rose-600 text-white' : type === 'warning' ? 'bg-amber-600 text-white' : 'bg-slate-900 text-white';
+  const isAlert = type === 'error' || type === 'warning';
 
-  toast.setAttribute('role', type === 'warning' ? 'alert' : 'status');
-  toast.setAttribute('aria-live', type === 'warning' ? 'assertive' : 'polite');
+  toast.setAttribute('role', isAlert ? 'alert' : 'status');
+  toast.setAttribute('aria-live', isAlert ? 'assertive' : 'polite');
   toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl ${bg} text-xs font-semibold transition-[opacity,transform] duration-300 transform translate-y-4 opacity-0`;
   toast.innerHTML = `
     <span class="material-symbols-outlined text-base shrink-0" aria-hidden="true">${icon}</span>
@@ -575,7 +576,21 @@ async function performLogout() {
       sessionStorage.clear();
     } catch (e) { }
 
-    window.location.href = '/logout';
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    if (csrfToken) {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/logout';
+      const tokenInput = document.createElement('input');
+      tokenInput.type = 'hidden';
+      tokenInput.name = '_token';
+      tokenInput.value = csrfToken;
+      form.appendChild(tokenInput);
+      document.body.appendChild(form);
+      form.submit();
+    } else {
+      window.location.href = '/logout';
+    }
   }
 }
 

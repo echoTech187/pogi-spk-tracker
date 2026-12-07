@@ -377,8 +377,6 @@
       </div>
     </div>
   </div>
-    </div>
-  </div>
 
 
   <!-- jsPDF & AutoTable for Client-Side Dynamic PDF Generation -->

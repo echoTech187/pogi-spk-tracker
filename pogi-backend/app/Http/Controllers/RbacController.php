@@ -72,7 +72,7 @@ class RbacController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menyimpan perubahan matriks RBAC: ' . $e->getMessage(),
+                'message' => 'Gagal menyimpan perubahan matriks RBAC. Silakan coba lagi.',
             ], 500);
         }
     }

@@ -669,7 +669,6 @@
         </div>
       </div>
     </div>
-    </div>
     @endif
 
   </div>
@@ -888,14 +887,7 @@
         <div class="space-y-1.5 text-xs">
           <label class="block font-bold text-slate-700">Pilih PIC Admin Baru</label>
           <select id="modalChangePicSelect" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
-            @php
-              $adminPogiList = \Illuminate\Support\Facades\DB::table('users')
-                ->where('role', 'ADMIN_POGI')
-                ->where('is_active', true)
-                ->orderBy('full_name')
-                ->get();
-            @endphp
-            @foreach($adminPogiList as $adm)
+            @foreach(($adminPogiList ?? []) as $adm)
               <option value="{{ $adm->id }}">{{ $adm->full_name }} (ADMIN_POGI)</option>
             @endforeach
           </select>

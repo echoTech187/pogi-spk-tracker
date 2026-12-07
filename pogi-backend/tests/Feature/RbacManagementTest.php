@@ -162,4 +162,35 @@ class RbacManagementTest extends TestCase
         $this->actingAs($superAdmin)->postJson('/rbac/reset')->assertStatus(200);
         $this->assertFalse(app(RbacService::class)->can($adminCabang, 'btn.sip.create'));
     }
+
+    public function test_rbac_preset_and_reset_use_batched_queries_and_render_loading_overlay(): void
+    {
+        $superAdmin = $this->makeUser('SUPER_ADMIN');
+        $rbacService = app(RbacService::class);
+        $rbacService->getMatrix(); // warm bootstrap
+
+        $this->actingAs($superAdmin)->get('/rbac')
+            ->assertStatus(200)
+            ->assertSee('id="rbacLoadingOverlay"', false)
+            ->assertSee('setRbacLoading(', false);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->actingAs($superAdmin)->postJson('/rbac/preset', [
+            'role_code' => 'ADMIN_CABANG',
+            'preset' => 'VIEW_ONLY',
+        ])->assertStatus(200);
+        $presetQueries = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        $this->assertLessThanOrEqual(20, $presetQueries, "Expected batched VIEW_ONLY preset query count <= 20, got {$presetQueries}");
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->actingAs($superAdmin)->postJson('/rbac/reset')->assertStatus(200);
+        $resetQueries = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        $this->assertLessThanOrEqual(20, $resetQueries, "Expected batched reset query count <= 20, got {$resetQueries}");
+    }
 }

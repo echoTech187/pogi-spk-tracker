@@ -95,7 +95,6 @@
             <span>WA Massal</span>
           </button>
         @endif
-        </div>
       </div>
     </div>
 
@@ -311,9 +310,6 @@
             <button type="button" onclick="applyDoctorFilters()" aria-label="Muat ulang daftar anggota" title="Muat Ulang Daftar" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-600 flex items-center justify-center transition cursor-pointer">
               <span class="material-symbols-outlined text-base">refresh</span>
             </button>
-            <button type="button" onclick="document.getElementById('searchDoctorInput')?.focus()" aria-label="Fokus pencarian anggota" title="Cari Anggota" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-600 flex items-center justify-center transition cursor-pointer">
-              <span class="material-symbols-outlined text-base">search</span>
-            </button>
           </div>
         </div>
 
@@ -374,8 +370,8 @@
                 <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                   <div class="ws-subcard flex items-center gap-2 px-2.5 sm:px-3 py-1.5 shrink-0">
                     <div>
-                      <div class="text-[10px] font-semibold text-slate-500 leading-none">Capaian SKP</div>
-                      <div id="wsGaugeCredits" class="text-xs font-extrabold font-mono text-slate-900 mt-0.5 tabular-nums">0 / 160 SKP</div>
+                      <div id="wsGaugeLabel" class="text-[10px] font-semibold text-slate-500 leading-none">Target Thn Berjalan</div>
+                      <div id="wsGaugeCredits" class="text-xs font-extrabold font-mono text-slate-900 mt-0.5 tabular-nums">0 / 32 SKP</div>
                     </div>
                     <div id="wsGaugePctBadge" class="px-2 py-0.5 rounded-lg font-mono font-extrabold text-xs tabular-nums border shrink-0">
                       0%
@@ -400,20 +396,6 @@
                   <span id="wsProcessSub" class="text-[11px] font-semibold text-[#0f766e] bg-teal-50/90 border border-teal-200/70 px-2.5 py-0.5 rounded-full">Siklus 5 Tahun</span>
                 </div>
                 <div id="wsProcessSteps" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 text-[11px]"></div>
-
-                <!-- NEXT RECOMMENDED ACTION STRIP -->
-                <div id="wsNextActionBanner" class="px-3 py-2 rounded-xl bg-teal-50/80 border border-teal-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span id="wsNextActionIcon" class="w-6 h-6 rounded-md bg-[#0f766e] text-white flex items-center justify-center shrink-0">
-                      <span class="material-symbols-outlined text-sm">assistant_navigation</span>
-                    </span>
-                    <div class="min-w-0 truncate sm:whitespace-normal">
-                      <span class="text-[10px] font-extrabold uppercase tracking-wide text-[#0f766e] mr-1.5">Fokus Saat Ini:</span>
-                      <span id="wsNextActionText" class="font-bold text-slate-900">Memeriksa langkah berikutnya...</span>
-                    </div>
-                  </div>
-                  <div id="wsNextActionCtaWrap" class="flex items-center gap-2 shrink-0 flex-wrap"></div>
-                </div>
               </div>
             </div>
 
@@ -442,9 +424,6 @@
                     <span class="text-slate-500 font-semibold">Nomor STR Aktif:</span>
                     <strong id="wsStep1StrNumber" class="font-mono text-slate-900">-</strong>
                   </div>
-                  @if($canAssignPic)
-                    <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openWsChangePicModal()" class="text-[11px] font-bold text-[#0f766e] hover:underline cursor-pointer">Alihkan PIC Binaan &rarr;</button>
-                  @endif
                 </div>
 
                 <div id="wsInviteOtpPill" class="hidden px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200/80 text-[11px] font-semibold text-teal-900 flex items-center justify-between gap-2 flex-wrap">
@@ -466,37 +445,17 @@
                   <div class="flex items-start gap-2.5">
                     <span class="w-6 h-6 rounded-full bg-[#0f766e] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
                     <div>
-                      <h3 class="text-sm font-extrabold text-slate-900">Langkah 2: Verifikasi Berkas SKP, Kelengkapan &amp; SATUSEHAT</h3>
-                      <p class="text-[11px] text-slate-600 mt-0.5">Sahkan atau tolak berkas bukti baru dari dokter, cek berkas wajib yang kosong, dan sinkronkan dengan portal SATUSEHAT.</p>
+                      <h3 class="text-sm font-extrabold text-slate-900">Langkah 2: Cek SATUSEHAT, Kelengkapan &amp; Verifikasi Berkas</h3>
+                      <p class="text-[11px] text-slate-600 mt-0.5">Periksa pembaruan di portal SATUSEHAT, lengkapi berkas wajib yang kosong, lalu sahkan berkas bukti yang masuk.</p>
                     </div>
                   </div>
                   <span id="wsInlinePendingBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80 shrink-0">0 Berkas</span>
                 </div>
 
-                <!-- A. Antrean Berkas Pending -->
-                <div class="space-y-2">
-                  <div class="flex items-center justify-between text-[11px]">
-                    <span class="font-extrabold text-slate-800">A. Antrean Berkas Menunggu Verifikasi</span>
-                    <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#0f766e] font-bold hover:underline cursor-pointer">Lihat Semua Berkas &amp; Logbook &rarr;</button>
-                  </div>
-                  <div id="wsInlinePendingEmpty" class="ws-soft-well px-3.5 py-2.5 text-[11px] text-slate-600">
-                    Tidak ada berkas baru yang menunggu pengesahan saat ini.
-                  </div>
-                  <div id="wsInlinePendingBox" class="hidden space-y-2">
-                    <div id="wsInlinePendingList" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
-                  </div>
-                </div>
-
-                <!-- B. Missing Document Detector Inline Summary -->
-                <div class="space-y-2">
-                  <div class="text-[11px] font-extrabold text-slate-800">B. Deteksi Kelengkapan Dokumen Wajib (KMK 1111/2026)</div>
-                  <div id="wsStep2MissingSummaryBox" class="ws-soft-well p-3 text-[11px] space-y-2">Memuat deteksi kelengkapan dokumen...</div>
-                </div>
-
-                <!-- C. SATUSEHAT & Unggah Cepat -->
+                <!-- A. SATUSEHAT & Unggah Cepat -->
                 <div class="ws-soft-well p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-[11px]">
                   <div>
-                    <div class="font-bold text-slate-800">C. Pemeriksaan Portal SATUSEHAT Kemenkes</div>
+                    <div class="font-extrabold text-slate-800">A. Pemeriksaan Portal SATUSEHAT Kemenkes</div>
                     <div class="text-slate-500 mt-0.5">Pemeriksaan terakhir: <strong id="wsStep2KemenkesTime" class="text-slate-800">-</strong></div>
                   </div>
                   <div class="flex items-center gap-2 flex-wrap shrink-0">
@@ -513,13 +472,33 @@
                   </div>
                 </div>
 
+                <!-- B. Missing Document Detector Inline Summary -->
+                <div class="space-y-2">
+                  <div class="text-[11px] font-extrabold text-slate-800">B. Deteksi Kelengkapan Dokumen Wajib (KMK 1111/2026)</div>
+                  <div id="wsStep2MissingSummaryBox" class="ws-soft-well p-3 text-[11px] space-y-2">Memuat deteksi kelengkapan dokumen...</div>
+                </div>
+
+                <!-- C. Antrean Berkas Pending -->
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-extrabold text-slate-800">C. Antrean Berkas Menunggu Verifikasi</span>
+                    <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[#0f766e] font-bold hover:underline cursor-pointer">Lihat Semua Berkas &amp; Logbook &rarr;</button>
+                  </div>
+                  <div id="wsInlinePendingEmpty" class="ws-soft-well px-3.5 py-2.5 text-[11px] text-slate-600">
+                    Tidak ada berkas baru yang menunggu pengesahan saat ini.
+                  </div>
+                  <div id="wsInlinePendingBox" class="hidden space-y-2">
+                    <div id="wsInlinePendingList" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
+                  </div>
+                </div>
+
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 flex-wrap">
                   <button type="button" onclick="setWorkspaceFocusStep(1)" class="h-8 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
                     <span class="material-symbols-outlined text-sm">arrow_back</span>
                     <span>Langkah 1</span>
                   </button>
                   <button type="button" onclick="setWorkspaceFocusStep(3)" class="h-8 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer">
-                    <span>Lanjut Langkah 3: Target 160 SKP &amp; Pengingat</span>
+                    <span>Lanjut Langkah 3: Target Tahunan &amp; Pengingat</span>
                     <span class="material-symbols-outlined text-sm">arrow_forward</span>
                   </button>
                 </div>
@@ -531,8 +510,8 @@
                   <div class="flex items-start gap-2.5">
                     <span class="w-6 h-6 rounded-full bg-[#0f766e] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
                     <div>
-                      <h3 class="text-sm font-extrabold text-slate-900">Langkah 3: Evaluasi Target 3 Ranah &amp; Kirim Pengingat</h3>
-                      <p class="text-[11px] text-slate-600 mt-0.5">Pantau kecukupan Pembelajaran (32), Pelayanan (96), dan Pengabdian (3,2) serta hubungi dokter jika masih kurang.</p>
+                      <h3 class="text-sm font-extrabold text-slate-900">Langkah 3: Evaluasi Target Tahunan (3 Ranah) &amp; Pengingat</h3>
+                      <p class="text-[11px] text-slate-600 mt-0.5">Pantau target bertahap per tahun (Pembelajaran, Pelayanan, Pengabdian) menuju total 160 SKP dalam 5 tahun.</p>
                     </div>
                   </div>
                   <span id="wsStep2StatusPill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">-</span>
@@ -571,10 +550,7 @@
                     @if($canSendReminder)
                       <button type="button" data-rbac="btn.doctors.send_reminder" onclick="sendCustomDoctorFollowUp('wa')" class="h-8 px-4 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-bold transition inline-flex items-center gap-1.5 cursor-pointer rbac-operational">
                         <span class="material-symbols-outlined text-sm">send</span>
-                        <span>Kirim &amp; Catat Pengingat</span>
-                      </button>
-                      <button type="button" data-rbac="btn.doctors.send_reminder" onclick="openDirectWhatsAppChat()" class="h-8 px-3.5 rounded-xl bg-white hover:bg-teal-50/70 text-[#0f766e] border border-teal-200/90 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer rbac-operational">
-                        <span>Buka WhatsApp &rarr;</span>
+                        <span>Kirim Pengingat WA</span>
                       </button>
                     @endif
                   </div>
@@ -650,7 +626,7 @@
                     <button type="button" id="wsFeedTabBtn-logs" onclick="switchWsMiniFeed('logs')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 font-bold shadow-2xs cursor-pointer">Riwayat Aksi Terbaru</button>
                     <button type="button" id="wsFeedTabBtn-events" onclick="switchWsMiniFeed('events')" class="px-2.5 py-1 rounded-md text-slate-600 font-semibold cursor-pointer">Kegiatan SKP</button>
                   </div>
-                  <button type="button" onclick="openSelectedDoctorVerifyDocs()" class="text-[11px] text-[#0f766e] font-bold hover:underline cursor-pointer">Lihat Semua &rarr;</button>
+                  <button type="button" id="wsMiniFeedViewAllBtn" onclick="openSelectedDoctorVerifyDocs()" class="hidden text-[11px] text-[#0f766e] font-bold hover:underline cursor-pointer">Lihat Semua &rarr;</button>
                 </div>
                 <div id="wsAdminLogsList" class="space-y-1.5 text-[11px] max-h-36 overflow-y-auto pr-0.5">
                   <div class="text-slate-500 py-2 text-center">Memuat riwayat tindakan...</div>
@@ -706,126 +682,6 @@
 @endsection
 
 @section('modals')
-  <!-- Modal Detail & Verifikasi Dokter (Standardized Component) -->
-  <x-modal 
-    id="doctorDetailModal"
-    title="Detail Dokter"
-    subtitle="-"
-    titleId="modalDoctorName"
-    subtitleId="modalDoctorMeta"
-    avatarId="modalAvatar"
-    avatarText="DR"
-    closeAction="closeDoctorModal()"
-  >
-    <!-- 3 Ranah Komposisi Dokter & Dokter Spesialis in Modal (KMK 1111/2026) -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-      <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100/90 shadow-2xs">
-        <div class="text-[10px] text-emerald-800 font-bold uppercase tracking-wider">1. Pembelajaran ({{ (int)$reg->pct_pembelajaran }}%–{{ (int)$reg->max_pct_pembelajaran }}%)</div>
-        <div id="modalPembelajaranScore" class="text-lg font-black text-emerald-950 mt-1">0 / {{ (float)$reg->target_pembelajaran_credits }} SKP</div>
-        <div class="text-[10px] text-emerald-700/80 font-medium mt-1">Rentang {{ (float)$reg->target_pembelajaran_credits }}–{{ (float)$reg->max_pembelajaran_credits }} SKP</div>
-      </div>
-      <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100/90 shadow-2xs">
-        <div class="text-[10px] text-sky-800 font-bold uppercase tracking-wider">2. Pelayanan ({{ (int)$reg->pct_pelayanan }}%–{{ (int)$reg->max_pct_pelayanan }}%)</div>
-        <div id="modalPelayananScore" class="text-lg font-black text-sky-950 mt-1">0 / {{ (float)$reg->target_pelayanan_credits }} SKP</div>
-        <div class="text-[10px] text-sky-700/80 font-medium mt-1">Rentang {{ (float)$reg->target_pelayanan_credits }}–{{ (float)$reg->max_pelayanan_credits }} SKP</div>
-      </div>
-      <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100/90 shadow-2xs">
-        <div class="text-[10px] text-amber-800 font-bold uppercase tracking-wider">3. Pengabdian ({{ (float)$reg->pct_pengabdian }}%–{{ (int)$reg->max_pct_pengabdian }}%)</div>
-        <div id="modalPengabdianScore" class="text-lg font-black text-amber-950 mt-1">0 / {{ (float)$reg->target_pengabdian_credits }} SKP</div>
-        <div class="text-[10px] text-amber-700/80 font-medium mt-1">Rentang {{ (float)$reg->target_pengabdian_credits }}–{{ (float)$reg->max_pengabdian_credits }} SKP</div>
-      </div>
-    </div>
-
-    <!-- Logbook Entri Menunggu Persetujuan -->
-    <div class="space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h4 class="font-extrabold text-xs text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
-          <span>Logbook Pengajuan Kredit Terbaru</span>
-        </h4>
-        <span class="text-[11px] text-amber-700 font-bold bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200/80 shadow-2xs">Menunggu Verifikasi</span>
-      </div>
-      <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs text-xs space-y-2">
-        <div class="flex items-center justify-between font-bold text-slate-900 gap-2">
-          <span class="truncate">Sertifikat Workshop Hands-on USG Fetomaternal (POGI Jaya)</span>
-          <span class="text-[#16b3ac] font-black shrink-0">+4.5 SKP</span>
-        </div>
-        <div class="text-[11px] text-slate-500 font-medium">Nomor Registrasi: CERT-POGI-2026-9921 &bull; Tanggal: 14 Nov 2026</div>
-        <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
-          <button type="button" onclick="openCertificatePreviewModal()" class="text-[11px] text-[#16b3ac] font-bold hover:underline flex items-center gap-1 cursor-pointer">
-            <span class="material-symbols-outlined text-xs">visibility</span> Lihat Berkas PDF
-          </button>
-          @if($canApprovePending)
-          <span class="text-slate-300">&bull;</span>
-          <button type="button" data-rbac="btn.doctors.approve_pending" onclick="approvePendingCredits()" class="text-[11px] text-emerald-700 font-bold hover:underline flex items-center gap-1 rbac-operational cursor-pointer">
-            <span class="material-symbols-outlined text-xs">check_circle</span> Setujui &amp; Tambahkan ke Akumulasi
-          </button>
-          @endif
-        </div>
-      </div>
-    </div>
-
-    <!-- Tindak Lanjut Follow-Up -->
-    <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 shadow-2xs text-xs space-y-2.5">
-      <div class="font-extrabold text-[#16b3ac] text-xs flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-sm">notifications_active</span>
-        <span>Kirim Pengingat Langsung ke Dokter / RS:</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button type="button" onclick="sendDoctorReminder('wa')" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95">
-          <span class="material-symbols-outlined text-sm">chat</span> Hubungi via WhatsApp
-        </button>
-        <button type="button" onclick="sendDoctorReminder('email')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95">
-          <span class="material-symbols-outlined text-sm">mail</span> Kirim Email Resmi POGI
-        </button>
-      </div>
-    </div>
-
-    <x-slot:footer>
-      <button type="button" onclick="openDoctorRepositoryPage()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
-        <span class="material-symbols-outlined text-sm">cloud_done</span>
-        <span>Repositori Dokumen Cloud</span>
-      </button>
-      <button type="button" onclick="closeDoctorModal()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition cursor-pointer">Tutup</button>
-    </x-slot:footer>
-  </x-modal>
-
-  <!-- Modal Pratinjau Sertifikat PDF (Standardized Component) -->
-  <x-modal 
-    id="certificateModal"
-    title="Pratinjau Sertifikat Resmi"
-    subtitle="Terakreditasi SKP Kemenkes RI"
-    icon="picture_as_pdf"
-    maxWidth="max-w-lg"
-    closeAction="closeCertificatePreviewModal()"
-  >
-    <div class="space-y-4 text-center">
-      <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3.5">
-        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-50 border border-slate-200/80 p-1 flex items-center justify-center shadow-2xs">
-          <img src="logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="48" height="48">
-        </div>
-        <div>
-          <div class="text-[10px] uppercase font-black tracking-widest text-[#16b3ac]">PERKUMPULAN OBSTETRI DAN GINEKOLOGI INDONESIA</div>
-          <h4 class="font-black text-sm text-slate-900 mt-1">SERTIFIKAT AKREDITASI ILMIAH</h4>
-          <p class="text-xs text-slate-600 mt-1">Diberikan atas partisipasi aktif dalam:<br><strong class="text-slate-900">Workshop Hands-on USG Fetomaternal</strong></p>
-        </div>
-        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-xs text-emerald-800 font-bold inline-block shadow-2xs">
-          Nilai Kredit: +4.5 SKP Subbidang Pembelajaran &bull; Terverifikasi Plataran Sehat
-        </div>
-        <div class="text-[10px] text-slate-400 font-mono">
-          Nomor Registrasi: CERT-POGI-2026-9921 &bull; Terbit: 14 Nov 2026
-        </div>
-      </div>
-    </div>
-
-    <x-slot:footer>
-      <button type="button" onclick="closeCertificatePreviewModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
-      <button type="button" onclick="showToast('Mengunduh salinan resmi berkas PDF...', 'success'); closeCertificatePreviewModal();" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
-        <span class="material-symbols-outlined text-sm">download</span>
-        <span>Unduh Berkas PDF</span>
-      </button>
-    </x-slot:footer>
-  </x-modal>
 
   @if($canAddDoctor)
   <!-- Modal Tambah Dokter Baru (Standardized Component) -->
@@ -1240,12 +1096,6 @@
             <option value="Pengabdian">Pengabdian</option>
           </select>
         </div>
-        @if($canUploadWorkspaceDoc)
-        <button type="button" data-rbac="btn.doctor_detail.upload_doc" onclick="closeWsAllDocsModal(); openQuickUploadModal();" class="h-8 px-3 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer rbac-write">
-          <span class="material-symbols-outlined text-sm">upload_file</span>
-          <span>Unggah Berkas Baru</span>
-        </button>
-        @endif
       </div>
 
       <div id="wsAllDocsModalBody" class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
@@ -1613,15 +1463,25 @@
       const tgtPemb = Number(d.targetPembelajaranCredits || reg.target_pembelajaran_credits || 32.0);
       const pct = target > 0 ? Math.min(100, Math.round((achieved / target) * 100)) : 0;
 
+      const currentYear = Math.min(5, Math.max(1, Number(d.currentYear || 1)));
+      const yearRatio = currentYear / 5;
+      const yearTarget = Math.round(target * yearRatio * 10) / 10;
+      const yearPct = yearTarget > 0 ? Math.min(100, Math.round((achieved / yearTarget) * 100)) : 0;
+      const isYearComplete = isComp || (achieved + 0.0001 >= yearTarget);
+
       return {
         achieved,
         target,
         pct,
+        currentYear,
+        yearTarget,
+        yearPct,
+        isYearComplete,
         isComplete: isComp,
         pendingCredits: pending,
-        pengabdian: { achieved: peng, target: tgtPeng },
-        pelayanan: { achieved: pel, target: tgtPel },
-        pembelajaran: { achieved: pemb, target: tgtPemb },
+        pengabdian: { achieved: peng, target: tgtPeng, yearTarget: Math.round(tgtPeng * yearRatio * 10) / 10 },
+        pelayanan: { achieved: pel, target: tgtPel, yearTarget: Math.round(tgtPel * yearRatio * 10) / 10 },
+        pembelajaran: { achieved: pemb, target: tgtPemb, yearTarget: Math.round(tgtPemb * yearRatio * 10) / 10 },
         lastActivity: d.lastActivity || 'Baru saja'
       };
     }
@@ -1693,9 +1553,9 @@
           const stats = calculateDoctorStats(d);
           const prio = getDoctorWorkPriority(d);
           const isSelected = d.id === selectedDoctorId;
-          const pctTone = stats.isComplete
+          const pctTone = stats.isYearComplete
             ? 'bg-teal-50 text-[#0f766e] border-teal-200/80'
-            : (stats.pct >= 75 ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80' : (stats.pct >= 45 ? 'bg-amber-50 text-amber-800 border-amber-200/80' : 'bg-rose-50 text-rose-700 border-rose-200/80'));
+            : (stats.yearPct >= 75 ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80' : (stats.yearPct >= 45 ? 'bg-amber-50 text-amber-800 border-amber-200/80' : 'bg-rose-50 text-rose-700 border-rose-200/80'));
 
           return `
             <div onclick="selectWorkspaceDoctor('${escapeHtml(d.id)}')" data-doc-card="${escapeHtml(d.id)}"
@@ -1718,10 +1578,10 @@
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${prio.cls}">
                     ${prio.label}
                   </span>
-                  <span class="text-[11px] text-slate-500 font-mono tabular-nums">Tahun ke-${d.currentYear || 5} &bull; ${formatNumberID(stats.achieved)} SKP</span>
+                  <span class="text-[11px] text-slate-500 font-mono tabular-nums">Thn ke-${stats.currentYear} &bull; ${formatNumberID(stats.achieved)}/${formatNumberID(stats.yearTarget)} SKP</span>
                 </div>
-                <div class="px-2 py-0.5 rounded-lg border ${pctTone} font-mono font-bold text-[11px] tabular-nums shrink-0" title="${stats.pct}% terpenuhi">
-                  ${stats.pct}%
+                <div class="px-2 py-0.5 rounded-lg border ${pctTone} font-mono font-bold text-[11px] tabular-nums shrink-0" title="${stats.yearPct}% dari target Tahun ke-${stats.currentYear} (${formatNumberID(stats.yearTarget)} SKP)">
+                  ${stats.yearPct}%
                 </div>
               </div>
             </div>
@@ -1811,8 +1671,8 @@
       if (gapPemb > 0) gaps.push(`Pembelajaran kurang ${formatNumberID(gapPemb.toFixed(1))} SKP`);
       if (gapPel > 0) gaps.push(`Pelayanan kurang ${formatNumberID(gapPel.toFixed(1))} SKP`);
       if (gapPeng > 0) gaps.push(`Pengabdian kurang ${formatNumberID(gapPeng.toFixed(1))} SKP`);
-      const gapText = gaps.length > 0 ? gaps.join(', ') : `kekurangan ${formatNumberID(Math.max(0, stats.target - stats.achieved).toFixed(1))} SKP`;
-      return `Dengan hormat ${doc.name} (${doc.branch || 'POGI'}), kami sampaikan pengingat pemenuhan 160 SKP (${gapText}). Mohon mengunggah bukti kegiatan pada tautan Google Drive sebelum batas pelaporan akhir bulan ini.`;
+      const gapText = gaps.length > 0 ? gaps.join(', ') : `kekurangan ${formatNumberID(Math.max(0, stats.yearTarget - stats.achieved).toFixed(1))} SKP`;
+      return `Dengan hormat ${doc.name} (${doc.branch || 'POGI'}), kami sampaikan pengingat target SKP Tahun ke-${stats.currentYear} sebesar ${formatNumberID(stats.yearTarget)} SKP (${gapText}). Mohon mengunggah bukti kegiatan pada tautan Google Drive sebelum batas pelaporan akhir bulan ini.`;
     }
 
     function renderSelectedDoctorCanvas() {
@@ -1872,12 +1732,18 @@
         }
       }
 
-      // Header Compact Score Summary
-      setTxt('wsGaugeCredits', `${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP`);
+      // Header Compact Score Summary (Target Tahun Berjalan agar bertahap per tahun)
+      setTxt('wsGaugeLabel', stats.isComplete ? 'Capaian 160 SKP' : `Target Thn ke-${stats.currentYear}`);
+      setTxt('wsGaugeCredits', `${formatNumberID(stats.achieved)} / ${formatNumberID(stats.yearTarget)} SKP`);
+      const gaugeCredEl = document.getElementById('wsGaugeCredits');
+      if (gaugeCredEl) {
+        gaugeCredEl.title = `Total siklus 5 tahun: ${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP (${stats.pct}%)`;
+      }
       const pctBadgeEl = document.getElementById('wsGaugePctBadge');
       if (pctBadgeEl) {
-        pctBadgeEl.innerText = `${stats.pct}%`;
-        pctBadgeEl.className = `px-2.5 py-1 rounded-lg font-mono font-extrabold text-xs tabular-nums border shrink-0 ${stats.isComplete ? 'bg-teal-50 text-[#0f766e] border-teal-200' : (stats.pct >= 75 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (stats.pct >= 45 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200'))}`;
+        pctBadgeEl.innerText = `${stats.yearPct}%`;
+        pctBadgeEl.title = `${stats.yearPct}% dari target Tahun ke-${stats.currentYear} (${formatNumberID(stats.yearTarget)} SKP)`;
+        pctBadgeEl.className = `px-2.5 py-1 rounded-lg font-mono font-extrabold text-xs tabular-nums border shrink-0 ${stats.isYearComplete ? 'bg-teal-50 text-[#0f766e] border-teal-200' : (stats.yearPct >= 75 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (stats.yearPct >= 45 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200'))}`;
       }
 
       const cachedSummary = workspaceCache[doc.id] || null;
@@ -1892,43 +1758,48 @@
       renderWsStep4SipWizard(doc, cachedSummary);
       setWorkspaceFocusStep(wsActiveStep, false);
 
-      // LANGKAH 1: Pending badge default before async remote load
+      // LANGKAH 2: Pending badge default before async remote load
       setTxt('wsInlinePendingBadge', stats.pendingCredits > 0 ? `+${formatNumberID(stats.pendingCredits)} SKP` : '0 Berkas');
 
-      // LANGKAH 2: Kekurangan 3 Ranah & SATUSEHAT
-      const gapPel = Math.max(0, stats.pelayanan.target - stats.pelayanan.achieved);
-      const gapPemb = Math.max(0, stats.pembelajaran.target - stats.pembelajaran.achieved);
-      const gapPeng = Math.max(0, stats.pengabdian.target - stats.pengabdian.achieved);
-      const gapTot = Math.max(0, stats.target - stats.achieved);
+      // LANGKAH 3: Kekurangan 3 Ranah Tahun Berjalan
+      const gapPel = Math.max(0, stats.pelayanan.yearTarget - stats.pelayanan.achieved);
+      const gapPemb = Math.max(0, stats.pembelajaran.yearTarget - stats.pembelajaran.achieved);
+      const gapPeng = Math.max(0, stats.pengabdian.yearTarget - stats.pengabdian.achieved);
+      const gapYearTot = Math.max(0, stats.yearTarget - stats.achieved);
 
       const domPillsEl = document.getElementById('wsStep2DomainPills');
       if (domPillsEl) {
         const dChips = [
-          { label: 'Pembelajaran', ach: stats.pembelajaran.achieved, tgt: stats.pembelajaran.target },
-          { label: 'Pelayanan', ach: stats.pelayanan.achieved, tgt: stats.pelayanan.target },
-          { label: 'Pengabdian', ach: stats.pengabdian.achieved, tgt: stats.pengabdian.target },
+          { label: 'Pembelajaran', ach: stats.pembelajaran.achieved, tgt: stats.pembelajaran.yearTarget, fullTgt: stats.pembelajaran.target },
+          { label: 'Pelayanan', ach: stats.pelayanan.achieved, tgt: stats.pelayanan.yearTarget, fullTgt: stats.pelayanan.target },
+          { label: 'Pengabdian', ach: stats.pengabdian.achieved, tgt: stats.pengabdian.yearTarget, fullTgt: stats.pengabdian.target },
         ];
         domPillsEl.innerHTML = dChips.map(c => {
           const ok = c.ach >= c.tgt;
-          return `<div class="px-2 py-1.5 rounded-lg border ${ok ? 'bg-emerald-50/75 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200/80 text-slate-700'}"><div class="font-bold truncate">${c.label}</div><div class="font-mono font-extrabold text-[11px] ${ok ? 'text-emerald-700' : 'text-rose-600'}">${formatNumberID(c.ach)} / ${formatNumberID(c.tgt)}</div></div>`;
+          return `<div class="px-2.5 py-2 rounded-lg border ${ok ? 'bg-emerald-50/75 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200/80 text-slate-700'}"><div class="flex items-center justify-between gap-1"><span class="font-bold truncate">${c.label}</span><span class="text-[9px] text-slate-400 font-mono">5th: ${formatNumberID(c.fullTgt)}</span></div><div class="font-mono font-extrabold text-[11px] mt-0.5 ${ok ? 'text-emerald-700' : 'text-rose-600'}">${formatNumberID(c.ach)} / ${formatNumberID(c.tgt)}</div></div>`;
         }).join('');
       }
 
       const step2Pill = document.getElementById('wsStep2StatusPill');
       if (step2Pill) {
-        step2Pill.innerText = stats.isComplete ? 'Memenuhi Syarat' : `Kurang ${formatNumberID(gapTot.toFixed(1))} SKP`;
-        step2Pill.className = `px-2 py-0.5 rounded-full text-[10px] font-black border ${stats.isComplete ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`;
+        step2Pill.innerText = stats.isComplete
+          ? '160 SKP Tuntas'
+          : (stats.isYearComplete ? `Tuntas Thn ke-${stats.currentYear}` : `Kurang ${formatNumberID(gapYearTot.toFixed(1))} SKP (Thn ${stats.currentYear})`);
+        step2Pill.className = `px-2.5 py-0.5 rounded-full text-[10px] font-black border ${stats.isYearComplete ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`;
       }
       if (stats.isComplete) {
-        setTxt('wsStep2DeficitTitle', 'Seluruh Ranah Memenuhi Syarat Minimum');
+        setTxt('wsStep2DeficitTitle', 'Seluruh Ranah Memenuhi Syarat Minimum (160 SKP)');
         setTxt('wsStep2DeficitDetail', 'Ranah Pembelajaran, Pelayanan, dan Pengabdian telah memenuhi ambang KMK 1111/2026.');
+      } else if (gapPemb <= 0 && gapPel <= 0 && gapPeng <= 0 && gapYearTot <= 0) {
+        setTxt('wsStep2DeficitTitle', `Target Tahun ke-${stats.currentYear} (${formatNumberID(stats.yearTarget)} SKP) Tercapai!`);
+        setTxt('wsStep2DeficitDetail', `Progres berjalan sesuai ritme tahunan menuju total 160 SKP dalam 5 tahun.`);
       } else {
         const deficits = [];
         if (gapPemb > 0) deficits.push(`Pembelajaran kurang ${formatNumberID(gapPemb.toFixed(1))} SKP`);
         if (gapPel > 0) deficits.push(`Pelayanan kurang ${formatNumberID(gapPel.toFixed(1))} SKP`);
         if (gapPeng > 0) deficits.push(`Pengabdian kurang ${formatNumberID(gapPeng.toFixed(1))} SKP`);
-        if (deficits.length === 0 && gapTot > 0) deficits.push(`Total akumulasi kurang ${formatNumberID(gapTot.toFixed(1))} SKP`);
-        setTxt('wsStep2DeficitTitle', 'Kekurangan Kredit Ranah SKP');
+        if (deficits.length === 0 && gapYearTot > 0) deficits.push(`Total akumulasi Tahun ke-${stats.currentYear} kurang ${formatNumberID(gapYearTot.toFixed(1))} SKP`);
+        setTxt('wsStep2DeficitTitle', `Kekurangan Target Tahun ke-${stats.currentYear} (${formatNumberID(stats.yearTarget)} SKP)`);
         setTxt('wsStep2DeficitDetail', deficits.join(' • '));
       }
       setTxt('wsStep2KemenkesTime', 'Memuat...');
@@ -2192,11 +2063,13 @@
       const eventsEl = document.getElementById('wsMiniTimeline');
       const btnLogs = document.getElementById('wsFeedTabBtn-logs');
       const btnEvents = document.getElementById('wsFeedTabBtn-events');
+      const viewAllBtn = document.getElementById('wsMiniFeedViewAllBtn');
       const showLogs = feed !== 'events';
       if (logsEl) logsEl.classList.toggle('hidden', !showLogs);
       if (eventsEl) eventsEl.classList.toggle('hidden', showLogs);
-      if (btnLogs) btnLogs.className = showLogs ? 'px-2 py-1 rounded-md bg-white text-slate-900 font-bold shadow-2xs cursor-pointer' : 'px-2 py-1 rounded-md text-slate-600 font-semibold cursor-pointer';
-      if (btnEvents) btnEvents.className = !showLogs ? 'px-2 py-1 rounded-md bg-white text-slate-900 font-bold shadow-2xs cursor-pointer' : 'px-2 py-1 rounded-md text-slate-600 font-semibold cursor-pointer';
+      if (viewAllBtn) viewAllBtn.classList.toggle('hidden', showLogs);
+      if (btnLogs) btnLogs.className = showLogs ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 font-bold shadow-2xs cursor-pointer' : 'px-2.5 py-1 rounded-md text-slate-600 font-semibold cursor-pointer';
+      if (btnEvents) btnEvents.className = !showLogs ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 font-bold shadow-2xs cursor-pointer' : 'px-2.5 py-1 rounded-md text-slate-600 font-semibold cursor-pointer';
     }
 
     function selectAutoPriorityStep(doc, data) {
@@ -2231,11 +2104,6 @@
           canvas.classList.toggle('hidden', n !== target);
         }
       });
-
-      const bannerEl = document.getElementById('wsNextActionBanner');
-      if (bannerEl) {
-        bannerEl.classList.toggle('hidden', target === Number(wsPriorityStep || 1));
-      }
 
       const tiles = document.querySelectorAll('#wsProcessSteps .ws-step-tile');
       tiles.forEach(tile => {
@@ -2462,10 +2330,12 @@
 
       const currentStageKey = sipApp ? String(sipApp.stage || 'PENGAJUAN').toUpperCase() : null;
       const currentIdx = currentStageKey ? stageList.findIndex(s => s.key === currentStageKey) : -1;
+      const isRevision = currentStageKey === 'REVISI_DITOLAK';
+      const isCancelled = currentStageKey === 'DIBATALKAN';
 
       barEl.innerHTML = stageList.map((st, idx) => {
-        const done = currentIdx > idx || (currentStageKey === 'SIP_TERBIT' && idx === 4);
-        const active = currentIdx === idx && currentStageKey !== 'SIP_TERBIT';
+        const done = !isRevision && !isCancelled && (currentIdx > idx || (currentStageKey === 'SIP_TERBIT' && idx === 4));
+        const active = !isRevision && !isCancelled && (currentIdx === idx && currentStageKey !== 'SIP_TERBIT');
         const tone = done
           ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
           : (active ? 'bg-teal-50 border-[#16b3ac] ring-1 ring-[#16b3ac]/35 text-[#0f766e]' : 'bg-slate-50 border-slate-200/80 text-slate-500');
@@ -2483,17 +2353,53 @@
         return;
       }
 
+      const additionalSips = Array.isArray(data.additional_sips) ? data.additional_sips : [];
+      const totalSipCount = (doc.sipNumber && doc.sipNumber !== '-' ? 1 : 0) + additionalSips.length;
+      const multiSipHtml = `
+        <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="font-extrabold text-slate-800">Daftar Tempat Praktik &amp; SIP Aktif (${totalSipCount}/3 Maks. PP 28/2024)</span>
+            ${CAN_CREATE_SIP && additionalSips.length < 2 ? `<button type="button" onclick="toggleWsAddPracticeSipForm()" class="text-[11px] font-bold text-[#0f766e] hover:underline cursor-pointer">+ Tambah SIP-${additionalSips.length + 2}</button>` : ''}
+          </div>
+          <div class="space-y-1.5">
+            <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+              <div class="min-w-0 truncate"><strong class="text-slate-800">SIP-1 (Utama):</strong> ${escapeHtml(doc.hospital || '-')}</div>
+              <span class="font-mono text-[10px] font-bold text-slate-700 shrink-0">${escapeHtml(doc.sipNumber || '-')} (${escapeHtml(doc.sipExpiry || '-')})</span>
+            </div>
+            ${additionalSips.map((s, idx) => `
+              <div class="px-2.5 py-1.5 rounded-lg bg-teal-50/50 border border-teal-200/60 flex items-center justify-between gap-2">
+                <div class="min-w-0 truncate"><strong class="text-[#0f766e]">SIP-${idx + 2}:</strong> ${escapeHtml(s.facility_name || '-')}</div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-mono text-[10px] font-bold text-slate-700">${escapeHtml(s.sip_number || '-')} (${escapeHtml(s.sip_expiry_label || '-')})</span>
+                  ${CAN_CREATE_SIP ? `<button type="button" onclick="deleteWsPracticeSip('${escapeHtml(s.id)}')" aria-label="Hapus SIP tambahan" class="text-rose-600 hover:text-rose-800 font-bold text-[10px] cursor-pointer">&times;</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          ${CAN_CREATE_SIP && additionalSips.length < 2 ? `
+            <form id="wsAddPracticeSipForm" onsubmit="submitWsAddPracticeSip(event)" class="hidden pt-2 border-t border-slate-200/70 grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="wsAddSipFacility" type="text" required placeholder="Nama RS / Klinik..." class="h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs" />
+              <input id="wsAddSipNumber" type="text" required placeholder="Nomor SIP..." class="h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+              <div class="flex items-center gap-1.5">
+                <input id="wsAddSipExpiry" type="date" required aria-label="Berlaku hingga" class="h-8 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs flex-1" />
+                <button type="submit" class="h-8 px-3 rounded-lg bg-[#0f766e] text-white text-[11px] font-bold cursor-pointer shrink-0">Simpan</button>
+              </div>
+            </form>` : ''}
+        </div>
+      `;
+
       if (!sipApp) {
         const skpNote = stats.isComplete
           ? `<div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-900">160 SKP (3 Ranah) telah terpenuhi. Dokter siap diajukan dan diproses hingga Rekomendasi POGI.</div>`
           : `<div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900"><strong>Catatan Kepatuhan:</strong> Capaian saat ini ${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP. Pengajuan awal tetap dapat dicatat, namun tahap <em>Rekomendasi POGI</em> hanya terbuka setelah 160 SKP tuntas.</div>`;
 
         if (!CAN_CREATE_SIP) {
-          actionEl.innerHTML = `${skpNote}<div class="text-[11px] text-slate-500">Belum ada pengajuan SIP aktif untuk dokter ini.</div>`;
+          actionEl.innerHTML = `${multiSipHtml}${skpNote}<div class="text-[11px] text-slate-500">Belum ada pengajuan SIP aktif untuk dokter ini.</div>`;
           return;
         }
 
         actionEl.innerHTML = `
+          ${multiSipHtml}
           ${skpNote}
           <form id="wsQuickSipForm" onsubmit="submitQuickSipFromWorkspace(event)" class="space-y-2.5 pt-1">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2526,19 +2432,29 @@
         return;
       }
 
-      const nextStage = (currentIdx >= 0 && currentIdx < stageList.length - 1) ? stageList[currentIdx + 1] : null;
+      const nextStage = isRevision
+        ? { key: 'CEK_SKP_BERKAS', label: 'Ajukan Ulang ke Cek SKP & Berkas' }
+        : ((currentIdx >= 0 && currentIdx < stageList.length - 1) ? stageList[currentIdx + 1] : null);
       const blockedBySkp = !!(nextStage && ['REKOMENDASI_POGI', 'PROSES_DINKES_PTSP', 'SIP_TERBIT'].includes(nextStage.key) && !stats.isComplete);
       const isFinalIssue = nextStage && nextStage.key === 'SIP_TERBIT';
+      const stageBadgeCls = isRevision
+        ? 'bg-rose-50 text-rose-700 border-rose-200'
+        : (isCancelled ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-teal-50 text-[#0f766e] border-teal-200');
 
       actionEl.innerHTML = `
+        ${multiSipHtml}
         <div class="flex items-start justify-between gap-2 flex-wrap">
           <div class="space-y-0.5 text-[11px]">
             <div class="font-extrabold text-slate-900">Ajuan Aktif: <span class="font-mono text-[#0f766e]">${escapeHtml(sipApp.code || '-')}</span> (${escapeHtml(sipApp.type || '-')})</div>
             <div class="text-slate-600">Faskes: <strong>${escapeHtml(sipApp.facility_name || doc.hospital || '-')}</strong>${sipApp.recommendation_number ? ` &bull; No. Rekom: <strong class="font-mono">${escapeHtml(sipApp.recommendation_number)}</strong>` : ''}</div>
+            ${sipApp.notes ? `<div class="text-[10px] text-slate-500">Catatan: ${escapeHtml(sipApp.notes)}</div>` : ''}
           </div>
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-[#0f766e] border border-teal-200">${escapeHtml(sipApp.stage)}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${stageBadgeCls}">${escapeHtml(sipApp.stage)}</span>
         </div>
-        ${nextStage ? (blockedBySkp ? `
+        ${isCancelled ? `
+          <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600">
+            Permohonan pengurusan SIP ini telah dibatalkan.
+          </div>` : (nextStage ? (blockedBySkp ? `
           <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span>Tahap <strong>${escapeHtml(nextStage.label)}</strong> terkunci hingga capaian SKP mencapai 160 SKP (3 Ranah).</span>
             <button type="button" onclick="setWorkspaceFocusStep(3)" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[10px] font-bold shrink-0 cursor-pointer">Ingatkan Dokter &rarr;</button>
@@ -2549,7 +2465,8 @@
                 <input id="wsQuickSipIssuedNo" type="text" placeholder="Nomor SIP Terbit Baru..." class="h-8 px-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#16b3ac]" />
                 <input id="wsQuickSipIssuedExp" type="date" aria-label="Tanggal berlaku SIP baru" class="h-8 px-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#16b3ac]" />
               </div>` : ''}
-            <div class="flex items-center justify-end gap-2">
+            <div class="flex items-center justify-end gap-2 flex-wrap">
+              ${!isRevision ? `<button type="button" onclick="rejectSipStageFromWorkspace('${escapeHtml(sipApp.id)}')" class="h-8 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition cursor-pointer">Perlu Revisi / Tolak</button>` : ''}
               <button type="button" id="wsQuickSipAdvanceBtn" onclick="advanceQuickSipStageFromWorkspace('${escapeHtml(sipApp.id)}', '${escapeHtml(nextStage.key)}')" class="h-8 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer rbac-operational">
                 <span>Lanjutkan ke: ${escapeHtml(nextStage.label)}</span>
                 <span class="material-symbols-outlined text-sm">arrow_forward</span>
@@ -2558,8 +2475,96 @@
           </div>` : '')) : `
           <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-900">
             Seluruh tahapan pengajuan SIP telah selesai dan SIP baru telah terbit.
-          </div>`}
+          </div>`)}
       `;
+    }
+
+    function toggleWsAddPracticeSipForm() {
+      const f = document.getElementById('wsAddPracticeSipForm');
+      if (f) f.classList.toggle('hidden');
+    }
+
+    async function submitWsAddPracticeSip(e) {
+      e.preventDefault();
+      if (!selectedDoctorId) return;
+      try {
+        const res = await fetch(`/doctors/${encodeURIComponent(selectedDoctorId)}/sips`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+          },
+          body: JSON.stringify({
+            facility_name: document.getElementById('wsAddSipFacility')?.value || '',
+            sip_number: document.getElementById('wsAddSipNumber')?.value || '',
+            sip_expiry_date: document.getElementById('wsAddSipExpiry')?.value || '',
+          })
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.success) {
+          throw new Error(payload.message || 'Gagal menyimpan SIP tambahan.');
+        }
+        delete workspaceCache[selectedDoctorId];
+        await loadWorkspaceLazyData(selectedDoctorId, true);
+        if (typeof showToast === 'function') showToast(payload.message || 'SIP tambahan disimpan.', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal menyimpan SIP tambahan.'), 'error');
+      }
+    }
+
+    async function deleteWsPracticeSip(sipId) {
+      if (!selectedDoctorId || !sipId) return;
+      const ok = await window.pogiConfirm({
+        title: 'Hapus Data SIP Praktik Tambahan?',
+        message: 'Catatan SIP praktik tambahan ini akan dihapus dari profil dokter.',
+        confirmText: 'Ya, Hapus',
+        cancelText: 'Batal',
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        const res = await fetch(`/doctors/${encodeURIComponent(selectedDoctorId)}/sips/${encodeURIComponent(sipId)}`, {
+          method: 'DELETE',
+          headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.success) throw new Error(payload.message || 'Gagal menghapus SIP tambahan.');
+        delete workspaceCache[selectedDoctorId];
+        await loadWorkspaceLazyData(selectedDoctorId, true);
+        if (typeof showToast === 'function') showToast(payload.message || 'SIP tambahan dihapus.', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal menghapus SIP tambahan.'), 'error');
+      }
+    }
+
+    async function rejectSipStageFromWorkspace(appId) {
+      if (!appId || !CAN_ADVANCE_SIP) return;
+      const reason = await window.pogiPrompt({
+        title: 'Kembalikan / Tolak Tahapan SIP',
+        message: 'Tuliskan catatan revisi atau alasan penolakan dari Dinkes/PTSP:',
+        placeholder: 'Contoh: Berkas rekomendasi cabang belum ditandatangani...',
+        confirmText: 'Simpan Revisi',
+      });
+      if (reason === null || !reason.trim()) return;
+      try {
+        const res = await fetch(`/sip/applications/${encodeURIComponent(appId)}/stage`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+          },
+          body: JSON.stringify({ stage: 'REVISI_DITOLAK', notes: reason.trim() })
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.success) throw new Error(payload.message || 'Gagal memperbarui status revisi SIP.');
+        delete workspaceCache[selectedDoctorId];
+        await loadWorkspaceLazyData(selectedDoctorId, true);
+        if (typeof showToast === 'function') showToast('Pengajuan SIP ditandai Perlu Revisi.', 'warning');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal memperbarui status revisi SIP.'), 'error');
+      }
     }
 
     async function submitQuickSipFromWorkspace(e) {
@@ -2642,6 +2647,21 @@
         if (!res.ok || !payload.success) {
           throw new Error(payload.message || 'Gagal memperbarui tahap SIP.');
         }
+        if (payload.rolled_over_cycle) {
+          const docRef = (LIVE_DATABASE_DOCTORS || []).find(x => x.id === selectedDoctorId);
+          if (docRef) {
+            docRef.achievedCredits = 0;
+            docRef.pelayananCredits = 0;
+            docRef.pembelajaranCredits = 0;
+            docRef.pengabdianCredits = 0;
+            docRef.pendingCredits = 0;
+            docRef.status = 'Incomplete';
+            docRef.rawStatus = 'INCOMPLETE';
+            docRef.currentYear = 1;
+            docRef.sipNumber = body.issued_sip_number || docRef.sipNumber;
+          }
+          if (typeof applyDoctorFilters === 'function') applyDoctorFilters();
+        }
         delete workspaceCache[selectedDoctorId];
         await loadWorkspaceLazyData(selectedDoctorId, true);
         if (typeof showToast === 'function') showToast(payload.message || 'Tahap SIP diperbarui.', 'success');
@@ -2685,9 +2705,13 @@
         },
         {
           num: 3,
-          label: '3. Pemenuhan 160 SKP',
-          sub: stats.isComplete ? '160 SKP Terpenuhi ✓' : `Kurang ${formatNumberID(Math.max(0, stats.target - stats.achieved).toFixed(1))} SKP`,
-          done: step3Done,
+          label: stats.isComplete ? '3. Pemenuhan 160 SKP' : `3. Target Thn ${stats.currentYear} (${formatNumberID(stats.yearTarget)} SKP)`,
+          sub: stats.isComplete
+            ? '160 SKP Terpenuhi ✓'
+            : (stats.isYearComplete
+                ? `Target Thn ${stats.currentYear} Tuntas ✓`
+                : `Kurang ${formatNumberID(Math.max(0, stats.yearTarget - stats.achieved).toFixed(1))} SKP`),
+          done: step3Done || stats.isYearComplete,
         },
         {
           num: 4,
@@ -2719,41 +2743,6 @@
             </button>
           `;
         }).join('');
-      }
-
-      // Smart Next Action Banner: hanya tampil bila admin sedang melihat langkah di luar prioritas utama
-      const textEl = document.getElementById('wsNextActionText');
-      const ctaWrap = document.getElementById('wsNextActionCtaWrap');
-      const bannerEl = document.getElementById('wsNextActionBanner');
-      if (!textEl || !ctaWrap || !bannerEl) return;
-
-      const isViewingPriority = Number(wsActiveStep) === Number(wsPriorityStep || 1);
-      if (pendingItems.length > 0 && CAN_APPROVE_PENDING) {
-        bannerEl.className = `${isViewingPriority ? 'hidden ' : ''}px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs`;
-        textEl.innerText = `Prioritas Langkah 2: Ada ${pendingItems.length} berkas bukti SKP menunggu verifikasi Anda.`;
-        ctaWrap.innerHTML = `<button type="button" onclick="setWorkspaceFocusStep(2, true)" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-extrabold cursor-pointer">Buka Langkah 2 &rarr;</button>`;
-      } else if (hasActiveConsent && consentVerifStatus !== 'VERIFIED' && consent && consent.signature_data_url) {
-        bannerEl.className = `${isViewingPriority ? 'hidden ' : ''}px-3 py-2 rounded-xl bg-teal-50 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs`;
-        textEl.innerText = `Prioritas Langkah 1: Dokter sudah tanda tangan Surat Akses Kemenkes — silakan tinjau & verifikasi PDF-nya.`;
-        ctaWrap.innerHTML = `<button type="button" onclick="openWsConsentPreviewModal()" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold cursor-pointer">Tinjau PDF (Langkah 1) &rarr;</button>`;
-      } else if (!hasActiveConsent && CAN_SEND_CONSENT_INVITE) {
-        bannerEl.className = `${isViewingPriority ? 'hidden ' : ''}px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs`;
-        textEl.innerText = `Prioritas Langkah 1: Dokter belum menandatangani Surat Akses ID Kemenkes.`;
-        ctaWrap.innerHTML = `<button type="button" onclick="setWorkspaceFocusStep(1, true)" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold cursor-pointer">Buka Langkah 1 &rarr;</button>`;
-      } else if (!stats.isComplete) {
-        const remTot = formatNumberID(Math.max(0, stats.target - stats.achieved).toFixed(1));
-        bannerEl.className = `${isViewingPriority ? 'hidden ' : ''}px-3 py-2 rounded-xl bg-teal-50/85 border border-teal-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs`;
-        textEl.innerText = missingDocs.hasMissing
-          ? `Prioritas Langkah 2–3: Kekurangan ${remTot} SKP & ${missingDocs.missingCount} berkas wajib belum lengkap.`
-          : `Prioritas Langkah 3: Kekurangan ${remTot} SKP — kirim pengingat ke dokter.`;
-        ctaWrap.innerHTML = `
-          ${missingDocs.hasMissing ? `<button type="button" onclick="setWorkspaceFocusStep(2, true)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold cursor-pointer">Langkah 2</button>` : ''}
-          <button type="button" onclick="setWorkspaceFocusStep(3, true)" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold cursor-pointer">Buka Langkah 3 &rarr;</button>
-        `;
-      } else {
-        bannerEl.className = `${isViewingPriority ? 'hidden ' : ''}px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs`;
-        textEl.innerText = `Prioritas Langkah 4: Seluruh syarat 160 SKP & berkas terpenuhi! Dokter siap untuk rekomendasi SIP.`;
-        ctaWrap.innerHTML = `<button type="button" onclick="setWorkspaceFocusStep(4, true)" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold cursor-pointer">Proses Langkah 4 (SIP) &rarr;</button>`;
       }
     }
 
@@ -4433,95 +4422,11 @@
     }
 
     function openDoctorDetailModal(docId) {
+      if (!docId) return;
       activeDoctorId = docId;
-      const d = (typeof LIVE_DATABASE_DOCTORS !== 'undefined' ? LIVE_DATABASE_DOCTORS.find(x => x.id === docId) : null);
-      if (!d) return;
-
-      const initials = d.initials || d.avatar || 'DR';
-      const pel = Number(d.pelayananCredits || 0);
-      const peng = Number(d.pengabdianCredits || 0);
-      const pemb = Number(d.pembelajaranCredits || 0);
-      const strNum = d.strNumber || d.nik || '-';
-
-      const reg = window.ACTIVE_REGULATION_SETTINGS || {};
-      const tgtPel = Number(d.targetPelayananCredits || reg.target_pelayanan_credits || 96.0);
-      const tgtPeng = Number(d.targetPengabdianCredits || reg.target_pengabdian_credits || 3.2);
-      const tgtPemb = Number(d.targetPembelajaranCredits || reg.target_pembelajaran_credits || 32.0);
-
-      if (document.getElementById('modalAvatar')) document.getElementById('modalAvatar').innerText = initials;
-      if (document.getElementById('modalDoctorName')) document.getElementById('modalDoctorName').innerText = d.name;
-      if (document.getElementById('modalDoctorMeta')) document.getElementById('modalDoctorMeta').innerText = `${d.pogiId} • STR: ${strNum} • ${d.province}`;
-      if (document.getElementById('modalPelayananScore')) document.getElementById('modalPelayananScore').innerText = `${pel} / ${tgtPel} SKP`;
-      if (document.getElementById('modalPengabdianScore')) document.getElementById('modalPengabdianScore').innerText = `${peng} / ${tgtPeng} SKP`;
-      if (document.getElementById('modalPembelajaranScore')) document.getElementById('modalPembelajaranScore').innerText = `${pemb} / ${tgtPemb} SKP`;
-
-      const modal = document.getElementById('doctorDetailModal');
-      if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeDoctorModal() {
-      document.getElementById('doctorDetailModal').classList.add('hidden');
-    }
-
-    function openDoctorRepositoryPage() {
-      if (activeDoctorId) {
-        closeDoctorModal();
-        setDoctorsViewMode('workspace');
-        selectWorkspaceDoctor(activeDoctorId);
-        openSelectedDoctorVerifyDocs();
-      }
-    }
-
-    function openCertificatePreviewModal() {
-      const modal = document.getElementById('certificateModal');
-      if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeCertificatePreviewModal() {
-      const modal = document.getElementById('certificateModal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function approvePendingCredits() {
-      if (!activeDoctorId) return;
-      fetch(`/doctors/${activeDoctorId}/verify-credits`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '{{ csrf_token() }}',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          description: 'Pengesahan berkas diajukan sesuai dokumen'
-        })
-      })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === activeDoctorId);
-          if (doc && data.data) {
-            doc.achievedCredits = Number(data.data.totalCredits ?? doc.achievedCredits);
-            doc.pelayananCredits = Number(data.data.pelayanan ?? doc.pelayananCredits);
-            doc.pengabdianCredits = Number(data.data.pengabdian ?? doc.pengabdianCredits);
-            doc.pembelajaranCredits = Number(data.data.pembelajaran ?? doc.pembelajaranCredits);
-            doc.pendingCredits = Number(data.data.pendingCredits ?? 0);
-            doc.status = data.data.doctorStatus || doc.status;
-            doc.rawStatus = data.data.rawStatus || doc.rawStatus;
-            doc.lastActivity = data.data.timestamp || 'Baru saja diverifikasi';
-          }
-          invalidateWorkspaceCache();
-          renderAdminWorkAgenda();
-          renderDoctorTable(currentFilteredDoctors, false);
-          showToast(data.message || 'Berkas diajukan berhasil diverifikasi dan disinkronkan!', 'success');
-        } else {
-          showToast(data.message || 'Gagal memverifikasi kredit', 'error');
-        }
-        closeDoctorModal();
-      })
-      .catch(err => {
-        showToast(pogiFormatError(err, 'Gagal menghubungi server verifikasi. Periksa koneksi lalu coba lagi.'), 'warning');
-        closeDoctorModal();
-      });
+      setDoctorsViewMode('workspace');
+      selectWorkspaceDoctor(docId);
+      setWorkspaceFocusStep(2, true);
     }
 
     async function sendDoctorReminder(channel) {

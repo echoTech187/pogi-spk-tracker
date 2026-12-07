@@ -280,54 +280,6 @@
 
   <script src="/js/pdf_exporter.js"></script>
   <script>
-    // Robust Global Toast Notification Helper
-    function showToast(message, type = 'info') {
-      let toastContainer = document.getElementById('toastContainer');
-      if (!toastContainer) {
-        toastContainer = document.createElement('div');
-        toastContainer.id = 'toastContainer';
-        toastContainer.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none';
-        document.body.appendChild(toastContainer);
-      }
-
-      const toast = document.createElement('div');
-      const bgColors = {
-        success: 'bg-emerald-900/90 text-white border-emerald-700',
-        error: 'bg-rose-900/90 text-white border-rose-700',
-        warning: 'bg-amber-900/90 text-white border-amber-700',
-        info: 'bg-slate-900/90 text-white border-slate-700'
-      };
-      const icons = {
-        success: 'check_circle',
-        error: 'error',
-        warning: 'warning',
-        info: 'info'
-      };
-
-      const bg = bgColors[type] || bgColors.info;
-      const icon = icons[type] || icons.info;
-
-      toast.className = `${bg} backdrop-blur-md px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-[transform,box-shadow,border-color,background-color,color] duration-300 transform translate-y-4 opacity-0`;
-      toast.innerHTML = `
-        <span class="material-symbols-outlined text-base">${icon}</span>
-        <span>${message}</span>
-      `;
-
-      toastContainer.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-4', 'opacity-0');
-        toast.classList.add('translate-y-0', 'opacity-100');
-      });
-
-      setTimeout(() => {
-        toast.classList.remove('translate-y-0', 'opacity-100');
-        toast.classList.add('translate-y-4', 'opacity-0');
-        setTimeout(() => toast.remove(), 300);
-      }, 3000);
-    }
-    window.showToast = showToast;
-
     // MedCred Standard Pagination Component
     function renderMedCredPaginationControls({ containerId, currentPage, totalPages, totalItems, startIdx, endIdx, itemLabel, onPageChangeFn, onLimitChangeFn, currentLimit, limits = [10, 25, 50] }) {
       const el = document.getElementById(containerId);

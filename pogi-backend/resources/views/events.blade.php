@@ -763,24 +763,13 @@
       modal.classList.remove('hidden');
     }
 
-    function exportEventParticipantsPdf() {
-      if (typeof window.PogiPdfExporter !== 'undefined') {
-        window.exportEventParticipantsPdf();
-      }
-    }
-    const exportEventParticipants = exportEventParticipantsPdf;
-
     function closeEventParticipants() {
       const modal = document.getElementById('eventParticipantsModal');
       if (modal) modal.classList.add('hidden');
     }
-  
-    function exportEventsPdf() {
-      if (typeof window.PogiPdfExporter !== 'undefined') {
-        window.exportEventsPdf();
-      }
-    }
-    const exportEventCSV = exportEventsPdf;
+
+    const exportEventParticipants = () => window.exportEventParticipantsPdf && window.exportEventParticipantsPdf();
+    const exportEventCSV = () => window.exportEventsPdf && window.exportEventsPdf();
 
     function openAddEventModal() {
       showToast('Form pendaftaran kegiatan baru akan segera dibuka...', 'info');

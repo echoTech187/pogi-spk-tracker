@@ -15,13 +15,21 @@ class AdminPerformanceController extends Controller
      */
     public function index(Request $request): View
     {
-        // Ambil personil admin operasional yang ber-role ADMIN_POGI saja sesuai permintaan user
-        $adminUsers = DB::table('users')
+        $authUser = $request->user();
+        $authRole = $authUser?->role instanceof \App\Domain\Entities\SystemRole
+            ? $authUser->role->value
+            : strtoupper((string) ($authUser?->role ?? ''));
+
+        // Ambil personil admin operasional ADMIN_POGI (untuk ADMIN_POGI, batasi hanya profil dirinya sendiri)
+        $adminUsersQuery = DB::table('users')
             ->whereNull('deleted_at')
             ->where('is_active', true)
             ->whereIn('role', ['ADMIN_POGI', 'Admin POGI'])
-            ->orderBy('full_name')
-            ->get();
+            ->orderBy('full_name');
+        if ($authRole === 'ADMIN_POGI' && $authUser) {
+            $adminUsersQuery->where('id', $authUser->id);
+        }
+        $adminUsers = $adminUsersQuery->get();
 
         $adminsData = [];
         $totalProcessedTeam = 0;
@@ -169,8 +177,15 @@ class AdminPerformanceController extends Controller
         usort($adminsData, fn($a, $b) => $b['overallScore'] <=> $a['overallScore']);
 
         // Hitung total dokter binaan khusus tim Admin POGI
-        $totalNationalDocs = DB::table('doctors')->whereNull('deleted_at')->count();
-        $totalNationalComplete = DB::table('doctors')->where('status', 'COMPLETE')->whereNull('deleted_at')->count();
+        $totalNationalDocs = DB::table('doctors')
+            ->whereNull('deleted_at')
+            ->when($authRole === 'ADMIN_POGI' && $authUser, fn ($q) => $q->where('assigned_pic_id', $authUser->id))
+            ->count();
+        $totalNationalComplete = DB::table('doctors')
+            ->where('status', 'COMPLETE')
+            ->whereNull('deleted_at')
+            ->when($authRole === 'ADMIN_POGI' && $authUser, fn ($q) => $q->where('assigned_pic_id', $authUser->id))
+            ->count();
 
         $adminCount = max(1, count($adminsData));
         $effectiveAssignedDocs = $totalAssignedTeam ?: $totalNationalDocs;
@@ -209,6 +224,8 @@ class AdminPerformanceController extends Controller
 
         if (!empty($pogiAdminIds)) {
             $doctorsQuery->whereIn('doctors.assigned_pic_id', $pogiAdminIds);
+        } elseif ($authRole === 'ADMIN_POGI') {
+            $doctorsQuery->whereRaw('1 = 0');
         }
 
         $doctors = $doctorsQuery->get();

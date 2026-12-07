@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Entities\SystemRole;
+use App\Domain\Services\SkpEvaluator;
 use App\Infrastructure\Security\NikCipher;
 use App\Models\SkpRegulationSetting;
 use App\Models\User;
@@ -31,7 +32,7 @@ class DoctorController extends Controller
         $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
         $picUserId = null;
         if ($roleStr === 'ADMIN_CABANG') {
-            $branchId = $user->branch_id;
+            $branchId = $user?->branch_id ?: '__unassigned_branch__';
         } elseif ($roleStr === 'ADMIN_POGI') {
             $picUserId = $user->id;
         } elseif ($request->filled('branch')) {
@@ -195,16 +196,7 @@ class DoctorController extends Controller
             $achPemb = (float) ($d->achieved_pembelajaran_credits ?: 0);
             $pendingCredits = (float) ($d->pending_credits ?? 0);
 
-            $isPel100 = ($achPel >= $targetPel);
-            $isPeng100 = ($achPeng >= $targetPeng);
-            $isPemb100 = ($achPemb >= $targetPemb);
-            $is3Ranah100 = $isPel100 && $isPeng100 && $isPemb100;
-
-            // Aturan POGI: Status Complete HANYA TERJADI jika:
-            // 1. Dokumen sudah terverifikasi semua (tidak ada kredit tertinggal/pending, pending <= 0)
-            // 2. SKP memenuhi minimal 160 SKP (achieved >= 160)
-            // 3. Tiga ranah wajib (Pelayanan, Pengabdian, Pembelajaran) sudah 100% semua
-            $isDocComplete = ($achieved >= $targetTot) && ($pendingCredits <= 0.001) && $is3Ranah100;
+            $isDocComplete = SkpEvaluator::isCompositionComplete($achPel, $achPemb, $achPeng, $pendingCredits, $regulationSettings);
             $cleanStatus = $isDocComplete ? 'Complete' : 'Incomplete';
 
             // Hitung status masa berlaku SIP (AKTIF | AKAN_HABIS | EXPIRED)
@@ -324,7 +316,7 @@ class DoctorController extends Controller
         $user = $request->user();
         $doctorId = $request->query('id');
 
-        // Jika dokter yang login, arahkan ke data dirinya sendiri
+        // Jika dokter yang login, arahkan HANYA ke data dirinya sendiri
         if ($user && $user->isDoctor()) {
             $selfDoc = DB::table('doctors')
                 ->whereNull('deleted_at')
@@ -335,9 +327,10 @@ class DoctorController extends Controller
                     }
                 })
                 ->first();
-            if ($selfDoc) {
-                $doctorId = $selfDoc->id;
+            if (!$selfDoc) {
+                abort(403, 'Akses ditolak: Profil dokter untuk akun Anda belum tertaut.');
             }
+            $doctorId = $selfDoc->id;
         }
 
         // Ambil dokter berdasarkan ID atau fallback ke dokter pertama di database
@@ -402,7 +395,7 @@ class DoctorController extends Controller
         // Isolasi multi-tenant ketat untuk ADMIN_CABANG & PIC binaan untuk ADMIN_POGI
         $showRoleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
         if ($user && $user->isAdminCabang()) {
-            if ($doctorRow && $doctorRow->branch_id !== $user->branch_id) {
+            if (empty($user->branch_id) || ($doctorRow && $doctorRow->branch_id !== $user->branch_id)) {
                 abort(403, 'Akses ditolak: Anda hanya berwenang memantau dokter di wilayah cabang Anda sendiri.');
             }
         } elseif ($showRoleStr === 'ADMIN_POGI') {
@@ -706,8 +699,7 @@ class DoctorController extends Controller
 
         $totalSum = $pelayananSum + $pengabdianSum + $pembelajaranSum;
         $regSettings = SkpRegulationSetting::getActiveSettings();
-        $isPeriodComplete = $regSettings->isDoctorCompositionComplete($pelayananSum, $pembelajaranSum, $pengabdianSum)
-            && $pendingSum <= 0.001;
+        $isPeriodComplete = SkpEvaluator::isCompositionComplete($pelayananSum, $pembelajaranSum, $pengabdianSum, $pendingSum, $regSettings);
 
         DB::table('doctor_skp_periods')
             ->where('doctor_id', $id)
@@ -749,6 +741,7 @@ class DoctorController extends Controller
     public function verifyCredits(Request $request, string $id): JsonResponse
     {
         $user = Auth::user();
+        $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
         if (!$user || !\App\Support\Rbac::can(['btn.doctor_detail.verify_credits', 'btn.doctors.approve_pending'], $user)) {
             return response()->json([
                 'success' => false,
@@ -757,9 +750,15 @@ class DoctorController extends Controller
             ], 403);
         }
 
-        $doctor = DB::table('doctors')->where('id', $id)->first();
+        $doctor = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
         if (!$doctor) {
             return response()->json(['success' => false, 'status' => 'error', 'message' => 'Dokter tidak ditemukan.'], 404);
+        }
+        if ($roleVal === 'ADMIN_CABANG' && (empty($user->branch_id) || $doctor->branch_id !== $user->branch_id)) {
+            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak untuk dokter di luar cabang Anda.'], 403);
+        }
+        if ($roleVal === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
+            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak untuk dokter di luar binaan PIC Anda.'], 403);
         }
 
         $now = Carbon::now();
@@ -863,9 +862,21 @@ class DoctorController extends Controller
             ], 403);
         }
 
-        $doctor = DB::table('doctors')->where('id', $id)->first();
+        $doctor = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
         if (!$doctor) {
             return response()->json(['success' => false, 'status' => 'error', 'message' => 'Dokter tidak ditemukan.'], 404);
+        }
+        $isDoctorUser = in_array($roleVal, ['USER_DOKTER', 'DOKTER'], true);
+        if ($isDoctorUser) {
+            $ownsDoctor = ($doctor->user_id && $doctor->user_id === $user->id)
+                || ($doctor->email && strcasecmp((string) $doctor->email, (string) $user->email) === 0);
+            if (!$ownsDoctor) {
+                return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak: Anda hanya berwenang mengunggah berkas milik Anda sendiri.'], 403);
+            }
+        } elseif ($roleVal === 'ADMIN_CABANG' && (empty($user->branch_id) || $doctor->branch_id !== $user->branch_id)) {
+            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak untuk dokter di luar cabang Anda.'], 403);
+        } elseif ($roleVal === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
+            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak untuk dokter di luar binaan PIC Anda.'], 403);
         }
 
         $request->validate([
@@ -1125,8 +1136,16 @@ class DoctorController extends Controller
             if (!$ownsDoctor || $status !== 'SUBMITTED') {
                 return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak: Dokter hanya berwenang mengajukan berkas miliknya sendiri.'], 403);
             }
-        } elseif (in_array($status, ['DONE', 'REJECTED'], true) && !\App\Support\Rbac::can('btn.doctor_detail.doc_status', $user)) {
-            return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak: Peran Anda tidak memiliki izin mengesahkan atau menolak berkas pada Matriks RBAC.'], 403);
+        } else {
+            if ($roleVal === 'ADMIN_CABANG' && (empty($user->branch_id) || $doctor->branch_id !== $user->branch_id)) {
+                return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak untuk dokter di luar cabang Anda.'], 403);
+            }
+            if ($roleVal === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
+                return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak untuk dokter di luar binaan PIC Anda.'], 403);
+            }
+            if (in_array($status, ['DONE', 'REJECTED'], true) && !\App\Support\Rbac::can('btn.doctor_detail.doc_status', $user)) {
+                return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak: Peran Anda tidak memiliki izin mengesahkan atau menolak berkas pada Matriks RBAC.'], 403);
+            }
         }
 
         $doc = DB::table('doctor_documents')->where('id', $docId)->where('doctor_id', $id)->whereNull('deleted_at')->first();
@@ -1257,11 +1276,18 @@ class DoctorController extends Controller
             return ['doctor' => null, 'error' => response()->json(['success' => false, 'message' => 'Dokter tidak ditemukan.'], 404)];
         }
 
-        if ($roleVal === 'ADMIN_CABANG' && $doctor->branch_id !== $user->branch_id) {
+        if ($roleVal === 'ADMIN_CABANG' && (empty($user->branch_id) || $doctor->branch_id !== $user->branch_id)) {
             return ['doctor' => null, 'error' => response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar cabang Anda.'], 403)];
         }
         if ($roleVal === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
             return ['doctor' => null, 'error' => response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar binaan PIC Anda.'], 403)];
+        }
+        if (in_array($roleVal, ['USER_DOKTER', 'DOKTER'], true)) {
+            $ownsDoctor = ($doctor->user_id && $doctor->user_id === $user->id)
+                || ($doctor->email && strcasecmp((string) $doctor->email, (string) $user->email) === 0);
+            if (!$ownsDoctor) {
+                return ['doctor' => null, 'error' => response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403)];
+            }
         }
 
         return ['doctor' => $doctor, 'error' => null];
@@ -1957,6 +1983,24 @@ class DoctorController extends Controller
         $achPeng = (float) ($period->achieved_pengabdian_credits ?? 0);
         $achPemb = (float) ($period->achieved_pembelajaran_credits ?? 0);
 
+        $totalCycleDays = max(1, $startCarbon->diffInDays($endCarbon));
+        $elapsedDays = min($totalCycleDays, max(0, $startCarbon->diffInDays($nowCarbon)));
+        $elapsedMonths = (int) round(min(60, max(0, $startCarbon->diffInMonths($nowCarbon))));
+        $pace = SkpEvaluator::calculateAnnualPace(
+            $period?->start_date,
+            $period?->end_date,
+            $achievedTotal,
+            $regulationSettings,
+            $nowCarbon,
+            $period
+        );
+        $currentCycleYear = $pace['current_year'];
+        $yearRatio = $pace['year_ratio'];
+        $yearTargetTotal = $pace['year_target_total'];
+        $yearTargetPel = $pace['year_target_pel'];
+        $yearTargetPemb = $pace['year_target_pemb'];
+        $yearTargetPeng = $pace['year_target_peng'];
+
         $missingFileItems = [];
         $shortfallItems = [];
         $validDocCategories = collect($documents)
@@ -1975,19 +2019,19 @@ class DoctorController extends Controller
                 'isHardMissing' => true,
                 'status' => 'Wajib Segera (Missing)',
                 'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'reason' => 'Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal ' . $fmtShort($targetPel) . ' SKP (' . $regulationSettings->regulation_name . ').',
+                'reason' => "Belum ada berkas logbook pelayanan untuk target Tahun ke-{$currentCycleYear} minimal " . $fmtShort($yearTargetPel) . " SKP (dari total {$fmtShort($targetPel)} SKP / 5 tahun).",
             ];
-        } elseif ($achPel < $targetPel) {
-            $diffPel = round($targetPel - $achPel, 1);
+        } elseif ($achPel < $yearTargetPel) {
+            $diffPel = round($yearTargetPel - $achPel, 1);
             $shortfallItems[] = [
                 'code' => 'DOC-SKP-01',
                 'name' => 'Tambahan Bukti Pelayanan Klinis (Kurang ' . $fmtShort($diffPel) . ' SKP)',
                 'domain' => 'Pelayanan',
                 'isHardMissing' => false,
                 'shortfall' => $diffPel,
-                'status' => 'Kurang SKP (' . $fmtShort($achPel) . '/' . $fmtShort($targetPel) . ')',
+                'status' => 'Kurang SKP (' . $fmtShort($achPel) . '/' . $fmtShort($yearTargetPel) . ')',
                 'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'reason' => 'Berkas sudah ada, namun kredit Pelayanan terverifikasi baru ' . $fmtShort($achPel) . ' dari minimal ' . $fmtShort($targetPel) . '–' . $fmtShort($regulationSettings->max_pelayanan_credits) . ' SKP.',
+                'reason' => "Berkas sudah ada, namun kredit Pelayanan terverifikasi baru " . $fmtShort($achPel) . " dari target Tahun ke-{$currentCycleYear} minimal " . $fmtShort($yearTargetPel) . " SKP (5 tahun: {$fmtShort($targetPel)}–{$fmtShort($regulationSettings->max_pelayanan_credits)} SKP).",
             ];
         }
 
@@ -1999,19 +2043,19 @@ class DoctorController extends Controller
                 'isHardMissing' => true,
                 'status' => 'Wajib Segera (Missing)',
                 'statusBadgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'reason' => 'Belum ada bukti sertifikat simposium/workshop terakreditasi untuk memenuhi minimal ' . $fmtShort($targetPemb) . ' SKP (' . $regulationSettings->regulation_name . ').',
+                'reason' => "Belum ada bukti sertifikat simposium/workshop untuk target Tahun ke-{$currentCycleYear} minimal " . $fmtShort($yearTargetPemb) . " SKP (dari total {$fmtShort($targetPemb)} SKP / 5 tahun).",
             ];
-        } elseif ($achPemb < $targetPemb) {
-            $diffPemb = round($targetPemb - $achPemb, 1);
+        } elseif ($achPemb < $yearTargetPemb) {
+            $diffPemb = round($yearTargetPemb - $achPemb, 1);
             $shortfallItems[] = [
                 'code' => 'DOC-SKP-02',
                 'name' => 'Tambahan Sertifikat Pembelajaran Ilmiah (Kurang ' . $fmtShort($diffPemb) . ' SKP)',
                 'domain' => 'Pembelajaran',
                 'isHardMissing' => false,
                 'shortfall' => $diffPemb,
-                'status' => 'Kurang SKP (' . $fmtShort($achPemb) . '/' . $fmtShort($targetPemb) . ')',
+                'status' => 'Kurang SKP (' . $fmtShort($achPemb) . '/' . $fmtShort($yearTargetPemb) . ')',
                 'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'reason' => 'Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru ' . $fmtShort($achPemb) . ' dari minimal ' . $fmtShort($targetPemb) . '–' . $fmtShort($regulationSettings->max_pembelajaran_credits) . ' SKP.',
+                'reason' => "Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru " . $fmtShort($achPemb) . " dari target Tahun ke-{$currentCycleYear} minimal " . $fmtShort($yearTargetPemb) . " SKP (5 tahun: {$fmtShort($targetPemb)}–{$fmtShort($regulationSettings->max_pembelajaran_credits)} SKP).",
             ];
         }
 
@@ -2023,37 +2067,34 @@ class DoctorController extends Controller
                 'isHardMissing' => true,
                 'status' => 'Peringatan (Warning)',
                 'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'reason' => 'Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal ' . $fmtShort($targetPeng) . ' SKP).',
+                'reason' => "Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan untuk target Tahun ke-{$currentCycleYear} minimal " . $fmtShort($yearTargetPeng) . " SKP (5 tahun: {$fmtShort($targetPeng)} SKP).",
             ];
-        } elseif ($achPeng < $targetPeng) {
-            $diffPeng = round($targetPeng - $achPeng, 1);
+        } elseif ($achPeng < $yearTargetPeng) {
+            $diffPeng = round($yearTargetPeng - $achPeng, 1);
             $shortfallItems[] = [
                 'code' => 'DOC-SKP-03',
                 'name' => 'Tambahan Bukti Pengabdian Masyarakat (Kurang ' . $fmtShort($diffPeng) . ' SKP)',
                 'domain' => 'Pengabdian',
                 'isHardMissing' => false,
                 'shortfall' => $diffPeng,
-                'status' => 'Kurang SKP (' . $fmtShort($achPeng) . '/' . $fmtShort($targetPeng) . ')',
+                'status' => 'Kurang SKP (' . $fmtShort($achPeng) . '/' . $fmtShort($yearTargetPeng) . ')',
                 'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'reason' => 'Berkas sudah ada, namun kredit Pengabdian terverifikasi baru ' . $fmtShort($achPeng) . ' dari minimal ' . $fmtShort($targetPeng) . '–' . $fmtShort($regulationSettings->max_pengabdian_credits) . ' SKP.',
+                'reason' => "Berkas sudah ada, namun kredit Pengabdian terverifikasi baru " . $fmtShort($achPeng) . " dari target Tahun ke-{$currentCycleYear} minimal " . $fmtShort($yearTargetPeng) . " SKP (5 tahun: {$fmtShort($targetPeng)}–{$fmtShort($regulationSettings->max_pengabdian_credits)} SKP).",
             ];
         }
 
-        if (empty($missingFileItems) && empty($shortfallItems) && !$regulationSettings->isDoctorCompositionComplete($achPel, $achPemb, $achPeng)) {
-            $countedSum = min($achPel, $regulationSettings->max_pelayanan_credits)
-                + min($achPemb, $regulationSettings->max_pembelajaran_credits)
-                + min($achPeng, $regulationSettings->max_pengabdian_credits);
-            $remTotal = round(max(0, $targetTotal - $countedSum), 1);
-            if ($remTotal > 0) {
+        if (empty($missingFileItems) && empty($shortfallItems) && $countedTotal < $yearTargetTotal) {
+            $remYearTotal = round(max(0, $yearTargetTotal - $countedTotal), 1);
+            if ($remYearTotal > 0) {
                 $shortfallItems[] = [
                     'code' => 'DOC-SKP-04',
-                    'name' => 'Tambahan Berkas Lintas 3 Ranah Menuju ' . $fmtShort($targetTotal) . ' SKP (Kurang ' . $fmtShort($remTotal) . ' SKP)',
+                    'name' => "Tambahan Berkas Lintas 3 Ranah Target Thn ke-{$currentCycleYear} (Kurang " . $fmtShort($remYearTotal) . ' SKP)',
                     'domain' => 'Pelayanan',
                     'isHardMissing' => false,
-                    'shortfall' => $remTotal,
-                    'status' => 'Kurang Total (' . $fmtShort($countedSum) . '/' . $fmtShort($targetTotal) . ')',
+                    'shortfall' => $remYearTotal,
+                    'status' => 'Kurang Total (' . $fmtShort($countedTotal) . '/' . $fmtShort($yearTargetTotal) . ')',
                     'statusBadgeClass' => 'bg-amber-50 text-amber-800 border-amber-200',
-                    'reason' => 'Minimal tiap ranah terpenuhi, namun total SKP terakui baru ' . $fmtShort($countedSum) . ' dari target ' . $fmtShort($targetTotal) . ' SKP. Unggah berkas tambahan pada ranah yang belum mencapai plafon maksimal.',
+                    'reason' => "Minimal tiap ranah Tahun ke-{$currentCycleYear} terpenuhi, namun total SKP terakui baru " . $fmtShort($countedTotal) . ' dari target ' . $fmtShort($yearTargetTotal) . ' SKP.',
                 ];
             }
         }
@@ -2061,9 +2102,9 @@ class DoctorController extends Controller
         $allDetectorItems = array_merge($missingFileItems, $shortfallItems);
         $hasHardMissing = count($missingFileItems) > 0;
         $detectorSummary = match (true) {
-            $hasHardMissing => 'Terdeteksi ' . count($missingFileItems) . ' kategori berkas wajib belum memiliki dokumen bukti di repositori cloud (' . $regulationSettings->regulation_name . ').',
-            count($shortfallItems) > 0 => 'Terdeteksi ' . count($shortfallItems) . ' kekurangan kredit SKP ranah wajib terhadap standar ' . $regulationSettings->regulation_name . '. Silakan unggah berkas bukti tambahan.',
-            default => 'Semua dokumen dan target kredit SKP telah lengkap serta terverifikasi sesuai standar ' . $regulationSettings->regulation_name . '.',
+            $hasHardMissing => "Terdeteksi " . count($missingFileItems) . " kategori berkas wajib belum memiliki dokumen bukti untuk target Tahun ke-{$currentCycleYear} ({$fmtShort($yearTargetTotal)} SKP).",
+            count($shortfallItems) > 0 => "Terdeteksi " . count($shortfallItems) . " kekurangan kredit SKP terhadap target Tahun ke-{$currentCycleYear} ({$fmtShort($yearTargetTotal)} SKP). Silakan unggah berkas tambahan.",
+            default => "Target berkas & kredit SKP Tahun ke-{$currentCycleYear} ({$fmtShort($yearTargetTotal)} SKP) telah terpenuhi.",
         };
 
         $detector = [
@@ -2073,11 +2114,6 @@ class DoctorController extends Controller
             'summary' => $detectorSummary,
             'items' => $allDetectorItems,
         ];
-
-        $totalCycleDays = max(1, $startCarbon->diffInDays($endCarbon));
-        $elapsedDays = min($totalCycleDays, max(0, $startCarbon->diffInDays($nowCarbon)));
-        $elapsedMonths = (int) round(min(60, max(0, $startCarbon->diffInMonths($nowCarbon))));
-        $currentCycleYear = min(5, max(1, (int) floor($elapsedMonths / 12) + 1));
 
         $currentYearEndCarbon = $startCarbon->copy()->addYears($currentCycleYear);
         if ($currentYearEndCarbon->gt($endCarbon)) {
@@ -2257,6 +2293,9 @@ class DoctorController extends Controller
             ->whereNull('doctors.deleted_at')
             ->where('doctors.id', '!=', $id);
 
+        if ($roleStr === 'ADMIN_POGI') {
+            $peersQuery->where('doctors.assigned_pic_id', $user->id);
+        }
         if ($doctor->branch_id) {
             $peersQuery->where('doctors.branch_id', $doctor->branch_id);
         } elseif ($doctor->province_id) {
@@ -2376,6 +2415,25 @@ class DoctorController extends Controller
                 'date' => $l->created_at ? Carbon::parse($l->created_at)->format('d M Y, H:i') : '-',
             ]);
 
+        $additionalSips = [];
+        if (Schema::hasTable('doctor_additional_institutions')) {
+            $additionalSips = DB::table('doctor_additional_institutions as dai')
+                ->leftJoin('institutions as inst', 'dai.institution_id', '=', 'inst.id')
+                ->where('dai.doctor_id', $id)
+                ->select('dai.*', 'inst.name as resolved_institution_name')
+                ->orderBy('dai.created_at')
+                ->get()
+                ->map(fn($s) => [
+                    'id' => $s->id,
+                    'institution_id' => $s->institution_id,
+                    'facility_name' => $s->facility_name ?: ($s->resolved_institution_name ?: '-'),
+                    'sip_number' => $s->sip_number ?: '-',
+                    'sip_expiry_date' => $s->sip_expiry_date,
+                    'sip_expiry_label' => $s->sip_expiry_date ? Carbon::parse($s->sip_expiry_date)->format('d M Y') : '-',
+                ])
+                ->all();
+        }
+
         return response()->json([
             'success' => true,
             'doctor_id' => $id,
@@ -2385,6 +2443,7 @@ class DoctorController extends Controller
             'milestone_tracker' => $snapshot['milestoneTracker'],
             'kemenkes_consent' => $snapshot['kemenkesConsent'],
             'has_active_consent' => $snapshot['hasActiveConsent'],
+            'additional_sips' => $additionalSips,
             'period' => $period ? [
                 'target_total_credits' => (float) $period->target_total_credits,
                 'target_pelayanan_credits' => (float) $period->target_pelayanan_credits,
@@ -2426,12 +2485,109 @@ class DoctorController extends Controller
                 'code' => $latestSipApp->application_code,
                 'stage' => $latestSipApp->stage,
                 'type' => $latestSipApp->application_type,
+                'institution_id' => $latestSipApp->institution_id,
                 'facility_name' => $latestSipApp->facility_name,
+                'notes' => $latestSipApp->notes,
                 'recommendation_number' => $latestSipApp->recommendation_letter_number,
                 'updated_at' => $latestSipApp->updated_at ? Carbon::parse($latestSipApp->updated_at)->format('d M Y') : '-',
             ] : null,
             'peers' => $peers,
         ]);
+    }
+
+    /**
+     * Tambahkan atau perbarui SIP praktik tambahan (SIP-2 / SIP-3) dokter (maksimal 3 SIP total).
+     */
+    public function upsertPracticeSip(Request $request, string $id): JsonResponse
+    {
+        $user = Auth::user();
+        $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+        if (!$user || !\App\Support\Rbac::can(['btn.sip.create', 'btn.doctor_detail.upload_doc'], $user)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+
+        $doctor = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
+        if (!$doctor) {
+            return response()->json(['success' => false, 'message' => 'Dokter tidak ditemukan.'], 404);
+        }
+        if ($roleVal === 'ADMIN_CABANG' && (empty($user->branch_id) || $doctor->branch_id !== $user->branch_id)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar cabang Anda.'], 403);
+        }
+        if ($roleVal === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar binaan PIC Anda.'], 403);
+        }
+
+        if (!Schema::hasTable('doctor_additional_institutions')) {
+            return response()->json(['success' => false, 'message' => 'Tabel multi-SIP belum tersedia.'], 422);
+        }
+
+        $validated = $request->validate([
+            'institution_id' => ['nullable', 'string', 'max:36', 'exists:institutions,id'],
+            'facility_name' => ['required', 'string', 'max:180'],
+            'sip_number' => ['required', 'string', 'max:80'],
+            'sip_expiry_date' => ['required', 'date'],
+        ]);
+
+        $existingCount = DB::table('doctor_additional_institutions')->where('doctor_id', $id)->count();
+        if ($existingCount >= 2) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Maksimal 2 SIP praktik tambahan (total 3 SIP termasuk SIP Utama sesuai PP 28/2024).',
+            ], 422);
+        }
+
+        $now = Carbon::now();
+        $sipId = (string) Str::uuid();
+        DB::table('doctor_additional_institutions')->insert([
+            'id' => $sipId,
+            'doctor_id' => $id,
+            'institution_id' => $validated['institution_id'] ?? null,
+            'facility_name' => trim($validated['facility_name']),
+            'sip_number' => trim($validated['sip_number']),
+            'sip_expiry_date' => Carbon::parse($validated['sip_expiry_date'])->toDateString(),
+            'is_primary' => false,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'SIP praktik tambahan berhasil disimpan.',
+            'sip_id' => $sipId,
+        ], 201);
+    }
+
+    /**
+     * Hapus entri SIP praktik tambahan (SIP-2 / SIP-3) milik dokter.
+     */
+    public function deletePracticeSip(Request $request, string $id, string $sipId): JsonResponse
+    {
+        $user = Auth::user();
+        $roleVal = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
+        if (!$user || !\App\Support\Rbac::can(['btn.sip.create', 'btn.doctor_detail.upload_doc'], $user)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+
+        $doctor = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
+        if (!$doctor) {
+            return response()->json(['success' => false, 'message' => 'Dokter tidak ditemukan.'], 404);
+        }
+        if ($roleVal === 'ADMIN_CABANG' && (empty($user->branch_id) || $doctor->branch_id !== $user->branch_id)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar cabang Anda.'], 403);
+        }
+        if ($roleVal === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar binaan PIC Anda.'], 403);
+        }
+
+        $deleted = Schema::hasTable('doctor_additional_institutions')
+            ? DB::table('doctor_additional_institutions')->where('id', $sipId)->where('doctor_id', $id)->delete()
+            : 0;
+
+        if (!$deleted) {
+            return response()->json(['success' => false, 'message' => 'Data SIP tambahan tidak ditemukan.'], 404);
+        }
+
+        return response()->json(['success' => true, 'message' => 'SIP praktik tambahan berhasil dihapus.']);
     }
 
     /**
@@ -2453,7 +2609,7 @@ class DoctorController extends Controller
 
         $user = $request->user();
         $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
-        $branchId = $roleStr === 'ADMIN_CABANG' ? $user->branch_id : null;
+        $branchId = $roleStr === 'ADMIN_CABANG' ? ($user->branch_id ?: '__unassigned_branch__') : null;
         $picUserId = $roleStr === 'ADMIN_POGI' ? $user->id : null;
 
         $escaped = addcslashes($rawQuery, '%_\\');
@@ -2667,6 +2823,9 @@ class DoctorController extends Controller
         $doctor = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
         if (!$doctor) {
             return response()->json(['success' => false, 'message' => 'Dokter tidak ditemukan.'], 404);
+        }
+        if ($roleVal === 'ADMIN_CABANG' && (empty($user->branch_id) || $doctor->branch_id !== $user->branch_id)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak: Anda hanya berwenang memverifikasi surat dokter di cabang Anda.'], 403);
         }
         if ($roleVal === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
             return response()->json(['success' => false, 'message' => 'Akses ditolak: Anda hanya berwenang memverifikasi surat milik dokter binaan Anda.'], 403);

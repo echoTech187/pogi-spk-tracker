@@ -24,6 +24,25 @@ class ManageController extends Controller
     {
         $data = $this->manageRepo->getAllMasterData();
         $user = Auth::user();
+        $roleStr = $user?->role instanceof \App\Domain\Entities\SystemRole
+            ? $user->role->value
+            : strtoupper((string) ($user?->role ?? ''));
+        $canViewLmsPassword = ($roleStr === 'SUPER_ADMIN');
+
+        if (!$canViewLmsPassword && isset($data['doctors']) && is_iterable($data['doctors'])) {
+            $data['doctors'] = collect($data['doctors'])->map(function ($doc) {
+                if (is_object($doc)) {
+                    $doc->has_plataran_sehat_password = !empty($doc->plataran_sehat_password);
+                    $doc->plataran_sehat_password = '';
+                } elseif (is_array($doc)) {
+                    $doc['has_plataran_sehat_password'] = !empty($doc['plataran_sehat_password']);
+                    $doc['plataran_sehat_password'] = '';
+                }
+                return $doc;
+            })->all();
+        }
+
+        $data['canViewLmsPassword'] = $canViewLmsPassword;
         $data['canCreateMaster'] = \App\Support\Rbac::can('btn.manage.create', $user);
         $data['canImportMaster'] = \App\Support\Rbac::can('btn.manage.import', $user);
         $data['canEditMaster'] = \App\Support\Rbac::can('btn.manage.edit', $user);
@@ -34,6 +53,17 @@ class ManageController extends Controller
         $data['rbacRoles'] = app(\App\Application\Services\RbacService::class)->getMatrix()['roles'] ?? [];
 
         return view('manage', $data);
+    }
+
+    private function resolveActorRoleValue(): string
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return '';
+        }
+        return $user->role instanceof \App\Domain\Entities\SystemRole
+            ? $user->role->value
+            : strtoupper((string) ($user->role ?? ''));
     }
 
     private function denyUnlessPermission(string|array $permissions): ?JsonResponse
@@ -59,9 +89,27 @@ class ManageController extends Controller
         }
         try {
             $entityType = (string) $request->input('entity_type');
+            $hasManageCreate = \App\Support\Rbac::can('btn.manage.create', Auth::user());
+            if (!$hasManageCreate && $entityType !== 'doctor') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akses ditolak: Anda hanya memiliki izin menambahkan data dokter.',
+                ], 403);
+            }
+
             $v = $this->validateStore($request, $entityType);
             if ($v === null) {
                 return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
+            }
+
+            if ($entityType === 'user') {
+                $targetRole = strtoupper((string) ($v['role'] ?? ''));
+                if ($targetRole === 'SUPER_ADMIN' && $this->resolveActorRoleValue() !== 'SUPER_ADMIN') {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Akses ditolak: Hanya Super Admin yang dapat membuat akun Super Admin.',
+                    ], 403);
+                }
             }
 
             $item = $this->manageRepo->createEntity($entityType, $v, Auth::id());
@@ -79,7 +127,7 @@ class ManageController extends Controller
             ]);
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menyimpan data: ' . $e->getMessage(),
+                'message' => 'Gagal menyimpan data. Silakan periksa isian lalu coba lagi.',
             ], 500);
         }
     }
@@ -131,9 +179,10 @@ class ManageController extends Controller
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
+            Log::error('Failed to import master rows: ' . $e->getMessage(), ['exception' => $e]);
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan sistem saat memproses import: ' . $e->getMessage(),
+                'message' => 'Terjadi kesalahan sistem saat memproses impor data.',
             ], 500);
         }
 
@@ -262,10 +311,27 @@ class ManageController extends Controller
         }
         $v = $request->validate([
             'name' => ['nullable', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255', \Illuminate\Validation\Rule::unique('users', 'email')->ignore($id)],
             'role' => ['nullable', 'string', 'max:50'],
             'account_status' => ['required', 'in:ACTIVE,INACTIVE,BLOCK'],
         ]);
+
+        $targetUser = \App\Models\User::find($id);
+        if (!$targetUser) {
+            return response()->json(['success' => false, 'message' => 'Pengguna tidak ditemukan.'], 404);
+        }
+
+        $actorRole = $this->resolveActorRoleValue();
+        $targetCurrentRole = $targetUser->role instanceof \App\Domain\Entities\SystemRole
+            ? $targetUser->role->value
+            : strtoupper((string) ($targetUser->role ?? ''));
+        $requestedRole = strtoupper((string) ($v['role'] ?? ''));
+        if (($targetCurrentRole === 'SUPER_ADMIN' || $requestedRole === 'SUPER_ADMIN') && $actorRole !== 'SUPER_ADMIN') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak: Hanya Super Admin yang dapat mengelola akun atau peran Super Admin.',
+            ], 403);
+        }
 
         $accStatus = $this->manageRepo->updateUserStatus($id, $v, Auth::id());
         if ($accStatus === null) {
@@ -289,6 +355,21 @@ class ManageController extends Controller
                 return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
             }
 
+            if ($type === 'user') {
+                $targetUser = \App\Models\User::find($id);
+                $actorRole = $this->resolveActorRoleValue();
+                $targetCurrentRole = $targetUser?->role instanceof \App\Domain\Entities\SystemRole
+                    ? $targetUser->role->value
+                    : strtoupper((string) ($targetUser?->role ?? ''));
+                $requestedRole = strtoupper((string) ($v['role'] ?? ''));
+                if (($targetCurrentRole === 'SUPER_ADMIN' || $requestedRole === 'SUPER_ADMIN') && $actorRole !== 'SUPER_ADMIN') {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Akses ditolak: Hanya Super Admin yang dapat mengubah akun atau peran Super Admin.',
+                    ], 403);
+                }
+            }
+
             $this->manageRepo->updateEntity($type, $id, $v, Auth::id());
             return response()->json(['success' => true]);
         } catch (ValidationException $ve) {
@@ -304,7 +385,7 @@ class ManageController extends Controller
             ]);
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal memperbarui data: ' . $e->getMessage(),
+                'message' => 'Gagal memperbarui data. Silakan periksa isian lalu coba lagi.',
             ], 500);
         }
     }
@@ -326,6 +407,19 @@ class ManageController extends Controller
                 return response()->json(['success' => false, 'message' => 'Tidak dapat menghapus akun Anda sendiri yang sedang login.'], 422);
             }
 
+            if ($type === 'user') {
+                $targetUser = \App\Models\User::find($id);
+                $targetCurrentRole = $targetUser?->role instanceof \App\Domain\Entities\SystemRole
+                    ? $targetUser->role->value
+                    : strtoupper((string) ($targetUser?->role ?? ''));
+                if ($targetCurrentRole === 'SUPER_ADMIN' && $this->resolveActorRoleValue() !== 'SUPER_ADMIN') {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Akses ditolak: Hanya Super Admin yang dapat menghapus akun Super Admin.',
+                    ], 403);
+                }
+            }
+
             $this->manageRepo->deleteEntity($type, $id, Auth::id());
             return response()->json(['success' => true]);
         } catch (\Throwable $e) {
@@ -334,7 +428,7 @@ class ManageController extends Controller
             ]);
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menghapus data: ' . $e->getMessage(),
+                'message' => 'Gagal menghapus data. Silakan coba lagi.',
             ], 500);
         }
     }

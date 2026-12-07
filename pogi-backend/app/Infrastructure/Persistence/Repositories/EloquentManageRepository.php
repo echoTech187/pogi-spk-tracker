@@ -132,7 +132,7 @@ class EloquentManageRepository
                     'is_active' => (bool) ($doc->is_active ?? true),
                     'status' => ($doc->is_active ?? true) ? 'Active' : 'Non-Active',
                     'raw_status' => ($doc->is_active ?? true) ? 'ACTIVE' : 'INACTIVE',
-                    'compliance_status' => ($doc->status === 'COMPLETE' || $achievedTotal >= 8.0) ? 'Complete' : 'Incomplete',
+                    'compliance_status' => $doc->status === 'COMPLETE' ? 'Complete' : 'Incomplete',
                     'assigned_pic_id' => $doc->assigned_pic_id,
                     'assigned_to' => $doc->assignedPic?->full_name,
                     'assigned_pic_name' => $doc->assignedPic?->full_name,

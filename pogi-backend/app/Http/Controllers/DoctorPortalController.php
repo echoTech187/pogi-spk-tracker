@@ -999,7 +999,6 @@ class DoctorPortalController extends Controller
 
         $inviteUrl = route('consent.invite.show', ['token' => $plainToken]);
         $otpExpLabel = $otpExpiresAt->format('d M Y, H.i') . ' WIB';
-        $waMessage = "Yth. {$doctor->full_name}, mohon berkenan membuka tautan khusus berikut (berlaku 7 hari, tanpa perlu login terlebih dahulu) untuk menandatangani Surat Pernyataan Pemberian Akses Kemenkes dan mengaktifkan Portal Mandiri Dokter POGI Anda:\n{$inviteUrl}\n\nKode OTP Rahasia Anda: *{$plainOtp}*\n(Berlaku s/d {$otpExpLabel}, hanya 1x pakai, maks. 5x salah input. Jangan bagikan kode OTP ini kepada siapa pun.)\nMasukkan 6 digit kode OTP di atas setelah membuka tautan untuk melanjutkan ke formulir TTD. Terima kasih.";
 
         $waDigits = preg_replace('/\D+/', '', (string) ($doctor->whatsapp_number ?? ''));
         if ($waDigits !== '') {
@@ -1009,12 +1008,35 @@ class DoctorPortalController extends Controller
                 $waDigits = '62' . $waDigits;
             }
         }
+
+        $gatewayUrl = config('services.whatsapp.gateway_url');
+        $gatewayToken = config('services.whatsapp.gateway_token');
+        $otpDispatchedViaGateway = false;
+        if (!empty($gatewayUrl) && $waDigits !== '') {
+            try {
+                $otpResp = \Illuminate\Support\Facades\Http::withToken((string) $gatewayToken)
+                    ->timeout(8)
+                    ->post($gatewayUrl, [
+                        'to' => '+' . $waDigits,
+                        'message' => "Kode OTP Rahasia TTD Surat Akses Kemenkes POGI Anda: *{$plainOtp}* (berlaku s/d {$otpExpLabel}, 1x pakai). Jangan berikan kode ini kepada siapa pun.",
+                    ]);
+                $otpDispatchedViaGateway = $otpResp->successful();
+            } catch (\Throwable $e) {
+                $otpDispatchedViaGateway = false;
+            }
+        }
+
+        $waMessage = $otpDispatchedViaGateway
+            ? "Yth. {$doctor->full_name}, mohon berkenan membuka tautan khusus berikut (berlaku 7 hari) untuk menandatangani Surat Pernyataan Pemberian Akses Kemenkes POGI:\n{$inviteUrl}\n\nKode OTP 6 digit telah dikirimkan langsung ke nomor WhatsApp Anda secara terpisah. Terima kasih."
+            : "Yth. {$doctor->full_name}, mohon berkenan membuka tautan khusus berikut (berlaku 7 hari, tanpa perlu login terlebih dahulu) untuk menandatangani Surat Pernyataan Pemberian Akses Kemenkes dan mengaktifkan Portal Mandiri Dokter POGI Anda:\n{$inviteUrl}\n\nKode OTP Rahasia Anda: *{$plainOtp}*\n(Berlaku s/d {$otpExpLabel}, hanya 1x pakai, maks. 5x salah input. Jangan bagikan kode OTP ini kepada siapa pun.)\nMasukkan 6 digit kode OTP di atas setelah membuka tautan untuk melanjutkan ke formulir TTD. Terima kasih.";
+
         $waUrl = $waDigits !== '' ? ('https://wa.me/' . $waDigits . '?text=' . rawurlencode($waMessage)) : null;
 
         return response()->json([
             'success' => true,
             'invite_url' => $inviteUrl,
-            'otp_code' => $plainOtp,
+            'otp_code' => $otpDispatchedViaGateway ? null : $plainOtp,
+            'otp_dispatched_via_gateway' => $otpDispatchedViaGateway,
             'otp_expires_at' => $otpExpLabel,
             'max_attempts' => 5,
             'expires_at' => $expiresAt->format('d M Y, H.i') . ' WIB',
@@ -1571,7 +1593,9 @@ class DoctorPortalController extends Controller
             ]);
         $request->session()->forget('verified_consent_invite_nonce_' . $invite->id);
 
-        if ($portalUser && $portalUser->is_active) {
+        $portalStatus = strtoupper((string) ($portalUser?->account_status ?? ($portalUser?->is_active ? 'ACTIVE' : 'INACTIVE')));
+        $isNonDoctorSession = Auth::check() && !(Auth::user()?->isDoctor() ?? false);
+        if ($portalUser && $portalUser->isDoctor() && $portalUser->is_active && $portalStatus === 'ACTIVE' && !$isNonDoctorSession) {
             Auth::login($portalUser, true);
             $request->session()->regenerate();
         }

@@ -26,14 +26,17 @@ class EnsureBranchAccess
             return $next($request);
         }
 
-        // 1. Isolasi Ketat untuk ADMIN_CABANG
+        // 1. Isolasi Ketat untuk ADMIN_CABANG (Fail-Closed jika branch_id kosong)
         if ($user->isAdminCabang()) {
             $userBranchId = $user->branch_id;
+            if (empty($userBranchId)) {
+                return $this->forbiddenResponse($request, 'ADMIN_CABANG', 'Admin Cabang Terdaftar', 'Akun Admin Cabang Anda belum ditautkan ke wilayah cabang daerah mana pun.');
+            }
             
             // Periksa jika ada parameter cabang di request
             $requestedBranchId = $request->input('branch_id') ?? $request->route('branch_id');
 
-            if ($requestedBranchId && $userBranchId && $requestedBranchId !== $userBranchId) {
+            if ($requestedBranchId && $requestedBranchId !== $userBranchId) {
                 return $this->forbiddenResponse($request, 'ADMIN_CABANG', 'Pengurus Cabang Terkait', 'Anda hanya memiliki izin mengelola data di wilayah cabang Anda sendiri.');
             }
 
@@ -41,7 +44,7 @@ class EnsureBranchAccess
             $doctorId = $request->input('id') ?? $request->input('doctor_id') ?? $request->route('id');
             if ($doctorId) {
                 $doctor = Doctor::find($doctorId);
-                if ($doctor && $doctor->branch_id && $userBranchId && $doctor->branch_id !== $userBranchId) {
+                if ($doctor && $doctor->branch_id !== $userBranchId) {
                     return $this->forbiddenResponse($request, 'ADMIN_CABANG', 'Pengurus Cabang Terkait', 'Dokter ini terdaftar pada cabang daerah lain di luar yurisdiksi kepengurusan Anda.');
                 }
             }

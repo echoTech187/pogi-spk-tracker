@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="YurTcJnfLZL9nL5F24M0ogSXR2Zu8iFbAVFvkoem">
+  <meta name="csrf-token" content="jqWzbUJkLQ0kpjAt4aRZonCrYCED8dEftLgU7buH">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -675,7 +675,7 @@
             <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
           </button>
           <!-- Notification Dropdown Menu -->
-          <div id="topNotifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
+          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-16 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
             <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
               <div class="font-bold text-slate-900 flex items-center gap-1.5">
                 <span>Pemberitahuan Sistem</span>
@@ -693,7 +693,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Verifikasi Pending Kredit SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn butuh verifikasi dan follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">22 menit yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">19 jam yang lalu</div>
                 </div>
               </div>
             </div>
@@ -897,7 +897,7 @@
         </div>
         <div class="neu-inset flex items-center gap-2.5 self-start md:self-auto px-4 py-2 rounded-2xl text-xs">
           <span class="text-slate-500 font-medium">Target Prorata Saat Ini:</span>
-          <strong class="text-slate-900 font-extrabold">0.5 SKP</strong>
+          <strong class="text-slate-900 font-extrabold">0.6 SKP</strong>
           <span class="text-slate-300">&bull;</span>
           <span class="text-slate-500 font-medium">Realisasi:</span>
           <strong class="text-emerald-700 font-extrabold">1.5 SKP</strong>
@@ -1329,7 +1329,6 @@
         </div>
       </div>
     </div>
-    </div>
     
   </div>
 
@@ -1545,7 +1544,7 @@
         <div class="space-y-1.5 text-xs">
           <label class="block font-bold text-slate-700">Pilih PIC Admin Baru</label>
           <select id="modalChangePicSelect" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
-                                      <option value="03bbce59-7dc4-4dc2-bce7-11e893ef4068">Anna (ADMIN_POGI)</option>
+                          <option value="03bbce59-7dc4-4dc2-bce7-11e893ef4068">Anna (ADMIN_POGI)</option>
                           <option value="622b9c53-db7f-44b1-939d-2b1721bee869">Dewi Lestari (ADMIN_POGI)</option>
                           <option value="66340565-af3f-43d4-bdcf-79a84de7c99b">Fikri Ramadhan (ADMIN_POGI)</option>
                           <option value="32b2b767-5289-4957-8fb1-3647ab88d42d">Lily (ADMIN_POGI)</option>
@@ -1726,7 +1725,7 @@
     const LIVE_SERVER_DOCUMENTS = [{"id":"7ae60192-47b3-42dd-b4a8-c6dec9a74330","skp_entry_id":"2faf18e0-11f4-4849-bcd1-eba01af4d6ba","filename":"Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf","file_name":"Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf","name":"Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf","category":"Pembelajaran","domain":"Pembelajaran","cycle_year":1,"skpValue":1.5,"status":"DONE","sync_status":"TERVERIFIKASI","driveUrl":"https:\/\/drive.google.com\/file\/d\/1-iixxLQyIWwhHT-iNM6P1hO45ioEmH_F\/view?usp=sharing","drive_url":"https:\/\/drive.google.com\/file\/d\/1-iixxLQyIWwhHT-iNM6P1hO45ioEmH_F\/view?usp=sharing","size":"Tautan Google Drive","uploadedInternal":"02 Dec 2026, 15.43 WIB","uploadedKemenkes":"02 Dec 2026, 15.43 WIB","uploaded_at":"02 Dec 2026","createdAt":"02 Dec 2026"}];
     const LIVE_SERVER_PERIOD = {"id":"5bc5cce4-262b-4221-9430-fc7ecc404b69","doctor_id":"6b673c7a-ea59-4832-a958-a65e5be7df29","cycle_number":1,"start_date":"2026-12-01","end_date":"2031-11-30","target_total_credits":"160.00","target_pembelajaran_credits":"32.00","target_pelayanan_credits":"96.00","target_pengabdian_credits":"3.20","target_flexibility_credits":"0.00","achieved_pembelajaran_credits":"1.50","achieved_pelayanan_credits":"0.00","achieved_pengabdian_credits":"0.00","achieved_total_credits":"1.50","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-12-02 11:15:49","updated_at":"2026-12-06 14:36:58"};
     const LIVE_SERVER_ENTRIES = [{"id":"2faf18e0-11f4-4849-bcd1-eba01af4d6ba","title":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal","category":"Pembelajaran","domain":"Pembelajaran","date":"19 Dec 2026","raw_date":"2026-12-19","cycle_year":1,"credit":1.5,"credits":1.5,"organizer":"RS Bethsaida Serpong","status":"DONE","rawStatus":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"02fe4db4"}];
-    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"hasShortfall":true,"missingCount":3,"summary":"Terdeteksi 2 kategori berkas wajib belum memiliki dokumen bukti di repositori cloud (KMK No. HK.01.07\/MENKES\/1111\/2026).","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan tindakan untuk memenuhi minimal 96 SKP (KMK No. HK.01.07\/MENKES\/1111\/2026)."},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","isHardMissing":true,"status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan deteksi kanker serviks (minimal 3.2 SKP)."},{"code":"DOC-SKP-02","name":"Tambahan Sertifikat Pembelajaran Ilmiah (Kurang 30.5 SKP)","domain":"Pembelajaran","isHardMissing":false,"shortfall":30.5,"status":"Kurang SKP (1.5\/32)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru 1.5 dari minimal 32\u201364 SKP."}]};
+    const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"hasShortfall":true,"missingCount":3,"summary":"Terdeteksi 2 kategori berkas wajib belum memiliki dokumen bukti untuk target Tahun ke-1 (32 SKP).","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan untuk target Tahun ke-1 minimal 19.2 SKP (dari total 96 SKP \/ 5 tahun)."},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","isHardMissing":true,"status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan untuk target Tahun ke-1 minimal 0.6 SKP (5 tahun: 3.2 SKP)."},{"code":"DOC-SKP-02","name":"Tambahan Sertifikat Pembelajaran Ilmiah (Kurang 4.9 SKP)","domain":"Pembelajaran","isHardMissing":false,"shortfall":4.9,"status":"Kurang SKP (1.5\/6.4)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru 1.5 dari target Tahun ke-1 minimal 6.4 SKP (5 tahun: 32\u201364 SKP)."}]};
     const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"pct_pelayanan":60,"target_pelayanan_credits":96,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pct_pelayanan":80,"max_pelayanan_credits":128,"max_pct_pembelajaran":40,"max_pembelajaran_credits":64,"max_pct_pengabdian":10,"max_pengabdian_credits":16};
 
     let activeDoctor = null;
@@ -3236,7 +3235,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'YurTcJnfLZL9nL5F24M0ogSXR2Zu8iFbAVFvkoem',
+          'X-CSRF-TOKEN': 'jqWzbUJkLQ0kpjAt4aRZonCrYCED8dEftLgU7buH',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3390,7 +3389,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'YurTcJnfLZL9nL5F24M0ogSXR2Zu8iFbAVFvkoem',
+          'X-CSRF-TOKEN': 'jqWzbUJkLQ0kpjAt4aRZonCrYCED8dEftLgU7buH',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3424,7 +3423,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'YurTcJnfLZL9nL5F24M0ogSXR2Zu8iFbAVFvkoem',
+          'X-CSRF-TOKEN': 'jqWzbUJkLQ0kpjAt4aRZonCrYCED8dEftLgU7buH',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
@@ -4411,7 +4410,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'YurTcJnfLZL9nL5F24M0ogSXR2Zu8iFbAVFvkoem',
+          'X-CSRF-TOKEN': 'jqWzbUJkLQ0kpjAt4aRZonCrYCED8dEftLgU7buH',
           'Accept': 'application/json'
         }
       })

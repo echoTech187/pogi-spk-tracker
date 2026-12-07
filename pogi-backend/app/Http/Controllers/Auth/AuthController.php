@@ -245,7 +245,10 @@ class AuthController extends Controller
         // Resolve atau buat akun User (USER_DOKTER) yang terhubung ke profil Dokter ini
         $portalUser = null;
         if (!empty($doctor->user_id)) {
-            $portalUser = User::find($doctor->user_id);
+            $candidate = User::find($doctor->user_id);
+            if ($candidate && $candidate->isDoctor()) {
+                $portalUser = $candidate;
+            }
         }
 
         if (!$portalUser && !empty($doctor->email)) {
@@ -315,5 +318,20 @@ class AuthController extends Controller
 
         return redirect()->route($wasDoctor ? 'doctor.login' : 'login')
             ->with('info', 'Anda telah berhasil keluar dari sistem POGI SKP Tracker.');
+    }
+
+    /**
+     * Endpoint legacy switch-role dinonaktifkan demi kepatuhan isolasi RBAC.
+     */
+    public function switchRole(Request $request)
+    {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pengalihan peran dinonaktifkan. Gunakan konsol RBAC atau akun peran resmi.',
+            ], 403);
+        }
+
+        return redirect()->route('dashboard')->with('info', 'Pengalihan peran dinonaktifkan demi keamanan RBAC.');
     }
 }

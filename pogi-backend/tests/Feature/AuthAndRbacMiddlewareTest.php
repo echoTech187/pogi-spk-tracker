@@ -117,11 +117,22 @@ class AuthAndRbacMiddlewareTest extends TestCase
 
     public function test_doctor_can_access_doctor_detail_portfolio(): void
     {
-        $doctor = $this->makeUser('USER_DOKTER');
+        $linkedDoctor = \Illuminate\Support\Facades\DB::table('doctors')
+            ->whereNotNull('user_id')
+            ->whereNull('deleted_at')
+            ->first();
+        $doctorUser = $linkedDoctor ? User::find($linkedDoctor->user_id) : null;
+        if ($doctorUser) {
+            $this->actingAs($doctorUser)
+                ->get('/doctor-detail')
+                ->assertStatus(200);
+        }
 
-        $this->actingAs($doctor)
+        // Dokter yang belum tertaut profil tidak boleh melihat portofolio dokter lain
+        $unlinkedDoctor = $this->makeUser('USER_DOKTER');
+        $this->actingAs($unlinkedDoctor)
             ->get('/doctor-detail')
-            ->assertStatus(200);
+            ->assertStatus(403);
     }
 
     public function test_inactive_user_is_blocked_by_active_middleware(): void

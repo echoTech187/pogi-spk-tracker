@@ -7,7 +7,7 @@
   $sipAppsJson = $applications ?? [];
   $priorityDocsJson = $priorityDoctors ?? [];
   $doctorOptionsJson = $doctorOptions ?? [];
-  $stageMetaJson = $stageMeta ?? [];
+  $stageMetaJson = $allStageMeta ?? ($stageMeta ?? []);
 @endphp
 
 <div class="space-y-6">
@@ -182,7 +182,7 @@
           <label class="block font-bold text-slate-700 mb-1">Tahap Pengurusan</label>
           <select id="sipStageFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
             <option value="ALL">Semua Tahap</option>
-            @foreach($stageMeta as $key => $meta)
+            @foreach(($allStageMeta ?? $stageMeta) as $key => $meta)
               <option value="{{ $key }}">{{ $meta['label'] }}</option>
             @endforeach
           </select>
@@ -254,18 +254,18 @@
 </div>
 
 <!-- MODAL 1: AJUKAN PENGURUSAN SIP -->
-<div id="createSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true">
-  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+<div id="createSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden" role="dialog" aria-modal="true" aria-label="Ajukan Pengurusan SIP Baru">
+  <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
       <div>
         <h3 class="font-black text-sm text-slate-900">Ajukan Pengurusan SIP Baru / Perpanjangan</h3>
         <p class="text-[11px] text-slate-500">Permohonan tercatat langsung ke database &amp; audit trail POGI</p>
       </div>
-      <button type="button" onclick="closeCreateSipModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
+      <button type="button" onclick="closeCreateSipModal()" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer" aria-label="Tutup">
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>
-    <form id="createSipForm" onsubmit="submitCreateSip(event)" class="p-5 space-y-4 text-xs">
+    <form id="createSipForm" onsubmit="submitCreateSip(event)" class="p-5 space-y-4 text-xs overflow-y-auto flex-1 min-h-0">
       <div>
         <label class="block font-bold text-slate-700 mb-1">Pilih Dokter Anggota POGI</label>
         <select id="createSipDoctorId" onchange="onCreateDoctorChange()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
@@ -289,8 +289,14 @@
           </select>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Faskes / RS Tujuan Praktik</label>
-          <input id="createSipFacility" type="text" maxlength="180" placeholder="Nama RS / Klinik" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          <label for="createSipFacility" class="block font-bold text-slate-700 mb-1">Faskes / RS Tujuan Praktik</label>
+          <select id="createSipInstitutionId" onchange="onCreateInstitutionSelectChange()" aria-label="Pilih RS terdaftar" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac] mb-1.5">
+            <option value="">-- Gunakan RS Utama / Isi Manual --</option>
+            @foreach($institutionsList ?? [] as $instOpt)
+              <option value="{{ $instOpt->id }}" data-name="{{ $instOpt->name }}">{{ $instOpt->name }}{{ !empty($instOpt->city) ? ' (' . $instOpt->city . ')' : '' }}</option>
+            @endforeach
+          </select>
+          <input id="createSipFacility" type="text" maxlength="180" placeholder="Nama RS / Klinik" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
         </div>
       </div>
 
@@ -308,25 +314,25 @@
 </div>
 
 <!-- MODAL 2: PROSES & PERBARUI TAHAP SIP -->
-<div id="advanceSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true">
-  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+<div id="advanceSipModal" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 hidden" role="dialog" aria-modal="true" aria-label="Perbarui Tahap Pengurusan SIP">
+  <div class="pogi-modal-card bg-white rounded-none sm:rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
       <div>
         <h3 id="advanceModalTitle" class="font-black text-sm text-slate-900">Perbarui Tahap Pengurusan SIP</h3>
         <p id="advanceModalSubtitle" class="text-[11px] text-slate-500">Kode &amp; Dokter</p>
       </div>
-      <button type="button" onclick="closeAdvanceSipModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
+      <button type="button" onclick="closeAdvanceSipModal()" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer" aria-label="Tutup">
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>
 
-    <form id="advanceSipForm" onsubmit="submitAdvanceSip(event)" class="p-5 space-y-4 text-xs">
+    <form id="advanceSipForm" onsubmit="submitAdvanceSip(event)" class="p-5 space-y-4 text-xs overflow-y-auto flex-1 min-h-0">
       <input type="hidden" id="advAppId" />
 
       <div>
         <label class="block font-bold text-slate-700 mb-1">Tahap Alur Pengurusan SIP</label>
         <select id="advStage" onchange="toggleStageFields()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
-          @foreach($stageMeta as $key => $meta)
+          @foreach(($allStageMeta ?? $stageMeta) as $key => $meta)
             <option value="{{ $key }}">{{ $meta['label'] }}</option>
           @endforeach
         </select>
@@ -354,15 +360,21 @@
         </div>
       </div>
 
-      <div id="advIssuedFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 hidden">
-        <div>
-          <label class="block font-bold text-emerald-900 mb-1">Nomor SIP Resmi Terbit <span class="text-rose-600">*</span></label>
-          <input id="advIssuedSipNumber" type="text" placeholder="Contoh: 503/SIP.SpOG/2026/001" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+      <div id="advIssuedFields" class="space-y-3 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="advIssuedSipNumber" class="block font-bold text-emerald-900 mb-1">Nomor SIP Resmi Terbit <span class="text-rose-600">*</span></label>
+            <input id="advIssuedSipNumber" type="text" placeholder="Contoh: 503/SIP.SpOG/2026/001" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          </div>
+          <div>
+            <label for="advIssuedSipExpiry" class="block font-bold text-emerald-900 mb-1">Berlaku Sampai Tanggal <span class="text-rose-600">*</span></label>
+            <input id="advIssuedSipExpiry" type="date" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          </div>
         </div>
-        <div>
-          <label class="block font-bold text-emerald-900 mb-1">Berlaku Sampai Tanggal <span class="text-rose-600">*</span></label>
-          <input id="advIssuedSipExpiry" type="date" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
-        </div>
+        <label id="advRolloverWrap" class="flex items-center gap-2 cursor-pointer text-[11px] text-emerald-950 font-semibold">
+          <input id="advStartNewCycle" type="checkbox" checked class="rounded border-emerald-300 text-[#16b3ac] focus:ring-[#16b3ac]" />
+          <span>Otomatis buka siklus 5 tahun SKP baru (reset target Tahun ke-1) saat Perpanjangan SIP terbit</span>
+        </label>
       </div>
 
       <div>
@@ -491,7 +503,7 @@ function renderSipTable() {
         </td>
         <td class="py-3.5 px-4">
           <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${meta.badge}">
-            Tahap ${meta.step}/5: ${escapeHtml(meta.short)}
+            ${meta.step > 0 ? `Tahap ${meta.step}/5: ` : ''}${escapeHtml(meta.short)}
           </span>
           <div class="text-[10px] text-slate-400 mt-1 max-w-[220px] truncate" title="${escapeHtml(a.notes || '')}">${escapeHtml(a.notes || '-')}</div>
         </td>
@@ -555,6 +567,8 @@ function renderPriorityTable() {
 function openCreateSipModal(preselectDoctorId = '') {
   const modal = document.getElementById('createSipModal');
   const select = document.getElementById('createSipDoctorId');
+  const instSelect = document.getElementById('createSipInstitutionId');
+  if (instSelect) instSelect.value = '';
   if (preselectDoctorId) {
     select.value = preselectDoctorId;
   }
@@ -583,6 +597,17 @@ function onCreateDoctorChange() {
   hint.textContent = `Status SKP saat ini: ${status} (${Number(skp).toFixed(1)} dari 160 SKP KMK 1111/2026).`;
 }
 
+function onCreateInstitutionSelectChange() {
+  const instSelect = document.getElementById('createSipInstitutionId');
+  const facInput = document.getElementById('createSipFacility');
+  if (!instSelect || !facInput) return;
+  const opt = instSelect.options[instSelect.selectedIndex];
+  const instName = opt ? (opt.getAttribute('data-name') || '') : '';
+  if (instName) {
+    facInput.value = instName;
+  }
+}
+
 async function submitCreateSip(e) {
   e.preventDefault();
   const btn = document.getElementById('createSipSubmitBtn');
@@ -598,6 +623,7 @@ async function submitCreateSip(e) {
       body: JSON.stringify({
         doctor_id: document.getElementById('createSipDoctorId').value,
         application_type: document.getElementById('createSipType').value,
+        institution_id: document.getElementById('createSipInstitutionId')?.value || null,
         facility_name: document.getElementById('createSipFacility').value,
         notes: document.getElementById('createSipNotes').value,
       }),
@@ -630,6 +656,10 @@ function openAdvanceSipModal(appId) {
   document.getElementById('advIssuedSipNumber').value = app.issued_sip_number || app.current_sip_number || '';
   document.getElementById('advIssuedSipExpiry').value = app.issued_sip_expiry_date || '';
   document.getElementById('advNotes').value = app.notes || '';
+  const rolloverWrap = document.getElementById('advRolloverWrap');
+  const rolloverChk = document.getElementById('advStartNewCycle');
+  if (rolloverWrap) rolloverWrap.classList.toggle('hidden', app.application_type !== 'PERPANJANGAN');
+  if (rolloverChk) rolloverChk.checked = app.application_type === 'PERPANJANGAN';
   toggleStageFields();
   document.getElementById('advanceSipModal').classList.remove('hidden');
 }
@@ -667,6 +697,7 @@ async function submitAdvanceSip(e) {
         dinkes_submission_number: document.getElementById('advDinkesNumber').value,
         issued_sip_number: stage === 'SIP_TERBIT' ? document.getElementById('advIssuedSipNumber').value : null,
         issued_sip_expiry_date: stage === 'SIP_TERBIT' ? document.getElementById('advIssuedSipExpiry').value : null,
+        start_new_cycle: document.getElementById('advStartNewCycle')?.checked ?? true,
         notes: document.getElementById('advNotes').value,
       }),
     });

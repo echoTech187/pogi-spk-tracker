@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Entities\SystemRole;
+use App\Models\SkpRegulationSetting;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -51,6 +53,28 @@ class SipController extends Controller
         ],
     ];
 
+    public const EXTRA_STAGES = [
+        'REVISI_DITOLAK' => [
+            'step' => 0,
+            'label' => 'Perlu Revisi / Ditolak Dinkes',
+            'short' => 'Perlu Revisi',
+            'desc' => 'Berkas dikembalikan oleh POGI atau Dinkes/PTSP untuk perbaikan.',
+            'badge' => 'bg-rose-50 text-rose-700 border-rose-200',
+        ],
+        'DIBATALKAN' => [
+            'step' => 0,
+            'label' => 'Permohonan Dibatalkan',
+            'short' => 'Dibatalkan',
+            'desc' => 'Permohonan pengurusan SIP dibatalkan dan ditutup.',
+            'badge' => 'bg-slate-100 text-slate-500 border-slate-200',
+        ],
+    ];
+
+    public static function allStages(): array
+    {
+        return array_merge(self::STAGES, self::EXTRA_STAGES);
+    }
+
     private function resolveRole(mixed $user): string
     {
         if (!$user) {
@@ -89,6 +113,9 @@ class SipController extends Controller
             })
             ->whereNull('doctors.deleted_at');
 
+        if ($roleStr === 'ADMIN_CABANG' && empty($branchId)) {
+            $doctorsQuery->whereRaw('1 = 0');
+        }
         if ($branchId) {
             $doctorsQuery->where('doctors.branch_id', $branchId);
         }
@@ -112,6 +139,19 @@ class SipController extends Controller
             DB::raw('COALESCE(p.achieved_total_credits, 0) as total_skp')
         )->orderByRaw('CASE WHEN doctors.sip_expiry_date IS NULL THEN 1 ELSE 0 END, doctors.sip_expiry_date ASC')->get();
 
+        $additionalByDoctor = collect();
+        if (Schema::hasTable('doctor_additional_institutions') && $scopedDoctors->isNotEmpty()) {
+            $docIds = $scopedDoctors->pluck('id')->all();
+            $additionalByDoctor = DB::table('doctor_additional_institutions as dai')
+                ->leftJoin('institutions as ai', 'dai.institution_id', '=', 'ai.id')
+                ->whereIn('dai.doctor_id', $docIds)
+                ->select('dai.*', 'ai.name as resolved_institution_name')
+                ->orderByDesc('dai.is_primary')
+                ->orderBy('dai.created_at')
+                ->get()
+                ->groupBy('doctor_id');
+        }
+
         $sipAktif = 0;
         $sipAkanHabis = 0;
         $sipExpired = 0;
@@ -133,6 +173,18 @@ class SipController extends Controller
                 $sipAktif++;
             }
 
+            $extraSips = $additionalByDoctor->get($doc->id, collect())->map(function ($row) {
+                $extraExp = $row->sip_expiry_date ? Carbon::parse($row->sip_expiry_date, 'Asia/Jakarta')->format('d M Y') : '-';
+                return [
+                    'id' => $row->id,
+                    'institution_id' => $row->institution_id,
+                    'facility_name' => $row->facility_name ?: ($row->resolved_institution_name ?: '-'),
+                    'sip_number' => $row->sip_number ?: 'Belum Terdata',
+                    'sip_expiry_date' => $row->sip_expiry_date,
+                    'sip_expiry_label' => $extraExp,
+                ];
+            })->values()->all();
+
             $item = [
                 'id' => $doc->id,
                 'name' => $doc->full_name,
@@ -148,6 +200,8 @@ class SipController extends Controller
                 'branch' => $doc->branch_name ?: 'PP POGI',
                 'province' => $doc->province_name ?: '-',
                 'institution' => $doc->institution_name ?: 'RS Jejaring Obgyn',
+                'primary_institution_id' => $doc->primary_institution_id ?? null,
+                'additional_sips' => $extraSips,
             ];
 
             $doctorOptions[] = $item;
@@ -168,6 +222,9 @@ class SipController extends Controller
             })
             ->whereNull('d.deleted_at');
 
+        if ($roleStr === 'ADMIN_CABANG' && empty($branchId)) {
+            $appsQuery->whereRaw('1 = 0');
+        }
         if ($branchId) {
             $appsQuery->where('d.branch_id', $branchId);
         }
@@ -190,16 +247,18 @@ class SipController extends Controller
             DB::raw('COALESCE(p.achieved_total_credits, 0) as total_skp')
         )->orderByDesc('sa.updated_at')->orderByDesc('sa.created_at')->get();
 
-        $stageCounts = array_fill_keys(array_keys(self::STAGES), 0);
+        $allStages = self::allStages();
+        $stageCounts = array_fill_keys(array_keys($allStages), 0);
         $applications = [];
         foreach ($rawApps as $row) {
-            $stageKey = array_key_exists($row->stage, self::STAGES) ? $row->stage : 'PENGAJUAN';
+            $stageKey = array_key_exists($row->stage, $allStages) ? $row->stage : 'PENGAJUAN';
             $stageCounts[$stageKey]++;
 
             $applications[] = [
                 'id' => $row->id,
                 'application_code' => $row->application_code,
                 'doctor_id' => $row->doctor_id,
+                'institution_id' => $row->institution_id,
                 'doctor_name' => $row->doctor_name,
                 'npa_pogi' => $row->npa_pogi ?: '-',
                 'str_number' => $row->str_number ?: '-',
@@ -207,8 +266,8 @@ class SipController extends Controller
                 'current_sip_expiry_date' => $row->current_sip_expiry_date,
                 'application_type' => $row->application_type,
                 'stage' => $stageKey,
-                'stage_step' => self::STAGES[$stageKey]['step'],
-                'stage_label' => self::STAGES[$stageKey]['short'],
+                'stage_step' => $allStages[$stageKey]['step'],
+                'stage_label' => $allStages[$stageKey]['short'],
                 'skp_verified' => (bool) $row->skp_verified,
                 'documents_complete' => (bool) $row->documents_complete,
                 'skp_status' => $row->skp_status ?: 'INCOMPLETE',
@@ -246,16 +305,22 @@ class SipController extends Controller
         ];
 
         $branches = DB::table('pogi_branches')->orderBy('branch_name')->pluck('branch_name')->toArray();
+        $institutionsList = DB::table('institutions')
+            ->when($branchId && $roleStr === 'ADMIN_CABANG', fn($q) => $q->where('branch_id', $branchId))
+            ->orderBy('name')
+            ->get(['id', 'name', 'city']);
 
         return view('sip', [
             'user' => $user,
             'metrics' => $metrics,
             'stageCounts' => $stageCounts,
             'stageMeta' => self::STAGES,
+            'allStageMeta' => self::allStages(),
             'applications' => $applications,
             'priorityDoctors' => $priorityDoctors,
             'doctorOptions' => $doctorOptions,
             'branches' => $branches,
+            'institutionsList' => $institutionsList,
             'canManageSip' => \App\Support\Rbac::can('btn.sip.advance', $user),
             'canCreateSip' => \App\Support\Rbac::can('btn.sip.create', $user),
         ]);
@@ -275,6 +340,7 @@ class SipController extends Controller
         $validated = $request->validate([
             'doctor_id' => ['required', 'string', 'exists:doctors,id'],
             'application_type' => ['required', 'string', Rule::in(['BARU', 'PERPANJANGAN', 'MUTASI_TEMPAT'])],
+            'institution_id' => ['nullable', 'string', 'max:36', 'exists:institutions,id'],
             'facility_name' => ['nullable', 'string', 'max:180'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
@@ -290,32 +356,47 @@ class SipController extends Controller
             return response()->json(['success' => false, 'message' => 'Data dokter tidak ditemukan.'], 404);
         }
 
-        if ($roleStr === 'ADMIN_CABANG' && $doctor->branch_id !== $user->branch_id) {
+        if ($roleStr === 'ADMIN_CABANG' && (empty($user->branch_id) || $doctor->branch_id !== $user->branch_id)) {
             return response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar cabang Anda.'], 403);
         }
         if ($roleStr === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
             return response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar binaan PIC Anda.'], 403);
         }
 
+        $targetInstId = !empty($validated['institution_id']) ? (string) $validated['institution_id'] : null;
+        $targetInstRow = $targetInstId ? DB::table('institutions')->where('id', $targetInstId)->first() : null;
+        $resolvedInstId = $targetInstRow?->id ?? $doctor->primary_institution_id;
+
+        if ($validated['application_type'] === 'BARU' && Schema::hasTable('doctor_additional_institutions')) {
+            $activeSipCount = (!empty($doctor->sip_number) ? 1 : 0)
+                + DB::table('doctor_additional_institutions')->where('doctor_id', $doctor->id)->whereNotNull('sip_number')->count();
+            if ($activeSipCount >= 3) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Dokter sudah memiliki 3 SIP aktif (batas maksimal PP 28/2024). Gunakan Perpanjangan atau Mutasi Tempat.',
+                ], 422);
+            }
+        }
+
         $now = Carbon::now('Asia/Jakarta');
         $appId = (string) Str::uuid();
         $code = sprintf('SIP-%s-%s', $now->format('Ym'), strtoupper(Str::random(4)));
         $skpVerified = strtoupper((string) $doctor->status) === 'COMPLETE';
-        $facility = trim((string) ($validated['facility_name'] ?? '')) ?: ($doctor->institution_name ?: '-');
+        $facility = trim((string) ($validated['facility_name'] ?? '')) ?: ($targetInstRow?->name ?: ($doctor->institution_name ?: '-'));
 
         DB::table('sip_applications')->insert([
             'id' => $appId,
             'doctor_id' => $doctor->id,
             'branch_id' => $doctor->branch_id,
             'province_id' => $doctor->province_id,
-            'institution_id' => $doctor->primary_institution_id,
+            'institution_id' => $resolvedInstId,
             'application_code' => $code,
             'application_type' => $validated['application_type'],
             'stage' => 'PENGAJUAN',
             'skp_verified' => $skpVerified,
             'documents_complete' => false,
             'facility_name' => $facility,
-            'notes' => $validated['notes'] ?: 'Permohonan pengurusan SIP baru diajukan dan siap masuk verifikasi SKP & berkas.',
+            'notes' => !empty($validated['notes']) ? $validated['notes'] : 'Permohonan pengurusan SIP baru diajukan dan siap masuk verifikasi SKP & berkas.',
             'handled_by_user_id' => $user->id,
             'submitted_at' => $now,
             'created_at' => $now,
@@ -368,18 +449,23 @@ class SipController extends Controller
             return response()->json(['success' => false, 'message' => 'Data dokter terkait tidak ditemukan.'], 404);
         }
 
+        if ($roleStr === 'ADMIN_CABANG' && (empty($user->branch_id) || $doctor->branch_id !== $user->branch_id)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar cabang Anda.'], 403);
+        }
         if ($roleStr === 'ADMIN_POGI' && $doctor->assigned_pic_id !== $user->id) {
             return response()->json(['success' => false, 'message' => 'Akses ditolak untuk dokter di luar binaan PIC Anda.'], 403);
         }
 
+        $allStages = self::allStages();
         $validated = $request->validate([
-            'stage' => ['required', 'string', Rule::in(array_keys(self::STAGES))],
+            'stage' => ['required', 'string', Rule::in(array_keys($allStages))],
             'skp_verified' => ['nullable', 'boolean'],
             'documents_complete' => ['nullable', 'boolean'],
             'recommendation_letter_number' => ['nullable', 'string', 'max:120'],
             'dinkes_submission_number' => ['nullable', 'string', 'max:120'],
             'issued_sip_number' => ['nullable', 'string', 'max:120', Rule::requiredIf(fn () => $request->input('stage') === 'SIP_TERBIT')],
             'issued_sip_expiry_date' => ['nullable', 'date', Rule::requiredIf(fn () => $request->input('stage') === 'SIP_TERBIT')],
+            'start_new_cycle' => ['nullable', 'boolean'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -387,14 +473,33 @@ class SipController extends Controller
         $targetStage = $validated['stage'];
         $currentStage = strtoupper((string) ($app->stage ?? 'PENGAJUAN'));
 
-        $currentStep = (int) (self::STAGES[$currentStage]['step'] ?? 1);
-        $targetStep = (int) (self::STAGES[$targetStage]['step'] ?? 1);
-
-        if ($targetStep !== $currentStep && $targetStep !== $currentStep + 1) {
+        if (in_array($currentStage, ['SIP_TERBIT', 'DIBATALKAN'], true)) {
             return response()->json([
                 'success' => false,
-                'message' => "Transisi tahap SIP tidak valid: {$currentStage} tidak dapat langsung ke {$targetStage}. Harus berurutan sesuai alur kepatuhan.",
+                'message' => "Permohonan dengan status {$currentStage} bersifat final dan tidak dapat diubah lagi.",
             ], 422);
+        }
+
+        if (in_array($targetStage, ['REVISI_DITOLAK', 'DIBATALKAN'], true) && trim((string) ($validated['notes'] ?? '')) === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Catatan alasan revisi, penolakan Dinkes, atau pembatalan wajib diisi.',
+            ], 422);
+        }
+
+        $currentStep = (int) (self::STAGES[$currentStage]['step'] ?? 0);
+        $targetStep = (int) (self::STAGES[$targetStage]['step'] ?? 0);
+
+        $isRevisionOrCancel = in_array($targetStage, ['REVISI_DITOLAK', 'DIBATALKAN'], true);
+        $isResumingFromRevision = ($currentStage === 'REVISI_DITOLAK') && in_array($targetStage, ['PENGAJUAN', 'CEK_SKP_BERKAS', 'REKOMENDASI_POGI'], true);
+
+        if (!$isRevisionOrCancel && !$isResumingFromRevision) {
+            if ($targetStep !== $currentStep && $targetStep !== $currentStep + 1) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Transisi tahap SIP tidak valid: {$currentStage} tidak dapat langsung ke {$targetStage}. Harus berurutan sesuai alur kepatuhan.",
+                ], 422);
+            }
         }
 
         if (in_array($targetStage, ['REKOMENDASI_POGI', 'PROSES_DINKES_PTSP', 'SIP_TERBIT'], true)) {
@@ -431,6 +536,11 @@ class SipController extends Controller
             $issuedAt = $issuedAt ?: $now;
         }
 
+        $rolledOverCycle = false;
+        $shouldRolloverCycle = ($targetStage === 'SIP_TERBIT')
+            && ($app->application_type === 'PERPANJANGAN')
+            && (!array_key_exists('start_new_cycle', $validated) || (bool) $validated['start_new_cycle']);
+
         DB::transaction(function () use (
             $id,
             $app,
@@ -446,6 +556,9 @@ class SipController extends Controller
             $issuedSipNumber,
             $issuedSipExpiry,
             $issuedAt,
+            $shouldRolloverCycle,
+            &$rolledOverCycle,
+            $allStages,
             $request
         ) {
             DB::table('sip_applications')->where('id', $id)->update([
@@ -465,15 +578,121 @@ class SipController extends Controller
             ]);
 
             if ($targetStage === 'SIP_TERBIT' && $issuedSipNumber && $issuedSipExpiry) {
-                DB::table('doctors')->where('id', $doctor->id)->update([
-                    'sip_number' => $issuedSipNumber,
-                    'sip_expiry_date' => $issuedSipExpiry,
-                    'dashboard_updated_at' => $now,
-                    'updated_at' => $now,
-                ]);
+                $isAdditionalPractice = Schema::hasTable('doctor_additional_institutions')
+                    && !empty($doctor->sip_number)
+                    && (
+                        (!empty($app->institution_id) && !empty($doctor->primary_institution_id) && $app->institution_id !== $doctor->primary_institution_id)
+                        || ($app->application_type === 'BARU' && empty($app->institution_id) && !empty($app->facility_name))
+                    );
+
+                if ($isAdditionalPractice) {
+                    $matchCriteria = !empty($app->institution_id)
+                        ? ['doctor_id' => $doctor->id, 'institution_id' => $app->institution_id]
+                        : ['doctor_id' => $doctor->id, 'facility_name' => $app->facility_name];
+
+                    $existingExtra = DB::table('doctor_additional_institutions')->where($matchCriteria)->first();
+                    if ($existingExtra) {
+                        DB::table('doctor_additional_institutions')->where('id', $existingExtra->id)->update([
+                            'facility_name' => $app->facility_name ?: $existingExtra->facility_name,
+                            'sip_number' => $issuedSipNumber,
+                            'sip_expiry_date' => $issuedSipExpiry,
+                            'updated_at' => $now,
+                        ]);
+                    } else {
+                        DB::table('doctor_additional_institutions')->insert([
+                            'id' => (string) Str::uuid(),
+                            'doctor_id' => $doctor->id,
+                            'institution_id' => $app->institution_id,
+                            'facility_name' => $app->facility_name ?: '-',
+                            'sip_number' => $issuedSipNumber,
+                            'sip_expiry_date' => $issuedSipExpiry,
+                            'is_primary' => false,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]);
+                    }
+                } else {
+                    $docUpdate = [
+                        'sip_number' => $issuedSipNumber,
+                        'sip_expiry_date' => $issuedSipExpiry,
+                        'dashboard_updated_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                    if ($app->application_type === 'MUTASI_TEMPAT' && !empty($app->institution_id)) {
+                        $docUpdate['primary_institution_id'] = $app->institution_id;
+                    }
+                    DB::table('doctors')->where('id', $doctor->id)->update($docUpdate);
+                }
+
+                // Rollover siklus 5 tahun saat PERPANJANGAN SIP resmi terbit
+                if ($shouldRolloverCycle) {
+                    $activePeriod = DB::table('doctor_skp_periods')
+                        ->where('doctor_id', $doctor->id)
+                        ->where('is_active', true)
+                        ->orderByDesc('cycle_number')
+                        ->first();
+
+                    $nextCycleNumber = ($activePeriod->cycle_number ?? 1) + 1;
+                    if ($activePeriod) {
+                        DB::table('doctor_skp_periods')->where('id', $activePeriod->id)->update([
+                            'is_active' => false,
+                            'is_completed' => true,
+                            'updated_at' => $now,
+                        ]);
+                    }
+
+                    $reg = SkpRegulationSetting::getActiveSettings();
+                    $endCarbon = Carbon::parse($issuedSipExpiry, 'Asia/Jakarta');
+                    $startCarbon = $endCarbon->copy()->subYears(5)->addDay();
+
+                    DB::table('doctor_skp_periods')->insert([
+                        'id' => (string) Str::uuid(),
+                        'doctor_id' => $doctor->id,
+                        'cycle_number' => $nextCycleNumber,
+                        'start_date' => $startCarbon->toDateString(),
+                        'end_date' => $endCarbon->toDateString(),
+                        'target_total_credits' => (float) ($reg->target_total_credits ?: 160.0),
+                        'target_pembelajaran_credits' => (float) ($reg->target_pembelajaran_credits ?: 32.0),
+                        'target_pelayanan_credits' => (float) ($reg->target_pelayanan_credits ?: 96.0),
+                        'target_pengabdian_credits' => (float) ($reg->target_pengabdian_credits ?: 3.2),
+                        'target_flexibility_credits' => 0.0,
+                        'achieved_pembelajaran_credits' => 0.0,
+                        'achieved_pelayanan_credits' => 0.0,
+                        'achieved_pengabdian_credits' => 0.0,
+                        'achieved_total_credits' => 0.0,
+                        'is_active' => true,
+                        'is_completed' => false,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+
+                    DB::table('doctors')->where('id', $doctor->id)->update([
+                        'status' => 'INCOMPLETE',
+                        'dashboard_updated_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                    $rolledOverCycle = true;
+
+                    DB::table('audit_logs')->insert([
+                        'id' => (string) Str::uuid(),
+                        'user_id' => $user->id,
+                        'action' => 'SIP_CYCLE_ROLLED_OVER',
+                        'entity_name' => 'doctor_skp_periods',
+                        'entity_id' => $doctor->id,
+                        'old_values' => json_encode(['cycle_number' => $activePeriod->cycle_number ?? 1]),
+                        'new_values' => json_encode([
+                            'cycle_number' => $nextCycleNumber,
+                            'start_date' => $startCarbon->toDateString(),
+                            'end_date' => $endCarbon->toDateString(),
+                            'message' => "Siklus 5 tahun baru (Siklus ke-{$nextCycleNumber}) dibuka untuk {$doctor->full_name} setelah SIP {$issuedSipNumber} terbit.",
+                        ]),
+                        'user_agent' => (string) $request->userAgent(),
+                        'created_at' => $now,
+                    ]);
+                }
             }
 
-            $stageLabel = self::STAGES[$targetStage]['short'];
+            $stageLabel = $allStages[$targetStage]['short'] ?? $targetStage;
             DB::table('audit_logs')->insert([
                 'id' => (string) Str::uuid(),
                 'user_id' => $user->id,
@@ -494,8 +713,11 @@ class SipController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Status alur pengurusan SIP berhasil diperbarui.',
+            'message' => $rolledOverCycle
+                ? 'SIP baru terbit & siklus 5 tahun SKP berikutnya telah dibuka.'
+                : 'Status alur pengurusan SIP berhasil diperbarui.',
             'stage' => $targetStage,
+            'rolled_over_cycle' => $rolledOverCycle,
         ]);
     }
 }

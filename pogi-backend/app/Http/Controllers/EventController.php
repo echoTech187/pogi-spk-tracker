@@ -31,9 +31,11 @@ class EventController extends Controller
                     $sub->orWhereRaw('LOWER(email) = ?', [strtolower(trim((string) $user->email))]);
                 }
             });
+            return $q->first();
         }
 
-        return $q->first();
+        // Non-dokter tidak boleh fallback ke dokter acak saat mendaftar event
+        return null;
     }
 
     /**
@@ -44,7 +46,7 @@ class EventController extends Controller
         $user = $request->user();
         $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
         $isDoctor = $user?->isDoctor() ?? false;
-        $branchId = $roleStr === 'ADMIN_CABANG' ? $user->branch_id : null;
+        $branchId = $roleStr === 'ADMIN_CABANG' ? ($user->branch_id ?: '__unassigned_branch__') : null;
         $picUserId = $roleStr === 'ADMIN_POGI' ? $user->id : null;
 
         $authDoctor = $isDoctor ? $this->resolveAuthenticatedDoctor($user) : null;
@@ -111,6 +113,7 @@ class EventController extends Controller
             ->whereNull('doctors.deleted_at')
             ->whereNotNull('skp_entries.event_id')
             ->whereIn('skp_entries.status', ['NOT_SUBMITTED', 'SUBMITTED', 'PENDING', 'DONE'])
+            ->when($isDoctor, fn($q) => $authDoctor ? $q->where('doctors.id', $authDoctor->id) : $q->whereRaw('1 = 0'))
             ->when($branchId, fn($q) => $q->where('doctors.branch_id', $branchId))
             ->when($picUserId, fn($q) => $q->where('doctors.assigned_pic_id', $picUserId))
             ->select(
@@ -210,19 +213,24 @@ class EventController extends Controller
             'total_categories' => $categories->count(),
         ];
 
-        $doctors = DB::table('doctors')
-            ->leftJoin('pogi_branches', 'doctors.branch_id', '=', 'pogi_branches.id')
-            ->leftJoin('institutions', 'doctors.primary_institution_id', '=', 'institutions.id')
-            ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
-            ->select(
-                'doctors.id',
-                'doctors.full_name as name',
-                'doctors.npa_pogi as pogiId',
-                'provinces.name as province',
-                'institutions.name as institution'
-            )
-            ->take(15)
-            ->get();
+        $doctors = $isDoctor
+            ? collect()
+            : DB::table('doctors')
+                ->leftJoin('pogi_branches', 'doctors.branch_id', '=', 'pogi_branches.id')
+                ->leftJoin('institutions', 'doctors.primary_institution_id', '=', 'institutions.id')
+                ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
+                ->whereNull('doctors.deleted_at')
+                ->when($branchId, fn($q) => $q->where('doctors.branch_id', $branchId))
+                ->when($picUserId, fn($q) => $q->where('doctors.assigned_pic_id', $picUserId))
+                ->select(
+                    'doctors.id',
+                    'doctors.full_name as name',
+                    'doctors.npa_pogi as pogiId',
+                    'provinces.name as province',
+                    'institutions.name as institution'
+                )
+                ->take(15)
+                ->get();
 
         return view('events', [
             'events' => $events,
@@ -244,14 +252,6 @@ class EventController extends Controller
                 'success' => false,
                 'message' => 'Akses ditolak: Peran Anda tidak memiliki izin pendaftaran kegiatan mandiri pada Matriks RBAC.',
             ], 403);
-        }
-
-        $doctor = $this->resolveAuthenticatedDoctor($user);
-        if (!$doctor) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Profil dokter aktif tidak ditemukan untuk akun ini.',
-            ], 404);
         }
 
         $event = DB::table('skp_events as e')
@@ -284,6 +284,19 @@ class EventController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Pendaftaran tidak tersedia: kegiatan nonaktif, jadwal pendaftaran belum ditetapkan, belum dibuka, atau sudah berakhir.',
+            ], 422);
+        }
+
+        $doctor = null;
+        if ($user && $user->isDoctor()) {
+            $doctor = $this->resolveAuthenticatedDoctor($user);
+        } elseif ($request->filled('doctor_id')) {
+            $doctor = DB::table('doctors')->where('id', $request->input('doctor_id'))->whereNull('deleted_at')->first();
+        }
+        if (!$doctor) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Profil dokter aktif tidak ditemukan atau parameter doctor_id belum dipilih.',
             ], 422);
         }
 

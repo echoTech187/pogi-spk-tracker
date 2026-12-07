@@ -159,11 +159,13 @@ class RbacService
 
         $insertedNewPermission = false;
 
+        $newPermRows = [];
+        $newPivotRows = [];
         foreach ($defaultPermissions as $p) {
             $key = $p['key'];
             if (!isset($existingPermMap[$key])) {
                 $permId = (string) Str::uuid();
-                DB::table('rbac_permissions')->insertOrIgnore([
+                $newPermRows[] = [
                     'id' => $permId,
                     'key' => $key,
                     'module' => $p['module'],
@@ -176,16 +178,14 @@ class RbacService
                     'sort_order' => $p['sort_order'] ?? 0,
                     'created_at' => $now,
                     'updated_at' => $now,
-                ]);
+                ];
                 $existingPermMap[$key] = $permId;
                 $insertedNewPermission = true;
 
-                // Seed initial assignments for this brand-new catalog key across all roles
-                $pivotRows = [];
                 foreach ($allRoleCodes as $roleCode) {
                     $isLockedFull = (bool) ($roleLockedMap[$roleCode] ?? false);
                     $allowed = $isLockedFull || in_array($roleCode, $p['default_roles'] ?? [], true);
-                    $pivotRows[] = [
+                    $newPivotRows[] = [
                         'id' => (string) Str::uuid(),
                         'role_code' => $roleCode,
                         'permission_id' => $permId,
@@ -195,9 +195,16 @@ class RbacService
                         'updated_at' => $now,
                     ];
                 }
-                if (!empty($pivotRows)) {
-                    DB::table('rbac_role_permissions')->insert($pivotRows);
-                }
+            }
+        }
+        if (!empty($newPermRows)) {
+            foreach (array_chunk($newPermRows, 100) as $chunk) {
+                DB::table('rbac_permissions')->insertOrIgnore($chunk);
+            }
+        }
+        if (!empty($newPivotRows)) {
+            foreach (array_chunk($newPivotRows, 250) as $chunk) {
+                DB::table('rbac_role_permissions')->insertOrIgnore($chunk);
             }
         }
 
@@ -335,26 +342,24 @@ class RbacService
         }
 
         $matrix = [];
+        $lockedRoleCodes = [];
         foreach ($roles as $r) {
             $rc = $r['code'];
             $matrix[$rc] = [];
             $lockedFull = (bool) $r['is_locked_full'];
+            $lockedRoleCodes[$rc] = $lockedFull;
             foreach ($permissions as $p) {
                 $matrix[$rc][$p['key']] = $lockedFull;
             }
         }
 
-        $pivots = DB::table('rbac_role_permissions')->get();
+        $pivots = DB::table('rbac_role_permissions')->get(['role_code', 'permission_id', 'allowed']);
         foreach ($pivots as $pv) {
             $key = $permIdToKey[$pv->permission_id] ?? null;
             if ($key && isset($matrix[$pv->role_code])) {
-                // Keep locked_full roles permanently allowed
-                $roleMeta = collect($roles)->firstWhere('code', $pv->role_code);
-                if (!empty($roleMeta['is_locked_full'])) {
-                    $matrix[$pv->role_code][$key] = true;
-                } else {
-                    $matrix[$pv->role_code][$key] = (bool) $pv->allowed;
-                }
+                $matrix[$pv->role_code][$key] = !empty($lockedRoleCodes[$pv->role_code])
+                    ? true
+                    : (bool) $pv->allowed;
             }
         }
 
@@ -584,30 +589,53 @@ class RbacService
             }
         }
 
+        $existingPivots = $presetUpper === 'VIEW_ONLY'
+            ? RbacRolePermission::where('role_code', $normRole)->pluck('allowed', 'permission_id')->all()
+            : [];
+
         $defaultLookup = [];
-        foreach (RbacCatalog::defaultPermissions() as $dp) {
-            $defaultLookup[$dp['key']] = $dp['default_roles'] ?? [];
+        if ($presetUpper === 'RESET_DEFAULT') {
+            foreach (RbacCatalog::defaultPermissions() as $dp) {
+                $defaultLookup[$dp['key']] = $dp['default_roles'] ?? [];
+            }
         }
 
-        DB::transaction(function () use ($perms, $normRole, $presetUpper, $sourceMap, $defaultLookup, $actorId) {
-            foreach ($perms as $p) {
-                $allowed = match ($presetUpper) {
-                    'VIEW_ONLY' => in_array($p->type, [RbacCatalog::TYPE_MENU, RbacCatalog::TYPE_PAGE], true) && !in_array($p->key, ['menu.rbac'], true)
-                        ? ($p->key === 'menu.manage' ? in_array($normRole, ['ADMIN_PUSAT'], true) : (bool) RbacRolePermission::where('role_code', $normRole)->where('permission_id', $p->id)->value('allowed'))
-                        : str_ends_with($p->key, '.export'),
-                    'OPERATIONAL' => $p->key !== 'menu.rbac' && !in_array($p->key, ['menu.manage', 'btn.manage.create', 'btn.manage.import', 'btn.manage.edit', 'btn.manage.delete', 'btn.manage.settings_save', 'btn.activity.cron_sim', 'btn.performance.rebalance', 'btn.doctors.pic_assign'], true),
-                    'FULL_NON_RBAC' => $p->key !== 'menu.rbac',
-                    'COPY_FROM' => (bool) ($sourceMap[$p->id] ?? false),
-                    'RESET_DEFAULT' => in_array($normRole, $defaultLookup[$p->key] ?? [], true),
-                    default => false,
-                };
+        $now = now();
+        $upsertRows = [];
+        foreach ($perms as $p) {
+            $allowed = match ($presetUpper) {
+                'VIEW_ONLY' => in_array($p->type, [RbacCatalog::TYPE_MENU, RbacCatalog::TYPE_PAGE], true) && !in_array($p->key, ['menu.rbac'], true)
+                    ? ($p->key === 'menu.manage' ? in_array($normRole, ['ADMIN_PUSAT'], true) : (bool) ($existingPivots[$p->id] ?? false))
+                    : str_ends_with($p->key, '.export'),
+                'OPERATIONAL' => $p->key !== 'menu.rbac' && !in_array($p->key, ['menu.manage', 'btn.manage.create', 'btn.manage.import', 'btn.manage.edit', 'btn.manage.delete', 'btn.manage.settings_save', 'btn.activity.cron_sim', 'btn.performance.rebalance', 'btn.doctors.pic_assign'], true),
+                'FULL_NON_RBAC' => $p->key !== 'menu.rbac',
+                'COPY_FROM' => (bool) ($sourceMap[$p->id] ?? false),
+                'RESET_DEFAULT' => in_array($normRole, $defaultLookup[$p->key] ?? [], true),
+                default => false,
+            };
 
-                RbacRolePermission::updateOrCreate(
-                    ['role_code' => $normRole, 'permission_id' => $p->id],
-                    ['allowed' => $allowed, 'updated_by' => $actorId]
-                );
-            }
-        });
+            $upsertRows[] = [
+                'id' => (string) Str::uuid(),
+                'role_code' => $normRole,
+                'permission_id' => $p->id,
+                'allowed' => $allowed ? 1 : 0,
+                'updated_by' => $actorId,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        if (!empty($upsertRows)) {
+            DB::transaction(function () use ($upsertRows) {
+                foreach (array_chunk($upsertRows, 250) as $chunk) {
+                    DB::table('rbac_role_permissions')->upsert(
+                        $chunk,
+                        ['role_code', 'permission_id'],
+                        ['allowed', 'updated_by', 'updated_at']
+                    );
+                }
+            });
+        }
 
         $this->clearCache();
         $this->recordAudit($actorId, 'APPLY_RBAC_PRESET', 'rbac_roles', $role->id, [
@@ -873,21 +901,38 @@ class RbacService
 
         $roles = RbacRole::all();
         $perms = RbacPermission::all();
+        $now = now();
+        $upsertRows = [];
 
-        DB::transaction(function () use ($roles, $perms, $defaultLookup, $actorId) {
-            foreach ($roles as $r) {
-                if ($r->is_locked_full) {
-                    continue;
-                }
-                foreach ($perms as $p) {
-                    $allowed = in_array($r->code, $defaultLookup[$p->key] ?? [], true);
-                    RbacRolePermission::updateOrCreate(
-                        ['role_code' => $r->code, 'permission_id' => $p->id],
-                        ['allowed' => $allowed, 'updated_by' => $actorId]
+        foreach ($roles as $r) {
+            if ($r->is_locked_full) {
+                continue;
+            }
+            foreach ($perms as $p) {
+                $allowed = in_array($r->code, $defaultLookup[$p->key] ?? [], true);
+                $upsertRows[] = [
+                    'id' => (string) Str::uuid(),
+                    'role_code' => $r->code,
+                    'permission_id' => $p->id,
+                    'allowed' => $allowed ? 1 : 0,
+                    'updated_by' => $actorId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+        }
+
+        if (!empty($upsertRows)) {
+            DB::transaction(function () use ($upsertRows) {
+                foreach (array_chunk($upsertRows, 250) as $chunk) {
+                    DB::table('rbac_role_permissions')->upsert(
+                        $chunk,
+                        ['role_code', 'permission_id'],
+                        ['allowed', 'updated_by', 'updated_at']
                     );
                 }
-            }
-        });
+            });
+        }
 
         $this->clearCache();
         $this->recordAudit($actorId, 'RESET_RBAC_DEFAULTS', 'rbac_role_permissions', null, [

@@ -17,7 +17,7 @@ class ProvinceController extends Controller
         $user = $request->user();
         $roleStr = $user?->role instanceof SystemRole ? $user->role->value : strtoupper((string) ($user?->role ?? ''));
         $picUserId = $roleStr === 'ADMIN_POGI' ? $user->id : null;
-        $branchId = $roleStr === 'ADMIN_CABANG' ? $user->branch_id : null;
+        $branchId = $roleStr === 'ADMIN_CABANG' ? ($user->branch_id ?: '__unassigned_branch__') : null;
 
         $query = DB::table('provinces')
             ->leftJoin('doctors', function ($join) use ($picUserId, $branchId) {

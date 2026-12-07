@@ -16,17 +16,24 @@ class ReportController extends Controller
      */
     public function index(Request $request): View
     {
+        $user = $request->user();
+        $roleStr = $user?->role instanceof \App\Domain\Entities\SystemRole
+            ? $user->role->value
+            : strtoupper((string) ($user?->role ?? ''));
+        $branchId = $roleStr === 'ADMIN_CABANG' ? ($user?->branch_id ?: '__unassigned_branch__') : null;
+        $picUserId = $roleStr === 'ADMIN_POGI' ? $user?->id : null;
+
         $now = Carbon::now('Asia/Jakarta');
         $currentYear = (int) $now->year;
         $currentMonth = (int) $now->month;
 
-        // Pastikan snapshot cutoff akhir bulan berjalan otomatis tersedia meski scheduler cron tidak aktif
+        // Pastikan snapshot cutoff akhir bulan berjalan hanya dibuat otomatis oleh Super Admin
         $hasCurrentSnapshot = DB::table('monthly_cutoff_snapshots')
             ->where('period_year', $currentYear)
             ->where('period_month', $currentMonth)
             ->exists();
 
-        if (!$hasCurrentSnapshot) {
+        if (!$hasCurrentSnapshot && $roleStr === 'SUPER_ADMIN') {
             try {
                 Artisan::call('pogi:monthly-cutoff', [
                     '--year' => $currentYear,
@@ -47,18 +54,25 @@ class ReportController extends Controller
             ->orderBy('period_month', 'desc')
             ->get();
 
-        // Total metrik riil dari basis data
+        // Total metrik riil dari basis data (terisolasi sesuai cabang/PIC)
+        $scopedDocBase = fn () => DB::table('doctors')
+            ->whereNull('deleted_at')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->when($picUserId, fn ($q) => $q->where('assigned_pic_id', $picUserId));
+
         $totalReports = $snapshots->count();
-        $totalDoctors = DB::table('doctors')->whereNull('deleted_at')->count();
-        $completeDoctors = DB::table('doctors')->whereNull('deleted_at')->where('status', 'COMPLETE')->count();
-        $incompleteDoctors = DB::table('doctors')->whereNull('deleted_at')->where('status', 'INCOMPLETE')->count();
-        $pendingDoctors = DB::table('doctors')->whereNull('deleted_at')->where('status', 'PENDING_REVIEW')->count();
+        $totalDoctors = $scopedDocBase()->count();
+        $completeDoctors = $scopedDocBase()->where('status', 'COMPLETE')->count();
+        $incompleteDoctors = $scopedDocBase()->where('status', 'INCOMPLETE')->count();
+        $pendingDoctors = $scopedDocBase()->where('status', 'PENDING_REVIEW')->count();
         $avgCompliance = $totalDoctors > 0 ? round(($completeDoctors / $totalDoctors) * 100, 1) : 0;
 
         $periodAgg = DB::table('doctor_skp_periods')
             ->join('doctors', 'doctor_skp_periods.doctor_id', '=', 'doctors.id')
             ->whereNull('doctors.deleted_at')
             ->where('doctor_skp_periods.is_active', true)
+            ->when($branchId, fn ($q) => $q->where('doctors.branch_id', $branchId))
+            ->when($picUserId, fn ($q) => $q->where('doctors.assigned_pic_id', $picUserId))
             ->selectRaw('
                 COALESCE(SUM(doctor_skp_periods.achieved_total_credits), 0) as total_skp,
                 COALESCE(SUM(doctor_skp_periods.achieved_pelayanan_credits), 0) as pel_skp,
@@ -74,8 +88,12 @@ class ReportController extends Controller
 
         // Pending SKP entries calculation
         $pendingSkpRow = DB::table('skp_entries')
-            ->whereIn('status', ['SUBMITTED', 'PENDING'])
-            ->selectRaw('COALESCE(SUM(credit_amount), 0) as pending_skp, COUNT(DISTINCT doctor_id) as pending_docs')
+            ->join('doctors', 'skp_entries.doctor_id', '=', 'doctors.id')
+            ->whereNull('doctors.deleted_at')
+            ->when($branchId, fn ($q) => $q->where('doctors.branch_id', $branchId))
+            ->when($picUserId, fn ($q) => $q->where('doctors.assigned_pic_id', $picUserId))
+            ->whereIn('skp_entries.status', ['SUBMITTED', 'PENDING'])
+            ->selectRaw('COALESCE(SUM(skp_entries.credit_amount), 0) as pending_skp, COUNT(DISTINCT skp_entries.doctor_id) as pending_docs')
             ->first();
         $pendingSkp = round((float) ($pendingSkpRow->pending_skp ?? 0), 1);
         $pendingDocsCount = (int) ($pendingSkpRow->pending_docs ?? $pendingDoctors);
@@ -89,8 +107,12 @@ class ReportController extends Controller
 
         // Konteks Data Riil Database untuk Ekspor PDF & Chart
         $entryStats = DB::table('skp_entries')
-            ->select('domain', 'status', DB::raw('COUNT(*) as entry_count'), DB::raw('COALESCE(SUM(credit_amount), 0) as total_credits'))
-            ->groupBy('domain', 'status')
+            ->join('doctors', 'skp_entries.doctor_id', '=', 'doctors.id')
+            ->whereNull('doctors.deleted_at')
+            ->when($branchId, fn ($q) => $q->where('doctors.branch_id', $branchId))
+            ->when($picUserId, fn ($q) => $q->where('doctors.assigned_pic_id', $picUserId))
+            ->select('skp_entries.domain', 'skp_entries.status', DB::raw('COUNT(*) as entry_count'), DB::raw('COALESCE(SUM(skp_entries.credit_amount), 0) as total_credits'))
+            ->groupBy('skp_entries.domain', 'skp_entries.status')
             ->get();
 
         $domainBreakdown = [
@@ -231,6 +253,8 @@ class ReportController extends Controller
                 $j->on('doctors.id', '=', 'p.doctor_id')->where('p.is_active', true);
             })
             ->whereNull('doctors.deleted_at')
+            ->when($branchId, fn ($q) => $q->where('doctors.branch_id', $branchId))
+            ->when($picUserId, fn ($q) => $q->where('doctors.assigned_pic_id', $picUserId))
             ->orderByDesc('p.achieved_total_credits')
             ->limit(10)
             ->select(
@@ -247,6 +271,11 @@ class ReportController extends Controller
         $topEvents = DB::table('skp_events')
             ->leftJoin('event_categories', 'skp_events.category_id', '=', 'event_categories.id')
             ->leftJoin('skp_entries', 'skp_events.id', '=', 'skp_entries.event_id')
+            ->leftJoin('doctors', function ($j) {
+                $j->on('skp_entries.doctor_id', '=', 'doctors.id')->whereNull('doctors.deleted_at');
+            })
+            ->when($branchId, fn ($q) => $q->where('doctors.branch_id', $branchId))
+            ->when($picUserId, fn ($q) => $q->where('doctors.assigned_pic_id', $picUserId))
             ->groupBy('skp_events.id', 'skp_events.title', 'skp_events.event_date', 'skp_events.credit_value', 'event_categories.domain')
             ->orderByDesc(DB::raw('COUNT(DISTINCT skp_entries.doctor_id)'))
             ->limit(8)
@@ -260,8 +289,14 @@ class ReportController extends Controller
             ->get();
 
         $topProvinces = DB::table('provinces')
-            ->leftJoin('doctors', function ($j) {
+            ->leftJoin('doctors', function ($j) use ($branchId, $picUserId) {
                 $j->on('provinces.id', '=', 'doctors.province_id')->whereNull('doctors.deleted_at');
+                if ($branchId) {
+                    $j->where('doctors.branch_id', $branchId);
+                }
+                if ($picUserId) {
+                    $j->where('doctors.assigned_pic_id', $picUserId);
+                }
             })
             ->groupBy('provinces.id', 'provinces.name')
             ->havingRaw('COUNT(doctors.id) > 0')

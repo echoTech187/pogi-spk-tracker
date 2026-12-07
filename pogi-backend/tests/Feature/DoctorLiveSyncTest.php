@@ -263,7 +263,11 @@ class DoctorLiveSyncTest extends TestCase
     public function test_upload_document_creates_database_record(): void
     {
         $admin = $this->getAdminPogi();
-        $doctor = DB::table('doctors')->first();
+        $doctor = DB::table('doctors')->where('assigned_pic_id', $admin->id)->whereNull('deleted_at')->first()
+            ?? DB::table('doctors')->whereNull('deleted_at')->first();
+        if ($doctor && $doctor->assigned_pic_id !== $admin->id) {
+            $admin = User::find($doctor->assigned_pic_id) ?? $this->getSuperAdmin();
+        }
         $this->assertNotNull($doctor);
 
         $filename = 'Sertifikat_Pelayanan_Live_Test.pdf';
@@ -378,7 +382,11 @@ class DoctorLiveSyncTest extends TestCase
     public function test_attach_document_to_existing_not_submitted_skp_entry(): void
     {
         $adminPogi = $this->getAdminPogi();
-        $doctor = DB::table('doctors')->first();
+        $doctor = DB::table('doctors')->where('assigned_pic_id', $adminPogi->id)->whereNull('deleted_at')->first()
+            ?? DB::table('doctors')->whereNull('deleted_at')->first();
+        if ($doctor && $doctor->assigned_pic_id !== $adminPogi->id) {
+            $adminPogi = User::find($doctor->assigned_pic_id) ?? $this->getSuperAdmin();
+        }
         $this->assertNotNull($doctor);
 
         $period = DB::table('doctor_skp_periods')->where('doctor_id', $doctor->id)->first();

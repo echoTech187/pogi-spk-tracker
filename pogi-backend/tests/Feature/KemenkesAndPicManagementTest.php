@@ -24,13 +24,15 @@ class KemenkesAndPicManagementTest extends TestCase
 
     public function test_kemenkes_track_access_records_verifier_and_audit_logs(): void
     {
-        $adminPogi = User::where('role', 'ADMIN_POGI')->first();
+        $doctor = DB::table('doctors')->whereNotNull('assigned_pic_id')->whereNull('deleted_at')->first()
+            ?? DB::table('doctors')->whereNull('deleted_at')->first();
+        $adminPogi = ($doctor && $doctor->assigned_pic_id)
+            ? User::find($doctor->assigned_pic_id)
+            : User::where('role', 'ADMIN_POGI')->first();
         if (!$adminPogi) {
             $adminPogi = $this->makeUser('ADMIN_POGI');
             $adminPogi->save();
         }
-
-        $doctor = DB::table('doctors')->first();
         $doctorId = $doctor ? $doctor->id : null;
         $doctorName = $doctor ? $doctor->full_name : null;
 
@@ -128,13 +130,15 @@ class KemenkesAndPicManagementTest extends TestCase
 
     public function test_admin_pogi_cannot_assign_doctor_pic(): void
     {
-        $adminPogi = User::where('role', 'ADMIN_POGI')->first();
+        $doctor = DB::table('doctors')->whereNotNull('assigned_pic_id')->whereNull('deleted_at')->first()
+            ?? DB::table('doctors')->whereNull('deleted_at')->first();
+        $adminPogi = ($doctor && $doctor->assigned_pic_id)
+            ? User::find($doctor->assigned_pic_id)
+            : User::where('role', 'ADMIN_POGI')->first();
         if (!$adminPogi) {
             $adminPogi = $this->makeUser('ADMIN_POGI');
             $adminPogi->save();
         }
-
-        $doctor = DB::table('doctors')->first();
         $this->assertNotNull($doctor);
 
         // Harus ditolak 403 Forbidden oleh middleware / controller

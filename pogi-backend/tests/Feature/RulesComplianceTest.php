@@ -26,8 +26,11 @@ class RulesComplianceTest extends TestCase
 
     public function test_upload_document_requires_mandatory_google_drive_url(): void
     {
-        $admin = User::where('role', 'ADMIN_POGI')->first();
-        $doctor = DB::table('doctors')->first();
+        $doctor = DB::table('doctors')->whereNotNull('assigned_pic_id')->whereNull('deleted_at')->first()
+            ?? DB::table('doctors')->whereNull('deleted_at')->first();
+        $admin = ($doctor && $doctor->assigned_pic_id)
+            ? (User::find($doctor->assigned_pic_id) ?? User::where('role', 'ADMIN_POGI')->first())
+            : User::where('role', 'ADMIN_POGI')->first();
 
         $response = $this->actingAs($admin)->postJson("/doctors/{$doctor->id}/documents", [
             'filename' => 'Sertifikat_Tanpa_Drive.pdf',

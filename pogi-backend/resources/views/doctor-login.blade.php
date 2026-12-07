@@ -76,12 +76,12 @@
 
           <div>
             <label for="inputIdentifier" class="block text-xs font-bold text-white lg:text-slate-700 mb-1.5">
-              Nomor STR
+              Nomor STR / Email / No. HP / Username LMS
             </label>
             <div class="relative">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">badge</span>
-              <input id="inputIdentifier" name="identifier" type="text" inputmode="numeric" autocomplete="username" maxlength="22" required autofocus
-                placeholder="Contoh: 32.1.1.100.1.24.123456"
+              <input id="inputIdentifier" name="identifier" type="text" inputmode="text" autocomplete="username" maxlength="150" required autofocus
+                placeholder="Contoh: 32.1.1.100.1.24.123456 atau email@domain.com"
                 value="{{ old('identifier') }}"
                 oninput="formatStrInput(this)"
                 class="w-full pl-10 pr-4 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-base sm:text-xs font-mono text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
@@ -206,7 +206,13 @@
   <script>
     function formatStrInput(el) {
       if (!el) return;
-      const digits = el.value.replace(/\D/g, '').slice(0, 16);
+      const raw = el.value || '';
+      // Hanya auto-format jika isian berupa angka/titik STR (bukan email, username huruf, atau nomor HP 0/+62)
+      if (/[a-zA-Z@+]/.test(raw) || raw.startsWith('0')) {
+        return;
+      }
+      const digits = raw.replace(/\D/g, '').slice(0, 16);
+      if (!digits) return;
       const groups = [2, 1, 1, 3, 1, 2, 6];
       const parts = [];
       let idx = 0;

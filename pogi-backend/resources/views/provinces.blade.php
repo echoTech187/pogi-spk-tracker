@@ -388,12 +388,7 @@
     function toggleZeroDoctors() {
       filterProvinces();
     }
-  
-    function exportProvincesPdf() {
-      if (typeof window.PogiPdfExporter !== 'undefined') {
-        window.exportProvincesPdf();
-      }
-    }
-    const exportProvincesCSV = exportProvincesPdf;
+
+    const exportProvincesCSV = () => window.exportProvincesPdf && window.exportProvincesPdf();
 </script>
 @endsection

@@ -10,8 +10,10 @@
 </head>
 <body class="h-full bg-[#021d15] text-slate-100 flex items-center justify-center p-4">
   <div class="max-w-md w-full bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 sm:p-8 text-center shadow-2xl backdrop-blur-md space-y-5">
-    <div class="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 mx-auto flex items-center justify-center">
-      <span class="material-symbols-outlined text-3xl">lock</span>
+    <div class="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 mx-auto flex items-center justify-center" aria-hidden="true">
+      <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+      </svg>
     </div>
 
     <div>
@@ -35,9 +37,13 @@
       @endif
     </div>
 
+    @php
+      $homeUrl = Auth::user()?->isDoctor() ? url('/portal/skp') : url('/dashboard');
+      $homeLabel = Auth::user()?->isDoctor() ? 'Kembali ke Portal SKP' : 'Kembali ke Dashboard';
+    @endphp
     <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
-      <a href="{{ url('/dashboard') }}" class="flex-1 py-2.5 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition text-center shadow-sm">
-        Kembali ke Dashboard
+      <a href="{{ $homeUrl }}" class="flex-1 py-2.5 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition text-center shadow-sm">
+        {{ $homeLabel }}
       </a>
       <a href="{{ url('/login') }}" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition text-center">
         Ganti Akun
