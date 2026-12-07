@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="DcTQvZhXaGe4yT9MtAyBEx85pCwe7gNkUScxszNn">
+  <meta name="csrf-token" content="XKiXE6Aqjw5eccnnFVfrFQwDDxspDb7NTZQ5PcUO">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -929,16 +929,16 @@
   <div id="adminDetailModal" role="dialog" aria-modal="true" aria-labelledby="modalAdminName" onclick="if(event.target === this) { closeAdminDetailModal() }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div id="modalAdminAvatar" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
               SR
             </div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="modalAdminName" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Administrator POGI</h3>
+              <h3 id="modalAdminName" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Administrator POGI</h3>
                           </div>
-            <p id="modalAdminRole" class="text-xs text-slate-600 truncate" >Lead Admin POGI Tim Data Pusat</p>
+            <p id="modalAdminRole" class="text-xs text-slate-600 leading-snug break-words" >Lead Admin POGI Tim Data Pusat</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="closeAdminDetailModal()" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -997,16 +997,16 @@
   <div id="workloadRebalanceModal" role="dialog" aria-modal="true" aria-labelledby="workloadRebalanceModalTitle" onclick="if(event.target === this) { closeWorkloadRebalanceModal() }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div id="workloadRebalanceModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
               <span id="workloadRebalanceModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">balance</span>
             </div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="workloadRebalanceModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Redistribusi Beban Kerja</h3>
+              <h3 id="workloadRebalanceModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Redistribusi Beban Kerja</h3>
                           </div>
-            <p id="workloadRebalanceModalSubtitle" class="text-xs text-slate-600 truncate" >Penyeimbangan kuota dokter binaan admin</p>
+            <p id="workloadRebalanceModalSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Penyeimbangan kuota dokter binaan admin</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="closeWorkloadRebalanceModal()" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -1047,16 +1047,16 @@
   <div id="adminDoctorTransferModal" role="dialog" aria-modal="true" aria-labelledby="adminDoctorTransferModalTitle" onclick="if(event.target === this) { closeAdminDoctorTransferModal() }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div id="adminDoctorTransferModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
               <span id="adminDoctorTransferModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">swap_horiz</span>
             </div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="adminDoctorTransferModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Alihkan Dokter Asuhan: <span id="transferOriginAdminName">-</span></h3>
+              <h3 id="adminDoctorTransferModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Alihkan Dokter Asuhan: <span id="transferOriginAdminName">-</span></h3>
                           </div>
-            <p id="adminDoctorTransferModalSubtitle" class="text-xs text-slate-600 truncate" >Pindahkan tanggung jawab verifikasi dokter binaan ke personil admin lain</p>
+            <p id="adminDoctorTransferModalSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Pindahkan tanggung jawab verifikasi dokter binaan ke personil admin lain</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="closeAdminDoctorTransferModal()" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -1123,16 +1123,16 @@
   <div id="autoBalanceModal" role="dialog" aria-modal="true" aria-labelledby="autoBalanceModalTitle" onclick="if(event.target === this) { closeAutoBalanceModal() }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div id="autoBalanceModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
               <span id="autoBalanceModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">auto_fix_high</span>
             </div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="autoBalanceModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Rekomendasi Auto-Balance Beban Kerja</h3>
+              <h3 id="autoBalanceModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Rekomendasi Auto-Balance Beban Kerja</h3>
                           </div>
-            <p id="autoBalanceModalSubtitle" class="text-xs text-slate-600 truncate" >Algoritma pemerataan kuota dokter asuhan tim admin berbasis SLA &amp;amp; kapasitas</p>
+            <p id="autoBalanceModalSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Algoritma pemerataan kuota dokter asuhan tim admin berbasis SLA &amp;amp; kapasitas</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="closeAutoBalanceModal()" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -1692,7 +1692,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'DcTQvZhXaGe4yT9MtAyBEx85pCwe7gNkUScxszNn';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'XKiXE6Aqjw5eccnnFVfrFQwDDxspDb7NTZQ5PcUO';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1847,7 +1847,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'DcTQvZhXaGe4yT9MtAyBEx85pCwe7gNkUScxszNn';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'XKiXE6Aqjw5eccnnFVfrFQwDDxspDb7NTZQ5PcUO';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2028,7 +2028,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'DcTQvZhXaGe4yT9MtAyBEx85pCwe7gNkUScxszNn';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'XKiXE6Aqjw5eccnnFVfrFQwDDxspDb7NTZQ5PcUO';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);

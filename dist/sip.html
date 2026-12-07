@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="DcTQvZhXaGe4yT9MtAyBEx85pCwe7gNkUScxszNn">
+  <meta name="csrf-token" content="XKiXE6Aqjw5eccnnFVfrFQwDDxspDb7NTZQ5PcUO">
   <title>POGI SKP Tracker - Dashboard Pengurusan &amp; Pemantauan SIP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1054,16 +1054,16 @@
 <div id="createSipModal" role="dialog" aria-modal="true" aria-labelledby="createSipModalTitle" onclick="if(event.target === this) { closeCreateSipModal() }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-lg w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div id="createSipModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
               <span id="createSipModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">verified_user</span>
             </div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="createSipModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Ajukan Pengurusan SIP Baru / Perpanjangan</h3>
+              <h3 id="createSipModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Ajukan Pengurusan SIP Baru / Perpanjangan</h3>
                           </div>
-            <p id="createSipModalSubtitle" class="text-xs text-slate-600 truncate" >Permohonan tercatat langsung ke database &amp;amp; audit trail POGI</p>
+            <p id="createSipModalSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Permohonan tercatat langsung ke database &amp;amp; audit trail POGI</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="closeCreateSipModal()" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -1219,16 +1219,16 @@
 <div id="advanceSipModal" role="dialog" aria-modal="true" aria-labelledby="advanceModalTitle" onclick="if(event.target === this) { closeAdvanceSipModal() }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div id="advanceSipModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
               <span id="advanceSipModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">fact_check</span>
             </div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="advanceModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Perbarui Tahap Pengurusan SIP</h3>
+              <h3 id="advanceModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Perbarui Tahap Pengurusan SIP</h3>
                           </div>
-            <p id="advanceModalSubtitle" class="text-xs text-slate-600 truncate" >Kode &amp;amp; Dokter</p>
+            <p id="advanceModalSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Kode &amp;amp; Dokter</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="closeAdvanceSipModal()" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">

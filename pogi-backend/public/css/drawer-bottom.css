@@ -21,14 +21,12 @@
 
 .pogi-modal-card > .border-b,
 .pogi-modal-card > .pogi-drawer-header {
-  background: rgba(255, 255, 255, 0.72) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.78) !important;
   border-bottom-color: rgba(226, 232, 240, 0.85) !important;
 }
 
 .pogi-modal-card > .pogi-drawer-handle-wrap {
-  background: rgba(255, 255, 255, 0.72) !important;
+  background: rgba(255, 255, 255, 0.78) !important;
 }
 
 .pogi-modal-card > .border-t,
@@ -101,6 +99,12 @@
     will-change: transform;
   }
 
+  .pogi-drawer-sheet.pogi-drawer-active > *,
+  .pogi-modal-card > * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
   .pogi-drawer-sheet.pogi-drawer-active.pogi-drawer-expanded {
     max-height: 100dvh !important;
     border-radius: 0 !important;
@@ -111,14 +115,33 @@
   }
 
   .pogi-drawer-sheet.pogi-drawer-active > .pogi-drawer-handle-wrap {
-    background: rgba(255, 255, 255, 0.72) !important;
+    background: rgba(255, 255, 255, 0.78) !important;
   }
 
   .pogi-drawer-sheet.pogi-drawer-active .pogi-drawer-header {
-    background: rgba(255, 255, 255, 0.72) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.78) !important;
     border-bottom: 1px solid rgba(226, 232, 240, 0.85) !important;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active > .overflow-y-auto {
+    background: rgba(255, 255, 255, 0.58) !important;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active ::-webkit-scrollbar,
+  .pogi-modal-card ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active ::-webkit-scrollbar-thumb,
+  .pogi-modal-card ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.45);
+    border-radius: 9999px;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active ::-webkit-scrollbar-track,
+  .pogi-modal-card ::-webkit-scrollbar-track {
+    background: transparent;
   }
 
   .pogi-drawer-sheet.pogi-drawer-active .pogi-drawer-action-bar-parent {
@@ -172,6 +195,12 @@
     border-bottom: none !important;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
     will-change: transform;
+  }
+
+  .pogi-drawer-sheet.pogi-drawer-active > *,
+  .pogi-modal-card > * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
   }
 
   .pogi-modal-card.pogi-drawer-expanded {

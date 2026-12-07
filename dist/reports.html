@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="DcTQvZhXaGe4yT9MtAyBEx85pCwe7gNkUScxszNn">
+  <meta name="csrf-token" content="XKiXE6Aqjw5eccnnFVfrFQwDDxspDb7NTZQ5PcUO">
   <title>POGI SKP Tracker - Laporan &amp; Analisis Realisasi SKP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -927,16 +927,16 @@
   <div id="monthPickerModal" role="dialog" aria-modal="true" aria-labelledby="monthPickerModalTitle" onclick="if(event.target === this) { toggleMonthPickerModal(false) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div id="monthPickerModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
               <span id="monthPickerModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">calendar_month</span>
             </div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="monthPickerModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Pilih Bulan Laporan</h3>
+              <h3 id="monthPickerModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Pilih Bulan Laporan</h3>
                           </div>
-            <p id="monthPickerModalSubtitle" class="text-xs text-slate-600 truncate" >Rekapitulasi berkas SKP bulanan</p>
+            <p id="monthPickerModalSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Rekapitulasi berkas SKP bulanan</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="toggleMonthPickerModal(false)" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -998,16 +998,16 @@
   <div id="archiveModal" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle" onclick="if(event.target === this) { openArchiveModal(false) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-5xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div id="archiveModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
               <span id="archiveModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">folder_zip</span>
             </div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="archiveModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">Arsip File Laporan Bulanan (PDF Siap Unduh)</h3>
+              <h3 id="archiveModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Arsip File Laporan Bulanan (PDF Siap Unduh)</h3>
                           </div>
-            <p id="archiveModalSubtitle" class="text-xs text-slate-600 truncate" >File tersimpan per bulan untuk kebutuhan flashback &amp;amp; lampiran penagihan invoice</p>
+            <p id="archiveModalSubtitle" class="text-xs text-slate-600 leading-snug break-words" >File tersimpan per bulan untuk kebutuhan flashback &amp;amp; lampiran penagihan invoice</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="openArchiveModal(false)" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">

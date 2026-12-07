@@ -54,10 +54,10 @@
             <span id="{{ $resolvedIconId }}" class="material-symbols-outlined text-lg" aria-hidden="true">{{ $icon }}</span>
           </div>
         @endif
-        <div class="min-w-0">
-          <div class="font-extrabold text-sm text-slate-900 leading-snug truncate">{{ $headerTitle ?? $title }}</div>
+        <div class="min-w-0 flex-1">
+          <div class="font-extrabold text-sm text-slate-900 leading-snug break-words">{{ $headerTitle ?? $title }}</div>
           @if($subtitle)
-            <div id="{{ $resolvedSubtitleId }}" class="text-[11px] text-slate-500 truncate">{{ $subtitle }}</div>
+            <div id="{{ $resolvedSubtitleId }}" class="text-[11px] text-slate-500 leading-snug break-words">{{ $subtitle }}</div>
           @endif
         </div>
       </div>
@@ -84,8 +84,8 @@
   <div id="{{ $id }}" role="dialog" aria-modal="true" aria-labelledby="{{ $resolvedTitleId }}" onclick="if(event.target === this) { {{ $resolvedClose }} }" class="pogi-modal-overlay fixed inset-0 {{ $overlayZIndex }} bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] {{ $maxWidth }} w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 {{ $panelClass }}">
       <!-- Modal Header (Sticky) -->
-      <div @if($headerId) id="{{ $headerId }}" @endif class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 backdrop-blur-md shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div @if($headerId) id="{{ $headerId }}" @endif class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
           @if(isset($headerIcon))
             {{ $headerIcon }}
           @elseif($avatarText !== null || $avatarId !== null)
@@ -97,14 +97,14 @@
               <span id="{{ $resolvedIconId }}" class="material-symbols-outlined text-xl" aria-hidden="true">{{ $icon }}</span>
             </div>
           @endif
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <{{ $headingTag }} id="{{ $resolvedTitleId }}" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight truncate">{{ $headerTitle ?? $title }}</{{ $headingTag }}>
+              <{{ $headingTag }} id="{{ $resolvedTitleId }}" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">{{ $headerTitle ?? $title }}</{{ $headingTag }}>
               @if(isset($headerBadges))
                 {{ $headerBadges }}
               @endif
             </div>
-            <p id="{{ $resolvedSubtitleId }}" class="text-xs text-slate-600 truncate" @if(empty($subtitle) && empty($subtitleId)) style="display:none;" @endif>{{ $subtitle }}</p>
+            <p id="{{ $resolvedSubtitleId }}" class="text-xs text-slate-600 leading-snug break-words" @if(empty($subtitle) && empty($subtitleId)) style="display:none;" @endif>{{ $subtitle }}</p>
           </div>
         </div>
         <button type="button" aria-label="{{ $closeAriaLabel }}" title="Tutup" onclick="{{ $resolvedClose }}" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">

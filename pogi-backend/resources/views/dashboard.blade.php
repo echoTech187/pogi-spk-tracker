@@ -610,8 +610,13 @@
 
       <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih (di mobile tampil sebagai komponen PogiDrawer) -->
       <div id="provModalDetailBackdrop" onclick="closeProvinceHospitalDetailDrawer()" class="hidden lg:hidden" aria-hidden="true"></div>
-      <div id="provModalDetailPanel" class="hidden lg:block pogi-drawer-sheet neu-surface lg:col-span-8 rounded-3xl overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0"></div>
+      <div id="provModalDetailPanel" class="hidden lg:block pogi-drawer-sheet neu-surface lg:col-span-8 rounded-3xl overflow-y-auto lg:p-5 lg:space-y-4 min-h-0"></div>
     </div>
+
+    <x-slot:footer>
+      <span id="provModalHospitalFooter" class="hidden sm:inline text-[11px] font-semibold text-slate-500">Menampilkan 0 RS / Faskes</span>
+      <button type="button" onclick="closeProvinceHospitalsModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
+    </x-slot:footer>
   </x-drawer-bottom>
 @endsection
 
@@ -1494,7 +1499,12 @@
           ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold">Verifikasi ${h.pending_docs_count}</span>`
           : (h.incomplete_doctors > 0
               ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Belum Tuntas ${h.incomplete_doctors}</span>`
-              : `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold">${h.total_doctors} Dokter</span>`);
+              : (h.total_doctors > 0
+                  ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Semua Tuntas</span>`
+                  : `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold">Belum Ada Dokter</span>`));
+        const summaryMeta = h.total_doctors === 0
+          ? 'Belum ada anggota terdata'
+          : `${h.total_doctors} Dokter &bull; Rata-rata ${h.avg_skp} SKP`;
 
         return `
           <button type="button" onclick="selectProvinceHospital('${escapeFuHtml(h.id)}', true)"
@@ -1508,7 +1518,7 @@
                 <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeFuHtml(h.institution_type || 'RS Jejaring')} &bull; ${escapeFuHtml(h.city || '-')}</p>
                 <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
                   ${pendingBadge}
-                  <span class="text-[10px] font-bold text-slate-500">${h.total_doctors} Dokter &bull; Rata-rata ${h.avg_skp} SKP</span>
+                  <span class="text-[10px] font-bold text-slate-500">${summaryMeta}</span>
                 </div>
               </div>
             </div>
@@ -1570,12 +1580,12 @@
                     </div>
                     <div class="min-w-0">
                       <div class="flex items-center gap-2 flex-wrap">
-                        <p class="font-extrabold text-slate-900 text-xs sm:text-sm truncate">${escapeFuHtml(d.name)}</p>
+                        <p class="font-extrabold text-slate-900 text-xs sm:text-sm break-words">${escapeFuHtml(d.name)}</p>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isComp ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
                           ${isComp ? 'Terpenuhi (160 SKP)' : 'Belum Terpenuhi'}
                         </span>
                       </div>
-                      <p class="text-[11px] text-slate-500 truncate mt-0.5">
+                      <p class="text-[11px] text-slate-500 break-words mt-0.5 leading-relaxed">
                         ${escapeFuHtml(d.npa_pogi)} &bull; PIC: ${escapeFuHtml(d.pic_name)} &bull; SIP: ${escapeFuHtml(d.sip_number)}
                       </p>
                     </div>
@@ -1632,7 +1642,7 @@
                 <h4 class="font-black text-slate-900 text-base sm:text-lg leading-tight">${escapeFuHtml(h.name)}</h4>
                 ${statusBadge}
               </div>
-              <p class="text-xs text-slate-500 mt-1 truncate">
+              <p class="text-xs text-slate-500 mt-1 break-words leading-relaxed">
                 <span class="font-mono font-bold text-slate-600">${escapeFuHtml(h.code)}</span>
                 &bull; ${escapeFuHtml(branchName)}
                 &bull; ${escapeFuHtml(h.institution_type)}${h.hospital_class && h.hospital_class !== '-' ? ' (Kelas ' + escapeFuHtml(h.hospital_class) + ')' : ''}
@@ -1694,11 +1704,11 @@
       `;
 
       if (openDrawerOnMobile && window.innerWidth < 1024) {
-        openProvinceHospitalDetailDrawer();
+        openProvinceHospitalDetailDrawer(h.name, `${branchName} • ${h.city}`);
       }
     }
 
-    function openProvinceHospitalDetailDrawer() {
+    function openProvinceHospitalDetailDrawer(hospitalTitle = 'Detail Rumah Sakit', hospitalSubtitle = 'Daftar dokter binaan di faskes terpilih') {
       const panel = document.getElementById('provModalDetailPanel');
       const backdrop = document.getElementById('provModalDetailBackdrop');
       if (!panel) return;
@@ -1722,9 +1732,9 @@
             <div class="w-9 h-9 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
               <span class="material-symbols-outlined text-lg" aria-hidden="true">local_hospital</span>
             </div>
-            <div class="min-w-0">
-              <div class="font-extrabold text-sm text-slate-900 leading-snug truncate">Detail Rumah Sakit</div>
-              <div class="text-[11px] text-slate-500 truncate">Daftar dokter binaan di faskes terpilih</div>
+            <div class="min-w-0 flex-1">
+              <div id="provModalDetailDrawerTitle" class="font-extrabold text-sm text-slate-900 leading-snug break-words"></div>
+              <div id="provModalDetailDrawerSubtitle" class="text-[11px] text-slate-500 leading-snug break-words"></div>
             </div>
           </div>
           <button type="button" onclick="closeProvinceHospitalDetailDrawer()" aria-label="Tutup detail rumah sakit"
@@ -1734,6 +1744,11 @@
         `;
         panel.prepend(handle);
       }
+
+      const titleEl = panel.querySelector('#provModalDetailDrawerTitle');
+      const subEl = panel.querySelector('#provModalDetailDrawerSubtitle');
+      if (titleEl) titleEl.textContent = hospitalTitle || 'Detail Rumah Sakit';
+      if (subEl) subEl.textContent = hospitalSubtitle || 'Daftar dokter binaan di faskes terpilih';
 
       if (!panel.querySelector('#provModalDetailDrawerFooter')) {
         const foot = document.createElement('div');
