@@ -27,31 +27,31 @@
       </div>
     </div>
 
-    <!-- Top Segmented Tabs (Doctor, Institution, SKP Event, Event Category, User) -->
-    <div class="p-1 sm:p-1.5 bg-slate-100/90 rounded-2xl flex items-center gap-1 sm:gap-1.5 text-xs font-bold text-slate-600 border border-slate-200/70 overflow-x-auto no-scrollbar scrollbar-none">
-      <button type="button" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="py-2 px-3 sm:px-3.5 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center gap-1.5 font-black cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm text-[#16b3ac]">person</span>
+    <!-- Top Segmented Tabs (Doctor, Institution, SKP Event, Event Category, User, Settings) -->
+    <div class="p-1.5 bg-slate-100/90 rounded-2xl grid grid-cols-2 sm:grid-cols-3 xl:flex xl:flex-wrap items-center gap-1.5 text-xs font-bold text-slate-600 border border-slate-200/70">
+      <button type="button" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="py-2 px-3 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center justify-center sm:justify-start gap-1.5 font-black cursor-pointer">
+        <span class="material-symbols-outlined text-sm text-[#16b3ac] shrink-0">person</span>
         <span><span class="sm:hidden">Dokter</span><span class="hidden sm:inline">1. Data Dokter</span></span>
       </button>
-      <button type="button" onclick="switchManageTab('institution')" id="tab-btn-institution" class="py-2 px-3 sm:px-3.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm">domain</span>
+      <button type="button" onclick="switchManageTab('institution')" id="tab-btn-institution" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+        <span class="material-symbols-outlined text-sm shrink-0">domain</span>
         <span><span class="sm:hidden">RS Jejaring</span><span class="hidden sm:inline">2. Fasilitas Kesehatan</span></span>
       </button>
-      <button type="button" onclick="switchManageTab('event')" id="tab-btn-event" class="py-2 px-3.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm">calendar_month</span>
+      <button type="button" onclick="switchManageTab('event')" id="tab-btn-event" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+        <span class="material-symbols-outlined text-sm shrink-0">calendar_month</span>
         <span><span class="sm:hidden">Kegiatan SKP</span><span class="hidden sm:inline">3. Katalog Kegiatan SKP</span></span>
       </button>
-      <button type="button" onclick="switchManageTab('category')" id="tab-btn-category" class="py-2 px-3.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm">category</span>
+      <button type="button" onclick="switchManageTab('category')" id="tab-btn-category" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+        <span class="material-symbols-outlined text-sm shrink-0">category</span>
         <span><span class="sm:hidden">Kategori</span><span class="hidden sm:inline">4. Kategori Kegiatan</span></span>
       </button>
-      <button type="button" onclick="switchManageTab('user')" id="tab-btn-user" class="py-2 px-3.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm">manage_accounts</span>
+      <button type="button" onclick="switchManageTab('user')" id="tab-btn-user" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+        <span class="material-symbols-outlined text-sm shrink-0">manage_accounts</span>
         <span><span class="sm:hidden">User &amp; Akses</span><span class="hidden sm:inline">5. User &amp; Hak Akses</span></span>
       </button>
-      <button type="button" onclick="switchManageTab('settings')" id="tab-btn-settings" class="py-2 px-3.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm">tune</span>
-        <span><span class="sm:hidden">Regulasi SKP</span><span class="hidden sm:inline">6. Regulasi &amp; Persentase SKP</span></span>
+      <button type="button" onclick="switchManageTab('settings')" id="tab-btn-settings" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+        <span class="material-symbols-outlined text-sm shrink-0">tune</span>
+        <span><span class="sm:hidden">Regulasi SKP</span><span class="hidden sm:inline">6. Regulasi SKP</span></span>
       </button>
     </div>
 
@@ -155,18 +155,16 @@
       <!-- Table (Persis Format doctors.html) -->
       <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left text-xs whitespace-nowrap min-w-full">
+          <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
-                <th class="py-3 px-4 min-w-[200px]" scope="col">Nama Dokter</th>
-                <th class="py-3 px-4 min-w-[130px]" scope="col">Nomor STR</th>
-                <th class="py-3 px-4 min-w-[150px]" scope="col">Kontak</th>
-                <th class="py-3 px-4 min-w-[180px]" scope="col">Wilayah &amp; RS Jejaring</th>
-                <th class="py-3 px-4 min-w-[140px]" scope="col">PIC Admin Binaan</th>
-                <th class="py-3 px-4 min-w-[160px]" scope="col">Periode SKP</th>
-                <th class="py-3 px-4 min-w-[150px]" scope="col">Akun LMS Plataran</th>
-                <th class="py-3 px-4 text-center min-w-[90px]" scope="col">Status</th>
-                <th class="py-3 px-4 text-center min-w-[140px]" scope="col">Aksi</th>
+                <th class="py-3 px-3" scope="col">Nama Dokter &amp; STR</th>
+                <th class="py-3 px-3" scope="col">Kontak &amp; LMS</th>
+                <th class="py-3 px-3" scope="col">Wilayah &amp; RS Jejaring</th>
+                <th class="py-3 px-3" scope="col">PIC Admin</th>
+                <th class="py-3 px-3" scope="col">Periode SKP</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Status</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Aksi</th>
               </tr>
             </thead>
             <tbody id="manageDoctorTableBody" class="divide-y divide-slate-100 font-medium">
@@ -289,16 +287,16 @@
       <!-- Table -->
       <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left text-xs whitespace-nowrap min-w-full">
+          <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
-                <th class="py-3 px-4" scope="col">Rumah Sakit &amp; Faskes</th>
-                <th class="py-3 px-4" scope="col">Tipe &amp; Kelas</th>
-                <th class="py-3 px-4" scope="col">Provinsi &amp; Alamat</th>
-                <th class="py-3 px-4 text-center" scope="col">Dokter Obgyn</th>
-                <th class="py-3 px-4 text-center" scope="col">Status Faskes</th>
-                <th class="py-3 px-4" scope="col">Aktivitas Terakhir</th>
-                <th class="py-3 px-4 text-center" scope="col">Aksi</th>
+                <th class="py-3 px-3" scope="col">Rumah Sakit &amp; Faskes</th>
+                <th class="py-3 px-2.5" scope="col">Tipe &amp; Kelas</th>
+                <th class="py-3 px-2.5" scope="col">Provinsi &amp; Kota</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Dokter</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Status</th>
+                <th class="py-3 px-2.5" scope="col">Diperbarui</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Aksi</th>
               </tr>
             </thead>
             <tbody id="manageInstTableBody" class="divide-y divide-slate-100 font-medium">
@@ -382,16 +380,16 @@
       <!-- Table -->
       <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left text-xs whitespace-nowrap min-w-full">
+          <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
-                <th class="py-3 px-4" scope="col">Event &amp; Kegiatan Ilmiah</th>
-                <th class="py-3 px-4" scope="col">Tanggal &amp; Jadwal</th>
-                <th class="py-3 px-4 text-center" scope="col">Ranah SKP</th>
-                <th class="py-3 px-4 text-center" scope="col">Nilai Kredit</th>
-                <th class="py-3 px-4" scope="col">Peserta Tuntas</th>
-                <th class="py-3 px-4 text-center" scope="col">Status Kegiatan</th>
-                <th class="py-3 px-4 text-center" scope="col">Aksi</th>
+                <th class="py-3 px-3" scope="col">Event &amp; Kegiatan Ilmiah</th>
+                <th class="py-3 px-2.5" scope="col">Jadwal</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Ranah</th>
+                <th class="py-3 px-2.5 text-center" scope="col">SKP</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Peserta</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Status</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Aksi</th>
               </tr>
             </thead>
             <tbody id="manageEventTableBody" class="divide-y divide-slate-100 font-medium">
@@ -475,15 +473,15 @@
       <!-- Table -->
       <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left text-xs whitespace-nowrap min-w-full">
+          <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
               <tr>
-                <th class="py-3 px-4" scope="col">Kategori Kegiatan SKP</th>
-                <th class="py-3 px-4 text-center" scope="col">Ranah Terkait</th>
-                <th class="py-3 px-4 text-center" scope="col">Standar Nilai Kredit</th>
-                <th class="py-3 px-4" scope="col">Deskripsi / Keterangan</th>
-                <th class="py-3 px-4 text-center" scope="col">Status</th>
-                <th class="py-3 px-4 text-center" scope="col">Aksi</th>
+                <th class="py-3 px-3" scope="col">Kategori Kegiatan SKP</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Ranah</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Standar SKP</th>
+                <th class="py-3 px-2.5" scope="col">Keterangan</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Status</th>
+                <th class="py-3 px-2.5 text-center" scope="col">Aksi</th>
               </tr>
             </thead>
             <tbody id="manageCatTableBody" class="divide-y divide-slate-100 font-medium">
@@ -636,17 +634,17 @@
 
             <div id="cardPresetSpesialis" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applySkpPreset('spesialis');}" onclick="applySkpPreset('spesialis')"
               class="p-4 rounded-2xl border-2 border-[#16b3ac] ring-2 ring-[#16b3ac]/15 bg-teal-50/35 transition-[transform,box-shadow,border-color,background-color,color] duration-200 cursor-pointer relative shadow-xs space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                <div class="flex items-start gap-2.5 min-w-0 flex-1">
                   <div class="w-9 h-9 rounded-xl bg-teal-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
                     <span class="material-symbols-outlined text-lg">stethoscope</span>
                   </div>
-                  <div>
+                  <div class="min-w-0 flex-1 space-y-0.5">
                     <h4 class="font-black text-xs text-slate-900">Dokter dan Dokter Spesialis (Standar PP POGI)</h4>
-                    <span class="text-[10px] text-slate-500 font-medium">Target Total: <strong class="text-slate-800">160 SKP / 5 Tahun</strong> &bull; Komposisi Pembelajaran/Pelayanan/Pengabdian Bebas: <strong class="text-rose-600">Tidak Ada</strong></span>
+                    <p class="text-[11px] text-slate-600 font-medium leading-relaxed">Target Total: <strong class="text-slate-800">160 SKP / 5 Tahun</strong> &bull; Komposisi Pembelajaran/Pelayanan/Pengabdian Bebas: <strong class="text-rose-600">Tidak Ada</strong></p>
                   </div>
                 </div>
-                <span id="badgeActiveSpesialis" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white shrink-0">
+                <span id="badgeActiveSpesialis" class="self-start px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white whitespace-nowrap shrink-0">
                   ✓ Standar Aktif
                 </span>
               </div>
@@ -1213,54 +1211,18 @@
     };
 
     // ==========================================
-    // SELECT2 INITIALIZATION HELPERS
+    // SELECT2 DELEGATION (Global navigation.js)
     // ==========================================
     function initManageFilterSelect2() {
-      if (!window.jQuery || !$.fn.select2) return;
-      const filterSelectors = [
-        '#manageDoctorProvFilter',
-        '#manageDoctorStatusFilter',
-        '#manageInstProvFilter',
-        '#manageInstTypeFilter',
-        '#manageEventTypeFilter',
-        '#manageEventStatusFilter',
-        '#manageCatTypeFilter',
-        '#manageCatStatusFilter',
-        '#manageUserRoleFilter',
-        '#manageUserStatusFilter'
-      ];
-      filterSelectors.forEach(sel => {
-        const $el = $(sel);
-        if ($el.length && !$el.hasClass('select2-hidden-accessible')) {
-          $el.select2({
-            width: '100%'
-          });
-        }
-      });
+      if (typeof window.pogiInitAllSelect2 === 'function') {
+        window.pogiInitAllSelect2(document.getElementById('manageMainContent') || document);
+      }
     }
 
     function initModalSelect2(modalEl) {
-      if (!window.jQuery || !$.fn.select2) return;
-      const $modal = $(modalEl);
-      $modal.find('select').each(function() {
-        const $sel = $(this);
-        if ($sel.hasClass('no-select2')) return;
-        if ($sel.hasClass('select2-hidden-accessible')) {
-          $sel.select2('destroy');
-        }
-        $sel.select2({
-          dropdownParent: $modal,
-          width: '100%'
-        });
-      });
-
-      // Special event binding for Role select to trigger toggleBranchField reliably
-      $modal.find('#editUsrRole').off('change.roleSelect2').on('change.roleSelect2', function() {
-        toggleBranchField('edit', this.value);
-      });
-      $modal.find('#addUsrRole').off('change.roleSelect2').on('change.roleSelect2', function() {
-        toggleBranchField('add', this.value);
-      });
+      if (typeof window.pogiInitAllSelect2 === 'function' && modalEl) {
+        window.pogiInitAllSelect2(modalEl, { reinit: true });
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1834,7 +1796,7 @@
         if (t === tab) {
           if (pane) pane.classList.remove('hidden');
           if (topBtn) {
-            topBtn.className = 'py-2 px-3 sm:px-3.5 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center gap-1.5 font-black shrink-0 whitespace-nowrap cursor-pointer';
+            topBtn.className = 'py-2 px-3 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center justify-center sm:justify-start gap-1.5 font-black cursor-pointer';
           }
           if (sideBtn) {
             sideBtn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition bg-[#16b3ac] text-white shadow-xs';
@@ -1842,7 +1804,7 @@
         } else {
           if (pane) pane.classList.add('hidden');
           if (topBtn) {
-            topBtn.className = 'py-2 px-3 sm:px-3.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold shrink-0 whitespace-nowrap cursor-pointer';
+            topBtn.className = 'py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer';
           }
           if (sideBtn) {
             sideBtn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100';
@@ -1964,13 +1926,13 @@
         if (isSpesialis) {
           cardSpesialis.className = 'p-4 rounded-2xl border-2 border-[#16b3ac] ring-2 ring-[#16b3ac]/15 bg-teal-50/35 transition-[transform,box-shadow,border-color,background-color,color] duration-200 cursor-pointer relative shadow-xs space-y-3';
           if (badgeSpesialis) {
-            badgeSpesialis.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white shrink-0';
+            badgeSpesialis.className = 'self-start px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#16b3ac] text-white whitespace-nowrap shrink-0';
             badgeSpesialis.innerText = '✓ Standar Aktif';
           }
         } else {
           cardSpesialis.className = 'p-4 rounded-2xl border-2 border-slate-200 hover:border-[#16b3ac]/70 bg-white transition-[transform,box-shadow,border-color,background-color,color] duration-200 cursor-pointer relative shadow-2xs space-y-3';
           if (badgeSpesialis) {
-            badgeSpesialis.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-600 border border-slate-200 shrink-0';
+            badgeSpesialis.className = 'self-start px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap shrink-0';
             badgeSpesialis.innerText = 'Klik Terapkan Baku';
           }
         }
@@ -2212,7 +2174,7 @@
         if (tbody) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="9" class="py-14 px-4 text-center">
+              <td colspan="7" class="py-14 px-4 text-center">
                 <div class="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">
                   <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
                     <span class="material-symbols-outlined text-2xl">person_off</span>
@@ -2263,64 +2225,51 @@
 
             return `
               <tr class="hover:bg-slate-50/80 transition">
-                <td class="py-3 px-4">
-                  <div class="flex items-center gap-2.5">
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-[#16b3ac] font-black text-xs flex items-center justify-center shrink-0">
                       ${initials}
                     </div>
                     <div class="min-w-0">
-                      <div class="font-bold text-slate-900 text-xs leading-snug truncate max-w-[220px]">${d.name}</div>
+                      <div class="font-bold text-slate-900 text-xs leading-snug break-words max-w-[190px]">${d.name}</div>
+                      <div class="font-mono text-[10px] text-slate-500 mt-0.5">STR: ${strNumber}</div>
                     </div>
                   </div>
                 </td>
-                <td class="py-3 px-4">
-                  <div class="font-mono font-semibold text-slate-800 text-xs">${strNumber}</div>
-                </td>
-                <td class="py-3 px-4">
-                  <div class="flex items-center gap-1.5 font-medium text-slate-700 text-xs">
-                    <span class="material-symbols-outlined text-[14px] text-emerald-600 shrink-0">call</span>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-1 font-medium text-slate-700 text-[11px] whitespace-nowrap">
+                    <span class="material-symbols-outlined text-[13px] text-emerald-600 shrink-0">call</span>
                     <span>${phone}</span>
                   </div>
-                  <div class="flex items-center gap-1.5 text-[10px] text-slate-400 truncate max-w-[170px] mt-0.5">
-                    <span class="material-symbols-outlined text-[13px] text-slate-400 shrink-0">mail</span>
+                  <div class="flex items-center gap-1 text-[10px] text-slate-400 truncate max-w-[155px] mt-0.5">
+                    <span class="material-symbols-outlined text-[12px] text-slate-400 shrink-0">mail</span>
                     <span class="truncate">${email}</span>
                   </div>
+                  ${plataranUser
+                    ? `<div class="text-[10px] font-semibold text-sky-700 truncate max-w-[155px] mt-0.5">LMS: ${plataranUser}</div>`
+                    : `<div class="text-[10px] text-slate-400 mt-0.5">LMS: Belum disetel</div>`}
                 </td>
-                <td class="py-3 px-4">
-                  <div class="font-semibold text-slate-800 text-xs">${d.province || '-'}</div>
-                  <div class="text-[10px] text-slate-500 truncate max-w-[170px] mt-0.5">${hospital}</div>
+                <td class="py-2.5 px-3">
+                  <div class="font-semibold text-slate-800 text-xs leading-snug">${d.province || '-'}</div>
+                  <div class="text-[10px] text-slate-500 break-words max-w-[165px] mt-0.5">${hospital}</div>
                 </td>
-                <td class="py-3 px-4">
+                <td class="py-2.5 px-3">
                   ${picAdmin
-                    ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                        <span class="truncate max-w-[130px]">${picAdmin}</span>
+                        <span class="truncate max-w-[105px]">${picAdmin}</span>
                        </span>`
-                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium text-slate-400 bg-slate-50 border border-slate-200">
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium text-slate-400 bg-slate-50 border border-slate-200 whitespace-nowrap">
                         <span class="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0"></span>Belum Ditugaskan
                        </span>`}
                 </td>
-                <td class="py-3 px-4">
-                  <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-700">
-                    <span class="material-symbols-outlined text-[13px] text-slate-400">calendar_month</span>
-                    <span>${periodStr}</span>
-                  </div>
+                <td class="py-2.5 px-3 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200 text-[10px] font-mono text-slate-700">
+                    ${periodStr}
+                  </span>
                 </td>
-                <td class="py-3 px-4">
-                  ${plataranUser
-                    ? `<div class="flex items-center gap-1.5 text-xs font-semibold text-sky-800">
-                        <span class="material-symbols-outlined text-[15px] text-sky-500">account_circle</span>
-                        <span class="truncate max-w-[140px]">${plataranUser}</span>
-                       </div>
-                       <div class="text-[10px] text-emerald-600 font-bold flex items-center gap-1 mt-0.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Terhubung LMS
-                       </div>`
-                    : `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium text-slate-400 bg-slate-50 border border-slate-200">
-                        <span class="material-symbols-outlined text-[13px] text-slate-400">lock</span>Belum Disetel
-                       </div>`}
-                </td>
-                <td class="py-3 px-4 text-center">${statusBadge}</td>
-                <td class="py-3 px-4 text-center">
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap">${statusBadge}</td>
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
                   ${renderManageTableActions('doctor', d.id)}
                 </td>
               </tr>
@@ -2509,39 +2458,39 @@
         if (tbody) {
           tbody.innerHTML = pageInst.map(inst => `
             <tr class="hover:bg-slate-50/80 transition">
-              <td class="py-3 px-4">
-                <div class="flex items-center gap-2.5">
+              <td class="py-2.5 px-3">
+                <div class="flex items-center gap-2 min-w-0">
                   <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 text-[#16b3ac] font-black text-xs flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-sm">local_hospital</span>
                   </div>
-                  <div>
-                    <div class="font-bold text-slate-900 text-xs">${inst.name}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 text-xs break-words max-w-[200px]">${inst.name}</div>
                     ${inst.code ? `<div class="text-[10px] text-slate-400 font-mono">Kode RS: ${inst.code}</div>` : ''}
                   </div>
                 </div>
               </td>
-              <td class="py-3 px-4">
+              <td class="py-2.5 px-2.5 whitespace-nowrap">
                 <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">${inst.type || 'RS Jejaring'}</span>
-                ${inst.hospital_class ? `<span class="ml-1 text-[10px] font-bold text-slate-500">Kelas ${inst.hospital_class}</span>` : ''}
+                ${inst.hospital_class ? `<span class="ml-1 text-[10px] font-bold text-slate-500">Kls ${inst.hospital_class}</span>` : ''}
               </td>
-              <td class="py-3 px-4">
+              <td class="py-2.5 px-2.5">
                 <div class="text-xs font-semibold text-slate-800">${inst.province}</div>
-                <div class="text-[10px] text-slate-500 truncate max-w-[180px]">${inst.city || inst.address || '-'}</div>
+                <div class="text-[10px] text-slate-500 truncate max-w-[140px]">${inst.city || inst.address || '-'}</div>
               </td>
-              <td class="py-3 px-4 text-center">
-                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-[#16b3ac] font-bold text-xs border border-emerald-200">${inst.doctorsCount || 0} Dokter</span>
+              <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] font-bold text-[11px] border border-emerald-200">${inst.doctorsCount || 0} Dokter</span>
               </td>
-              <td class="py-3 px-4 text-center">
+              <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
                 ${(() => {
                   const isAct = (inst.is_active === true || inst.status === 'Aktif' || inst.status === 'ACTIVE' || inst.status === 'Aktif Bekerjasama');
-                  return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold ${isAct ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'} border">
+                  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${isAct ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'} border">
                     <span class="w-1.5 h-1.5 rounded-full ${isAct ? 'bg-emerald-600' : 'bg-slate-400'}"></span>
                     ${isAct ? 'Aktif' : 'Nonaktif'}
                   </span>`;
                 })()}
               </td>
-              <td class="py-3 px-4 text-[11px] text-slate-500 whitespace-nowrap">${inst.lastActivity || '-'}</td>
-              <td class="py-3 px-4 text-center">
+              <td class="py-2.5 px-2.5 text-[10px] text-slate-500 whitespace-nowrap">${inst.lastActivity || '-'}</td>
+              <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
                 ${renderManageTableActions('institution', inst.id)}
               </td>
             </tr>
@@ -2698,30 +2647,30 @@
 
             return `
               <tr class="hover:bg-slate-50/80 transition">
-                <td class="py-3 px-4">
-                  <div class="font-bold text-slate-900 text-xs leading-snug truncate max-w-[240px]">${eventTitle}</div>
+                <td class="py-2.5 px-3">
+                  <div class="font-bold text-slate-900 text-xs leading-snug break-words max-w-[210px]">${eventTitle}</div>
                   <div class="text-[10px] text-slate-500 font-medium mt-0.5">${eventCategory}</div>
                 </td>
-                <td class="py-3 px-4">
+                <td class="py-2.5 px-2.5 whitespace-nowrap">
                   <div class="text-xs font-bold text-slate-800">${e.date || 'Q4 2026'}</div>
-                  <div class="text-[10px] text-slate-400 font-medium">Jadwal Pelaksanaan</div>
+                  <div class="text-[10px] text-slate-400 font-medium">Pelaksanaan</div>
                 </td>
-                <td class="py-3 px-4 text-center">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${typeBadge} border">
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${typeBadge} border">
                     ${e.type || 'Pembelajaran'}
                   </span>
                 </td>
-                <td class="py-3 px-4 text-center">
-                  <span class="px-2.5 py-1 rounded-lg bg-[#16b3ac] text-white font-black text-xs shadow-2xs">${creditsVal} SKP</span>
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[11px] shadow-2xs">${creditsVal} SKP</span>
                 </td>
-                <td class="py-3 px-4 text-center text-xs font-semibold text-slate-800">${docCount}</td>
-                <td class="py-3 px-4 text-center">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${e.status === 'Dibuka' || e.status === 'Berjalan' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'} border">
+                <td class="py-2.5 px-2.5 text-center text-[11px] font-semibold text-slate-800 whitespace-nowrap">${docCount}</td>
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${e.status === 'Dibuka' || e.status === 'Berjalan' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'} border">
                     <span class="w-1.5 h-1.5 rounded-full ${e.status === 'Dibuka' || e.status === 'Berjalan' ? 'bg-emerald-600' : 'bg-slate-400'}"></span>
                     ${e.status || 'Dibuka'}
                   </span>
                 </td>
-                <td class="py-3 px-4 text-center">
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
                   ${renderManageTableActions('event', e.id)}
                 </td>
               </tr>
@@ -2870,21 +2819,21 @@
 
             return `
               <tr class="hover:bg-slate-50/80 transition">
-                <td class="py-3 px-4">
+                <td class="py-2.5 px-3">
                   <div class="font-bold text-slate-900 text-xs">${cat.name}</div>
                 </td>
-                <td class="py-3 px-4">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeColor} border">${cat.type}</span>
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor} border">${cat.type}</span>
                 </td>
-                <td class="py-3 px-4 text-xs font-black text-[#16b3ac]">${cat.standardSkp || '1 - 2 SKP'}</td>
-                <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate">${cat.description || '-'}</td>
-                <td class="py-3 px-4 text-center">
+                <td class="py-2.5 px-2.5 text-center text-xs font-black text-[#16b3ac] whitespace-nowrap">${cat.standardSkp || '1 - 2 SKP'}</td>
+                <td class="py-2.5 px-2.5 text-xs text-slate-600 max-w-[200px] truncate">${cat.description || '-'}</td>
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
                   ${(cat.status === 'INACTIVE' || cat.is_active === false)
                     ? '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">INACTIVE</span>'
                     : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold">ACTIVE</span>'
                   }
                 </td>
-                <td class="py-3 px-4 text-center">
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
                   ${renderManageTableActions('category', cat.id)}
                 </td>
               </tr>
@@ -3698,7 +3647,7 @@
         const elProv = document.getElementById('editDocProv');
         if (elProv) {
           elProv.value = item.province || '';
-          $('#editDocProv').val(item.province || '').trigger('change.select2');
+          if (typeof window.pogiSyncSelect2 === 'function') window.pogiSyncSelect2(elProv);
         }
         const instId = item.primary_institution_id || item.institution_id || '';
         if (typeof window.filterDoctorFormInstitutions === 'function') {
@@ -3707,7 +3656,7 @@
           const elInst = document.getElementById('editDocInstId');
           if (elInst) {
             elInst.value = instId;
-            $('#editDocInstId').val(instId).trigger('change.select2');
+            if (typeof window.pogiSyncSelect2 === 'function') window.pogiSyncSelect2(elInst);
           }
         }
         const elPic = document.getElementById('editDocAssignedTo');
@@ -3729,7 +3678,7 @@
             }
           }
           elPic.value = matchedVal;
-          $('#editDocAssignedTo').val(matchedVal).trigger('change.select2');
+          if (typeof window.pogiSyncSelect2 === 'function') window.pogiSyncSelect2(elPic);
         }
         const elEmail = document.getElementById('editDocEmail'); if (elEmail) elEmail.value = item.email || '';
         const elStatus = document.getElementById('editDocStatus'); if (elStatus) elStatus.value = isDocActive ? 'ACTIVE' : 'INACTIVE';
@@ -4280,7 +4229,7 @@
         const elProv = document.getElementById('addDocProv');
         if (elProv) {
           elProv.value = 'DKI Jakarta';
-          $('#addDocProv').val('DKI Jakarta').trigger('change.select2');
+          if (typeof window.pogiSyncSelect2 === 'function') window.pogiSyncSelect2(elProv);
         }
         if (typeof window.filterDoctorFormInstitutions === 'function') {
           window.filterDoctorFormInstitutions('addDoc', '');
@@ -4288,13 +4237,13 @@
           const elInst = document.getElementById('addDocInstId');
           if (elInst) {
             elInst.value = '';
-            $('#addDocInstId').val('').trigger('change.select2');
+            if (typeof window.pogiSyncSelect2 === 'function') window.pogiSyncSelect2(elInst);
           }
         }
         const elPic = document.getElementById('addDocAssignedTo');
         if (elPic) {
           elPic.value = '';
-          $('#addDocAssignedTo').val('').trigger('change.select2');
+          if (typeof window.pogiSyncSelect2 === 'function') window.pogiSyncSelect2(elPic);
         }
         const elEmail = document.getElementById('addDocEmail'); if (elEmail) elEmail.value = '';
         const elStatus = document.getElementById('addDocStatus'); if (elStatus) elStatus.value = 'ACTIVE';
@@ -4425,23 +4374,15 @@
       const branchSelId = mode === 'add' ? 'addUsrBranch' : 'editUsrBranch';
       const branchSel = document.getElementById(branchSelId);
       if (show) {
-        if (window.jQuery && branchSel) {
-          const $b = $(branchSel);
-          const modalId = mode === 'add' ? '#manageAddModal' : '#manageEditModal';
-          if ($b.hasClass('select2-hidden-accessible')) {
-            $b.select2('destroy');
-          }
-          $b.select2({
-            dropdownParent: $(modalId),
-            width: '100%'
-          });
+        if (branchSel && typeof window.pogiInitAllSelect2 === 'function') {
+          window.pogiInitAllSelect2(wrapper, { reinit: true });
         }
       } else {
         // Reset nilai branch jika disembunyikan
         if (branchSel) {
           branchSel.value = '';
-          if (window.jQuery && $(branchSel).hasClass('select2-hidden-accessible')) {
-            $(branchSel).val('').trigger('change.select2');
+          if (typeof window.pogiSyncSelect2 === 'function') {
+            window.pogiSyncSelect2(branchSel);
           }
         }
       }

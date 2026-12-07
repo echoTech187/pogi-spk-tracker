@@ -43,7 +43,7 @@
               </span>
               <h2 class="text-sm font-extrabold text-slate-900 mt-0.5">{{ $d['label'] }}</h2>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-black {{ $hasGap ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-black whitespace-nowrap shrink-0 {{ $hasGap ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
               {{ $hasGap ? '-' . $d['shortfall'] . ' SKP' : 'Aman' }}
             </span>
           </div>

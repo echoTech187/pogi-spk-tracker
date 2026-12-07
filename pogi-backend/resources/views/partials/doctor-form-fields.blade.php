@@ -198,8 +198,8 @@
     const canKeep = prevVal !== '' && filtered.some(o => o.value === prevVal);
     instEl.value = canKeep ? prevVal : '';
 
-    if (window.jQuery && $.fn && $.fn.select2) {
-      $(instEl).val(instEl.value).trigger('change.select2');
+    if (typeof window.pogiSyncSelect2 === 'function') {
+      window.pogiSyncSelect2(instEl);
     }
   };
 

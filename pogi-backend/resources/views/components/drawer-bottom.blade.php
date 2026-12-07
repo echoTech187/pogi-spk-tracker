@@ -46,7 +46,7 @@
   <div id="{{ $id }}" class="hidden pogi-drawer-sheet {{ $panelClass }}">
     <!-- Header Khusus Mobile (< lg) seragam dengan seluruh drawer & modal POGI -->
     <div @if($headerId) id="{{ $headerId }}" @endif class="pogi-drawer-header lg:hidden shrink-0 px-4 pb-3 pt-1 flex items-center justify-between gap-2.5 sticky top-0 z-20">
-      <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
         @if(isset($headerIcon))
           {{ $headerIcon }}
         @else
@@ -55,7 +55,7 @@
           </div>
         @endif
         <div class="min-w-0 flex-1">
-          <div class="font-extrabold text-sm text-slate-900 leading-snug break-words">{{ $headerTitle ?? $title }}</div>
+          <div id="{{ $resolvedTitleId }}" class="font-extrabold text-sm text-slate-900 leading-snug break-words">{{ $headerTitle ?? $title }}</div>
           @if($subtitle)
             <div id="{{ $resolvedSubtitleId }}" class="text-[11px] text-slate-500 leading-snug break-words">{{ $subtitle }}</div>
           @endif

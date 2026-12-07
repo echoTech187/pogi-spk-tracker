@@ -21,23 +21,23 @@
 <div class="max-w-7xl mx-auto space-y-5 sm:space-y-6">
   <!-- Header Sambutan & Identitas Dokter -->
   <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-5">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-      <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
+    <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+      <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
         <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#16b3ac] text-white font-black text-xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-emerald-50">
           {{ $initials }}
         </div>
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 flex-wrap mb-1">
-            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-xs font-black">{{ $pogiId }}</span>
+            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-xs font-black whitespace-nowrap">{{ $pogiId }}</span>
           </div>
-          <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight truncate">{{ $doctor->full_name }}</h1>
-          <p class="text-xs text-slate-500 font-medium mt-0.5">
+          <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight break-words leading-tight">{{ $doctor->full_name }}</h1>
+          <p class="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
             {{ $doctor->specialization_title ?? 'Dokter Spesialis Obstetri & Ginekologi' }} &bull; Siklus {{ $metrics['cycle_start'] }} s/d {{ $metrics['cycle_end'] }}
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap shrink-0">
+      <div class="flex items-center gap-2 flex-wrap">
         <button type="button" onclick="openPortalSipModal()"
           class="px-3.5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
           <span class="material-symbols-outlined text-base">assignment_add</span>
@@ -98,7 +98,7 @@
       <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wider">Daftar SIP Praktik Aktif (PP 28/2024)</span>
-          <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600">{{ 1 + ($additionalSips?->count() ?? 0) }}/3 SIP</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600 whitespace-nowrap shrink-0">{{ 1 + ($additionalSips?->count() ?? 0) }}/3 SIP</span>
         </div>
         <div class="space-y-1.5">
           <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
@@ -187,7 +187,7 @@
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-slate-900">{{ $d['label'] }}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $isMet ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shrink-0 {{ $isMet ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">
                 {{ $isMet ? 'Terpenuhi' : 'Kurang ' . $d['shortfall'] . ' SKP' }}
               </span>
             </div>
@@ -291,7 +291,7 @@
   heading-tag="h3"
   title-id="portalSipModalTitle"
   title="Ajukan Pengurusan SIP Mandiri"
-  subtitle="Permohonan diteruskan ke Admin PIC &amp; POGI Cabang untuk diterbitkan Rekomendasi POGI."
+  subtitle="Permohonan diteruskan ke Admin PIC & POGI Cabang untuk diterbitkan Rekomendasi POGI."
   icon="verified_user"
   max-width="max-w-lg"
   close-action="closePortalSipModal()"

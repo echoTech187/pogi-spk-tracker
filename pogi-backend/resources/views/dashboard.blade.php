@@ -479,7 +479,7 @@
     heading-tag="h3"
     title-id="fuModalTitle"
     title="Kirim Follow-Up (FU) Pemenuhan SKP"
-    subtitle="Pengingat langsung via WhatsApp &amp; pencatatan riwayat sistem"
+    subtitle="Pengingat langsung via WhatsApp & pencatatan riwayat sistem"
     icon="forward_to_inbox"
     max-width="max-w-lg"
     close-action="closeFollowUpModal()"
@@ -569,7 +569,7 @@
     title-id="provModalTitle"
     subtitle-id="provModalSubtitle"
     title="Memuat Provinsi..."
-    subtitle="Mengambil data rumah sakit &amp; dokter spesialis Obgyn..."
+    subtitle="Mengambil data rumah sakit & dokter spesialis Obgyn..."
     max-width="max-w-6xl"
     panel-class="sm:h-[90vh]"
     close-action="closeProvinceHospitalsModal()"
@@ -608,9 +608,24 @@
         <div id="provModalHospitalList" class="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-0"></div>
       </div>
 
-      <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih (di mobile tampil sebagai komponen PogiDrawer) -->
-      <div id="provModalDetailBackdrop" onclick="closeProvinceHospitalDetailDrawer()" class="hidden lg:hidden" aria-hidden="true"></div>
-      <div id="provModalDetailPanel" class="hidden lg:block pogi-drawer-sheet neu-surface lg:col-span-8 rounded-3xl overflow-y-auto lg:p-5 lg:space-y-4 min-h-0"></div>
+      <!-- Kanan: Detail RS & Daftar Dokter dari RS Terpilih (Komponen Reusable drawer-bottom) -->
+      <x-drawer-bottom
+        id="provModalDetailPanel"
+        mode="responsive"
+        backdrop-id="provModalDetailBackdrop"
+        header-id="provModalDetailDrawerHandle"
+        title-id="provModalDetailDrawerTitle"
+        subtitle-id="provModalDetailDrawerSubtitle"
+        body-id="provModalDetailDrawerBody"
+        footer-id="provModalDetailDrawerFooter"
+        panel-class="lg:block neu-surface lg:col-span-8 rounded-3xl lg:overflow-y-auto lg:p-5 lg:space-y-4 min-h-0"
+        body-class="p-4 space-y-4"
+        title="Detail Rumah Sakit"
+        subtitle="Daftar dokter binaan di faskes terpilih"
+        icon="local_hospital"
+        close-action="closeProvinceHospitalDetailDrawer()"
+        close-aria-label="Tutup detail rumah sakit"
+      ></x-drawer-bottom>
     </div>
 
     <x-slot:footer>
@@ -1536,7 +1551,7 @@
       ACTIVE_PROVINCE_MODAL_STATE.selectedId = h ? h.id : null;
       renderProvinceHospitalList();
 
-      const detailEl = document.getElementById('provModalDetailPanel');
+      const detailEl = document.getElementById('provModalDetailDrawerBody') || document.getElementById('provModalDetailPanel');
       if (!detailEl) return;
 
       if (!h) {
@@ -1713,50 +1728,10 @@
       const backdrop = document.getElementById('provModalDetailBackdrop');
       if (!panel) return;
 
-      if (!panel.querySelector('#provModalDetailDrawerBody')) {
-        const bodyWrap = document.createElement('div');
-        bodyWrap.id = 'provModalDetailDrawerBody';
-        bodyWrap.className = 'flex-1 min-h-0 overflow-y-auto p-4 space-y-4';
-        while (panel.firstChild) {
-          bodyWrap.appendChild(panel.firstChild);
-        }
-        panel.appendChild(bodyWrap);
-      }
-
-      if (!panel.querySelector('#provModalDetailDrawerHandle')) {
-        const handle = document.createElement('div');
-        handle.id = 'provModalDetailDrawerHandle';
-        handle.className = 'pogi-drawer-header lg:hidden shrink-0 px-4 pb-3 pt-1 flex items-center justify-between gap-2.5 sticky top-0 z-20';
-        handle.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">local_hospital</span>
-            </div>
-            <div class="min-w-0 flex-1">
-              <div id="provModalDetailDrawerTitle" class="font-extrabold text-sm text-slate-900 leading-snug break-words"></div>
-              <div id="provModalDetailDrawerSubtitle" class="text-[11px] text-slate-500 leading-snug break-words"></div>
-            </div>
-          </div>
-          <button type="button" onclick="closeProvinceHospitalDetailDrawer()" aria-label="Tutup detail rumah sakit"
-            class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
-          </button>
-        `;
-        panel.prepend(handle);
-      }
-
-      const titleEl = panel.querySelector('#provModalDetailDrawerTitle');
-      const subEl = panel.querySelector('#provModalDetailDrawerSubtitle');
+      const titleEl = document.getElementById('provModalDetailDrawerTitle');
+      const subEl = document.getElementById('provModalDetailDrawerSubtitle');
       if (titleEl) titleEl.textContent = hospitalTitle || 'Detail Rumah Sakit';
       if (subEl) subEl.textContent = hospitalSubtitle || 'Daftar dokter binaan di faskes terpilih';
-
-      if (!panel.querySelector('#provModalDetailDrawerFooter')) {
-        const foot = document.createElement('div');
-        foot.id = 'provModalDetailDrawerFooter';
-        foot.className = 'lg:hidden pogi-drawer-action-bar shrink-0 sticky bottom-0 z-20';
-        foot.innerHTML = `<button type="button" onclick="closeProvinceHospitalDetailDrawer()" class="text-slate-700 font-bold text-xs cursor-pointer">Tutup</button>`;
-        panel.appendChild(foot);
-      }
 
       if (window.PogiDrawer) {
         window.PogiDrawer.openResponsiveDrawer(panel, backdrop, {

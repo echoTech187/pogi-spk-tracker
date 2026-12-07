@@ -1,6 +1,6 @@
 # Dashboard Nasional & Shared Layout Chrome
 
-Owns: `pogi-backend/resources/views/dashboard.blade.php`, `pogi-backend/resources/views/emails/skp-followup-reminder.blade.php`, `pogi-backend/resources/views/layouts/**`, `pogi-backend/resources/views/components/modal.blade.php`, `pogi-backend/resources/views/components/drawer-bottom.blade.php`, `pogi-backend/app/Http/Controllers/DashboardController.php`, `pogi-backend/app/Mail/SkpFollowUpReminderMail.php`, `pogi-backend/app/Providers/AppServiceProvider.php`, `pogi-backend/public/css/**`, `pogi-backend/public/js/**`
+Owns: `pogi-backend/resources/views/dashboard.blade.php`, `pogi-backend/resources/views/emails/skp-followup-reminder.blade.php`, `pogi-backend/resources/views/layouts/**`, `pogi-backend/resources/views/components/modal.blade.php`, `pogi-backend/resources/views/components/drawer-bottom.blade.php`, `pogi-backend/resources/views/components/fullscreen-doc-preview.blade.php`, `pogi-backend/resources/views/components/fullscreen-pdf-preview.blade.php`, `pogi-backend/app/Http/Controllers/DashboardController.php`, `pogi-backend/app/Mail/SkpFollowUpReminderMail.php`, `pogi-backend/app/Providers/AppServiceProvider.php`, `pogi-backend/public/css/**`, `pogi-backend/public/js/**`
 Preconditions: signed in as `SUPER_ADMIN`, `ADMIN_PUSAT`, `ADMIN_POGI`, or `ADMIN_CABANG`
 
 ## Reach

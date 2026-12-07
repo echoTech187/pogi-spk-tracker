@@ -236,6 +236,11 @@ window.PogiConsentPdf = {
     return this._lastBlobUrl;
   },
 
+  getPreviewUrl(consentData) {
+    const blobUrl = this.getBlobUrl(consentData);
+    return blobUrl ? `${blobUrl}#toolbar=0&navpanes=0&view=FitH` : null;
+  },
+
   download(consentData) {
     const doc = this.buildDoc(consentData);
     if (!doc) return false;

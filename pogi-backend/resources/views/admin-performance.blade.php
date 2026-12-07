@@ -166,7 +166,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
           <input type="text" id="adminSearchInput" onkeyup="filterAdminTable()" placeholder="Cari admin..." class="w-full sm:w-48 px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15 shadow-2xs transition">
           <div class="w-full sm:w-52">
-            <select id="adminTierFilter" aria-label="Filter Tier Kinerja Admin" class="w-full">
+            <select id="adminTierFilter" onchange="filterAdminTable()" aria-label="Filter Tier Kinerja Admin" class="w-full">
               <option value="ALL">Semua Tier Kinerja</option>
               <option value="Top Performer">Kinerja Unggul 🌟</option>
               <option value="Good Performer">Kinerja Baik ✅</option>
@@ -369,7 +369,7 @@
     id="autoBalanceModal"
     heading-tag="h3"
     title="Rekomendasi Auto-Balance Beban Kerja"
-    subtitle="Algoritma pemerataan kuota dokter asuhan tim admin berbasis SLA &amp; kapasitas"
+    subtitle="Algoritma pemerataan kuota dokter asuhan tim admin berbasis SLA & kapasitas"
     icon="auto_fix_high"
     close-action="closeAutoBalanceModal()"
     close-aria-label="Tutup"
@@ -429,19 +429,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       loadPerformanceData();
-      initAdminSelect2();
-    });
-
-    function initAdminSelect2() {
-      if (window.jQuery && $.fn.select2) {
-        $('#adminTierFilter').select2({
-          minimumResultsForSearch: Infinity,
-          width: '100%'
-        }).on('change', function() {
-          filterAdminTable();
-        });
+      if (typeof window.pogiInitAllSelect2 === 'function') {
+        window.pogiInitAllSelect2(document);
       }
-    }
+    });
 
     function loadPerformanceData() {
       performanceData = {
@@ -528,15 +519,17 @@
       container.innerHTML = admins.map(a => {
         const shortStatus = a.workloadStatus.replace('Kapasitas ', '');
         return `
-          <div class="flex items-center justify-between p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-5 h-5 rounded ${a.avatarBg} flex items-center justify-center text-[11px] font-bold shrink-0 shadow-2xs">${a.avatar}</span>
-              <span class="font-bold text-slate-800 truncate max-w-[100px] sm:max-w-[140px] text-xs">${a.name}</span>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <span class="w-6 h-6 rounded-lg ${a.avatarBg} flex items-center justify-center text-[11px] font-bold shrink-0 shadow-2xs">${a.avatar}</span>
+                <span class="font-bold text-slate-800 break-words leading-snug text-xs">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.name) : a.name}</span>
+              </div>
+              <span class="font-mono font-black text-slate-900 whitespace-nowrap text-xs shrink-0">${a.doctorCount} Dok</span>
             </div>
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <span class="font-mono font-black text-slate-900 whitespace-nowrap text-xs">${a.doctorCount} Dok</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border whitespace-nowrap ${a.workloadClass}">
-                <span class="hidden sm:inline">${a.workloadStatus.startsWith('Kapasitas') ? 'Kapasitas ' : ''}</span>${shortStatus}
+            <div class="flex items-center justify-end">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${a.workloadClass}">
+                ${a.workloadStatus}
               </span>
             </div>
           </div>
@@ -870,9 +863,8 @@
         <option value="${a.id}">${a.name} (${a.doctorCount || 0} Dokter)</option>
       `).join('');
 
-      if (window.jQuery && $.fn.select2) {
-        $(docSelect).trigger('change.select2');
-        $(adminSelect).trigger('change.select2');
+      if (typeof window.pogiSyncSelect2 === 'function') {
+        window.pogiSyncSelect2([docSelect, adminSelect]);
       }
     }
 
@@ -887,18 +879,11 @@
           docSelect.value = docFromAdmin.id;
         }
       }
-      document.getElementById('workloadRebalanceModal').classList.remove('hidden');
+      const rebalanceModal = document.getElementById('workloadRebalanceModal');
+      rebalanceModal?.classList.remove('hidden');
 
-      if (window.jQuery && $.fn.select2) {
-        $('#rebalanceDoctorSelect, #rebalanceTargetAdminSelect').each(function() {
-          if ($(this).hasClass('select2-hidden-accessible')) {
-            $(this).select2('destroy');
-          }
-          $(this).select2({
-            width: '100%',
-            dropdownParent: $('#workloadRebalanceModal')
-          });
-        });
+      if (typeof window.pogiInitAllSelect2 === 'function' && rebalanceModal) {
+        window.pogiInitAllSelect2(rebalanceModal, { reinit: true });
       }
     }
 
@@ -1008,19 +993,11 @@
       }
 
       updateTransferDocCount();
-      document.getElementById('adminDoctorTransferModal').classList.remove('hidden');
+      const transferModal = document.getElementById('adminDoctorTransferModal');
+      transferModal?.classList.remove('hidden');
 
-      if (window.jQuery && $.fn.select2) {
-        const $targetSelect = $('#transferTargetAdminSelect');
-        if ($targetSelect.hasClass('select2-hidden-accessible')) {
-          $targetSelect.select2('destroy');
-        }
-        $targetSelect.select2({
-          width: '100%',
-          dropdownParent: $('#adminDoctorTransferModal')
-        }).off('change.select2Transfer').on('change.select2Transfer', function() {
-          updateTransferDocCount();
-        });
+      if (typeof window.pogiInitAllSelect2 === 'function' && transferModal) {
+        window.pogiInitAllSelect2(transferModal, { reinit: true });
       }
     }
 

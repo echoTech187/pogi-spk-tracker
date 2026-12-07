@@ -400,36 +400,18 @@
 @endsection
 
 @section('modals')
-  <!-- Modal Pratinjau PDF Surat Pernyataan (Fullscreen Live-Preview) -->
-  <div id="portalConsentPdfPreviewModal"
-    class="fixed inset-0 z-[9999] bg-slate-950/92 backdrop-blur-md hidden flex flex-col w-screen h-screen" role="dialog" aria-modal="true" aria-label="Pratinjau Surat Pernyataan Akses Kemenkes">
-    <div class="px-4 sm:px-6 py-3 border-b border-white/10 bg-slate-900/90 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-lg">picture_as_pdf</span>
-        </div>
-        <div class="min-w-0">
-          <h3 class="text-sm font-extrabold text-white tracking-tight truncate">Pratinjau Surat Pernyataan Akses Kemenkes</h3>
-          <p id="portalConsentPreviewMeta" class="text-[11px] text-slate-300 truncate">Surat pernyataan resmi yang telah Anda tandatangani.</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="downloadActiveConsentPdf()"
-          class="h-9 px-3.5 rounded-xl bg-[#16b3ac] hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
-          <span class="material-symbols-outlined text-base">download</span>
-          <span class="hidden sm:inline">Unduh PDF</span>
-        </button>
-        <button type="button" onclick="closePortalConsentPreviewModal()"
-          class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-base">close</span>
-          <span class="hidden sm:inline">Tutup</span>
-        </button>
-      </div>
-    </div>
-    <div class="flex-1 min-h-0 p-2 sm:p-4 bg-slate-900/60 flex">
-      <iframe id="portalConsentPdfFrame" class="w-full h-full rounded-xl border border-white/10 bg-white shadow-2xl" title="Pratinjau PDF Surat Pernyataan"></iframe>
-    </div>
-  </div>
+  <!-- Modal Pratinjau PDF Surat Pernyataan (Fullscreen Edge-to-Edge Live-Preview) -->
+  <x-fullscreen-pdf-preview
+    id="portalConsentPdfPreviewModal"
+    title="Pratinjau Surat Pernyataan Akses Kemenkes"
+    subtitle-id="portalConsentPreviewMeta"
+    subtitle-default="Surat pernyataan resmi yang telah Anda tandatangani."
+    frame-id="portalConsentPdfFrame"
+    frame-title="Pratinjau PDF Surat Pernyataan"
+    download-action="downloadActiveConsentPdf()"
+    close-action="closePortalConsentPreviewModal()"
+    close-aria-label="Tutup"
+  />
 @endsection
 
 @section('scripts')
@@ -733,14 +715,14 @@
       if (typeof showToast === 'function') showToast('Belum ada surat pernyataan yang ditandatangani.', 'warning');
       return;
     }
-    if (!window.PogiConsentPdf || typeof window.PogiConsentPdf.getBlobUrl !== 'function') {
+    if (!window.PogiConsentPdf || typeof window.PogiConsentPdf.getPreviewUrl !== 'function') {
       if (typeof showToast === 'function') showToast('Modul pratinjau PDF belum siap.', 'error');
       return;
     }
-    const blobUrl = window.PogiConsentPdf.getBlobUrl(LIVE_ACTIVE_CONSENT);
+    const previewUrl = window.PogiConsentPdf.getPreviewUrl(LIVE_ACTIVE_CONSENT);
     const frame = document.getElementById('portalConsentPdfFrame');
-    if (frame && blobUrl) {
-      frame.src = blobUrl + '#toolbar=1&navpanes=0';
+    if (frame && previewUrl) {
+      frame.src = previewUrl;
     }
     const meta = document.getElementById('portalConsentPreviewMeta');
     if (meta) {

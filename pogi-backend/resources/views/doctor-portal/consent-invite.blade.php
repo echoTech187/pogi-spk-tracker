@@ -496,11 +496,11 @@
 
     function openInvConsentPreviewModal() {
       if (!INV_CONSENT_OBJ || !INV_CONSENT_OBJ.signature_data_url) return;
-      if (!window.PogiConsentPdf || typeof window.PogiConsentPdf.getBlobUrl !== 'function') return;
-      const blobUrl = window.PogiConsentPdf.getBlobUrl(INV_CONSENT_OBJ);
+      if (!window.PogiConsentPdf || typeof window.PogiConsentPdf.getPreviewUrl !== 'function') return;
+      const previewUrl = window.PogiConsentPdf.getPreviewUrl(INV_CONSENT_OBJ);
       const frame = document.getElementById('invConsentPdfFrame');
-      if (frame && blobUrl) {
-        frame.src = blobUrl + '#toolbar=1&navpanes=0';
+      if (frame && previewUrl) {
+        frame.src = previewUrl;
       }
       const meta = document.getElementById('invConsentPreviewMeta');
       if (meta) {
@@ -509,6 +509,10 @@
       const modal = document.getElementById('invConsentPdfPreviewModal');
       if (modal) modal.classList.remove('hidden');
     }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeInvConsentPreviewModal();
+    });
 
     function closeInvConsentPreviewModal() {
       const modal = document.getElementById('invConsentPdfPreviewModal');
@@ -527,34 +531,18 @@
     @endif
   </script>
 
-  {{-- Modal Pratinjau PDF Surat Pernyataan (Memakai Komponen Reusable drawer-bottom) --}}
-  <x-drawer-bottom
+  {{-- Modal Pratinjau PDF Surat Pernyataan (Fullscreen Edge-to-Edge Tanpa Toolbar) --}}
+  <x-fullscreen-pdf-preview
     id="invConsentPdfPreviewModal"
-    heading-tag="h3"
     title="Pratinjau Surat Pernyataan Akses Kemenkes"
-    subtitle="Surat pernyataan resmi yang telah Anda tandatangani."
     subtitle-id="invConsentPreviewMeta"
-    icon="picture_as_pdf"
-    max-width="max-w-4xl"
+    subtitle-default="Surat pernyataan resmi yang telah Anda tandatangani."
+    frame-id="invConsentPdfFrame"
+    frame-title="Pratinjau PDF Surat Pernyataan"
+    download-action="downloadInvConsentPdf()"
     close-action="closeInvConsentPreviewModal()"
     close-aria-label="Tutup"
-  >
-    <div class="rounded-xl border border-slate-200 bg-slate-100 overflow-hidden">
-      <iframe id="invConsentPdfFrame" class="w-full h-[58vh] sm:h-[64vh] bg-slate-100" title="Pratinjau PDF Surat Pernyataan"></iframe>
-    </div>
-
-    <x-slot:footer>
-      <button type="button" onclick="downloadInvConsentPdf()"
-        class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
-        <span class="material-symbols-outlined text-sm">download</span>
-        <span>Unduh PDF</span>
-      </button>
-      <button type="button" onclick="closeInvConsentPreviewModal()"
-        class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
-        Tutup
-      </button>
-    </x-slot:footer>
-  </x-drawer-bottom>
+  />
   <script src="/js/drawer-bottom.js"></script>
 </body>
 </html>

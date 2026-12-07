@@ -25,8 +25,8 @@
         <!-- Filter Subbidang Tabs -->
         <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 sm:space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 min-w-0">
-            <div class="w-full sm:w-auto overflow-x-auto no-scrollbar py-0.5">
-              <div class="inline-flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold text-slate-600 min-w-max">
+            <div class="w-full sm:w-auto">
+              <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl text-xs font-bold text-slate-600 w-full sm:w-auto">
                 <button type="button" onclick="filterEvents('ALL')" id="filter-all" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition font-black shrink-0 whitespace-nowrap cursor-pointer">Semua Event</button>
                 <button type="button" onclick="filterEvents('Pembelajaran')" id="filter-pembelajaran" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer">
                   <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Pembelajaran

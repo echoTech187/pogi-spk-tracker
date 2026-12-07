@@ -123,9 +123,19 @@
               </div>
               <div class="flex items-center gap-1.5">
                 @if(!empty($doc->google_drive_url))
+                  <button type="button"
+                    onclick="openPortalDocPreviewModal(this)"
+                    data-file-name="{{ $doc->file_name }}"
+                    data-domain="{{ ucfirst(strtolower($domain)) }}"
+                    data-credit="{{ (float) ($doc->entry_credit ?? 0) }}"
+                    data-drive-url="{{ $doc->google_drive_url }}"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
+                    <span class="material-symbols-outlined text-xs" aria-hidden="true">visibility</span>
+                    <span>Pratinjau</span>
+                  </button>
                   <a href="{{ $doc->google_drive_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold">
                     <span>Drive</span>
-                    <span class="material-symbols-outlined text-xs">open_in_new</span>
+                    <span class="material-symbols-outlined text-xs" aria-hidden="true">open_in_new</span>
                   </a>
                 @endif
                 @rbac('btn.portal.upload_doc')
@@ -216,10 +226,20 @@
                 <td class="py-3 px-4 text-right">
                   <div class="inline-flex items-center justify-end gap-1.5">
                     @if(!empty($doc->google_drive_url))
+                      <button type="button"
+                        onclick="openPortalDocPreviewModal(this)"
+                        data-file-name="{{ $doc->file_name }}"
+                        data-domain="{{ ucfirst(strtolower($domain)) }}"
+                        data-credit="{{ (float) ($doc->entry_credit ?? 0) }}"
+                        data-drive-url="{{ $doc->google_drive_url }}"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer">
+                        <span class="material-symbols-outlined text-xs" aria-hidden="true">visibility</span>
+                        <span>Pratinjau</span>
+                      </button>
                       <a href="{{ $doc->google_drive_url }}" target="_blank" rel="noopener noreferrer"
                         class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold transition">
                         <span>Buka Drive</span>
-                        <span class="material-symbols-outlined text-xs">open_in_new</span>
+                        <span class="material-symbols-outlined text-xs" aria-hidden="true">open_in_new</span>
                       </a>
                     @endif
                     @rbac('btn.portal.upload_doc')
@@ -327,10 +347,42 @@
     </x-slot:footer>
   </x-drawer-bottom>
 @endrbac
+  <x-fullscreen-doc-preview
+    id="portalDocPreviewModal"
+    title-id="portalPreviewDocTitle"
+    badge-id="portalPreviewDocBadge"
+    drive-btn-id="portalPreviewDocDriveBtn"
+    sheet-id="portalPreviewDocSheet"
+    close-action="closePortalDocPreviewModal()"
+  />
 @endsection
 
 @section('scripts')
   <script>
+    function openPortalDocPreviewModal(btn) {
+      if (!btn) return;
+      window.pogiOpenFullscreenDocPreview({
+        modalId: 'portalDocPreviewModal',
+        titleId: 'portalPreviewDocTitle',
+        badgeId: 'portalPreviewDocBadge',
+        driveBtnId: 'portalPreviewDocDriveBtn',
+        sheetId: 'portalPreviewDocSheet',
+        embedFrameId: 'portalPreviewEmbedFrame',
+        filename: btn.dataset.fileName || 'Dokumen SKP',
+        category: btn.dataset.domain || 'Pembelajaran',
+        driveUrl: btn.dataset.driveUrl || '',
+        skpValue: Number(btn.dataset.credit || 0),
+      });
+    }
+
+    function closePortalDocPreviewModal() {
+      window.pogiCloseFullscreenDocPreview('portalDocPreviewModal', 'portalPreviewEmbedFrame');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePortalDocPreviewModal();
+    });
+
     function onPortalEntrySelectChange() {
       const sel = document.getElementById('portalDocEntryId');
       if (!sel) return;

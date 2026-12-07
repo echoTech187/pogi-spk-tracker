@@ -376,6 +376,7 @@ class EloquentManageRepository
             $plataranPass = !empty($v['plataran_sehat_password']) ? trim($v['plataran_sehat_password']) : null;
 
             $rawPic = !empty($v['assigned_pic_id']) ? $v['assigned_pic_id'] : (!empty($v['assigned_to']) ? $v['assigned_to'] : null);
+            $picUser = null;
             $assignedPicId = null;
             if ($rawPic) {
                 if (Str::isUuid((string) $rawPic)) {
@@ -479,6 +480,9 @@ class EloquentManageRepository
                 'primary_institution_id' => $instRow?->id,
                 'institution' => $instRow->name ?? (!empty($v['institution']) ? $v['institution'] : '-'),
                 'hospital' => $instRow->name ?? (!empty($v['institution']) ? $v['institution'] : '-'),
+                'assigned_pic_id' => $assignedPicId,
+                'assigned_to' => $picUser?->full_name,
+                'assigned_pic_name' => $picUser?->full_name,
                 'phone' => $docPhone,
                 'plataran_sehat_username' => $plataranUser,
                 'plataran_sehat_password' => $plataranPass ?? '',
@@ -503,7 +507,8 @@ class EloquentManageRepository
             $isActive = array_key_exists('is_active', $v) ? (bool) $v['is_active'] : ($rawSt === 'ACTIVE' || $rawSt === 'AKTIF');
             $stVal = $isActive ? 'ACTIVE' : 'INACTIVE';
 
-            $inst = Institution::create([
+            $branchRow = $provinceRow ? PogiBranch::where('province_id', $provinceRow->id)->first() : null;
+            $instPayload = [
                 'id' => (string) Str::uuid(),
                 'code' => !empty($v['code']) ? trim($v['code']) : null,
                 'name' => $v['name'],
@@ -512,9 +517,17 @@ class EloquentManageRepository
                 'hospital_class' => !empty($v['hospital_class']) ? $v['hospital_class'] : null,
                 'city' => !empty($v['city']) ? trim($v['city']) : null,
                 'address' => $instAddr,
-                'is_active' => $isActive,
-                'status' => $stVal,
-            ]);
+            ];
+            if (Schema::hasColumn('institutions', 'branch_id')) {
+                $instPayload['branch_id'] = $branchRow?->id;
+            }
+            if (Schema::hasColumn('institutions', 'is_active')) {
+                $instPayload['is_active'] = $isActive;
+            }
+            if (Schema::hasColumn('institutions', 'status')) {
+                $instPayload['status'] = $stVal;
+            }
+            $inst = Institution::create($instPayload);
 
             $item = [
                 'id' => $inst->id,
@@ -844,10 +857,19 @@ class EloquentManageRepository
                 'hospital_class' => !empty($v['hospital_class']) ? $v['hospital_class'] : null,
                 'city' => !empty($v['city']) ? trim($v['city']) : null,
                 'address' => !empty($v['address']) ? $v['address'] : '',
-                'is_active' => $isActive,
-                'status' => $isActive ? 'ACTIVE' : 'INACTIVE',
             ];
-            if ($prov) $upd['province_id'] = $prov->id;
+            if (Schema::hasColumn('institutions', 'is_active')) {
+                $upd['is_active'] = $isActive;
+            }
+            if (Schema::hasColumn('institutions', 'status')) {
+                $upd['status'] = $isActive ? 'ACTIVE' : 'INACTIVE';
+            }
+            if ($prov) {
+                $upd['province_id'] = $prov->id;
+                if (Schema::hasColumn('institutions', 'branch_id')) {
+                    $upd['branch_id'] = PogiBranch::where('province_id', $prov->id)->value('id');
+                }
+            }
             Institution::where('id', $id)->update($upd);
             $label = $v['name'];
         } elseif ($type === 'event') {

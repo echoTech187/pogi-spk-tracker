@@ -131,38 +131,38 @@
         </div>
 
         <!-- Filter Category Tabs & Integrated Search -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-slate-100 min-w-0">
-          <div class="w-full lg:w-auto overflow-x-auto no-scrollbar py-0.5">
-            <div class="inline-flex items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl text-xs font-bold text-slate-600 min-w-max" id="activityCategoryFilterTabs">
-              <button type="button" onclick="filterActivityCategory('ALL')" id="tab-act-all" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-900 shadow-2xs transition font-black flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-2 border-t border-slate-100 min-w-0">
+          <div class="w-full xl:w-auto">
+            <div class="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl text-xs font-bold text-slate-600" id="activityCategoryFilterTabs">
+              <button type="button" onclick="filterActivityCategory('ALL')" id="tab-act-all" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-2xs transition font-black flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap">
                 <span>Semua Log</span>
                 <span id="badge-count-all" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 font-bold">0</span>
               </button>
-              <button type="button" onclick="filterActivityCategory('SKP')" id="tab-act-skp" class="px-3.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+              <button type="button" onclick="filterActivityCategory('SKP')" id="tab-act-skp" class="px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 <span>Operasional SKP</span>
                 <span id="badge-count-skp" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
               </button>
-              <button type="button" onclick="filterActivityCategory('MasterData')" id="tab-act-master" class="px-3.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+              <button type="button" onclick="filterActivityCategory('MasterData')" id="tab-act-master" class="px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-                <span>Perubahan Master Data</span>
+                <span>Master Data</span>
                 <span id="badge-count-master" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
               </button>
-              <button type="button" onclick="filterActivityCategory('Security')" id="tab-act-security" class="px-3.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+              <button type="button" onclick="filterActivityCategory('Security')" id="tab-act-security" class="px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                 <span>Akses &amp; Keamanan</span>
                 <span id="badge-count-security" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
               </button>
-              <button type="button" onclick="filterActivityCategory('Automation')" id="tab-act-auto" class="px-3.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+              <button type="button" onclick="filterActivityCategory('Automation')" id="tab-act-auto" class="px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-                <span>Otomasi Latar Belakang</span>
+                <span>Otomasi</span>
                 <span id="badge-count-auto" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
               </button>
             </div>
           </div>
 
           <!-- Integrated Search Box with Clear Button -->
-          <div class="w-full lg:w-80 relative flex items-center">
+          <div class="w-full xl:w-72 shrink-0 relative flex items-center">
             <span class="material-symbols-outlined text-slate-400 text-lg absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
             <input type="text" id="searchActivityInput" onkeyup="filterActivities()" placeholder="Cari aksi, aktor, atau rincian..." class="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/20 focus:border-[#16b3ac] transition" />
             <button type="button" id="clearSearchBtn" onclick="clearActivitySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm" aria-label="Tutup">

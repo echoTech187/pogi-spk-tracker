@@ -33,14 +33,14 @@
         <table class="w-full text-left text-xs whitespace-nowrap">
           <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
             <tr>
-              <th class="py-3 px-4 w-12 text-center" scope="col">#</th>
-              <th class="py-3 px-4" scope="col">Nama Provinsi / Cabang POGI</th>
-              <th class="py-3 px-4 text-center" scope="col">Jumlah Dokter</th>
-              <th class="py-3 px-4 text-center" scope="col">Complete</th>
-              <th class="py-3 px-4 text-center" scope="col">Incomplete</th>
-              <th class="py-3 px-4 w-48" scope="col">Progress Kepatuhan</th>
-              <th class="py-3 px-4 text-center" scope="col">Status</th>
-              <th class="py-3 px-4 text-center" scope="col">Aksi</th>
+              <th class="py-3 px-2.5 xl:px-3.5 w-10 text-center" scope="col">#</th>
+              <th class="py-3 px-2.5 xl:px-3.5" scope="col">Nama Provinsi / Cabang POGI</th>
+              <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Dokter</th>
+              <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Complete</th>
+              <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Incomplete</th>
+              <th class="py-3 px-2.5 xl:px-3.5 w-36 xl:w-44" scope="col">Progress</th>
+              <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Status</th>
+              <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Aksi</th>
             </tr>
           </thead>
           <tbody id="provincesTableBody" class="divide-y divide-slate-100 font-medium">
@@ -180,15 +180,15 @@
 
             return `
               <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-                <td class="py-3 px-4 text-center text-slate-400 font-mono text-[11px]">${start + idx + 1}</td>
-                <td class="py-3 px-4">
+                <td class="py-3 px-2.5 xl:px-3.5 text-center text-slate-400 font-mono text-[11px]">${start + idx + 1}</td>
+                <td class="py-3 px-2.5 xl:px-3.5">
                   <div class="font-extrabold text-slate-900">${p.name}</div>
                   <div class="text-[10px] text-slate-400">Pengurus Cabang POGI Daerah</div>
                 </td>
-                <td class="py-3 px-4 text-center font-bold text-slate-800">${p.doctors}</td>
-                <td class="py-3 px-4 text-center font-black text-emerald-700">${p.complete}</td>
-                <td class="py-3 px-4 text-center font-black ${p.incomplete > 0 ? 'text-amber-600' : 'text-slate-400'}">${p.incomplete}</td>
-                <td class="py-3 px-4">
+                <td class="py-3 px-2.5 xl:px-3.5 text-center font-bold text-slate-800">${p.doctors}</td>
+                <td class="py-3 px-2.5 xl:px-3.5 text-center font-black text-emerald-700">${p.complete}</td>
+                <td class="py-3 px-2.5 xl:px-3.5 text-center font-black ${p.incomplete > 0 ? 'text-amber-600' : 'text-slate-400'}">${p.incomplete}</td>
+                <td class="py-3 px-2.5 xl:px-3.5">
                   <div class="flex items-center justify-between text-[11px] font-bold mb-1">
                     <span class="text-slate-700">${p.completionRate.toFixed(1)}%</span>
                     <span class="text-slate-400 font-normal">${p.complete}/${p.doctors} Dr</span>
@@ -197,9 +197,9 @@
                     <div class="${barColor} h-2 rounded-full" style="width: ${p.completionRate}%"></div>
                   </div>
                 </td>
-                <td class="py-3 px-4 text-center">${statusBadge}</td>
-                <td class="py-3 px-4 text-center">
-                  <a href="/doctors?province=${encodeURIComponent(p.name)}" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1">
+                <td class="py-3 px-2.5 xl:px-3.5 text-center">${statusBadge}</td>
+                <td class="py-3 px-2.5 xl:px-3.5 text-center">
+                  <a href="/doctors?province=${encodeURIComponent(p.name)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 whitespace-nowrap">
                     <span class="material-symbols-outlined text-xs">group</span>
                     <span>Lihat Dokter (${p.doctors})</span>
                   </a>

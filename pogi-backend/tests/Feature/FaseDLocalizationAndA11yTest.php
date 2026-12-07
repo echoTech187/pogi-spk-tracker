@@ -41,15 +41,21 @@ class FaseDLocalizationAndA11yTest extends TestCase
         $navJs = (string) file_get_contents(public_path('js/navigation.js'));
         $this->assertStringContainsString("sel.classList.contains('no-select2')", $navJs);
         $this->assertStringContainsString('pogi-modal-card bg-[#ebf1f6]', $navJs);
+        $this->assertStringContainsString('opts.dropdownParent = window.jQuery(modalEl)', $navJs);
+        $this->assertStringContainsString('window.pogiSyncSelect2 =', $navJs);
+
+        $dashboard = (string) file_get_contents(resource_path('views/dashboard.blade.php'));
+        $this->assertStringContainsString('<x-drawer-bottom', $dashboard);
+        $this->assertStringContainsString('id="provModalDetailPanel"', $dashboard);
 
         $adminPerf = (string) file_get_contents(resource_path('views/admin-performance.blade.php'));
-        $this->assertStringContainsString("dropdownParent: $('#workloadRebalanceModal')", $adminPerf);
-        $this->assertStringContainsString("dropdownParent: $('#adminDoctorTransferModal')", $adminPerf);
+        $this->assertStringNotContainsString('.select2(', $adminPerf);
+        $this->assertStringContainsString('window.pogiInitAllSelect2', $adminPerf);
 
         $docDetail = (string) file_get_contents(resource_path('views/doctor-detail.blade.php'));
-        $this->assertStringContainsString("dropdownParent: $('#uploadDoctorDocModal')", $docDetail);
-        $this->assertStringContainsString("dropdownParent: $('#changeDoctorPicModal')", $docDetail);
-        $this->assertStringContainsString('aria-labelledby="previewDocTitle"', $docDetail);
+        $this->assertStringNotContainsString('.select2(', $docDetail);
+        $this->assertStringContainsString('window.pogiInitAllSelect2', $docDetail);
+        $this->assertStringContainsString('title-id="previewDocTitle"', $docDetail);
         $this->assertStringContainsString('title-id="doctorVerificationSuccessTitle"', $docDetail);
         $this->assertStringContainsString('<x-drawer-bottom', $docDetail);
 
@@ -63,6 +69,7 @@ class FaseDLocalizationAndA11yTest extends TestCase
         $this->assertStringContainsString('title-id="manageAddModalTitle"', $manage);
         $this->assertStringContainsString('title-id="manageImportModalTitle"', $manage);
         $this->assertStringContainsString('<x-drawer-bottom', $manage);
+        $this->assertStringNotContainsString('.select2(', $manage);
 
         $superAdmin = \App\Models\User::where('role', 'SUPER_ADMIN')->firstOrFail();
         $this->actingAs($superAdmin)->get('/rbac')
@@ -82,6 +89,7 @@ class FaseDLocalizationAndA11yTest extends TestCase
         $this->assertStringContainsString('id="workspaceDetailPane"', $doctors);
         $this->assertStringContainsString('PogiDrawer.openResponsiveDrawer', $doctors);
         $this->assertStringContainsString('closeMobileWorkspaceDetail()', $doctors);
+        $this->assertStringNotContainsString('.select2(', $doctors);
 
         $drawerComponent = (string) file_get_contents(resource_path('views/components/drawer-bottom.blade.php'));
         $this->assertStringContainsString('pogi-drawer-sheet', $drawerComponent);
@@ -91,9 +99,21 @@ class FaseDLocalizationAndA11yTest extends TestCase
         $this->assertStringContainsString('<x-drawer-bottom', $modalWrapper);
 
         $inviteView = (string) file_get_contents(resource_path('views/doctor-portal/consent-invite.blade.php'));
-        $this->assertStringContainsString('drawer-bottom.css', $inviteView);
-        $this->assertStringContainsString('drawer-bottom.js', $inviteView);
-        $this->assertStringContainsString('<x-drawer-bottom', $inviteView);
+        $this->assertStringContainsString('<x-fullscreen-pdf-preview', $inviteView);
+        $this->assertStringContainsString('invConsentPdfPreviewModal', $inviteView);
+
+        $docDetailView = (string) file_get_contents(resource_path('views/doctor-detail.blade.php'));
+        $this->assertStringContainsString('<x-fullscreen-doc-preview', $docDetailView);
+        $this->assertStringContainsString('<x-fullscreen-pdf-preview', $docDetailView);
+
+        $portalConsentView = (string) file_get_contents(resource_path('views/doctor-portal/consent.blade.php'));
+        $this->assertStringContainsString('<x-fullscreen-pdf-preview', $portalConsentView);
+
+        $portalDocsView = (string) file_get_contents(resource_path('views/doctor-portal/documents.blade.php'));
+        $this->assertStringContainsString('<x-fullscreen-doc-preview', $portalDocsView);
+
+        $consentPdfJs = (string) file_get_contents(public_path('js/kemenkes_consent_pdf.js'));
+        $this->assertStringContainsString('#toolbar=0&navpanes=0&view=FitH', $consentPdfJs);
     }
 
     public function test_all_public_javascript_bundles_pass_node_syntax_check(): void

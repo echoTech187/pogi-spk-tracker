@@ -267,7 +267,7 @@
     id="archiveModal"
     heading-tag="h3"
     title="Arsip File Laporan Bulanan (PDF Siap Unduh)"
-    subtitle="File tersimpan per bulan untuk kebutuhan flashback &amp; lampiran penagihan invoice"
+    subtitle="File tersimpan per bulan untuk kebutuhan flashback & lampiran penagihan invoice"
     icon="folder_zip"
     max-width="max-w-5xl"
     close-action="openArchiveModal(false)"

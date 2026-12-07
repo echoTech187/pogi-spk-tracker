@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="XKiXE6Aqjw5eccnnFVfrFQwDDxspDb7NTZQ5PcUO">
+  <meta name="csrf-token" content="xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -666,7 +666,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">1 hari yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">1 jam yang lalu</div>
                 </div>
               </a>
                           </div>
@@ -882,7 +882,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
           <input type="text" id="adminSearchInput" onkeyup="filterAdminTable()" placeholder="Cari admin..." class="w-full sm:w-48 px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15 shadow-2xs transition">
           <div class="w-full sm:w-52">
-            <select id="adminTierFilter" aria-label="Filter Tier Kinerja Admin" class="w-full">
+            <select id="adminTierFilter" onchange="filterAdminTable()" aria-label="Filter Tier Kinerja Admin" class="w-full">
               <option value="ALL">Semua Tier Kinerja</option>
               <option value="Top Performer">Kinerja Unggul 🌟</option>
               <option value="Good Performer">Kinerja Baik ✅</option>
@@ -1132,7 +1132,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <h3 id="autoBalanceModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Rekomendasi Auto-Balance Beban Kerja</h3>
                           </div>
-            <p id="autoBalanceModalSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Algoritma pemerataan kuota dokter asuhan tim admin berbasis SLA &amp;amp; kapasitas</p>
+            <p id="autoBalanceModalSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Algoritma pemerataan kuota dokter asuhan tim admin berbasis SLA &amp; kapasitas</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="closeAutoBalanceModal()" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -1201,26 +1201,17 @@
     const LIVE_SERVER_ADMINS = [{"id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","name":"Vivi","displayName":"Vivi","avatar":"VI","avatarBg":"bg-indigo-600 text-white","initials":"VI","role":"Admin POGI","doctorCount":1,"completeCount":0,"complianceRate":0,"processedDocs":2,"avgSla":36.4,"approvalRate":100,"rejections":0,"overallScore":31,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Under Capacity (3%)","workloadClass":"bg-sky-50 text-sky-700 border-sky-200"},{"id":"03bbce59-7dc4-4dc2-bce7-11e893ef4068","name":"Anna","displayName":"Anna","avatar":"AN","avatarBg":"bg-[#16b3ac] text-white","initials":"AN","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"622b9c53-db7f-44b1-939d-2b1721bee869","name":"Dewi Lestari","displayName":"Dewi","avatar":"DL","avatarBg":"bg-emerald-600 text-white","initials":"DL","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"66340565-af3f-43d4-bdcf-79a84de7c99b","name":"Fikri Ramadhan","displayName":"Fikri","avatar":"FR","avatarBg":"bg-teal-600 text-white","initials":"FR","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"32b2b767-5289-4957-8fb1-3647ab88d42d","name":"Lily","displayName":"Lily","avatar":"LI","avatarBg":"bg-sky-700 text-white","initials":"LI","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"}];
     const LIVE_SERVER_SUMMARY = {"avgTeamSla":7.3,"avgTeamApproval":20,"totalProcessedDocs":2,"totalAssignedDocs":1,"totalCompleteDocs":0,"teamComplianceRate":0};
     const LIVE_SERVER_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Budi Santoso, Sp.OG","strNumber":"00.00.000.0.00.000000","hospital":"RS Bethsaida Serpong","status":"INCOMPLETE","assignedPicId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","assignedTo":"Vivi","q4Credits":"1.50"}];
-    const LIVE_SERVER_ACTIVITIES = [{"id":"d0ef3004-b3ae-4c66-9a8b-ab33f96f9418","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"DELETE_DOCTOR_DOCUMENT","details":"doctor_documents","timestamp":"06 Dec 2026, 14.36","sortTs":1796542618},{"id":"c020b6a5-2bf9-4c69-b6a3-23d71de0c509","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"VERIFY_KEMENKES_CONSENT","details":"doctor_kemenkes_consents","timestamp":"06 Dec 2026, 14.25","sortTs":1796541907},{"id":"perf-3903187c-b859-4531-bbd3-7b7fdf42aa16","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"KEMENKES_CONSENT_VERIFIED","details":"Dokter: dr. Budi Santoso, Sp.OG (SLA: 4367 mnt)","timestamp":"06 Dec 2026, 14.25","sortTs":1796541907},{"id":"0dc428b1-e1fc-4cd8-9fba-a49cef8f909e","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"Kirim Notifikasi Follow-Up","details":"wa_blast_campaigns","timestamp":"06 Dec 2026, 13.22","sortTs":1796538155},{"id":"6f442956-7cdf-48e5-aa03-0b91db5fb2f1","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"GENERATE_KEMENKES_CONSENT_INVITE","details":"doctor_kemenkes_consent_invites","timestamp":"04 Dec 2026, 11.32","sortTs":1796358752},{"id":"ecedb04e-1dec-4ebc-a62b-a6f27752f96c","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"GENERATE_KEMENKES_CONSENT_INVITE","details":"doctor_kemenkes_consent_invites","timestamp":"04 Dec 2026, 11.21","sortTs":1796358111},{"id":"530ff324-b851-4f89-9d15-ff2c8afc7be9","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"Akses Portal SATUSEHAT","details":"Akses Portal Kemenkes Plataran Sehat","timestamp":"04 Dec 2026, 10.34","sortTs":1796355244},{"id":"perf-7b5fd798-c7a1-4634-b342-3919d08fe62c","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"KEMENKES_SYNC_SESSION","details":"Dokter: dr. Budi Santoso, Sp.OG","timestamp":"04 Dec 2026, 10.34","sortTs":1796355244},{"id":"fa15425f-c73f-408f-ba23-6c82d768d81e","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"02 Dec 2026, 15.43","sortTs":1796201037},{"id":"perf-b105f74c-cf8d-48d0-bf77-10a9503852dc","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"Verifikasi Dokumen Dokter","details":"Dokter: dr. Budi Santoso, Sp.OG (SLA: 1 mnt)","timestamp":"02 Dec 2026, 15.43","sortTs":1796201037},{"id":"031ba9d3-a6e5-428e-8716-7349ad5cd68f","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"02 Dec 2026, 15.43","sortTs":1796201006}];
+    const LIVE_SERVER_ACTIVITIES = [{"id":"20e2a8df-1483-40d8-b86c-15d4e579debd","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"SIP_APPLICATION_CREATED","details":"Pengajuan SIP SIP-202612-L0JZ (PERPANJANGAN) dibuat untuk dr. Rania Simulasi 1615, Sp.OG.","timestamp":"07 Dec 2026, 16.34","sortTs":1796636056},{"id":"6d98fcd6-4c0d-4d1c-9d07-3a42c7d635ed","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.33","sortTs":1796635995},{"id":"6877c399-bd09-4417-ad1d-760f0ac6876b","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.33","sortTs":1796635986},{"id":"312b6c99-1e80-4e67-b9f6-d91b21a6a441","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.32","sortTs":1796635974},{"id":"dcb3d3d1-42e1-406f-a5fe-a1f2a753a9b0","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"REJECT_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.32","sortTs":1796635938},{"id":"a31978cc-f387-4a4c-a63c-7768127aee0f","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.31","sortTs":1796635909},{"id":"83ab0fe4-41be-439c-8c06-0fc5c935dc39","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.30","sortTs":1796635852},{"id":"53fd752e-9f46-4408-9473-3139317d5024","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"VERIFY_KEMENKES_CONSENT","details":"doctor_kemenkes_consents","timestamp":"07 Dec 2026, 16.30","sortTs":1796635815},{"id":"d0ef3004-b3ae-4c66-9a8b-ab33f96f9418","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"DELETE_DOCTOR_DOCUMENT","details":"doctor_documents","timestamp":"06 Dec 2026, 14.36","sortTs":1796542618},{"id":"c020b6a5-2bf9-4c69-b6a3-23d71de0c509","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"VERIFY_KEMENKES_CONSENT","details":"doctor_kemenkes_consents","timestamp":"06 Dec 2026, 14.25","sortTs":1796541907},{"id":"perf-3903187c-b859-4531-bbd3-7b7fdf42aa16","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"KEMENKES_CONSENT_VERIFIED","details":"Dokter: dr. Budi Santoso, Sp.OG (SLA: 4367 mnt)","timestamp":"06 Dec 2026, 14.25","sortTs":1796541907},{"id":"0dc428b1-e1fc-4cd8-9fba-a49cef8f909e","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"Kirim Notifikasi Follow-Up","details":"wa_blast_campaigns","timestamp":"06 Dec 2026, 13.22","sortTs":1796538155},{"id":"6f442956-7cdf-48e5-aa03-0b91db5fb2f1","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"GENERATE_KEMENKES_CONSENT_INVITE","details":"doctor_kemenkes_consent_invites","timestamp":"04 Dec 2026, 11.32","sortTs":1796358752},{"id":"ecedb04e-1dec-4ebc-a62b-a6f27752f96c","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"GENERATE_KEMENKES_CONSENT_INVITE","details":"doctor_kemenkes_consent_invites","timestamp":"04 Dec 2026, 11.21","sortTs":1796358111},{"id":"530ff324-b851-4f89-9d15-ff2c8afc7be9","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"Akses Portal SATUSEHAT","details":"Akses Portal Kemenkes Plataran Sehat","timestamp":"04 Dec 2026, 10.34","sortTs":1796355244},{"id":"perf-7b5fd798-c7a1-4634-b342-3919d08fe62c","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"KEMENKES_SYNC_SESSION","details":"Dokter: dr. Budi Santoso, Sp.OG","timestamp":"04 Dec 2026, 10.34","sortTs":1796355244},{"id":"fa15425f-c73f-408f-ba23-6c82d768d81e","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"02 Dec 2026, 15.43","sortTs":1796201037},{"id":"perf-b105f74c-cf8d-48d0-bf77-10a9503852dc","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"Verifikasi Dokumen Dokter","details":"Dokter: dr. Budi Santoso, Sp.OG (SLA: 1 mnt)","timestamp":"02 Dec 2026, 15.43","sortTs":1796201037},{"id":"031ba9d3-a6e5-428e-8716-7349ad5cd68f","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Vivi","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"02 Dec 2026, 15.43","sortTs":1796201006}];
     window.LIVE_SERVER_DOCTORS = LIVE_SERVER_DOCTORS;
     window.LIVE_SERVER_ACTIVITIES = LIVE_SERVER_ACTIVITIES;
     let performanceData = null;
 
     document.addEventListener('DOMContentLoaded', () => {
       loadPerformanceData();
-      initAdminSelect2();
-    });
-
-    function initAdminSelect2() {
-      if (window.jQuery && $.fn.select2) {
-        $('#adminTierFilter').select2({
-          minimumResultsForSearch: Infinity,
-          width: '100%'
-        }).on('change', function() {
-          filterAdminTable();
-        });
+      if (typeof window.pogiInitAllSelect2 === 'function') {
+        window.pogiInitAllSelect2(document);
       }
-    }
+    });
 
     function loadPerformanceData() {
       performanceData = {
@@ -1307,15 +1298,17 @@
       container.innerHTML = admins.map(a => {
         const shortStatus = a.workloadStatus.replace('Kapasitas ', '');
         return `
-          <div class="flex items-center justify-between p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-5 h-5 rounded ${a.avatarBg} flex items-center justify-center text-[11px] font-bold shrink-0 shadow-2xs">${a.avatar}</span>
-              <span class="font-bold text-slate-800 truncate max-w-[100px] sm:max-w-[140px] text-xs">${a.name}</span>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <span class="w-6 h-6 rounded-lg ${a.avatarBg} flex items-center justify-center text-[11px] font-bold shrink-0 shadow-2xs">${a.avatar}</span>
+                <span class="font-bold text-slate-800 break-words leading-snug text-xs">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.name) : a.name}</span>
+              </div>
+              <span class="font-mono font-black text-slate-900 whitespace-nowrap text-xs shrink-0">${a.doctorCount} Dok</span>
             </div>
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <span class="font-mono font-black text-slate-900 whitespace-nowrap text-xs">${a.doctorCount} Dok</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border whitespace-nowrap ${a.workloadClass}">
-                <span class="hidden sm:inline">${a.workloadStatus.startsWith('Kapasitas') ? 'Kapasitas ' : ''}</span>${shortStatus}
+            <div class="flex items-center justify-end">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${a.workloadClass}">
+                ${a.workloadStatus}
               </span>
             </div>
           </div>
@@ -1649,9 +1642,8 @@
         <option value="${a.id}">${a.name} (${a.doctorCount || 0} Dokter)</option>
       `).join('');
 
-      if (window.jQuery && $.fn.select2) {
-        $(docSelect).trigger('change.select2');
-        $(adminSelect).trigger('change.select2');
+      if (typeof window.pogiSyncSelect2 === 'function') {
+        window.pogiSyncSelect2([docSelect, adminSelect]);
       }
     }
 
@@ -1666,18 +1658,11 @@
           docSelect.value = docFromAdmin.id;
         }
       }
-      document.getElementById('workloadRebalanceModal').classList.remove('hidden');
+      const rebalanceModal = document.getElementById('workloadRebalanceModal');
+      rebalanceModal?.classList.remove('hidden');
 
-      if (window.jQuery && $.fn.select2) {
-        $('#rebalanceDoctorSelect, #rebalanceTargetAdminSelect').each(function() {
-          if ($(this).hasClass('select2-hidden-accessible')) {
-            $(this).select2('destroy');
-          }
-          $(this).select2({
-            width: '100%',
-            dropdownParent: $('#workloadRebalanceModal')
-          });
-        });
+      if (typeof window.pogiInitAllSelect2 === 'function' && rebalanceModal) {
+        window.pogiInitAllSelect2(rebalanceModal, { reinit: true });
       }
     }
 
@@ -1692,7 +1677,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'XKiXE6Aqjw5eccnnFVfrFQwDDxspDb7NTZQ5PcUO';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1787,19 +1772,11 @@
       }
 
       updateTransferDocCount();
-      document.getElementById('adminDoctorTransferModal').classList.remove('hidden');
+      const transferModal = document.getElementById('adminDoctorTransferModal');
+      transferModal?.classList.remove('hidden');
 
-      if (window.jQuery && $.fn.select2) {
-        const $targetSelect = $('#transferTargetAdminSelect');
-        if ($targetSelect.hasClass('select2-hidden-accessible')) {
-          $targetSelect.select2('destroy');
-        }
-        $targetSelect.select2({
-          width: '100%',
-          dropdownParent: $('#adminDoctorTransferModal')
-        }).off('change.select2Transfer').on('change.select2Transfer', function() {
-          updateTransferDocCount();
-        });
+      if (typeof window.pogiInitAllSelect2 === 'function' && transferModal) {
+        window.pogiInitAllSelect2(transferModal, { reinit: true });
       }
     }
 
@@ -1847,7 +1824,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'XKiXE6Aqjw5eccnnFVfrFQwDDxspDb7NTZQ5PcUO';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2028,7 +2005,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'XKiXE6Aqjw5eccnnFVfrFQwDDxspDb7NTZQ5PcUO';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);

@@ -37,7 +37,7 @@
   </div>
 
   <!-- Role Summary & Quick Preset Cards -->
-  <div id="rbacRoleCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+  <div id="rbacRoleCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-3">
     <!-- Rendered via JS from LIVE_RBAC_DATA -->
   </div>
 
@@ -480,7 +480,7 @@
           <div class="flex flex-wrap items-center gap-1 pt-1">
             <button type="button" onclick="applyRolePresetAction('${escapeRbacHtml(role.code)}', 'VIEW_ONLY')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition cursor-pointer" title="Jadikan peran ini hanya-lihat">View-Only</button>
             <button type="button" onclick="applyRolePresetAction('${escapeRbacHtml(role.code)}', 'OPERATIONAL')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold transition cursor-pointer" title="Aktifkan tombol operasional">Operasional</button>
-            <button type="button" onclick="openRbacCopyPresetModal('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(role.name)}')" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[10px] font-bold transition cursor-pointer" title="Salin hak akses dari peran lain">Salin...</button>
+            <button type="button" onclick="openRbacCopyPresetModal('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(role.name)}')" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[10px] font-bold transition cursor-pointer whitespace-nowrap shrink-0" title="Salin hak akses dari peran lain">Salin</button>
             ${!role.is_locked_full
               ? `<button type="button" aria-label="Edit peran ${escapeRbacHtml(role.name)}" onclick="openEditRbacRoleModal('${escapeRbacHtml(role.code)}')" class="px-1.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-bold cursor-pointer" title="Edit peran &amp; cakupan"><span class="material-symbols-outlined text-[13px] align-middle" aria-hidden="true">edit</span></button>`
               : ''}
@@ -493,11 +493,11 @@
         <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between gap-2.5">
           <div class="space-y-2">
             <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-extrabold text-slate-900 text-xs truncate" title="${escapeRbacHtml(role.name)}">${escapeRbacHtml(role.name)}</div>
-                <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                  <span class="text-[10px] font-mono font-bold text-slate-400 truncate">${escapeRbacHtml(role.code)} &bull; ${usersOnRole} User</span>
-                  <span class="px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold uppercase tracking-wider ${scopeBadge.cls}">${scopeBadge.text}</span>
+              <div class="min-w-0 flex-1">
+                <div class="font-extrabold text-slate-900 text-xs leading-snug break-words" title="${escapeRbacHtml(role.name)}">${escapeRbacHtml(role.name)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="text-[10px] font-mono font-bold text-slate-400 break-all">${escapeRbacHtml(role.code)} &bull; ${usersOnRole} User</span>
+                  <span class="px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold uppercase tracking-wider whitespace-nowrap ${scopeBadge.cls}">${scopeBadge.text}</span>
                 </div>
               </div>
               ${lockTag}
@@ -574,13 +574,13 @@
     if (thead) {
       thead.innerHTML = `
         <tr>
-          <th class="py-3 px-4 font-extrabold uppercase text-[10px] tracking-wider min-w-[290px]" scope="col">Aturan Hak Akses / Elemen UI</th>
+          <th class="py-3 px-3 font-extrabold uppercase text-[10px] tracking-wider min-w-[190px]" scope="col">Aturan Hak Akses / Elemen UI</th>
           ${visibleRoles.map(r => {
             const palette = ROLE_COLOR_CLASSES[r.color] || ROLE_COLOR_CLASSES.teal;
             return `
-              <th class="py-3 px-3 text-center min-w-[115px]" scope="col">
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${palette.badge}">
-                  ${r.is_locked_full ? '<span class="material-symbols-outlined text-[12px]">lock</span>' : ''}
+              <th class="py-3 px-1 text-center min-w-[80px]" scope="col">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold border whitespace-nowrap ${palette.badge}">
+                  ${r.is_locked_full ? '<span class="material-symbols-outlined text-[11px]">lock</span>' : ''}
                   <span>${escapeRbacHtml(r.code)}</span>
                 </span>
               </th>
@@ -619,11 +619,11 @@
                 }
                 const allOn = modPerms.every(p => getEffectiveAllowed(r.code, p.key));
                 return `
-                  <td class="py-2 px-3 text-center">
+                  <td class="py-2 px-1.5 text-center">
                     <button type="button" onclick="toggleModuleForRole('${escapeRbacHtml(r.code)}', '${escapeRbacHtml(modName)}', ${allOn ? 'false' : 'true'})"
-                      class="px-2 py-0.5 rounded-lg border text-[10px] font-bold transition cursor-pointer ${allOn ? 'bg-teal-50 border-teal-200 text-[#0f8b85] hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-teal-50 hover:border-teal-200 hover:text-[#0f8b85]'}"
+                      class="px-2 py-0.5 rounded-lg border text-[10px] font-bold transition cursor-pointer whitespace-nowrap ${allOn ? 'bg-teal-50 border-teal-200 text-[#0f8b85] hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-teal-50 hover:border-teal-200 hover:text-[#0f8b85]'}"
                       title="${allOn ? 'Matikan semua aturan di modul ini' : 'Aktifkan semua aturan di modul ini'}">
-                      ${allOn ? 'Matikan Modul' : 'Aktifkan Modul'}
+                      ${allOn ? 'Matikan' : 'Aktifkan'}
                     </button>
                   </td>
                 `;

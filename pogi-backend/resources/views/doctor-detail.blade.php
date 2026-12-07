@@ -760,82 +760,15 @@
   </x-drawer-bottom>
   @endif
 
-  <!-- Modal Pratinjau Dokumen PDF Realistis (Full-Screen Document Viewer) -->
-  <div id="doctorDocPreviewModal"
-    class="fixed inset-0 z-[9999] bg-slate-950 hidden flex flex-col w-screen h-screen overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="previewDocTitle">
-
-    <!-- Viewer Toolbar Header (Full Width & Clean) -->
-    <div id="doctorDocPreviewModalHeader"
-      class="bg-slate-900 text-white px-4 sm:px-6 py-2.5 flex items-center justify-between border-b border-slate-800 shrink-0 w-full no-print">
-      <div class="flex items-center gap-3 min-w-0">
-        <div
-          class="w-9 h-9 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 border border-red-500/30">
-          <span class="material-symbols-outlined text-xl">picture_as_pdf</span>
-        </div>
-        <div class="min-w-0">
-          <h3 id="previewDocTitle"
-            class="font-bold text-xs sm:text-sm text-white truncate max-w-xs sm:max-w-md md:max-w-xl">
-            Laporan_Baksos_Skrining_Kanker_Serviks.pdf</h3>
-          <div class="text-[10px] text-slate-400 font-mono">
-            <span id="previewDocCategoryBadge" class="text-emerald-400 font-bold">Ranah Pengabdian</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Viewer Controls (Full Screen, Zoom, Print, Download, Close) -->
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Zoom Controls -->
-        <div
-          class="flex items-center bg-slate-800/90 rounded-xl p-1 text-xs text-slate-300 font-mono border border-slate-700">
-          <button type="button" onclick="adjustDocZoom(-0.1)" title="Perkecil (-)"
-            class="px-2 py-1 hover:bg-slate-700 rounded-lg transition font-bold cursor-pointer text-slate-300 hover:text-white">&minus;</button>
-          <span id="docZoomIndicator" class="px-2 py-1 text-[11px] font-semibold min-w-[48px] text-center">100%</span>
-          <button type="button" onclick="adjustDocZoom(0.1)" title="Perbesar (+)"
-            class="px-2 py-1 hover:bg-slate-700 rounded-lg transition font-bold cursor-pointer text-slate-300 hover:text-white">&plus;</button>
-          <button type="button" onclick="resetDocZoom()" title="Pas Lebar (Fit Width)"
-            class="hidden sm:inline px-2 py-1 hover:bg-slate-700 rounded-lg text-[10px] text-slate-400 hover:text-slate-200 transition font-sans cursor-pointer ml-1 border-l border-slate-700">Fit
-            Width</button>
-        </div>
-
-        <!-- Print Button (Cetak Dokumen Saja Sesuai Permintaan) -->
-        <button type="button" onclick="printPreviewDoc()" title="Cetak Hanya Dokumen Saja (A4)"
-          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer border border-slate-700 text-xs font-bold shadow-xs">
-          <span class="material-symbols-outlined text-base text-sky-400">print</span>
-          <span class="hidden sm:inline">Cetak Dokumen</span>
-        </button>
-
-        <!-- Download Button -->
-        <button type="button" onclick="downloadCurrentPreviewDoc()" title="Unduh Berkas PDF Resmi"
-          class="px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer shadow-xs">
-          <span class="material-symbols-outlined text-base">download</span>
-          <span class="hidden sm:inline">Unduh PDF</span>
-        </button>
-
-        <!-- Google Drive Button -->
-        <a id="previewDocDriveBtn" href="#" target="_blank" rel="noopener noreferrer" title="Buka Berkas di Google Drive"
-          class="hidden px-3.5 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs">
-          <span class="material-symbols-outlined text-base">cloud</span>
-          <span class="hidden sm:inline">Buka G-Drive</span>
-        </a>
-
-        <!-- Close Button -->
-        <button type="button" aria-label="Tutup pratinjau dokumen" onclick="closeDoctorDocPreviewModal()" title="Tutup Pratinjau (ESC)"
-          class="p-2 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition cursor-pointer border border-slate-700 ml-1">
-          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Scrollable Document Stage (Canvas Full Screen) -->
-    <div id="docViewerScrollContainer"
-      class="flex-1 bg-slate-900/95 p-3 sm:p-8 overflow-y-auto flex justify-center items-start">
-      <!-- A4 Document Sheet (Target window.print()) -->
-      <div id="pdfDocumentSheet"
-        class="bg-white shadow-2xl border border-slate-200/50 w-full max-w-[800px] min-h-[1050px] p-6 sm:p-12 text-slate-900 relative rounded-sm transition-transform duration-200 origin-top">
-        <!-- Konten dokumen dirender secara dinamis oleh previewDocFile() sesuai jenis berkas -->
-      </div>
-    </div>
-  </div>
+  <!-- Modal Pratinjau Dokumen PDF / Google Drive (Full-Screen Edge-to-Edge Viewer) -->
+  <x-fullscreen-doc-preview
+    id="doctorDocPreviewModal"
+    title-id="previewDocTitle"
+    badge-id="previewDocCategoryBadge"
+    drive-btn-id="previewDocDriveBtn"
+    sheet-id="pdfDocumentSheet"
+    close-action="closeDoctorDocPreviewModal()"
+  />
 
   <!-- Modal Ganti PIC Dokter Binaan -->
   <x-drawer-bottom
@@ -878,79 +811,53 @@
   </x-drawer-bottom>
 
   <!-- Modal Pratinjau PDF & Verifikasi Surat Pernyataan Akses Kemenkes (Fullscreen Live-Preview) -->
-  <div id="consentPdfPreviewModal"
-    class="fixed inset-0 z-[9999] bg-slate-950/92 backdrop-blur-md hidden flex flex-col w-screen h-screen" role="dialog" aria-modal="true" aria-label="Pratinjau Surat Pernyataan Akses Kemenkes">
-    <!-- Top Glass Toolbar -->
-    <div class="px-4 sm:px-6 py-3 border-b border-white/10 bg-slate-900/90 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-lg">picture_as_pdf</span>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h3 class="text-sm font-extrabold text-white tracking-tight truncate">Pratinjau Surat Pernyataan Akses Kemenkes</h3>
-            <span id="consentPreviewStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border bg-amber-400/15 text-amber-200 border-amber-400/30">
-              Menunggu Verifikasi Admin
-            </span>
-          </div>
-          <p id="consentPreviewMeta" class="text-[11px] text-slate-300 truncate">Periksa isi dokumen yang telah ditandatangani dokter sebelum konfirmasi verifikasi.</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="downloadDoctorDetailConsentPdf()"
-          class="h-9 px-3.5 rounded-xl bg-[#16b3ac] hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
-          <span class="material-symbols-outlined text-base">download</span>
-          <span class="hidden sm:inline">Unduh PDF</span>
-        </button>
-        <button type="button" onclick="closeDoctorConsentPreviewModal()"
-          class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer" aria-label="Tutup">
-          <span class="material-symbols-outlined text-base">close</span>
-          <span class="hidden sm:inline">Tutup</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Fullscreen Live-Preview Workspace -->
-    <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
-      <div class="flex-1 min-h-0 p-2 sm:p-4 bg-slate-900/60 flex">
-        <iframe id="consentPdfPreviewFrame" class="w-full h-full rounded-xl border border-white/10 bg-white shadow-2xl" title="Pratinjau PDF Surat Pernyataan"></iframe>
-      </div>
-
-      @if(!empty($canVerifyConsent) && !empty($consentIsActive))
-        <aside class="w-full lg:w-[360px] xl:w-[390px] border-t lg:border-t-0 lg:border-l border-white/10 bg-white/95 backdrop-blur-md p-4 sm:p-5 flex flex-col justify-between gap-4 overflow-y-auto shrink-0" data-rbac="btn.doctor_detail.verify_consent">
-          <div class="space-y-3">
-            <div class="flex items-start gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-teal-50 border border-teal-200 text-[#0f766e] flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-base">fact_check</span>
-              </div>
-              <div>
-                <div class="text-xs font-extrabold text-slate-900">Konfirmasi Pemeriksaan Dokumen</div>
-                <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">Pastikan nama, ID kepesertaan, dan tanda tangan dokter pada pratinjau PDF sudah sesuai.</p>
-              </div>
+  <x-fullscreen-pdf-preview
+    id="consentPdfPreviewModal"
+    title="Pratinjau Surat Pernyataan Akses Kemenkes"
+    subtitle-id="consentPreviewMeta"
+    subtitle-default="Periksa isi dokumen yang telah ditandatangani dokter sebelum konfirmasi verifikasi."
+    badge-id="consentPreviewStatusBadge"
+    badge-default="Menunggu Verifikasi Admin"
+    frame-id="consentPdfPreviewFrame"
+    frame-title="Pratinjau PDF Surat Pernyataan"
+    download-action="downloadDoctorDetailConsentPdf()"
+    close-action="closeDoctorConsentPreviewModal()"
+    close-aria-label="Tutup"
+  >
+    @if(!empty($canVerifyConsent) && !empty($consentIsActive))
+      <aside class="w-full lg:w-[360px] xl:w-[390px] border-t lg:border-t-0 lg:border-l border-white/10 bg-white/95 backdrop-blur-md p-4 sm:p-5 flex flex-col justify-between gap-4 overflow-y-auto shrink-0" data-rbac="btn.doctor_detail.verify_consent">
+        <div class="space-y-3">
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-teal-50 border border-teal-200 text-[#0f766e] flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">fact_check</span>
             </div>
             <div>
-              <label for="consentVerifyNotesInput" class="block text-[11px] font-bold text-slate-700 mb-1.5">Catatan Verifikasi / Perbaikan (Opsional)</label>
-              <textarea id="consentVerifyNotesInput" rows="3" maxlength="500"
-                placeholder="Contoh: Dokumen & tanda tangan sesuai, atau jelaskan bagian yang perlu diperbaiki..."
-                class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/30 focus:border-[#16b3ac] resize-none">{{ e($consentItem->admin_verification_notes ?? '') }}</textarea>
+              <div class="text-xs font-extrabold text-slate-900">Konfirmasi Pemeriksaan Dokumen</div>
+              <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">Pastikan nama, ID kepesertaan, dan tanda tangan dokter pada pratinjau PDF sudah sesuai.</p>
             </div>
           </div>
-          <div class="space-y-2 pt-3 border-t border-slate-200/80">
-            <button type="button" id="btnConsentConfirmVerified" onclick="verifyDoctorConsent('VERIFIED')"
-              class="w-full h-10 px-4 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
-              <span class="material-symbols-outlined text-base">verified</span>
-              <span>Konfirmasi &amp; Verifikasi Benar</span>
-            </button>
-            <button type="button" id="btnConsentRequestRevision" onclick="verifyDoctorConsent('REVISION_REQUIRED')"
-              class="w-full h-9 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
-              <span class="material-symbols-outlined text-base">edit_note</span>
-              <span>Minta Perbaikan</span>
-            </button>
+          <div>
+            <label for="consentVerifyNotesInput" class="block text-[11px] font-bold text-slate-700 mb-1.5">Catatan Verifikasi / Perbaikan (Opsional)</label>
+            <textarea id="consentVerifyNotesInput" rows="3" maxlength="500"
+              placeholder="Contoh: Dokumen & tanda tangan sesuai, atau jelaskan bagian yang perlu diperbaiki..."
+              class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/30 focus:border-[#16b3ac] resize-none">{{ e($consentItem->admin_verification_notes ?? '') }}</textarea>
           </div>
-        </aside>
-      @endif
-    </div>
-  </div>
+        </div>
+        <div class="space-y-2 pt-3 border-t border-slate-200/80">
+          <button type="button" id="btnConsentConfirmVerified" onclick="verifyDoctorConsent('VERIFIED')"
+            class="w-full h-10 px-4 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">verified</span>
+            <span>Konfirmasi &amp; Verifikasi Benar</span>
+          </button>
+          <button type="button" id="btnConsentRequestRevision" onclick="verifyDoctorConsent('REVISION_REQUIRED')"
+            class="w-full h-9 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">edit_note</span>
+            <span>Minta Perbaikan</span>
+          </button>
+        </div>
+      </aside>
+    @endif
+  </x-fullscreen-pdf-preview>
 
   <!-- Modal Konfirmasi Sukses Verifikasi Kredit SKP (Feedback Reaktif Lengkap) -->
   <x-drawer-bottom
@@ -958,7 +865,7 @@
     heading-tag="h3"
     title-id="doctorVerificationSuccessTitle"
     title="Verifikasi Kredit Berhasil!"
-    subtitle="Kredit SKP telah disahkan &amp; status diperbarui"
+    subtitle="Kredit SKP telah disahkan & status diperbarui"
     max-width="max-w-md"
     close-action="closeDoctorVerificationModal()"
     close-aria-label="Tutup"
@@ -2061,7 +1968,7 @@
                     `}
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="previewDocFile('${f.filename}', '${f.category}', '${f.driveUrl || ''}', ${f.skpValue || 0})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
+                    <button type="button" onclick="previewDocFile('${window.pogiEscapeHtml(f.filename).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.category).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.driveUrl || '').replace(/'/g, "\\'")}', ${Number(f.skpValue || 0)})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
                       <span class="material-symbols-outlined text-xs">visibility</span> Pratinjau
                     </button>
                     <button type="button" onclick="showToast('Mengunduh salinan berkas resmi ${f.filename}...', 'success')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
@@ -2203,7 +2110,7 @@
               <td class="py-3 px-3 text-slate-600 font-mono text-[11px]">${f.uploadedKemenkes}</td>
               <td class="py-3 px-3 text-center">
                 <div class="inline-flex items-center gap-1">
-                  <button type="button" onclick="previewDocFile('${f.filename}', '${f.category}', '${f.driveUrl || ''}', ${f.skpValue || 0})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition flex items-center gap-1">
+                  <button type="button" onclick="previewDocFile('${window.pogiEscapeHtml(f.filename).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.category).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.driveUrl || '').replace(/'/g, "\\'")}', ${Number(f.skpValue || 0)})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition flex items-center gap-1 cursor-pointer">
                     <span class="material-symbols-outlined text-xs">visibility</span> Pratinjau
                   </button>
                   ${f.driveUrl ? `
@@ -2376,6 +2283,7 @@
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeDoctorDocPreviewModal();
+        closeDoctorConsentPreviewModal();
         closeUploadDoctorDocModal();
       }
     });
@@ -2484,20 +2392,17 @@
       const modal = document.getElementById('uploadDoctorDocModal');
       if (modal) {
         modal.classList.remove('hidden');
-        if (window.jQuery && $.fn.select2) {
-          try {
-            const $cat = $('#newDocCategory');
-            if ($cat.hasClass('select2-hidden-accessible')) {
-              $cat.select2('destroy');
-            }
-            $cat.select2({
-              width: '100%',
-              dropdownParent: $('#uploadDoctorDocModal')
-            }).off('change.autoSuggest').on('change.autoSuggest', function() {
-              autoSuggestSkpByCategory(this.value);
-            });
-            $cat.val(defaultCat).trigger('change');
-          } catch (e) {}
+        if (typeof window.pogiInitAllSelect2 === 'function') {
+          window.pogiInitAllSelect2(modal, { reinit: true });
+        }
+        if (catSelect) {
+          catSelect.value = defaultCat;
+          if (typeof window.pogiSyncSelect2 === 'function') {
+            window.pogiSyncSelect2(catSelect);
+          }
+          if (typeof autoSuggestSkpByCategory === 'function') {
+            autoSuggestSkpByCategory(defaultCat);
+          }
         }
       }
     }
@@ -2674,21 +2579,13 @@
           }
         }
       }
-      document.getElementById('changeDoctorPicModal').classList.remove('hidden');
-      if (window.jQuery && $.fn.select2) {
-        try {
-          const $picSelect = $('#modalChangePicSelect');
-          if ($picSelect.hasClass('select2-hidden-accessible')) {
-            $picSelect.select2('destroy');
-          }
-          $picSelect.select2({
-            width: '100%',
-            dropdownParent: $('#changeDoctorPicModal')
-          });
-          if (select && select.value) {
-            $picSelect.val(select.value).trigger('change.select2');
-          }
-        } catch (e) {}
+      const picModal = document.getElementById('changeDoctorPicModal');
+      picModal?.classList.remove('hidden');
+      if (typeof window.pogiInitAllSelect2 === 'function' && picModal) {
+        window.pogiInitAllSelect2(picModal, { reinit: true });
+      }
+      if (select && select.value && typeof window.pogiSyncSelect2 === 'function') {
+        window.pogiSyncSelect2(select);
       }
     }
 
@@ -3566,76 +3463,22 @@
     }
 
     function previewDocFile(filename, category, driveUrl, skpValue) {
-      const modal = document.getElementById('doctorDocPreviewModal');
-      if (!modal) return;
-
-      currentDocZoom = 1.0;
-      const sheet = document.getElementById('pdfDocumentSheet');
-      if (sheet) sheet.style.transform = 'scale(1)';
-      const indicator = document.getElementById('docZoomIndicator');
-      if (indicator) indicator.innerText = '100%';
-
-      const doc = activeDoctor || {
-        name: 'Dokter',
-        pogiId: '-',
-        strNumber: '-',
-        hospital: '-',
-        province: '-'
-      };
-
-      currentPreviewDocData = { filename, category, driveUrl, skpValue, doc };
-
-      // Set Header Bar
-      document.getElementById('previewDocTitle').innerText = filename;
-      const skpBadgeText = (skpValue && Number(skpValue) > 0) ? ` • +${skpValue} SKP` : '';
-      document.getElementById('previewDocCategoryBadge').innerText = `Ranah ${category}${skpBadgeText}`;
-
-      // Drive Button in Preview Header
-      const driveBtn = document.getElementById('previewDocDriveBtn');
-      if (driveBtn) {
-        if (driveUrl) {
-          driveBtn.href = driveUrl;
-          driveBtn.classList.remove('hidden');
-        } else {
-          driveBtn.classList.add('hidden');
-        }
-      }
-
-      // Dynamically select and render authentic layout template
-      let docHtml = '';
-      const upperName = filename.toUpperCase();
-
-      if (upperName.includes('SIP_') || upperName.includes('STR_') || category === 'Administrasi') {
-        docHtml = buildSipStrTemplate(filename, category, doc);
-      } else if (upperName.includes('LOGBOOK') || (upperName.includes('KLINIS') && !upperName.includes('SURATTUGAS'))) {
-        docHtml = buildLogbookTemplate(filename, category, doc);
-      } else if (upperName.includes('WORKSHOP') || upperName.includes('SERTIFIKAT') || upperName.includes('USG') || category === 'Pembelajaran') {
-        docHtml = buildWorkshopCertTemplate(filename, category, doc);
-      } else if (upperName.includes('SURATTUGAS') || upperName.includes('PONEK') || upperName.includes('TUGAS')) {
-        docHtml = buildSuratTugasTemplate(filename, category, doc);
-      } else if (upperName.includes('BAKSOS') || upperName.includes('LAPORAN') || category === 'Pengabdian') {
-        docHtml = buildBaksosReportTemplate(filename, category, doc);
-      } else {
-        docHtml = buildGenericOfficialTemplate(filename, category, doc);
-      }
-
-      if (sheet) {
-        sheet.innerHTML = docHtml;
-      }
-
-      // Reset scroll position to top
-      const scrollContainer = document.getElementById('docViewerScrollContainer');
-      if (scrollContainer) scrollContainer.scrollTop = 0;
-
-      modal.classList.remove('hidden');
-      if (window.PogiLottie) {
-        window.PogiLottie.replay('modalVerifiedCheckLottie');
-      }
+      window.pogiOpenFullscreenDocPreview({
+        modalId: 'doctorDocPreviewModal',
+        titleId: 'previewDocTitle',
+        badgeId: 'previewDocCategoryBadge',
+        driveBtnId: 'previewDocDriveBtn',
+        sheetId: 'pdfDocumentSheet',
+        embedFrameId: 'doctorPreviewEmbedFrame',
+        filename,
+        category,
+        driveUrl,
+        skpValue,
+      });
     }
 
     function closeDoctorDocPreviewModal() {
-      const modal = document.getElementById('doctorDocPreviewModal');
-      if (modal) modal.classList.add('hidden');
+      window.pogiCloseFullscreenDocPreview('doctorDocPreviewModal', 'doctorPreviewEmbedFrame');
     }
 
     function exportDoctorPdf() {
@@ -3805,14 +3648,14 @@
         if (typeof showToast === 'function') showToast('Surat pernyataan belum tersedia untuk dipratinjau.', 'warning');
         return;
       }
-      if (!window.PogiConsentPdf || typeof window.PogiConsentPdf.getBlobUrl !== 'function') {
+      if (!window.PogiConsentPdf || typeof window.PogiConsentPdf.getPreviewUrl !== 'function') {
         if (typeof showToast === 'function') showToast('Modul pratinjau PDF belum siap. Muat ulang halaman.', 'error');
         return;
       }
-      const blobUrl = window.PogiConsentPdf.getBlobUrl(LIVE_DOCTOR_KEMENKES_CONSENT);
+      const previewUrl = window.PogiConsentPdf.getPreviewUrl(LIVE_DOCTOR_KEMENKES_CONSENT);
       const frame = document.getElementById('consentPdfPreviewFrame');
-      if (frame && blobUrl) {
-        frame.src = blobUrl + '#toolbar=1&navpanes=0';
+      if (frame && previewUrl) {
+        frame.src = previewUrl;
       }
       const metaEl = document.getElementById('consentPreviewMeta');
       if (metaEl) {

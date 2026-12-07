@@ -472,32 +472,47 @@ window.pogiConfirm = function (options) {
     overlay.setAttribute('role', 'alertdialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-labelledby', 'pogiConfirmTitle');
-    overlay.className = 'pogi-modal-overlay fixed inset-0 z-[10000] bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4';
+    overlay.className = 'pogi-modal-overlay fixed inset-0 z-[10000] bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-0 sm:p-4';
     const btnCls = opts.danger
       ? 'bg-rose-600 hover:bg-rose-700 text-white'
       : 'bg-[#16b3ac] hover:bg-[#129993] text-white';
 
     overlay.innerHTML = `
-      <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-3xl max-w-md w-full border border-white/90 shadow-2xl overflow-hidden animate-scale-in">
-        <div class="p-5 bg-white/75 border-b border-white/80 flex items-start gap-3">
-          <div class="w-10 h-10 rounded-2xl ${opts.danger ? 'bg-rose-100 text-rose-600' : 'bg-teal-100 text-[#16b3ac]'} flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">${opts.danger ? 'warning' : 'help'}</span>
+      <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col border border-white/90 shadow-2xl overflow-hidden relative z-10">
+        <div class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="w-10 h-10 rounded-xl ${opts.danger ? 'bg-rose-100 text-rose-600' : 'bg-teal-100 text-[#16b3ac]'} flex items-center justify-center shrink-0 shadow-xs">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">${opts.danger ? 'warning' : 'help'}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 id="pogiConfirmTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words"></h3>
+            </div>
           </div>
-          <div class="min-w-0">
-            <h3 id="pogiConfirmTitle" class="font-extrabold text-slate-900 text-sm">${opts.title}</h3>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${opts.message}</p>
-          </div>
+          <button type="button" data-pogi-cancel aria-label="Tutup dialog" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+          </button>
         </div>
-        <div class="p-4 bg-white/65 flex items-center justify-end gap-2">
-          <button type="button" data-pogi-cancel class="min-h-[36px] px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer transition-colors">${opts.cancelText}</button>
-          <button type="button" data-pogi-ok class="min-h-[36px] px-4 py-2 rounded-xl ${btnCls} text-xs font-extrabold shadow-sm cursor-pointer transition-colors">${opts.confirmText}</button>
+        <div class="p-4 sm:p-6 text-xs leading-relaxed flex-1 overflow-y-auto bg-white/60 min-h-0">
+          <p data-pogi-message class="text-slate-600 leading-relaxed"></p>
+        </div>
+        <div class="p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-end gap-2 border-t border-white/80 bg-white/75 backdrop-blur-md shrink-0 sticky bottom-0 z-20 pogi-drawer-action-bar-parent">
+          <div class="pogi-drawer-action-bar flex items-center justify-end w-full sm:w-auto gap-2">
+            <button type="button" data-pogi-cancel class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-colors"></button>
+            <button type="button" data-pogi-ok class="px-4 py-2 rounded-xl ${btnCls} text-xs font-extrabold shadow-xs cursor-pointer transition-colors"></button>
+          </div>
         </div>
       </div>
     `;
 
+    overlay.querySelector('#pogiConfirmTitle').textContent = String(opts.title || '');
+    overlay.querySelector('[data-pogi-message]').textContent = String(opts.message || '');
+    overlay.querySelector('button[data-pogi-cancel]:not([aria-label])').textContent = String(opts.cancelText || 'Batal');
+    overlay.querySelector('[data-pogi-ok]').textContent = String(opts.confirmText || 'Lanjutkan');
+
     function cleanup(result) {
       document.removeEventListener('keydown', onKey);
       overlay.remove();
+      window.PogiDrawer?.syncBodyScrollLock();
       if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
       resolve(result);
     }
@@ -505,10 +520,13 @@ window.pogiConfirm = function (options) {
       if (e.key === 'Escape') cleanup(false);
     }
     overlay.addEventListener('click', (e) => { if (e.target === overlay) cleanup(false); });
-    overlay.querySelector('[data-pogi-cancel]')?.addEventListener('click', () => cleanup(false));
+    overlay.querySelectorAll('[data-pogi-cancel]').forEach((btn) => btn.addEventListener('click', () => cleanup(false)));
     overlay.querySelector('[data-pogi-ok]')?.addEventListener('click', () => cleanup(true));
     document.addEventListener('keydown', onKey);
     document.body.appendChild(overlay);
+    const card = overlay.querySelector('.pogi-modal-card');
+    window.PogiDrawer?.attachSwipe(card, { breakpoint: 640, onClose: () => cleanup(false) });
+    window.PogiDrawer?.syncBodyScrollLock();
     overlay.querySelector('[data-pogi-ok]')?.focus();
   });
 };
@@ -516,8 +534,8 @@ window.pogiConfirm = function (options) {
 // Accessible Glassmorphic-Neumorphic Prompt Modal (replaces browser prompt())
 window.pogiPrompt = function (options) {
   const opts = typeof options === 'string'
-    ? { title: 'Masukkan Keterangan', message: options, defaultValue: '', confirmText: 'Simpan', cancelText: 'Batal' }
-    : Object.assign({ title: 'Masukkan Keterangan', message: '', defaultValue: '', confirmText: 'Simpan', cancelText: 'Batal' }, options || {});
+    ? { title: 'Masukkan Keterangan', message: options, defaultValue: '', placeholder: '', confirmText: 'Simpan', cancelText: 'Batal' }
+    : Object.assign({ title: 'Masukkan Keterangan', message: '', defaultValue: '', placeholder: '', confirmText: 'Simpan', cancelText: 'Batal' }, options || {});
 
   return new Promise((resolve) => {
     const prevFocus = document.activeElement;
@@ -525,25 +543,47 @@ window.pogiPrompt = function (options) {
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-labelledby', 'pogiPromptTitle');
-    overlay.className = 'pogi-modal-overlay fixed inset-0 z-[10000] bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-4';
+    overlay.className = 'pogi-modal-overlay fixed inset-0 z-[10000] bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-0 sm:p-4';
     overlay.innerHTML = `
-      <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-3xl max-w-md w-full border border-white/90 shadow-2xl overflow-hidden animate-scale-in">
-        <div class="p-5 bg-white/75 border-b border-white/80">
-          <h3 id="pogiPromptTitle" class="font-extrabold text-slate-900 text-sm">${opts.title}</h3>
-          <p class="text-xs text-slate-600 mt-1">${opts.message}</p>
-          <input type="text" data-pogi-input class="neu-inset mt-3 w-full px-3.5 py-2.5 rounded-2xl text-base sm:text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40" />
+      <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col border border-white/90 shadow-2xl overflow-hidden relative z-10">
+        <div class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 shadow-xs">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">edit_note</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 id="pogiPromptTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words"></h3>
+            </div>
+          </div>
+          <button type="button" data-pogi-cancel aria-label="Tutup dialog" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+          </button>
         </div>
-        <div class="p-4 bg-white/65 flex items-center justify-end gap-2">
-          <button type="button" data-pogi-cancel class="min-h-[36px] px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer">${opts.cancelText}</button>
-          <button type="button" data-pogi-ok class="min-h-[36px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">${opts.confirmText}</button>
+        <div class="p-4 sm:p-6 space-y-3 text-xs leading-relaxed flex-1 overflow-y-auto bg-white/60 min-h-0">
+          <p data-pogi-message class="text-slate-600 leading-relaxed"></p>
+          <input type="text" data-pogi-input class="neu-inset w-full px-3.5 py-2.5 rounded-2xl text-base sm:text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40" />
+        </div>
+        <div class="p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-end gap-2 border-t border-white/80 bg-white/75 backdrop-blur-md shrink-0 sticky bottom-0 z-20 pogi-drawer-action-bar-parent">
+          <div class="pogi-drawer-action-bar flex items-center justify-end w-full sm:w-auto gap-2">
+            <button type="button" data-pogi-cancel class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-colors"></button>
+            <button type="button" data-pogi-ok class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs cursor-pointer transition-colors"></button>
+          </div>
         </div>
       </div>
     `;
+    overlay.querySelector('#pogiPromptTitle').textContent = String(opts.title || '');
+    overlay.querySelector('[data-pogi-message]').textContent = String(opts.message || '');
+    overlay.querySelector('button[data-pogi-cancel]:not([aria-label])').textContent = String(opts.cancelText || 'Batal');
+    overlay.querySelector('[data-pogi-ok]').textContent = String(opts.confirmText || 'Simpan');
     const input = overlay.querySelector('[data-pogi-input]');
-    if (input) input.value = opts.defaultValue || '';
+    if (input) {
+      input.value = opts.defaultValue || '';
+      if (opts.placeholder) input.placeholder = opts.placeholder;
+    }
     function cleanup(val) {
       document.removeEventListener('keydown', onKey);
       overlay.remove();
+      window.PogiDrawer?.syncBodyScrollLock();
       if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
       resolve(val);
     }
@@ -552,10 +592,13 @@ window.pogiPrompt = function (options) {
       if (e.key === 'Enter' && document.activeElement === input) cleanup(input.value);
     }
     overlay.addEventListener('click', (e) => { if (e.target === overlay) cleanup(null); });
-    overlay.querySelector('[data-pogi-cancel]')?.addEventListener('click', () => cleanup(null));
+    overlay.querySelectorAll('[data-pogi-cancel]').forEach((btn) => btn.addEventListener('click', () => cleanup(null)));
     overlay.querySelector('[data-pogi-ok]')?.addEventListener('click', () => cleanup(input ? input.value : ''));
     document.addEventListener('keydown', onKey);
     document.body.appendChild(overlay);
+    const card = overlay.querySelector('.pogi-modal-card');
+    window.PogiDrawer?.attachSwipe(card, { breakpoint: 640, onClose: () => cleanup(null) });
+    window.PogiDrawer?.syncBodyScrollLock();
     input?.focus();
     input?.select();
   });
@@ -1367,13 +1410,13 @@ window.addEventListener('load', hoistAllModalsToBody);
       const head = document.createElement('div');
       head.className = 'pogi-drawer-header px-4 pb-3 pt-1 flex items-center justify-between gap-2.5 shrink-0 sticky top-0 z-20';
       head.innerHTML = `
-        <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
           <div class="w-9 h-9 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
             <span class="material-symbols-outlined text-lg" aria-hidden="true">tune</span>
           </div>
-          <div class="min-w-0">
-            <div class="font-extrabold text-sm text-slate-900 leading-snug truncate"></div>
-            <div class="text-[11px] text-slate-500 truncate">Sesuaikan kriteria penyaringan data</div>
+          <div class="min-w-0 flex-1">
+            <div class="font-extrabold text-sm text-slate-900 leading-snug break-words"></div>
+            <div class="text-[11px] text-slate-500 leading-snug break-words">Sesuaikan kriteria penyaringan data</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileFilterDrawer()" aria-label="Tutup filter" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -1511,11 +1554,14 @@ window.addEventListener('load', hoistAllModalsToBody);
       dr.innerHTML = `
         <div class="pogi-drawer-header px-4 pb-3 pt-1 shrink-0 sticky top-0 z-20">
           <div class="flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
               <div class="w-9 h-9 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">list</span>
               </div>
-              <span id="pogiSelectOptionTitle" class="font-extrabold text-sm text-slate-900 truncate"></span>
+              <div class="min-w-0 flex-1">
+                <div id="pogiSelectOptionTitle" class="font-extrabold text-sm text-slate-900 leading-snug break-words"></div>
+                <div class="text-[11px] text-slate-500 leading-snug break-words">Pilih salah satu opsi</div>
+              </div>
             </div>
             <button type="button" id="pogiSelectOptionCloseBtn" aria-label="Tutup pilihan" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center border-none bg-transparent cursor-pointer shrink-0">
               <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
@@ -1524,6 +1570,9 @@ window.addEventListener('load', hoistAllModalsToBody);
           ${showSearch ? `<input type="text" id="pogiSelectOptionSearch" placeholder="Cari pilihan..." class="mt-2.5 w-full h-9 px-3 rounded-xl border border-slate-200 bg-white/90 text-xs font-semibold text-slate-800 outline-none focus:border-[#16b3ac]" />` : ''}
         </div>
         <div id="pogiSelectOptionList" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-1"></div>
+        <div class="pogi-drawer-action-bar shrink-0 sticky bottom-0 z-20">
+          <button type="button" id="pogiSelectOptionFooterCloseBtn" class="text-slate-700 font-bold text-xs cursor-pointer">Tutup</button>
+        </div>
       `;
       const titleSpan = dr.querySelector('#pogiSelectOptionTitle');
       if (titleSpan) titleSpan.textContent = labelText;
@@ -1563,7 +1612,8 @@ window.addEventListener('load', hoistAllModalsToBody);
       };
 
       renderList('');
-      dr.querySelector('#pogiSelectOptionCloseBtn').addEventListener('click', closeCustomSelectDrawer);
+      dr.querySelector('#pogiSelectOptionCloseBtn')?.addEventListener('click', closeCustomSelectDrawer);
+      dr.querySelector('#pogiSelectOptionFooterCloseBtn')?.addEventListener('click', closeCustomSelectDrawer);
       const searchEl = dr.querySelector('#pogiSelectOptionSearch');
       if (searchEl) {
         searchEl.placeholder = `Cari ${labelText}...`;
@@ -1657,12 +1707,29 @@ window.addEventListener('load', hoistAllModalsToBody);
   }
 
   let s2RafQueued = false;
-  window.pogiInitAllSelect2 = function (root) {
+  window.pogiInitAllSelect2 = function (root, opts = {}) {
     if (!window.jQuery || !$.fn.select2) return;
     patchSelectValueSetter();
+    const reinit = Boolean(opts && opts.reinit);
     const scope = root && root.querySelectorAll ? root : document;
     scope.querySelectorAll('select').forEach((sel) => {
+      if (sel.classList.contains('no-select2')) return;
+      if (reinit && (sel.classList.contains('select2-hidden-accessible') || window.jQuery(sel).data('select2'))) {
+        try { window.jQuery(sel).select2('destroy'); } catch (_) {}
+      }
       initSelect2Element(sel);
+    });
+  };
+
+  window.pogiSyncSelect2 = function (target) {
+    if (!window.jQuery || !$.fn.select2 || !target) return;
+    const $targets = typeof target === 'string' ? window.jQuery(target) : window.jQuery(target);
+    $targets.each(function () {
+      if (this.classList && this.classList.contains('select2-hidden-accessible')) {
+        window.jQuery(this).trigger('change.select2');
+      } else {
+        initSelect2Element(this);
+      }
     });
   };
 
@@ -1739,4 +1806,119 @@ window.addEventListener('load', hoistAllModalsToBody);
     window.pogiInitAllSelect2(document);
   });
 })();
+
+/**
+ * Shared Fullscreen Google Drive & Document Preview Helpers
+ * Dipakai seragam oleh /doctors, /doctor-detail, dan /portal/documents.
+ */
+window.pogiBuildEmbeddableDrivePreview = function pogiBuildEmbeddableDrivePreview(rawUrl) {
+  const urlStr = String(rawUrl || '').trim();
+  if (!urlStr) return { mode: 'empty', embedUrl: '' };
+
+  try {
+    const u = new URL(urlStr);
+    const host = u.hostname.toLowerCase();
+
+    // Google Drive File (/file/d/{id}/view, /file/u/0/d/{id}/view, /open?id={id}, /uc?id={id})
+    if (host === 'drive.google.com') {
+      const fileMatch = u.pathname.match(/\/file\/(?:u\/\d+\/)?d\/([^/?#]+)/i);
+      if (fileMatch && fileMatch[1]) {
+        return { mode: 'iframe', isGoogleDrive: true, embedUrl: `https://drive.google.com/file/d/${encodeURIComponent(fileMatch[1])}/preview` };
+      }
+      const folderMatch = u.pathname.match(/\/(?:drive\/(?:u\/\d+\/)?)?folders\/([^/?#]+)/i);
+      if (folderMatch && folderMatch[1]) {
+        return { mode: 'iframe', isGoogleDrive: true, embedUrl: `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderMatch[1])}#list` };
+      }
+      const qId = u.searchParams.get('id');
+      if (qId) {
+        return { mode: 'iframe', isGoogleDrive: true, embedUrl: `https://drive.google.com/file/d/${encodeURIComponent(qId)}/preview` };
+      }
+    }
+
+    // Google Docs / Sheets / Slides (/document|spreadsheets|presentation/d/{id}/...)
+    if (host === 'docs.google.com') {
+      const docMatch = u.pathname.match(/\/(document|spreadsheets|presentation)\/(?:u\/\d+\/)?d\/([^/?#]+)/i);
+      if (docMatch && docMatch[1] && docMatch[2]) {
+        return { mode: 'iframe', isGoogleDrive: true, embedUrl: `https://docs.google.com/${docMatch[1].toLowerCase()}/d/${encodeURIComponent(docMatch[2])}/preview` };
+      }
+    }
+
+    if (/\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(u.pathname)) {
+      return { mode: 'image', isGoogleDrive: false, embedUrl: urlStr };
+    }
+
+    if (u.protocol === 'https:' || u.protocol === 'http:') {
+      return { mode: 'iframe', isGoogleDrive: false, embedUrl: urlStr };
+    }
+  } catch (_) {}
+
+  return { mode: 'empty', embedUrl: '' };
+};
+
+window.pogiOpenFullscreenDocPreview = function pogiOpenFullscreenDocPreview(opts) {
+  const cfg = opts || {};
+  const modal = document.getElementById(cfg.modalId);
+  if (!modal) return;
+
+  const esc = typeof window.pogiEscapeHtml === 'function'
+    ? window.pogiEscapeHtml
+    : (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const filename = String(cfg.filename || 'Dokumen SKP');
+  const category = String(cfg.category || 'Pembelajaran');
+  const driveUrl = String(cfg.driveUrl || '').trim();
+  const skpNum = Number(cfg.skpValue || 0);
+  const frameId = String(cfg.embedFrameId || 'pogiPreviewEmbedFrame');
+
+  const titleEl = document.getElementById(cfg.titleId);
+  const badgeEl = document.getElementById(cfg.badgeId);
+  const driveBtn = document.getElementById(cfg.driveBtnId);
+  const sheetEl = document.getElementById(cfg.sheetId);
+
+  if (titleEl) titleEl.innerText = filename;
+  if (badgeEl) {
+    const formattedSkp = skpNum > 0
+      ? ` • +${Number.isInteger(skpNum) ? skpNum : skpNum.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} SKP`
+      : '';
+    badgeEl.innerText = `Ranah ${category}${formattedSkp}`;
+  }
+  if (driveBtn) {
+    const hasDrive = Boolean(driveUrl);
+    if (hasDrive) driveBtn.href = driveUrl;
+    driveBtn.classList.toggle('hidden', !hasDrive);
+    driveBtn.classList.toggle('inline-flex', hasDrive);
+  }
+
+  const preview = window.pogiBuildEmbeddableDrivePreview(driveUrl);
+  if (sheetEl) {
+    if (preview.mode === 'image' && preview.embedUrl) {
+      sheetEl.innerHTML = `
+        <div class="w-full h-full flex-1 min-h-0 bg-slate-950 p-2 flex items-center justify-center overflow-auto">
+          <img src="${esc(preview.embedUrl)}" alt="${esc(filename)}" class="max-w-full max-h-full object-contain" />
+        </div>
+      `;
+    } else if (preview.mode === 'iframe' && preview.embedUrl) {
+      sheetEl.innerHTML = `
+        <iframe id="${esc(frameId)}" src="${esc(preview.embedUrl)}" class="w-full h-full flex-1 min-h-0 border-0 bg-white" title="Pratinjau ${esc(filename)}" allow="autoplay" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      `;
+    } else {
+      sheetEl.innerHTML = `
+        <div class="w-full h-full flex-1 min-h-0 bg-slate-950 p-8 flex flex-col items-center justify-center text-center space-y-3 text-slate-200">
+          <span class="material-symbols-outlined text-4xl text-amber-400">link_off</span>
+          <div class="text-sm font-bold text-white">Tautan Berkas Tidak Tersedia atau Tidak Valid</div>
+          <p class="text-xs text-slate-400 max-w-md">Pastikan berkas memiliki URL Google Drive yang sah (edit pada Repositori Berkas Cloud untuk memperbarui tautan).</p>
+        </div>
+      `;
+    }
+  }
+  modal.classList.remove('hidden');
+};
+
+window.pogiCloseFullscreenDocPreview = function pogiCloseFullscreenDocPreview(modalId, embedFrameId) {
+  const frame = embedFrameId ? document.getElementById(embedFrameId) : null;
+  if (frame) frame.src = 'about:blank';
+  const modal = modalId ? document.getElementById(modalId) : null;
+  if (modal) modal.classList.add('hidden');
+};
+
 
