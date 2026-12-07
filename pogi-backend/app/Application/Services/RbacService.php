@@ -137,22 +137,26 @@ class RbacService
 
         $existingRoles = DB::table('rbac_roles')->pluck('code')->all();
         $missingRoles = array_filter($defaultRoles, fn($r) => !in_array($r['code'], $existingRoles, true));
+        $hasScopeColumn = Schema::hasColumn('rbac_roles', 'scope_type');
 
         foreach ($missingRoles as $r) {
-            DB::table('rbac_roles')->insertOrIgnore([
+            $roleRow = [
                 'id' => (string) Str::uuid(),
                 'code' => $r['code'],
                 'name' => $r['name'],
                 'description' => $r['description'],
                 'color' => $r['color'],
-                'scope_type' => $r['scope_type'] ?? 'NATIONAL',
                 'is_system' => $r['is_system'],
                 'is_locked_full' => $r['is_locked_full'],
                 'is_active' => $r['is_active'],
                 'sort_order' => $r['sort_order'],
                 'created_at' => $now,
                 'updated_at' => $now,
-            ]);
+            ];
+            if ($hasScopeColumn) {
+                $roleRow['scope_type'] = $r['scope_type'] ?? 'NATIONAL';
+            }
+            DB::table('rbac_roles')->insertOrIgnore($roleRow);
         }
 
         $existingPermMap = DB::table('rbac_permissions')->pluck('id', 'key')->all();
@@ -668,29 +672,33 @@ class RbacService
             throw new \InvalidArgumentException("Kode peran {$code} sudah terdaftar.");
         }
 
+        $hasScopeColumn = Schema::hasColumn('rbac_roles', 'scope_type');
         $copyFrom = !empty($data['copy_from_role']) ? $this->normalizeRoleCode($data['copy_from_role']) : null;
         $requestedScope = !empty($data['scope_type']) ? strtoupper(trim((string) $data['scope_type'])) : null;
         if ($requestedScope !== null && !in_array($requestedScope, ['NATIONAL', 'BRANCH', 'PIC', 'SELF'], true)) {
             throw new \InvalidArgumentException('Cakupan data peran (scope_type) tidak valid.');
         }
-        $inheritedScope = $copyFrom
+        $inheritedScope = ($copyFrom && $hasScopeColumn)
             ? ((string) (RbacRole::where('code', $copyFrom)->value('scope_type') ?: 'SELF'))
             : 'SELF';
         $scopeType = $requestedScope ?: $inheritedScope;
 
         $maxOrder = (int) RbacRole::max('sort_order');
-        $role = RbacRole::create([
+        $rolePayload = [
             'id' => (string) Str::uuid(),
             'code' => $code,
             'name' => trim((string) $data['name']),
             'description' => $data['description'] ?? null,
             'color' => $data['color'] ?? 'teal',
-            'scope_type' => $scopeType,
             'is_system' => false,
             'is_locked_full' => false,
             'is_active' => true,
             'sort_order' => $maxOrder + 10,
-        ]);
+        ];
+        if ($hasScopeColumn) {
+            $rolePayload['scope_type'] = $scopeType;
+        }
+        $role = RbacRole::create($rolePayload);
 
         $perms = RbacPermission::all();
         $sourcePerms = $copyFrom
@@ -738,7 +746,7 @@ class RbacService
         $role->name = trim((string) ($data['name'] ?? $role->name));
         $role->description = $data['description'] ?? $role->description;
         $role->color = $data['color'] ?? $role->color;
-        if (!$role->is_locked_full && !empty($data['scope_type'])) {
+        if (!$role->is_locked_full && !empty($data['scope_type']) && Schema::hasColumn('rbac_roles', 'scope_type')) {
             $nextScope = strtoupper(trim((string) $data['scope_type']));
             if (!in_array($nextScope, ['NATIONAL', 'BRANCH', 'PIC', 'SELF'], true)) {
                 throw new \InvalidArgumentException('Cakupan data peran (scope_type) tidak valid.');

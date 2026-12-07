@@ -16,12 +16,27 @@ class Prioritas2ScalabilityAndPerformanceTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_vercel_uses_database_cache_and_controllers_contain_no_runtime_ddl(): void
+    public function test_vercel_uses_failover_cache_and_controllers_contain_no_runtime_ddl(): void
     {
         $vercelPath = base_path('vercel.json');
         $this->assertFileExists($vercelPath);
         $vercel = json_decode((string) file_get_contents($vercelPath), true);
-        $this->assertSame('database', $vercel['env']['CACHE_STORE'] ?? null);
+        $this->assertSame('failover', $vercel['env']['CACHE_STORE'] ?? null);
+
+        // Pastikan POST /login tetap aman (bukan HTTP 500) meski store cache DB belum memiliki tabel cache
+        config(['cache.stores.broken_db' => ['driver' => 'database', 'table' => 'missing_cache_table_xyz']]);
+        config(['cache.stores.broken_failover' => ['driver' => 'failover', 'stores' => ['broken_db', 'array']]]);
+        config(['cache.default' => 'broken_failover']);
+        $this->post('/login', [
+            'email' => 'tidak.ada@pogi.or.id',
+            'password' => 'Salah123!',
+        ])->assertStatus(302);
+
+        config(['cache.default' => 'broken_db']);
+        $this->post('/login', [
+            'email' => 'tidak.ada@pogi.or.id',
+            'password' => 'Salah123!',
+        ])->assertStatus(302);
 
         $portalSrc = (string) file_get_contents(app_path('Http/Controllers/DoctorPortalController.php'));
         $doctorSrc = (string) file_get_contents(app_path('Http/Controllers/DoctorController.php'));

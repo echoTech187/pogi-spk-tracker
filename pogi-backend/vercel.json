@@ -50,6 +50,6 @@
     "LOG_CHANNEL": "stderr",
     "SESSION_DRIVER": "cookie",
     "SESSION_ENCRYPT": "true",
-    "CACHE_STORE": "database"
+    "CACHE_STORE": "failover"
   }
 }

@@ -769,7 +769,6 @@ class DoctorController extends Controller
             'npa_pogi' => $npaPogi,
             'full_name' => $request->input('name'),
             'specialization_title' => $specTitle,
-            'regulation_tier_code' => $tierCode,
             'nik_encrypted' => $rawNik !== '' ? NikCipher::encrypt($rawNik) : null,
             'nik_hash' => $rawNik !== '' ? NikCipher::hash($rawNik) : null,
             'str_number' => $request->input('str'),
@@ -792,6 +791,10 @@ class DoctorController extends Controller
             'created_at' => $now,
             'updated_at' => $now,
         ];
+
+        if (Schema::hasColumn('doctors', 'regulation_tier_code')) {
+            $insertData['regulation_tier_code'] = $tierCode;
+        }
 
         DB::table('doctors')->insert($insertData);
 

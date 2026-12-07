@@ -15,6 +15,42 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    private function safeTooManyAttempts(string $key, int $maxAttempts): bool
+    {
+        try {
+            return RateLimiter::tooManyAttempts($key, $maxAttempts);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private function safeAvailableIn(string $key): int
+    {
+        try {
+            return RateLimiter::availableIn($key);
+        } catch (\Throwable) {
+            return 60;
+        }
+    }
+
+    private function safeRateHit(string $key, int $decaySeconds = 60): void
+    {
+        try {
+            RateLimiter::hit($key, $decaySeconds);
+        } catch (\Throwable) {
+            // Abaikan jika backend cache belum tersedia (mis. lingkungan stateless sebelum migrasi cache)
+        }
+    }
+
+    private function safeRateClear(string $key): void
+    {
+        try {
+            RateLimiter::clear($key);
+        } catch (\Throwable) {
+            // Abaikan jika backend cache tidak tersedia
+        }
+    }
+
     /**
      * Resolve ID portofolio dokter dari tabel doctors untuk user berperan dokter.
      */
@@ -92,8 +128,8 @@ class AuthController extends Controller
 
         // Proteksi Brute-force (Rate Limiting: Maks 5 percobaan per menit)
         $throttleKey = Str::transliterate($email . '|' . $request->ip());
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
+        if ($this->safeTooManyAttempts($throttleKey, 5)) {
+            $seconds = $this->safeAvailableIn($throttleKey);
             return back()->withErrors([
                 'email' => 'Terlalu banyak percobaan masuk yang gagal. Silakan coba kembali dalam ' . $seconds . ' detik.',
             ])->withInput($request->only('email'));
@@ -103,7 +139,7 @@ class AuthController extends Controller
         $user = User::where('email', $email)->first();
 
         if (!$user) {
-            RateLimiter::hit($throttleKey, 60);
+            $this->safeRateHit($throttleKey, 60);
             return back()->withErrors([
                 'email' => 'ID Pengurus / Email tidak terdaftar dalam basis data resmi POGI.',
             ])->withInput($request->only('email'));
@@ -124,14 +160,14 @@ class AuthController extends Controller
 
         // 3. Verifikasi Password menggunakan Bcrypt standar Laravel
         if (!Hash::check($password, $user->getAuthPassword())) {
-            RateLimiter::hit($throttleKey, 60);
+            $this->safeRateHit($throttleKey, 60);
             return back()->withErrors([
                 'password' => 'Kata sandi yang Anda masukkan salah.',
             ])->withInput($request->only('email'));
         }
 
         // Login berhasil, bersihkan riwayat percobaan gagal
-        RateLimiter::clear($throttleKey);
+        $this->safeRateClear($throttleKey);
 
         // 4. Lakukan Login Session secara aman
         Auth::login($user, $request->boolean('remember'));
@@ -174,8 +210,8 @@ class AuthController extends Controller
 
         // Proteksi Brute-force (Rate Limiting: Maks 5 percobaan per menit)
         $throttleKey = Str::transliterate('doctor_login|' . $lowerIdentifier . '|' . $request->ip());
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
+        if ($this->safeTooManyAttempts($throttleKey, 5)) {
+            $seconds = $this->safeAvailableIn($throttleKey);
             return back()->withErrors([
                 'identifier' => 'Terlalu banyak percobaan masuk yang gagal. Silakan coba kembali dalam ' . $seconds . ' detik.',
             ])->withInput($request->only('identifier'));
@@ -226,7 +262,7 @@ class AuthController extends Controller
             ->first();
 
         if (!$doctor) {
-            RateLimiter::hit($throttleKey, 60);
+            $this->safeRateHit($throttleKey, 60);
             return back()->withErrors([
                 'identifier' => 'Data Dokter tidak ditemukan. Pastikan No. HP, Nomor STR, Email, atau Username LMS Anda terdaftar di POGI.',
             ])->withInput($request->only('identifier'));
@@ -273,7 +309,7 @@ class AuthController extends Controller
         }
 
         if (!$matchedByPortalHash && !$matchedByLmsPass) {
-            RateLimiter::hit($throttleKey, 60);
+            $this->safeRateHit($throttleKey, 60);
             return back()->withErrors([
                 'password' => 'Kata sandi yang Anda masukkan tidak sesuai dengan akun Portal / LMS Plataran Sehat Anda.',
             ])->withInput($request->only('identifier'));
@@ -317,7 +353,7 @@ class AuthController extends Controller
             ])->withInput($request->only('identifier'));
         }
 
-        RateLimiter::clear($throttleKey);
+        $this->safeRateClear($throttleKey);
 
         Auth::login($portalUser, $request->boolean('remember'));
         $request->session()->regenerate();

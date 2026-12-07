@@ -144,14 +144,17 @@ class SkpRegulationSetting extends Model
     {
         try {
             if (Schema::hasTable('skp_regulation_settings')) {
-                if (!empty($tierCode)) {
+                $hasTierCol = Schema::hasColumn('skp_regulation_settings', 'tier_code');
+                if ($hasTierCol && !empty($tierCode)) {
                     $normalizedTier = strtoupper(trim($tierCode));
                     $tiered = self::query()->where('tier_code', $normalizedTier)->first();
                     if ($tiered) {
                         return $tiered;
                     }
                 }
-                $settings = self::query()->where('tier_code', 'SP_OG')->first() ?? self::query()->first();
+                $settings = $hasTierCol
+                    ? (self::query()->where('tier_code', 'SP_OG')->first() ?? self::query()->first())
+                    : self::query()->first();
                 if ($settings) {
                     return $settings;
                 }

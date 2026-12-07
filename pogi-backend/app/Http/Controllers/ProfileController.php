@@ -193,7 +193,9 @@ class ProfileController extends Controller
 
         $changedAt = now();
         $user->password_hash = Hash::make($validated['new_password']);
-        $user->password_changed_at = $changedAt;
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'password_changed_at')) {
+            $user->password_changed_at = $changedAt;
+        }
         $user->save();
         if ($request->hasSession()) {
             $request->session()->put('auth_password_version', (int) $changedAt->timestamp);
