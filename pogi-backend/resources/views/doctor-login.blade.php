@@ -76,12 +76,12 @@
 
           <div>
             <label for="inputIdentifier" class="block text-xs font-bold text-white lg:text-slate-700 mb-1.5">
-              Nomor STR / Email / No. HP / Username LMS
+              Nomor STR
             </label>
             <div class="relative">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">badge</span>
               <input id="inputIdentifier" name="identifier" type="text" inputmode="text" autocomplete="username" maxlength="150" required autofocus
-                placeholder="Contoh: 32.1.1.100.1.24.123456 atau email@domain.com"
+                placeholder="Contoh: 3211100124123456"
                 value="{{ old('identifier') }}"
                 oninput="formatStrInput(this)"
                 class="w-full pl-10 pr-4 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-base sm:text-xs font-mono text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
