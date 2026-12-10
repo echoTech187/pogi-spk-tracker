@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class RunMonthlyCutoffCommand extends Command
@@ -56,8 +57,13 @@ class RunMonthlyCutoffCommand extends Command
                 ->sum('skp_entries.credit_amount');
 
             $snapshotId = (string) Str::uuid();
-            $reportFile = sprintf('monthly_report_pogi_%04d_%02d.pdf', $year, $month);
+            $reportFile = sprintf('reports/monthly/monthly_report_pogi_%04d_%02d.pdf', $year, $month);
             $cutoffTimestamp = Carbon::create($year, $month, 1, 0, 0, 0, 'Asia/Jakarta')->endOfMonth()->setTime(23, 59, 0);
+            $pdfBytes = $this->renderSnapshotPdf($year, $month, $cutoffTimestamp, $totalDoctors, $completeDoctors, $incompleteDoctors, $totalVerifiedSkp, $totalPendingSkp);
+            $disk = Storage::disk(config('filesystems.default'));
+            if (!$disk->put($reportFile, $pdfBytes)) {
+                throw new \RuntimeException('PDF cutoff tidak dapat disimpan; snapshot tidak dikunci.');
+            }
 
             DB::table('monthly_cutoff_snapshots')->insert([
                 'id' => $snapshotId,
@@ -69,9 +75,9 @@ class RunMonthlyCutoffCommand extends Command
                 'total_incomplete_doctors' => $incompleteDoctors,
                 'total_skp_verified' => $totalVerifiedSkp,
                 'total_skp_pending' => $totalPendingSkp,
-                'pdf_storage_key' => "pogi-medcred-vault/reports/{$reportFile}",
-                'pdf_sha256' => hash('sha256', "{$snapshotId}|{$year}|{$month}|{$totalDoctors}|{$completeDoctors}"),
-                'pdf_file_size_bytes' => 0,
+                'pdf_storage_key' => $reportFile,
+                'pdf_sha256' => hash('sha256', $pdfBytes),
+                'pdf_file_size_bytes' => strlen($pdfBytes),
                 'is_locked' => true,
                 'generated_by_user_id' => DB::table('users')->whereNull('deleted_at')->where('role', 'SUPER_ADMIN')->value('id'),
                 'created_at' => $now,
@@ -134,5 +140,66 @@ class RunMonthlyCutoffCommand extends Command
 
         $this->info("Monthly cutoff {$year}-{$month} selesai & terkunci ({$completeDoctors}/{$totalDoctors} dokter Complete).");
         return self::SUCCESS;
+    }
+
+    /** Create a small, valid one-page PDF containing the immutable cutoff totals. */
+    private function renderSnapshotPdf(
+        int $year,
+        int $month,
+        Carbon $cutoffTimestamp,
+        int $totalDoctors,
+        int $completeDoctors,
+        int $incompleteDoctors,
+        float $totalVerifiedSkp,
+        float $totalPendingSkp
+    ): string {
+        $lines = [
+            'POGI SKP TRACKER - MONTHLY CUTOFF REPORT',
+            sprintf('Period: %04d-%02d', $year, $month),
+            'Cutoff: ' . $cutoffTimestamp->format('Y-m-d H:i:s T'),
+            'Doctors monitored: ' . $totalDoctors,
+            'Complete: ' . $completeDoctors,
+            'Incomplete: ' . $incompleteDoctors,
+            'Verified SKP: ' . number_format($totalVerifiedSkp, 2, '.', ''),
+            'Pending SKP: ' . number_format($totalPendingSkp, 2, '.', ''),
+        ];
+
+        $content = "BT\n/F1 16 Tf\n50 780 Td\n(" . $this->pdfEscape(array_shift($lines)) . ") Tj\n/F1 11 Tf\n";
+        foreach ($lines as $line) {
+            $content .= "0 -24 Td\n(" . $this->pdfEscape($line) . ") Tj\n";
+        }
+        $content .= "ET\n";
+
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+            '<< /Length ' . strlen($content) . " >>\nstream\n" . $content . "endstream",
+        ];
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = [0];
+        foreach ($objects as $index => $object) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($index + 1) . " 0 obj\n" . $object . "\nendobj\n";
+        }
+        $xrefOffset = strlen($pdf);
+        $pdf .= "xref\n0 " . (count($objects) + 1) . "\n0000000000 65535 f \n";
+        foreach (array_slice($offsets, 1) as $offset) {
+            $pdf .= sprintf('%010d 00000 n ', $offset) . "\n";
+        }
+        $pdf .= 'trailer << /Size ' . (count($objects) + 1) . " /Root 1 0 R >>\nstartxref\n" . $xrefOffset . "\n%%EOF\n";
+
+        return $pdf;
+    }
+
+    private function pdfEscape(string $value): string
+    {
+        $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $value);
+        $safe = $ascii === false ? $value : $ascii;
+        $safe = preg_replace('/[^\\x20-\\x7E]/', '', $safe) ?? '';
+
+        return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $safe);
     }
 }

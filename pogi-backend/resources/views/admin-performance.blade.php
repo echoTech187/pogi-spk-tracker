@@ -1261,7 +1261,7 @@
     function exportKpiReport() {
       showToast('Mengunduh Laporan Rekap KPI & SLA Kinerja Admin (Q4 2026)...', 'success');
       setTimeout(() => {
-        showToast('File Rekap_KPI_Admin_Performance_POGI_2026.pdf berhasil diunduh!', 'info');
+        showToast('File Rekap_KPI_Kinerja_Admin_POGI_2026.pdf berhasil diunduh!', 'info');
       }, 1000);
     }
   </script>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2">
+  <meta name="csrf-token" content="epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM">
   <title>POGI SKP Tracker - Dashboard Pengurusan &amp; Pemantauan SIP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -666,7 +666,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">1 jam yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">2 hari yang lalu</div>
                 </div>
               </a>
                           </div>
@@ -1309,7 +1309,7 @@
 <script>
 const SIP_APPS = [];
 const PRIORITY_DOCS = [];
-const DOCTOR_OPTIONS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Budi Santoso, Sp.OG","npa_pogi":"#POGI-2026-3975","str_number":"00.00.000.0.00.000000","sip_number":"SIP-DEMO-000","sip_expiry_date":"2031-12-02","sip_expiry_label":"02 Dec 2031","days_left":1821,"sip_status":"AKTIF","skp_status":"INCOMPLETE","total_skp":1.5,"branch":"POGI Cabang Banten","province":"Banten","institution":"RS Bethsaida Serpong","primary_institution_id":"31e2617a-bf1b-484a-a602-bb11b77b7372","target_practice_sip_id":null,"slot_label":"SIP Utama","additional_sips":[]}];
+const DOCTOR_OPTIONS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Budi Santoso, Sp.OG","npa_pogi":"#POGI-2026-3975","str_number":"00.00.000.0.00.000000","sip_number":"SIP-DEMO-000","sip_expiry_date":"2031-12-02","sip_expiry_label":"02 Dec 2031","days_left":1818,"sip_status":"AKTIF","skp_status":"INCOMPLETE","total_skp":1.5,"branch":"POGI Cabang Banten","province":"Banten","institution":"RS Bethsaida Serpong","primary_institution_id":"31e2617a-bf1b-484a-a602-bb11b77b7372","target_practice_sip_id":null,"slot_label":"SIP Utama","additional_sips":[]}];
 const STAGE_META = {"PENGAJUAN":{"step":1,"label":"1. Pengajuan SIP","short":"Pengajuan","desc":"Permohonan baru \/ perpanjangan \/ mutasi diterima portal.","badge":"bg-slate-100 text-slate-700 border-slate-200"},"CEK_SKP_BERKAS":{"step":2,"label":"2. Cek Kecukupan SKP \u0026 Berkas","short":"Cek SKP \u0026 Berkas","desc":"Verifikasi 160 SKP (KMK 1111\/2026), STR aktif, \u0026 bukti fisik.","badge":"bg-amber-50 text-amber-800 border-amber-200"},"REKOMENDASI_POGI":{"step":3,"label":"3. Surat Rekomendasi POGI","short":"Rekomendasi POGI","desc":"Penerbitan surat rekomendasi resmi oleh POGI Cabang \/ Pusat.","badge":"bg-sky-50 text-sky-700 border-sky-200"},"PROSES_DINKES_PTSP":{"step":4,"label":"4. Proses Dinkes \/ PTSP","short":"Dinkes \/ PTSP","desc":"Pengajuan aktif di Dinas Kesehatan \/ Mal Pelayanan Publik.","badge":"bg-indigo-50 text-indigo-700 border-indigo-200"},"SIP_TERBIT":{"step":5,"label":"5. SIP Resmi Terbit","short":"SIP Terbit","desc":"Nomor \u0026 masa berlaku SIP baru tersinkron ke profil dokter.","badge":"bg-emerald-50 text-[#16b3ac] border-emerald-200"},"REVISI_DITOLAK":{"step":0,"label":"Perlu Revisi \/ Ditolak Dinkes","short":"Perlu Revisi","desc":"Berkas dikembalikan oleh POGI atau Dinkes\/PTSP untuk perbaikan.","badge":"bg-rose-50 text-rose-700 border-rose-200"},"DIBATALKAN":{"step":0,"label":"Permohonan Dibatalkan","short":"Dibatalkan","desc":"Permohonan pengurusan SIP dibatalkan dan ditutup.","badge":"bg-slate-100 text-slate-500 border-slate-200"}};
 const CAN_MANAGE_SIP = true;
 const CAN_CREATE_SIP = true;

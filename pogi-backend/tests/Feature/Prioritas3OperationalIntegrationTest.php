@@ -9,7 +9,9 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -114,6 +116,60 @@ class Prioritas3OperationalIntegrationTest extends TestCase
         });
     }
 
+    public function test_wa_blast_supports_doctor_ids_checklist_and_fails_closed_on_unknown_target(): void
+    {
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->firstOrFail();
+        $branch = DB::table('pogi_branches')->first();
+        $this->assertNotNull($branch);
+
+        $docA = $this->createTestDoctor([
+            'full_name' => 'Dr. Checklist Terpilih A',
+            'branch_id' => $branch->id,
+            'province_id' => $branch->province_id,
+            'whatsapp_number' => '081234500001',
+            'status' => 'INCOMPLETE',
+        ]);
+        $docB = $this->createTestDoctor([
+            'full_name' => 'Dr. Checklist Tidak Dipilih B',
+            'branch_id' => $branch->id,
+            'province_id' => $branch->province_id,
+            'whatsapp_number' => '081234500002',
+            'status' => 'INCOMPLETE',
+        ]);
+
+        // 1. Kirim dengan checklist spesifik (hanya docA yang dicentang)
+        $resFiltered = $this->actingAs($superAdmin)->postJson('/dashboard/send-follow-up', [
+            'target' => $branch->branch_code,
+            'doctor_ids' => [$docA->id],
+            'channels' => ['whatsapp'],
+            'message' => 'Pengingat spesifik untuk [Nama Dokter].',
+        ]);
+        $resFiltered->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('recipients_count', 1);
+
+        $campaignId = $resFiltered->json('campaign_id');
+        $this->assertDatabaseHas('wa_message_queue', [
+            'campaign_id' => $campaignId,
+            'doctor_id' => $docA->id,
+        ]);
+        $this->assertDatabaseMissing('wa_message_queue', [
+            'campaign_id' => $campaignId,
+            'doctor_id' => $docB->id,
+        ]);
+
+        // 2. Target wilayah tidak dikenal harus fail-closed (0 penerima, bukan broadcast nasional)
+        $resUnknown = $this->actingAs($superAdmin)->postJson('/dashboard/send-follow-up', [
+            'target' => 'Provinsi_Tidak_Dikenal_XYZ',
+            'channels' => ['whatsapp'],
+            'message' => 'Tes fail closed',
+        ]);
+        $resUnknown->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('recipients_count', 0)
+            ->assertJsonPath('wa_queued_count', 0);
+    }
+
     public function test_wa_reminder_command_skips_missing_phone_and_uses_kmk_capped_pace(): void
     {
         $branch = DB::table('pogi_branches')->first();
@@ -190,6 +246,52 @@ class Prioritas3OperationalIntegrationTest extends TestCase
         $this->assertNotNull($queuedRow);
         $this->assertSame('+6281234567890', $queuedRow->recipient_phone);
         $this->assertStringContainsString('22 SKP', (string) $queuedRow->message_body);
+    }
+
+    public function test_wa_reminder_is_idempotent_for_repeated_cron_execution(): void
+    {
+        $branch = DB::table('pogi_branches')->firstOrFail();
+        $doctor = $this->createTestDoctor([
+            'full_name' => 'Dr. Idempotent Reminder',
+            'branch_id' => $branch->id,
+            'province_id' => $branch->province_id,
+            'whatsapp_number' => '081234567890',
+            'status' => 'INCOMPLETE',
+        ]);
+        Carbon::setTestNow(Carbon::create(2030, 11, 15, 8, 0, 0, 'Asia/Jakarta'));
+
+        try {
+            $this->assertSame(0, Artisan::call('pogi:wa-reminder', ['--trigger' => 'H-7']));
+            $this->assertSame(0, Artisan::call('pogi:wa-reminder', ['--trigger' => 'H-7']));
+        } finally {
+            Carbon::setTestNow();
+        }
+
+        $campaignId = (string) \Ramsey\Uuid\Uuid::uuid5(\Ramsey\Uuid\Uuid::NAMESPACE_URL, 'pogi-wa-reminder:2030-11:H-7');
+        $this->assertSame(1, DB::table('wa_blast_campaigns')->where('id', $campaignId)->count());
+        $this->assertSame(1, DB::table('wa_message_queue')->where('campaign_id', $campaignId)->where('doctor_id', $doctor->id)->count());
+    }
+
+    public function test_wa_queue_does_not_process_messages_before_scheduled_at(): void
+    {
+        $branch = DB::table('pogi_branches')->firstOrFail();
+        $doctor = $this->createTestDoctor(['branch_id' => $branch->id, 'province_id' => $branch->province_id]);
+        $queueId = (string) Str::uuid();
+        DB::table('wa_message_queue')->insert([
+            'id' => $queueId,
+            'doctor_id' => $doctor->id,
+            'recipient_phone' => '081234567890',
+            'recipient_name' => $doctor->full_name,
+            'message_body' => 'Future scheduled test message',
+            'status' => 'QUEUED',
+            'retry_count' => 0,
+            'jitter_ms' => 1500,
+            'scheduled_at' => Carbon::now('Asia/Jakarta')->addHour(),
+            'created_at' => Carbon::now('Asia/Jakarta'),
+        ]);
+
+        $this->assertSame(0, Artisan::call('pogi:wa-process-queue', ['--limit' => 1]));
+        $this->assertDatabaseHas('wa_message_queue', ['id' => $queueId, 'status' => 'QUEUED']);
     }
 
     public function test_doctor_document_upload_and_update_enforce_strict_google_drive_domain(): void
@@ -288,5 +390,135 @@ class Prioritas3OperationalIntegrationTest extends TestCase
         $cronPaths = array_column($vercel['crons'] ?? [], 'path');
         $this->assertContains('/api/cron/wa-reminder', $cronPaths);
         $this->assertContains('/api/cron/monthly-cutoff', $cronPaths);
+    }
+
+    public function test_whatsapp_gateway_supports_both_generic_and_openwa_drivers(): void
+    {
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->firstOrFail();
+        $branch = DB::table('pogi_branches')->first();
+        $this->assertNotNull($branch);
+
+        $doctor = $this->createTestDoctor([
+            'full_name' => 'Dr. Uji Gateway OpenWA',
+            'branch_id' => $branch->id,
+            'province_id' => $branch->province_id,
+            'whatsapp_number' => '081234567890',
+            'status' => 'INCOMPLETE',
+        ]);
+
+        // 1. Driver OpenWA: kirim OTP via POST /api/sessions/{sessionId}/messages/send-text + X-API-Key + chatId @c.us
+        Http::fake([
+            'http://openwa.local:2785/*' => Http::response(['messageId' => 'msg-openwa-001'], 201),
+            'https://generic-wa.local/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        config([
+            'services.whatsapp.driver' => 'openwa',
+            'services.whatsapp.gateway_url' => 'http://openwa.local:2785',
+            'services.whatsapp.gateway_token' => 'openwa-secret-key',
+            'services.whatsapp.openwa_session_id' => 'pogi-otp',
+        ]);
+
+        $inviteRes = $this->actingAs($superAdmin)->postJson("/doctors/{$doctor->id}/consent-invite");
+        $inviteRes->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('otp_dispatched_via_gateway', true)
+            ->assertJsonPath('wa_dispatched_via_gateway', true)
+            ->assertJsonPath('wa_url', null);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'http://openwa.local:2785/api/sessions/pogi-otp/messages/send-text'
+                && $request->hasHeader('X-API-Key', 'openwa-secret-key')
+                && ($request['chatId'] ?? null) === '6281234567890@c.us'
+                && str_contains((string) ($request['text'] ?? ''), '/consent-akses/');
+        });
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'http://openwa.local:2785/api/sessions/pogi-otp/messages/send-text'
+                && $request->hasHeader('X-API-Key', 'openwa-secret-key')
+                && ($request['chatId'] ?? null) === '6281234567890@c.us'
+                && str_contains((string) ($request['text'] ?? ''), 'Kode OTP Rahasia');
+        });
+
+        // 2. Uji antrean ProcessWaQueueCommand memakai OpenWA driver -> status menjadi SENT
+        DB::table('wa_message_queue')
+            ->where('status', 'QUEUED')
+            ->update(['status' => 'SKIPPED_TEST']);
+
+        $campaignId = (string) Str::uuid();
+        DB::table('wa_blast_campaigns')->insert([
+            'id' => $campaignId,
+            'title' => 'Uji OpenWA Queue',
+            'trigger_type' => 'MANUAL',
+            'template_type' => 'REMINDER',
+            'message_template' => 'Test',
+            'total_recipients' => 1,
+            'successful_sends' => 0,
+            'failed_sends' => 0,
+            'created_by_user_id' => $superAdmin->id,
+            'created_at' => Carbon::now(),
+        ]);
+
+        $queueId = (string) Str::uuid();
+        DB::table('wa_message_queue')->insert([
+            'id' => $queueId,
+            'campaign_id' => $campaignId,
+            'doctor_id' => $doctor->id,
+            'recipient_phone' => '081234567890',
+            'recipient_name' => $doctor->full_name,
+            'message_body' => 'Pengingat SKP OpenWA uji coba.',
+            'status' => 'QUEUED',
+            'retry_count' => 0,
+            'jitter_ms' => 1500,
+            'scheduled_at' => Carbon::now(),
+            'created_at' => Carbon::now(),
+        ]);
+
+        $this->assertSame(0, Artisan::call('pogi:wa-process-queue', ['--limit' => 5]));
+        $this->assertDatabaseHas('wa_message_queue', [
+            'id' => $queueId,
+            'status' => 'SENT',
+        ]);
+        $this->assertDatabaseHas('wa_blast_campaigns', [
+            'id' => $campaignId,
+            'successful_sends' => 1,
+        ]);
+
+        // 3. Driver generic tetap kompatibel mundur (Authorization Bearer + to/message)
+        config([
+            'services.whatsapp.driver' => 'generic',
+            'services.whatsapp.gateway_url' => 'https://generic-wa.local/send',
+            'services.whatsapp.gateway_token' => 'generic-bearer-token',
+        ]);
+
+        $gateway = app(\App\Infrastructure\External\WhatsApp\WhatsAppGatewayService::class);
+        $genericResult = $gateway->sendText('081298765432', 'Halo Generic');
+        $this->assertTrue($genericResult['sent']);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://generic-wa.local/send'
+                && $request->hasHeader('Authorization', 'Bearer generic-bearer-token')
+                && ($request['to'] ?? null) === '+6281298765432'
+                && ($request['message'] ?? null) === 'Halo Generic';
+        });
+
+        // 4. OpenWA fallback resolusi nama sesi ("pogi-bot") -> UUID dari /api/sessions jika POST nama sesi ditolak HTTP 400
+        Http::fake([
+            'http://openwa-uuid.local:2785/api/sessions/pogi-bot/messages/send-text' => Http::response(['message' => 'Session is not active'], 400),
+            'http://openwa-uuid.local:2785/api/sessions' => Http::response([
+                ['id' => '58c165d8-cd94-4727-a211-e5add9d3dfd6', 'name' => 'pogi-bot', 'status' => 'ready'],
+            ], 200),
+            'http://openwa-uuid.local:2785/api/sessions/58c165d8-cd94-4727-a211-e5add9d3dfd6/messages/send-text' => Http::response(['messageId' => 'msg-uuid-ok'], 201),
+        ]);
+        config([
+            'services.whatsapp.driver' => 'openwa',
+            'services.whatsapp.gateway_url' => 'http://openwa-uuid.local:2785',
+            'services.whatsapp.gateway_token' => 'openwa-secret-key',
+            'services.whatsapp.openwa_session_id' => 'pogi-bot',
+        ]);
+
+        $uuidResult = $gateway->sendText('087875856918', 'Uji resolusi UUID OpenWA');
+        $this->assertTrue($uuidResult['sent']);
+        Http::assertSent(fn ($req) => $req->url() === 'http://openwa-uuid.local:2785/api/sessions/58c165d8-cd94-4727-a211-e5add9d3dfd6/messages/send-text');
     }
 }

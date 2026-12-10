@@ -21,8 +21,9 @@ class RunWaReminderCommand extends Command
         $reg = SkpRegulationSetting::getActiveSettings();
 
         $templateText = 'Yth. [Nama Dokter], pengingat ' . $trigger . ' cutoff bulanan POGI SKP Tracker: kekurangan target Tahun berjalan Anda saat ini [Kekurangan] SKP. Mohon unggah tautan Google Drive bukti kegiatan melalui portal anggota.';
-        $campaignId = (string) Str::uuid();
-        DB::table('wa_blast_campaigns')->insert([
+        // A deterministic campaign key makes repeat and overlapping cron invocations idempotent.
+        $campaignId = (string) \Ramsey\Uuid\Uuid::uuid5(\Ramsey\Uuid\Uuid::NAMESPACE_URL, 'pogi-wa-reminder:' . $now->format('Y-m') . ':' . $trigger);
+        $inserted = DB::table('wa_blast_campaigns')->insertOrIgnore([
             'id' => $campaignId,
             'title' => "Pengingat Otomatis {$trigger} Cutoff SKP (" . $now->format('M Y') . ')',
             'trigger_type' => $trigger,
@@ -35,6 +36,10 @@ class RunWaReminderCommand extends Command
             'created_by_user_id' => DB::table('users')->where('role', 'SUPER_ADMIN')->value('id'),
             'created_at' => $now,
         ]);
+        if ($inserted !== 1) {
+            $this->info("WA Reminder {$trigger} untuk {$now->format('Y-m')} sudah dijadwalkan; tidak ada duplikasi.");
+            return self::SUCCESS;
+        }
 
         $queuedCount = 0;
         $skippedNoPhone = 0;

@@ -66,6 +66,7 @@
   $isCabangUser = $authUser?->isAdminCabang() ?? false;
   $hidePicDropdown = ($authRole === 'ADMIN_POGI');
   $defaultDoctorsView = ($authRole === 'ADMIN_POGI') ? 'workspace' : 'table';
+  $waGatewayConfigured = trim((string) config('services.whatsapp.gateway_url', '')) !== '';
   $reg = $regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
 @endphp
 
@@ -736,13 +737,30 @@
         <div class="flex items-center justify-between gap-2">
           <label for="waBlastTargetSelect" class="font-extrabold text-slate-800 text-xs">1. Sasaran Penerima Pengingat</label>
           <span id="waBlastRecipientBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[#16b3ac] font-black text-[11px] shadow-2xs">
-            {{ $metrics['incomplete'] ?? 0 }} Anggota Belum Terpenuhi
+            0 Dokter Dipilih
           </span>
         </div>
-        <select id="waBlastTargetSelect" onchange="updateWaBlastRecipientCount()" class="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
+        <select id="waBlastTargetSelect" onchange="handleWaBlastTargetChange()" class="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
           <option value="all_incomplete" selected>Semua Anggota Belum Terpenuhi (Nasional)</option>
+          <option value="filtered_table">Mengikuti Filter Halaman Saat Ini</option>
           <option value="lowest_5">5 Cabang POGI dengan Kepatuhan Terendah</option>
         </select>
+
+        <!-- Checklist Pilih Dokter Spesifik -->
+        <div class="pt-2 border-t border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-bold text-slate-700">Pilih Dokter Penerima (<span id="waBlastChecklistSummary">0 / 0</span>)</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setAllWaBlastDoctors(true)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-[#0f766e] border border-emerald-200 text-[10px] font-bold transition cursor-pointer">Pilih Semua</button>
+              <button type="button" onclick="setAllWaBlastDoctors(false)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold transition cursor-pointer">Kosongkan</button>
+            </div>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+            <input id="waBlastDoctorSearch" type="text" oninput="renderWaBlastDoctorChecklist()" placeholder="Cari nama dokter / cabang di daftar ini..." aria-label="Cari nama dokter di daftar WA Massal" class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200/90 rounded-xl text-[11px] text-slate-800 focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15" />
+          </div>
+          <div id="waBlastDoctorChecklist" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
       </div>
 
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-2xs space-y-2.5">
@@ -1299,6 +1317,7 @@
     });
 
     const IS_OPERATIONAL_ADMIN = @json($isOperationalAdmin);
+    const WA_GATEWAY_CONFIGURED = @json($waGatewayConfigured);
     const CAN_APPROVE_PENDING = @json($canApprovePending);
     const CAN_SEND_CONSENT_INVITE = @json($canSendConsentInvite);
     const CAN_UPLOAD_WORKSPACE_DOC = @json($canUploadWorkspaceDoc);
@@ -2201,7 +2220,7 @@
                 <span>Buat Tautan &amp; OTP TTD WA</span>
               </button>` : ''}
             <button type="button" onclick="openDirectWhatsAppChat()" class="h-8 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
-              <span>Buka WhatsApp &rarr;</span>
+              <span>${(WA_GATEWAY_CONFIGURED && IS_OPERATIONAL_ADMIN) ? 'Kirim Pesan WA' : 'Buka WhatsApp &rarr;'}</span>
             </button>
           </div>
         `;
@@ -3208,14 +3227,19 @@
           if (fEl) fEl.innerText = 'Baru saja dijadwalkan';
           invalidateWorkspaceCache();
           loadWorkspaceLazyData(doc.id, true);
-          const waUrl = channel === 'wa' ? data.recipients?.[0]?.wa_url : null;
+          const recipient = data.recipients?.[0] || {};
+          const waUrl = (channel === 'wa' && !recipient.wa_sent_via_gateway && recipient.wa_url)
+            ? recipient.wa_url
+            : null;
           if (waUrl) {
             window.open(waUrl, '_blank', 'noopener,noreferrer');
           }
           if (typeof showToast === 'function') {
-            showToast(waUrl
-              ? `Pengingat untuk ${doc.name} dicatat & membuka WhatsApp Web/App.`
-              : `Pengingat untuk ${doc.name} telah dicatat.`, 'success');
+            showToast(recipient.wa_sent_via_gateway
+              ? `Pengingat WhatsApp untuk ${doc.name} berhasil dikirim via gateway!`
+              : (waUrl
+                  ? `Pengingat untuk ${doc.name} dicatat & membuka WhatsApp Web/App.`
+                  : (data.message || `Pengingat untuk ${doc.name} telah dicatat.`)), 'success');
           }
         } else {
           if (typeof showToast === 'function') showToast(data.message || 'Gagal menjadwalkan pengingat.', 'error');
@@ -3233,7 +3257,11 @@
       return digits;
     }
 
-    function openDirectWhatsAppChat() {
+    async function openDirectWhatsAppChat() {
+      if (WA_GATEWAY_CONFIGURED && IS_OPERATIONAL_ADMIN) {
+        await sendCustomDoctorFollowUp('wa');
+        return;
+      }
       const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId);
       const cleanPhone = doc && doc.phone && doc.phone !== '-' ? formatWhatsAppDigits(doc.phone) : '';
       if (!cleanPhone) {
@@ -3261,7 +3289,7 @@
       if (data.invite_url) {
         try { await navigator.clipboard?.writeText(data.invite_url); } catch (e) {}
       }
-      if (data.wa_url) {
+      if (!data.wa_dispatched_via_gateway && data.wa_url) {
         window.open(data.wa_url, '_blank', 'noopener,noreferrer');
       }
       return data;
@@ -3285,13 +3313,15 @@
         }
         const otpPill = document.getElementById('wsInviteOtpPill');
         const otpCodeEl = document.getElementById('wsInviteOtpCode');
-        if (otpPill && otpCodeEl && data.otp_code) {
-          otpCodeEl.innerText = data.otp_code;
+        if (otpPill && otpCodeEl && (data.otp_code || data.otp_dispatched_via_gateway)) {
+          otpCodeEl.innerText = data.otp_code || 'Terkirim via WA';
           otpPill.classList.remove('hidden');
         }
         if (typeof showToast === 'function') {
           if (data.wa_missing) {
             showToast(data.message || 'Tautan & OTP berhasil dibuat, namun No. WhatsApp dokter belum diisi.', 'warning');
+          } else if (data.wa_dispatched_via_gateway) {
+            showToast(data.message || 'Tautan khusus & Kode OTP berhasil dikirim otomatis via WhatsApp!', 'success');
           } else {
             showToast('Tautan khusus & Kode OTP TTD Kemenkes siap dikirim!', 'success');
           }
@@ -3470,11 +3500,18 @@
         const otpBox = document.getElementById('quickActionOtpResult');
         const otpCodeEl = document.getElementById('quickActionOtpCode');
         const linkEl = document.getElementById('quickActionInviteLink');
-        if (otpCodeEl) otpCodeEl.innerText = data.otp_code || '-';
+        if (otpCodeEl) otpCodeEl.innerText = data.otp_code || (data.otp_dispatched_via_gateway ? 'Terkirim via WA' : '-');
         if (linkEl && data.invite_url) linkEl.href = data.invite_url;
         if (otpBox) otpBox.classList.remove('hidden');
         positionDoctorQuickActionPopover();
-        if (typeof showToast === 'function') showToast('Tautan khusus & Kode OTP TTD Kemenkes berhasil dibuat!', 'success');
+        if (typeof showToast === 'function') {
+          showToast(
+            data.wa_dispatched_via_gateway
+              ? (data.message || 'Tautan khusus & Kode OTP berhasil dikirim otomatis via WhatsApp!')
+              : 'Tautan khusus & Kode OTP TTD Kemenkes berhasil dibuat!',
+            'success'
+          );
+        }
       } catch (err) {
         if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal membuat tautan TTD Kemenkes.'), 'error');
       } finally {
@@ -4513,14 +4550,17 @@
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          const waUrl = channel === 'wa' ? data.recipients?.[0]?.wa_url : null;
+          const recipient = data.recipients?.[0] || {};
+          const waUrl = (channel === 'wa' && !recipient.wa_sent_via_gateway) ? recipient.wa_url : null;
           if (waUrl) {
             window.open(waUrl, '_blank', 'noopener,noreferrer');
           }
           if (typeof showToast === 'function') {
-            showToast(waUrl
-              ? `Pengingat ${chLabel} untuk ${doc.name} dicatat & membuka WhatsApp Web/App.`
-              : `Follow-up ${chLabel} untuk ${doc.name} berhasil dicatat!`, 'success');
+            showToast(recipient.wa_sent_via_gateway
+              ? `Pengingat ${chLabel} untuk ${doc.name} berhasil dikirim via gateway!`
+              : (waUrl
+                  ? `Pengingat ${chLabel} untuk ${doc.name} dicatat & membuka WhatsApp Web/App.`
+                  : (data.message || `Follow-up ${chLabel} untuk ${doc.name} berhasil dicatat!`)), 'success');
           }
         } else {
           if (typeof showToast === 'function') showToast(data.message || `Gagal menjadwalkan pengingat ${chLabel}.`, 'error');
@@ -4691,9 +4731,50 @@
       });
     }
 
+    let waBlastSelectedIds = new Set();
+    let waBlastCandidateDocs = [];
+
+    function getWaBlastCandidateDoctors(targetVal) {
+      const allDocs = Array.isArray(LIVE_DATABASE_DOCTORS) ? LIVE_DATABASE_DOCTORS : [];
+      if (targetVal === 'filtered_table') {
+        return Array.isArray(currentFilteredDoctors) ? currentFilteredDoctors : allDocs;
+      }
+      const incompleteDocs = allDocs.filter(d => (d.status || '').toUpperCase() !== 'COMPLETE');
+      if (targetVal === 'all_incomplete') {
+        return incompleteDocs;
+      }
+      if (targetVal === 'lowest_5') {
+        const byBranch = {};
+        allDocs.forEach(d => {
+          const b = d.branch || d.province || '-';
+          if (!byBranch[b]) byBranch[b] = { total: 0, complete: 0 };
+          byBranch[b].total += 1;
+          if ((d.status || '').toUpperCase() === 'COMPLETE') byBranch[b].complete += 1;
+        });
+        const lowestBranches = new Set(
+          Object.entries(byBranch)
+            .sort((a, b) => (a[1].complete / Math.max(1, a[1].total)) - (b[1].complete / Math.max(1, b[1].total)))
+            .slice(0, 5)
+            .map(([b]) => b)
+        );
+        return incompleteDocs.filter(d => lowestBranches.has(d.branch || d.province || '-'));
+      }
+      const needle = String(targetVal || '').toLowerCase();
+      return incompleteDocs.filter(d => {
+        const prov = String(d.province || '').toLowerCase();
+        const branch = String(d.branch || '').toLowerCase();
+        return prov === needle || prov.includes(needle) || branch.includes(needle);
+      });
+    }
+
+    function hasActiveWaPhone(doc) {
+      const digits = formatWhatsAppDigits(doc?.phone && doc.phone !== '-' ? doc.phone : '');
+      return digits.length >= 9;
+    }
+
     function openWaBlastModal() {
       const sel = document.getElementById('waBlastTargetSelect');
-      if (sel && sel.options.length <= 2 && typeof LIVE_SERVER_PROVINCES !== 'undefined') {
+      if (sel && sel.options.length <= 3 && typeof LIVE_SERVER_PROVINCES !== 'undefined') {
         LIVE_SERVER_PROVINCES.forEach(p => {
           const pName = p.name || p;
           const opt = document.createElement('option');
@@ -4702,7 +4783,30 @@
           sel.appendChild(opt);
         });
       }
-      updateWaBlastRecipientCount();
+
+      if (sel) {
+        const searchVal = (document.getElementById('searchDoctorInput')?.value || '').trim();
+        const sipVal = document.getElementById('sipStatusFilter')?.value || 'ALL';
+        const statusVal = document.getElementById('statusFilter')?.value || 'ALL';
+        const picVal = document.getElementById('picFilter')?.value || 'ALL';
+        const instVal = document.getElementById('institutionFilter')?.value || 'ALL';
+        const provVal = document.getElementById('provinceFilter')?.value || 'ALL';
+        const hasExtraFilter = Boolean(searchVal || sipVal !== 'ALL' || statusVal !== 'ALL' || picVal !== 'ALL' || instVal !== 'ALL');
+
+        if (hasExtraFilter) {
+          sel.value = 'filtered_table';
+        } else if (provVal !== 'ALL') {
+          const matchedOpt = Array.from(sel.options).find(o => o.value.toLowerCase() === provVal.toLowerCase());
+          sel.value = matchedOpt ? matchedOpt.value : 'filtered_table';
+        } else {
+          sel.value = 'all_incomplete';
+        }
+      }
+
+      const searchEl = document.getElementById('waBlastDoctorSearch');
+      if (searchEl) searchEl.value = '';
+      handleWaBlastTargetChange();
+
       const modal = document.getElementById('waBlastModal');
       if (modal) modal.classList.remove('hidden');
     }
@@ -4712,20 +4816,82 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    function updateWaBlastRecipientCount() {
+    function handleWaBlastTargetChange() {
       const sel = document.getElementById('waBlastTargetSelect');
-      const badge = document.getElementById('waBlastRecipientBadge');
-      if (!sel || !badge) return;
-      const val = sel.value;
-      const allDocs = Array.isArray(LIVE_DATABASE_DOCTORS) ? LIVE_DATABASE_DOCTORS : [];
-      const incompleteDocs = allDocs.filter(d => (d.status || '').toUpperCase() !== 'COMPLETE');
-      if (val === 'all_incomplete') {
-        badge.innerText = incompleteDocs.length + ' Anggota Belum Terpenuhi';
-      } else if (val === 'lowest_5') {
-        badge.innerText = '5 Cabang Terendah';
+      if (!sel) return;
+      waBlastCandidateDocs = getWaBlastCandidateDoctors(sel.value);
+      waBlastSelectedIds = new Set(
+        waBlastCandidateDocs.filter(hasActiveWaPhone).map(d => String(d.id))
+      );
+      renderWaBlastDoctorChecklist();
+    }
+
+    function toggleWaBlastDoctor(docId, checked) {
+      const idStr = String(docId);
+      if (checked) waBlastSelectedIds.add(idStr);
+      else waBlastSelectedIds.delete(idStr);
+      updateWaBlastRecipientCount();
+    }
+
+    function setAllWaBlastDoctors(selectAll) {
+      if (selectAll) {
+        const q = (document.getElementById('waBlastDoctorSearch')?.value || '').trim().toLowerCase();
+        waBlastCandidateDocs.forEach(d => {
+          if (!hasActiveWaPhone(d)) return;
+          if (q && !`${d.name || ''} ${d.branch || ''} ${d.province || ''}`.toLowerCase().includes(q)) return;
+          waBlastSelectedIds.add(String(d.id));
+        });
       } else {
-        const count = incompleteDocs.filter(d => (d.province || '').toLowerCase().includes(val.toLowerCase())).length;
-        badge.innerText = count + ' Anggota Belum Terpenuhi';
+        waBlastSelectedIds.clear();
+      }
+      renderWaBlastDoctorChecklist();
+    }
+
+    function renderWaBlastDoctorChecklist() {
+      const container = document.getElementById('waBlastDoctorChecklist');
+      if (!container) return;
+      const q = (document.getElementById('waBlastDoctorSearch')?.value || '').trim().toLowerCase();
+      const visibleDocs = q
+        ? waBlastCandidateDocs.filter(d => `${d.name || ''} ${d.branch || ''} ${d.province || ''} ${d.phone || ''}`.toLowerCase().includes(q))
+        : waBlastCandidateDocs;
+
+      if (visibleDocs.length === 0) {
+        container.innerHTML = `<div class="p-3 rounded-xl bg-white border border-slate-200/80 text-center text-[11px] text-slate-500">Tidak ada dokter yang sesuai pada sasaran ini.</div>`;
+        updateWaBlastRecipientCount();
+        return;
+      }
+
+      container.innerHTML = visibleDocs.map(d => {
+        const idStr = String(d.id);
+        const hasPhone = hasActiveWaPhone(d);
+        const isChecked = hasPhone && waBlastSelectedIds.has(idStr);
+        const isComplete = String(d.status || '').toUpperCase() === 'COMPLETE';
+        return `
+          <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border ${isChecked ? 'border-[#16b3ac]/60 bg-emerald-50/30' : 'border-slate-200/80'} ${hasPhone ? 'cursor-pointer hover:border-[#16b3ac]/50' : 'opacity-65 cursor-not-allowed'} transition">
+            <span class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} ${hasPhone ? '' : 'disabled'} onchange="toggleWaBlastDoctor('${escapeHtml(idStr)}', this.checked)" class="w-4 h-4 rounded text-[#16b3ac] border-slate-300 focus:ring-[#16b3ac] shrink-0" />
+              <span class="min-w-0">
+                <span class="block font-bold text-slate-800 text-[11px] truncate">${escapeHtml(d.name || '-')}</span>
+                <span class="block text-[10px] text-slate-500 truncate">${escapeHtml(d.branch || d.province || '-')} &bull; ${hasPhone ? escapeHtml(d.phone) : 'Tanpa No. WA'}</span>
+              </span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${isComplete ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${isComplete ? 'Complete' : 'Incomplete'}</span>
+          </label>
+        `;
+      }).join('');
+      updateWaBlastRecipientCount();
+    }
+
+    function updateWaBlastRecipientCount() {
+      const badge = document.getElementById('waBlastRecipientBadge');
+      const summary = document.getElementById('waBlastChecklistSummary');
+      const selectedCount = waBlastSelectedIds.size;
+      const eligibleCount = waBlastCandidateDocs.filter(hasActiveWaPhone).length;
+      if (badge) {
+        badge.innerText = selectedCount + ' Dokter Dipilih';
+      }
+      if (summary) {
+        summary.innerText = `${selectedCount} / ${waBlastCandidateDocs.length} dokter (${eligibleCount} punya No. WA)`;
       }
     }
 
@@ -4734,6 +4900,11 @@
       const message = document.getElementById('waBlastMessageInput')?.value?.trim() || '';
       if (!message) {
         showToast('Template pesan tidak boleh kosong.', 'warning');
+        return;
+      }
+      const selectedDoctorIds = Array.from(waBlastSelectedIds);
+      if (selectedDoctorIds.length === 0) {
+        showToast('Pilih minimal 1 dokter yang memiliki nomor WhatsApp valid.', 'warning');
         return;
       }
       const channels = [];
@@ -4752,12 +4923,12 @@
             'Accept': 'application/json',
             'X-CSRF-TOKEN': '{{ csrf_token() }}'
           },
-          body: JSON.stringify({ target, channels, message })
+          body: JSON.stringify({ target, doctor_ids: selectedDoctorIds, channels, message })
         });
         const data = await res.json();
         if (res.ok && data.success) {
           closeWaBlastModal();
-          showToast(data.message || 'Kampanye WA Blast berhasil dimasukkan ke antrean!', 'success');
+          showToast(data.message || 'Kampanye WA Blast berhasil dikirim/dijadwalkan!', 'success');
         } else {
           showToast(data.message || 'Gagal mengirim kampanye WA Blast.', 'error');
         }

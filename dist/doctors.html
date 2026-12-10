@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2">
+  <meta name="csrf-token" content="epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM">
   <title>POGI SKP Tracker - Direktori Kecukupan SKP Anggota POGI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -700,7 +700,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">1 jam yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">2 hari yang lalu</div>
                 </div>
               </a>
                           </div>
@@ -795,7 +795,7 @@
       <div class="flex items-center gap-2.5 text-[11px] font-semibold text-slate-600 shrink-0 px-3 py-1 rounded-xl bg-slate-100/80 border border-slate-200/70">
         <span>Aksi Hari Ini: <strong id="myActionsTodayCount" class="font-mono text-slate-900 tabular-nums">0</strong></span>
         <span class="text-slate-300">&bull;</span>
-        <span>Bulan Ini: <strong id="myActionsMonthCount" class="font-mono text-slate-900 tabular-nums">3</strong></span>
+        <span>Bulan Ini: <strong id="myActionsMonthCount" class="font-mono text-slate-900 tabular-nums">4</strong></span>
       </div>
     </div>
 
@@ -1927,13 +1927,30 @@
         <div class="flex items-center justify-between gap-2">
           <label for="waBlastTargetSelect" class="font-extrabold text-slate-800 text-xs">1. Sasaran Penerima Pengingat</label>
           <span id="waBlastRecipientBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[#16b3ac] font-black text-[11px] shadow-2xs">
-            1 Anggota Belum Terpenuhi
+            0 Dokter Dipilih
           </span>
         </div>
-        <select id="waBlastTargetSelect" onchange="updateWaBlastRecipientCount()" class="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
+        <select id="waBlastTargetSelect" onchange="handleWaBlastTargetChange()" class="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 shadow-2xs transition hover:border-slate-300 focus:outline-none focus:border-[#16b3ac] focus:ring-3 focus:ring-[#16b3ac]/15">
           <option value="all_incomplete" selected>Semua Anggota Belum Terpenuhi (Nasional)</option>
+          <option value="filtered_table">Mengikuti Filter Halaman Saat Ini</option>
           <option value="lowest_5">5 Cabang POGI dengan Kepatuhan Terendah</option>
         </select>
+
+        <!-- Checklist Pilih Dokter Spesifik -->
+        <div class="pt-2 border-t border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-bold text-slate-700">Pilih Dokter Penerima (<span id="waBlastChecklistSummary">0 / 0</span>)</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setAllWaBlastDoctors(true)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-[#0f766e] border border-emerald-200 text-[10px] font-bold transition cursor-pointer">Pilih Semua</button>
+              <button type="button" onclick="setAllWaBlastDoctors(false)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold transition cursor-pointer">Kosongkan</button>
+            </div>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+            <input id="waBlastDoctorSearch" type="text" oninput="renderWaBlastDoctorChecklist()" placeholder="Cari nama dokter / cabang di daftar ini..." aria-label="Cari nama dokter di daftar WA Massal" class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200/90 rounded-xl text-[11px] text-slate-800 focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15" />
+          </div>
+          <div id="waBlastDoctorChecklist" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
       </div>
 
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-2xs space-y-2.5">
@@ -2383,7 +2400,7 @@
       return window.pogiRenderPagination({ ...opts, compact: true });
     }
 
-        const LIVE_DATABASE_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","pogiId":"#POGI-2026-3975","name":"dr. Budi Santoso, Sp.OG","specialization":"Sp.OG","initials":"BS","nik":"-","strNumber":"00.00.000.0.00.000000","sipNumber":"SIP-DEMO-000","sipExpiry":"02 Dec 2031","rawSipExpiry":"2031-12-02","sipStatus":"AKTIF","sipDaysLeft":1821,"email":"demo@pogi.or.id","phone":"+628000000000","hospital":"RS Bethsaida Serpong","institution":"RS Bethsaida Serpong","branch":"POGI Cabang Banten","branchId":"69b38169-01b4-4bbc-831e-e5084389e405","province":"Banten","provinceId":"36","assignedTo":"Vivi","assignedPicId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","status":"Incomplete","rawStatus":"INCOMPLETE","startDate":"01 Dec 2026","endDate":"30 Nov 2031","currentYear":1,"currentYearLabel":"Tahun ke-1","remainingMonths":12,"remainingMonthsLabel":"\u003C 12 Bulan","cyclePeriodLabel":"2026\u20132031","achievedCredits":1.5,"targetCredits":160,"progressPct":0.9,"q4Credits":1.5,"pendingCredits":0,"pelayananCredits":0,"pengabdianCredits":0,"pembelajaranCredits":1.5,"targetPelayananCredits":96,"targetPengabdianCredits":3.2,"targetPembelajaranCredits":32,"targetFlexibilityCredits":0,"lastActivity":"07 Dec 2026, 16.32","dashboardUpdatedAt":"07 Dec 2026 16:32","kemenkesUpdatedAt":"07 Dec 2026 16:32"}];
+        const LIVE_DATABASE_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","pogiId":"#POGI-2026-3975","name":"dr. Budi Santoso, Sp.OG","specialization":"Sp.OG","initials":"BS","nik":"-","strNumber":"00.00.000.0.00.000000","sipNumber":"SIP-DEMO-000","sipExpiry":"02 Dec 2031","rawSipExpiry":"2031-12-02","sipStatus":"AKTIF","sipDaysLeft":1818,"email":"demo@pogi.or.id","phone":"+628000000000","hospital":"RS Bethsaida Serpong","institution":"RS Bethsaida Serpong","branch":"POGI Cabang Banten","branchId":"69b38169-01b4-4bbc-831e-e5084389e405","province":"Banten","provinceId":"36","assignedTo":"Vivi","assignedPicId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","status":"Incomplete","rawStatus":"INCOMPLETE","startDate":"01 Dec 2026","endDate":"30 Nov 2031","currentYear":1,"currentYearLabel":"Tahun ke-1","remainingMonths":12,"remainingMonthsLabel":"\u003C 12 Bulan","cyclePeriodLabel":"2026\u20132031","achievedCredits":1.5,"targetCredits":160,"progressPct":0.9,"q4Credits":1.5,"pendingCredits":0,"pelayananCredits":0,"pengabdianCredits":0,"pembelajaranCredits":1.5,"targetPelayananCredits":96,"targetPengabdianCredits":3.2,"targetPembelajaranCredits":32,"targetFlexibilityCredits":0,"lastActivity":"07 Dec 2026, 16.32","dashboardUpdatedAt":"07 Dec 2026 16:32","kemenkesUpdatedAt":"07 Dec 2026 16:32"}];
     const POGI_SERVER_PAGINATION = {"enabled":false,"total":1,"loaded":1,"per_page":50,"api_url":"http:\/\/localhost:8000\/api\/doctors"};
     const LIVE_SERVER_PROVINCES = [{"id":"11","name":"Aceh","region_island":"Sumatera","latitude":"4.695135","longitude":"96.749399","created_at":"2026-11-30 10:10:42"},{"id":"51","name":"Bali","region_island":"Bali \u0026 Nusa Tenggara","latitude":"-8.409518","longitude":"115.188916","created_at":"2026-11-30 10:10:42"},{"id":"36","name":"Banten","region_island":"Jawa","latitude":"-6.405817","longitude":"106.064018","created_at":"2026-11-30 10:10:42"},{"id":"17","name":"Bengkulu","region_island":"Sumatera","latitude":"-3.577847","longitude":"102.346388","created_at":"2026-11-30 10:10:42"},{"id":"34","name":"DI Yogyakarta","region_island":"Jawa","latitude":"-7.795580","longitude":"110.369490","created_at":"2026-11-30 10:10:42"},{"id":"31","name":"DKI Jakarta","region_island":"Jawa","latitude":"-6.208763","longitude":"106.845599","created_at":"2026-11-30 10:10:42"},{"id":"75","name":"Gorontalo","region_island":"Sulawesi","latitude":"0.699937","longitude":"122.446724","created_at":"2026-11-30 10:10:42"},{"id":"15","name":"Jambi","region_island":"Sumatera","latitude":"-1.485183","longitude":"102.438058","created_at":"2026-11-30 10:10:42"},{"id":"32","name":"Jawa Barat","region_island":"Jawa","latitude":"-6.914744","longitude":"107.609810","created_at":"2026-11-30 10:10:42"},{"id":"33","name":"Jawa Tengah","region_island":"Jawa","latitude":"-7.150975","longitude":"110.140259","created_at":"2026-11-30 10:10:42"},{"id":"35","name":"Jawa Timur","region_island":"Jawa","latitude":"-7.536064","longitude":"112.238402","created_at":"2026-11-30 10:10:42"},{"id":"61","name":"Kalimantan Barat","region_island":"Kalimantan","latitude":"-0.278781","longitude":"111.475285","created_at":"2026-11-30 10:10:42"},{"id":"63","name":"Kalimantan Selatan","region_island":"Kalimantan","latitude":"-3.092642","longitude":"115.283759","created_at":"2026-11-30 10:10:42"},{"id":"62","name":"Kalimantan Tengah","region_island":"Kalimantan","latitude":"-1.681488","longitude":"113.382355","created_at":"2026-11-30 10:10:42"},{"id":"64","name":"Kalimantan Timur","region_island":"Kalimantan","latitude":"0.538659","longitude":"116.419389","created_at":"2026-11-30 10:10:42"},{"id":"65","name":"Kalimantan Utara","region_island":"Kalimantan","latitude":"3.073093","longitude":"116.041389","created_at":"2026-11-30 10:10:42"},{"id":"19","name":"Kepulauan Bangka Belitung","region_island":"Sumatera","latitude":"-2.741051","longitude":"106.440587","created_at":"2026-11-30 10:10:42"},{"id":"21","name":"Kepulauan Riau","region_island":"Sumatera","latitude":"3.945651","longitude":"108.142867","created_at":"2026-11-30 10:10:42"},{"id":"18","name":"Lampung","region_island":"Sumatera","latitude":"-4.558585","longitude":"105.406808","created_at":"2026-11-30 10:10:42"},{"id":"81","name":"Maluku","region_island":"Maluku \u0026 Papua","latitude":"-3.238462","longitude":"130.145273","created_at":"2026-11-30 10:10:42"},{"id":"82","name":"Maluku Utara","region_island":"Maluku \u0026 Papua","latitude":"1.570999","longitude":"127.808769","created_at":"2026-11-30 10:10:42"},{"id":"52","name":"Nusa Tenggara Barat","region_island":"Bali \u0026 Nusa Tenggara","latitude":"-8.652933","longitude":"117.361648","created_at":"2026-11-30 10:10:42"},{"id":"53","name":"Nusa Tenggara Timur","region_island":"Bali \u0026 Nusa Tenggara","latitude":"-8.657382","longitude":"121.079370","created_at":"2026-11-30 10:10:42"},{"id":"92","name":"Papua","region_island":"Maluku \u0026 Papua","latitude":"-4.269928","longitude":"138.080353","created_at":"2026-11-30 10:10:42"},{"id":"91","name":"Papua Barat","region_island":"Maluku \u0026 Papua","latitude":"-1.336115","longitude":"133.174716","created_at":"2026-11-30 10:10:42"},{"id":"96","name":"Papua Barat Daya","region_island":"Maluku \u0026 Papua","latitude":"-0.900000","longitude":"131.250000","created_at":"2026-11-30 10:10:42"},{"id":"95","name":"Papua Pegunungan","region_island":"Maluku \u0026 Papua","latitude":"-4.100000","longitude":"139.000000","created_at":"2026-11-30 10:10:42"},{"id":"93","name":"Papua Selatan","region_island":"Maluku \u0026 Papua","latitude":"-7.500000","longitude":"139.500000","created_at":"2026-11-30 10:10:42"},{"id":"94","name":"Papua Tengah","region_island":"Maluku \u0026 Papua","latitude":"-3.500000","longitude":"136.000000","created_at":"2026-11-30 10:10:42"},{"id":"14","name":"Riau","region_island":"Sumatera","latitude":"0.293347","longitude":"101.706825","created_at":"2026-11-30 10:10:42"},{"id":"76","name":"Sulawesi Barat","region_island":"Sulawesi","latitude":"-2.844137","longitude":"119.232078","created_at":"2026-11-30 10:10:42"},{"id":"73","name":"Sulawesi Selatan","region_island":"Sulawesi","latitude":"-3.668799","longitude":"119.974053","created_at":"2026-11-30 10:10:42"},{"id":"72","name":"Sulawesi Tengah","region_island":"Sulawesi","latitude":"-1.430025","longitude":"121.445618","created_at":"2026-11-30 10:10:42"},{"id":"74","name":"Sulawesi Tenggara","region_island":"Sulawesi","latitude":"-4.144910","longitude":"122.174605","created_at":"2026-11-30 10:10:42"},{"id":"71","name":"Sulawesi Utara","region_island":"Sulawesi","latitude":"0.624693","longitude":"123.975002","created_at":"2026-11-30 10:10:42"},{"id":"13","name":"Sumatera Barat","region_island":"Sumatera","latitude":"-0.739940","longitude":"100.800005","created_at":"2026-11-30 10:10:42"},{"id":"16","name":"Sumatera Selatan","region_island":"Sumatera","latitude":"-3.319437","longitude":"104.914710","created_at":"2026-11-30 10:10:42"},{"id":"12","name":"Sumatera Utara","region_island":"Sumatera","latitude":"2.115355","longitude":"99.545097","created_at":"2026-11-30 10:10:42"}];
     const LIVE_SERVER_INSTITUTIONS = [{"id":"7a3fce70-442b-467a-b84d-1e41e6b9f0a6","province_id":"32","branch_id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","code":"INST-b9f0a6","name":"Klinik Pratama Sehat Sentosa","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"Jawa Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Barat"},{"id":"c0cdb519-43fc-4211-bedc-00df9967569d","province_id":"33","branch_id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","code":"INST-67569d","name":"Puskesmas Banyumas","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"Jawa Tengah","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Tengah"},{"id":"ff54e2e3-0519-4791-8f61-f9c369f178ee","province_id":"31","branch_id":"b800841f-8173-44eb-a99e-3eea6b954ae1","code":"INST-f178ee","name":"Puskesmas Kecamatan Tebet","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"DKI Jakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DKI Jakarta"},{"id":"bce4f89f-5e27-408f-b59b-8b966679d6e5","province_id":"53","branch_id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","code":"INST-79d6e5","name":"Puskesmas Waingapu","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"Nusa Tenggara Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Nusa Tenggara Timur"},{"id":"3c162ef2-635c-4e36-9053-554a62df7ad6","province_id":"61","branch_id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","code":"INST-df7ad6","name":"RS Antonius Pontianak","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Kalimantan Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kalimantan Barat"},{"id":"6a7df80c-28aa-4f22-b017-6972195ba976","province_id":"21","branch_id":"e8c25f48-0134-493d-914a-eb29af710544","code":"INST-5ba976","name":"RS Awal Bros Batam","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Kepulauan Riau","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kepulauan Riau"},{"id":"f0463f50-5493-4ef8-a847-e6ded4ddfb0f","province_id":"73","branch_id":"e2c84d25-a770-4009-b80f-009617a598df","code":"INST-ddfb0f","name":"RS Awal Bros Makassar","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Sulawesi Selatan","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sulawesi Selatan"},{"id":"61605703-4969-4031-a5e6-83b27b0703f8","province_id":"14","branch_id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","code":"INST-0703f8","name":"RS Awal Bros Pekanbaru","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Riau","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Riau"},{"id":"31e2617a-bf1b-484a-a602-bb11b77b7372","province_id":"36","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","code":"INST-7b7372","name":"RS Bethsaida Serpong","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Banten","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Banten"},{"id":"79ff66fb-86e6-4331-9713-6d2c8f4cbfd0","province_id":"92","branch_id":"392b0e4c-193d-476c-8514-81f967b3ca51","code":"INST-4cbfd0","name":"RS Dian Harapan Jayapura","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Papua","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Papua"},{"id":"ca756c6b-220d-4e41-9982-15639b2d7587","province_id":"31","branch_id":"b800841f-8173-44eb-a99e-3eea6b954ae1","code":"INST-2d7587","name":"RS Fatmawati","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"DKI Jakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DKI Jakarta"},{"id":"c4ef27b4-88af-473f-b382-7e56c83901a8","province_id":"52","branch_id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","code":"INST-3901a8","name":"RS Harapan Keluarga","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Nusa Tenggara Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Nusa Tenggara Barat"},{"id":"bbf734da-3faf-4825-bbf9-5db164b50e98","province_id":"35","branch_id":"3002f685-d938-427d-a8df-1ffeb1962b04","code":"INST-b50e98","name":"RS Husada Utama","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"Jawa Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Timur"},{"id":"291e83b9-218c-4f8a-bb07-7cd82247391e","province_id":"11","branch_id":"3185af45-9695-43bd-8125-25734c9e98a8","code":"INST-47391e","name":"RS Ibu dan Anak Aceh","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Aceh","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Aceh"},{"id":"d6130462-5ee7-4ba7-974a-c5992043640b","province_id":"31","branch_id":"b800841f-8173-44eb-a99e-3eea6b954ae1","code":"INST-43640b","name":"RS Ibu dan Anak Harapan Kita","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"DKI Jakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DKI Jakarta"},{"id":"8e43cde4-4ae0-408b-a6df-5aaa628f1bd1","province_id":"18","branch_id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","code":"INST-8f1bd1","name":"RS Imanuel Bandar Lampung","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Lampung","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Lampung"},{"id":"fccf960b-8f10-4fbd-9304-ff7cb75ac921","province_id":"12","branch_id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","code":"INST-5ac921","name":"RS Murni Teguh Memorial","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Sumatera Utara","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sumatera Utara"},{"id":"02d1a9ba-6970-40f9-9f00-f65f35fef714","province_id":"34","branch_id":"3dc69eda-cc0d-498b-9cee-32aa12283891","code":"INST-fef714","name":"RS Panti Rapih","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"DI Yogyakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DI Yogyakarta"},{"id":"b6d81434-c857-47bf-a600-35b9bc214e54","province_id":"33","branch_id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","code":"INST-214e54","name":"RS Panti Wilasa","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Jawa Tengah","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Tengah"},{"id":"df51cf65-2f7c-4622-bf72-1e9b1e5a69e5","province_id":"34","branch_id":"3dc69eda-cc0d-498b-9cee-32aa12283891","code":"INST-5a69e5","name":"RS PKU Muhammadiyah","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"DI Yogyakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DI Yogyakarta"},{"id":"79453a37-6b54-403a-846d-f063cbba8e72","province_id":"34","branch_id":"3dc69eda-cc0d-498b-9cee-32aa12283891","code":"INST-ba8e72","name":"RS PKU Muhammadiyah Yogyakarta","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"DI Yogyakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DI Yogyakarta"},{"id":"c1420f5d-6e39-4fbd-8270-411518f58d0b","province_id":"31","branch_id":"b800841f-8173-44eb-a99e-3eea6b954ae1","code":"INST-f58d0b","name":"RS Pondok Indah","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"DKI Jakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DKI Jakarta"},{"id":"6808ef6a-834c-4a00-ae8f-cca4fcfb8da1","province_id":"35","branch_id":"3002f685-d938-427d-a8df-1ffeb1962b04","code":"INST-fb8da1","name":"RS Premier Surabaya","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Jawa Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Timur"},{"id":"a1051561-afee-495f-bd75-3dc97a5b45aa","province_id":"32","branch_id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","code":"INST-5b45aa","name":"RS Santosa Bandung","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Jawa Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Barat"},{"id":"b2f2dab8-ca5d-4977-9736-b4c54f669834","province_id":"63","branch_id":"9d15f886-14fb-4794-be2c-ef426857f3da","code":"INST-669834","name":"RS Sari Mulia Banjarmasin","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Kalimantan Selatan","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kalimantan Selatan"},{"id":"ec57653e-3dbf-4a22-9a76-f5534b49a6f2","province_id":"15","branch_id":"22919d7f-ed31-48c1-a8be-c237b262c426","code":"INST-49a6f2","name":"RS Siloam Jambi","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Jambi","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jambi"},{"id":"86dca2aa-596f-42b4-9c90-db78f4f1082f","province_id":"53","branch_id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","code":"INST-f1082f","name":"RS Siloam Kupang","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Nusa Tenggara Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Nusa Tenggara Timur"},{"id":"b2b4aa2b-159f-4758-aacb-61f2b951d327","province_id":"36","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","code":"INST-51d327","name":"RS Siloam Lippo Village","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"Banten","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Banten"},{"id":"49ef23d8-256c-4184-b6bb-e752257e8433","province_id":"71","branch_id":"1286c853-da80-453d-9b9d-aeb17e27c515","code":"INST-7e8433","name":"RS Siloam Manado","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Sulawesi Utara","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sulawesi Utara"},{"id":"7a783342-66ca-481d-b043-02a4d805b4ec","province_id":"31","branch_id":"b800841f-8173-44eb-a99e-3eea6b954ae1","code":"INST-05b4ec","name":"RS Siloam Semanggi","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"DKI Jakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DKI Jakarta"},{"id":"e978e254-0bfa-46c4-8d58-fe338f6295f0","province_id":"16","branch_id":"d880e6c1-0966-453c-8f66-a5524ac97a53","code":"INST-6295f0","name":"RS Siti Khadijah Palembang","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Sumatera Selatan","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sumatera Selatan"},{"id":"bb26e4e2-b532-4fda-b089-3223c9154350","province_id":"73","branch_id":"e2c84d25-a770-4009-b80f-009617a598df","code":"INST-154350","name":"RS Stella Maris Makassar","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"Sulawesi Selatan","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sulawesi Selatan"},{"id":"e983f26c-ebb1-4be5-a9d3-ccdb552e57a4","province_id":"51","branch_id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","code":"INST-2e57a4","name":"RS Surya Husadha Denpasar","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Bali","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Bali"},{"id":"9e5652e2-630f-4a82-bb3d-1731c6fc9c17","province_id":"35","branch_id":"3002f685-d938-427d-a8df-1ffeb1962b04","code":"INST-fc9c17","name":"RS Universitas Airlangga","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Jawa Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Timur"},{"id":"f022723b-85d4-47ca-a216-d828981a373a","province_id":"13","branch_id":"4a8db153-6dc2-4478-aad0-351b31d226e4","code":"INST-1a373a","name":"RS Yos Sudarso Padang","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Sumatera Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sumatera Barat"},{"id":"9fae2a65-1259-4efe-92a2-d5b00a5dec3c","province_id":"73","branch_id":"e2c84d25-a770-4009-b80f-009617a598df","code":"INST-5dec3c","name":"RSIA Pertiwi Makassar","institution_type":"RS Swasta","hospital_class":"A","address":"-","city":"Sulawesi Selatan","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sulawesi Selatan"},{"id":"b297ceda-80fc-49e5-bf16-a9dbd7c09488","province_id":"64","branch_id":"7c6a767e-0b29-47f5-ac14-251145f44514","code":"INST-c09488","name":"RSUD Abdul Wahab Sjahranie","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"Kalimantan Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kalimantan Timur"},{"id":"066ddbdd-ccda-4297-8dd1-1b3626975345","province_id":"64","branch_id":"7c6a767e-0b29-47f5-ac14-251145f44514","code":"INST-975345","name":"RSUD Abdul Wahab Sjahranie Samarinda","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Kalimantan Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kalimantan Timur"},{"id":"d2946854-0212-41ba-87c9-56620bc413fe","province_id":"32","branch_id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","code":"INST-c413fe","name":"RSUD Al-Ihsan","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Jawa Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Barat"},{"id":"0728b098-c8c8-45a5-a649-69427ac31f80","province_id":"14","branch_id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","code":"INST-c31f80","name":"RSUD Arifin Achmad Pekanbaru","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Riau","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Riau"},{"id":"995ff0d2-5332-4d86-8518-0ba6ba288b41","province_id":"74","branch_id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","code":"INST-288b41","name":"RSUD Bahteramas Kendari","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Sulawesi Tenggara","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sulawesi Tenggara"},{"id":"8b3330bd-baa1-41dd-88c4-5a247e5e7353","province_id":"51","branch_id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","code":"INST-5e7353","name":"RSUD Bali Mandara","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Bali","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Bali"},{"id":"a56bef9e-f053-4089-b587-e95874482e25","province_id":"36","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","code":"INST-482e25","name":"RSUD Banten","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Banten","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Banten"},{"id":"b3d6d3db-397c-46a6-bc03-4b3b17eafc7d","province_id":"33","branch_id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","code":"INST-eafc7d","name":"RSUD Banyumas","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Jawa Tengah","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Tengah"},{"id":"f0821c3b-997d-4db3-ba3a-09f43988e06f","province_id":"19","branch_id":"b7ce2997-c743-47d0-a9da-87783a948e19","code":"INST-88e06f","name":"RSUD Dr. (H.C.) Ir. Soekarno Bangka","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Kepulauan Bangka Belitung","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kepulauan Bangka Belitung"},{"id":"601830c0-3291-40a7-8790-d8be4cec6e07","province_id":"62","branch_id":"c53cc695-7b72-42cf-a06c-b04937c34af8","code":"INST-ec6e07","name":"RSUD dr. Doris Sylvanus Palangka Raya","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Kalimantan Tengah","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kalimantan Tengah"},{"id":"539586dc-c41f-4fb5-8582-0ff98d3148ee","province_id":"18","branch_id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","code":"INST-3148ee","name":"RSUD Dr. H. Abdul Moeloek Bandar Lampung","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Lampung","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Lampung"},{"id":"977e1c35-738e-4cf1-93aa-2f5f36a51015","province_id":"82","branch_id":"263205a2-1242-487f-8bb5-e61b8891f3ce","code":"INST-a51015","name":"RSUD Dr. H. Chasan Boesoirie Ternate","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Maluku Utara","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Maluku Utara"},{"id":"df0b6423-daf9-43cc-9f27-dd7809d6682e","province_id":"65","branch_id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","code":"INST-d6682e","name":"RSUD Dr. H. Soemarno Sosroatmodjo Bulungan","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Kalimantan Utara","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kalimantan Utara"},{"id":"8ed310a0-10fa-40de-b516-968939fa5912","province_id":"81","branch_id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","code":"INST-fa5912","name":"RSUD Dr. M. Haulussy Ambon","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Maluku","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Maluku"},{"id":"157818e1-29e8-4e4e-ad9d-6aaac01851a9","province_id":"33","branch_id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","code":"INST-1851a9","name":"RSUD Dr. Moewardi Solo","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Jawa Tengah","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Tengah"},{"id":"901d0228-46df-4ed6-9553-bc0ee0fd4c2b","province_id":"12","branch_id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","code":"INST-fd4c2b","name":"RSUD Dr. Pirngadi","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Sumatera Utara","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sumatera Utara"},{"id":"3874691f-c646-47d6-994e-00b17f35c925","province_id":"61","branch_id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","code":"INST-35c925","name":"RSUD Dr. Soedarso Pontianak","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Kalimantan Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kalimantan Barat"},{"id":"a1a3ba91-2250-4313-afaf-a6d51936f2c3","province_id":"35","branch_id":"3002f685-d938-427d-a8df-1ffeb1962b04","code":"INST-36f2c3","name":"RSUD Dr. Soetomo","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"Jawa Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Timur"},{"id":"dbe1d041-661d-4932-a8d6-6cc1a63008cc","province_id":"35","branch_id":"3002f685-d938-427d-a8df-1ffeb1962b04","code":"INST-3008cc","name":"RSUD Dr. Soetomo Surabaya","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Jawa Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Timur"},{"id":"c2eb3dea-8372-4254-bfd1-302476e09696","province_id":"11","branch_id":"3185af45-9695-43bd-8125-25734c9e98a8","code":"INST-e09696","name":"RSUD Dr. Zainoel Abidin Banda Aceh","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Aceh","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Aceh"},{"id":"3b28a6fc-4806-4fde-892e-055fd3ad4e66","province_id":"21","branch_id":"e8c25f48-0134-493d-914a-eb29af710544","code":"INST-ad4e66","name":"RSUD Embung Fatimah Batam","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Kepulauan Riau","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kepulauan Riau"},{"id":"bddcba45-4583-4cd0-8cdd-4ce565dfc531","province_id":"92","branch_id":"392b0e4c-193d-476c-8514-81f967b3ca51","code":"INST-dfc531","name":"RSUD Jayapura","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Papua","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Papua"},{"id":"a18a62b2-f052-4a3c-89e5-a8da69cbbf53","province_id":"36","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","code":"INST-cbbf53","name":"RSUD Kabupaten Tangerang","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Banten","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Banten"},{"id":"684794b4-c331-4e3d-aa4a-53832677d654","province_id":"64","branch_id":"7c6a767e-0b29-47f5-ac14-251145f44514","code":"INST-77d654","name":"RSUD Kanujoso Djatiwibowo Balikpapan","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Kalimantan Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kalimantan Timur"},{"id":"5f4ca142-3872-438a-95fd-68215cd56190","province_id":"32","branch_id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","code":"INST-d56190","name":"RSUD Kota Bogor","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Jawa Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Barat"},{"id":"3021a69b-55e9-47af-ae37-b27492a93107","province_id":"73","branch_id":"e2c84d25-a770-4009-b80f-009617a598df","code":"INST-a93107","name":"RSUD Labuang Baji","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Sulawesi Selatan","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sulawesi Selatan"},{"id":"2c0cd9ca-5ddc-42fe-a97f-c2c9579237bf","province_id":"17","branch_id":"6d1b7399-8978-4616-a120-38d48b154c76","code":"INST-9237bf","name":"RSUD M. Yunus Bengkulu","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Bengkulu","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Bengkulu"},{"id":"a9b4d16e-d97d-4939-80e4-c9932e155e65","province_id":"91","branch_id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","code":"INST-155e65","name":"RSUD Manokwari","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Papua Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Papua Barat"},{"id":"4cb4829f-6a9e-4987-989a-4a6edb72af90","province_id":"93","branch_id":"b00242f8-a3f6-4552-80ea-369b6169a66d","code":"INST-72af90","name":"RSUD Merauke","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Papua Selatan","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Papua Selatan"},{"id":"26dac8d8-6859-48fa-99d0-a4ef275b3e3b","province_id":"94","branch_id":"f61bf33e-6f17-4172-809f-79004ba78272","code":"INST-5b3e3b","name":"RSUD Nabire","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Papua Tengah","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Papua Tengah"},{"id":"97f05a62-3023-4c4b-9f61-db1d03ece4ae","province_id":"75","branch_id":"792b3a9d-fc49-4c1d-986c-2985614595ed","code":"INST-ece4ae","name":"RSUD Prof. Dr. H. Aloei Saboe Gorontalo","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Gorontalo","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Gorontalo"},{"id":"41be7949-38e3-4ea5-8c96-d163b39d5044","province_id":"53","branch_id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","code":"INST-9d5044","name":"RSUD Prof. Dr. W. Z. Johannes Kupang","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Nusa Tenggara Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Nusa Tenggara Timur"},{"id":"07f69fcc-182b-4e34-acf3-ff05b5b4f1e3","province_id":"52","branch_id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","code":"INST-b4f1e3","name":"RSUD Provinsi NTB Mataram","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Nusa Tenggara Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Nusa Tenggara Barat"},{"id":"0f96331d-7ded-4539-883f-99684b683ca7","province_id":"15","branch_id":"22919d7f-ed31-48c1-a8be-c237b262c426","code":"INST-683ca7","name":"RSUD Raden Mattaher Jambi","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Jambi","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jambi"},{"id":"1d7ba765-cd16-44e6-80fe-a7e6f35457a5","province_id":"76","branch_id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","code":"INST-5457a5","name":"RSUD Regional Sulawesi Barat Mamuju","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Sulawesi Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sulawesi Barat"},{"id":"a05a6375-009b-455a-aa23-1f3f6a0063bd","province_id":"35","branch_id":"3002f685-d938-427d-a8df-1ffeb1962b04","code":"INST-0063bd","name":"RSUD Saiful Anwar Malang","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Jawa Timur","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Timur"},{"id":"13a82dab-85d1-442d-bb48-d9b8722c9443","province_id":"96","branch_id":"5a285f2e-b2de-42de-be6a-3af871ba747c","code":"INST-2c9443","name":"RSUD Sele Be Solu Sorong","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Papua Barat Daya","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Papua Barat Daya"},{"id":"138b9704-54c4-4457-b596-2163df872b57","province_id":"31","branch_id":"b800841f-8173-44eb-a99e-3eea6b954ae1","code":"INST-872b57","name":"RSUD Tarakan","institution_type":"RSUD","hospital_class":"A","address":"-","city":"DKI Jakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DKI Jakarta"},{"id":"0cb8c423-a7af-4a12-a41a-24784061772e","province_id":"63","branch_id":"9d15f886-14fb-4794-be2c-ef426857f3da","code":"INST-61772e","name":"RSUD Ulin Banjarmasin","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Kalimantan Selatan","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Kalimantan Selatan"},{"id":"c3bdf7c0-c06b-4f84-9672-d670291e6d99","province_id":"72","branch_id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","code":"INST-1e6d99","name":"RSUD Undata Palu","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Sulawesi Tengah","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sulawesi Tengah"},{"id":"4b833110-0812-4162-8548-ff66f2625403","province_id":"95","branch_id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","code":"INST-625403","name":"RSUD Wamena","institution_type":"RSUD","hospital_class":"A","address":"-","city":"Papua Pegunungan","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Papua Pegunungan"},{"id":"7a4771ca-8003-41c2-9fe7-8d64c9b7bade","province_id":"31","branch_id":"b800841f-8173-44eb-a99e-3eea6b954ae1","code":"INST-b7bade","name":"RSUP Dr. Cipto Mangunkusumo","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"DKI Jakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DKI Jakarta"},{"id":"d451f0a5-0ad7-465a-b2bc-cb522604d90d","province_id":"32","branch_id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","code":"INST-04d90d","name":"RSUP Dr. Hasan Sadikin","institution_type":"RSUD \/ Rumah Sakit","hospital_class":"A","address":"-","city":"Jawa Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Barat"},{"id":"033fb33d-dc52-4c06-ba3c-ded627e206a2","province_id":"32","branch_id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","code":"INST-e206a2","name":"RSUP Dr. Hasan Sadikin Bandung","institution_type":"RSUP","hospital_class":"A","address":"-","city":"Jawa Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Barat"},{"id":"9457f6f0-7224-45c8-937d-09414dd8edc2","province_id":"33","branch_id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","code":"INST-d8edc2","name":"RSUP Dr. Kariadi Semarang","institution_type":"RSUP","hospital_class":"A","address":"-","city":"Jawa Tengah","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Jawa Tengah"},{"id":"64003399-45c6-4d80-b750-82dab0631fd2","province_id":"13","branch_id":"4a8db153-6dc2-4478-aad0-351b31d226e4","code":"INST-631fd2","name":"RSUP Dr. M. Djamil Padang","institution_type":"RSUP","hospital_class":"A","address":"-","city":"Sumatera Barat","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sumatera Barat"},{"id":"c59cdaf1-65a9-4aa0-a947-09348fb26856","province_id":"16","branch_id":"d880e6c1-0966-453c-8f66-a5524ac97a53","code":"INST-b26856","name":"RSUP Dr. Mohammad Hoesin Palembang","institution_type":"RSUP","hospital_class":"A","address":"-","city":"Sumatera Selatan","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sumatera Selatan"},{"id":"5c218926-6a4f-481e-86b9-12281de973d4","province_id":"34","branch_id":"3dc69eda-cc0d-498b-9cee-32aa12283891","code":"INST-e973d4","name":"RSUP Dr. Sardjito Yogyakarta","institution_type":"RSUP","hospital_class":"A","address":"-","city":"DI Yogyakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DI Yogyakarta"},{"id":"39c89ab2-44ec-4e34-a0f5-e7f919de8f49","province_id":"73","branch_id":"e2c84d25-a770-4009-b80f-009617a598df","code":"INST-de8f49","name":"RSUP Dr. Wahidin Sudirohusodo","institution_type":"RSUP","hospital_class":"A","address":"-","city":"Sulawesi Selatan","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sulawesi Selatan"},{"id":"a4f3a287-973a-4698-bcf0-2be724ab27a8","province_id":"31","branch_id":"b800841f-8173-44eb-a99e-3eea6b954ae1","code":"INST-ab27a8","name":"RSUP Fatmawati","institution_type":"RSUP","hospital_class":"A","address":"-","city":"DKI Jakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DKI Jakarta"},{"id":"e5da29a5-7978-402d-9739-addfaf38e4cf","province_id":"12","branch_id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","code":"INST-38e4cf","name":"RSUP H. Adam Malik Medan","institution_type":"RSUP","hospital_class":"A","address":"-","city":"Sumatera Utara","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sumatera Utara"},{"id":"643b19ff-18f7-4d9f-9228-c870dd40c8eb","province_id":"31","branch_id":"b800841f-8173-44eb-a99e-3eea6b954ae1","code":"INST-40c8eb","name":"RSUP Persahabatan","institution_type":"RSUP","hospital_class":"A","address":"-","city":"DKI Jakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DKI Jakarta"},{"id":"690a07c4-481c-4f76-8357-1c40f4029e6e","province_id":"51","branch_id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","code":"INST-029e6e","name":"RSUP Prof. Dr. I.G.N.G. Ngoerah (Sanglah)","institution_type":"RSUP","hospital_class":"A","address":"-","city":"Bali","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Bali"},{"id":"bae7b869-46dc-42e2-bbc9-ce25576b72ca","province_id":"71","branch_id":"1286c853-da80-453d-9b9d-aeb17e27c515","code":"INST-6b72ca","name":"RSUP Prof. Dr. R. D. Kandou Manado","institution_type":"RSUP","hospital_class":"A","address":"-","city":"Sulawesi Utara","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"Sulawesi Utara"},{"id":"303c0686-8799-432c-8429-a55ef7d10344","province_id":"31","branch_id":"b800841f-8173-44eb-a99e-3eea6b954ae1","code":"INST-d10344","name":"RSUPN Dr. Cipto Mangunkusumo","institution_type":"RSUP","hospital_class":"A","address":"-","city":"DKI Jakarta","created_at":"2026-11-30 10:10:42","updated_at":"2026-11-30 10:10:42","province":"DKI Jakarta"}];
@@ -2571,6 +2588,7 @@
     });
 
     const IS_OPERATIONAL_ADMIN = true;
+    const WA_GATEWAY_CONFIGURED = false;
     const CAN_APPROVE_PENDING = true;
     const CAN_SEND_CONSENT_INVITE = true;
     const CAN_UPLOAD_WORKSPACE_DOC = true;
@@ -3473,7 +3491,7 @@
                 <span>Buat Tautan &amp; OTP TTD WA</span>
               </button>` : ''}
             <button type="button" onclick="openDirectWhatsAppChat()" class="h-8 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
-              <span>Buka WhatsApp &rarr;</span>
+              <span>${(WA_GATEWAY_CONFIGURED && IS_OPERATIONAL_ADMIN) ? 'Kirim Pesan WA' : 'Buka WhatsApp &rarr;'}</span>
             </button>
           </div>
         `;
@@ -3782,7 +3800,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify({
             facility_name: document.getElementById('wsAddSipFacility')?.value || '',
@@ -3815,7 +3833,7 @@
       try {
         const res = await fetch(`/doctors/${encodeURIComponent(selectedDoctorId)}/sips/${encodeURIComponent(sipId)}`, {
           method: 'DELETE',
-          headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2' }
+          headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM' }
         });
         const payload = await res.json().catch(() => ({}));
         if (!res.ok || !payload.success) throw new Error(payload.message || 'Gagal menghapus SIP tambahan.');
@@ -3842,7 +3860,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify({ stage: 'REVISI_DITOLAK', notes: reason.trim() })
         });
@@ -3874,7 +3892,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify({
             doctor_id: selectedDoctorId,
@@ -3928,7 +3946,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify(body)
         });
@@ -4070,7 +4088,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify({ status: newStatus, reason })
         });
@@ -4114,7 +4132,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           }
         });
         const data = await res.json().catch(() => ({}));
@@ -4173,7 +4191,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify({ assigned_pic_id: newPicId })
         });
@@ -4285,7 +4303,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify({ status, notes })
         });
@@ -4327,7 +4345,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4416,7 +4434,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify({
             filename: filename,
@@ -4464,7 +4482,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4480,14 +4498,19 @@
           if (fEl) fEl.innerText = 'Baru saja dijadwalkan';
           invalidateWorkspaceCache();
           loadWorkspaceLazyData(doc.id, true);
-          const waUrl = channel === 'wa' ? data.recipients?.[0]?.wa_url : null;
+          const recipient = data.recipients?.[0] || {};
+          const waUrl = (channel === 'wa' && !recipient.wa_sent_via_gateway && recipient.wa_url)
+            ? recipient.wa_url
+            : null;
           if (waUrl) {
             window.open(waUrl, '_blank', 'noopener,noreferrer');
           }
           if (typeof showToast === 'function') {
-            showToast(waUrl
-              ? `Pengingat untuk ${doc.name} dicatat & membuka WhatsApp Web/App.`
-              : `Pengingat untuk ${doc.name} telah dicatat.`, 'success');
+            showToast(recipient.wa_sent_via_gateway
+              ? `Pengingat WhatsApp untuk ${doc.name} berhasil dikirim via gateway!`
+              : (waUrl
+                  ? `Pengingat untuk ${doc.name} dicatat & membuka WhatsApp Web/App.`
+                  : (data.message || `Pengingat untuk ${doc.name} telah dicatat.`)), 'success');
           }
         } else {
           if (typeof showToast === 'function') showToast(data.message || 'Gagal menjadwalkan pengingat.', 'error');
@@ -4505,7 +4528,11 @@
       return digits;
     }
 
-    function openDirectWhatsAppChat() {
+    async function openDirectWhatsAppChat() {
+      if (WA_GATEWAY_CONFIGURED && IS_OPERATIONAL_ADMIN) {
+        await sendCustomDoctorFollowUp('wa');
+        return;
+      }
       const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId);
       const cleanPhone = doc && doc.phone && doc.phone !== '-' ? formatWhatsAppDigits(doc.phone) : '';
       if (!cleanPhone) {
@@ -4523,7 +4550,7 @@
         method: 'POST',
         headers: {
           'Accept': 'application/json',
-          'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+          'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
         }
       });
       const data = await res.json();
@@ -4533,7 +4560,7 @@
       if (data.invite_url) {
         try { await navigator.clipboard?.writeText(data.invite_url); } catch (e) {}
       }
-      if (data.wa_url) {
+      if (!data.wa_dispatched_via_gateway && data.wa_url) {
         window.open(data.wa_url, '_blank', 'noopener,noreferrer');
       }
       return data;
@@ -4557,13 +4584,15 @@
         }
         const otpPill = document.getElementById('wsInviteOtpPill');
         const otpCodeEl = document.getElementById('wsInviteOtpCode');
-        if (otpPill && otpCodeEl && data.otp_code) {
-          otpCodeEl.innerText = data.otp_code;
+        if (otpPill && otpCodeEl && (data.otp_code || data.otp_dispatched_via_gateway)) {
+          otpCodeEl.innerText = data.otp_code || 'Terkirim via WA';
           otpPill.classList.remove('hidden');
         }
         if (typeof showToast === 'function') {
           if (data.wa_missing) {
             showToast(data.message || 'Tautan & OTP berhasil dibuat, namun No. WhatsApp dokter belum diisi.', 'warning');
+          } else if (data.wa_dispatched_via_gateway) {
+            showToast(data.message || 'Tautan khusus & Kode OTP berhasil dikirim otomatis via WhatsApp!', 'success');
           } else {
             showToast('Tautan khusus & Kode OTP TTD Kemenkes siap dikirim!', 'success');
           }
@@ -4742,11 +4771,18 @@
         const otpBox = document.getElementById('quickActionOtpResult');
         const otpCodeEl = document.getElementById('quickActionOtpCode');
         const linkEl = document.getElementById('quickActionInviteLink');
-        if (otpCodeEl) otpCodeEl.innerText = data.otp_code || '-';
+        if (otpCodeEl) otpCodeEl.innerText = data.otp_code || (data.otp_dispatched_via_gateway ? 'Terkirim via WA' : '-');
         if (linkEl && data.invite_url) linkEl.href = data.invite_url;
         if (otpBox) otpBox.classList.remove('hidden');
         positionDoctorQuickActionPopover();
-        if (typeof showToast === 'function') showToast('Tautan khusus & Kode OTP TTD Kemenkes berhasil dibuat!', 'success');
+        if (typeof showToast === 'function') {
+          showToast(
+            data.wa_dispatched_via_gateway
+              ? (data.message || 'Tautan khusus & Kode OTP berhasil dikirim otomatis via WhatsApp!')
+              : 'Tautan khusus & Kode OTP TTD Kemenkes berhasil dibuat!',
+            'success'
+          );
+        }
       } catch (err) {
         if (typeof showToast === 'function') showToast(pogiFormatError(err, 'Gagal membuat tautan TTD Kemenkes.'), 'error');
       } finally {
@@ -4861,7 +4897,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify({
             title: titleEl.value.trim(),
@@ -4903,7 +4939,7 @@
           method: 'DELETE',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           }
         });
         const payload = await res.json().catch(() => ({}));
@@ -4949,7 +4985,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify(bodyPayload)
         });
@@ -4986,7 +5022,7 @@
           method: 'DELETE',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           }
         });
         const payload = await res.json().catch(() => ({}));
@@ -5504,7 +5540,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify(payload)
         });
@@ -5774,7 +5810,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -5785,14 +5821,17 @@
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          const waUrl = channel === 'wa' ? data.recipients?.[0]?.wa_url : null;
+          const recipient = data.recipients?.[0] || {};
+          const waUrl = (channel === 'wa' && !recipient.wa_sent_via_gateway) ? recipient.wa_url : null;
           if (waUrl) {
             window.open(waUrl, '_blank', 'noopener,noreferrer');
           }
           if (typeof showToast === 'function') {
-            showToast(waUrl
-              ? `Pengingat ${chLabel} untuk ${doc.name} dicatat & membuka WhatsApp Web/App.`
-              : `Follow-up ${chLabel} untuk ${doc.name} berhasil dicatat!`, 'success');
+            showToast(recipient.wa_sent_via_gateway
+              ? `Pengingat ${chLabel} untuk ${doc.name} berhasil dikirim via gateway!`
+              : (waUrl
+                  ? `Pengingat ${chLabel} untuk ${doc.name} dicatat & membuka WhatsApp Web/App.`
+                  : (data.message || `Follow-up ${chLabel} untuk ${doc.name} berhasil dicatat!`)), 'success');
           }
         } else {
           if (typeof showToast === 'function') showToast(data.message || `Gagal menjadwalkan pengingat ${chLabel}.`, 'error');
@@ -5902,7 +5941,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2',
+          'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -5963,9 +6002,50 @@
       });
     }
 
+    let waBlastSelectedIds = new Set();
+    let waBlastCandidateDocs = [];
+
+    function getWaBlastCandidateDoctors(targetVal) {
+      const allDocs = Array.isArray(LIVE_DATABASE_DOCTORS) ? LIVE_DATABASE_DOCTORS : [];
+      if (targetVal === 'filtered_table') {
+        return Array.isArray(currentFilteredDoctors) ? currentFilteredDoctors : allDocs;
+      }
+      const incompleteDocs = allDocs.filter(d => (d.status || '').toUpperCase() !== 'COMPLETE');
+      if (targetVal === 'all_incomplete') {
+        return incompleteDocs;
+      }
+      if (targetVal === 'lowest_5') {
+        const byBranch = {};
+        allDocs.forEach(d => {
+          const b = d.branch || d.province || '-';
+          if (!byBranch[b]) byBranch[b] = { total: 0, complete: 0 };
+          byBranch[b].total += 1;
+          if ((d.status || '').toUpperCase() === 'COMPLETE') byBranch[b].complete += 1;
+        });
+        const lowestBranches = new Set(
+          Object.entries(byBranch)
+            .sort((a, b) => (a[1].complete / Math.max(1, a[1].total)) - (b[1].complete / Math.max(1, b[1].total)))
+            .slice(0, 5)
+            .map(([b]) => b)
+        );
+        return incompleteDocs.filter(d => lowestBranches.has(d.branch || d.province || '-'));
+      }
+      const needle = String(targetVal || '').toLowerCase();
+      return incompleteDocs.filter(d => {
+        const prov = String(d.province || '').toLowerCase();
+        const branch = String(d.branch || '').toLowerCase();
+        return prov === needle || prov.includes(needle) || branch.includes(needle);
+      });
+    }
+
+    function hasActiveWaPhone(doc) {
+      const digits = formatWhatsAppDigits(doc?.phone && doc.phone !== '-' ? doc.phone : '');
+      return digits.length >= 9;
+    }
+
     function openWaBlastModal() {
       const sel = document.getElementById('waBlastTargetSelect');
-      if (sel && sel.options.length <= 2 && typeof LIVE_SERVER_PROVINCES !== 'undefined') {
+      if (sel && sel.options.length <= 3 && typeof LIVE_SERVER_PROVINCES !== 'undefined') {
         LIVE_SERVER_PROVINCES.forEach(p => {
           const pName = p.name || p;
           const opt = document.createElement('option');
@@ -5974,7 +6054,30 @@
           sel.appendChild(opt);
         });
       }
-      updateWaBlastRecipientCount();
+
+      if (sel) {
+        const searchVal = (document.getElementById('searchDoctorInput')?.value || '').trim();
+        const sipVal = document.getElementById('sipStatusFilter')?.value || 'ALL';
+        const statusVal = document.getElementById('statusFilter')?.value || 'ALL';
+        const picVal = document.getElementById('picFilter')?.value || 'ALL';
+        const instVal = document.getElementById('institutionFilter')?.value || 'ALL';
+        const provVal = document.getElementById('provinceFilter')?.value || 'ALL';
+        const hasExtraFilter = Boolean(searchVal || sipVal !== 'ALL' || statusVal !== 'ALL' || picVal !== 'ALL' || instVal !== 'ALL');
+
+        if (hasExtraFilter) {
+          sel.value = 'filtered_table';
+        } else if (provVal !== 'ALL') {
+          const matchedOpt = Array.from(sel.options).find(o => o.value.toLowerCase() === provVal.toLowerCase());
+          sel.value = matchedOpt ? matchedOpt.value : 'filtered_table';
+        } else {
+          sel.value = 'all_incomplete';
+        }
+      }
+
+      const searchEl = document.getElementById('waBlastDoctorSearch');
+      if (searchEl) searchEl.value = '';
+      handleWaBlastTargetChange();
+
       const modal = document.getElementById('waBlastModal');
       if (modal) modal.classList.remove('hidden');
     }
@@ -5984,20 +6087,82 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    function updateWaBlastRecipientCount() {
+    function handleWaBlastTargetChange() {
       const sel = document.getElementById('waBlastTargetSelect');
-      const badge = document.getElementById('waBlastRecipientBadge');
-      if (!sel || !badge) return;
-      const val = sel.value;
-      const allDocs = Array.isArray(LIVE_DATABASE_DOCTORS) ? LIVE_DATABASE_DOCTORS : [];
-      const incompleteDocs = allDocs.filter(d => (d.status || '').toUpperCase() !== 'COMPLETE');
-      if (val === 'all_incomplete') {
-        badge.innerText = incompleteDocs.length + ' Anggota Belum Terpenuhi';
-      } else if (val === 'lowest_5') {
-        badge.innerText = '5 Cabang Terendah';
+      if (!sel) return;
+      waBlastCandidateDocs = getWaBlastCandidateDoctors(sel.value);
+      waBlastSelectedIds = new Set(
+        waBlastCandidateDocs.filter(hasActiveWaPhone).map(d => String(d.id))
+      );
+      renderWaBlastDoctorChecklist();
+    }
+
+    function toggleWaBlastDoctor(docId, checked) {
+      const idStr = String(docId);
+      if (checked) waBlastSelectedIds.add(idStr);
+      else waBlastSelectedIds.delete(idStr);
+      updateWaBlastRecipientCount();
+    }
+
+    function setAllWaBlastDoctors(selectAll) {
+      if (selectAll) {
+        const q = (document.getElementById('waBlastDoctorSearch')?.value || '').trim().toLowerCase();
+        waBlastCandidateDocs.forEach(d => {
+          if (!hasActiveWaPhone(d)) return;
+          if (q && !`${d.name || ''} ${d.branch || ''} ${d.province || ''}`.toLowerCase().includes(q)) return;
+          waBlastSelectedIds.add(String(d.id));
+        });
       } else {
-        const count = incompleteDocs.filter(d => (d.province || '').toLowerCase().includes(val.toLowerCase())).length;
-        badge.innerText = count + ' Anggota Belum Terpenuhi';
+        waBlastSelectedIds.clear();
+      }
+      renderWaBlastDoctorChecklist();
+    }
+
+    function renderWaBlastDoctorChecklist() {
+      const container = document.getElementById('waBlastDoctorChecklist');
+      if (!container) return;
+      const q = (document.getElementById('waBlastDoctorSearch')?.value || '').trim().toLowerCase();
+      const visibleDocs = q
+        ? waBlastCandidateDocs.filter(d => `${d.name || ''} ${d.branch || ''} ${d.province || ''} ${d.phone || ''}`.toLowerCase().includes(q))
+        : waBlastCandidateDocs;
+
+      if (visibleDocs.length === 0) {
+        container.innerHTML = `<div class="p-3 rounded-xl bg-white border border-slate-200/80 text-center text-[11px] text-slate-500">Tidak ada dokter yang sesuai pada sasaran ini.</div>`;
+        updateWaBlastRecipientCount();
+        return;
+      }
+
+      container.innerHTML = visibleDocs.map(d => {
+        const idStr = String(d.id);
+        const hasPhone = hasActiveWaPhone(d);
+        const isChecked = hasPhone && waBlastSelectedIds.has(idStr);
+        const isComplete = String(d.status || '').toUpperCase() === 'COMPLETE';
+        return `
+          <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border ${isChecked ? 'border-[#16b3ac]/60 bg-emerald-50/30' : 'border-slate-200/80'} ${hasPhone ? 'cursor-pointer hover:border-[#16b3ac]/50' : 'opacity-65 cursor-not-allowed'} transition">
+            <span class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} ${hasPhone ? '' : 'disabled'} onchange="toggleWaBlastDoctor('${escapeHtml(idStr)}', this.checked)" class="w-4 h-4 rounded text-[#16b3ac] border-slate-300 focus:ring-[#16b3ac] shrink-0" />
+              <span class="min-w-0">
+                <span class="block font-bold text-slate-800 text-[11px] truncate">${escapeHtml(d.name || '-')}</span>
+                <span class="block text-[10px] text-slate-500 truncate">${escapeHtml(d.branch || d.province || '-')} &bull; ${hasPhone ? escapeHtml(d.phone) : 'Tanpa No. WA'}</span>
+              </span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${isComplete ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${isComplete ? 'Complete' : 'Incomplete'}</span>
+          </label>
+        `;
+      }).join('');
+      updateWaBlastRecipientCount();
+    }
+
+    function updateWaBlastRecipientCount() {
+      const badge = document.getElementById('waBlastRecipientBadge');
+      const summary = document.getElementById('waBlastChecklistSummary');
+      const selectedCount = waBlastSelectedIds.size;
+      const eligibleCount = waBlastCandidateDocs.filter(hasActiveWaPhone).length;
+      if (badge) {
+        badge.innerText = selectedCount + ' Dokter Dipilih';
+      }
+      if (summary) {
+        summary.innerText = `${selectedCount} / ${waBlastCandidateDocs.length} dokter (${eligibleCount} punya No. WA)`;
       }
     }
 
@@ -6006,6 +6171,11 @@
       const message = document.getElementById('waBlastMessageInput')?.value?.trim() || '';
       if (!message) {
         showToast('Template pesan tidak boleh kosong.', 'warning');
+        return;
+      }
+      const selectedDoctorIds = Array.from(waBlastSelectedIds);
+      if (selectedDoctorIds.length === 0) {
+        showToast('Pilih minimal 1 dokter yang memiliki nomor WhatsApp valid.', 'warning');
         return;
       }
       const channels = [];
@@ -6022,14 +6192,14 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'xR2Cy90cWm5m5vfgYPd2ZAGOZCC0FJAec39PfVP2'
+            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
           },
-          body: JSON.stringify({ target, channels, message })
+          body: JSON.stringify({ target, doctor_ids: selectedDoctorIds, channels, message })
         });
         const data = await res.json();
         if (res.ok && data.success) {
           closeWaBlastModal();
-          showToast(data.message || 'Kampanye WA Blast berhasil dimasukkan ke antrean!', 'success');
+          showToast(data.message || 'Kampanye WA Blast berhasil dikirim/dijadwalkan!', 'success');
         } else {
           showToast(data.message || 'Gagal mengirim kampanye WA Blast.', 'error');
         }

@@ -1016,47 +1016,47 @@ class DoctorPortalController extends Controller
         $inviteUrl = route('consent.invite.show', ['token' => $plainToken]);
         $otpExpLabel = $otpExpiresAt->format('d M Y, H.i') . ' WIB';
 
-        $waDigits = preg_replace('/\D+/', '', (string) ($doctor->whatsapp_number ?? ''));
+        $waGateway = app(\App\Infrastructure\External\WhatsApp\WhatsAppGatewayService::class);
+        $waDigits = $waGateway->normalizeDigits($doctor->whatsapp_number ?? '');
+
+        $inviteDispatchedViaGateway = false;
+        $otpDispatchedViaGateway = false;
+
         if ($waDigits !== '') {
-            if (str_starts_with($waDigits, '0')) {
-                $waDigits = '62' . substr($waDigits, 1);
-            } elseif (!str_starts_with($waDigits, '62')) {
-                $waDigits = '62' . $waDigits;
-            }
+            $inviteGatewayMessage = "Yth. {$doctor->full_name}, mohon berkenan membuka tautan khusus berikut (berlaku 7 hari, tanpa perlu login terlebih dahulu) untuk menandatangani Surat Pernyataan Pemberian Akses Kemenkes dan mengaktifkan Portal Mandiri Dokter POGI Anda:\n{$inviteUrl}\n\nKode OTP rahasia 6 digit akan dikirimkan melalui pesan terpisah. Terima kasih.";
+            $inviteResult = $waGateway->sendText($waDigits, $inviteGatewayMessage, 8);
+            $inviteDispatchedViaGateway = $inviteResult['sent'];
+
+            $otpResult = $waGateway->sendText(
+                $waDigits,
+                "Kode OTP Rahasia TTD Surat Akses Kemenkes POGI Anda: *{$plainOtp}* (berlaku s/d {$otpExpLabel}, 1x pakai). Jangan berikan kode ini kepada siapa pun.",
+                8
+            );
+            $otpDispatchedViaGateway = $otpResult['sent'];
         }
 
-        $gatewayUrl = config('services.whatsapp.gateway_url');
-        $gatewayToken = config('services.whatsapp.gateway_token');
-        $otpDispatchedViaGateway = false;
-        if (!empty($gatewayUrl) && $waDigits !== '') {
-            try {
-                $otpResp = \Illuminate\Support\Facades\Http::withToken((string) $gatewayToken)
-                    ->timeout(8)
-                    ->post($gatewayUrl, [
-                        'to' => '+' . $waDigits,
-                        'message' => "Kode OTP Rahasia TTD Surat Akses Kemenkes POGI Anda: *{$plainOtp}* (berlaku s/d {$otpExpLabel}, 1x pakai). Jangan berikan kode ini kepada siapa pun.",
-                    ]);
-                $otpDispatchedViaGateway = $otpResp->successful();
-            } catch (\Throwable $e) {
-                $otpDispatchedViaGateway = false;
-            }
-        }
+        $waDispatchedViaGateway = $inviteDispatchedViaGateway && $otpDispatchedViaGateway;
 
         $waMessage = $otpDispatchedViaGateway
             ? "Yth. {$doctor->full_name}, mohon berkenan membuka tautan khusus berikut (berlaku 7 hari) untuk menandatangani Surat Pernyataan Pemberian Akses Kemenkes POGI:\n{$inviteUrl}\n\nKode OTP 6 digit telah dikirimkan langsung ke nomor WhatsApp Anda secara terpisah. Terima kasih."
             : "Yth. {$doctor->full_name}, mohon berkenan membuka tautan khusus berikut (berlaku 7 hari, tanpa perlu login terlebih dahulu) untuk menandatangani Surat Pernyataan Pemberian Akses Kemenkes dan mengaktifkan Portal Mandiri Dokter POGI Anda:\n{$inviteUrl}\n\nKode OTP Rahasia Anda: *{$plainOtp}*\n(Berlaku s/d {$otpExpLabel}, hanya 1x pakai, maks. 5x salah input. Jangan bagikan kode OTP ini kepada siapa pun.)\nMasukkan 6 digit kode OTP di atas setelah membuka tautan untuk melanjutkan ke formulir TTD. Terima kasih.";
 
-        $waUrl = $waDigits !== '' ? ('https://wa.me/' . $waDigits . '?text=' . rawurlencode($waMessage)) : null;
+        $waUrl = (!$waDispatchedViaGateway && $waDigits !== '')
+            ? ('https://wa.me/' . $waDigits . '?text=' . rawurlencode($waMessage))
+            : null;
 
         return response()->json([
             'success' => true,
-            'message' => $waDigits === ''
-                ? 'Tautan & OTP berhasil dibuat, namun nomor WhatsApp dokter belum diisi. Salin tautan & OTP secara manual.'
-                : 'Tautan undangan & Kode OTP khusus dokter berhasil dibuat!',
+            'message' => match (true) {
+                $waDigits === '' => 'Tautan & OTP berhasil dibuat, namun nomor WhatsApp dokter belum diisi. Salin tautan & OTP secara manual.',
+                $waDispatchedViaGateway => 'Tautan undangan & Kode OTP berhasil dikirim otomatis ke WhatsApp dokter via gateway!',
+                default => 'Tautan undangan & Kode OTP khusus dokter berhasil dibuat!',
+            },
             'wa_missing' => ($waDigits === ''),
             'invite_url' => $inviteUrl,
             'otp_code' => $otpDispatchedViaGateway ? null : $plainOtp,
             'otp_dispatched_via_gateway' => $otpDispatchedViaGateway,
+            'wa_dispatched_via_gateway' => $waDispatchedViaGateway,
             'otp_expires_at' => $otpExpLabel,
             'max_attempts' => 5,
             'expires_at' => $expiresAt->format('d M Y, H.i') . ' WIB',

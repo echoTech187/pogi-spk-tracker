@@ -1,0 +1,190 @@
+name: pogi-skp-tracker
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: app
+    image: pogi-skp-tracker-app:latest
+    container_name: pogi-app
+    restart: unless-stopped
+    env_file:
+      - path: .env.docker
+        required: true
+    environment:
+      TZ: Asia/Jakarta
+    volumes:
+      - app_storage:/var/www/html/storage
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    logging: *default-logging
+    networks:
+      - pogi_net
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: web
+    image: pogi-skp-tracker-web:latest
+    container_name: pogi-web
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Jakarta
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/up || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging: *default-logging
+    networks:
+      - pogi_net
+
+  queue:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: app
+    image: pogi-skp-tracker-app:latest
+    container_name: pogi-queue
+    user: www-data
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    env_file:
+      - path: .env.docker
+        required: true
+    environment:
+      TZ: Asia/Jakarta
+      APP_AUTO_BOOTSTRAP_DB: "false"
+      APP_RUN_MIGRATIONS: "false"
+      APP_SEED_DEMO_DATA: "false"
+      APP_CACHE_ON_BOOT: "true"
+    volumes:
+      - app_storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    logging: *default-logging
+    networks:
+      - pogi_net
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: app
+    image: pogi-skp-tracker-app:latest
+    container_name: pogi-scheduler
+    user: www-data
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    env_file:
+      - path: .env.docker
+        required: true
+    environment:
+      TZ: Asia/Jakarta
+      APP_AUTO_BOOTSTRAP_DB: "false"
+      APP_RUN_MIGRATIONS: "false"
+      APP_SEED_DEMO_DATA: "false"
+      APP_CACHE_ON_BOOT: "true"
+    volumes:
+      - app_storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    logging: *default-logging
+    networks:
+      - pogi_net
+
+  db:
+    image: mysql:8.4
+    container_name: pogi-db
+    profiles: ["local-db"]
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    env_file:
+      - path: .env.docker
+        required: true
+    environment:
+      TZ: Asia/Jakarta
+    ports:
+      - "${DB_EXPOSE_PORT:-3307}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    logging: *default-logging
+    networks:
+      - pogi_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: pogi-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    environment:
+      TZ: Asia/Jakarta
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging: *default-logging
+    networks:
+      - pogi_net
+
+  openwa:
+    image: rmyndharis/openwa:latest
+    container_name: pogi-openwa
+    profiles: ["openwa"]
+    restart: unless-stopped
+    stop_grace_period: 90s
+    environment:
+      TZ: Asia/Jakarta
+      ENGINE_TYPE: ${OPENWA_ENGINE_TYPE:-baileys}
+      CSP_UPGRADE_INSECURE_REQUESTS: ${OPENWA_CSP_UPGRADE_INSECURE_REQUESTS:-false}
+    ports:
+      - "${OPENWA_BIND_HOST:-127.0.0.1}:${OPENWA_EXPOSE_PORT:-2785}:2785"
+    volumes:
+      - openwa_data:/app/data
+    logging: *default-logging
+    networks:
+      - pogi_net
+
+volumes:
+  app_storage:
+  mysql_data:
+  redis_data:
+  openwa_data:
+
+networks:
+  pogi_net:
+    driver: bridge

@@ -323,6 +323,8 @@ class DashboardController extends Controller
         $validated = $request->validate([
             'target' => 'required|string',
             'doctor_id' => 'nullable|string',
+            'doctor_ids' => 'nullable|array',
+            'doctor_ids.*' => 'string',
             'channels' => 'nullable|array',
             'message' => 'required|string',
         ]);
@@ -330,6 +332,10 @@ class DashboardController extends Controller
         $user = $request->user();
         $target = $validated['target'];
         $doctorId = $validated['doctor_id'] ?? null;
+        $doctorIds = array_values(array_unique(array_filter(
+            array_map(static fn ($v) => trim((string) $v), (array) ($validated['doctor_ids'] ?? [])),
+            static fn (string $v): bool => $v !== ''
+        )));
         $messageTemplate = $validated['message'];
         $channels = $validated['channels'] ?? ['whatsapp'];
 
@@ -358,6 +364,13 @@ class DashboardController extends Controller
                 return response()->json(['success' => false, 'message' => 'Akses ditolak atau dokter tidak ditemukan dalam cakupan Anda.'], 403);
             }
             $targetLabel = $scopedDoc->full_name ?: 'Dokter Terpilih';
+        } elseif ($target === 'filtered_table') {
+            if (empty($doctorIds)) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->whereIn('doctors.id', $doctorIds);
+            }
+            $targetLabel = 'Filter Halaman & Dokter Terpilih';
         } else {
             $query->where('doctors.status', '!=', 'COMPLETE');
             if ($target === 'lowest_5') {
@@ -388,7 +401,24 @@ class DashboardController extends Controller
                 if ($matchedBranch) {
                     $query->where('doctors.branch_id', $matchedBranch->id);
                     $targetLabel = "Cabang {$matchedBranch->branch_name}";
+                } else {
+                    $matchedProvince = DB::table('provinces')
+                        ->where('id', $target)
+                        ->orWhere('name', 'like', "%{$target}%")
+                        ->first();
+                    if ($matchedProvince) {
+                        $query->where('doctors.province_id', $matchedProvince->id);
+                        $targetLabel = "Provinsi {$matchedProvince->name}";
+                    } else {
+                        // Fail-closed: jangan pernah broadcast ke seluruh dokter bila target wilayah tidak dikenal
+                        $query->whereRaw('1 = 0');
+                        $targetLabel = $target;
+                    }
                 }
+            }
+
+            if (!empty($doctorIds)) {
+                $query->whereIn('doctors.id', $doctorIds);
             }
         }
 
@@ -423,6 +453,8 @@ class DashboardController extends Controller
         $now = Carbon::now();
         $wantsWa = in_array('whatsapp', $channels, true);
         $wantsEmail = in_array('email', $channels, true);
+        $waGateway = app(\App\Infrastructure\External\WhatsApp\WhatsAppGatewayService::class);
+        $waGatewayConfigured = trim((string) config('services.whatsapp.gateway_url', '')) !== '';
         $mailDriver = (string) config('mail.default', 'log');
         $emailConfigured = !in_array($mailDriver, ['log', 'array', '', null], true)
             && ($mailDriver !== 'smtp' || !empty(config('mail.mailers.smtp.host')));
@@ -430,6 +462,8 @@ class DashboardController extends Controller
         $queueRows = [];
         $recipientList = [];
         $emailQueuedCount = 0;
+        $waSentViaGatewayByDocId = [];
+        $personalMsgByDocId = [];
 
         foreach ($targetDoctors as $doc) {
             $personalMsg = str_replace(
@@ -437,17 +471,12 @@ class DashboardController extends Controller
                 [$doc->full_name, $doc->province_name ?? '-', $doc->branch_name ?? '-'],
                 $messageTemplate
             );
+            $personalMsgByDocId[$doc->id] = $personalMsg;
 
             $rawPhone = trim((string) ($doc->whatsapp_number ?? ''));
-            $waDigits = preg_replace('/\D+/', '', $rawPhone);
-            if ($waDigits !== '') {
-                if (str_starts_with($waDigits, '0')) {
-                    $waDigits = '62' . substr($waDigits, 1);
-                } elseif (!str_starts_with($waDigits, '62')) {
-                    $waDigits = '62' . $waDigits;
-                }
-            }
-            $waUrl = ($wantsWa && $waDigits !== '' && strlen($waDigits) >= 9)
+            $waDigits = $waGateway->normalizeDigits($rawPhone);
+            $hasValidWa = $wantsWa && $waDigits !== '' && strlen($waDigits) >= 9;
+            $waUrl = ($hasValidWa && !$waGatewayConfigured)
                 ? ('https://wa.me/' . $waDigits . '?text=' . rawurlencode($personalMsg))
                 : null;
 
@@ -472,9 +501,10 @@ class DashboardController extends Controller
                 'email_queued' => $emailSentToDoc,
                 'branch' => $doc->branch_name ?? ($doc->province_name ?? '-'),
                 'wa_url' => $waUrl,
+                'wa_sent_via_gateway' => false,
             ];
 
-            if ($wantsWa && $waDigits !== '' && strlen($waDigits) >= 9) {
+            if ($hasValidWa) {
                 $queueRows[] = [
                     'id' => (string) Str::uuid(),
                     'campaign_id' => $campaignId,
@@ -495,6 +525,43 @@ class DashboardController extends Controller
             foreach (array_chunk($queueRows, 50) as $chunk) {
                 DB::table('wa_message_queue')->insert($chunk);
             }
+        }
+
+        // Untuk batch kecil (<= 5 penerima) saat gateway WA aktif, langsung kirim via gateway agar tidak menunggu cron per menit
+        $waDispatchedCount = 0;
+        if ($wantsWa && $waGatewayConfigured && count($queueRows) > 0 && count($queueRows) <= 5) {
+            foreach ($queueRows as $qRow) {
+                $sendRes = $waGateway->sendText($qRow['recipient_phone'], $qRow['message_body'], 8);
+                if ($sendRes['sent']) {
+                    DB::table('wa_message_queue')
+                        ->where('id', $qRow['id'])
+                        ->update([
+                            'status' => 'SENT',
+                            'sent_at' => Carbon::now(),
+                        ]);
+                    $waDispatchedCount++;
+                    $waSentViaGatewayByDocId[$qRow['doctor_id']] = true;
+                }
+            }
+
+            if ($waDispatchedCount > 0) {
+                DB::table('wa_blast_campaigns')
+                    ->where('id', $campaignId)
+                    ->update(['successful_sends' => $waDispatchedCount]);
+            }
+
+            foreach ($recipientList as &$rec) {
+                if (!empty($waSentViaGatewayByDocId[$rec['id']])) {
+                    $rec['wa_sent_via_gateway'] = true;
+                    $rec['wa_url'] = null;
+                } elseif ($wantsWa && !empty($rec['phone'])) {
+                    $digitsFallback = $waGateway->normalizeDigits($rec['phone']);
+                    if ($digitsFallback !== '' && strlen($digitsFallback) >= 9) {
+                        $rec['wa_url'] = 'https://wa.me/' . $digitsFallback . '?text=' . rawurlencode($personalMsgByDocId[$rec['id']] ?? $messageTemplate);
+                    }
+                }
+            }
+            unset($rec);
         }
 
         // L-2 Hybrid Smart Dispatch: target kecil (<= 5 email) langsung dikirim sebelum respons kembali agar tidak menunggu cron harian
@@ -524,9 +591,15 @@ class DashboardController extends Controller
 
         $summaryParts = ["{$totalRecipients} dokter target dicatat ({$targetLabel})"];
         if ($wantsWa) {
-            $summaryParts[] = count($queueRows) > 0
-                ? count($queueRows) . ' antrean/tautan WhatsApp siap dibuka'
-                : 'tidak ada nomor WhatsApp valid untuk diantrekan';
+            if (count($queueRows) === 0) {
+                $summaryParts[] = 'tidak ada nomor WhatsApp valid untuk diantrekan';
+            } elseif ($waDispatchedCount > 0) {
+                $summaryParts[] = "{$waDispatchedCount} pesan WhatsApp terkirim via gateway";
+            } elseif ($waGatewayConfigured) {
+                $summaryParts[] = count($queueRows) . ' pesan WhatsApp masuk antrean kirim otomatis';
+            } else {
+                $summaryParts[] = count($queueRows) . ' antrean/tautan WhatsApp siap dibuka';
+            }
         }
         if ($wantsEmail) {
             if (!$emailConfigured) {
@@ -550,6 +623,8 @@ class DashboardController extends Controller
                 'recipients' => $totalRecipients,
                 'channels' => $channels,
                 'wa_queued_count' => count($queueRows),
+                'wa_dispatched_count' => $waDispatchedCount,
+                'wa_gateway_configured' => $waGatewayConfigured,
                 'email_configured' => $emailConfigured,
                 'email_queued_count' => $emailQueuedCount,
                 'email_status' => $emailStatus,
@@ -564,6 +639,8 @@ class DashboardController extends Controller
             'campaign_id' => $campaignId,
             'recipients_count' => $totalRecipients,
             'wa_queued_count' => count($queueRows),
+            'wa_dispatched_count' => $waDispatchedCount,
+            'wa_gateway_configured' => $waGatewayConfigured,
             'email_configured' => $emailConfigured,
             'email_queued_count' => $emailQueuedCount,
             'email_status' => $emailStatus,

@@ -3798,10 +3798,10 @@
         const waBtn = document.getElementById('detailInviteWaBtn');
         if (urlInp) urlInp.value = data.invite_url || '';
         if (expEl) expEl.innerText = 'Berlaku s/d ' + (data.expires_at || '7 hari');
-        if (otpEl) otpEl.innerText = data.otp_code || '------';
+        if (otpEl) otpEl.innerText = data.otp_code || (data.otp_dispatched_via_gateway ? 'Terkirim via WA' : '------');
         if (otpExpEl) otpExpEl.innerText = 'OTP s/d ' + (data.otp_expires_at || '24 jam');
         if (waBtn) {
-          if (data.wa_url) {
+          if (!data.wa_dispatched_via_gateway && data.wa_url) {
             waBtn.href = data.wa_url;
             waBtn.classList.remove('hidden');
           } else {
@@ -3809,12 +3809,14 @@
           }
         }
         if (box) box.classList.remove('hidden');
-        if (data.wa_url) {
+        if (!data.wa_dispatched_via_gateway && data.wa_url) {
           window.open(data.wa_url, '_blank', 'noopener,noreferrer');
         }
         if (typeof showToast === 'function') {
           if (data.wa_missing) {
             showToast(data.message || 'Tautan & OTP berhasil dibuat, namun No. WhatsApp dokter belum diisi.', 'warning');
+          } else if (data.wa_dispatched_via_gateway) {
+            showToast(data.message || 'Tautan undangan & Kode OTP berhasil dikirim otomatis ke WhatsApp dokter!', 'success');
           } else {
             showToast('Tautan undangan & Kode OTP khusus dokter berhasil dibuat!', 'success');
           }

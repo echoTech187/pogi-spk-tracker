@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 
 const backendDir = path.resolve(__dirname, '..');
 const rootDir = path.resolve(backendDir, '..');
@@ -10,12 +10,15 @@ const publicDir = path.join(backendDir, 'public');
 
 console.log('[prepare-dist] Preparing dist directory for Vercel deployment...');
 
-// 1. Try running export_dist.php if PHP is available to refresh HTML from Blade views
+// 1. Try running export_dist.php only when PHP CLI is actually available (avoids stderr noise on Vercel)
 try {
   const exportScript = path.join(__dirname, 'export_dist.php');
-  if (fs.existsSync(exportScript)) {
+  const phpProbe = spawnSync('php', ['-v'], { stdio: 'ignore', shell: false });
+  if (phpProbe.status === 0 && fs.existsSync(exportScript)) {
     console.log('[prepare-dist] Running Blade view export via PHP...');
-    execSync(`php "${exportScript}"`, { stdio: 'inherit' });
+    execFileSync('php', [exportScript], { stdio: 'inherit' });
+  } else {
+    console.log('[prepare-dist] PHP CLI not available in build container; using committed dist/ export.');
   }
 } catch (e) {
   console.log('[prepare-dist] PHP export skipped or not available:', e.message);

@@ -1257,6 +1257,54 @@ function findMonthlyReportEntry(monthlyList, monthName) {
   return monthlyList.find(m => m.name === query) || monthlyList[monthlyList.length - 1];
 }
 
+function formatIndonesianPdfPeriod(selected, fallbackPeriod) {
+  const monthShortsByNum = {
+    1: 'Jan', 2: 'Feb', 3: 'Mar', 4: 'Apr', 5: 'Mei', 6: 'Jun',
+    7: 'Jul', 8: 'Agu', 9: 'Sep', 10: 'Okt', 11: 'Nov', 12: 'Des'
+  };
+  const monthShortsByName = {
+    januari: 'Jan', january: 'Jan', jan: 'Jan',
+    februari: 'Feb', february: 'Feb', feb: 'Feb',
+    maret: 'Mar', march: 'Mar', mar: 'Mar',
+    april: 'Apr', apr: 'Apr',
+    mei: 'Mei', may: 'Mei',
+    juni: 'Jun', june: 'Jun', jun: 'Jun',
+    juli: 'Jul', july: 'Jul', jul: 'Jul',
+    agustus: 'Agu', august: 'Agu', agu: 'Agu', aug: 'Agu',
+    september: 'Sep', sep: 'Sep', sept: 'Sep',
+    oktober: 'Okt', october: 'Okt', okt: 'Okt', oct: 'Okt',
+    november: 'Nov', nov: 'Nov',
+    desember: 'Des', december: 'Des', des: 'Des', dec: 'Des'
+  };
+
+  if (selected && selected.period_month && selected.period_year) {
+    const mShort = monthShortsByNum[Number(selected.period_month)] || String(selected.short || '').slice(0, 3);
+    if (mShort) {
+      return `${mShort}_${selected.period_year}`;
+    }
+  }
+
+  const raw = String(fallbackPeriod || (selected && selected.name) || 'Periode_Berjalan').trim();
+  const slashMatch = raw.match(/^(\d{1,2})\/(\d{4})$/);
+  if (slashMatch) {
+    const mNum = parseInt(slashMatch[1], 10);
+    const mShort = monthShortsByNum[mNum] || String(mNum).padStart(2, '0');
+    return `${mShort}_${slashMatch[2]}`;
+  }
+
+  const normalized = raw
+    .split(/\s+/)
+    .map(token => {
+      const clean = token.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+      return monthShortsByName[clean] || token;
+    })
+    .join('_')
+    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+
+  return normalized || 'Periode_Berjalan';
+}
+
 function printOfficialSkpReportPdf(monthName) {
   const monthlyList = (typeof window !== 'undefined' && Array.isArray(window.LIVE_MONTHLY_DATA)) ? window.LIVE_MONTHLY_DATA : [];
   const ctx = (typeof window !== 'undefined' && window.LIVE_REPORT_PDF_CONTEXT) ? window.LIVE_REPORT_PDF_CONTEXT : {};
@@ -1412,7 +1460,8 @@ function printOfficialSkpReportPdf(monthName) {
   // 7. FOOTER
   drawJsPdfPageFooter(doc, 1, 1, docCode);
 
-  const filename = 'SKP_Report_' + period.replace(/\s+/g, '_') + '.pdf';
+  const shortPeriod = formatIndonesianPdfPeriod(selected, period);
+  const filename = 'Laporan_SKP_' + shortPeriod + '.pdf';
   doc.save(filename);
   if (typeof showToast === 'function') showToast('Berhasil mengunduh ' + filename, 'success');
 }
@@ -1636,7 +1685,8 @@ function printOnePogiMonthlyReportPdf(monthName) {
     drawJsPdfPageFooter(doc, p, totalPages, docCode);
   }
 
-  const filename = 'Monthly_Report_ONE_POGI_' + period.replace(/\s+/g, '_') + '.pdf';
+  const shortPeriod = formatIndonesianPdfPeriod(selected, period);
+  const filename = 'Laporan_Bulanan_ONE_POGI_' + shortPeriod + '.pdf';
   doc.save(filename);
   if (typeof showToast === 'function') showToast('Berhasil mengunduh ' + filename, 'success');
 }

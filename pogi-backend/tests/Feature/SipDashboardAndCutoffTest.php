@@ -6,6 +6,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SipDashboardAndCutoffTest extends TestCase
@@ -73,7 +74,15 @@ class SipDashboardAndCutoffTest extends TestCase
         $this->assertNotNull($snapshot);
         $this->assertEquals('2030-02-28 23:59:00', Carbon::parse($snapshot->cutoff_timestamp)->format('Y-m-d H:i:s'));
 
-        // Cleanup synthetic snapshot
+        $disk = Storage::disk(config('filesystems.default'));
+        $this->assertTrue($disk->exists($snapshot->pdf_storage_key));
+        $pdfBytes = $disk->get($snapshot->pdf_storage_key);
+        $this->assertStringStartsWith('%PDF-', $pdfBytes);
+        $this->assertSame(hash('sha256', $pdfBytes), $snapshot->pdf_sha256);
+        $this->assertSame(strlen($pdfBytes), (int) $snapshot->pdf_file_size_bytes);
+
+        // Cleanup synthetic snapshot and generated artifact.
+        $disk->delete($snapshot->pdf_storage_key);
         DB::table('monthly_doctor_cutoff_details')->where('snapshot_id', $snapshot->id)->delete();
         DB::table('monthly_cutoff_snapshots')->where('id', $snapshot->id)->delete();
         DB::table('audit_logs')->where('entity_id', $snapshot->id)->delete();

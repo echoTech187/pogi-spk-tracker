@@ -42,10 +42,10 @@
           <span>Arsip Laporan</span>
         </button>
 
-        <!-- Tombol Report SKP -->
-        <button type="button" onclick="downloadCurrentMonthSkpReport()" class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95" title="Unduh PDF Resmi SKP Report (1 Halaman)">
+        <!-- Tombol Laporan SKP -->
+        <button type="button" onclick="downloadCurrentMonthSkpReport()" class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95" title="Unduh PDF Resmi Laporan SKP (1 Halaman)">
           <span class="material-symbols-outlined text-base">assessment</span>
-          <span>Report SKP</span>
+          <span>Laporan SKP</span>
         </button>
       </div>
     </div>
@@ -347,10 +347,10 @@
                         <span>Lap. Bulanan</span>
                       </button>
                       <button type="button" onclick="printOfficialSkpReportPdf('{{ $s->period_month }}/{{ $s->period_year }}')"
-                        title="Unduh PDF Resmi SKP Report (1 Halaman)"
+                        title="Unduh PDF Resmi Laporan SKP (1 Halaman)"
                         class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer active:scale-95">
                         <span class="material-symbols-outlined text-sm">assessment</span>
-                        <span>Report SKP</span>
+                        <span>Laporan SKP</span>
                       </button>
                     </div>
                   </td>

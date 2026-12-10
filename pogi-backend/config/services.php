@@ -40,8 +40,10 @@ return [
     ],
 
     'whatsapp' => [
+        'driver' => env('WHATSAPP_DRIVER', 'generic'),
         'gateway_url' => env('WHATSAPP_GATEWAY_URL'),
         'gateway_token' => env('WHATSAPP_GATEWAY_TOKEN'),
+        'openwa_session_id' => env('WHATSAPP_OPENWA_SESSION_ID', 'default'),
     ],
 
     'cron' => [

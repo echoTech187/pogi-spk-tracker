@@ -866,6 +866,56 @@
       }
     }
 
+    const WA_GATEWAY_CONFIGURED = @json(trim((string) config('services.whatsapp.gateway_url', '')) !== '');
+    const CAN_SEND_FOLLOWUP = @json(\App\Support\Rbac::can('btn.dashboard.follow_up'));
+    const PROVINCE_MODAL_DOCTORS = new Map();
+
+    async function sendProvinceDoctorWa(btnEl, docId) {
+      const doc = PROVINCE_MODAL_DOCTORS.get(String(docId));
+      if (!doc) return;
+      const msg = `Yth. ${doc.name} (${doc.branch}), pengingat pemenuhan 160 SKP Kemenkes (capaian saat ini ${doc.total_credits} SKP).`;
+      const origHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<span>Mengirim...</span>';
+      }
+      try {
+        const res = await fetch('{{ route("dashboard.followup") }}', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            doctor_id: doc.id,
+            target: doc.branch || 'all_incomplete',
+            channels: ['whatsapp'],
+            message: msg
+          })
+        });
+        const data = await res.json();
+        const rec = data.recipients?.[0] || {};
+        if (res.ok && data.success && rec.wa_sent_via_gateway) {
+          showToast(`Pengingat WhatsApp untuk ${doc.name} berhasil dikirim via gateway!`, 'success');
+        } else if (res.ok && data.success && !rec.wa_url) {
+          showToast(data.message || `Pengingat untuk ${doc.name} masuk antrean otomatis.`, 'success');
+        } else if (rec.wa_url) {
+          window.open(rec.wa_url, '_blank', 'noopener,noreferrer');
+          showToast(data.message || `Membuka WhatsApp untuk ${doc.name}.`, 'info');
+        } else {
+          showToast(data.message || 'Gagal mengirim pesan WhatsApp.', 'error');
+        }
+      } catch (err) {
+        showToast('Gagal menghubungi server untuk mengirim WhatsApp.', 'error');
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = origHtml;
+        }
+      }
+    }
+
     function openFollowUpModal(mode) {
       const m = document.getElementById('fuModal');
       if (m) {
@@ -937,23 +987,30 @@
             const resCount = document.getElementById('fuWaResultCount');
             if (resCount) resCount.innerText = `${recipients.length} Dokter`;
             if (resList) {
-              resList.innerHTML = recipients.map(r => `
-                <div class="p-2 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <p class="font-bold text-slate-800 text-[11px] truncate">${escapeFuHtml(r.name)}</p>
-                    <p class="text-[10px] text-slate-500 truncate">${escapeFuHtml(r.branch || '-')} &bull; ${escapeFuHtml(r.phone || 'Belum ada nomor WA')}</p>
+              resList.innerHTML = recipients.map(r => {
+                let statusBadge = `<span class="shrink-0 px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold">No. WA belum diisi</span>`;
+                if (r.wa_sent_via_gateway) {
+                  statusBadge = `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">Terkirim Otomatis (WA Gateway)</span>`;
+                } else if (data.wa_gateway_configured && r.phone && !r.wa_url) {
+                  statusBadge = `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-teal-50 text-[#0f766e] border border-teal-200 text-[10px] font-extrabold">Antrean Otomatis (OpenWA)</span>`;
+                } else if (r.wa_url) {
+                  statusBadge = `<a href="${escapeFuHtml(r.wa_url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#16b3ac] hover:bg-[#129993] text-white text-[10px] font-extrabold transition inline-flex items-center gap-1"><span>Buka WhatsApp &rarr;</span></a>`;
+                }
+                return `
+                  <div class="p-2 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="font-bold text-slate-800 text-[11px] truncate">${escapeFuHtml(r.name)}</p>
+                      <p class="text-[10px] text-slate-500 truncate">${escapeFuHtml(r.branch || '-')} &bull; ${escapeFuHtml(r.phone || 'Belum ada nomor WA')}</p>
+                    </div>
+                    ${statusBadge}
                   </div>
-                  ${r.wa_url
-                    ? `<a href="${escapeFuHtml(r.wa_url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#16b3ac] hover:bg-[#129993] text-white text-[10px] font-extrabold transition inline-flex items-center gap-1"><span>Buka WhatsApp &rarr;</span></a>`
-                    : `<span class="shrink-0 px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold">No. WA belum diisi</span>`
-                  }
-                </div>
-              `).join('');
+                `;
+              }).join('');
             }
             if (resBox) resBox.classList.remove('hidden');
 
             const validRecipients = recipients.filter(r => Boolean(r.wa_url));
-            if (recipients.length === 1 && validRecipients.length === 1) {
+            if (!data.wa_gateway_configured && recipients.length === 1 && validRecipients.length === 1) {
               window.open(validRecipients[0].wa_url, '_blank', 'noopener,noreferrer');
             }
             const toastType = (emailChecked && data.email_configured === false) ? 'warning' : 'success';
@@ -1580,11 +1637,17 @@
 
       const doctorsHtml = (h.doctors && h.doctors.length > 0)
         ? h.doctors.map(d => {
+            PROVINCE_MODAL_DOCTORS.set(String(d.id), d);
             const docInitials = String(d.name || 'DR').replace(/^(dr\.|Prof\.|Dr\.)\s+/ig, '').trim().substring(0, 2).toUpperCase();
             const isComp = Boolean(d.is_complete);
             const waUrl = d.wa_digits
               ? `https://wa.me/${d.wa_digits}?text=${encodeURIComponent(`Yth. ${d.name} (${d.branch}), pengingat pemenuhan 160 SKP Kemenkes (capaian saat ini ${d.total_credits} SKP).`)}`
               : null;
+            const waActionHtml = (WA_GATEWAY_CONFIGURED && CAN_SEND_FOLLOWUP && d.wa_digits)
+              ? `<button type="button" onclick="sendProvinceDoctorWa(this, '${escapeFuHtml(d.id)}')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer"><span>Kirim WA</span></button>`
+              : (waUrl
+                  ? `<a href="${escapeFuHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center gap-1"><span>WhatsApp</span></a>`
+                  : '');
 
             return `
               <div class="p-3.5 rounded-2xl border border-slate-200/90 hover:border-teal-300 transition bg-slate-50/40 space-y-2.5">
@@ -1606,9 +1669,7 @@
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    ${waUrl
-                      ? `<a href="${escapeFuHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition inline-flex items-center gap-1"><span>WhatsApp</span></a>`
-                      : ''}
+                    ${waActionHtml}
                     <a href="/doctor-detail?id=${encodeURIComponent(d.id)}" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-[11px] font-extrabold transition inline-flex items-center gap-1">
                       <span>Portofolio</span>
                       <span class="material-symbols-outlined text-xs">arrow_forward</span>
