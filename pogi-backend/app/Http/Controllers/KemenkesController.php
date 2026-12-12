@@ -23,17 +23,29 @@ class KemenkesController extends Controller
             return response()->json(['success' => false, 'message' => 'Akses ditolak: Anda tidak memiliki izin akses tracker Kemenkes.'], 403);
         }
 
+        $validated = $request->validate([
+            'doctor_id' => 'nullable|uuid',
+            'doctor_name' => 'nullable|string|max:200',
+            'source' => 'nullable|string|max:120',
+        ]);
+
         $now = Carbon::now();
         $portalUrl = config('services.kemenkes.portal_url', 'https://satusehat.kemkes.go.id/sdmk/login');
 
-        $doctorId = $request->input('doctor_id');
-        $doctorName = $request->input('doctor_name');
+        $doctorId = $validated['doctor_id'] ?? null;
+        $doctorName = $validated['doctor_name'] ?? null;
 
+        $scopeService = app(\App\Domain\Services\AccessScopeService::class);
+        $userScope = $scopeService->resolveScope($user);
         $roleStr = $user->role instanceof \App\Domain\Entities\SystemRole
             ? $user->role->value
             : strtoupper((string) ($user->role ?? ''));
         $isOperational = !$user->isDoctor()
-            && $roleStr !== 'ADMIN_PUSAT'
+            && !in_array($roleStr, ['ADMIN_PUSAT', 'ADMIN_CABANG', 'DOKTER'], true)
+            && in_array($userScope, [
+                \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL,
+                \App\Domain\Services\AccessScopeService::SCOPE_PIC,
+            ], true)
             && \App\Support\Rbac::can('header.portal_kemenkes', $user);
 
         $doctor = null;

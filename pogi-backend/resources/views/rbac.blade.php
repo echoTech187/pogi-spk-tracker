@@ -480,12 +480,12 @@
           <div class="flex flex-wrap items-center gap-1 pt-1">
             <button type="button" onclick="applyRolePresetAction('${escapeRbacHtml(role.code)}', 'VIEW_ONLY')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition cursor-pointer" title="Jadikan peran ini hanya-lihat">View-Only</button>
             <button type="button" onclick="applyRolePresetAction('${escapeRbacHtml(role.code)}', 'OPERATIONAL')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold transition cursor-pointer" title="Aktifkan tombol operasional">Operasional</button>
-            <button type="button" onclick="openRbacCopyPresetModal('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(role.name)}')" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[10px] font-bold transition cursor-pointer whitespace-nowrap shrink-0" title="Salin hak akses dari peran lain">Salin</button>
+            <button type="button" data-role-code="${escapeRbacHtml(role.code)}" data-role-name="${escapeRbacHtml(role.name)}" onclick="openRbacCopyPresetModal(this.dataset.roleCode, this.dataset.roleName)" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[10px] font-bold transition cursor-pointer whitespace-nowrap shrink-0" title="Salin hak akses dari peran lain">Salin</button>
             ${!role.is_locked_full
-              ? `<button type="button" aria-label="Edit peran ${escapeRbacHtml(role.name)}" onclick="openEditRbacRoleModal('${escapeRbacHtml(role.code)}')" class="px-1.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-bold cursor-pointer" title="Edit peran &amp; cakupan"><span class="material-symbols-outlined text-[13px] align-middle" aria-hidden="true">edit</span></button>`
+              ? `<button type="button" aria-label="Edit peran ${escapeRbacHtml(role.name)}" data-role-code="${escapeRbacHtml(role.code)}" onclick="openEditRbacRoleModal(this.dataset.roleCode)" class="px-1.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-bold cursor-pointer" title="Edit peran &amp; cakupan"><span class="material-symbols-outlined text-[13px] align-middle" aria-hidden="true">edit</span></button>`
               : ''}
             ${!role.is_system
-              ? `<button type="button" aria-label="Hapus peran ${escapeRbacHtml(role.name)}" onclick="deleteCustomRbacRole('${escapeRbacHtml(role.code)}', '${escapeRbacHtml(role.name)}')" class="px-1.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer" title="Hapus peran kustom"><span class="material-symbols-outlined text-[13px] align-middle" aria-hidden="true">delete</span></button>`
+              ? `<button type="button" aria-label="Hapus peran ${escapeRbacHtml(role.name)}" data-role-code="${escapeRbacHtml(role.code)}" data-role-name="${escapeRbacHtml(role.name)}" onclick="deleteCustomRbacRole(this.dataset.roleCode, this.dataset.roleName)" class="px-1.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer" title="Hapus peran kustom"><span class="material-symbols-outlined text-[13px] align-middle" aria-hidden="true">delete</span></button>`
               : ''}
           </div>`;
 
@@ -608,10 +608,12 @@
           const modPerms = grouped[modName];
           rowsHtml += `
             <tr class="bg-slate-50/95 border-y border-slate-200/80">
-              <td class="py-2.5 px-4 font-black text-slate-800 text-xs flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[#16b3ac]"></span>
-                <span>${escapeRbacHtml(modName)}</span>
-                <span class="text-[10px] font-mono text-slate-400 font-bold">(${modPerms.length})</span>
+              <td class="py-2.5 px-4 font-black text-slate-800 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#16b3ac]"></span>
+                  <span>${escapeRbacHtml(modName)}</span>
+                  <span class="text-[10px] font-mono text-slate-500 font-bold">(${modPerms.length})</span>
+                </div>
               </td>
               ${visibleRoles.map(r => {
                 if (r.is_locked_full) {
@@ -620,7 +622,7 @@
                 const allOn = modPerms.every(p => getEffectiveAllowed(r.code, p.key));
                 return `
                   <td class="py-2 px-1.5 text-center">
-                    <button type="button" onclick="toggleModuleForRole('${escapeRbacHtml(r.code)}', '${escapeRbacHtml(modName)}', ${allOn ? 'false' : 'true'})"
+                    <button type="button" data-role-code="${escapeRbacHtml(r.code)}" data-mod-name="${escapeRbacHtml(modName)}" data-next-state="${allOn ? 'false' : 'true'}" onclick="toggleModuleForRole(this.dataset.roleCode, this.dataset.modName, this.dataset.nextState === 'true')"
                       class="px-2 py-0.5 rounded-lg border text-[10px] font-bold transition cursor-pointer whitespace-nowrap ${allOn ? 'bg-teal-50 border-teal-200 text-[#0f8b85] hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-teal-50 hover:border-teal-200 hover:text-[#0f8b85]'}"
                       title="${allOn ? 'Matikan semua aturan di modul ini' : 'Aktifkan semua aturan di modul ini'}">
                       ${allOn ? 'Matikan' : 'Aktifkan'}
@@ -654,7 +656,7 @@
                       <button type="button" aria-label="Ubah izin ${escapeRbacHtml(p.label)}" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 rounded-lg text-slate-400 hover:text-[#16b3ac] hover:bg-teal-50 transition cursor-pointer" title="Ubah label / selector CSS">
                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
                       </button>
-                      ${!p.is_system ? `<button type="button" aria-label="Hapus izin ${escapeRbacHtml(p.label)}" onclick="deleteCustomRbacPermission('${escapeRbacHtml(p.id)}', '${escapeRbacHtml(p.label)}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus aturan kustom"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span></button>` : ''}
+                      ${!p.is_system ? `<button type="button" aria-label="Hapus izin ${escapeRbacHtml(p.label)}" data-perm-id="${escapeRbacHtml(p.id)}" data-perm-label="${escapeRbacHtml(p.label)}" onclick="deleteCustomRbacPermission(this.dataset.permId, this.dataset.permLabel)" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus aturan kustom"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span></button>` : ''}
                     </div>
                   </div>
                 </td>
@@ -692,7 +694,10 @@
                           </div>
                           <div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeRbacHtml(p.key)}</div>
                         </div>
-                        <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 text-slate-400 hover:text-[#16b3ac]" aria-label="Ubah"><span class="material-symbols-outlined text-base">edit</span></button>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 text-slate-500 hover:text-[#16b3ac]" aria-label="Ubah"><span class="material-symbols-outlined text-base" aria-hidden="true">edit</span></button>
+                          ${!p.is_system ? `<button type="button" aria-label="Hapus izin ${escapeRbacHtml(p.label)}" data-perm-id="${escapeRbacHtml(p.id)}" data-perm-label="${escapeRbacHtml(p.label)}" onclick="deleteCustomRbacPermission(this.dataset.permId, this.dataset.permLabel)" class="p-1 text-slate-500 hover:text-rose-600" title="Hapus aturan kustom"><span class="material-symbols-outlined text-base" aria-hidden="true">delete</span></button>` : ''}
+                        </div>
                       </div>
                       <div class="grid grid-cols-2 gap-2 pt-1">
                         ${visibleRoles.map(r => `

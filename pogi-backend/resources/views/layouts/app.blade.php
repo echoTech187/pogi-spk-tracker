@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='{{ asset('css/tailwind.bundle.css') }}';document.head.appendChild(l);"></script>
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='{{ \App\Support\AssetUrl::versioned('css/tailwind.bundle.css') }}';document.head.appendChild(l);"></script>
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -27,8 +27,8 @@
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles & Reusable Drawer-Bottom Component -->
-  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/drawer-bottom.css') }}">
+  <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/style.css') }}">
+  <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/drawer-bottom.css') }}">
   <style>
     /* =========================================================
        Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
@@ -440,24 +440,31 @@
   <!-- Global Application Modals (Outside Main Stacking Context for Full Viewport Overlay) -->
   @yield('modals')
 
-  <script>
-    window.AUTH_USER = {!! json_encode([
+  @php
+    $pogiAuthUserPayload = [
       'id'     => Auth::id() ?? 'auth-user',
       'name'   => Auth::user()?->full_name ?? Auth::user()?->name ?? 'Super Admin',
       'email'  => Auth::user()?->email ?? '',
       'role'   => Auth::user()?->role ?? 'SUPER_ADMIN',
-      'branch' => Auth::user()?->branch ?? 'Pusat'
-    ]) !!};
-    window.AUTH_PERMISSIONS = {!! json_encode(\App\Support\Rbac::permissions()) !!};
-    window.AUTH_RBAC_RULES = {!! json_encode(\App\Support\Rbac::uiRules()) !!};
-    window.AUTH_ROLE_META = {!! json_encode(\App\Support\Rbac::roleMeta()) !!};
-    window.ACTIVE_REGULATION_SETTINGS = {!! json_encode($activeRegulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings()) !!};
+      'branch' => Auth::user()?->branch ?? 'Pusat',
+    ];
+    $pogiPermissionsPayload = \App\Support\Rbac::permissions();
+    $pogiRbacRulesPayload = \App\Support\Rbac::uiRules();
+    $pogiRoleMetaPayload = \App\Support\Rbac::roleMeta();
+    $pogiRegulationPayload = $activeRegulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
+  @endphp
+  <script>
+    window.AUTH_USER = @json($pogiAuthUserPayload);
+    window.AUTH_PERMISSIONS = @json($pogiPermissionsPayload);
+    window.AUTH_RBAC_RULES = @json($pogiRbacRulesPayload);
+    window.AUTH_ROLE_META = @json($pogiRoleMetaPayload);
+    window.ACTIVE_REGULATION_SETTINGS = @json($pogiRegulationPayload);
   </script>
   <!-- Core Scripts -->
-  <script src="{{ asset('js/vendor/lottie.min.js') }}"></script>
-  <script src="{{ asset('js/pogi_lottie.js') }}"></script>
-  <script src="{{ asset('js/drawer-bottom.js') }}"></script>
-  <script src="{{ asset('js/navigation.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/vendor/lottie.min.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pogi_lottie.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/drawer-bottom.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/navigation.js') }}"></script>
   @yield('scripts')
 </body>
 </html>

@@ -172,7 +172,7 @@
         </div>
 
         @php
-          $dashReg = $activeRegulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
+          $dashReg = $activeRegulationSettings ?? null;
           $dashTotalTgt = (float) ($summary->targetTotal ?? $dashReg->target_total_credits ?? 160);
           $dashCycleYears = max(1, (int) ($dashReg->cycle_years ?? 5));
           $fmtDashNum = fn($v) => rtrim(rtrim(number_format((float) $v, 1, '.', ''), '0'), '.');
@@ -402,9 +402,10 @@
                     }
                   @endphp
                   <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('{{ addslashes($item['name']) }}')"
-                       onmouseleave="resetMapProvince('{{ addslashes($item['name']) }}')"
-                       onclick="openProvinceHospitalsModal('{{ addslashes($item['name']) }}')">
+                       data-province-name="{{ $item['name'] }}"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full {{ $dotColor }} shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">{{ $item['name'] }}</span>
@@ -636,8 +637,8 @@
 @endsection
 
 @section('scripts')
-  <script src="{{ asset('assets/data/indonesia-38-provinces.js') }}"></script>
-  <script src="{{ asset('js/pdf_exporter.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('assets/data/indonesia-38-provinces.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pdf_exporter.js') }}"></script>
   <script>
     const POGI_SERVER_DATA = @json($summary->toArray());
     let leafletMap = null;
@@ -709,12 +710,13 @@
 
         return `
           <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-               onmouseenter="highlightMapProvince('${item.name}')"
-               onmouseleave="resetMapProvince('${item.name}')"
-               onclick="openProvinceHospitalsModal('${item.name}')">
+               data-province-name="${window.pogiEscapeHtml(item.name)}"
+               onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+               onmouseleave="resetMapProvince(this.dataset.provinceName)"
+               onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0 shadow-2xs"></span>
-              <span class="font-bold text-slate-800 truncate text-xs">${item.name}</span>
+              <span class="font-bold text-slate-800 truncate text-xs">${window.pogiEscapeHtml(item.name)}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-[10px] text-slate-400 font-semibold">${item.doctors} Dokter</span>
@@ -802,7 +804,7 @@
           layer.bindTooltip(`
             <div class="text-left font-sans p-1">
               <div class="flex items-center justify-between gap-3 mb-1">
-                <div class="font-black text-white text-xs">${provName}</div>
+                <div class="font-black text-white text-xs">${window.pogiEscapeHtml(provName)}</div>
                 ${statusBadge}
               </div>
               <div class="text-[11px] text-slate-200 font-bold">${docText}</div>
@@ -1050,13 +1052,13 @@
       .then(data => {
         if (data.success) {
           showToast('Sesi Kemenkes tercatat otomatis ke log kinerja admin!', 'success');
-          window.open(data.portal_url || 'https://satusehat.kemkes.go.id/sdmk/login', '_blank');
+          window.open(data.portal_url || 'https://satusehat.kemkes.go.id/sdmk/login', '_blank', 'noopener,noreferrer');
         } else {
-          window.open('https://satusehat.kemkes.go.id/sdmk/login', '_blank');
+          window.open('https://satusehat.kemkes.go.id/sdmk/login', '_blank', 'noopener,noreferrer');
         }
       })
       .catch(() => {
-        window.open('https://satusehat.kemkes.go.id/sdmk/login', '_blank');
+        window.open('https://satusehat.kemkes.go.id/sdmk/login', '_blank', 'noopener,noreferrer');
       });
     }
 
@@ -1166,7 +1168,7 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${insts.map(rs => `
-                  <div role="button" tabindex="0" onclick="window.location.href='/doctors?institution=' + encodeURIComponent(${JSON.stringify(rs.name)}) + ${JSON.stringify(branchSuffix)}"
+                  <div role="button" tabindex="0" data-inst-name="${escKpiHtml(rs.name)}" data-branch-suffix="${escKpiHtml(branchSuffix)}" onclick="window.location.href='/doctors?institution=' + encodeURIComponent(this.dataset.instName || '') + (this.dataset.branchSuffix || '')"
                     class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
                     <span class="font-bold text-slate-800 truncate">${escKpiHtml(rs.name)}</span>
                     <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${rs.total} Dr (${rs.complete} Tuntas)</span>
@@ -1186,7 +1188,7 @@
                 class="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
                 ${branches.map(b => `
-                  <div role="button" tabindex="0" data-search="${escKpiHtml(b.name)}" onclick="${b.id ? `selectOrgScope(${JSON.stringify(b.id)})` : `window.location.href='/doctors'`}"
+                  <div role="button" tabindex="0" data-search="${escKpiHtml(b.name)}" data-branch-id="${escKpiHtml(b.id || '')}" onclick="this.dataset.branchId ? selectOrgScope(this.dataset.branchId) : (window.location.href='/doctors')"
                     class="kpi-drill-row flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
                     <span class="font-bold text-slate-800 truncate">${escKpiHtml(b.name)}</span>
                     <span class="text-[11px] font-bold ${b.total > 0 ? 'text-[#16b3ac]' : 'text-slate-400'} shrink-0">${b.total} Dr (${b.complete} Tuntas)</span>

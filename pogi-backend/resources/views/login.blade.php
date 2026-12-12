@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   <!-- Offline-ready local compiled Tailwind CSS (0ms delay, anti-FOUC) -->
-  <link rel="stylesheet" href="/css/login-fallback.css">
+  <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/login-fallback.css') }}">
   <!-- Tailwind CSS CDN (Progressive Enhancement) -->
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='{{ \App\Support\AssetUrl::versioned('css/tailwind.bundle.css') }}';document.head.appendChild(l);"></script>
   <!-- Core Styles -->
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/style.css') }}">
 </head>
 <body class="h-full bg-gradient-to-br from-[#d9f3ef] via-[#e4eff8] to-[#ede9fe] lg:bg-none lg:bg-[#031f1e] text-slate-800 antialiased font-sans">
   <div class="flex min-h-screen min-h-[100dvh] w-full flex-col lg:flex-row bg-transparent lg:bg-[#031f1e] overflow-x-hidden">
@@ -204,9 +204,9 @@
     </div>
   </div>
 
-  <script src="/js/vendor/lottie.min.js"></script>
-  <script src="/js/pogi_lottie.js"></script>
-  <script src="/js/navigation.js"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/vendor/lottie.min.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pogi_lottie.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/navigation.js') }}"></script>
   <script>
     function togglePassVisibility(btn) {
       const p = document.getElementById('inputPassword');

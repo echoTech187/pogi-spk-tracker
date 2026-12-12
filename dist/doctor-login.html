@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
-  <link rel="stylesheet" href="/css/login-fallback.css">
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/login-fallback.css?v=1796010310">
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css?v=1795530451';document.head.appendChild(l);"></script>
+  <link rel="stylesheet" href="/css/style.css?v=1796627754">
 </head>
 <body class="h-full bg-[#16b3ac] lg:bg-[#031f1e] text-slate-800 antialiased font-sans">
   <div class="flex min-h-screen min-h-[100dvh] w-full flex-col lg:flex-row bg-[#16b3ac] lg:bg-[#031f1e] overflow-x-hidden">
@@ -50,7 +50,7 @@
         </div>
 
         <form id="pogiDoctorLoginForm" action="/doctor/login" method="POST" class="space-y-4 mt-5">
-          <input type="hidden" name="_token" value="s048IKjG8ZclkGSyJ8L6Dt66E1MzVdirTuG8qxnE" autocomplete="off">                              
+          <input type="hidden" name="_token" value="8Uc12lssAk7rchpn2IpA19q49I8w7tp0uQjTihVE" autocomplete="off">                              
           <div>
             <label for="inputIdentifier" class="block text-xs font-bold text-white lg:text-slate-700 mb-1.5">
               Nomor STR
@@ -178,14 +178,14 @@
     </div>
   </div>
 
-  <script src="/js/vendor/lottie.min.js"></script>
-  <script src="/js/pogi_lottie.js"></script>
+  <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
+  <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script>
     function formatStrInput(el) {
       if (!el) return;
       const raw = el.value || '';
-      // Hanya auto-format jika isian berupa angka/titik STR (bukan email, username huruf, atau nomor HP 0/+62)
-      if (/[a-zA-Z@+]/.test(raw) || raw.startsWith('0')) {
+      // Hanya auto-format jika isian berupa angka/titik STR (bukan email, username huruf, atau nomor HP 0/628/+62)
+      if (/[a-zA-Z@+]/.test(raw) || raw.startsWith('0') || /^628\d*/.test(raw)) {
         return;
       }
       const digits = raw.replace(/\D/g, '').slice(0, 16);

@@ -153,7 +153,7 @@ class ReportController extends Controller
         foreach ($entryStats as $row) {
             $dom = strtoupper((string) $row->domain);
             $st = strtoupper((string) $row->status);
-            if ($st === 'PENDING') $st = 'NOT_SUBMITTED';
+            if ($st === 'PENDING') $st = 'SUBMITTED';
             if ($st === 'VERIFIED') $st = 'DONE';
             if (isset($domainBreakdown[$dom][$st])) {
                 $domainBreakdown[$dom][$st] += round((float) $row->total_credits, 1);
@@ -224,7 +224,11 @@ class ReportController extends Controller
                     'pel' => $isCurrent ? $pelSkp : $snapPel,
                     'peng' => $isCurrent ? $pengSkp : $snapPeng,
                     'pemb' => $isCurrent ? $pembSkp : $snapPemb,
-                    'status_breakdown' => $domainBreakdown,
+                    'status_breakdown' => $isCurrent ? $domainBreakdown : [
+                        'PEMBELAJARAN' => ['DONE' => $snapPemb, 'SUBMITTED' => 0.0, 'REJECTED' => 0.0, 'NOT_SUBMITTED' => 0.0],
+                        'PELAYANAN' => ['DONE' => $snapPel, 'SUBMITTED' => 0.0, 'REJECTED' => 0.0, 'NOT_SUBMITTED' => 0.0],
+                        'PENGABDIAN' => ['DONE' => $snapPeng, 'SUBMITTED' => 0.0, 'REJECTED' => 0.0, 'NOT_SUBMITTED' => 0.0],
+                    ],
                     'update' => $snapUpdate,
                 ];
             } elseif ($isCurrent) {

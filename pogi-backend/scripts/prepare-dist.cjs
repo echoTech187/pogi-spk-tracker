@@ -45,7 +45,21 @@ function copyDirSync(src, dest) {
   }
 }
 
-// 2. Sync public assets (css, js, assets, images) to dist
+function cleanDirSync(dir, preserveRootHtml = false) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (preserveRootHtml && entry.isFile() && entry.name.endsWith('.html')) continue;
+    const targetPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      fs.rmSync(targetPath, { recursive: true, force: true });
+    } else {
+      fs.rmSync(targetPath, { force: true });
+    }
+  }
+}
+
+// 2. Sync public assets (css, js, assets, images) to dist (pruning deleted assets)
+cleanDirSync(distDir, true);
 if (fs.existsSync(publicDir)) {
   const publicEntries = fs.readdirSync(publicDir, { withFileTypes: true });
   for (const entry of publicEntries) {
@@ -67,11 +81,10 @@ if (!fs.existsSync(indexFile) && fs.existsSync(dashFile)) {
   fs.copyFileSync(dashFile, indexFile);
 }
 
-// 4. Mirror dist to root dist so root-level Vercel builds also find it
-try {
+// 4. Mirror dist to root dist cleanly so root-level Vercel builds stay pruned & synced
+if (fs.existsSync(path.resolve(backendDir, '..')) && rootDistDir !== distDir) {
+  cleanDirSync(rootDistDir, false);
   copyDirSync(distDir, rootDistDir);
-} catch (e) {
-  // ignore
 }
 
 console.log('[prepare-dist] Successfully prepared dist directory with all pages and assets!');

@@ -259,6 +259,7 @@ class AuthController extends Controller
                     ));
                 }
             })
+            ->orderBy('created_at')
             ->first();
 
         if (!$doctor) {
@@ -268,20 +269,26 @@ class AuthController extends Controller
             ])->withInput($request->only('identifier'));
         }
 
-        // Resolve akun User (DOKTER) yang sudah terhubung jika tersedia
+        // Resolve akun User (DOKTER) yang sudah terhubung jika tersedia (sertakan soft-deleted agar penghapusan akun tidak bisa di-bypass)
         $portalUser = null;
         if (!empty($doctor->user_id)) {
-            $candidate = User::find($doctor->user_id);
+            $candidate = User::withTrashed()->find($doctor->user_id);
             if ($candidate && $candidate->isDoctor()) {
                 $portalUser = $candidate;
             }
         }
 
         if (!$portalUser && !empty($doctor->email)) {
-            $candidate = User::where('email', strtolower(trim((string) $doctor->email)))->first();
+            $candidate = User::withTrashed()->where('email', strtolower(trim((string) $doctor->email)))->first();
             if ($candidate && $candidate->isDoctor()) {
                 $portalUser = $candidate;
             }
+        }
+
+        if ($portalUser && $portalUser->trashed()) {
+            return back()->withErrors([
+                'identifier' => 'Akun Portal Dokter Anda telah dihapus atau dinonaktifkan. Silakan hubungi Pengurus Pusat/Cabang POGI.',
+            ])->withInput($request->only('identifier'));
         }
 
         // Autentikasi Portal terpisah dari pencabutan Consent Kemenkes:
@@ -322,9 +329,10 @@ class AuthController extends Controller
 
         if (!$portalUser) {
             $rawEmail = strtolower(trim((string) ($doctor->email ?? '')));
-            $emailTakenByAdmin = $rawEmail === '' || User::where('email', $rawEmail)->exists();
+            $emailTakenByAdmin = $rawEmail === '' || User::withTrashed()->where('email', $rawEmail)->exists();
+            $cleanDocUuid = str_replace('-', '', (string) $doctor->id);
             $portalEmail = $emailTakenByAdmin
-                ? ('dokter.' . substr((string) $doctor->id, 0, 8) . '@portal.pogi.or.id')
+                ? ('dokter.' . $cleanDocUuid . '@portal.pogi.or.id')
                 : $rawEmail;
 
             $portalUser = User::create([

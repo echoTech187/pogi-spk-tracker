@@ -247,35 +247,35 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->name('manage.destroy')
         ->middleware('perm:btn.manage.delete');
 
-    // 2.11 Manajemen RBAC & Visibilitas UI Dinamis
+    // 2.11 Manajemen RBAC & Visibilitas UI Dinamis (Ketat Super Admin + perm:menu.rbac)
     Route::get('/rbac', [RbacController::class, 'index'])
         ->name('rbac.index')
-        ->middleware('perm:menu.rbac');
+        ->middleware(['role:SUPER_ADMIN', 'perm:menu.rbac']);
     Route::post('/rbac/matrix', [RbacController::class, 'saveMatrix'])
         ->name('rbac.matrix.save')
-        ->middleware('perm:menu.rbac');
+        ->middleware(['role:SUPER_ADMIN', 'perm:menu.rbac']);
     Route::post('/rbac/preset', [RbacController::class, 'applyPreset'])
         ->name('rbac.preset')
-        ->middleware('perm:menu.rbac');
+        ->middleware(['role:SUPER_ADMIN', 'perm:menu.rbac']);
     Route::post('/rbac/roles', [RbacController::class, 'storeRole'])
         ->name('rbac.roles.store')
-        ->middleware('perm:menu.rbac');
+        ->middleware(['role:SUPER_ADMIN', 'perm:menu.rbac']);
     Route::post('/rbac/roles/{code}/update', [RbacController::class, 'updateRole'])
         ->name('rbac.roles.update')
-        ->middleware('perm:menu.rbac');
+        ->middleware(['role:SUPER_ADMIN', 'perm:menu.rbac']);
     Route::delete('/rbac/roles/{code}', [RbacController::class, 'destroyRole'])
         ->name('rbac.roles.destroy')
-        ->middleware('perm:menu.rbac');
+        ->middleware(['role:SUPER_ADMIN', 'perm:menu.rbac']);
     Route::post('/rbac/permissions', [RbacController::class, 'storePermission'])
         ->name('rbac.permissions.store')
-        ->middleware('perm:menu.rbac');
+        ->middleware(['role:SUPER_ADMIN', 'perm:menu.rbac']);
     Route::post('/rbac/permissions/{id}/update', [RbacController::class, 'updatePermission'])
         ->name('rbac.permissions.update')
-        ->middleware('perm:menu.rbac');
+        ->middleware(['role:SUPER_ADMIN', 'perm:menu.rbac']);
     Route::delete('/rbac/permissions/{id}', [RbacController::class, 'destroyPermission'])
         ->name('rbac.permissions.destroy')
-        ->middleware('perm:menu.rbac');
+        ->middleware(['role:SUPER_ADMIN', 'perm:menu.rbac']);
     Route::post('/rbac/reset', [RbacController::class, 'resetDefaults'])
         ->name('rbac.reset')
-        ->middleware('perm:menu.rbac');
+        ->middleware(['role:SUPER_ADMIN', 'perm:menu.rbac']);
 });

@@ -31,7 +31,7 @@
     @if($isDoctorRole)
     <!-- MENU KHUSUS PORTAL DOKTER (B2C) -->
     <div>
-      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
         PORTAL MANDIRI DOKTER
       </div>
       <nav class="space-y-1">
@@ -73,7 +73,7 @@
     </div>
 
     <div>
-      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
         INTEGRASI &amp; REGULASI
       </div>
       <nav class="space-y-1">
@@ -102,7 +102,7 @@
     </div>
     @else
     <div>
-      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
         PEMANTAUAN NASIONAL
       </div>
       <nav class="space-y-1">
@@ -170,7 +170,7 @@
 
     @if(\App\Support\Rbac::can(['menu.manage', 'menu.manage.doctor', 'menu.manage.institution', 'menu.manage.event', 'menu.manage.category', 'menu.manage.user', 'menu.manage.settings', 'menu.rbac']))
     <div data-rbac="menu.manage|menu.rbac">
-      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
         KELOLA DATA INDUK
       </div>
       <nav class="space-y-1">
@@ -240,10 +240,10 @@
         </div>
         <div class="min-w-0" id="sidebarUserInfo">
           <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">{{ $sidebarName }}</div>
-          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">{{ $sidebarEmail }}</div>
+          <div class="text-[10px] text-slate-500 font-mono truncate" id="sidebarUserEmail">{{ $sidebarEmail }}</div>
         </div>
       </div>
-      <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
+      <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
       </button>
     </div>

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Infrastructure\Persistence\Repositories\EloquentManageRepository;
+use App\Infrastructure\Security\NikCipher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -121,7 +123,8 @@ class ManageController extends Controller
                     null,
                     (string) ($v['role'] ?? ''),
                     $v['branch_id'] ?? null,
-                    $v['account_status'] ?? 'ACTIVE'
+                    $v['account_status'] ?? 'ACTIVE',
+                    $request->exists('branch_id')
                 );
                 if (!$guard['allowed']) {
                     return response()->json([
@@ -129,25 +132,42 @@ class ManageController extends Controller
                         'message' => 'Akses ditolak: ' . ($guard['message'] ?? 'Tidak berwenang membuat pengguna ini.'),
                     ], 403);
                 }
-            } elseif ($entityType === 'doctor' && !$scopeService->isNational($actor)) {
-                $actorScope = $scopeService->resolveScope($actor);
-                if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
-                    if (empty($actor?->branch_id)) {
-                        return response()->json(['success' => false, 'message' => 'Akun cabang belum ditautkan ke cabang POGI.'], 403);
-                    }
-                    if (!empty($v['branch_id']) && (string) $v['branch_id'] !== (string) $actor->branch_id) {
-                        return response()->json(['success' => false, 'message' => 'Anda hanya dapat menambahkan dokter pada cabang POGI Anda sendiri.'], 403);
-                    }
+                if ($scopeService->resolveScope($actor) === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
                     $v['branch_id'] = $actor->branch_id;
-                } elseif ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_PIC) {
-                    $v['assigned_pic_id'] = $actor?->id;
-                } else {
-                    return response()->json(['success' => false, 'message' => 'Peran Anda tidak berwenang menambahkan data dokter lain.'], 403);
+                }
+            } elseif ($entityType === 'doctor') {
+                $this->ensureUniqueDoctorIdentifiers($v);
+                if (!$scopeService->isNational($actor)) {
+                    $actorScope = $scopeService->resolveScope($actor);
+                    if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+                        if (empty($actor?->branch_id)) {
+                            return response()->json(['success' => false, 'message' => 'Akun cabang belum ditautkan ke cabang POGI.'], 403);
+                        }
+                        if (!empty($v['branch_id']) && (string) $v['branch_id'] !== (string) $actor->branch_id) {
+                            return response()->json(['success' => false, 'message' => 'Anda hanya dapat menambahkan dokter pada cabang POGI Anda sendiri.'], 403);
+                        }
+                        $v['branch_id'] = $actor->branch_id;
+                    } elseif ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_PIC) {
+                        $v['assigned_pic_id'] = $actor?->id;
+                    } else {
+                        return response()->json(['success' => false, 'message' => 'Peran Anda tidak berwenang menambahkan data dokter lain.'], 403);
+                    }
                 }
             } elseif ($entityType === 'institution' && !$scopeService->isNational($actor)) {
                 $actorScope = $scopeService->resolveScope($actor);
                 if ($actorScope !== \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
                     return response()->json(['success' => false, 'message' => 'Hanya Super Admin atau Admin Cabang yang dapat menambahkan faskes.'], 403);
+                }
+                if (empty($actor?->branch_id)) {
+                    return response()->json(['success' => false, 'message' => 'Akun cabang belum ditautkan ke cabang POGI.'], 403);
+                }
+                $v['branch_id'] = $actor->branch_id;
+                $branchProv = DB::table('pogi_branches as b')
+                    ->join('provinces as p', 'b.province_id', '=', 'p.id')
+                    ->where('b.id', $actor->branch_id)
+                    ->value('p.name');
+                if (!empty($branchProv)) {
+                    $v['province'] = $branchProv;
                 }
             }
 
@@ -181,7 +201,7 @@ class ManageController extends Controller
         }
         $validated = $request->validate([
             'entity_type' => ['required', 'string', 'in:doctor,institution,event,category'],
-            'rows' => ['required', 'array', 'min:1'],
+            'rows' => ['required', 'array', 'min:1', 'max:500'],
         ]);
 
         $entityType = $validated['entity_type'];
@@ -249,9 +269,13 @@ class ManageController extends Controller
                     $item = DB::transaction(fn () => $this->manageRepo->createEntity($entityType, $cleanRow, $actorId));
                     $createdItems[] = $item;
                     $successCount++;
-                } catch (\Throwable $e) {
+                } catch (\Illuminate\Validation\ValidationException $e) {
                     $failedCount++;
-                    $errors[] = "Baris " . ($index + 1) . " ({$cleanRow['name']}): " . $e->getMessage();
+                    $errors[] = "Baris " . ($index + 1) . " ({$cleanRow['name']}): data tidak valid.";
+                } catch (\Throwable $e) {
+                    Log::warning("Manage import row failure ({$entityType}): " . $e->getMessage());
+                    $failedCount++;
+                    $errors[] = "Baris " . ($index + 1) . " ({$cleanRow['name']}): gagal disimpan ke database (periksa duplikasi atau format data).";
                 }
             }
 
@@ -448,7 +472,8 @@ class ManageController extends Controller
                     $targetUser,
                     $v['role'] ?? null,
                     $v['branch_id'] ?? null,
-                    $v['account_status'] ?? null
+                    $v['account_status'] ?? null,
+                    $request->exists('branch_id')
                 );
                 if (!$guard['allowed']) {
                     return response()->json([
@@ -456,18 +481,39 @@ class ManageController extends Controller
                         'message' => 'Akses ditolak: ' . ($guard['message'] ?? 'Tidak berwenang mengubah akun ini.'),
                     ], 403);
                 }
-            } elseif ($type === 'doctor' && !$scopeService->isNational($actor)) {
-                $targetDoc = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
-                if (!$targetDoc || !$scopeService->canAccessDoctor($actor, $targetDoc)) {
-                    return response()->json(['success' => false, 'message' => 'Akses ditolak: Dokter berada di luar cakupan peran Anda.'], 403);
-                }
-                $actorScope = $scopeService->resolveScope($actor);
-                if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+                if ($scopeService->resolveScope($actor) === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
                     $v['branch_id'] = $actor->branch_id;
-                } else {
-                    unset($v['branch_id']);
                 }
-                unset($v['assigned_pic_id'], $v['assigned_to']);
+            } elseif ($type === 'doctor') {
+                $this->ensureUniqueDoctorIdentifiers($v, $id);
+                if (!$scopeService->isNational($actor)) {
+                    $targetDoc = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
+                    if (!$targetDoc || !$scopeService->canAccessDoctor($actor, $targetDoc)) {
+                        return response()->json(['success' => false, 'message' => 'Akses ditolak: Dokter berada di luar cakupan peran Anda.'], 403);
+                    }
+                    $actorScope = $scopeService->resolveScope($actor);
+                    if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
+                        $v['branch_id'] = $actor->branch_id;
+                        $branchProv = DB::table('pogi_branches as b')
+                            ->join('provinces as p', 'b.province_id', '=', 'p.id')
+                            ->where('b.id', $actor->branch_id)
+                            ->value('p.name');
+                        if (!empty($branchProv)) {
+                            $v['province'] = $branchProv;
+                        }
+                    } else {
+                        // Admin PIC tidak boleh memindahkan dokter ke cabang lain saat menyunting provinsi
+                        $v['branch_id'] = $targetDoc->branch_id;
+                        $v['_preserve_branch'] = true;
+                        if (!empty($targetDoc->province_id)) {
+                            $currentProvName = DB::table('provinces')->where('id', $targetDoc->province_id)->value('name');
+                            if (!empty($currentProvName)) {
+                                $v['province'] = $currentProvName;
+                            }
+                        }
+                    }
+                    unset($v['assigned_pic_id'], $v['assigned_to']);
+                }
             } elseif ($type === 'institution' && !$scopeService->isNational($actor)) {
                 $actorScope = $scopeService->resolveScope($actor);
                 $targetInst = DB::table('institutions')->where('id', $id)->first();
@@ -476,6 +522,14 @@ class ManageController extends Controller
                     || !$targetInst
                     || (string) ($targetInst->branch_id ?? '') !== (string) $actor->branch_id) {
                     return response()->json(['success' => false, 'message' => 'Akses ditolak: Faskes berada di luar cakupan peran Anda.'], 403);
+                }
+                $v['branch_id'] = $actor->branch_id;
+                $branchProv = DB::table('pogi_branches as b')
+                    ->join('provinces as p', 'b.province_id', '=', 'p.id')
+                    ->where('b.id', $actor->branch_id)
+                    ->value('p.name');
+                if (!empty($branchProv)) {
+                    $v['province'] = $branchProv;
                 }
             } elseif (in_array($type, ['event', 'category'], true) && !$scopeService->isNational($actor)) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak: Master Event dan Kategori SKP hanya dapat diubah oleh Pengurus Pusat (Nasional).'], 403);
@@ -545,6 +599,14 @@ class ManageController extends Controller
                     || (string) ($targetInst->branch_id ?? '') !== (string) $actor->branch_id) {
                     return response()->json(['success' => false, 'message' => 'Akses ditolak: Faskes berada di luar cakupan peran Anda.'], 403);
                 }
+                $v['branch_id'] = $actor->branch_id;
+                $branchProv = DB::table('pogi_branches as b')
+                    ->join('provinces as p', 'b.province_id', '=', 'p.id')
+                    ->where('b.id', $actor->branch_id)
+                    ->value('p.name');
+                if (!empty($branchProv)) {
+                    $v['province'] = $branchProv;
+                }
             } elseif (in_array($type, ['event', 'category'], true) && !$scopeService->isNational($actor)) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak: Master Event dan Kategori SKP hanya dapat dihapus oleh Pengurus Pusat (Nasional).'], 403);
             }
@@ -609,7 +671,7 @@ class ManageController extends Controller
                 'organizer' => ['nullable', 'string', 'max:150'],
                 'category' => ['nullable', 'string', 'max:120'],
                 'date' => ['nullable', 'date'],
-                'event_time' => ['nullable', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
+                'event_time' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/'],
                 'registration_start_date' => array_values(array_filter([
                     'nullable',
                     'date',
@@ -701,7 +763,7 @@ class ManageController extends Controller
                 'organizer' => ['nullable', 'string', 'max:150'],
                 'category' => ['nullable', 'string', 'max:120'],
                 'date' => ['nullable', 'date'],
-                'event_time' => ['nullable', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
+                'event_time' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/'],
                 'registration_start_date' => array_values(array_filter([
                     'nullable',
                     'date',
@@ -729,7 +791,7 @@ class ManageController extends Controller
             ]),
             'user' => $request->validate([
                 'name' => ['required', 'string', 'max:150'],
-                'email' => ['required', 'email', 'max:150', 'unique:users,email,' . $id],
+                'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($id)],
                 'phone_number' => ['nullable', 'string', 'max:30'],
                 'role' => ['required', 'string', 'max:50'],
                 'branch_id' => ['nullable', 'string', 'max:36'],
@@ -905,6 +967,7 @@ class ManageController extends Controller
 
         $perPage = min(100, max(5, (int) $request->query('per_page', 25)));
         $q = trim((string) $request->query('q', ''));
+        $escapedQ = addcslashes($q, '\\%_');
         $status = strtoupper(trim((string) $request->query('status', 'ALL')));
         $provinceFilter = trim((string) $request->query('province', 'ALL'));
         $typeFilter = trim((string) $request->query('type', 'ALL'));
@@ -954,11 +1017,11 @@ class ManageController extends Controller
             $scopeService->applyDoctorQueryScope($query, $user, 'doctors');
 
             if ($q !== '') {
-                $query->where(function ($sub) use ($q) {
-                    $sub->where('doctors.full_name', 'like', "%{$q}%")
-                        ->orWhere('doctors.npa_pogi', 'like', "%{$q}%")
-                        ->orWhere('doctors.str_number', 'like', "%{$q}%")
-                        ->orWhere('doctors.email', 'like', "%{$q}%");
+                $query->where(function ($sub) use ($escapedQ) {
+                    $sub->where('doctors.full_name', 'like', "%{$escapedQ}%")
+                        ->orWhere('doctors.npa_pogi', 'like', "%{$escapedQ}%")
+                        ->orWhere('doctors.str_number', 'like', "%{$escapedQ}%")
+                        ->orWhere('doctors.email', 'like', "%{$escapedQ}%");
                 });
             }
             if ($provinceFilter !== '' && strtoupper($provinceFilter) !== 'ALL') {
@@ -999,7 +1062,7 @@ class ManageController extends Controller
                 $scopeService->applyBranchColumnScope($query, $user, 'institutions.branch_id');
             }
             if ($q !== '') {
-                $query->where(fn ($sub) => $sub->where('institutions.name', 'like', "%{$q}%")->orWhere('institutions.city', 'like', "%{$q}%")->orWhere('institutions.code', 'like', "%{$q}%"));
+                $query->where(fn ($sub) => $sub->where('institutions.name', 'like', "%{$escapedQ}%")->orWhere('institutions.city', 'like', "%{$escapedQ}%")->orWhere('institutions.code', 'like', "%{$escapedQ}%"));
             }
             if ($provinceFilter !== '' && strtoupper($provinceFilter) !== 'ALL') {
                 $query->where('provinces.name', $provinceFilter);
@@ -1031,7 +1094,7 @@ class ManageController extends Controller
                     'event_categories.domain as type'
                 );
             if ($q !== '') {
-                $query->where(fn ($sub) => $sub->where('skp_events.title', 'like', "%{$q}%")->orWhere('event_categories.name', 'like', "%{$q}%"));
+                $query->where(fn ($sub) => $sub->where('skp_events.title', 'like', "%{$escapedQ}%")->orWhere('event_categories.name', 'like', "%{$escapedQ}%"));
             }
             if ($typeFilter !== '' && strtoupper($typeFilter) !== 'ALL') {
                 $query->where('event_categories.domain', strtoupper($typeFilter));
@@ -1042,7 +1105,7 @@ class ManageController extends Controller
             $query = DB::table('event_categories')
                 ->select('event_categories.*', 'event_categories.domain as type');
             if ($q !== '') {
-                $query->where('name', 'like', "%{$q}%");
+                $query->where('name', 'like', "%{$escapedQ}%");
             }
             if ($typeFilter !== '' && strtoupper($typeFilter) !== 'ALL') {
                 $query->where('domain', strtoupper($typeFilter));
@@ -1052,9 +1115,10 @@ class ManageController extends Controller
         } else {
             $query = DB::table('users')
                 ->leftJoin('pogi_branches', 'users.branch_id', '=', 'pogi_branches.id')
+                ->whereNull('users.deleted_at')
                 ->select('users.id', 'users.full_name as name', 'users.email', 'users.phone_number', 'users.role as raw_role', 'users.role', 'users.branch_id', 'users.is_active', 'users.account_status', 'pogi_branches.branch_name');
             if ($q !== '') {
-                $query->where(fn ($sub) => $sub->where('users.full_name', 'like', "%{$q}%")->orWhere('users.email', 'like', "%{$q}%"));
+                $query->where(fn ($sub) => $sub->where('users.full_name', 'like', "%{$escapedQ}%")->orWhere('users.email', 'like', "%{$escapedQ}%"));
             }
             if ($roleFilter !== '' && strtoupper($roleFilter) !== 'ALL') {
                 $enumMapped = \App\Infrastructure\Persistence\Repositories\EloquentManageRepository::ROLE_ENUM_MAP[$roleFilter] ?? strtoupper($roleFilter);
@@ -1081,5 +1145,56 @@ class ManageController extends Controller
                 'last_page' => $paginator->lastPage(),
             ],
         ]);
+    }
+
+    /**
+     * Cegah error HTTP 500 dari constraint UNIQUE dengan memvalidasi duplikat sebelum insert/update dokter.
+     */
+    private function ensureUniqueDoctorIdentifiers(array $v, ?string $ignoreDoctorId = null): void
+    {
+        $errors = [];
+
+        $strNumber = trim((string) ($v['str_number'] ?? ''));
+        if ($strNumber !== '') {
+            $exists = DB::table('doctors')
+                ->whereNull('deleted_at')
+                ->where('str_number', $strNumber)
+                ->when($ignoreDoctorId, fn ($q) => $q->where('id', '!=', $ignoreDoctorId))
+                ->exists();
+            if ($exists) {
+                $errors['str_number'] = ['Nomor STR sudah terdaftar pada dokter lain.'];
+            }
+        }
+
+        $npa = trim((string) ($v['npa_pogi'] ?? ''));
+        if ($npa !== '' && $npa !== '-') {
+            $exists = DB::table('doctors')
+                ->whereNull('deleted_at')
+                ->where('npa_pogi', $npa)
+                ->when($ignoreDoctorId, fn ($q) => $q->where('id', '!=', $ignoreDoctorId))
+                ->exists();
+            if ($exists) {
+                $errors['npa_pogi'] = ['NPA POGI sudah terdaftar pada dokter lain.'];
+            }
+        }
+
+        $rawNik = trim((string) ($v['nik'] ?? ''));
+        if ($rawNik !== '' && !str_contains($rawNik, 'x') && !str_starts_with($rawNik, 'GCM1:')) {
+            $nikHash = NikCipher::hash($rawNik);
+            if ($nikHash !== '') {
+                $exists = DB::table('doctors')
+                    ->whereNull('deleted_at')
+                    ->where('nik_hash', $nikHash)
+                    ->when($ignoreDoctorId, fn ($q) => $q->where('id', '!=', $ignoreDoctorId))
+                    ->exists();
+                if ($exists) {
+                    $errors['nik'] = ['NIK sudah terdaftar pada dokter lain.'];
+                }
+            }
+        }
+
+        if (!empty($errors)) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 }

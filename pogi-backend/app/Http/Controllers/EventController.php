@@ -83,7 +83,7 @@ class EventController extends Controller
                     $q->whereDate('skp_events.registration_end_date', '>', $today)
                         ->orWhere(function ($eq) use ($today, $nowTime) {
                             $eq->whereDate('skp_events.registration_end_date', '=', $today)
-                                ->whereRaw("COALESCE(skp_events.event_time, '00:00:00') > ?", [$nowTime]);
+                                ->whereRaw("COALESCE(skp_events.event_time, '23:59:59') >= ?", [$nowTime]);
                         });
                 })
                 ->orderBy('skp_events.event_date', 'asc');
@@ -144,7 +144,7 @@ class EventController extends Controller
             $regEnd = $e->registration_end_date ?? null;
             $eventTimeStr = !empty($e->event_time) ? substr((string) $e->event_time, 0, 5) : null;
             $cutoffAt = !empty($regEnd)
-                ? Carbon::parse($regEnd . ' ' . (!empty($e->event_time) ? $e->event_time : '00:00:00'))
+                ? Carbon::parse($regEnd . ' ' . (!empty($e->event_time) ? $e->event_time : '23:59:59'))
                 : null;
             $isRegOpen = (bool) ($e->is_active ?? true)
                 && !empty($regStart)
@@ -263,7 +263,7 @@ class EventController extends Controller
         $regStart = $event->registration_start_date ?? null;
         $regEnd = $event->registration_end_date ?? null;
         $cutoffAt = !empty($regEnd)
-            ? Carbon::parse($regEnd . ' ' . (!empty($event->event_time) ? $event->event_time : '00:00:00'))
+            ? Carbon::parse($regEnd . ' ' . (!empty($event->event_time) ? $event->event_time : '23:59:59'))
             : null;
         $isInactive = (isset($event->is_active) && !$event->is_active)
             || empty($regStart)
@@ -299,87 +299,119 @@ class EventController extends Controller
             ], 422);
         }
 
-        $existing = DB::table('skp_entries')
-            ->where('doctor_id', $doctor->id)
-            ->where('event_id', $event->id)
-            ->first();
+        $now = Carbon::now();
+        $domain = strtoupper((string) ($event->category_domain ?: 'PEMBELAJARAN'));
+        $resolvedCategoryId = $event->category_id
+            ?: DB::table('event_categories')->where('domain', $domain)->value('id')
+            ?: DB::table('event_categories')->value('id');
+        if (!$resolvedCategoryId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kategori kegiatan SKP tidak ditemukan di master data.',
+            ], 422);
+        }
 
-        if ($existing) {
+        $regTx = DB::transaction(function () use ($doctor, $event, $user, $now, $domain, $resolvedCategoryId) {
+            DB::table('doctors')->where('id', $doctor->id)->lockForUpdate()->first();
+
+            $existing = DB::table('skp_entries')
+                ->where('doctor_id', $doctor->id)
+                ->where('event_id', $event->id)
+                ->first();
+
+            if ($existing) {
+                return [
+                    'already_registered' => true,
+                    'status' => $existing->status,
+                    'entry_id' => $existing->id,
+                ];
+            }
+
+            $period = DB::table('doctor_skp_periods')
+                ->where('doctor_id', $doctor->id)
+                ->where('is_active', true)
+                ->lockForUpdate()
+                ->first()
+                ?? DB::table('doctor_skp_periods')
+                    ->where('doctor_id', $doctor->id)
+                    ->lockForUpdate()
+                    ->first();
+
+            if (!$period) {
+                $periodId = (string) Str::uuid();
+                $reg = SkpRegulationSetting::getActiveSettings($doctor->regulation_tier_code ?? null);
+                $cycleYears = max(1, (int) ($reg->cycle_years ?? 5));
+                DB::table('doctor_skp_periods')->insert([
+                    'id' => $periodId,
+                    'doctor_id' => $doctor->id,
+                    'cycle_number' => 1,
+                    'start_date' => $now->copy()->startOfYear()->toDateString(),
+                    'end_date' => $now->copy()->addYears($cycleYears)->subDay()->toDateString(),
+                    'target_total_credits' => (float) $reg->target_total_credits,
+                    'target_pembelajaran_credits' => (float) $reg->target_pembelajaran_credits,
+                    'target_pelayanan_credits' => (float) $reg->target_pelayanan_credits,
+                    'target_pengabdian_credits' => (float) $reg->target_pengabdian_credits,
+                    'target_flexibility_credits' => 0.00,
+                    'is_active' => true,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            } else {
+                $periodId = $period->id;
+            }
+
+            $entryId = (string) Str::uuid();
+            DB::table('skp_entries')->insert([
+                'id' => $entryId,
+                'doctor_id' => $doctor->id,
+                'period_id' => $periodId,
+                'event_id' => $event->id,
+                'category_id' => $resolvedCategoryId,
+                'domain' => $domain,
+                'title' => $event->title,
+                'activity_date' => $event->event_date ?: $now->toDateString(),
+                'credit_amount' => (float) $event->credit_value,
+                'status' => 'NOT_SUBMITTED',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            DB::table('audit_logs')->insert([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user?->id,
+                'action' => 'DOCTOR_REGISTER_EVENT',
+                'entity_name' => 'skp_entries',
+                'entity_id' => $entryId,
+                'new_values' => json_encode([
+                    'doctor_id' => $doctor->id,
+                    'event_id' => $event->id,
+                    'event_title' => $event->title,
+                    'credit_amount' => (float) $event->credit_value,
+                    'domain' => $domain,
+                ]),
+                'ip_address' => request()?->ip(),
+                'user_agent' => request()?->userAgent(),
+                'created_at' => $now,
+            ]);
+
+            return [
+                'already_registered' => false,
+                'status' => 'NOT_SUBMITTED',
+                'entry_id' => $entryId,
+            ];
+        });
+
+        if (!empty($regTx['already_registered'])) {
             return response()->json([
                 'success' => true,
                 'already_registered' => true,
-                'status' => $existing->status,
-                'entry_id' => $existing->id,
+                'status' => $regTx['status'],
+                'entry_id' => $regTx['entry_id'],
                 'message' => 'Anda sudah terdaftar pada kegiatan "' . $event->title . '".',
             ]);
         }
 
-        $period = DB::table('doctor_skp_periods')
-            ->where('doctor_id', $doctor->id)
-            ->where('is_active', true)
-            ->first()
-            ?? DB::table('doctor_skp_periods')
-                ->where('doctor_id', $doctor->id)
-                ->first();
-
-        $now = Carbon::now();
-        if (!$period) {
-            $periodId = (string) Str::uuid();
-            $reg = SkpRegulationSetting::getActiveSettings($doctor->regulation_tier_code ?? null);
-            $cycleYears = max(1, (int) ($reg->cycle_years ?? 5));
-            DB::table('doctor_skp_periods')->insert([
-                'id' => $periodId,
-                'doctor_id' => $doctor->id,
-                'cycle_number' => 1,
-                'start_date' => $now->copy()->startOfYear()->toDateString(),
-                'end_date' => $now->copy()->addYears($cycleYears)->subDay()->toDateString(),
-                'target_total_credits' => (float) $reg->target_total_credits,
-                'target_pembelajaran_credits' => (float) $reg->target_pembelajaran_credits,
-                'target_pelayanan_credits' => (float) $reg->target_pelayanan_credits,
-                'target_pengabdian_credits' => (float) $reg->target_pengabdian_credits,
-                'target_flexibility_credits' => 0.00,
-                'is_active' => true,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
-        } else {
-            $periodId = $period->id;
-        }
-
-        $entryId = (string) Str::uuid();
-        $domain = strtoupper((string) ($event->category_domain ?: 'PEMBELAJARAN'));
-
-        DB::table('skp_entries')->insert([
-            'id' => $entryId,
-            'doctor_id' => $doctor->id,
-            'period_id' => $periodId,
-            'event_id' => $event->id,
-            'category_id' => $event->category_id,
-            'domain' => $domain,
-            'title' => $event->title,
-            'activity_date' => $event->event_date ?: $now->toDateString(),
-            'credit_amount' => (float) $event->credit_value,
-            'status' => 'NOT_SUBMITTED',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('audit_logs')->insert([
-            'id' => (string) Str::uuid(),
-            'user_id' => $user?->id,
-            'action' => 'DOCTOR_REGISTER_EVENT',
-            'entity_name' => 'skp_entries',
-            'entity_id' => $entryId,
-            'new_values' => json_encode([
-                'doctor_id' => $doctor->id,
-                'event_id' => $event->id,
-                'title' => $event->title,
-                'credit_amount' => (float) $event->credit_value,
-            ]),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'created_at' => $now,
-        ]);
+        $entryId = $regTx['entry_id'];
 
         return response()->json([
             'success' => true,

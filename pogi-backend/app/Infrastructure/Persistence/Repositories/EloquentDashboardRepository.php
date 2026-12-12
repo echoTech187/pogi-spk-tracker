@@ -10,6 +10,8 @@ use App\Infrastructure\Persistence\Eloquent\PogiBranch;
 use App\Infrastructure\Persistence\Eloquent\Province;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class EloquentDashboardRepository implements DashboardRepositoryInterface
 {
@@ -19,27 +21,42 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
     public function getDashboardSummary(?string $branchId = null, ?string $picUserId = null): DashboardSummaryDto
     {
         // Resolve branch if specified (UUID, code, or alias like 'dki' / 'jabar')
+        $isIsolatedSentinel = in_array($branchId, ['__unassigned_branch__', '__self_isolated__'], true);
         $targetBranch = null;
-        if ($branchId && $branchId !== 'all') {
-            $targetBranch = PogiBranch::where('id', $branchId)
+        if ($branchId && $branchId !== 'all' && !$isIsolatedSentinel) {
+            $escapedBranch = addcslashes($branchId, '%_\\');
+            $targetBranch = PogiBranch::query()
+                ->when(Str::isUuid($branchId), fn ($q) => $q->where('id', $branchId))
                 ->orWhere('branch_code', $branchId)
-                ->orWhere('branch_name', 'like', "%{$branchId}%")
+                ->orWhere('branch_name', 'like', "%{$escapedBranch}%")
                 ->first();
         }
-        $resolvedBranchId = $targetBranch ? $targetBranch->id : $branchId;
+        $resolvedBranchId = $isIsolatedSentinel ? null : ($targetBranch ? $targetBranch->id : (Str::isUuid((string) $branchId) ? $branchId : null));
 
         $doctorQuery = Doctor::query()
-            ->when($resolvedBranchId, fn($q) => $q->where('branch_id', $resolvedBranchId))
-            ->when($picUserId, fn($q) => $q->where('assigned_pic_id', $picUserId));
+            ->whereNull('deleted_at')
+            ->when($isIsolatedSentinel, fn ($q) => $q->whereRaw('1 = 0'))
+            ->when($resolvedBranchId, fn ($q) => $q->where('branch_id', $resolvedBranchId))
+            ->when($picUserId, fn ($q) => $q->where('assigned_pic_id', $picUserId));
 
         $totalDoctors = (clone $doctorQuery)->count();
         $completeCount = (clone $doctorQuery)->where('status', 'COMPLETE')->count();
         $incompleteCount = (clone $doctorQuery)->where('status', 'INCOMPLETE')->count();
         $pendingCount = (clone $doctorQuery)->where('status', 'PENDING_REVIEW')->count();
 
+        $hasPeriodAccountStatus = Schema::hasColumn('doctor_skp_periods', 'account_status');
+        $accountStatusSql = $hasPeriodAccountStatus
+            ? "SUM(CASE WHEN COALESCE(doctor_skp_periods.account_status, 'ACTIVE') = 'ACTIVE' THEN 1 ELSE 0 END) as active_accounts,
+                SUM(CASE WHEN doctor_skp_periods.account_status = 'INACTIVE' THEN 1 ELSE 0 END) as inactive_accounts,
+                SUM(CASE WHEN doctor_skp_periods.account_status = 'BLOCK' THEN 1 ELSE 0 END) as block_accounts,"
+            : "COUNT(*) as active_accounts,
+                0 as inactive_accounts,
+                0 as block_accounts,";
+
         // 3 Subbidang Mandatory Progress via doctor_skp_periods
         $periodAggregates = DB::table('doctor_skp_periods')
             ->join('doctors', 'doctor_skp_periods.doctor_id', '=', 'doctors.id')
+            ->when($isIsolatedSentinel, fn ($q) => $q->whereRaw('1 = 0'))
             ->when($resolvedBranchId, fn($q) => $q->where('doctors.branch_id', $resolvedBranchId))
             ->when($picUserId, fn($q) => $q->where('doctors.assigned_pic_id', $picUserId))
             ->whereNull('doctors.deleted_at')
@@ -54,9 +71,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
                 COALESCE(AVG(achieved_pelayanan_credits), 0) as avg_pelayanan_skp,
                 COALESCE(AVG(achieved_pengabdian_credits), 0) as avg_pengabdian_skp,
                 COALESCE(AVG(achieved_pembelajaran_credits), 0) as avg_pembelajaran_skp,
-                SUM(CASE WHEN COALESCE(doctor_skp_periods.account_status, 'ACTIVE') = 'ACTIVE' THEN 1 ELSE 0 END) as active_accounts,
-                SUM(CASE WHEN doctor_skp_periods.account_status = 'INACTIVE' THEN 1 ELSE 0 END) as inactive_accounts,
-                SUM(CASE WHEN doctor_skp_periods.account_status = 'BLOCK' THEN 1 ELSE 0 END) as block_accounts,
+                {$accountStatusSql}
                 AVG(target_pelayanan_credits) as target_pelayanan,
                 AVG(target_pengabdian_credits) as target_pengabdian,
                 AVG(target_pembelajaran_credits) as target_pembelajaran,
@@ -88,15 +103,20 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
 
         // Audit Breakdown & Drill-down Data (1 query ringan untuk seluruh dokter dalam scope)
         $pendingEntryMap = DB::table('skp_entries')
-            ->whereIn('status', ['SUBMITTED', 'PENDING'])
+            ->join('doctors', 'skp_entries.doctor_id', '=', 'doctors.id')
+            ->whereNull('doctors.deleted_at')
+            ->when($isIsolatedSentinel, fn ($q) => $q->whereRaw('1 = 0'))
+            ->when($resolvedBranchId, fn ($q) => $q->where('doctors.branch_id', $resolvedBranchId))
+            ->when($picUserId, fn ($q) => $q->where('doctors.assigned_pic_id', $picUserId))
+            ->whereIn('skp_entries.status', ['SUBMITTED', 'PENDING'])
             ->whereExists(function ($sub) {
                 $sub->select(DB::raw(1))
                     ->from('doctor_documents')
                     ->whereColumn('doctor_documents.skp_entry_id', 'skp_entries.id')
                     ->whereNull('doctor_documents.deleted_at');
             })
-            ->selectRaw('doctor_id, COUNT(*) as pending_items, COALESCE(SUM(credit_amount), 0) as pending_skp')
-            ->groupBy('doctor_id')
+            ->selectRaw('skp_entries.doctor_id, COUNT(*) as pending_items, COALESCE(SUM(skp_entries.credit_amount), 0) as pending_skp')
+            ->groupBy('skp_entries.doctor_id')
             ->get()
             ->keyBy('doctor_id');
 
@@ -109,6 +129,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
             ->leftJoin('institutions', 'doctors.primary_institution_id', '=', 'institutions.id')
             ->whereNull('doctors.deleted_at')
+            ->when($isIsolatedSentinel, fn ($q) => $q->whereRaw('1 = 0'))
             ->when($resolvedBranchId, fn($q) => $q->where('doctors.branch_id', $resolvedBranchId))
             ->when($picUserId, fn($q) => $q->where('doctors.assigned_pic_id', $picUserId))
             ->select(
@@ -285,9 +306,12 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
 
         // Province Stats for Interactive Map & Ranking
         $provinceRows = DB::table('provinces')
-            ->leftJoin('doctors', function ($join) use ($resolvedBranchId, $picUserId) {
+            ->leftJoin('doctors', function ($join) use ($resolvedBranchId, $picUserId, $isIsolatedSentinel) {
                 $join->on('provinces.id', '=', 'doctors.province_id')
                      ->whereNull('doctors.deleted_at');
+                if ($isIsolatedSentinel) {
+                    $join->whereRaw('1 = 0');
+                }
                 if ($resolvedBranchId) {
                     $join->where('doctors.branch_id', '=', $resolvedBranchId);
                 }
@@ -367,10 +391,19 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         ], $byCompliance), 0, 8);
 
         // Scope options for branch selector
-        $scopeOptions = [
-            ['id' => 'all', 'name' => 'Semua Wilayah Nasional (38 Provinsi)', 'count' => $totalDoctors],
-        ];
-        $branches = PogiBranch::withCount('doctors')->orderBy('branch_name')->get();
+        $scopeOptions = ($resolvedBranchId || $picUserId || $isIsolatedSentinel)
+            ? []
+            : [['id' => 'all', 'name' => 'Semua Wilayah Nasional (38 Provinsi)', 'count' => $totalDoctors]];
+        $branches = PogiBranch::withCount([
+            'doctors' => function ($q) use ($picUserId) {
+                $q->whereNull('deleted_at')
+                    ->when($picUserId, fn ($sub) => $sub->where('assigned_pic_id', $picUserId));
+            },
+        ])
+            ->when($isIsolatedSentinel, fn ($q) => $q->whereRaw('1 = 0'))
+            ->when($resolvedBranchId, fn ($q) => $q->where('id', $resolvedBranchId))
+            ->orderBy('branch_name')
+            ->get();
         $branchPreviewById = [];
         foreach ($topBranchesPreview as $bp) {
             if (!empty($bp['id'])) {
@@ -396,7 +429,9 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
 
         $activeScope = $targetBranch ? $targetBranch->id : ($branchId ?: 'all');
         $activeScopeLabel = $targetBranch ? $targetBranch->branch_name : ($picUserId ? 'Dokter Binaan PIC Saya' : 'Semua Wilayah Nasional (38 Provinsi)');
-        $recentActivities = $this->getRecentActivitiesFromDatabase($resolvedBranchId, $picUserId);
+        $recentActivities = $isIsolatedSentinel
+            ? []
+            : $this->getRecentActivitiesFromDatabase($resolvedBranchId, $picUserId);
 
         return new DashboardSummaryDto(
             totalDoctors: $totalDoctors,
@@ -453,6 +488,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             $recentRows = DB::table('skp_entries')
                 ->join('doctors', 'skp_entries.doctor_id', '=', 'doctors.id')
                 ->leftJoin('users', 'skp_entries.verified_by_user_id', '=', 'users.id')
+                ->whereNull('doctors.deleted_at')
                 ->when($branchId, fn($q) => $q->where('doctors.branch_id', $branchId))
                 ->when($picUserId, fn($q) => $q->where('doctors.assigned_pic_id', $picUserId))
                 ->orderByDesc('skp_entries.created_at')

@@ -70,7 +70,8 @@ DO $$ BEGIN
         'PROCESSING',
         'SENT',
         'DELIVERED',
-        'FAILED'
+        'FAILED',
+        'PENDING_MANUAL_WA'
     );
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 
@@ -78,7 +79,10 @@ DO $$ BEGIN
     CREATE TYPE wa_trigger_type_enum AS ENUM (
         'CRON_H_MINUS_7',
         'CRON_H_MINUS_2',
+        'H-7',
+        'H-2',
         'MANUAL_ADMIN_BLAST',
+        'MANUAL_DASHBOARD',
         'INDIVIDUAL_REMINDER'
     );
 EXCEPTION WHEN duplicate_object THEN null; END $$;
@@ -338,7 +342,7 @@ CREATE TABLE IF NOT EXISTS monthly_doctor_cutoff_details (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     snapshot_id UUID NOT NULL REFERENCES monthly_cutoff_snapshots(id) ON DELETE CASCADE,
     doctor_id UUID NOT NULL REFERENCES doctors(id) ON DELETE CASCADE,
-    branch_id UUID NOT NULL REFERENCES pogi_branches(id) ON DELETE RESTRICT,
+    branch_id UUID REFERENCES pogi_branches(id) ON DELETE SET NULL,
     total_achieved_credits NUMERIC(5,2) NOT NULL,
     status doctor_compliance_status_enum NOT NULL,
     pembelajaran_credits NUMERIC(5,2) NOT NULL,

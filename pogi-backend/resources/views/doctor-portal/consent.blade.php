@@ -415,13 +415,8 @@
 @endsection
 
 @section('scripts')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script>
-  if (!window.jspdf) {
-    document.write('<script src="/js/vendor/jspdf.umd.min.js"><\/script>');
-  }
-</script>
-<script src="{{ asset('js/kemenkes_consent_pdf.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var s=document.createElement('script');s.src='{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.umd.min.js') }}';document.head.appendChild(s);"></script>
+<script src="{{ \App\Support\AssetUrl::versioned('js/kemenkes_consent_pdf.js') }}"></script>
 <script>
   const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
   let LIVE_ACTIVE_CONSENT = @json($activeConsent ?? null);
@@ -610,7 +605,7 @@
       const badge = document.getElementById('consentHeaderBadge');
       if (badge) {
         badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200';
-        badge.innerHTML = `&#10003; Aktif (No. ${data.consent.letter_number})`;
+        badge.textContent = '\u2713 Aktif (No. ' + String(data.consent.letter_number || '-') + ')';
       }
       const b1 = document.getElementById('stepBadge1');
       if (b1) {

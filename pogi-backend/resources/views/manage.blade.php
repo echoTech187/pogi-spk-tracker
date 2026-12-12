@@ -1065,7 +1065,7 @@
         </div>
 
         <!-- File Upload Dropzone -->
-        <div id="importDropzone" role="button" tabindex="0" aria-label="Pilih berkas Excel atau CSV untuk pratinjau import" onclick="document.getElementById('importFileInput').click()" class="p-6 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#16b3ac] bg-slate-50 hover:bg-emerald-50/30 transition flex flex-col items-center justify-center text-center cursor-pointer gap-2 group">
+        <div id="importDropzone" role="button" tabindex="0" aria-label="Pilih berkas Excel atau CSV untuk pratinjau import" onclick="document.getElementById('importFileInput').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('importFileInput').click();}" class="p-6 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#16b3ac] bg-slate-50 hover:bg-emerald-50/30 transition flex flex-col items-center justify-center text-center cursor-pointer gap-2 group">
           <input type="file" id="importFileInput" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleImportFileSelect(event)" />
           <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-[#16b3ac] group-hover:bg-[#16b3ac] group-hover:text-white transition flex items-center justify-center">
             <span class="material-symbols-outlined text-2xl">cloud_upload</span>
@@ -1105,7 +1105,7 @@
 @endsection
 
 @section('scripts')
-  <script src="/js/pdf_exporter.js"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pdf_exporter.js') }}"></script>
   <script>
     window.LIVE_MANAGE_DOCTORS = @json($doctors ?? []);
     window.LIVE_MANAGE_INSTITUTIONS = @json($institutions ?? []);
@@ -1997,7 +1997,7 @@
         if (data.success) {
           if (feedback) {
             feedback.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center gap-2';
-            feedback.innerHTML = '<span class="material-symbols-outlined text-base">check_circle</span><span>' + (data.message || 'Konfigurasi komposisi SKP Dokter Spesialis berhasil disimpan!') + '</span>';
+            feedback.innerHTML = '<span class="material-symbols-outlined text-base">check_circle</span><span>' + window.pogiEscapeHtml(data.message || 'Konfigurasi komposisi SKP Dokter Spesialis berhasil disimpan!') + '</span>';
             feedback.classList.remove('hidden');
           }
           showToast(data.message || 'Konfigurasi komposisi SKP Dokter Spesialis berhasil disimpan!', 'success');
@@ -2209,19 +2209,20 @@
         // Desktop & Tablet Rows
         if (tbody) {
           tbody.innerHTML = pageDoctors.map(d => {
+            const escM = window.pogiEscapeHtml;
             const isDocActive = (d.is_active === true || d.status === 'Active' || d.status === 'ACTIVE' || d.status === 'Aktif' || d.raw_status === 'ACTIVE');
             const statusBadge = isDocActive
               ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Active</span>'
               : '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Non-Active</span>';
 
-            const initials = d.initials || d.avatar || 'DR';
-            const hospital = d.hospital || d.institution || '-';
-            const strNumber = d.str_number || d.str || '-';
-            const phone = d.phone || d.whatsapp_number || '-';
-            const email = d.email || '-';
-            const picAdmin = d.assigned_to || d.assigned_pic_name || '';
-            const periodStr = `${d.period_start || '2026-01-01'} s/d ${d.period_end || '2030-12-31'}`;
-            const plataranUser = d.plataran_sehat_username || '';
+            const initials = escM(d.initials || d.avatar || 'DR');
+            const hospital = escM(d.hospital || d.institution || '-');
+            const strNumber = escM(d.str_number || d.str || '-');
+            const phone = escM(d.phone || d.whatsapp_number || '-');
+            const email = escM(d.email || '-');
+            const picAdmin = escM(d.assigned_to || d.assigned_pic_name || '');
+            const periodStr = escM(`${d.period_start || '2026-01-01'} s/d ${d.period_end || '2030-12-31'}`);
+            const plataranUser = escM(d.plataran_sehat_username || '');
 
             return `
               <tr class="hover:bg-slate-50/80 transition">
@@ -2231,7 +2232,7 @@
                       ${initials}
                     </div>
                     <div class="min-w-0">
-                      <div class="font-bold text-slate-900 text-xs leading-snug break-words max-w-[190px]">${d.name}</div>
+                      <div class="font-bold text-slate-900 text-xs leading-snug break-words max-w-[190px]">${escM(d.name)}</div>
                       <div class="font-mono text-[10px] text-slate-500 mt-0.5">STR: ${strNumber}</div>
                     </div>
                   </div>
@@ -2250,7 +2251,7 @@
                     : `<div class="text-[10px] text-slate-400 mt-0.5">LMS: Belum disetel</div>`}
                 </td>
                 <td class="py-2.5 px-3">
-                  <div class="font-semibold text-slate-800 text-xs leading-snug">${d.province || '-'}</div>
+                  <div class="font-semibold text-slate-800 text-xs leading-snug">${escM(d.province || '-')}</div>
                   <div class="text-[10px] text-slate-500 break-words max-w-[165px] mt-0.5">${hospital}</div>
                 </td>
                 <td class="py-2.5 px-3">
@@ -2280,14 +2281,15 @@
         // Mobile Touch Cards
         if (mobileContainer) {
           mobileContainer.innerHTML = pageDoctors.map(d => {
+            const escM = window.pogiEscapeHtml;
             const isDocActive = (d.is_active === true || d.status === 'Active' || d.status === 'ACTIVE' || d.status === 'Aktif' || d.raw_status === 'ACTIVE');
-            const initials = d.initials || d.avatar || 'DR';
-            const hospital = d.hospital || d.institution || '-';
-            const strNumber = d.str_number || d.str || '-';
-            const phone = d.phone || d.whatsapp_number || '-';
-            const picAdmin = d.assigned_to || d.assigned_pic_name || '';
-            const periodStr = `${d.period_start || '2026-01-01'} - ${d.period_end || '2030-12-31'}`;
-            const plataranUser = d.plataran_sehat_username || '';
+            const initials = escM(d.initials || d.avatar || 'DR');
+            const hospital = escM(d.hospital || d.institution || '-');
+            const strNumber = escM(d.str_number || d.str || '-');
+            const phone = escM(d.phone || d.whatsapp_number || '-');
+            const picAdmin = escM(d.assigned_to || d.assigned_pic_name || '');
+            const periodStr = escM(`${d.period_start || '2026-01-01'} - ${d.period_end || '2030-12-31'}`);
+            const plataranUser = escM(d.plataran_sehat_username || '');
 
             return `
               <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
@@ -2297,7 +2299,7 @@
                       ${initials}
                     </div>
                     <div class="min-w-0">
-                      <div class="font-bold text-slate-900 text-sm leading-snug truncate">${d.name}</div>
+                      <div class="font-bold text-slate-900 text-sm leading-snug truncate">${escM(d.name)}</div>
                       <div class="text-[11px] text-slate-500 font-medium truncate mt-0.5">${hospital}</div>
                     </div>
                   </div>
@@ -2320,7 +2322,7 @@
                   </div>
                   <div class="flex justify-between items-center text-[11px]">
                     <span class="text-slate-400 font-medium">Wilayah</span>
-                    <span class="font-bold text-slate-800">${d.province}</span>
+                    <span class="font-bold text-slate-800">${escM(d.province || '-')}</span>
                   </div>
                   <div class="flex justify-between items-center text-[11px]">
                     <span class="text-slate-400 font-medium">PIC Admin</span>
@@ -2456,6 +2458,7 @@
       } else {
         // Desktop / Tablet Rows
         if (tbody) {
+          const escM = window.pogiEscapeHtml;
           tbody.innerHTML = pageInst.map(inst => `
             <tr class="hover:bg-slate-50/80 transition">
               <td class="py-2.5 px-3">
@@ -2464,21 +2467,21 @@
                     <span class="material-symbols-outlined text-sm">local_hospital</span>
                   </div>
                   <div class="min-w-0">
-                    <div class="font-bold text-slate-900 text-xs break-words max-w-[200px]">${inst.name}</div>
-                    ${inst.code ? `<div class="text-[10px] text-slate-400 font-mono">Kode RS: ${inst.code}</div>` : ''}
+                    <div class="font-bold text-slate-900 text-xs break-words max-w-[200px]">${escM(inst.name)}</div>
+                    ${inst.code ? `<div class="text-[10px] text-slate-400 font-mono">Kode RS: ${escM(inst.code)}</div>` : ''}
                   </div>
                 </div>
               </td>
               <td class="py-2.5 px-2.5 whitespace-nowrap">
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">${inst.type || 'RS Jejaring'}</span>
-                ${inst.hospital_class ? `<span class="ml-1 text-[10px] font-bold text-slate-500">Kls ${inst.hospital_class}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">${escM(inst.type || 'RS Jejaring')}</span>
+                ${inst.hospital_class ? `<span class="ml-1 text-[10px] font-bold text-slate-500">Kls ${escM(inst.hospital_class)}</span>` : ''}
               </td>
               <td class="py-2.5 px-2.5">
-                <div class="text-xs font-semibold text-slate-800">${inst.province}</div>
-                <div class="text-[10px] text-slate-500 truncate max-w-[140px]">${inst.city || inst.address || '-'}</div>
+                <div class="text-xs font-semibold text-slate-800">${escM(inst.province)}</div>
+                <div class="text-[10px] text-slate-500 truncate max-w-[140px]">${escM(inst.city || inst.address || '-')}</div>
               </td>
               <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
-                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] font-bold text-[11px] border border-emerald-200">${inst.doctorsCount || 0} Dokter</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] font-bold text-[11px] border border-emerald-200">${Number(inst.doctorsCount || 0)} Dokter</span>
               </td>
               <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
                 ${(() => {
@@ -2489,7 +2492,7 @@
                   </span>`;
                 })()}
               </td>
-              <td class="py-2.5 px-2.5 text-[10px] text-slate-500 whitespace-nowrap">${inst.lastActivity || '-'}</td>
+              <td class="py-2.5 px-2.5 text-[10px] text-slate-500 whitespace-nowrap">${escM(inst.lastActivity || '-')}</td>
               <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
                 ${renderManageTableActions('institution', inst.id)}
               </td>
@@ -2499,6 +2502,7 @@
 
         // Mobile Touch Cards
         if (mobileContainer) {
+          const escM = window.pogiEscapeHtml;
           mobileContainer.innerHTML = pageInst.map(inst => {
             const isAct = (inst.is_active === true || inst.status === 'Aktif' || inst.status === 'ACTIVE' || inst.status === 'Aktif Bekerjasama');
             return `
@@ -2509,8 +2513,8 @@
                       <span class="material-symbols-outlined text-lg">local_hospital</span>
                     </div>
                     <div class="min-w-0">
-                      <div class="font-bold text-slate-900 text-sm leading-snug truncate">${inst.name}</div>
-                      <div class="text-[11px] text-slate-500 font-medium truncate mt-0.5">${inst.type || 'RS Jejaring'} ${inst.hospital_class ? '&bull; Kelas ' + inst.hospital_class : ''}</div>
+                      <div class="font-bold text-slate-900 text-sm leading-snug truncate">${escM(inst.name)}</div>
+                      <div class="text-[11px] text-slate-500 font-medium truncate mt-0.5">${escM(inst.type || 'RS Jejaring')} ${inst.hospital_class ? '&bull; Kelas ' + escM(inst.hospital_class) : ''}</div>
                     </div>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isAct ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'} border shrink-0">
@@ -2521,15 +2525,15 @@
                 <div class="text-xs text-slate-600 bg-slate-50/80 p-3 rounded-xl border border-slate-100 space-y-1.5">
                   <div class="flex justify-between items-center text-[11px]">
                     <span class="text-slate-400 font-medium">Wilayah</span>
-                    <span class="font-bold text-slate-800">${inst.province}</span>
+                    <span class="font-bold text-slate-800">${escM(inst.province)}</span>
                   </div>
                   <div class="flex justify-between items-center text-[11px]">
                     <span class="text-slate-400 font-medium">Alamat / Kota</span>
-                    <span class="font-medium text-slate-700 truncate max-w-[180px]">${inst.city || inst.address || '-'}</span>
+                    <span class="font-medium text-slate-700 truncate max-w-[180px]">${escM(inst.city || inst.address || '-')}</span>
                   </div>
                   <div class="flex justify-between items-center text-[11px]">
                     <span class="text-slate-400 font-medium">Total Dokter Terdaftar</span>
-                    <span class="font-bold text-[#16b3ac]">${inst.doctorsCount || 0} Dokter</span>
+                    <span class="font-bold text-[#16b3ac]">${Number(inst.doctorsCount || 0)} Dokter</span>
                   </div>
                 </div>
                 ${renderManageCardActions('institution', inst.id)}
@@ -2635,15 +2639,16 @@
       } else {
         // Desktop / Tablet Rows
         if (tbody) {
+          const escM = window.pogiEscapeHtml;
           tbody.innerHTML = pageEvents.map(e => {
             let badgeColor = 'bg-sky-100 text-sky-800 border-sky-200';
             if (e.type === 'Pembelajaran') badgeColor = 'bg-emerald-100 text-emerald-800 border-emerald-200';
             if (e.type === 'Pengabdian') badgeColor = 'bg-amber-100 text-amber-800 border-amber-200';
             const typeBadge = e.typeBadge || badgeColor;
-            const eventTitle = e.title || e.name || 'Kegiatan SKP POGI';
-            const eventCategory = e.category || e.venue || 'Pelatihan';
-            const creditsVal = e.creditsDisplay || (e.credits ? e.credits.toString().replace('.', ',') : '1');
-            const docCount = e.doctors ? e.doctors.replace('done', 'selesai') : ((e.doctorsCompleted || 0) + ' / 100 selesai');
+            const eventTitle = escM(e.title || e.name || 'Kegiatan SKP POGI');
+            const eventCategory = escM(e.category || e.venue || 'Pelatihan');
+            const creditsVal = escM(e.creditsDisplay || (e.credits ? e.credits.toString().replace('.', ',') : '1'));
+            const docCount = escM(e.doctors ? e.doctors.replace('done', 'selesai') : ((e.doctorsCompleted || 0) + ' / 100 selesai'));
 
             return `
               <tr class="hover:bg-slate-50/80 transition">
@@ -2652,12 +2657,12 @@
                   <div class="text-[10px] text-slate-500 font-medium mt-0.5">${eventCategory}</div>
                 </td>
                 <td class="py-2.5 px-2.5 whitespace-nowrap">
-                  <div class="text-xs font-bold text-slate-800">${e.date || 'Q4 2026'}</div>
+                  <div class="text-xs font-bold text-slate-800">${escM(e.date || 'Q4 2026')}</div>
                   <div class="text-[10px] text-slate-400 font-medium">Pelaksanaan</div>
                 </td>
                 <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${typeBadge} border">
-                    ${e.type || 'Pembelajaran'}
+                    ${escM(e.type || 'Pembelajaran')}
                   </span>
                 </td>
                 <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
@@ -2667,7 +2672,7 @@
                 <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${e.status === 'Dibuka' || e.status === 'Berjalan' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'} border">
                     <span class="w-1.5 h-1.5 rounded-full ${e.status === 'Dibuka' || e.status === 'Berjalan' ? 'bg-emerald-600' : 'bg-slate-400'}"></span>
-                    ${e.status || 'Dibuka'}
+                    ${escM(e.status || 'Dibuka')}
                   </span>
                 </td>
                 <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
@@ -2680,17 +2685,18 @@
 
         // Mobile Touch Cards
         if (mobileContainer) {
+          const escM = window.pogiEscapeHtml;
           mobileContainer.innerHTML = pageEvents.map(e => {
-            const eventTitle = e.title || e.name || 'Kegiatan SKP POGI';
-            const creditsVal = e.creditsDisplay || (e.credits ? e.credits.toString().replace('.', ',') : '1');
-            const docCount = e.doctors ? e.doctors.replace('done', 'selesai') : ((e.doctorsCompleted || 0) + ' / 100 selesai');
+            const eventTitle = escM(e.title || e.name || 'Kegiatan SKP POGI');
+            const creditsVal = escM(e.creditsDisplay || (e.credits ? e.credits.toString().replace('.', ',') : '1'));
+            const docCount = escM(e.doctors ? e.doctors.replace('done', 'selesai') : ((e.doctorsCompleted || 0) + ' / 100 selesai'));
             const isEventOpen = (e.status === 'Dibuka' || e.status === 'Berjalan');
 
             return `
               <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
                 <div class="flex items-start justify-between gap-2.5">
                   <div class="min-w-0">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${e.type === 'Pelayanan' ? 'bg-sky-100 text-sky-800 border-sky-200' : e.type === 'Pengabdian' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'} border">${e.type || 'Pembelajaran'}</span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${e.type === 'Pelayanan' ? 'bg-sky-100 text-sky-800 border-sky-200' : e.type === 'Pengabdian' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'} border">${escM(e.type || 'Pembelajaran')}</span>
                     <div class="font-bold text-slate-900 text-sm mt-1.5 leading-snug line-clamp-2">${eventTitle}</div>
                   </div>
                   <span class="px-2.5 py-1 rounded-lg bg-[#16b3ac] text-white font-black text-xs shrink-0 shadow-2xs">${creditsVal} SKP</span>
@@ -2698,7 +2704,7 @@
                 <div class="text-xs text-slate-600 bg-slate-50/80 p-3 rounded-xl border border-slate-100 space-y-1.5">
                   <div class="flex justify-between items-center text-[11px]">
                     <span class="text-slate-400 font-medium">Jadwal</span>
-                    <span class="font-bold text-slate-800">${e.date || 'Q4 2026'}</span>
+                    <span class="font-bold text-slate-800">${escM(e.date || 'Q4 2026')}</span>
                   </div>
                   <div class="flex justify-between items-center text-[11px]">
                     <span class="text-slate-400 font-medium">Peserta Tuntas</span>
@@ -2708,7 +2714,7 @@
                     <span class="text-slate-400 font-medium">Status</span>
                     <span class="inline-flex items-center gap-1 font-bold ${isEventOpen ? 'text-emerald-700' : 'text-slate-600'}">
                       <span class="w-1.5 h-1.5 rounded-full ${isEventOpen ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
-                      ${e.status || 'Dibuka'}
+                      ${escM(e.status || 'Dibuka')}
                     </span>
                   </div>
                 </div>
@@ -2741,11 +2747,14 @@
       }
       const q = (document.getElementById('searchManageEventInput')?.value || '').toLowerCase();
       const type = document.getElementById('manageEventTypeFilter')?.value || 'ALL';
+      const status = document.getElementById('manageEventStatusFilter')?.value || 'ALL';
       const all = getDefaultListForTab('event');
       const filtered = all.filter(e => {
         const matchQ = (e.name || e.title || '').toLowerCase().includes(q) || (e.category || '').toLowerCase().includes(q);
         const matchType = type === 'ALL' || e.type === type;
-        return matchQ && matchType;
+        const eStatus = String(e.status || 'Dibuka').toUpperCase();
+        const matchStatus = status === 'ALL' || eStatus === status.toUpperCase();
+        return matchQ && matchType && matchStatus;
       });
       renderManageEventTable(filtered, true);
     }
@@ -2812,6 +2821,7 @@
       } else {
         // Desktop / Tablet Rows
         if (tbody) {
+          const escM = window.pogiEscapeHtml;
           tbody.innerHTML = pageCats.map(cat => {
             let badgeColor = 'bg-sky-100 text-sky-800 border-sky-200';
             if (cat.type === 'Pembelajaran') badgeColor = 'bg-emerald-100 text-emerald-800 border-emerald-200';
@@ -2820,13 +2830,13 @@
             return `
               <tr class="hover:bg-slate-50/80 transition">
                 <td class="py-2.5 px-3">
-                  <div class="font-bold text-slate-900 text-xs">${cat.name}</div>
+                  <div class="font-bold text-slate-900 text-xs">${escM(cat.name)}</div>
                 </td>
                 <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor} border">${cat.type}</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor} border">${escM(cat.type)}</span>
                 </td>
-                <td class="py-2.5 px-2.5 text-center text-xs font-black text-[#16b3ac] whitespace-nowrap">${cat.standardSkp || '1 - 2 SKP'}</td>
-                <td class="py-2.5 px-2.5 text-xs text-slate-600 max-w-[200px] truncate">${cat.description || '-'}</td>
+                <td class="py-2.5 px-2.5 text-center text-xs font-black text-[#16b3ac] whitespace-nowrap">${escM(cat.standardSkp || '1 - 2 SKP')}</td>
+                <td class="py-2.5 px-2.5 text-xs text-slate-600 max-w-[200px] truncate">${escM(cat.description || '-')}</td>
                 <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
                   ${(cat.status === 'INACTIVE' || cat.is_active === false)
                     ? '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">INACTIVE</span>'
@@ -2843,19 +2853,20 @@
 
         // Mobile Touch Cards
         if (mobileContainer) {
+          const escM = window.pogiEscapeHtml;
           mobileContainer.innerHTML = pageCats.map(cat => {
             const isCatActive = !(cat.status === 'INACTIVE' || cat.is_active === false);
             return `
               <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
                 <div class="flex items-start justify-between gap-2.5">
                   <div class="min-w-0">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${cat.type === 'Pelayanan' ? 'bg-sky-100 text-sky-800 border-sky-200' : cat.type === 'Pengabdian' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'} border">${cat.type}</span>
-                    <div class="font-bold text-slate-900 text-sm mt-1.5 leading-snug">${cat.name}</div>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${cat.type === 'Pelayanan' ? 'bg-sky-100 text-sky-800 border-sky-200' : cat.type === 'Pengabdian' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'} border">${escM(cat.type)}</span>
+                    <div class="font-bold text-slate-900 text-sm mt-1.5 leading-snug">${escM(cat.name)}</div>
                   </div>
-                  <span class="font-black text-xs text-[#16b3ac] px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 shrink-0">${cat.standardSkp || '1 - 2 SKP'}</span>
+                  <span class="font-black text-xs text-[#16b3ac] px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 shrink-0">${escM(cat.standardSkp || '1 - 2 SKP')}</span>
                 </div>
                 <div class="text-xs text-slate-600 bg-slate-50/80 p-3 rounded-xl border border-slate-100 space-y-1.5">
-                  <div class="text-[11px] text-slate-600 leading-relaxed">${cat.description || '-'}</div>
+                  <div class="text-[11px] text-slate-600 leading-relaxed">${escM(cat.description || '-')}</div>
                   <div class="flex justify-between items-center text-[11px] pt-1 border-t border-slate-200/50">
                     <span class="text-slate-400 font-medium">Status</span>
                     <span class="font-bold ${isCatActive ? 'text-emerald-700' : 'text-slate-500'}">${isCatActive ? 'ACTIVE' : 'INACTIVE'}</span>
@@ -2973,16 +2984,17 @@
 
         // Desktop / Tablet Rows
         if (tbody) {
+          const escM = window.pogiEscapeHtml;
           tbody.innerHTML = pageUsers.map(usr => `
             <tr class="hover:bg-slate-50/80 transition">
               <td class="py-3 px-4">
                 <div class="flex items-center gap-2.5">
                   <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-[#16b3ac] font-black text-xs flex items-center justify-center shrink-0">
-                    ${(usr.name || 'US').substring(0, 2).toUpperCase()}
+                    ${escM((usr.name || 'US').substring(0, 2).toUpperCase())}
                   </div>
                   <div class="min-w-0">
-                    <div class="font-bold text-slate-900 text-xs truncate max-w-[200px]">${usr.name}</div>
-                    <div class="text-[10px] text-slate-400 font-mono mt-0.5 truncate max-w-[200px]">${usr.email}</div>
+                    <div class="font-bold text-slate-900 text-xs truncate max-w-[200px]">${escM(usr.name)}</div>
+                    <div class="text-[10px] text-slate-400 font-mono mt-0.5 truncate max-w-[200px]">${escM(usr.email)}</div>
                   </div>
                 </div>
               </td>
@@ -2990,9 +3002,9 @@
                 ${getRoleBadge(usr.role)}
               </td>
               <td class="py-3 px-4 text-xs font-semibold text-slate-700">
-                ${usr.branch_name || usr.branch || 'Pusat / Nasional'}
+                ${escM(usr.branch_name || usr.branch || 'Pusat / Nasional')}
               </td>
-              <td class="py-3 px-4 text-[11px] text-slate-500">${usr.created || '-'}</td>
+              <td class="py-3 px-4 text-[11px] text-slate-500">${escM(usr.created || '-')}</td>
               <td class="py-3 px-4 text-center">
                 ${(() => {
                   const st = (usr.account_status || (usr.is_active === false ? 'INACTIVE' : 'ACTIVE')).toUpperCase();
@@ -3010,17 +3022,18 @@
 
         // Mobile Touch Cards
         if (mobileContainer) {
+          const escM = window.pogiEscapeHtml;
           mobileContainer.innerHTML = pageUsers.map(usr => {
             const st = (usr.account_status || (usr.is_active === false ? 'INACTIVE' : 'ACTIVE')).toUpperCase();
             return `
               <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
                 <div class="flex items-start gap-3">
                   <div class="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 text-[#16b3ac] font-black text-sm flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
-                    ${(usr.name || 'US').substring(0, 2).toUpperCase()}
+                    ${escM((usr.name || 'US').substring(0, 2).toUpperCase())}
                   </div>
                   <div class="min-w-0 flex-1">
-                    <div class="font-bold text-slate-900 text-sm leading-snug truncate">${usr.name}</div>
-                    <div class="text-[11px] text-slate-400 font-mono truncate mt-0.5">${usr.email}</div>
+                    <div class="font-bold text-slate-900 text-sm leading-snug truncate">${escM(usr.name)}</div>
+                    <div class="text-[11px] text-slate-400 font-mono truncate mt-0.5">${escM(usr.email)}</div>
                     <div class="mt-2 flex items-center">
                       ${getRoleBadge(usr.role)}
                     </div>
@@ -3029,11 +3042,11 @@
                 <div class="text-xs text-slate-600 bg-slate-50/80 p-3 rounded-xl border border-slate-100 space-y-1.5">
                   <div class="flex justify-between items-center text-[11px]">
                     <span class="text-slate-400 font-medium">Wilayah Penugasan</span>
-                    <span class="font-bold text-slate-800">${usr.branch_name || usr.branch || 'Pusat / Nasional'}</span>
+                    <span class="font-bold text-slate-800">${escM(usr.branch_name || usr.branch || 'Pusat / Nasional')}</span>
                   </div>
                   <div class="flex justify-between items-center text-[11px]">
                     <span class="text-slate-400 font-medium">Status Akun</span>
-                    <span class="font-bold ${st === 'ACTIVE' ? 'text-emerald-700' : 'text-slate-500'}">${st}</span>
+                    <span class="font-bold ${st === 'ACTIVE' ? 'text-emerald-700' : 'text-slate-500'}">${escM(st)}</span>
                   </div>
                 </div>
                 ${renderManageCardActions('user', usr.id)}
@@ -3135,17 +3148,18 @@
 
     function uiDetailCard(icon, label, value, mono = false, copyable = false) {
       const safeVal = (value !== null && value !== undefined && value !== '') ? value : '-';
+      const esc = window.pogiEscapeHtml;
       const copyBtn = (copyable && safeVal !== '-')
-        ? `<button type="button" onclick="copyDetailText('${String(safeVal).replace(/'/g, "\\'")}')" class="ml-auto p-1.5 min-w-[32px] min-h-[32px] rounded-lg text-slate-400 hover:text-[#16b3ac] hover:bg-teal-50 transition cursor-pointer flex items-center justify-center" aria-label="Salin teks ${String(label).replace(/"/g, '&quot;')}" title="Salin"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span></button>`
+        ? `<button type="button" data-copy-text="${esc(safeVal)}" onclick="copyDetailText(this.dataset.copyText)" class="ml-auto p-1.5 min-w-[32px] min-h-[32px] rounded-lg text-slate-400 hover:text-[#16b3ac] hover:bg-teal-50 transition cursor-pointer flex items-center justify-center" aria-label="Salin teks ${esc(label)}" title="Salin"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span></button>`
         : '';
       return `
         <div class="p-3.5 bg-white border border-slate-200/80 rounded-2xl shadow-2xs hover:border-slate-300/80 transition">
           <div class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-            <span class="material-symbols-outlined text-[14px] text-[#16b3ac]">${icon}</span>
-            <span>${label}</span>
+            <span class="material-symbols-outlined text-[14px] text-[#16b3ac]">${esc(icon)}</span>
+            <span>${esc(label)}</span>
             ${copyBtn}
           </div>
-          <div class="text-xs font-extrabold text-slate-800 mt-1.5 break-words ${mono ? 'font-mono' : ''}">${safeVal}</div>
+          <div class="text-xs font-extrabold text-slate-800 mt-1.5 break-words ${mono ? 'font-mono' : ''}">${esc(safeVal)}</div>
         </div>
       `;
     }
@@ -3170,6 +3184,7 @@
 
       let item = null;
       let html = '';
+      const escM = window.pogiEscapeHtml;
 
       if (type === 'doctor') {
         item = getDefaultListForTab('doctor').find(d => String(d.id) === String(id));
@@ -3180,17 +3195,17 @@
         html = `
           <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-gradient-to-br from-teal-50/80 via-white to-slate-50 border border-teal-100 shadow-2xs">
             <div class="w-12 h-12 rounded-2xl bg-[#16b3ac] text-white font-black text-base flex items-center justify-center shrink-0 shadow-sm">
-              ${item.avatar || 'DR'}
+              ${escM(item.avatar || 'DR')}
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-black text-sm text-slate-900">${item.name}</span>
+                <span class="font-black text-sm text-slate-900">${escM(item.name)}</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isDocActive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
                   <span class="w-1.5 h-1.5 rounded-full ${isDocActive ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
                   ${isDocActive ? 'Active' : 'Non-Active'}
                 </span>
               </div>
-              <div class="text-[11px] text-slate-500 font-mono mt-0.5 truncate">NPA: ${item.pogiId || item.npa_pogi || '-'} &bull; STR: ${item.str_number || '-'}</div>
+              <div class="text-[11px] text-slate-500 font-mono mt-0.5 truncate">NPA: ${escM(item.pogiId || item.npa_pogi || '-')} &bull; STR: ${escM(item.str_number || '-')}</div>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3209,15 +3224,15 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
               <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
                 <div class="text-[10px] text-slate-500 font-bold">1. Pelayanan</div>
-                <div class="font-black text-slate-900 mt-0.5">${item.pelayanan?.achieved || 0} / ${item.pelayanan?.target ?? {{ (float) ($skpSettings->target_pelayanan_credits ?? 96) }}}</div>
+                <div class="font-black text-slate-900 mt-0.5">${Number(item.pelayanan?.achieved || 0)} / ${Number(item.pelayanan?.target ?? {{ (float) ($skpSettings->target_pelayanan_credits ?? 96) }})}</div>
               </div>
               <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
                 <div class="text-[10px] text-slate-500 font-bold">2. Pengabdian</div>
-                <div class="font-black text-slate-900 mt-0.5">${item.pengabdian?.achieved || 0} / ${item.pengabdian?.target ?? {{ (float) ($skpSettings->target_pengabdian_credits ?? 3.2) }}}</div>
+                <div class="font-black text-slate-900 mt-0.5">${Number(item.pengabdian?.achieved || 0)} / ${Number(item.pengabdian?.target ?? {{ (float) ($skpSettings->target_pengabdian_credits ?? 3.2) }})}</div>
               </div>
               <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
                 <div class="text-[10px] text-slate-500 font-bold">3. Pembelajaran</div>
-                <div class="font-black text-slate-900 mt-0.5">${item.pembelajaran?.achieved || 0} / ${item.pembelajaran?.target ?? {{ (float) ($skpSettings->target_pembelajaran_credits ?? 32) }}}</div>
+                <div class="font-black text-slate-900 mt-0.5">${Number(item.pembelajaran?.achieved || 0)} / ${Number(item.pembelajaran?.target ?? {{ (float) ($skpSettings->target_pembelajaran_credits ?? 32) }})}</div>
               </div>
             </div>
           </div>
@@ -3230,13 +3245,13 @@
         html = `
           <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-br from-teal-50/80 via-white to-slate-50 border border-teal-100 shadow-2xs">
             <div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800 border border-teal-200">${item.institution_type || item.type || 'RS Jejaring'}${item.hospital_class ? ' • Kelas ' + item.hospital_class : ''}</span>
-              <div class="font-black text-slate-900 text-sm mt-1.5">${item.name}</div>
-              <div class="text-[11px] text-slate-500 font-mono mt-0.5">Kode RS: ${item.code || '-'}</div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800 border border-teal-200">${escM(item.institution_type || item.type || 'RS Jejaring')}${item.hospital_class ? ' • Kelas ' + escM(item.hospital_class) : ''}</span>
+              <div class="font-black text-slate-900 text-sm mt-1.5">${escM(item.name)}</div>
+              <div class="text-[11px] text-slate-500 font-mono mt-0.5">Kode RS: ${escM(item.code || '-')}</div>
             </div>
             <div class="text-right shrink-0 px-3.5 py-2 rounded-xl bg-white border border-teal-100">
               <div class="text-[10px] font-bold text-slate-400 uppercase">Dokter</div>
-              <div class="font-black text-lg text-[#16b3ac]">${item.doctorsCount ?? 0}</div>
+              <div class="font-black text-lg text-[#16b3ac]">${Number(item.doctorsCount ?? 0)}</div>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3254,11 +3269,11 @@
         html = `
           <div class="p-4 rounded-2xl bg-gradient-to-br from-teal-50/80 via-white to-slate-50 border border-teal-100 shadow-2xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800 border border-teal-200">${item.type || 'Pembelajaran'}</span>
-              <span class="font-black text-[#16b3ac] text-sm">${item.creditsDisplay || item.credits} SKP</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800 border border-teal-200">${escM(item.type || 'Pembelajaran')}</span>
+              <span class="font-black text-[#16b3ac] text-sm">${escM(item.creditsDisplay || item.credits)} SKP</span>
             </div>
-            <div class="font-black text-slate-900 text-sm mt-2">${item.name || item.title}</div>
-            <div class="text-xs text-slate-500 mt-0.5">${item.category || 'Kegiatan Terakreditasi'}</div>
+            <div class="font-black text-slate-900 text-sm mt-2">${escM(item.name || item.title)}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${escM(item.category || 'Kegiatan Terakreditasi')}</div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             ${uiDetailCard('corporate_fare', 'Penyelenggara', item.organizer || 'PP POGI')}
@@ -3299,15 +3314,15 @@
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-black text-slate-900 text-sm">${item.name}</span>
+                <span class="font-black text-slate-900 text-sm">${window.pogiEscapeHtml(item.name)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeCls}">
-                  ${accStatus}
+                  ${window.pogiEscapeHtml(accStatus)}
                 </span>
                 ${item.email_verified ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Email Terverifikasi</span>' : ''}
               </div>
               <div class="flex items-center gap-1.5 text-xs text-slate-600 font-mono mt-0.5 truncate">
-                <span class="truncate">${item.email}</span>
-                <button type="button" onclick="copyDetailText('${String(item.email).replace(/'/g, "\\'")}')" class="p-1.5 min-w-[32px] min-h-[32px] rounded text-slate-400 hover:text-[#16b3ac] cursor-pointer flex items-center justify-center" aria-label="Salin Email" title="Salin Email"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span></button>
+                <span class="truncate">${window.pogiEscapeHtml(item.email)}</span>
+                <button type="button" data-copy-text="${window.pogiEscapeHtml(item.email)}" onclick="copyDetailText(this.dataset.copyText)" class="p-1.5 min-w-[32px] min-h-[32px] rounded text-slate-400 hover:text-[#16b3ac] cursor-pointer flex items-center justify-center" aria-label="Salin Email" title="Salin Email"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span></button>
               </div>
             </div>
           </div>
@@ -3705,14 +3720,15 @@
       } else if (type === 'institution') {
         const item = getDefaultListForTab('institution').find(i => String(i.id) === String(id));
         if (!item) return;
+        const escM = window.pogiEscapeHtml;
         const instType = item.institution_type || item.type || 'RS Jejaring';
         const isAct = (item.is_active === true || item.status === 'Aktif' || item.status === 'ACTIVE' || item.status === 'Aktif Bekerjasama');
         setModalMeta('edit', 'institution', 'Edit Faskes: ' + item.name, 'Perbarui status faskes, klasifikasi, kode Kemenkes, dan alamat wilayah');
         container.innerHTML =
           uiSection('local_hospital', 'Identitas Rumah Sakit / Faskes', `
-            <div>${uiField('Nama Rumah Sakit / Faskes', true, `<input required type="text" id="editInstName" value="${item.name || ''}" class="${UI_INPUT}" />`)}</div>
+            <div>${uiField('Nama Rumah Sakit / Faskes', true, `<input required type="text" id="editInstName" value="${escM(item.name || '')}" class="${UI_INPUT}" />`)}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3">
-              <div>${uiField('Kode RS', false, `<input type="text" id="editInstCode" value="${item.code || ''}" placeholder="Kode Kemenkes" class="${UI_INPUT} font-mono" />`)}</div>
+              <div>${uiField('Kode RS', false, `<input type="text" id="editInstCode" value="${escM(item.code || '')}" placeholder="Kode Kemenkes" class="${UI_INPUT} font-mono" />`)}</div>
               <div>${uiField('Tipe Faskes', true, `<select id="editInstType" class="${UI_SELECT}">${buildInstitutionTypeOptions(instType)}</select>`)}</div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3">
@@ -3723,69 +3739,72 @@
           uiSection('location_on', 'Lokasi & Alamat', `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>${uiField('Provinsi', true, `<select id="editInstProv" class="${UI_SELECT}">${buildProvinceOptions(item.province)}</select>`)}</div>
-              <div>${uiField('Kota / Kabupaten', false, `<input type="text" id="editInstCity" value="${item.city || ''}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Kota / Kabupaten', false, `<input type="text" id="editInstCity" value="${escM(item.city || '')}" class="${UI_INPUT}" />`)}</div>
             </div>
-            <div>${uiField('Alamat Lengkap', false, `<textarea id="editInstAddr" rows="2" class="${UI_TEXTAREA}">${item.address || ''}</textarea>`)}</div>
+            <div>${uiField('Alamat Lengkap', false, `<textarea id="editInstAddr" rows="2" class="${UI_TEXTAREA}">${escM(item.address || '')}</textarea>`)}</div>
           `);
       } else if (type === 'event') {
         const item = getDefaultListForTab('event').find(e => String(e.id) === String(id));
         if (!item) return;
+        const escM = window.pogiEscapeHtml;
         setModalMeta('edit', 'event', 'Edit Event SKP: ' + (item.name || item.title), 'Perbarui detail kegiatan ilmiah, nilai kredit SKP, dan akreditasi');
         container.innerHTML =
           uiSection('event_note', 'Informasi Kegiatan Ilmiah', `
-            <div>${uiField('Nama Event / Kegiatan SKP', true, `<input required type="text" id="editEvName" value="${item.name || item.title || ''}" class="${UI_INPUT}" />`)}</div>
+            <div>${uiField('Nama Event / Kegiatan SKP', true, `<input required type="text" id="editEvName" value="${escM(item.name || item.title || '')}" class="${UI_INPUT}" />`)}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>${uiField('Kategori Event', true, `<select id="editEvCatId" class="${UI_SELECT}">${buildCategoryOptions(item.category_id, item.category)}</select>`)}</div>
-              <div>${uiField('Nilai Kredit SKP', true, `<input required type="number" step="0.5" min="0.5" id="editEvCredits" value="${item.credits || item.creditsDisplay || 2}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Nilai Kredit SKP', true, `<input required type="number" step="0.5" min="0.5" id="editEvCredits" value="${escM(item.credits || item.creditsDisplay || 2)}" class="${UI_INPUT}" />`)}</div>
             </div>
           `) +
           uiSection('verified', 'Jadwal & Akreditasi Kemenkes', `
-            <div>${uiField('Penyelenggara', true, `<input required type="text" id="editEvOrg" value="${item.organizer || 'PP POGI'}" class="${UI_INPUT}" />`)}</div>
+            <div>${uiField('Penyelenggara', true, `<input required type="text" id="editEvOrg" value="${escM(item.organizer || 'PP POGI')}" class="${UI_INPUT}" />`)}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>${uiField('Tanggal Pelaksanaan', true, `<input required type="date" id="editEvDate" value="${item.date || ''}" class="${UI_INPUT}" />`)}</div>
-              <div>${uiField('Jam Pelaksanaan', false, `<input type="time" id="editEvTime" value="${item.event_time || '08:00'}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Tanggal Pelaksanaan', true, `<input required type="date" id="editEvDate" value="${escM(item.date || '')}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Jam Pelaksanaan', false, `<input type="time" id="editEvTime" value="${escM(item.event_time || '08:00')}" class="${UI_INPUT}" />`)}</div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>${uiField('Tanggal Mulai Pendaftaran', false, `<input type="date" id="editEvRegStart" value="${item.registration_start_date || ''}" class="${UI_INPUT}" />`)}</div>
-              <div>${uiField('Tanggal Berakhir Pendaftaran', false, `<input type="date" id="editEvRegEnd" value="${item.registration_end_date || ''}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Tanggal Mulai Pendaftaran', false, `<input type="date" id="editEvRegStart" value="${escM(item.registration_start_date || '')}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Tanggal Berakhir Pendaftaran', false, `<input type="date" id="editEvRegEnd" value="${escM(item.registration_end_date || '')}" class="${UI_INPUT}" />`)}</div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>${uiField('No. Akreditasi Kemenkes', false, `<input type="text" id="editEvAcc" value="${item.kemenkes_accreditation_number || ''}" class="${UI_INPUT} font-mono" />`)}</div>
-              <div>${uiField('ID Course Plataran Sehat', false, `<input type="text" id="editEvPlataran" value="${item.plataran_sehat_course_id || ''}" class="${UI_INPUT} font-mono" />`)}</div>
+              <div>${uiField('No. Akreditasi Kemenkes', false, `<input type="text" id="editEvAcc" value="${escM(item.kemenkes_accreditation_number || '')}" class="${UI_INPUT} font-mono" />`)}</div>
+              <div>${uiField('ID Course Plataran Sehat', false, `<input type="text" id="editEvPlataran" value="${escM(item.plataran_sehat_course_id || '')}" class="${UI_INPUT} font-mono" />`)}</div>
             </div>
           `);
       } else if (type === 'category') {
         const item = getDefaultListForTab('category').find(c => String(c.id) === String(id));
         if (!item) return;
+        const escM = window.pogiEscapeHtml;
         const dom = String(item.domain || item.type || 'PEMBELAJARAN').toUpperCase();
         setModalMeta('edit', 'category', 'Edit Kategori: ' + item.name, 'Sesuaikan ranah SKP dan nilai kredit standar kategori');
         container.innerHTML =
           uiSection('category', 'Detail Kategori & Ranah SKP', `
-            <div>${uiField('Nama Kategori', true, `<input required type="text" id="editCatName" value="${item.name || ''}" class="${UI_INPUT}" />`)}</div>
+            <div>${uiField('Nama Kategori', true, `<input required type="text" id="editCatName" value="${escM(item.name || '')}" class="${UI_INPUT}" />`)}</div>
             <div>${uiField('Ranah SKP', true, uiSegmentedPills('editCatType', dom, [
               { value: 'PEMBELAJARAN', label: 'Pembelajaran' },
               { value: 'PELAYANAN', label: 'Pelayanan' },
               { value: 'PENGABDIAN', label: 'Pengabdian' },
               { value: 'PUBLIKASI_ILMIAH', label: 'Publikasi Ilmiah' }
             ]))}</div>
-            <div>${uiField('Default Nilai SKP', false, `<input type="number" step="0.5" min="0" id="editCatDefaultSkp" value="${item.default_credit_value ?? 2}" class="${UI_INPUT}" />`)}</div>
+            <div>${uiField('Default Nilai SKP', false, `<input type="number" step="0.5" min="0" id="editCatDefaultSkp" value="${Number(item.default_credit_value ?? 2)}" class="${UI_INPUT}" />`)}</div>
             <div>${uiField('Status Kategori', true, uiSegmentedPills('editCatStatus', (item.status || (item.is_active === false ? 'INACTIVE' : 'ACTIVE')).toUpperCase(), [
               { value: 'ACTIVE', label: 'ACTIVE', dotClass: 'bg-emerald-500', activeClass: 'bg-emerald-600 text-white border-emerald-600 shadow-xs' },
               { value: 'INACTIVE', label: 'INACTIVE', dotClass: 'bg-amber-500', activeClass: 'bg-amber-500 text-white border-amber-500 shadow-xs' }
             ]))}</div>
-            <div>${uiField('Deskripsi', false, `<textarea id="editCatDesc" rows="2" class="${UI_TEXTAREA}">${item.description || ''}</textarea>`)}</div>
+            <div>${uiField('Deskripsi', false, `<textarea id="editCatDesc" rows="2" class="${UI_TEXTAREA}">${escM(item.description || '')}</textarea>`)}</div>
           `);
       } else if (type === 'user') {
         const item = getDefaultListForTab('user').find(u => String(u.id) === String(id));
         if (!item) return;
+        const escM = window.pogiEscapeHtml;
         setModalMeta('edit', 'user', 'Edit Pengguna: ' + item.name, 'Kelola profil akun, peran RBAC, cabang POGI, dan keamanan login');
         container.innerHTML =
           uiSection('person', 'Profil & Kontak Pengguna', `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>${uiField('Nama Pengguna', true, uiIconInput('person', `<input required type="text" id="editUsrName" value="${item.name || ''}" class="${UI_INPUT} pl-9" />`))}</div>
-              <div>${uiField('No. Telepon / WhatsApp', false, uiIconInput('call', `<input type="text" id="editUsrPhone" value="${item.phone_number || ''}" placeholder="+62812..." class="${UI_INPUT} pl-9 font-mono" />`))}</div>
+              <div>${uiField('Nama Pengguna', true, uiIconInput('person', `<input required type="text" id="editUsrName" value="${escM(item.name || '')}" class="${UI_INPUT} pl-9" />`))}</div>
+              <div>${uiField('No. Telepon / WhatsApp', false, uiIconInput('call', `<input type="text" id="editUsrPhone" value="${escM(item.phone_number || '')}" placeholder="+62812..." class="${UI_INPUT} pl-9 font-mono" />`))}</div>
             </div>
-            <div>${uiField('Alamat Email', true, uiIconInput('mail', `<input required type="email" id="editUsrEmail" value="${item.email || ''}" class="${UI_INPUT} pl-9 font-mono"  autocomplete="email" />`))}</div>
+            <div>${uiField('Alamat Email', true, uiIconInput('mail', `<input required type="email" id="editUsrEmail" value="${escM(item.email || '')}" class="${UI_INPUT} pl-9 font-mono"  autocomplete="email" />`))}</div>
           `) +
           uiSection('admin_panel_settings', 'Hak Akses, Status & Keamanan', `
             <div id="editUsrRoleGrid" class="${item.role === 'Admin Cabang' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3'}">
@@ -3835,7 +3854,7 @@
         banner.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-start gap-2 mb-3';
         container.prepend(banner);
       }
-      banner.innerHTML = `<span class="material-symbols-outlined text-[16px] text-rose-500 shrink-0 mt-0.5">error</span><span>${msg}</span>`;
+      banner.innerHTML = `<span class="material-symbols-outlined text-[16px] text-rose-500 shrink-0 mt-0.5">error</span><span>${window.pogiEscapeHtml(msg)}</span>`;
       container.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -4207,6 +4226,10 @@
       }
 
       showToast('Data ' + type + ' berhasil dihapus dari basis data!', 'warning');
+    }
+
+    function openAddModal() {
+      return openActiveAddModal();
     }
 
     function openActiveAddModal() {

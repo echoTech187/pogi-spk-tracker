@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
-  <link rel="stylesheet" href="/css/login-fallback.css">
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/login-fallback.css') }}">
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='{{ \App\Support\AssetUrl::versioned('css/tailwind.bundle.css') }}';document.head.appendChild(l);"></script>
+  <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/style.css') }}">
 </head>
 <body class="h-full bg-[#16b3ac] lg:bg-[#031f1e] text-slate-800 antialiased font-sans">
   <div class="flex min-h-screen min-h-[100dvh] w-full flex-col lg:flex-row bg-[#16b3ac] lg:bg-[#031f1e] overflow-x-hidden">
@@ -201,14 +201,14 @@
     </div>
   </div>
 
-  <script src="/js/vendor/lottie.min.js"></script>
-  <script src="/js/pogi_lottie.js"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/vendor/lottie.min.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pogi_lottie.js') }}"></script>
   <script>
     function formatStrInput(el) {
       if (!el) return;
       const raw = el.value || '';
-      // Hanya auto-format jika isian berupa angka/titik STR (bukan email, username huruf, atau nomor HP 0/+62)
-      if (/[a-zA-Z@+]/.test(raw) || raw.startsWith('0')) {
+      // Hanya auto-format jika isian berupa angka/titik STR (bukan email, username huruf, atau nomor HP 0/628/+62)
+      if (/[a-zA-Z@+]/.test(raw) || raw.startsWith('0') || /^628\d*/.test(raw)) {
         return;
       }
       const digits = raw.replace(/\D/g, '').slice(0, 16);

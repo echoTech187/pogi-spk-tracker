@@ -19,11 +19,18 @@ class AdminPerformanceController extends Controller
         $scopeService = app(\App\Domain\Services\AccessScopeService::class);
         $authScope = $scopeService->resolveScope($authUser);
 
-        // Ambil personil admin operasional ADMIN_POGI sesuai cakupan peran
+        // Ambil personil admin operasional ber-scope PIC (ADMIN_POGI maupun role kustom PIC) sesuai cakupan peran
+        $picRoleCodes = ['ADMIN_POGI', 'Admin POGI'];
+        if (\Illuminate\Support\Facades\Schema::hasTable('rbac_roles') && \Illuminate\Support\Facades\Schema::hasColumn('rbac_roles', 'scope_type')) {
+            $dynamicPicRoles = DB::table('rbac_roles')->where('scope_type', 'PIC')->pluck('code')->all();
+            if (!empty($dynamicPicRoles)) {
+                $picRoleCodes = array_values(array_unique(array_merge($picRoleCodes, $dynamicPicRoles)));
+            }
+        }
         $adminUsersQuery = DB::table('users')
             ->whereNull('deleted_at')
             ->where('is_active', true)
-            ->whereIn('role', ['ADMIN_POGI', 'Admin POGI'])
+            ->whereIn('role', $picRoleCodes)
             ->orderBy('full_name');
         if ($authScope === \App\Domain\Services\AccessScopeService::SCOPE_PIC && $authUser) {
             $adminUsersQuery->where('id', $authUser->id);
@@ -73,11 +80,11 @@ class AdminPerformanceController extends Controller
                 ->when($scopedBranchId, fn ($q) => $q->where('branch_id', $scopedBranchId))
                 ->whereIn('assigned_pic_id', $adminIds)
                 ->groupBy('assigned_pic_id')
-                ->selectRaw('
+                ->selectRaw("
                     assigned_pic_id,
                     COUNT(*) as total_docs,
-                    SUM(CASE WHEN status = "COMPLETE" THEN 1 ELSE 0 END) as complete_docs
-                ')
+                    SUM(CASE WHEN status = 'COMPLETE' THEN 1 ELSE 0 END) as complete_docs
+                ")
                 ->get()
                 ->keyBy('assigned_pic_id');
 
@@ -103,11 +110,11 @@ class AdminPerformanceController extends Controller
                 ->whereIn('skp_entries.verified_by_user_id', $adminIds)
                 ->whereIn('skp_entries.status', ['DONE', 'REJECTED'])
                 ->groupBy('skp_entries.verified_by_user_id')
-                ->selectRaw('
+                ->selectRaw("
                     skp_entries.verified_by_user_id,
-                    SUM(CASE WHEN skp_entries.status = "DONE" THEN 1 ELSE 0 END) as verified_cnt,
-                    SUM(CASE WHEN skp_entries.status = "REJECTED" THEN 1 ELSE 0 END) as rejected_cnt
-                ')
+                    SUM(CASE WHEN skp_entries.status = 'DONE' THEN 1 ELSE 0 END) as verified_cnt,
+                    SUM(CASE WHEN skp_entries.status = 'REJECTED' THEN 1 ELSE 0 END) as rejected_cnt
+                ")
                 ->get()
                 ->keyBy('verified_by_user_id');
 
@@ -248,13 +255,14 @@ class AdminPerformanceController extends Controller
         $scopeService->applyDoctorQueryScope($totalNationalCompleteQuery, $authUser);
         $totalNationalComplete = $totalNationalCompleteQuery->count();
 
-        $adminCount = max(1, count($adminsData));
+        $activeAdmins = collect($adminsData)->filter(fn ($a) => ($a['processedDocs'] ?? 0) > 0);
+        $activeAdminCount = max(1, $activeAdmins->count() ?: count($adminsData));
         $effectiveAssignedDocs = $totalAssignedTeam ?: $totalNationalDocs;
         $effectiveCompleteDocs = $totalCompleteTeam ?: $totalNationalComplete;
 
         $teamSummary = [
-            'avgTeamSla' => round($sumSla / $adminCount, 1),
-            'avgTeamApproval' => round($sumApproval / $adminCount, 1),
+            'avgTeamSla' => round($sumSla / $activeAdminCount, 1),
+            'avgTeamApproval' => round($sumApproval / $activeAdminCount, 1),
             'totalProcessedDocs' => $totalProcessedTeam,
             'totalAssignedDocs' => $effectiveAssignedDocs,
             'totalCompleteDocs' => $effectiveCompleteDocs,
@@ -299,7 +307,11 @@ class AdminPerformanceController extends Controller
                 ->join('users', 'audit_logs.user_id', '=', 'users.id')
                 ->whereIn('audit_logs.user_id', $pogiAdminIds);
             if ($scopedBranchId) {
-                $auditRowsQuery->where('users.branch_id', $scopedBranchId);
+                $auditRowsQuery->whereIn('audit_logs.entity_id', function ($sub) use ($scopedBranchId) {
+                    $sub->select('id')->from('doctors')
+                        ->whereNull('deleted_at')
+                        ->where('branch_id', $scopedBranchId);
+                });
             }
             $auditRows = $auditRowsQuery
                 ->select(

@@ -121,7 +121,25 @@ class DashboardController extends Controller
 
         $institutionsQuery = DB::table('institutions')
             ->where('province_id', $matchedProvince->id)
-            ->when($userScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH, fn($q) => $q->where('branch_id', $user->branch_id))
+            ->when($userScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH, fn ($q) => $q->where('branch_id', $user->branch_id))
+            ->when($userScope === \App\Domain\Services\AccessScopeService::SCOPE_PIC, function ($q) use ($user) {
+                $q->whereIn('id', function ($sub) use ($user) {
+                    $sub->select('primary_institution_id')
+                        ->from('doctors')
+                        ->where('assigned_pic_id', $user?->id ?: '__none__')
+                        ->whereNull('deleted_at')
+                        ->whereNotNull('primary_institution_id');
+                });
+            })
+            ->when($userScope === \App\Domain\Services\AccessScopeService::SCOPE_SELF, function ($q) use ($user, $scopeService) {
+                $q->whereIn('id', function ($sub) use ($user, $scopeService) {
+                    $sub->select('primary_institution_id')
+                        ->from('doctors')
+                        ->whereNull('deleted_at')
+                        ->whereNotNull('primary_institution_id');
+                    $scopeService->applyDoctorQueryScope($sub, $user, 'doctors');
+                });
+            })
             ->orderBy('name');
         $institutions = $institutionsQuery->get([
             'id', 'name', 'code', 'institution_type', 'hospital_class', 'city', 'address', 'branch_id'
@@ -326,6 +344,7 @@ class DashboardController extends Controller
             'doctor_ids' => 'nullable|array',
             'doctor_ids.*' => 'string',
             'channels' => 'nullable|array',
+            'channels.*' => 'string|in:whatsapp,email',
             'message' => 'required|string',
         ]);
 
@@ -374,17 +393,20 @@ class DashboardController extends Controller
         } else {
             $query->where('doctors.status', '!=', 'COMPLETE');
             if ($target === 'lowest_5') {
-                // Ambil 5 cabang dengan kepatuhan terendah
+                // Ambil 5 cabang dengan kepatuhan terendah (abaikan dokter soft-deleted)
                 $lowestBranches = DB::table('pogi_branches')
-                    ->leftJoin('doctors', 'pogi_branches.id', '=', 'doctors.branch_id')
+                    ->leftJoin('doctors', function ($j) {
+                        $j->on('pogi_branches.id', '=', 'doctors.branch_id')
+                            ->whereNull('doctors.deleted_at');
+                    })
                     ->select(
                         'pogi_branches.id',
                         DB::raw('COUNT(doctors.id) as total_docs'),
-                        DB::raw('SUM(CASE WHEN doctors.status = "COMPLETE" THEN 1 ELSE 0 END) as complete_docs')
+                        DB::raw("SUM(CASE WHEN doctors.status = 'COMPLETE' THEN 1 ELSE 0 END) as complete_docs")
                     )
                     ->groupBy('pogi_branches.id')
                     ->havingRaw('COUNT(doctors.id) > 0')
-                    ->orderByRaw('(SUM(CASE WHEN doctors.status = "COMPLETE" THEN 1 ELSE 0 END) / COUNT(doctors.id)) ASC')
+                    ->orderByRaw("(SUM(CASE WHEN doctors.status = 'COMPLETE' THEN 1 ELSE 0 END) / COUNT(doctors.id)) ASC")
                     ->limit(5)
                     ->pluck('id')
                     ->all();
@@ -392,10 +414,11 @@ class DashboardController extends Controller
                 $query->whereIn('doctors.branch_id', $lowestBranches);
                 $targetLabel = '5 Cabang Kepatuhan Terendah';
             } elseif ($target !== 'all_incomplete') {
+                $escapedTarget = addcslashes($target, '%_\\');
                 $matchedBranch = DB::table('pogi_branches')
                     ->where('branch_code', $target)
-                    ->orWhere('id', $target)
-                    ->orWhere('branch_name', 'like', "%{$target}%")
+                    ->when(\Illuminate\Support\Str::isUuid($target), fn ($q) => $q->orWhere('id', $target))
+                    ->orWhere('branch_name', 'like', "%{$escapedTarget}%")
                     ->first();
 
                 if ($matchedBranch) {
@@ -404,7 +427,7 @@ class DashboardController extends Controller
                 } else {
                     $matchedProvince = DB::table('provinces')
                         ->where('id', $target)
-                        ->orWhere('name', 'like', "%{$target}%")
+                        ->orWhere('name', 'like', "%{$escapedTarget}%")
                         ->first();
                     if ($matchedProvince) {
                         $query->where('doctors.province_id', $matchedProvince->id);
@@ -521,6 +544,14 @@ class DashboardController extends Controller
             }
         }
 
+        $isImmediateWaBatch = $wantsWa && $waGatewayConfigured && count($queueRows) > 0 && count($queueRows) <= 5;
+        if ($isImmediateWaBatch) {
+            foreach ($queueRows as &$qRow) {
+                $qRow['status'] = 'PROCESSING';
+            }
+            unset($qRow);
+        }
+
         if (!empty($queueRows)) {
             foreach (array_chunk($queueRows, 50) as $chunk) {
                 DB::table('wa_message_queue')->insert($chunk);
@@ -529,8 +560,14 @@ class DashboardController extends Controller
 
         // Untuk batch kecil (<= 5 penerima) saat gateway WA aktif, langsung kirim via gateway agar tidak menunggu cron per menit
         $waDispatchedCount = 0;
-        if ($wantsWa && $waGatewayConfigured && count($queueRows) > 0 && count($queueRows) <= 5) {
+        $waFailedCount = 0;
+        if ($isImmediateWaBatch) {
+            $batchIndex = 0;
             foreach ($queueRows as $qRow) {
+                if ($batchIndex > 0 && !app()->environment('testing')) {
+                    usleep(rand(350000, 750000));
+                }
+                $batchIndex++;
                 $sendRes = $waGateway->sendText($qRow['recipient_phone'], $qRow['message_body'], 8);
                 if ($sendRes['sent']) {
                     DB::table('wa_message_queue')
@@ -538,16 +575,42 @@ class DashboardController extends Controller
                         ->update([
                             'status' => 'SENT',
                             'sent_at' => Carbon::now(),
+                            'failure_reason' => null,
                         ]);
                     $waDispatchedCount++;
                     $waSentViaGatewayByDocId[$qRow['doctor_id']] = true;
+                } else {
+                    $statusCode = $sendRes['status_code'] ?? null;
+                    $isTransient = $statusCode === null || $statusCode >= 500;
+                    if ($isTransient) {
+                        DB::table('wa_message_queue')
+                            ->where('id', $qRow['id'])
+                            ->update([
+                                'status' => 'QUEUED',
+                                'retry_count' => 1,
+                                'scheduled_at' => Carbon::now('Asia/Jakarta')->addMinutes(2),
+                                'failure_reason' => $sendRes['error'],
+                            ]);
+                    } else {
+                        DB::table('wa_message_queue')
+                            ->where('id', $qRow['id'])
+                            ->update([
+                                'status' => 'FAILED',
+                                'retry_count' => 1,
+                                'failure_reason' => $sendRes['error'],
+                            ]);
+                        $waFailedCount++;
+                    }
                 }
             }
 
-            if ($waDispatchedCount > 0) {
+            if ($waDispatchedCount > 0 || $waFailedCount > 0) {
                 DB::table('wa_blast_campaigns')
                     ->where('id', $campaignId)
-                    ->update(['successful_sends' => $waDispatchedCount]);
+                    ->update([
+                        'successful_sends' => $waDispatchedCount,
+                        'failed_sends' => $waFailedCount,
+                    ]);
             }
 
             foreach ($recipientList as &$rec) {

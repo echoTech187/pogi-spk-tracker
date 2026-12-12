@@ -37,10 +37,12 @@ class ActiveUserOnly
             return redirect()->route('login')->with('error', $msg);
         }
 
-        if ($request->hasSession() && $request->session()->has('auth_password_version')) {
-            $sessionPwVer = (int) $request->session()->get('auth_password_version', 0);
+        if ($request->hasSession()) {
             $currentPwVer = (int) ($user->password_changed_at?->timestamp ?? 0);
-            if ($sessionPwVer !== $currentPwVer) {
+            $hasPwVer = $request->session()->has('auth_password_version');
+            $sessionPwVer = (int) $request->session()->get('auth_password_version', 0);
+            $viaRememberMismatch = auth()->viaRemember() && $currentPwVer > 0 && (!$hasPwVer || $sessionPwVer !== $currentPwVer);
+            if (($hasPwVer && $sessionPwVer !== $currentPwVer) || $viaRememberMismatch) {
                 auth()->logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();

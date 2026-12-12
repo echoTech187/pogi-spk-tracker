@@ -11,7 +11,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        // TrustProxies reads config('trustedproxy.proxies') at request time (safe under config:cache)
         $middleware->append(\App\Http\Middleware\SecurityHeadersMiddleware::class);
         $middleware->validateCsrfTokens(except: [
             'api/cron/*',

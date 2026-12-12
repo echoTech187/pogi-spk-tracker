@@ -5,15 +5,20 @@
   "rewrites": [
     { "source": "/", "destination": "/" },
     { "source": "/login", "destination": "/login" },
+    { "source": "/doctor-login", "destination": "/doctor-login" },
+    { "source": "/doctor/login", "destination": "/doctor-login" },
     { "source": "/logout", "destination": "/login" },
     { "source": "/dashboard", "destination": "/dashboard" },
     { "source": "/doctors", "destination": "/doctors" },
+    { "source": "/sip", "destination": "/sip" },
     { "source": "/events", "destination": "/events" },
     { "source": "/activity", "destination": "/activity" },
     { "source": "/provinces", "destination": "/provinces" },
     { "source": "/reports", "destination": "/reports" },
     { "source": "/admin-performance", "destination": "/admin-performance" },
     { "source": "/manage", "destination": "/manage" },
+    { "source": "/rbac", "destination": "/rbac" },
+    { "source": "/profile", "destination": "/profile" },
     { "source": "/doctor-detail", "destination": "/doctor-detail" }
   ]
 }

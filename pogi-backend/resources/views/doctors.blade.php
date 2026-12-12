@@ -85,7 +85,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0 flex-wrap">
-        <button type="button" onclick="exportDoctorsPdf()" class="h-9 px-3.5 rounded-xl bg-white/90 border border-slate-200/90 hover:bg-white text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
+        <button type="button" onclick="triggerDoctorsPdfExport()" class="h-9 px-3.5 rounded-xl bg-white/90 border border-slate-200/90 hover:bg-white text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
           <span class="material-symbols-outlined text-base text-[#0f766e]">picture_as_pdf</span>
           <span>PDF</span>
         </button>
@@ -1107,9 +1107,9 @@
 @endsection
 
 @section('scripts')
-  <script src="/js/vendor/jspdf.umd.min.js"></script>
-  <script src="/js/pdf_exporter.js"></script>
-  <script src="/js/kemenkes_consent_pdf.js"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.umd.min.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pdf_exporter.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/kemenkes_consent_pdf.js') }}"></script>
   <script>
     function escapeHtml(str) {
       return window.pogiEscapeHtml(str);
@@ -1133,7 +1133,7 @@
     const POGI_SERVER_PAGINATION = @json($defaultServerPagination);
     const LIVE_SERVER_PROVINCES = @json($provinces ?? []);
     const LIVE_SERVER_INSTITUTIONS = @json($institutions ?? []);
-    const ACTIVE_REGULATION_SETTINGS = @json($regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings());
+    const ACTIVE_REGULATION_SETTINGS = @json($regulationSettings ?? $activeRegulationSettings ?? null);
     window.LIVE_DATABASE_DOCTORS = LIVE_DATABASE_DOCTORS;
     window.LIVE_SERVER_DOCTORS = LIVE_DATABASE_DOCTORS;
     window.LIVE_SERVER_PROVINCES = LIVE_SERVER_PROVINCES;
@@ -1993,7 +1993,7 @@
                   <div class="text-[10px] text-slate-500">${escapeHtml(formatDomainLabel(item.domain))} &bull; <span class="font-mono font-bold text-[#16b3ac]">+${formatNumberID(item.credit)} SKP</span></div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                  <button type="button" onclick="openWsDocPreviewModal('${escapeHtml(item.file_name).replace(/'/g, "\\'")}', '${escapeHtml(formatDomainLabel(item.domain)).replace(/'/g, "\\'")}', '${escapeHtml(item.drive_url || '').replace(/'/g, "\\'")}', ${Number(item.credit || 0)})" class="text-[10px] font-bold text-slate-700 hover:underline cursor-pointer">Pratinjau</button>
+                  <button type="button" data-file-name="${escapeHtml(item.file_name)}" data-domain="${escapeHtml(formatDomainLabel(item.domain))}" data-drive-url="${escapeHtml(item.drive_url || '')}" data-credit="${Number(item.credit || 0)}" onclick="openWsDocPreviewModal(this.dataset.fileName, this.dataset.domain, this.dataset.driveUrl, Number(this.dataset.credit || 0))" class="text-[10px] font-bold text-slate-700 hover:underline cursor-pointer">Pratinjau</button>
                   ${item.drive_url ? `<a href="${escapeHtml(item.drive_url)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-[#16b3ac] hover:underline">G-Drive &rarr;</a>` : ''}
                 </div>
               </div>
@@ -2307,7 +2307,7 @@
                 ${it.reason ? `<div class="text-[10px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(it.reason)}</div>` : ''}
               </div>
               ${CAN_UPLOAD_WORKSPACE_DOC ? `
-                <button type="button" onclick="openQuickUploadModal('${escapeHtml((it.domain || 'Pembelajaran')).replace(/'/g, "\\'")}', '${escapeHtml((it.name || '')).replace(/'/g, "\\'")}', '${escapeHtml((it.code || '')).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[10px] font-bold shrink-0 cursor-pointer">
+                <button type="button" data-domain="${escapeHtml(it.domain || 'Pembelajaran')}" data-name="${escapeHtml(it.name || '')}" data-code="${escapeHtml(it.code || '')}" onclick="openQuickUploadModal(this.dataset.domain, this.dataset.name, this.dataset.code)" class="px-2.5 py-1 rounded-lg bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[10px] font-bold shrink-0 cursor-pointer">
                   Unggah
                 </button>` : ''}
             </div>
@@ -3056,7 +3056,7 @@
 
     function exportSingleSelectedDoctorPdf() {
       const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === selectedDoctorId);
-      if (doc && typeof exportDoctorsPdf === 'function') exportDoctorsPdf([doc]);
+      if (doc) triggerDoctorsPdfExport([doc]);
     }
 
     async function trackAndOpenKemenkesForSelected() {
@@ -3292,6 +3292,8 @@
       if (!data.wa_dispatched_via_gateway && data.wa_url) {
         window.open(data.wa_url, '_blank', 'noopener,noreferrer');
       }
+      invalidateWorkspaceCache();
+      loadWorkspaceLazyData(docId, true);
       return data;
     }
 
@@ -3866,7 +3868,7 @@
                         <span class="material-symbols-outlined text-xs">edit</span>
                         <span>Edit</span>
                       </button>
-                      <button type="button" onclick="deleteWsEntry('${safeDocIdOwner}', '${safeEntryId}', '${escapeHtml(e.title || 'Kegiatan SKP').replace(/'/g, "\\'")}')" aria-label="Hapus kegiatan ${escapeHtml(e.title)}" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-rose-200/80 text-rose-700 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer">
+                      <button type="button" data-doc-owner="${safeDocIdOwner}" data-entry-id="${safeEntryId}" data-entry-title="${escapeHtml(e.title || 'Kegiatan SKP')}" onclick="deleteWsEntry(this.dataset.docOwner, this.dataset.entryId, this.dataset.entryTitle)" aria-label="Hapus kegiatan ${escapeHtml(e.title)}" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-rose-200/80 text-rose-700 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer">
                         <span class="material-symbols-outlined text-xs">delete</span>
                         <span>Hapus</span>
                       </button>
@@ -3943,14 +3945,14 @@
                 <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-slate-200/70">
                   <div>${stSelector}</div>
                   <div class="flex items-center gap-1.5 flex-wrap shrink-0">
-                    <button type="button" onclick="openWsDocPreviewModal('${escapeHtml(fname).replace(/'/g, "\\'")}', '${escapeHtml(cat).replace(/'/g, "\\'")}', '${escapeHtml(drive).replace(/'/g, "\\'")}', ${Number(d.skpValue || 0)})" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px] cursor-pointer">Pratinjau</button>
-                    ${drive ? `<a href="${escapeHtml(drive)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[#0f766e] font-bold text-[10px] hover:bg-emerald-50">G-Drive &rarr;</a>` : ''}
+                    <button type="button" data-file-name="${escapeHtml(fname)}" data-cat="${escapeHtml(cat)}" data-drive-url="${escapeHtml(drive)}" data-skp="${Number(d.skpValue || 0)}" onclick="openWsDocPreviewModal(this.dataset.fileName, this.dataset.cat, this.dataset.driveUrl, Number(this.dataset.skp || 0))" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px] cursor-pointer">Pratinjau</button>
+                    ${window.pogiSafeHttpUrl(drive) ? `<a href="${escapeHtml(window.pogiSafeHttpUrl(drive))}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[#0f766e] font-bold text-[10px] hover:bg-emerald-50">G-Drive &rarr;</a>` : ''}
                     ${(canManageDocs && !isVerifiedDoc) ? `
                       <button type="button" onclick="startWsDocEdit('${safeItemId}')" aria-label="Edit berkas ${escapeHtml(fname)}" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-[#0f766e] text-[10px] font-bold inline-flex items-center gap-0.5 cursor-pointer rbac-operational">
                         <span class="material-symbols-outlined text-xs">edit</span>
                         <span>Edit</span>
                       </button>
-                      <button type="button" onclick="deleteWsDoc('${safeDocIdOwner}', '${safeItemId}', '${escapeHtml(fname).replace(/'/g, "\\'")}')" aria-label="Hapus berkas ${escapeHtml(fname)}" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-rose-200/80 text-rose-700 text-[10px] font-bold inline-flex items-center gap-0.5 cursor-pointer rbac-operational">
+                      <button type="button" data-doc-owner="${safeDocIdOwner}" data-doc-id="${safeItemId}" data-file-name="${escapeHtml(fname)}" onclick="deleteWsDoc(this.dataset.docOwner, this.dataset.docId, this.dataset.fileName)" aria-label="Hapus berkas ${escapeHtml(fname)}" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-rose-200/80 text-rose-700 text-[10px] font-bold inline-flex items-center gap-0.5 cursor-pointer rbac-operational">
                         <span class="material-symbols-outlined text-xs">delete</span>
                         <span>Hapus</span>
                       </button>` : ''}
@@ -4459,11 +4461,13 @@
       setDoctorStatusPipeline('all');
     }
 
-    function exportDoctorsPdf() {
-      if (typeof window.PogiPdfExporter !== 'undefined' && typeof window.exportDoctorsPdf === 'function' && exportDoctorsPdf !== window.exportDoctorsPdf) {
-        window.exportDoctorsPdf(currentFilteredDoctors);
+    function triggerDoctorsPdfExport(customList) {
+      const targetList = Array.isArray(customList) ? customList : currentFilteredDoctors;
+      if (typeof window.PogiPdfExporter !== 'undefined' && typeof window.PogiPdfExporter.exportDoctors === 'function') {
+        window.PogiPdfExporter.exportDoctors(targetList);
       } else if (typeof PogiPdfExporter !== 'undefined') {
-        const list = currentFilteredDoctors || LIVE_DATABASE_DOCTORS || [];
+        const list = targetList || LIVE_DATABASE_DOCTORS || [];
+        const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '');
         PogiPdfExporter.printDocument({
           title: 'Direktori Kecukupan SKP Anggota POGI',
           subtitle: 'Standar 160 SKP / 5 Tahun (KMK 1111/2026)',
@@ -4479,19 +4483,19 @@
             { label: 'Status', align: 'center' },
           ],
           rows: list.map(d => [
-            d.name || '-',
-            d.branch || '-',
-            d.hospital || '-',
-            `${d.achievedCredits ?? 0} / ${d.targetCredits ?? 160}`,
-            d.pembelajaranCredits ?? 0,
-            d.pelayananCredits ?? 0,
-            d.pengabdianCredits ?? 0,
-            d.status === 'complete' ? 'Tuntas' : 'Belum Tuntas',
+            esc(d.name || '-'),
+            esc(d.branch || '-'),
+            esc(d.hospital || '-'),
+            `${Number(d.achievedCredits ?? 0)} / ${Number(d.targetCredits ?? 160)}`,
+            Number(d.pembelajaranCredits ?? 0),
+            Number(d.pelayananCredits ?? 0),
+            Number(d.pengabdianCredits ?? 0),
+            String(d.status || '').toUpperCase() === 'COMPLETE' ? 'Tuntas' : 'Belum Tuntas',
           ]),
         });
       }
     }
-    const exportDoctorsCsv = exportDoctorsPdf;
+    const exportDoctorsCsv = triggerDoctorsPdfExport;
 
     function openDoctorDetail(docId) {
       if (!docId) return;
@@ -4570,7 +4574,7 @@
       }
     }
 
-    const exportDoctorData = exportDoctorsPdf;
+    const exportDoctorData = triggerDoctorsPdfExport;
 
     function openAddDoctorModal() {
       const modal = document.getElementById('addDoctorModal');
@@ -4907,6 +4911,11 @@
         showToast('Pilih minimal 1 dokter yang memiliki nomor WhatsApp valid.', 'warning');
         return;
       }
+      const eligibleIds = waBlastCandidateDocs.filter(hasActiveWaPhone).map(d => String(d.id));
+      const isFullTargetSelection = target !== 'filtered_table'
+        && eligibleIds.length > 0
+        && selectedDoctorIds.length === eligibleIds.length
+        && eligibleIds.every(id => waBlastSelectedIds.has(id));
       const channels = [];
       if (document.getElementById('waBlastChWhatsapp')?.checked) channels.push('whatsapp');
       if (document.getElementById('waBlastChEmail')?.checked) channels.push('email');
@@ -4916,6 +4925,10 @@
       if (btn) { btn.disabled = true; btn.classList.add('opacity-60'); }
 
       try {
+        const payload = { target, channels, message };
+        if (!isFullTargetSelection) {
+          payload.doctor_ids = selectedDoctorIds;
+        }
         const res = await fetch('/dashboard/send-follow-up', {
           method: 'POST',
           headers: {
@@ -4923,11 +4936,13 @@
             'Accept': 'application/json',
             'X-CSRF-TOKEN': '{{ csrf_token() }}'
           },
-          body: JSON.stringify({ target, doctor_ids: selectedDoctorIds, channels, message })
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         if (res.ok && data.success) {
           closeWaBlastModal();
+          invalidateWorkspaceCache();
+          if (selectedDoctorId) loadWorkspaceLazyData(selectedDoctorId, true);
           showToast(data.message || 'Kampanye WA Blast berhasil dikirim/dijadwalkan!', 'success');
         } else {
           showToast(data.message || 'Gagal mengirim kampanye WA Blast.', 'error');

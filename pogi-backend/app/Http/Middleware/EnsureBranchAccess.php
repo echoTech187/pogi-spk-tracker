@@ -3,7 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Domain\Services\AccessScopeService;
-use App\Infrastructure\Persistence\Eloquent\Doctor;
+use App\Models\Doctor;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;

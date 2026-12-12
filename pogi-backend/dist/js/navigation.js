@@ -78,13 +78,12 @@ function toggleMobileSidebar(forceOpen) {
     sidebar.classList.remove('-translate-x-full');
     overlay.classList.remove('hidden', 'pointer-events-none');
     overlay.classList.add('opacity-100');
-    document.body.classList.add('overflow-hidden');
   } else {
     sidebar.classList.add('-translate-x-full');
     overlay.classList.add('hidden', 'pointer-events-none');
     overlay.classList.remove('opacity-100');
-    document.body.classList.remove('overflow-hidden');
   }
+  syncModalBodyScrollLock();
 }
 
 // Notification Dropdown Toggle
@@ -171,7 +170,8 @@ function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches, scope
       <div class="divide-y divide-slate-50 border-b border-slate-100">
     `;
     institutions.forEach(inst => {
-      const instUrl = inst.url || ('/doctors?institution=' + encodeURIComponent(inst.name || ''));
+      const rawInstUrl = inst.url || ('/doctors?institution=' + encodeURIComponent(inst.name || ''));
+      const instUrl = window.pogiSafeHttpUrl(rawInstUrl, true) || ('/doctors?institution=' + encodeURIComponent(inst.name || ''));
       const instSubParts = [inst.type && inst.type !== '-' ? inst.type : null, inst.city && inst.city !== '-' ? inst.city : null, inst.branch && inst.branch !== '-' ? inst.branch : null].filter(Boolean);
       html += `
         <a href="${escapeGlobalSearchHtml(instUrl)}" class="p-2.5 px-3.5 hover:bg-slate-50 transition cursor-pointer flex items-center gap-3 block">
@@ -200,7 +200,8 @@ function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches, scope
       <div class="divide-y divide-slate-50 border-b border-slate-100">
     `;
     branches.forEach(b => {
-      const branchUrl = b.url || ('/doctors?search=' + encodeURIComponent(b.branchName || ''));
+      const rawBranchUrl = b.url || ('/doctors?search=' + encodeURIComponent(b.branchName || ''));
+      const branchUrl = window.pogiSafeHttpUrl(rawBranchUrl, true) || ('/doctors?search=' + encodeURIComponent(b.branchName || ''));
       html += `
         <a href="${escapeGlobalSearchHtml(branchUrl)}" class="p-2.5 px-3.5 hover:bg-slate-50 transition cursor-pointer flex items-center gap-3 block">
           <div class="w-8 h-8 rounded-full bg-teal-50 border border-teal-200 text-[#16b3ac] flex items-center justify-center shrink-0">
@@ -427,12 +428,16 @@ function showToast(message, type = 'success') {
   const bg = type === 'success' ? 'bg-[#16b3ac] text-white' : type === 'error' ? 'bg-rose-600 text-white' : type === 'warning' ? 'bg-amber-600 text-white' : 'bg-slate-900 text-white';
   const isAlert = type === 'error' || type === 'warning';
 
+  const safeMsg = typeof window.pogiEscapeHtml === 'function'
+    ? window.pogiEscapeHtml(message)
+    : String(message ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
   toast.setAttribute('role', isAlert ? 'alert' : 'status');
   toast.setAttribute('aria-live', isAlert ? 'assertive' : 'polite');
   toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl ${bg} text-xs font-semibold transition-[opacity,transform] duration-300 transform translate-y-4 opacity-0`;
   toast.innerHTML = `
     <span class="material-symbols-outlined text-base shrink-0" aria-hidden="true">${icon}</span>
-    <span class="flex-1">${message}</span>
+    <span class="flex-1">${safeMsg}</span>
     <button type="button" aria-label="Tutup notifikasi" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white p-1 cursor-pointer">
       <span class="material-symbols-outlined text-xs" aria-hidden="true">close</span>
     </button>
@@ -1034,6 +1039,21 @@ window.pogiEscapeHtml = window.pogiEscapeHtml || function (val) {
     .replace(/'/g, '&#39;');
 };
 
+window.pogiSafeHttpUrl = window.pogiSafeHttpUrl || function (rawUrl, allowRelative = false) {
+  const trimmed = String(rawUrl ?? '').trim();
+  if (!trimmed) return '';
+  if (allowRelative && trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed, window.location.origin);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return allowRelative ? parsed.href : (trimmed.startsWith('http://') || trimmed.startsWith('https://') ? parsed.href : '');
+    }
+  } catch (_) {}
+  return '';
+};
+
 window.pogiGetCsrfToken = window.pogiGetCsrfToken || function () {
   return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 };
@@ -1063,10 +1083,14 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
     return;
   }
 
+  const safePageFn = /^[A-Za-z_$][A-Za-z0-9_$.]*$/.test(String(onPageChangeFn || '')) ? String(onPageChangeFn) : '';
+  const safeLimitFn = /^[A-Za-z_$][A-Za-z0-9_$.]*$/.test(String(onLimitChangeFn || '')) ? String(onLimitChangeFn) : '';
+  const invokePage = (pg) => safePageFn ? `${safePageFn}(${Number(pg)})` : '';
+
   let btnsHtml = '';
   const isFirst = currentPage <= 1;
   btnsHtml += `
-    <button type="button" aria-label="Halaman sebelumnya" onclick="${onPageChangeFn}(${currentPage - 1})" ${isFirst ? 'disabled class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
+    <button type="button" aria-label="Halaman sebelumnya" onclick="${invokePage(currentPage - 1)}" ${isFirst ? 'disabled class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
       <span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_left</span>
       <span class="hidden sm:inline">${compact ? 'Prev' : 'Sebelumnya'}</span>
       ${compact ? '' : '<span class="sm:hidden">Prev</span>'}
@@ -1082,7 +1106,7 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
   }
 
   if (!compact && startP > 1) {
-    btnsHtml += `<button type="button" aria-label="Halaman 1" onclick="${onPageChangeFn}(1)" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
+    btnsHtml += `<button type="button" aria-label="Halaman 1" onclick="${invokePage(1)}" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
     if (startP > 2) {
       btnsHtml += '<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>';
     }
@@ -1091,7 +1115,7 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
   for (let p = startP; p <= endP; p++) {
     const isActive = (p === currentPage);
     btnsHtml += `
-      <button type="button" aria-label="Halaman ${p}" ${isActive ? 'aria-current="page"' : ''} onclick="${onPageChangeFn}(${p})" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+      <button type="button" aria-label="Halaman ${p}" ${isActive ? 'aria-current="page"' : ''} onclick="${invokePage(p)}" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
         ${p}
       </button>
     `;
@@ -1101,12 +1125,12 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
     if (endP < totalPages - 1) {
       btnsHtml += '<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>';
     }
-    btnsHtml += `<button type="button" aria-label="Halaman ${totalPages}" onclick="${onPageChangeFn}(${totalPages})" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
+    btnsHtml += `<button type="button" aria-label="Halaman ${totalPages}" onclick="${invokePage(totalPages)}" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
   }
 
   const isLast = currentPage >= totalPages;
   btnsHtml += `
-    <button type="button" aria-label="Halaman berikutnya" onclick="${onPageChangeFn}(${currentPage + 1})" ${isLast ? 'disabled class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
+    <button type="button" aria-label="Halaman berikutnya" onclick="${invokePage(currentPage + 1)}" ${isLast ? 'disabled class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
       <span class="hidden sm:inline">${compact ? 'Next' : 'Selanjutnya'}</span>
       ${compact ? '' : '<span class="sm:hidden">Next</span>'}
       <span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</span>
@@ -1114,11 +1138,11 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
   `;
 
   let limitSelectorHtml = '';
-  if (onLimitChangeFn && limits && limits.length > 0) {
+  if (safeLimitFn && limits && limits.length > 0) {
     limitSelectorHtml = `
       <div class="flex items-center gap-1.5 shrink-0">
         ${compact ? '' : '<span class="text-slate-400 text-[11px]">Tampilkan:</span>'}
-        <select aria-label="Jumlah data per halaman" onchange="${onLimitChangeFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-xs font-bold focus:outline-none">
+        <select aria-label="Jumlah data per halaman" onchange="${safeLimitFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-xs font-bold focus:outline-none">
           ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${compact ? `${l}/hal` : l}</option>`).join('')}
         </select>
       </div>
@@ -1195,10 +1219,13 @@ if (typeof document !== 'undefined' && !window.__pogiRoleButtonBound) {
 }
 
 function syncModalBodyScrollLock() {
-  const anyDialogOpen = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"], [role="status"][aria-busy="true"]'))
+  const anyDialogOpen = Array.from(document.querySelectorAll('.pogi-modal-overlay, .pogi-drawer-sheet.pogi-drawer-active, [role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"], [role="status"][aria-busy="true"]'))
     .some((el) => !el.classList.contains('hidden'));
-  document.body.classList.toggle('overflow-hidden', anyDialogOpen);
+  const sidebar = document.getElementById('appSidebar');
+  const sidebarOpen = Boolean(sidebar && !sidebar.classList.contains('-translate-x-full') && typeof window !== 'undefined' && window.innerWidth < 1024);
+  document.body.classList.toggle('overflow-hidden', anyDialogOpen || sidebarOpen);
 }
+window.pogiSyncBodyScrollLock = syncModalBodyScrollLock;
 
 function hoistAllModalsToBody() {
   if (typeof document === 'undefined' || !document.body) return;
@@ -1332,8 +1359,9 @@ window.addEventListener('load', hoistAllModalsToBody);
       btn.classList.add('opacity-75', 'cursor-wait');
       const hasText = (btn.textContent || '').trim().length > 0 && !btn.querySelector('.material-symbols-outlined:only-child');
       const spinner = '<span class="material-symbols-outlined text-sm animate-spin align-middle" aria-hidden="true">progress_activity</span>';
+      const safeLabel = typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(loadingLabel) : String(loadingLabel ?? '').replace(/[<>&"']/g, '');
       btn.innerHTML = hasText
-        ? `<span class="inline-flex items-center justify-center gap-1.5">${spinner}<span>${loadingLabel}</span></span>`
+        ? `<span class="inline-flex items-center justify-center gap-1.5">${spinner}<span>${safeLabel}</span></span>`
         : spinner;
     } else {
       if (btn.dataset.pogiLoading !== '1') return;
@@ -1352,7 +1380,7 @@ window.addEventListener('load', hoistAllModalsToBody);
   window.fetch = function(input, init) {
     const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     const isMutation = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
-    const targetBtn = (isMutation && lastActionBtn && (Date.now() - lastActionTs) < 1200 && document.body.contains(lastActionBtn))
+    const targetBtn = (isMutation && lastActionBtn && !lastActionBtn.disabled && lastActionBtn.dataset.pogiManualLoading !== '1' && (Date.now() - lastActionTs) < 1200 && document.body.contains(lastActionBtn))
       ? lastActionBtn
       : null;
 
@@ -1862,7 +1890,7 @@ window.pogiOpenFullscreenDocPreview = function pogiOpenFullscreenDocPreview(opts
 
   const esc = typeof window.pogiEscapeHtml === 'function'
     ? window.pogiEscapeHtml
-    : (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    : (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
   const filename = String(cfg.filename || 'Dokumen SKP');
   const category = String(cfg.category || 'Pembelajaran');
@@ -1883,8 +1911,18 @@ window.pogiOpenFullscreenDocPreview = function pogiOpenFullscreenDocPreview(opts
     badgeEl.innerText = `Ranah ${category}${formattedSkp}`;
   }
   if (driveBtn) {
-    const hasDrive = Boolean(driveUrl);
-    if (hasDrive) driveBtn.href = driveUrl;
+    let safeDriveHref = '';
+    if (driveUrl) {
+      try {
+        const parsedDriveUrl = new URL(driveUrl, window.location.origin);
+        if (parsedDriveUrl.protocol === 'http:' || parsedDriveUrl.protocol === 'https:') {
+          safeDriveHref = parsedDriveUrl.href;
+        }
+      } catch (e) {}
+    }
+    const hasDrive = Boolean(safeDriveHref);
+    if (hasDrive) driveBtn.href = safeDriveHref;
+    else driveBtn.removeAttribute('href');
     driveBtn.classList.toggle('hidden', !hasDrive);
     driveBtn.classList.toggle('inline-flex', hasDrive);
   }

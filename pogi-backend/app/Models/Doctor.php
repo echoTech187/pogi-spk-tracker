@@ -50,6 +50,12 @@ class Doctor extends Model
     protected $casts = [
     ];
 
+    protected $hidden = [
+        'nik_encrypted',
+        'nik_hash',
+        'plataran_sehat_pass_encrypted',
+    ];
+
     /**
      * Virtual attribute untuk status aktif (kompatibel skema postgres tanpa kolom is_active).
      */

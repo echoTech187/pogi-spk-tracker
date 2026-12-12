@@ -125,10 +125,10 @@ class SkpRegulationSetting extends Model
      */
     public function isDoctorCompositionComplete(float $pelayanan, float $pembelajaran, float $pengabdian): bool
     {
-        $minPel = (float) ($this->target_pelayanan_credits ?: 96.0);
-        $minPemb = (float) ($this->target_pembelajaran_credits ?: 32.0);
-        $minPeng = (float) ($this->target_pengabdian_credits ?: 3.2);
-        $targetTotal = (float) ($this->target_total_credits ?: 160.0);
+        $minPel = (float) ($this->target_pelayanan_credits ?? 96.0);
+        $minPemb = (float) ($this->target_pembelajaran_credits ?? 32.0);
+        $minPeng = (float) ($this->target_pengabdian_credits ?? 3.2);
+        $targetTotal = (float) ($this->target_total_credits ?? 160.0);
 
         if ($pelayanan < $minPel || $pembelajaran < $minPemb || $pengabdian < $minPeng) {
             return false;

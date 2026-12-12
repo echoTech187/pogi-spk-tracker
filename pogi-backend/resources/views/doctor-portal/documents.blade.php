@@ -154,7 +154,9 @@
                       <span>Edit</span>
                     </button>
                     <button type="button"
-                      onclick="deletePortalDocument('{{ $doc->id }}', '{{ addslashes($doc->file_name) }}')"
+                      data-doc-id="{{ $doc->id }}"
+                      data-file-name="{{ $doc->file_name }}"
+                      onclick="deletePortalDocument(this.dataset.docId, this.dataset.fileName)"
                       aria-label="Hapus berkas {{ $doc->file_name }}"
                       class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold cursor-pointer">
                       <span class="material-symbols-outlined text-xs">delete</span>
@@ -258,7 +260,9 @@
                           <span>Edit</span>
                         </button>
                         <button type="button"
-                          onclick="deletePortalDocument('{{ $doc->id }}', '{{ addslashes($doc->file_name) }}')"
+                          data-doc-id="{{ $doc->id }}"
+                          data-file-name="{{ $doc->file_name }}"
+                          onclick="deletePortalDocument(this.dataset.docId, this.dataset.fileName)"
                           aria-label="Hapus berkas {{ $doc->file_name }}"
                           class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition cursor-pointer">
                           <span class="material-symbols-outlined text-xs">delete</span>
@@ -495,7 +499,7 @@
             message: `Yakin ingin menghapus "${fileName || 'berkas ini'}"? Entri kegiatan akan dikembalikan ke status Belum Diajukan jika belum memiliki berkas lain.`,
             confirmText: 'Ya, Hapus Berkas',
             cancelText: 'Batal',
-            variant: 'danger'
+            danger: true
           })
         : false;
       if (!ok) return;

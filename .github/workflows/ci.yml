@@ -1,0 +1,89 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-and-dist:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: pogi_skp_tracker_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo, pdo_mysql, mbstring, openssl, json, zip, gd
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Composer dependencies
+        working-directory: pogi-backend
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Initialize test database & migrate
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: pogi_skp_tracker_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          APP_SEED_DEMO_DATA: "true"
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          ENCRYPTION_MASTER_KEY: base64:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=
+        run: |
+          cp -n pogi-backend/.env.example pogi-backend/.env || true
+          php docker/bootstrap-db.php
+          cd pogi-backend && php artisan migrate --force --no-interaction
+
+      - name: Run health check (doctor.php)
+        run: php pogi-backend/scripts/doctor.php
+
+      - name: Run PHPUnit test suite
+        working-directory: pogi-backend
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: pogi_skp_tracker_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          ENCRYPTION_MASTER_KEY: base64:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=
+        run: php artisan test
+
+      - name: Verify static dist parity
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: pogi_skp_tracker_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          ENCRYPTION_MASTER_KEY: base64:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=
+        run: |
+          node pogi-backend/scripts/prepare-dist.cjs
+          git diff --exit-code dist pogi-backend/dist

@@ -402,7 +402,7 @@
   </x-slot:footer>
 </x-drawer-bottom>
 
-<script src="/js/vendor/jspdf.umd.min.js"></script>
+<script src="{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.umd.min.js') }}"></script>
 <script>
 const SIP_APPS = @json($sipAppsJson);
 const PRIORITY_DOCS = @json($priorityDocsJson);
@@ -416,7 +416,8 @@ function escapeHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function getCsrfToken() {

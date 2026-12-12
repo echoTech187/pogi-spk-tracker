@@ -10,8 +10,10 @@ return new class extends Migration
     {
         if (Schema::hasTable('users') && Schema::hasColumn('users', 'role')) {
             $driver = DB::getDriverName();
-            if ($driver === 'mysql') {
+            if (in_array($driver, ['mysql', 'mariadb'], true)) {
                 DB::statement('ALTER TABLE `users` MODIFY COLUMN `role` VARCHAR(64) NOT NULL');
+            } elseif ($driver === 'pgsql') {
+                DB::statement('ALTER TABLE users ALTER COLUMN role TYPE VARCHAR(64) USING role::text');
             }
         }
     }

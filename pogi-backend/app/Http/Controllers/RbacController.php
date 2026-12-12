@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -144,8 +145,11 @@ class RbacController extends Controller
                 'message' => 'Detail peran berhasil diperbarui.',
                 'data' => $matrix,
             ]);
-        } catch (\Throwable $e) {
+        } catch (\InvalidArgumentException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            Log::error('RBAC updateRole error: ' . $e->getMessage(), ['exception' => $e]);
+            return response()->json(['success' => false, 'message' => 'Gagal memperbarui peran.'], 422);
         }
     }
 
@@ -206,8 +210,11 @@ class RbacController extends Controller
                 'message' => 'Aturan hak akses berhasil diperbarui.',
                 'data' => $matrix,
             ]);
-        } catch (\Throwable $e) {
+        } catch (\InvalidArgumentException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            Log::error('RBAC updatePermission error: ' . $e->getMessage(), ['exception' => $e]);
+            return response()->json(['success' => false, 'message' => 'Gagal memperbarui izin akses.'], 422);
         }
     }
 

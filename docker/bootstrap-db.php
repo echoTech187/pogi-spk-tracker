@@ -378,14 +378,14 @@ $tables = [
 
     "CREATE TABLE IF NOT EXISTS skp_regulation_settings (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        regulation_name VARCHAR(150) NOT NULL DEFAULT 'KMK HK.01.07/MENKES/1561/2024',
+        regulation_name VARCHAR(150) NOT NULL DEFAULT 'KMK HK.01.07/MENKES/1111/2026',
         target_total_credits DECIMAL(5,2) NOT NULL DEFAULT 160.00,
-        pct_pelayanan DECIMAL(5,2) NOT NULL DEFAULT 35.00,
-        target_pelayanan_credits DECIMAL(5,2) NOT NULL DEFAULT 56.00,
-        pct_pembelajaran DECIMAL(5,2) NOT NULL DEFAULT 45.00,
-        target_pembelajaran_credits DECIMAL(5,2) NOT NULL DEFAULT 72.00,
-        pct_pengabdian DECIMAL(5,2) NOT NULL DEFAULT 5.00,
-        target_pengabdian_credits DECIMAL(5,2) NOT NULL DEFAULT 8.00,
+        pct_pelayanan DECIMAL(5,2) NOT NULL DEFAULT 60.00,
+        target_pelayanan_credits DECIMAL(5,2) NOT NULL DEFAULT 96.00,
+        pct_pembelajaran DECIMAL(5,2) NOT NULL DEFAULT 20.00,
+        target_pembelajaran_credits DECIMAL(5,2) NOT NULL DEFAULT 32.00,
+        pct_pengabdian DECIMAL(5,2) NOT NULL DEFAULT 2.00,
+        target_pengabdian_credits DECIMAL(5,2) NOT NULL DEFAULT 3.20,
         description TEXT NULL,
         updated_by VARCHAR(100) NULL,
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -415,7 +415,9 @@ foreach ([
     }
 }
 
-$seedsPath = '/var/www/html/database/sql/seeds.sql';
+$seedsPath = file_exists('/var/www/html/database/sql/seeds.sql')
+    ? '/var/www/html/database/sql/seeds.sql'
+    : dirname(__DIR__) . '/pogi-backend/database/sql/seeds.sql';
 if (file_exists($seedsPath)) {
     $sqlContent = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents($seedsPath));
 

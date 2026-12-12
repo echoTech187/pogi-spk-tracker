@@ -36,7 +36,13 @@ class InitPogiDatabaseCommand extends Command
                 [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
             );
 
-            $stmt = $adminPdo->query("SELECT 1 FROM pg_database WHERE datname = '{$database}'");
+            if (!preg_match('/^[a-zA-Z0-9_]+$/', (string) $database)) {
+                $this->error('Nama database tidak valid.');
+                return 1;
+            }
+
+            $stmt = $adminPdo->prepare('SELECT 1 FROM pg_database WHERE datname = ?');
+            $stmt->execute([$database]);
             if (!$stmt->fetch()) {
                 $this->info("Membuat database baru: {$database} ...");
                 $adminPdo->exec("CREATE DATABASE \"{$database}\" WITH ENCODING 'UTF8'");

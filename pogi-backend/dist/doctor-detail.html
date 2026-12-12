@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM">
+  <meta name="csrf-token" content="">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css?v=1795530451';document.head.appendChild(l);"></script>
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -27,8 +27,8 @@
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles & Reusable Drawer-Bottom Component -->
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/drawer-bottom.css">
+  <link rel="stylesheet" href="/css/style.css?v=1796627754">
+  <link rel="stylesheet" href="/css/drawer-bottom.css?v=1796632512">
   <style>
     /* =========================================================
        Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
@@ -448,7 +448,7 @@
   <div class="px-3 py-4 flex-1 overflow-y-auto space-y-6">
 
         <div>
-      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
         PEMANTAUAN NASIONAL
       </div>
       <nav class="space-y-1">
@@ -497,7 +497,7 @@
     </div>
 
         <div data-rbac="menu.manage|menu.rbac">
-      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
         KELOLA DATA INDUK
       </div>
       <nav class="space-y-1">
@@ -539,14 +539,14 @@
     <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl flex items-center justify-between gap-2 shadow-2xs">
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="sidebarUserAvatar" class="w-9 h-9 rounded-full bg-[#16b3ac] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
-          DI
+          PD
         </div>
         <div class="min-w-0" id="sidebarUserInfo">
-          <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">Dian Imas</div>
-          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">demo.admin@pogi.or.id</div>
+          <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">Pengurus Demo POGI</div>
+          <div class="text-[10px] text-slate-500 font-mono truncate" id="sidebarUserEmail">demo@pogi.or.id</div>
         </div>
       </div>
-      <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
+      <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
       </button>
     </div>
@@ -666,7 +666,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">2 hari yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">5 hari yang lalu</div>
                 </div>
               </a>
                           </div>
@@ -681,17 +681,17 @@
               
       <!-- User Avatar Profile Circle -->
       <div class="relative">
-        <button type="button" id="topUserBtn" onclick="toggleTopUserDropdown()" class="w-9 h-9 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white font-black text-xs flex items-center justify-center shadow-xs transition cursor-pointer ring-2 ring-emerald-600/20" title="Profil Pengguna">
-          <span id="headerUserInitials">DI</span>
+        <button type="button" id="topUserBtn" onclick="toggleTopUserDropdown()" aria-label="Profil Pengguna" class="w-9 h-9 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white font-black text-xs flex items-center justify-center shadow-xs transition cursor-pointer ring-2 ring-emerald-600/20" title="Profil Pengguna">
+          <span id="headerUserInitials">PD</span>
         </button>
         <!-- User Profile Dropdown Menu -->
         <div id="topUserDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
           <div class="px-4 py-2 border-b border-slate-100 flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-[#16b3ac] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs" id="headerDropdownAvatar">
-              DI
+              PD
             </div>
             <div class="min-w-0">
-              <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Dian Imas</div>
+              <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Pengurus Demo POGI</div>
               <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">Super Admin Sistem</div>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold mt-1">
                 <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
@@ -754,7 +754,7 @@
                 </button>
                               </div>
             </div>
-            <h1 id="doctorName" class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">dr. Budi Santoso, Sp.OG</h1>
+            <h1 id="doctorName" class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">dr. Anggota Demo, Sp.OG, Sp.OG</h1>
             <p id="doctorSpecialty" class="text-xs text-slate-500 font-semibold mt-0.5">Sp.OG</p>
           </div>
         </div>
@@ -821,7 +821,7 @@
             <div class="space-y-0.5">
               <div class="font-black text-slate-900">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
                               <div id="detailConsentAdminVerifMeta" class="text-[11px] text-slate-600 ">
-                                      Diperiksa oleh: <strong class="text-slate-800">Dian Imas</strong>
+                                      Diperiksa oleh: <strong class="text-slate-800">Pengurus Demo</strong>
                                           (08 Dec 2026 09:58)
                                                                             <span class="ml-1 text-slate-700">&bull; Catatan: <em>Dokumen PDF Surat Pernyataan dan tanda tangan dokter telah dicek dan dikonfirmasi benar.</em></span>
                                   </div>
@@ -870,7 +870,7 @@
         </div>
         <div class="neu-inset flex items-center gap-2.5 self-start md:self-auto px-4 py-2 rounded-2xl text-xs">
           <span class="text-slate-500 font-medium">Target Prorata Saat Ini:</span>
-          <strong class="text-slate-900 font-extrabold">0.8 SKP</strong>
+          <strong class="text-slate-900 font-extrabold">1 SKP</strong>
           <span class="text-slate-300">&bull;</span>
           <span class="text-slate-500 font-medium">Realisasi:</span>
           <strong class="text-emerald-700 font-extrabold">1.5 SKP</strong>
@@ -1586,7 +1586,7 @@
             <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100/80 space-y-2.5 text-xs">
           <div class="flex items-center justify-between pb-2 border-b border-emerald-100">
             <span class="text-slate-600">Dokter Sasaran:</span>
-            <span id="modalVerifDocName" class="font-black text-slate-900">dr. Budi Santoso, Sp.OG</span>
+            <span id="modalVerifDocName" class="font-black text-slate-900">dr. Anggota Demo, Sp.OG, Sp.OG</span>
           </div>
           <div class="flex items-center justify-between pb-2 border-b border-emerald-100">
             <span class="text-slate-600">Kredit Disetujui:</span>
@@ -1634,13 +1634,12 @@
   </div>
 
   <!-- Scripts -->
-  <script>
-    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
+    <script>
+    window.AUTH_USER = {"id":"00000000-0000-4000-8000-000000000001","name":"Pengurus Demo POGI","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
   </script>
-  <script src="/js/navigation.js"></script>
-  <script src="/js/pdf_exporter.js"></script>
+  <script src="/js/pdf_exporter.js?v=1797068866"></script>
   <script>
-    const LIVE_SERVER_DOCTOR = {"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","user_id":"855108d1-f0be-4e20-bbe2-0b037df5a6f5","npa_pogi":"#POGI-2026-3975","full_name":"dr. Budi Santoso, Sp.OG","specialization_title":"Sp.OG","regulation_tier_code":"SP_OG","birth_place":"-","birth_date":"-","nik_encrypted":"GCM1:liSju47vyxVdG1dZWM1V7XWICRzH6coTr6QgNuUPt6uqG1nhoiUA5CxNYg==","nik_hash":"-","str_number":"00.00.000.0.00.000000","sip_number":"SIP-DEMO-000","sip_expiry_date":"2031-12-02","email":"demo@pogi.or.id","whatsapp_number":"+628000000000","address":"-","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","province_id":"36","primary_institution_id":"31e2617a-bf1b-484a-a602-bb11b77b7372","assigned_pic_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","plataran_sehat_username":"1234545447474646","plataran_sehat_pass_encrypted":"eyJpdiI6Ik5aTldndmpITzVZVCtIUEpjYVhXOHc9PSIsInZhbHVlIjoiVGlTeTlabG9heGtxc0N1dWtYWFU1QT09IiwibWFjIjoiZDljYmY3ODljODg1ZWUyNDkzYjFiNzVkYjNlMmE3MmMyMWUzMTBlYzVhMzY3NDJkYTc4MGU5ZDUyYWEzMTY1NCIsInRhZyI6IiJ9","status":"INCOMPLETE","dashboard_updated_at":"2026-12-07 16:32:18","kemenkes_updated_at":"2026-12-07 16:32:18","created_at":"2026-12-02 11:15:49","updated_at":"2026-12-07 16:32:18","deleted_at":null,"branch_name":"POGI Cabang Banten","branch_code":"POGI-36","province_name":"Banten","institution_name":"RS Bethsaida Serpong","institution_city":"Banten","assigned_pic_name":"Vivi","assigned_pic_email":"vivi@pogi.or.id","assigned_pic_phone":"081200000005","pending_credits":0};
+    const LIVE_SERVER_DOCTOR = {"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","user_id":"855108d1-f0be-4e20-bbe2-0b037df5a6f5","npa_pogi":"#POGI-DEMO-0000","full_name":"Anggota / Pengurus Demo","specialization_title":"Sp.OG","regulation_tier_code":"SP_OG","birth_place":"-","birth_date":"-","str_number":"00.00.000.0.00.000000","sip_number":"SIP-DEMO-000","sip_expiry_date":"2030-12-31","email":"demo@pogi.or.id","whatsapp_number":"+628000000000","address":"-","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","province_id":"36","primary_institution_id":"31e2617a-bf1b-484a-a602-bb11b77b7372","assigned_pic_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","plataran_sehat_username":"demo_lms_user","status":"INCOMPLETE","dashboard_updated_at":"2026-12-07 16:32:18","kemenkes_updated_at":"2026-12-07 16:32:18","created_at":"2026-12-02 11:15:49","updated_at":"2026-12-07 16:32:18","deleted_at":null,"branch_name":"POGI Cabang Banten","branch_code":"POGI-36","province_name":"Banten","institution_name":"RS Bethsaida Serpong","institution_city":"Banten","assigned_pic_name":"Anggota / Pengurus Demo","assigned_pic_email":"demo@pogi.or.id","assigned_pic_phone":"+628000000000","pending_credits":0,"has_plataran_sehat_password":true};
     const LIVE_SERVER_DOCUMENTS = [{"id":"7ae60192-47b3-42dd-b4a8-c6dec9a74330","skp_entry_id":"2faf18e0-11f4-4849-bcd1-eba01af4d6ba","filename":"Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf","file_name":"Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf","name":"Sertifikat_Simposium_Akhir_Tahun_Kardiologi_Klinis_Maternal.pdf","category":"Pembelajaran","domain":"Pembelajaran","cycle_year":1,"skpValue":1.5,"status":"DONE","sync_status":"TERVERIFIKASI","driveUrl":"https:\/\/drive.google.com\/file\/d\/1-iixxLQyIWwhHT-iNM6P1hO45ioEmH_F\/view?usp=sharing","drive_url":"https:\/\/drive.google.com\/file\/d\/1-iixxLQyIWwhHT-iNM6P1hO45ioEmH_F\/view?usp=sharing","size":"Tautan Google Drive","uploadedInternal":"02 Dec 2026, 15.43 WIB","uploadedKemenkes":"02 Dec 2026, 15.43 WIB","uploaded_at":"02 Dec 2026","createdAt":"02 Dec 2026"}];
     const LIVE_SERVER_PERIOD = {"id":"5bc5cce4-262b-4221-9430-fc7ecc404b69","doctor_id":"6b673c7a-ea59-4832-a958-a65e5be7df29","cycle_number":1,"regulation_tier_code":"SP_OG","start_date":"2026-12-01","end_date":"2031-11-30","target_total_credits":"160.00","target_pembelajaran_credits":"32.00","target_pelayanan_credits":"96.00","target_pengabdian_credits":"3.20","target_flexibility_credits":"0.00","achieved_pembelajaran_credits":"1.50","achieved_pelayanan_credits":"0.00","achieved_pengabdian_credits":"0.00","achieved_total_credits":"1.50","is_active":1,"account_status":"ACTIVE","is_completed":0,"created_at":"2026-12-02 11:15:49","updated_at":"2026-12-07 16:32:18"};
     const LIVE_SERVER_ENTRIES = [{"id":"2faf18e0-11f4-4849-bcd1-eba01af4d6ba","title":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal","category":"Pembelajaran","domain":"Pembelajaran","date":"19 Dec 2026","raw_date":"2026-12-19","cycle_year":1,"credit":1.5,"credits":1.5,"organizer":"RS Bethsaida Serpong","status":"DONE","rawStatus":"DONE","statusLabel":"\u2713 Terverifikasi Kemenkes","statusClass":"bg-emerald-50 text-emerald-700 border border-emerald-200","has_document":true,"eventId":"02fe4db4"}];
@@ -2383,21 +2382,21 @@
             </button>
           ` : (isDone ? `
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              ${act.statusLabel || '✓ Terverifikasi Kemenkes'}
+              ${window.pogiEscapeHtml(act.statusLabel || '✓ Terverifikasi Kemenkes')}
             </span>
           ` : (isRejected ? `
             <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                ${act.statusLabel || '✕ Ditolak'}
+                ${window.pogiEscapeHtml(act.statusLabel || '✕ Ditolak')}
               </span>
-              ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+              ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" data-entry-id="${window.pogiEscapeHtml(act.id)}" onclick="openUploadForLogbookEntry(this.dataset.entryId)" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
             </div>
           ` : `
             <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
                 Belum Ada Berkas
               </span>
-              ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+              ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" data-entry-id="${window.pogiEscapeHtml(act.id)}" onclick="openUploadForLogbookEntry(this.dataset.entryId)" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
             </div>
           `));
 
@@ -2474,16 +2473,16 @@
                 } else if (isDone) {
                   return `
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      ${act.statusLabel || '✓ Terverifikasi Kemenkes'}
+                      ${window.pogiEscapeHtml(act.statusLabel || '✓ Terverifikasi Kemenkes')}
                     </span>
                   `;
                 } else if (isRejected) {
                   return `
                     <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                        ${act.statusLabel || '✕ Ditolak'}
+                        ${window.pogiEscapeHtml(act.statusLabel || '✕ Ditolak')}
                       </span>
-                      ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" title="Unggah berkas bukti kegiatan secara manual oleh Admin POGI" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+                      ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" data-entry-id="${window.pogiEscapeHtml(act.id)}" onclick="openUploadForLogbookEntry(this.dataset.entryId)" title="Unggah berkas bukti kegiatan secara manual oleh Admin POGI" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
                     </div>
                   `;
                 } else {
@@ -2492,7 +2491,7 @@
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
                         Belum Ada Berkas
                       </span>
-                      ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" title="Unggah berkas bukti kegiatan secara manual oleh Admin POGI" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+                      ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" data-entry-id="${window.pogiEscapeHtml(act.id)}" onclick="openUploadForLogbookEntry(this.dataset.entryId)" title="Unggah berkas bukti kegiatan secara manual oleh Admin POGI" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
                     </div>
                   `;
                 }
@@ -2592,12 +2591,14 @@
               selectClass = 'bg-rose-50 text-rose-800 border-rose-200';
             }
 
+            const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+            const safeDriveUrl = typeof window.pogiSafeHttpUrl === 'function' ? window.pogiSafeHttpUrl(f.driveUrl) : (String(f.driveUrl || '').startsWith('https://') ? f.driveUrl : '');
             const mobileStatusSelector = f.status === 'DONE' ? `
               <span class="inline-flex items-center gap-1 text-[10px] font-black rounded-full border px-2.5 py-0.5 text-center ${selectClass}" title="Dokumen yang sudah disahkan (DONE) bersifat final dan terkunci">
                 &#10003; DONE (Final)
               </span>
             ` : (CAN_EDIT_DOC_STATUS ? `
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" style="min-height: 0 !important; height: auto !important; padding: 2px 8px !important; font-size: 10px !important; line-height: 1.4 !important; width: auto !important;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select data-doc-id="${esc(f.id)}" onchange="handleDocStatusChange(this.dataset.docId, this.value)" style="min-height: 0 !important; height: auto !important; padding: 2px 8px !important; font-size: 10px !important; line-height: 1.4 !important; width: auto !important;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
                 <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE</option>
@@ -2605,7 +2606,7 @@
               </select>
             ` : `
               <span class="inline-flex items-center text-[10px] font-black rounded-full border px-2.5 py-0.5 text-center ${selectClass}">
-                ${f.status}
+                ${esc(f.status)}
               </span>
             `);
 
@@ -2632,8 +2633,8 @@
                   <div class="flex items-start gap-2 min-w-0 flex-1">
                     <span class="material-symbols-outlined text-rose-600 text-xl shrink-0 mt-0.5">picture_as_pdf</span>
                     <div class="min-w-0 flex-1">
-                      <div class="font-bold text-slate-900 text-xs break-words leading-snug">${f.filename}</div>
-                      <div class="text-[10px] text-slate-400 font-mono mt-0.5">ID: ${f.id} &bull; ${f.size}</div>
+                      <div class="font-bold text-slate-900 text-xs break-words leading-snug">${esc(f.filename)}</div>
+                      <div class="text-[10px] text-slate-400 font-mono mt-0.5">ID: ${esc(f.id)} &bull; ${esc(f.size)}</div>
                     </div>
                   </div>
                   <div class="shrink-0">
@@ -2644,7 +2645,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
                   <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                     ${catBadge}
-                    <span class="text-slate-400 text-[10px] font-mono">Cloud: ${f.uploadedInternal}</span>
+                    <span class="text-slate-400 text-[10px] font-mono">Cloud: ${esc(f.uploadedInternal)}</span>
                   </div>
                   <div class="min-w-0 max-w-full flex items-center gap-1">
                     <span class="text-[11px] text-slate-400 font-bold uppercase">Status:</span>
@@ -2654,8 +2655,8 @@
 
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
                   <div>
-                    ${f.driveUrl ? `
-                      <a href="${f.driveUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 hover:text-sky-900 transition">
+                    ${safeDriveUrl ? `
+                      <a href="${esc(safeDriveUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 hover:text-sky-900 transition">
                         <span class="material-symbols-outlined text-xs text-sky-600">cloud</span>
                         <span>Google Drive</span>
                         <span class="material-symbols-outlined text-[10px]">open_in_new</span>
@@ -2665,10 +2666,10 @@
                     `}
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="previewDocFile('${window.pogiEscapeHtml(f.filename).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.category).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.driveUrl || '').replace(/'/g, "\\'")}', ${Number(f.skpValue || 0)})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
+                    <button type="button" data-file-name="${esc(f.filename)}" data-category="${esc(f.category)}" data-drive-url="${esc(safeDriveUrl || '')}" data-skp="${Number(f.skpValue || 0)}" onclick="previewDocFile(this.dataset.fileName, this.dataset.category, this.dataset.driveUrl, Number(this.dataset.skp || 0))" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
                       <span class="material-symbols-outlined text-xs">visibility</span> Pratinjau
                     </button>
-                    <button type="button" onclick="showToast('Mengunduh salinan berkas resmi ${f.filename}...', 'success')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
+                    <button type="button" data-file-name="${esc(f.filename)}" onclick="showToast('Mengunduh salinan berkas resmi ' + (this.dataset.fileName || '') + '...', 'success')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
                       <span class="material-symbols-outlined text-xs">download</span> Unduh
                     </button>
                   </div>
@@ -2681,7 +2682,8 @@
 
       if (repoTbody) {
         if (!docs || docs.length === 0) {
-          const filterDesc = `${selectedActivityYear ? 'Tahun ke-' + selectedActivityYear : ''} ${selectedActivityDomain ? 'Ranah ' + selectedActivityDomain : ''}`.trim();
+          const escFilter = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+          const filterDesc = escFilter(`${selectedActivityYear ? 'Tahun ke-' + selectedActivityYear : ''} ${selectedActivityDomain ? 'Ranah ' + selectedActivityDomain : ''}`.trim());
           repoTbody.innerHTML = allDocs.length > 0 && isRepoFiltered ? `
             <tr>
               <td colspan="9" class="py-14 px-4 text-center">
@@ -2719,7 +2721,9 @@
             </tr>
           `;
         } else {
+          const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
           repoTbody.innerHTML = docs.map(f => {
+          const safeDriveUrl = typeof window.pogiSafeHttpUrl === 'function' ? window.pogiSafeHttpUrl(f.driveUrl) : (String(f.driveUrl || '').startsWith('https://') ? f.driveUrl : '');
           let selectClass = 'bg-amber-50 text-amber-800 border-amber-200';
           if (f.status === 'DONE') {
             selectClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
@@ -2735,7 +2739,7 @@
             </span>
           ` : (CAN_EDIT_DOC_STATUS ? `
             <div class="inline-flex items-center">
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" style="min-height: 0 !important; height: auto !important; padding: 2px 8px !important; font-size: 10px !important; line-height: 1.4 !important; width: auto !important;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select data-doc-id="${esc(f.id)}" onchange="handleDocStatusChange(this.dataset.docId, this.value)" style="min-height: 0 !important; height: auto !important; padding: 2px 8px !important; font-size: 10px !important; line-height: 1.4 !important; width: auto !important;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
                 <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE</option>
@@ -2744,7 +2748,7 @@
             </div>
           ` : `
             <span class="inline-flex items-center text-[10px] font-black rounded-full border px-2.5 py-0.5 text-center ${selectClass}" title="Hanya Super Admin & Admin POGI yang dapat mengubah status dokumen">
-              ${f.status}
+              ${esc(f.status)}
             </span>
           `);
 
@@ -2766,9 +2770,9 @@
           }
 
           let driveLink = '';
-          if (f.driveUrl) {
+          if (safeDriveUrl) {
             driveLink = `
-              <a href="${f.driveUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 hover:text-sky-900 border border-sky-200 font-bold text-[11px] transition shadow-2xs group" title="${f.driveUrl}">
+              <a href="${esc(safeDriveUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 hover:text-sky-900 border border-sky-200 font-bold text-[11px] transition shadow-2xs group" title="${esc(safeDriveUrl)}">
                 <span class="material-symbols-outlined text-xs text-sky-600 group-hover:scale-110 transition-transform">cloud</span>
                 <span>Buka Google Drive</span>
                 <span class="material-symbols-outlined text-[10px] text-sky-400">open_in_new</span>
@@ -2789,8 +2793,8 @@
                 <div class="flex items-center gap-2">
                   <span class="material-symbols-outlined text-rose-600 text-lg">picture_as_pdf</span>
                   <div>
-                    <div class="font-bold text-slate-900">${f.filename}</div>
-                    <div class="text-[10px] text-slate-400 font-mono">ID: ${f.id}</div>
+                    <div class="font-bold text-slate-900">${esc(f.filename)}</div>
+                    <div class="text-[10px] text-slate-400 font-mono">ID: ${esc(f.id)}</div>
                   </div>
                 </div>
               </td>
@@ -2799,22 +2803,22 @@
               <td class="py-3 px-3">${driveLink}</td>
               <td class="py-3 px-3 text-slate-500">
                 <div class="flex items-center gap-1 font-mono text-[11px]">
-                  <span>${f.size}</span>
+                  <span>${esc(f.size)}</span>
                 </div>
               </td>
-              <td class="py-3 px-3 text-slate-600 font-mono text-[11px]">${f.uploadedInternal}</td>
+              <td class="py-3 px-3 text-slate-600 font-mono text-[11px]">${esc(f.uploadedInternal)}</td>
               <td class="py-3 px-3 text-center">${statusSelector}</td>
-              <td class="py-3 px-3 text-slate-600 font-mono text-[11px]">${f.uploadedKemenkes}</td>
+              <td class="py-3 px-3 text-slate-600 font-mono text-[11px]">${esc(f.uploadedKemenkes)}</td>
               <td class="py-3 px-3 text-center">
                 <div class="inline-flex items-center gap-1">
-                  <button type="button" onclick="previewDocFile('${window.pogiEscapeHtml(f.filename).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.category).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.driveUrl || '').replace(/'/g, "\\'")}', ${Number(f.skpValue || 0)})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition flex items-center gap-1 cursor-pointer">
+                  <button type="button" data-file-name="${esc(f.filename)}" data-category="${esc(f.category)}" data-drive-url="${esc(safeDriveUrl || '')}" data-skp="${Number(f.skpValue || 0)}" onclick="previewDocFile(this.dataset.fileName, this.dataset.category, this.dataset.driveUrl, Number(this.dataset.skp || 0))" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition flex items-center gap-1 cursor-pointer">
                     <span class="material-symbols-outlined text-xs">visibility</span> Pratinjau
                   </button>
-                  ${f.driveUrl ? `
-                  <a href="${f.driveUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-[11px] transition flex items-center gap-1" title="Buka Google Drive">
+                  ${safeDriveUrl ? `
+                  <a href="${esc(safeDriveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-[11px] transition flex items-center gap-1" title="Buka Google Drive">
                     <span class="material-symbols-outlined text-xs text-sky-600">open_in_new</span> Drive
                   </a>` : ''}
-                  <button type="button" onclick="showToast('Mengunduh salinan berkas resmi ${f.filename}...', 'success')" class="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[11px] transition flex items-center gap-1">
+                  <button type="button" data-file-name="${esc(f.filename)}" onclick="showToast('Mengunduh salinan berkas resmi ' + (this.dataset.fileName || '') + '...', 'success')" class="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[11px] transition flex items-center gap-1">
                     <span class="material-symbols-outlined text-xs">download</span> Unduh
                   </button>
                 </div>
@@ -2848,14 +2852,14 @@
               <div class="flex items-start gap-2.5">
                 <span class="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">warning</span>
                 <div>
-                  <h4 class="font-extrabold text-amber-900 text-sm">${alertTitle}</h4>
+                  <h4 class="font-extrabold text-amber-900 text-sm">${window.pogiEscapeHtml(alertTitle)}</h4>
                   <p class="text-amber-800 text-xs mt-1 leading-relaxed">
-                    ${summaryText} Unggah berkas bukti baru agar seluruh ranah SKP terpenuhi sesuai target ${activeRegName}.
+                    ${window.pogiEscapeHtml(summaryText)} Unggah berkas bukti baru agar seluruh ranah SKP terpenuhi sesuai target ${window.pogiEscapeHtml(activeRegName)}.
                   </p>
                 </div>
               </div>
               ${CAN_UPLOAD_DOC ? `
-              <button type="button" onclick="${firstItem ? `openUploadDoctorDocModal('${firstItem.domain}', '${(firstItem.name || '').replace(/'/g, "\\'")}', '${firstItem.code}')` : `openUploadDoctorDocModal()`}" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shrink-0 transition flex items-center gap-1.5 shadow-xs rbac-write cursor-pointer">
+              <button type="button" data-domain="${window.pogiEscapeHtml(firstItem?.domain || '')}" data-name="${window.pogiEscapeHtml(firstItem?.name || '')}" data-code="${window.pogiEscapeHtml(firstItem?.code || '')}" onclick="this.dataset.domain ? openUploadDoctorDocModal(this.dataset.domain, this.dataset.name, this.dataset.code) : openUploadDoctorDocModal()" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shrink-0 transition flex items-center gap-1.5 shadow-xs rbac-write cursor-pointer">
                 <span class="material-symbols-outlined text-sm">add_circle</span>
                 <span>Unggah Berkas Susulan</span>
               </button>` : ''}
@@ -2909,22 +2913,23 @@
             </div>
           `;
         } else {
+          const escM = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
           missingMobileList.innerHTML = detectorItems.map(m => `
             <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
-                  <span class="font-mono font-bold text-slate-500 text-[10px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 inline-block">${m.code}</span>
-                  <h4 class="font-bold text-slate-900 text-xs mt-1 leading-snug break-words">${m.name}</h4>
+                  <span class="font-mono font-bold text-slate-500 text-[10px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 inline-block">${escM(m.code)}</span>
+                  <h4 class="font-bold text-slate-900 text-xs mt-1 leading-snug break-words">${escM(m.name)}</h4>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${m.statusBadgeClass}">${m.status}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${escM(m.statusBadgeClass)}">${escM(m.status)}</span>
               </div>
               <div class="p-2.5 rounded-xl bg-amber-50/50 border border-amber-100 text-xs text-slate-600 leading-relaxed">
-                <span class="text-amber-800 font-bold">Kendala:</span> ${m.reason}
+                <span class="text-amber-800 font-bold">Kendala:</span> ${escM(m.reason)}
               </div>
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${m.domain}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${escM(m.domain)}</span>
                 ${CAN_UPLOAD_DOC ? `
-                <button type="button" onclick="openUploadDoctorDocModal('${m.domain}', '${(m.name || '').replace(/'/g, "\\'")}', '${m.code}')" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
+                <button type="button" data-domain="${escM(m.domain)}" data-name="${escM(m.name || '')}" data-code="${escM(m.code)}" onclick="openUploadDoctorDocModal(this.dataset.domain, this.dataset.name, this.dataset.code)" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
                   <span class="material-symbols-outlined text-xs">upload</span>
                   <span>Unggah Berkas</span>
                 </button>` : ''}
@@ -2957,16 +2962,17 @@
             </tr>
           `;
         } else {
+          const escM = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
           missingTbody.innerHTML = detectorItems.map(m => `
             <tr class="hover:bg-slate-50 transition">
-              <td class="py-3 px-3 font-mono font-bold text-slate-700 text-[11px]">${m.code}</td>
-              <td class="py-3 px-3 font-bold text-slate-900">${m.name}</td>
-              <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${m.domain}</span></td>
-              <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${m.statusBadgeClass}">${m.status}</span></td>
-              <td class="py-3 px-3 text-slate-600 max-w-xs truncate" title="${(m.reason || '').replace(/"/g, '&quot;')}">${m.reason}</td>
+              <td class="py-3 px-3 font-mono font-bold text-slate-700 text-[11px]">${escM(m.code)}</td>
+              <td class="py-3 px-3 font-bold text-slate-900">${escM(m.name)}</td>
+              <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${escM(m.domain)}</span></td>
+              <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${escM(m.statusBadgeClass)}">${escM(m.status)}</span></td>
+              <td class="py-3 px-3 text-slate-600 max-w-xs truncate" title="${escM(m.reason || '')}">${escM(m.reason)}</td>
               <td class="py-3 px-3 text-center">
                 ${CAN_UPLOAD_DOC ? `
-                <button type="button" onclick="openUploadDoctorDocModal('${m.domain}', '${(m.name || '').replace(/'/g, "\\'")}', '${m.code}')" class="px-2.5 py-1 rounded bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-[11px] transition inline-flex items-center gap-1 shadow-2xs rbac-write cursor-pointer" title="Unggah berkas untuk melengkapi ${m.code}">
+                <button type="button" data-domain="${escM(m.domain)}" data-name="${escM(m.name || '')}" data-code="${escM(m.code)}" onclick="openUploadDoctorDocModal(this.dataset.domain, this.dataset.name, this.dataset.code)" class="px-2.5 py-1 rounded bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-[11px] transition inline-flex items-center gap-1 shadow-2xs rbac-write cursor-pointer" title="Unggah berkas untuk melengkapi ${escM(m.code)}">
                   <span class="material-symbols-outlined text-xs">upload</span> Unggah Berkas
                 </button>` : '<span class="text-[11px] text-slate-400">Hanya Lihat</span>'}
               </td>
@@ -3155,7 +3161,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM',
+          'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3302,7 +3308,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM',
+          'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3354,7 +3360,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM',
+          'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus, reason: rejectReason })
@@ -4187,10 +4193,10 @@
     function showMissingDocsAlert() {
       const missingCount = LIVE_SERVER_MISSING_DOCS?.missingCount || 1;
       showToast(`Dokumen bukti wajib belum lengkap (terdeteksi ${missingCount} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.`, 'warning');
-      const repTab = document.getElementById('tab-doc-repository');
-      if (repTab) {
-        switchDocTab('repository');
-        document.getElementById('doctorMissingDocsBanner')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const detTab = document.getElementById('tab-btn-detector');
+      if (detTab) {
+        switchDetailTab('detector');
+        document.getElementById('missingDetectorAlertBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
 
@@ -4216,7 +4222,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM',
+          'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9',
           'Accept': 'application/json'
         }
       })
@@ -4234,10 +4240,12 @@
           activeDoctor.q4Credits = data.data.totalCredits;
         }
 
-        // Tandai LIVE_SERVER_ENTRIES ke status DONE
+        // Tandai LIVE_SERVER_ENTRIES ke status DONE sambil catat ranah yang disahkan
+        const verifiedDomainsSet = new Set();
         if (typeof LIVE_SERVER_ENTRIES !== 'undefined') {
           LIVE_SERVER_ENTRIES.forEach(e => {
-            if (e.status === 'PENDING' || e.status === 'NOT_SUBMITTED') {
+            if (e.status === 'PENDING' || e.status === 'SUBMITTED' || (e.status === 'NOT_SUBMITTED' && e.has_document)) {
+              if (e.domain || e.category) verifiedDomainsSet.add(e.domain || e.category);
               e.status = 'DONE';
               e.statusLabel = '✓ Terverifikasi Kemenkes';
               e.statusClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -4278,18 +4286,19 @@
         }
 
         // Buka Modal Dialog Rincian Sukses Verifikasi
-        showVerificationSuccessModal(activeDoctor, addedCredit, prevPemb, newPemb, prevStatus);
+        const verifiedDomainsLabel = verifiedDomainsSet.size > 0 ? Array.from(verifiedDomainsSet).join(', ') : 'Terverifikasi';
+        showVerificationSuccessModal(activeDoctor, addedCredit, prevPemb, newPemb, prevStatus, verifiedDomainsLabel);
       })
       .catch(err => {
         showToast('Gagal menyimpan verifikasi kredit SKP ke server. Silakan coba kembali.', 'error');
       });
     }
 
-    function showVerificationSuccessModal(doc, addedCredit, prevPemb, newPemb, prevStatus) {
+    function showVerificationSuccessModal(doc, addedCredit, prevPemb, newPemb, prevStatus, domainLabel) {
       const modal = document.getElementById('doctorVerificationSuccessModal');
       if (!modal) return;
       document.getElementById('modalVerifDocName').innerText = doc.name;
-      document.getElementById('modalVerifAddedCredit').innerText = `+${addedCredit.toFixed(1)} SKP (Pembelajaran)`;
+      document.getElementById('modalVerifAddedCredit').innerText = `+${addedCredit.toFixed(1)} SKP (${domainLabel || 'Terverifikasi'})`;
       const targetPembSetting = Number((window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.target_pembelajaran_credits) || 32);
       document.getElementById('modalVerifPembProg').innerText = `${Number(prevPemb).toFixed(1)} ➔ ${Number(newPemb).toFixed(1)} SKP / ${targetPembSetting} SKP`;
 
@@ -4323,7 +4332,7 @@
     }
 
     const CONSENT_DOCTOR_ID = "6b673c7a-ea59-4832-a958-a65e5be7df29";
-    let LIVE_DOCTOR_KEMENKES_CONSENT = {"id":"1fdec331-1033-4c3c-8c99-e583d096dac7","doctor_id":"6b673c7a-ea59-4832-a958-a65e5be7df29","recipient_user_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","letter_number":"001\/POGI-AKSES\/XII\/2026","doctor_name":"dr. Budi Santoso, Sp.OG","specialization":"Sp.OG","str_number":"00.00.000.0.00.000000","kemenkes_membership_id":"1234545447474646","birth_place":"-","birth_date":"-","address":"-","phone_email":"+6287875856918 \/ ekosuesanto25@gmail.com","recipient_name":"Vivi","recipient_title":"Admin Pendamping \/ POGI Cabang Banten","recipient_contact":"vivi@pogi.or.id \/ 081200000005","purpose":"Pendataan, verifikasi, dan pemantauan kecukupan SKP serta pemenuhan regulasi Kemenkes pada Sistem Plataran Sehat \/ SKP POGI.","signature_data_url":"data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbUAAADcCAYAAAD3Jj\/7AAAQAElEQVR4AeydT4wrSZ7XI9KuP6\/+ZM7rV8\/enullZtT9ustuWJAWFiQQWvHnAoITnDnMhQuLuCGBBAckOCLggrSHvcMFabnAYfeABCuxiJ2hy+919zAzDDO0XfW6X9r1384Mvr9MZzrSZbvKdtpO29+qTOe\/iF9EfMKOr38RkWlH8Y8ESIAESIAENoQARW1DKpLFIAESIAESUIqixndB\/gRokQRIgARWRICitiLwTJYESIAESCB\/AhS1\/JnSIgmQQP4EaJEEnkSAovYkTAxEAiRAAiSwDgQoautQS8wjCZAACZDAkwhMJWpPsshAJEACJEACJLAiAhS1FYFnsiRAAiRAAvkToKjlz5QWpyLAwCRAAiSQHwGKWn4saYkESIAESGDFBChqK64AJk8CJJA\/AVrcXgIUte2te5acBEiABDaOAEVt46qUBSIBEiCB7SWwOFHbXqYsOQmQAAmQwIoIUNRWBJ7JkgAJkAAJ5E+AopY\/U1pcHAFaJgESIIGJBChqE\/HwIgmQAAmQwDoRoKitU20xryRAAvkToMWNIkBR26jqZGFIgARIYLsJUNS2u\/5ZehIgARLYKAIFEbWNYsrCkAAJkAAJrIgARW1F4JksCZAACZBA\/gQoavkzpcWCEGA2SIAEto8ARW376pwlJgESIIGNJUBR29iqZcFIgATyJ0CLRSdAUSt6DTF\/JEACJEACTyZAUXsyKgYkARIgARIoOoF1FLWiM2X+NoiA533Y9V7WQq9aM16lbrxqXivsVU\/D\/eqr2w3CxaKQwMoJUNRWXgXMQBEJHL6o9UTI1P5eWTlaKxUvKrc\/2IPhPbWz50Eo3Uo9zM00DZHAFhOgqG1x5bPoFoH+ruvWOl6lZsplXVIiZGr0nzFKzbyOMAnZ1CJu4g26InLw4o4rtWBEUJ4iARKYQICiNgEOL20XAbdaC\/W+PlJQGLvkRhkVGmO6Jgz85pmWtd060zOvsHEb3NwrWLXTifbhwGFRGl4cHEQnErlKLRTPUfGPBEjgUQIUtUcRMcCmE4jGzCp1oxXUTGdKayIBazZ0p9Vwrluvy5mrcxzcXfxkz2++dsQ+9BJ+3xhjyI\/Gn3iOHjw4rypjcXVz\/PKTULzKMbF4uhgEmIsVEKCorQA6k1w9gUjIIpGoGzhFWmkrT5CYbqdzA8FZyuejDcFEWpEH2O1c3aBbEzmIX61c9XfjjDpOSetn+igWOopcHw43JKCW8qElZxIoAgH3pB4kIqDQt\/cwT9CSoBv66Fq8vv75wcPriz9zff2zg3brDB5cw5F8iNihlxIZm5x2InLHVU44mUyKVzedwMaL2qZXIMv3OAERM7daN7qknFGhpfuv1zMYL2to\/+KL0qgwqzznn0PgMA4nAte77waxDzda51DAeMJJ9RNOMlllpTHtlRHAZ2BlaTNhElgoAREz8cxEzOJOuzg5kQMRsiC4h5Cd6Ta6\/67eNnIbL4tTWczr1TdflNuxJxd1V44TOaNKjluphYvJBa2SQHEJUNSKWzfM2YwEDp+\/6o3zzEJlTBteTxtCdnnx5YxCNmPGFhDNFjkTqFTEIhHXWlPYFgCdJgtNgKJW6Oph5qYhILMBo3vMdndKUaNuRRYxk+67TrOxse\/59sVZScpolPiiKpr7Al2LuiMPMZ6o+EcCW0BgYz\/gW1B3LKJFwK3WQpkNqPSQnJnQSEO\/yWJmYYh2283GEASlyqVoPNGJAvClkASYqXwI8E2eD0daWRGBoxef9jyZBPJAzVQkZn7r9Va+x0XIh6vErdR7w+d4TAKbRmArP\/CbVonbWh6Zvl4qm+xsRfS8LfMesyKzj4UtSMfZkNcHHhzOcSGBjSJAUbOrk\/trQeDo5KMevA6DN2+mkZaJEnJv16ruMSsivCAIIPNJzqzd5BS3JLBhBNAubFiJWJxNJvBPjzF2VirtlrJDZ0b5zc7\/k4kSm1x4lo0ESOBxAhS1xxkxRAEIHFROe261\/k+cobEz0wtDP5oY8fNvFyCbo7LAcyRAAksk4CwxLSZFAlMTEDHzKnWzo51Spq8Rlvzms93229fZMTWc50ICJLC9BChq21v3hS559DSQvpgpS81kVCj2zs5w9g+7hS4EM0cCiyJAu2MJUNTGouGFVRFAN2P8nEbIlp0HuYG6LU8DoXdmY+E+CZCARYCiZsHg7moJ7FU+vJNZjUNapkTMfIjZNt1AnVtN6EGvrdbDZHNLhYZIoDAEKGozVwUj5kngoFLr7eu93Uy7u4VPA8mTqdhy8CdbWYPk+VlywJUENpQARW1DK3adiuW+PA13tE4nfMi4mbq9723r00DyrDutdGru0vn6Ij3gDglsKAGK2oZW7LoUy6vUQ+04acsrgmauu1e+\/+XOupQhz3zmaeu4Ws\/8pppn3nspjxSbtMp9gHnmgbZIYNkEKGrLJs70IgLy8zDSuMKRSAVNLshEkE7niyPZ5zo7AbdSC\/HhxjKdDUfp6Kn+Ujf2KvYOX9T47MjpcDL0Cgg4K0iTSW4xAfvnYWwMIcZ7ZDKIfY770xHYO\/n+nVc9DUWMNP4exgZkuMJmxPowbPYMzOlyWZfENgUuy6b4R9uVQ4radtX3SkvrVkf9PIxRgTFhp3XG9+KMtXN4Ug+8at3sl57tKjXoyrXN9Xom8JsN3W6djVz95pmWZ2cq9VD4bDuyT4ETClyLSoANSVFrZoPyhW\/23XiqvtZDxTI+GtrLViOdJDJ0nYcTCEDIIq+s\/1tpY0MGwX1w9bZRHhugf0GenSn1MSx8PgRPhZF\/1w852Gj8xR5czYi4Dq5wjwRWQ4CithzuW5sKxCyUdk\/bcobur\/u2f4vGku+\/Kd8ZnvdRF2JmZEVUmyoOARbq09\/BJl4uL758VNDikONf\/fOG4+MLiD9W4LQScUX3Z2ZyyniLvEICiyHARmUxXGkVBLxKHYKmsg1v0A3l52Fubn7xDEG4PJGATNJw0cWo9ndHC5QxxofodDv6HiZT5vCvROlwKr\/locDZth3Hq55S2Gwk3F8qAYraUnFvSWLf+c7vRp6Ezgrabe\/63r\/4orQlFHIrpni70sWnhy1CsXrdHsbKzrTfakSf5Z0jtTcIZhS6EqPzg3P57sUCd\/wns1ZF2GoUtiwUHi2JwELf8EsqA5MpEoHnz995Pe+vZ7KExtdHt9Xd259aDW4mBA9GEPBOaoFXqRl03Q70DCyVCU2307mBkOmrrz9PPTf3pB4oBE5MGaWXNAX\/D34o9WuUSZLGVtNjAwUuyydAUVs+841O0dt93xsqoJHGd+gcDycQ2P+VT25d6WosaccWqVCpiKU8aWXUr3vrknISs5AX026eLfUG9ja6P7PCBo8NXdBJnrhdCwJrn8n0Q7D2JWEBVk7geKgBC8IgxDd4vsemqJnjl7Vwz5T2Bq4ZIkOhbu663U5z\/G0PUXcvgiZLe0LYJMwitu1hYdMqupl7EWnRJgmMIsAGZxQVnpuagDwhxEEDlkRED5m5PH\/D8bMEyCPbo5OPem6lbhxn0H8ILVOhCo3fOtP3777YHWcCXh2cOOtq0M0eW5eWsSvCBqcyk5SHsiGf\/P27DBUeLIIARW0RVOe0uY7Ry7s7loAZ1T6PJy6sY1mWnWe3chqWSrulgZyJJKAj77p71Wm+nvgZ9Sr1UCuFRUV\/GHIzRZiM48Njk7G\/KFPyghxiKXtVzowUHFwXR2DiB2ZxydLyJhFA11fGM+h2rm82qXyLKsvx8atLF2NnWjto7wepmJ4Jxdt57BmY8OwCpfHfj4pKMIue7dhP6kkbGfsLjEG27OAcZ7NpcD9\/AhS1\/JlulcWDg9otCqyxJou5vv7ZQXLA7WgC7ovTwDnYOcyAg5vVu7y5br99\/Akrey++dwfPLvP5nTTmptTofCz6rDwt5uY+RLejdKb2U9MYZzt5FfSPuCGBXAlkPhS5WqaxrSCwc6QH0\/TRbvkrmqCwTrC9Si3UZSfz2ZMHOrdbDX119ZPDp5Rlv3yQGWMDd\/2UeKsIc\/\/N611fuiPtxEs7jgizfYr7JJAHgcwHKw+DtLE9BNwXtSDp\/IKeKaPVku6LWk\/G0VP0K3WjtB4IELyzILgPpnmgM8bRjE3gTgd39nFR9\/3mmUZx0+wNC3N6gTtrQ6CIGaWoFbFW1iRPuqzt98\/S74taE0xRNl14Z9FT9AdypqSB9+GdTfNsRoxfGmXbwPjb7Vdv9qNE1uDl3skKcFSeNcg3s7g+BOxGaX1yzZyunMDwPWltdjuOrRNpuDX+7ABhGMikDkue7Kuj9v\/sPxQ79hWIonnK+JsdZ9X7IsBdpQM7H261PjSZxL7KfRKYjgBFbTpexQu9ohw52vYXQjZKI+oB3ll3WIgkmDwDs3P+ZorPngha559L3GSNBK01\/mbsJFwRt9fNz8p4x5gkb1op7b485XtI8S8PAlN8sPJIjjY2gYBbyX6z9puvrXvUNqGE85dBGME5S5\/LGFk0ysi40nTPwHz1H73q5ghaxAEvnfMzJ4w6YHGARWt8TcKWCwnMS4CiNi\/BLYyvtdJJseVRWMk+tzEBr3Ia2ozEJQlVEPpTe1a\/8Y+86s5fi63Gr0vy0OLEFvzaaTYcJXAkHbyj9l9Et4fIEVcSmJkARW1mdNsZ8bhSs8ZDjLo856Ow7HdC1N1oeR3SZt\/1ru87zek5edXLf2bb3iRBS8pldCpraq+sMrcpJGG4JYFpCFDUpqHFsAqdRPhO3Qdh0Mz2d7d9M3L8DIrWbp7p6bobY5KROMa70StIy8SSjfu8hj09GEsz8G+j0vJlIwksqVAb9yFZErftTcZqeHq94UcgbScWF2OMWuvs+JnC+FnrbPAFYAo0XqUGObQiBCZsT911acUv8O7l28\/Kqa8GWvKzOwXOLrO2BgQoamtQSQXK4u8PRtOUuvr6zXBDXqCsLicr3tD4maQaql7oz3iLgwuBVBqtuxjCKmOW\/sXjj81C0LVdjN0FaRx2Qa5tTRYj4xS1YtTDknIxXzIH1Y\/+wsBC1pkYnN+evaiLcGj87Karup3m5zPNBj2uZieYqFBtxc\/3BN0g7YJEN+tA0bfnrcSS5kiAopYjzE03VTa7g\/eL0VuravH42VAXIVpjGT+7\/\/psJk\/juPpJ4MiIZfImMqHxz9fzPrSkCE\/d2h6\/1lodv\/yIj1t7KjyGe0Bg0Eg9uMQTJDBEQKOjKDmlw60UNQ\/dgzoaP8s4FMZvNTInEkxP2R6\/\/LjnqFL6WRSw8rMtT4lbhDB55AFlxhJbcpzdUrzHVxKYnkD6QZo+KmNsGwGtdFpkc6PlJ2fS423YcavwzrQNQanQmHDW8TNhJhMjHKecNuLSssPj+y25tk1rt23uh8r7vaFjHpLAkwhQ1J6EiYEyBKSrrd140k+kZOKt6cFx5TR63NWQnqn7jn\/bac0+ieODDz54tmucPRuLc\/fLNo7\/NdatWm5uGvsG76uk0N7L0\/+d7HO7jQRmLzNFbXZ2WxXz6OUng5uutd6a4l6PLwAAEABJREFUskt3o6OdzCzPUBkDb0rf3Pzi2awgXLd21em619py\/G6Dm\/t37955s9pc93ihCdMJI8rZojfZuldcwfJPUStYhRQ1OyXH0WnezHaMp7lV+e0zS3XQNyjT9aPHO6Uwpt+RH8fUz\/SBHbNrTHB38ZOM12Zf34p9E4BwXFLLaYtP8JUEnkiAovZEUFsYLFtkM\/jm3OtZ36izoTbiyK3Uul6lbgYqjmKhuY26G2ecrg8L0XL88pPufvkgM0Oyq+6D61Yj4w1GgflCAiQwNQGK2tTItjLC0E3Xn29sA3wU3Sumy5Z\/JreLGb91Nld3o7xr3BengeOUyrKfrNDK3nXzy8y55Bq3JEAC0xOgqE3PbOtiwLv489tQaJndWMJgjl3WPLobxZ78XpguO47sJ+t929xhbG4nOd6KLQtJAgsmkPmQLTgtml9TAhjuSXviNnWsw8P4mbbcM3hQ6r7t3876dBC7qjE2F2rHGpPExcug5cuMP+xyIQESyJEARS1HmDS1ngRcuf\/MzrpRc89uTMx51XqolaWWSim\/efZbwcXFt7DLhQRIYH4CGQsUtQwOHjxKAC30o2HWKIALQdN9zRHvLAiDEONnuXwuvGpdTOoBDiOCJsdbdx\/agMH4vdAZ9MQOpiWND88rJDCKQC4f3lGGeY4Eik7AHRI0BQ8tjx89lZu10eUogjZAYELjN5\/2KC0PYiirPOB4YGDz93aMSdsjVEWW3+YXnyXMiUD6JsrJHs1sOoExTc26FTuesi9OUz\/naEXz+M0yr1IL5WZty7ISsfRbr5\/0Wdt9fpo+LspR2XG4fk43d2ONO6I6NuSdtrnVVdSSPemDVtTMM18kMAsB8YL6PY5RdIMWNA9Bi7wzrTN6Nm135m6pl34m7cdGRRndopdO801pi4rLouZIIP0A5WiTpkigoAR+9ZeRoFm5y0PQpLtR7GbUDGnI7Mk8ujNhauOXb33rvU5SSNRJf5cbEpieAEVtemaMsZYERNCO37ezjsbTzOuhJd2NGbvocPSb89+sbdvc9P1wt5o+IFujv3bTy8vyLY4ARW1xbGm5MAQWIWgf\/XRUd6MJwrDd3I4f91xg9XI8bYFwN930Y6K26eVn+TaewB\/73Kvm66HF3Y273x3V3di+eM2xoBneUxp\/SbTb8Lab7HNLAtMSoKhNS4zh14iACNrRKzvD83Y5epV6NLvRtol9s5DuRq3V4Xsf92B\/q5at\/7WCrart\/AtLUcuf6WZbHHZPZintkuK41cNU0KQ\/az5B+9O\/HXc32vMmMXimwhCCtpDPkaAu7ZRL6vnz1pKQrSSZw5P64Lf6VpIDJrpJBBbyYdwkQCzLEAFRh6FTRTyER2W0rT9zTNuPuxuvf6CHCiqzG9vNxXY3Spre7vsvh5LeqMNyaXDTdRhwlshGVe4KCkNRWwF0JrlIAt99I9PrM3o2h6BBHJfX3TgBi\/eyNvhV6Anh1u2SW62he1WkO85552LmSTaxAb5uPQGK2ta\/BaYEMGh\/poy4nOBe9fBjO6XZuxx\/7T+M7m5UC+tutPP9YN\/BANuDk5twQlsTa1Bbm1AklmGlBChqK8XPxPMjIJNCogcIpybRRJpZ7kOLuxt7f3NYv+PuxjOrEU6T4s4MBA4OvntjM\/aD829mMMMoJJAhkKuoZSzzYGMI3AfltOvLboSKVMC8JoWM6m7EMOJiZjc+AnDTH5O1c3S4lyCQLyDq4uJFcswtCcxKgKI2K7ktinf\/zetdu7gHh9+7sY9Xu\/+r0aOvdGYQTc3goSU3U9uGlDKhCZd5M7XWJWioTXRwuGHT+39fWZV2FyiMrdnl5j4JzEaAojYbt62LhaYVS1zsncOD9Bt2fGaRr5Ntu9Wj9NFXkkH5xj9tl2Pc3TjmZurzxlK7G40JtF1iKU9yXC6VFvZ59fo\/dyPbZfzkjVut\/cWkXFJvd2\/PMl+ckmvcksC0BBb2IZk2IwxfbAJhcJd2QdrfsFeZazSM6bR9aRi1iRwrc1yphy5Wz2qoJ+3LT8XY5QiVWUl3o52HZF9D1ZJ942T0Ljk99zaaEGNZcZbwkzdaDSa+9EzI+9Qs\/tydjwBFbT5+WxP78uLHZbuwIhr28bL3RaTQMKbJatnTSpcc\/GGrscqpaVcRR5V1lqY1MVf4Umln8JlEIXqBSb9MaKWwqFz\/jl6ejihtRCHXdGxjqLu0TOjgVdet15n3lh12Ufu0u7kEBh+gzS0jS5YTAfltsMQU2tvcG9jE9mNbNIrTtboIjQX+F5pQ2ZmQgBTKceAATgizqEvwmLpKgayK\/8IwCK++fjNo8C2vLQ4x\/6sDNzWxMkCj1dHJRwsZ49o7+f6dMkow95MdiHb\/BDckMBcBitpc+LYrcvzbYCYt9PFJ3frGnZ5e6I5brQ0yMDKl6DI6IqEAYU\/uKdN+60y3m1ixhWREAYaj2icNArmV2nLL9vz5O3Q1pgKGAqiYt+S0nzvk6\/j41aWcyWvVlr5I921it1TaLSX7eW73Ss92kySlVH5zsU9kyTPvtLUeBFYnauvBh7kcIhCEYdrYOyWlverp0sZDPAia3QjbWZMG8l4Hd36zof3mmeO3Go5\/\/nkpCSOeh4sxNhxrrOmCwkTCJ6InNuRCFEBrfVSpLa9su+97SkcpSxaUc\/+VH+3gxSjr\/EHpGU7lskC44RkOTHUv228HR\/nvSZf1oCRK3QU39\/mnQovbToCitu3vgCnLH3kPxo7kON4ShA0NMFK1m8QkD0b17ruBiNLNV2\/2k7PWtu5V66F4HsOx\/Wb5X3aag5upxYZ4SBJXwpa0Xsrnw62cQlsl1XgNVRC+++abb8VHeDUhyo6tLDnOFgnDrhRTrKJr1qjr6\/\/7Ev5tdCwvx5V8PXFodpoe7Bs+jR8UuOROYCkf2txzTYMrJeCjGy+bAcc5Psm\/u+7wvU96XqVm3GodPYJ2exinDp\/R+PDMrr75Ium2iy\/0X8U7g6B9hsNMZNMzkXem1A\/\/Aa5lljbsDRREKbGRCZDzweF7H\/egnWn+oF+m03yTepiSXE\/pgehpk4aVa3mvoQnStByt9EFFns04fypeNdtt7Df5jMf5qdLCKAIUtVFUeO5RAmiUtB3IgVsjDbR9bpb9Z8++c+PCQ4AYmfJOqaSGvt6LTYgOxOxMd87HNoyfIn7knUl4e4V39q\/abx+99wxJxLHEw4v3FvNaLpdLtuX2eePBZ9IJB72Etidlx8tr\/\/I8K6g7WpcODj6Y66dvDqoy6WTwdukqvbRu3by40M76EHjwAVqfrDOnqyYQC1va\/qv+b3+9myVfhyf1AEJkdl1vf4SOpSYlzfaEb\/lHJx\/1YOd\/IcKgFcWB5Z39fRxOXLpt\/25igJwuetLtaOWy27kqxJNahLEaVKvaOXLn+umbsrEnnaCbs\/nZSM86J6z5m6HFtSJAUVur6ipeZrud67QhlvbZkwkPU2QTAhRiNeWSch6LFjW24wP9OdgZ450F\/\/4J3llq+ebmF89sjwhdZ2mXXBpozh23WofDgg6+vh2ZgHN9\/bOD\/uHqN3d3vTQTqFiwtWQuvfLojsTDl5Q0nI\/u3fSAOySwAAKPNiQLSJMmN4iANMSmh9Etq0weug+twwe7nvdRVxo7WXERTSZeM4tMjMi2ofdt\/zYTxDroe2f\/Facytkw6dvbmb+PaVIs9tqSU3SyrXP6Q0dRbMXCLLs+XP7VdOzvIRlyc4RL6\/o93lHXjt4Sa9vFZrjWOJrXZC1TuXw4kX1xJwCawJqJmZ5n7RSPQfvu6hIZZ2q04a1ppr1ofHMdnlYy5edLQ7e+mDXr\/UrwxJhorM5HTpuNzeO0aE4j3hN3h5Y8jnTHeWenfTOOdDRu+HBpbcqWrcDjQjMeSZztq25q+b59f9L5j1AAy2A+n5180UK\/yBSO+4qiBZxmfGf+KMhptmYdum6uLwUzT8TF5hQTmI0BRm48fY\/cJtJsNBw1X\/yjeeJW6zFzsPjv44NaFyJV30MloN3RxMCWi5TfPtN9qOF61Jo9t0v1LSoWhuW41Hoige3IqY3A\/QrhBWBwYeI1iS6kf\/T0czrUE4WAmoNZPb9AnJXpw8L1rXE\/zjG5Oo+zp+7i4tEXrNB89eLWj0m03X2faCPcJ4i6CZtuSMk77kGk7PvdJYBoCmTfsNBEZlgSGCfitMzSSaMKSCzjCUt49dvewTc7GW7h23U7nRgQoES00hl2ldOY96Z9nG1W5dwrhjC45mXAKf2JLvEbsPml5LNAivLWdo4PBzdNGqZU29lalZB7HNQRmGnGXurGj491gVlpGOzML2veqn\/4nD1\/asIbuy0\/\/8YKSodknEnjQMDwxHoORwEgCfrPhBGb88\/zQjqs7HdxBAJ3r659nJkbg2sAjw4EP7y1O5DdP3GotmlACf8lqiuOrA+8sPs7zdZoG\/bF03Re1QPVzj+Ip9M8NJmM8Fjnn6\/E0+8So5CbZf7iNxX0QZpy3hjpKA8nONgjat7\/963gPm7\/ap6YdJ\/xBf5+bFRGgqK0I\/KYm61Zq3ZLOelt2WdsQqtsRT\/5wK\/Ww395Hwe87\/u3u++\/\/HN2RELPWuVZaRxeyLxiDK\/9unt5Z1jyOwrK0z9iJFy\/+Rm7s7XH1aTee63KGiwGLndjq8l\/Lpjz47BudKeOo3MjszOS81vhqkRxE29\/8gfDQSkdH0Qs88U330KScv\/zlH15DvH9H9mU1Sp\/IluvqCAze2KvLA1PeEAKRMGk98LZGlEsav+HTh9VXPbSHVosYhDuut\/csfP6BUiPEDA2meHFY8f794d9QC\/o7hliVyqb0mHkHeZRySfhxYd1q9okaEDRnXNilnLeFSQ8mg4xLe9hbsx9m7VVbv23HQyO\/8V2Odnm1Dv5LcmyU3kv2uV0NgdV+sFZTZqa6AAJe5TSE\/FjCpJTBAuHRoUIzZ6Xpwdt59qyWTtEvq51SJqIqiSuQPRXFjx9vJV2X0eECX+AhGgdiNSoJKY2sw9ckvJTNq34S2NdcCJpWOjoFJmp4qnx0YckvWmqnn2Z4bX7Z3524sb01p6T00cmrnlcZzHKVsoHLVglaBEwryzt7\/EtQFIcvCyPgLMzy6gwz5SUT8CBSyv7mj\/Rve6qbeCMdjLOZ0GpFcX3X1XvHldOuK3FxPHkJomc1+s1HH2812cwTr7oQIdUXIRX9SXMd7UCejUzu0Ohak18D0Cq692pwXUIZiLL7Iv71ArGl+7aiUOJlXiynHJKX8auOL0GFOp03vxofTH4Vby0qQz9YqbQDaesfyAZlA5eta1OMKf0LKb6soIpF9riuisDWvQFXBXoT03VP4kdbZcqGRtLHuNnd27Nd+3z7\/MyRqfv2OUc75UktQGjCntjyhx7wa9vIe39YhGTSSxB0M56XnaZ\/cVbymw0MSqHg\/QtSJo3xs2FbkPVCeDHeSS0tjy1S\/exP3kC4HgSQogcm3CZB8\/BlLFmlvoVJxFKXfk\/2ua6OAEVtdezXNmUvErOa0Qky0+EAABAASURBVCXlDBXC+K1G8hkfuqSUTN3vql7aoD4IEJ0wMjvy3ocwdlqvlzqRQhopnfGqjLls9b2qKG8PX1IWSuvsVa3kPz0HMShKo48OsrTeQi2KlOZy4s7xy3qIUurhQH73K98vhPc5nLP8juW9Ya+jLOObjfK\/+tFfHnWN55ZHIH1zLy9JprTOBNxKDb1rImaDtk2+oYYmGu8a+35CvFAahR0lN2CPIyBPFGno26\/e7I0LsajzbtTlGFuX8kg\/Y7vVGF+eE\/FSH7KILQxexRZkoxAeWpIrDblN9i+b2fsAk\/OZ7fPn7zyMnTmOFdEK4JarrnW41rvuyad3Ht4LnuWJyf6oQvXrFm8VBSdcKYjaHyn+rZyAs\/IcMANrQ8DFB11rnckvhsoMxs50p\/XQo3lWfSUNRCRmGn+ZiCMPdPR4raMT+amSkQEWctJFI6b77bU0VGilIEKjBU2K4QmHUlbY+xlDdCyDA2ntYGvsT+T0Qy5vc\/QyHuuTFA3UVraTVhkbjB5SrbOhUEos8TntyLyeeH+Vr1Iv8666ZNBtPlTYfqGkwIJMVjnlaHPdbp1F46vyGXh3fvan5PwUK4MugICzAJs0uYEEdr\/16t7+qIuYRV2EzYeNv1upR0K2q3akgbCjPSATwtDwyVJpt4TGKcT5D7EubJGJKh48Tz1G0KRBd6v10HHsn06ZmB2tHtgqjqAp\/EF\/0s\/8I12PvyFl12UnDY\/oshipdzTig\/NJKy9XV7B6L+Mb8\/NOWoqVrGJbq7CXiJgwePdV41DOcy0WgcEbs1j5Ym4KRqA8lB90tajDF4NfRX6W8cr6LftQHDQQGFnKnuycnznSQIRq8JzFfgjx2r5clNeG7rRQJqooDR1KEjTKyKFbrUc3V0uDjqta46Uf5Ekb+UY\/ydt7kpEFBdJKp5bHdT3Kr1171dofICSWNLgKw0Am7lhtRlRSpQDI8z79n2oJf7GA1aL6wRefaKscZKCftuQI7zPgh5OMg2n3EUvhe1Ys3K2+F4atvEf95nLHePtF4mZKAtYbdMqYGxKcxXgaget3X+yijUgDa\/yVy1o8qqhh2R3rlRlzH9xEEz9UgCam30yKLay9xGCn+aYkDUdynGwjry32\/LrJuXm3LkRLafwPG4rOoWDD54eOke9Mo2lflmu4iC7Hhx6sHW4V+4fPX6W8R6UPkei68Fx3tC4ppVXyhzJFjXzn\/E1m4o6xwqj94E8k4fPeIk\/w\/GMhiwVskLdsWgaaZMB+IEaJZ\/XUrd9s6M6I3odsOjwqMgGKWpFrp2B5Q5fTk+fKQb6MuTGXaCScm4ufRBM\/dFnb7zcZi8s0klJcv3mmQzXktemo9Syj0RUBDQ8Pv38lYZ+6et6H3aNIGOOGUT814phwGvmzG0kpq1JoUBFeR9eKJ2jImirtlAb8TT\/DuLD\/K59Ev6KA3fKwpBv4Z6j3QTwEShcTxoWWE8aZF6tYSdf9yodNr3oKMavDe9awjSW9KjsG3x1kq7A1ptdTXR+C1G4Vk32cU74ug8DoN+syUmYaa0kArRiWx7OOZkjrZ\/qoL0QQo+zzEcc2lDCdem1QCxwOL7p89OxA7B6fZG1KwIyAVeJuRLW\/Vy5pEUYtQSasjxdNJlf48CptI+2WdKE2opux42v21QLta0t4NATp+fN3brUe7pnSw19RQLbD6+5Vu\/kaXhsORixBDyOiyXktfJOD2beuzCpFve3pvYqCWzZsCfwhYCaIBewsYt6GkF0N3Rc5HI\/H20OAorY9dT1zSV231oGIRN+a0Szq2QxB5qyIsAehi0Vn3L7KRrFix7tOKZ4tacfPCNiEnEZ6KRqGVvK2dx11j0pDie\/\/sfH+Ky5jgQD0j9d5owfOGYrhaHf3fQ+IsOAwWcBEngbjw2PudL44Sk6P2l59\/Xnmac\/zjH9GYiazUEvKUdkcRUmjEqIu0FjAHv6+XhSILyQAAg5WLiQwksDhy\/q9CIZ+pqVxe9DUhOj4kcbPXnv3XRk5Q9OIZaTV1Z9Er1k07uLLBAB8y797+9M9GW+KytpvUSX3ED6Eazhh2JOZmKvP+Nw5yFThg68MvR48IDAZfhrMI8kKqiiIjH9GO4+8xKzjrmBhLitG8dAWDfIXGw3NnblryftLxOwRsxt\/mQV8GgG8kZ4WkKG2h8Dxi0970tCUHfVgzEvFf6E0NKMG1K+++aLctrrjen2RixupOLK8QjAgiTIeMuMKI8M2cSqzII3o2z22mfPt88G4S98LNeXdnbSbLbILl03KkYm4xgdepT5WmJPfo7t6O70H1Ot0vnoqlvfe+zP\/WW6hiFkPBGw4vnxZQvc0uhZfO7etH1eHr\/OYBCYRoKhNorNl19DgxF2MY35uJexpjGVE4xipADyGKBG5MLhPH4+FrqT0ocAQjvjmVXgIU+2jeyxu+GRiybBsxbmCKyK3BRhs4xN47XaubrCJFrdaC\/V+5IVGx\/GLUTrIPscwdCxtt43FEQr5uvte\/f4YQuZWYo8IDugDFcGIWCT67bfjx80eK9z19c+\/bdP3wHRUHGEdlK\/+ihriJ3FlxVebdCr9qC9Lo2zyHAmMIkBRG0Vl3LkNPH9U\/Vie+hGNb6HBedDwSZHR+daNPLO3n5XleKZVl1LbWqe7M5kajiSNoOTvpqu6aCDN8HX7uHx0sBN3f9WNRoGVtq8qNPINPfwcw7Iy6edEw4PLxCjIwfHxq8vjaj2EeER1+WxH7cj4p9bZAkp2MUKIcp5puUdQjuddQ2PPVo0TFMYuRBUiF+VHK5zXmZSiPCRfZPxmg1PpM3h4MCuB9MM6qwHGWz8C7704\/R0XDaBXrZuSKstTP0YVwsRT8s\/01Xn2ifujAj92zsFfEgYu20ThScJNu73\/+mwXjaQjXZ7j4mqty3H3lxUCublv+7d+c8zTP4ZnDVpRV7l7eFIPRDhQl8aBVuPDrLXSE7MUhEHYQffwxEBTXrw8fwPPHRD78eR9JYzjzAzlB8G6ncsfj2Xdt8ENCcxKAJ+DWaMy3roR8Ko1eGV1E5Sdv4OmBsvDEqDNib5BS6PTbjeOH4aY7Yy2GtvLceIxm+lMLJQxlAY1c\/KxA63Ujuvui6dz\/LIe2k9Kkaj2rMHwOki7L+VaDutUJrTWCmWMvJ9ySTk4xDLGBCozM+ERB7EAjQk\/x+kgRGfmY\/GDbiiTc66v\/89HjwXldRKYlYAza0TGKz6B73zn1\/4WvjVH42TYoonTu6NzbUwviJ\/6gXGq3N8TGNfJ7Wkgo\/Mfn5XGXqnxbbya8KeVVii4dhwFV06nT0rpc1PRHwiGu+X9aH\/Kl73Kh3dHLz7tyfMkveppcISuueNKLXRfYq3WUUcY+6pgrdaNi1XShRdmZH04q1BPSt2o23t5nJUWAUGx0rBPEp409HQ7IpZx1y\/6Z8EpiR2GgXHuD34PX5LQrfsFPLrkCrcksBgCzmLM0uqqCOw9P733KjU0knVz2ev9O+RjbAuItsdEjU2z4Vz1n\/qB8LkvYdhN84A0c7cvBt1qDabTZOTU6BWhlMKoEryW0QEmnIV5+9FgXl98nrLd13u7pbIpyfMklXKcklba0fiTFyXSo\/GKVSk5UPKncSir7A+vUTHkpGhIoKLZqHFdnjm+\/2U0s8WtnFozHo0S4ZEoi1ql69fH2Bi22m+eRWvn\/I3zzTf\/\/S8tKk3aHUNgi09T1Dag8tFtFo2tSOO6v+vsKK3RHI4rGLwy1b2XRmcRXtmoVO972mpclXIhuqPCzXrOhaBppSdHFxXod3\/5zdeOj8bX7ze84tlA6EJlIHZwN9Qsgjc59ZyvBiHqLhINeGNO++JspAekIZtJwov00pI0uCWBIhCgqBWhFmbMQzRlG94CKhHf99XIVl3acjTSRgV3kZD54pU1v9ibMcmZot1bD0OOMqm1FmEbHruaxbiH8uvhokOY4MDAHzOma8L4NoQWPIeL0d1f4tlA6Ep+C2LXakAsGrrX7QUP8gO7YKlkM80qduJ6wJ5ElA0MQUOxKBNIZlUYyv1iQU8HtyapK+QZwntz1027b8WOMY6GiYmLC6EfBFi8lzZIi3sksFoCaA9Xm4HNTX0xJTuqfBrdGO2hMUfTpse1bnCN0KDv\/Nv4G33D8S9+vFQhGy695CNqu3FB8qzxF3flReNIyC4uTLnsfuuT+4dRjPIhTG14Yp1Ww7luvZ7pNoRSuTzwfqAkPsTFh10fdqV7bZrVR9w2VtnGNs40jh25CbzTOnMusYqoyv1il28\/K9+1snU16kuBzHx8WPb4jAtB032hR9aV6ZmZ+MbW+EoC60WAorYG9eW9rN94EDFZS9oMGtuhvBt8248aTjSgneYZGvQ\/+rtDQVZ62IYg9B0VKx9a9uG51c3RyYcTfxpFAtrr\/bs3u0bhX1puXDC9EGNLjcggDmdeXBEFy0r3cnDD9sxG54zYRp0mJiRrkNyRn12ZZKItQRM87Tlurk7S5JYE1oXAyA\/GumR+0\/LpVl\/detV6iIYp9Cr1aNo2jo1y1NgZd8YYNORxN9WkJ6oXhZV4OCK8KhR566sRMqe1UqXSXsmDoLjVunGrp+FxpfawCxBh7aUNoUxs5tF4u9Wa3JQdJSG5C1UvvL7+2UF0YsUvwk2oJdnwwMmrnqaM3MppqPsXJe+RoMEL7J\/ihgS2ggBFrQDV7FZrkYhptSNdhNK+6\/6X7ZG5Q6tr\/Kb769LItVuN0shABT\/pn6NLFIIUKvtpFJLpuOhaOdrR2vHihjvcr766Uwv+85BWnDoGvCQtY0yn+Xmh+IZmmJfTZ1Q3wKUl27KawJg2BU1QcN0yAhS1FVX40cn37zwRs7gh1Uo\/lhFjbu6C6HFV7a\/kyRf\/7X88FmMdrnea\/V+8tl2QBxl39J7a2RXRcXOeOSlJeS\/xpQL1IPuyxl6OiMLgwcdyvgirTMsHqiiL4\/NjVOeieHkfn19eWS2BzUqdorbk+ox\/N6puSqVnu0rph1IWNVchXkO8dO\/EG4vXhiNjSGpD\/5IJFN3O1U3caON1RFk1\/kTc8lzhFKb1APBw04opaAkO8cDkPSHHQsleo3NKTzU2KXG4ksCmEKCoLakmvZN6AM\/M6JJyRiWJxhRdihgbk6nnzddONBuu+cXYsbRRNjbhnIxfxY22dE+e6TvVRbcj9H0phZNaKLag2RhE2MBK22t0rnm2Y4fjPglsE4GRDew2AVh0Wd2KiFndqJKIWeoQ9JM1JogfTxVN8e6f5MYicAthh8BD5M+0wZ9csj2Tefdje8b0eibwMcbXbrHbTphwJYF1JeCsa8aLmG\/xxIa7xbQWMVNDfyb2ypoN53KBj6caSnTtD0Vw\/OZZxjNpw7OdZ43tNZyrGX4gc+2BsgAksIEEKGozVuqweMmxUsOemMr8GaVTMctc4AEJLIIAbZLAFhKgqM1Q6W7l4\/Dp0YwKVeyZtZufkffTwTEkCZAACUxNgI3s1MiUarc+73MzI2LHAibdWvHa4C\/6jqDEUyQU6iSwAAAD0UlEQVRAAmtJoPCZ7jfOhc9n4TKYCFa8PdODLScaFK6ymCESIIGtIUBR25qqZkFJgARIYPMJUNTWsI6ZZRIgARIggdEEKGqjufAsCZAACZDAGhKgqK1hpTHLJJA\/AVokgc0gQFHbjHpkKUiABEiABECAogYIXEiABEiABPInsAqLFLVVUGeaJEACJEACCyFAUVsIVholARIgARJYBQGK2iqoLzNNpkUCJEACW0SAorZFlc2ikgAJkMCmE6CobXoNs3wkkD8BWiSBwhKgqBW2apgxEiABEiCBaQlQ1KYlxvAkQAIkQAL5E8jJIkUtJ5A0QwIkQAIksHoCFLXV1wFzQAIkQAIkkBMBilpOIDfDDEtBAiRAAutNgKK23vXH3JMACZAACVgEKGoWDO6SAAnkT4AWSWCZBChqy6TNtEiABEiABBZKgKK2ULw0TgIkQAIkkD+B8RYpauPZ8AoJkAAJkMCaEaCorVmFMbskQAIkQALjCVDUxrPhlckEeJUESIAECkeAola4KmGGSIAESIAEZiVAUZuVHOORAAnkT4AWSWBOAhS1OQEyOgmQAAmQQHEIUNSKUxfMCQmQAAmQwJwERojanBYZnQRIgARIgARWRICitiLwTJYESIAESCB\/AhS1\/JnS4ggCPEUCJEACyyBAUVsGZaZBAiRAAiSwFAIUtaVgZiIkQAL5E6BFEnhIgKL2kAnPkAAJkAAJrCkBitqaVhyzTQIkQAIk8JDAvKL20CLPkAAJkAAJkMCKCFDUVgSeyZIACZAACeRPgKKWP1NanJcA45MACZDAjAQoajOCYzQSIAESIIHiEaCoFa9OmCMSIIH8CdDilhCgqG1JRbOYJEACJLANBChq21DLLCMJkAAJbAmBpYraljBlMUmABEiABFZEgKK2IvBMlgRIgARIIH8CFLX8mdLiUgkwMRIgARIYEKCoDVhwjwRIgARIYM0JUNTWvAKZfRIggfwJ0OL6EqCorW\/dMeckQAIkQAJDBChqQ0B4SAIkQAIksL4Eiitq68uUOScBEiABElgRAYraisAzWRIgARIggfwJUNTyZ0qLxSXAnJEACWw4AYrahlcwi0cCJEAC20SAorZNtc2ykgAJ5E+AFgtFgKJWqOpgZkiABEiABOYhQFGbhx7jkgAJkAAJFIrAhohaoZgyMyRAAiRAAisiQFFbEXgmSwIkQAIkkD8Bilr+TGlxQwiwGCRAAutHgKK2fnXGHJMACZAACYwhQFEbA4anSYAESCB\/ArS4aAIUtUUTpn0SIAESIIGlEaCoLQ01EyIBEiABElg0gf8PAAD\/\/\/cxXzkAAAAGSURBVAMAz3YL5fukTuAAAAAASUVORK5CYII=","signed_location":"Banten","signed_at":"2026-12-03 13:37:59","valid_from":"2026-12-03","valid_until":"2031-11-30","status":"ACTIVE","admin_verification_status":"VERIFIED","admin_verified_by_user_id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","admin_verified_at":"2026-12-08 09:58:24","admin_verification_notes":"Dokumen PDF Surat Pernyataan dan tanda tangan dokter telah dicek dan dikonfirmasi benar.","revoked_at":null,"created_at":"2026-12-03 13:37:59","updated_at":"2026-12-08 09:58:24","admin_verified_by_name":"Dian Imas"};
+    let LIVE_DOCTOR_KEMENKES_CONSENT = {"id":"1fdec331-1033-4c3c-8c99-e583d096dac7","doctor_id":"6b673c7a-ea59-4832-a958-a65e5be7df29","recipient_user_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","letter_number":"001\/POGI-AKSES\/XII\/2026","doctor_name":"Anggota / Pengurus Demo","specialization":"Sp.OG","str_number":"00.00.000.0.00.000000","kemenkes_membership_id":"-","birth_place":"-","birth_date":"-","address":"-","phone_email":"demo@pogi.or.id","recipient_name":"Vivi","recipient_title":"Admin Pendamping \/ POGI Cabang Banten","recipient_contact":"demo@pogi.or.id","purpose":"Pendataan, verifikasi, dan pemantauan kecukupan SKP serta pemenuhan regulasi Kemenkes pada Sistem Plataran Sehat \/ SKP POGI.","signature_data_url":"-","signed_location":"Banten","signed_at":"2026-12-03 13:37:59","valid_from":"2026-12-03","valid_until":"2031-11-30","status":"ACTIVE","admin_verification_status":"VERIFIED","admin_verified_by_user_id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","admin_verified_at":"2026-12-08 09:58:24","admin_verification_notes":"Dokumen PDF Surat Pernyataan dan tanda tangan dokter telah dicek dan dikonfirmasi benar.","revoked_at":null,"created_at":"2026-12-03 13:37:59","updated_at":"2026-12-08 09:58:24","admin_verified_by_name":"Pengurus Demo"};
 
     function applyConsentAdminVerifBadge(badgeEl, status) {
       if (!badgeEl) return;
@@ -4421,8 +4430,8 @@
         if (metaDiv && LIVE_DOCTOR_KEMENKES_CONSENT) {
           const verifierName = LIVE_DOCTOR_KEMENKES_CONSENT.admin_verified_by_name || 'Admin POGI';
           const verifNotes = LIVE_DOCTOR_KEMENKES_CONSENT.admin_verification_notes || '';
-          metaDiv.innerHTML = `Diperiksa oleh: <strong class="text-slate-800">${verifierName}</strong>` +
-            (verifNotes ? ` <span class="ml-1 text-slate-700">&bull; Catatan: <em>${verifNotes.replace(/</g, '&lt;')}</em></span>` : '');
+          metaDiv.innerHTML = `Diperiksa oleh: <strong class="text-slate-800">${window.pogiEscapeHtml(verifierName)}</strong>` +
+            (verifNotes ? ` <span class="ml-1 text-slate-700">&bull; Catatan: <em>${window.pogiEscapeHtml(verifNotes)}</em></span>` : '');
           metaDiv.classList.remove('hidden');
         }
 
@@ -4543,30 +4552,25 @@
       });
     }
   </script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script>
-    if (!window.jspdf) {
-      document.write('<script src="/js/vendor/jspdf.umd.min.js"><\/script>');
-    }
-  </script>
-  <script src="/js/kemenkes_consent_pdf.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var s=document.createElement('script');s.src='/js/vendor/jspdf.umd.min.js?v=1795208746';document.head.appendChild(s);"></script>
+  <script src="/js/kemenkes_consent_pdf.js?v=1796642236"></script>
       </main>
     </div>
   </div>
 
   <!-- Global Application Modals (Outside Main Stacking Context for Full Viewport Overlay) -->
   
-  <script>
-    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
+    <script>
+    window.AUTH_USER = {"id":"00000000-0000-4000-8000-000000000001","name":"Pengurus Demo POGI","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
     window.AUTH_PERMISSIONS = {"menu.dashboard":true,"menu.admin_performance":true,"page.admin_performance":true,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":true,"page.provinces":true,"menu.events":true,"menu.activity":true,"menu.reports":true,"page.reports":true,"menu.manage":true,"menu.kmk_2026":true,"menu.rbac":true,"menu.lms_plataran":true,"menu.manage.doctor":true,"menu.manage.institution":true,"menu.manage.event":true,"menu.manage.category":true,"menu.manage.user":true,"menu.manage.settings":true,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":true,"btn.dashboard.switch_scope":true,"btn.dashboard.follow_up":true,"btn.performance.rebalance":true,"btn.doctors.add":true,"btn.doctors.wa_blast":true,"btn.doctors.send_reminder":true,"btn.doctors.consent_invite":true,"btn.doctors.approve_pending":true,"btn.doctors.pic_assign":true,"btn.doctor_detail.verify_credits":true,"btn.doctor_detail.upload_doc":true,"btn.doctor_detail.doc_status":true,"btn.doctor_detail.verify_consent":true,"btn.sip.create":true,"btn.sip.advance":true,"btn.sip.export":true,"btn.events.register":true,"btn.events.manage_shortcut":true,"btn.events.export":true,"btn.activity.export":true,"btn.activity.cron_sim":true,"btn.manage.create":true,"btn.manage.import":true,"btn.manage.edit":true,"btn.manage.delete":true,"btn.manage.export":true,"btn.manage.settings_save":true,"menu.portal_skp":true,"menu.portal_documents":true,"menu.portal_deficits":true,"menu.portal_consent":true,"btn.portal.upload_doc":true,"btn.portal.consent_sign":true};
-    window.AUTH_RBAC_RULES = {"menu.dashboard":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.dashboard\"]"]},"menu.admin_performance":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.admin_performance\"]"]},"page.admin_performance":{"allowed":true,"type":"PAGE","selectors":[]},"menu.doctors":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.doctors\"]"]},"menu.doctor_detail":{"allowed":true,"type":"PAGE","selectors":[]},"menu.sip":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.sip\"]"]},"menu.provinces":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.provinces\"]"]},"page.provinces":{"allowed":true,"type":"PAGE","selectors":[]},"menu.events":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.events\"]"]},"menu.activity":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.activity\"]"]},"menu.reports":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.reports\"]"]},"page.reports":{"allowed":true,"type":"PAGE","selectors":[]},"menu.manage":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage\"]"]},"menu.kmk_2026":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.kmk_2026\"]"]},"menu.rbac":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.rbac\"]"]},"menu.lms_plataran":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.lms_plataran\"]"]},"menu.manage.doctor":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.doctor\"]"]},"menu.manage.institution":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.institution\"]"]},"menu.manage.event":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.event\"]"]},"menu.manage.category":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.category\"]"]},"menu.manage.user":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.user\"]"]},"menu.manage.settings":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.settings\"]"]},"header.portal_kemenkes":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.portal_kemenkes\"]"]},"header.notifications":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.notifications\"]"]},"header.activity_link":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.activity_link\"]"]},"btn.dashboard.switch_scope":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.switch_scope\"]"]},"btn.dashboard.follow_up":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.follow_up\"]"]},"btn.performance.rebalance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.performance.rebalance\"]"]},"btn.doctors.add":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.add\"]"]},"btn.doctors.wa_blast":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.wa_blast\"]","#btnWaBlastMassal"]},"btn.doctors.send_reminder":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.send_reminder\"]"]},"btn.doctors.consent_invite":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.consent_invite\"]","#wsBtnSendConsentInvite"]},"btn.doctors.approve_pending":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.approve_pending\"]"]},"btn.doctors.pic_assign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.pic_assign\"]"]},"btn.doctor_detail.verify_credits":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_credits\"]"]},"btn.doctor_detail.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.upload_doc\"]"]},"btn.doctor_detail.doc_status":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.doc_status\"]"]},"btn.doctor_detail.verify_consent":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_consent\"]"]},"btn.sip.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.create\"]"]},"btn.sip.advance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.advance\"]"]},"btn.sip.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.export\"]"]},"btn.events.register":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.register\"]"]},"btn.events.manage_shortcut":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.manage_shortcut\"]"]},"btn.events.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.export\"]"]},"btn.activity.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.activity.export\"]"]},"btn.activity.cron_sim":{"allowed":true,"type":"FEATURE","selectors":["[data-rbac=\"btn.activity.cron_sim\"]"]},"btn.manage.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.create\"]"]},"btn.manage.import":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.import\"]"]},"btn.manage.edit":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.edit\"]"]},"btn.manage.delete":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.delete\"]"]},"btn.manage.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.export\"]"]},"btn.manage.settings_save":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.settings_save\"]"]},"menu.portal_skp":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_skp\"]"]},"menu.portal_documents":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_documents\"]"]},"menu.portal_deficits":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_deficits\"]"]},"menu.portal_consent":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_consent\"]"]},"btn.portal.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.upload_doc\"]"]},"btn.portal.consent_sign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.consent_sign\"]"]}};
+    window.AUTH_RBAC_RULES = {"menu.dashboard":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.dashboard\u0022]"]},"menu.admin_performance":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.admin_performance\u0022]"]},"page.admin_performance":{"allowed":true,"type":"PAGE","selectors":[]},"menu.doctors":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.doctors\u0022]"]},"menu.doctor_detail":{"allowed":true,"type":"PAGE","selectors":[]},"menu.sip":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.sip\u0022]"]},"menu.provinces":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.provinces\u0022]"]},"page.provinces":{"allowed":true,"type":"PAGE","selectors":[]},"menu.events":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.events\u0022]"]},"menu.activity":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.activity\u0022]"]},"menu.reports":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.reports\u0022]"]},"page.reports":{"allowed":true,"type":"PAGE","selectors":[]},"menu.manage":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage\u0022]"]},"menu.kmk_2026":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.kmk_2026\u0022]"]},"menu.rbac":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.rbac\u0022]"]},"menu.lms_plataran":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.lms_plataran\u0022]"]},"menu.manage.doctor":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.doctor\u0022]"]},"menu.manage.institution":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.institution\u0022]"]},"menu.manage.event":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.event\u0022]"]},"menu.manage.category":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.category\u0022]"]},"menu.manage.user":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.user\u0022]"]},"menu.manage.settings":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.settings\u0022]"]},"header.portal_kemenkes":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022header.portal_kemenkes\u0022]"]},"header.notifications":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022header.notifications\u0022]"]},"header.activity_link":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022header.activity_link\u0022]"]},"btn.dashboard.switch_scope":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.dashboard.switch_scope\u0022]"]},"btn.dashboard.follow_up":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.dashboard.follow_up\u0022]"]},"btn.performance.rebalance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.performance.rebalance\u0022]"]},"btn.doctors.add":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.add\u0022]"]},"btn.doctors.wa_blast":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.wa_blast\u0022]","#btnWaBlastMassal"]},"btn.doctors.send_reminder":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.send_reminder\u0022]"]},"btn.doctors.consent_invite":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.consent_invite\u0022]","#wsBtnSendConsentInvite"]},"btn.doctors.approve_pending":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.approve_pending\u0022]"]},"btn.doctors.pic_assign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.pic_assign\u0022]"]},"btn.doctor_detail.verify_credits":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.verify_credits\u0022]"]},"btn.doctor_detail.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.upload_doc\u0022]"]},"btn.doctor_detail.doc_status":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.doc_status\u0022]"]},"btn.doctor_detail.verify_consent":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.verify_consent\u0022]"]},"btn.sip.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.sip.create\u0022]"]},"btn.sip.advance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.sip.advance\u0022]"]},"btn.sip.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.sip.export\u0022]"]},"btn.events.register":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.events.register\u0022]"]},"btn.events.manage_shortcut":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.events.manage_shortcut\u0022]"]},"btn.events.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.events.export\u0022]"]},"btn.activity.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.activity.export\u0022]"]},"btn.activity.cron_sim":{"allowed":true,"type":"FEATURE","selectors":["[data-rbac=\u0022btn.activity.cron_sim\u0022]"]},"btn.manage.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.create\u0022]"]},"btn.manage.import":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.import\u0022]"]},"btn.manage.edit":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.edit\u0022]"]},"btn.manage.delete":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.delete\u0022]"]},"btn.manage.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.export\u0022]"]},"btn.manage.settings_save":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.settings_save\u0022]"]},"menu.portal_skp":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_skp\u0022]"]},"menu.portal_documents":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_documents\u0022]"]},"menu.portal_deficits":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_deficits\u0022]"]},"menu.portal_consent":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_consent\u0022]"]},"btn.portal.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.portal.upload_doc\u0022]"]},"btn.portal.consent_sign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.portal.consent_sign\u0022]"]}};
     window.AUTH_ROLE_META = {"code":"SUPER_ADMIN","name":"Super Admin Sistem","color":"purple","scope_type":"NATIONAL","is_locked_full":true};
     window.ACTIVE_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
   </script>
   <!-- Core Scripts -->
-  <script src="/js/vendor/lottie.min.js"></script>
-  <script src="/js/pogi_lottie.js"></script>
-  <script src="/js/drawer-bottom.js"></script>
-  <script src="/js/navigation.js"></script>
+  <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
+  <script src="/js/pogi_lottie.js?v=1796281694"></script>
+  <script src="/js/drawer-bottom.js?v=1796972949"></script>
+  <script src="/js/navigation.js?v=1796972941"></script>
   </body>
 </html>

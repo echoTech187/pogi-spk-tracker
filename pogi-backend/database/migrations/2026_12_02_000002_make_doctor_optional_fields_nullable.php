@@ -12,8 +12,11 @@ return new class extends Migration
             return;
         }
 
-        if (DB::getDriverName() === 'mysql') {
+        $driver = DB::getDriverName();
+        if (in_array($driver, ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE `doctors` MODIFY `npa_pogi` VARCHAR(50) NULL, MODIFY `sip_expiry_date` DATE NULL, MODIFY `whatsapp_number` VARCHAR(30) NULL');
+        } elseif ($driver === 'pgsql') {
+            DB::statement('ALTER TABLE doctors ALTER COLUMN npa_pogi DROP NOT NULL, ALTER COLUMN sip_expiry_date DROP NOT NULL, ALTER COLUMN whatsapp_number DROP NOT NULL');
         }
     }
 

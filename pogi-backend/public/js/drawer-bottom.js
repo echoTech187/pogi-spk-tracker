@@ -29,9 +29,13 @@
   }
 
   function syncBodyScrollLock() {
+    if (typeof window.pogiSyncBodyScrollLock === 'function') {
+      window.pogiSyncBodyScrollLock();
+      return;
+    }
     const hasOpenModal = Boolean(document.querySelector('.pogi-modal-overlay:not(.hidden)'));
     const hasOpenDrawer = Boolean(document.querySelector('.pogi-drawer-sheet.pogi-drawer-active'));
-    document.body.style.overflow = (hasOpenModal || hasOpenDrawer) ? 'hidden' : '';
+    document.body.classList.toggle('overflow-hidden', hasOpenModal || hasOpenDrawer);
   }
 
   function normalizeFooterActions(card) {
@@ -205,6 +209,11 @@
     panelEl.classList.add('pogi-drawer-sheet', 'pogi-drawer-active');
     panelEl.style.zIndex = zDrawer;
     panelEl.style.transform = '';
+    if (window.innerWidth < breakpoint && !panelEl.hasAttribute('role')) {
+      panelEl.dataset.pogiDynamicRole = '1';
+      panelEl.setAttribute('role', 'dialog');
+      panelEl.setAttribute('aria-modal', 'true');
+    }
 
     const bodyEl = opts.bodySelector
       ? panelEl.querySelector(opts.bodySelector)
@@ -238,6 +247,11 @@
       panelEl.style.zIndex = '';
       panelEl.style.transform = '';
       panelEl.style.display = '';
+      if (panelEl.dataset.pogiDynamicRole === '1') {
+        panelEl.removeAttribute('role');
+        panelEl.removeAttribute('aria-modal');
+        delete panelEl.dataset.pogiDynamicRole;
+      }
       restoreToOrigin(panelEl);
     }
     syncBodyScrollLock();

@@ -46,8 +46,8 @@ class AppServiceProvider extends ServiceProvider
             return Rbac::can($permissions);
         });
 
-        // Inject global active SKP regulation settings & share to layouts
-        View::composer('layouts.app', function ($view) {
+        // Inject global active SKP regulation settings & share to layouts and operational views
+        View::composer(['layouts.app', 'dashboard', 'doctors', 'doctor-detail'], function ($view) {
             if (!array_key_exists('activeRegulationSettings', $view->getData())) {
                 $view->with('activeRegulationSettings', \App\Models\SkpRegulationSetting::getActiveSettings());
             }

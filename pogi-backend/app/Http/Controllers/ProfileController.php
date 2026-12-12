@@ -193,6 +193,7 @@ class ProfileController extends Controller
 
         $changedAt = now();
         $user->password_hash = Hash::make($validated['new_password']);
+        $user->remember_token = null;
         if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'password_changed_at')) {
             $user->password_changed_at = $changedAt;
         }

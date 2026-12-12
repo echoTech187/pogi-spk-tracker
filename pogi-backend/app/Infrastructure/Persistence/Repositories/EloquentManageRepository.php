@@ -507,7 +507,9 @@ class EloquentManageRepository
             $isActive = array_key_exists('is_active', $v) ? (bool) $v['is_active'] : ($rawSt === 'ACTIVE' || $rawSt === 'AKTIF');
             $stVal = $isActive ? 'ACTIVE' : 'INACTIVE';
 
-            $branchRow = $provinceRow ? PogiBranch::where('province_id', $provinceRow->id)->first() : null;
+            $branchRow = !empty($v['branch_id'])
+                ? PogiBranch::find($v['branch_id'])
+                : ($provinceRow ? PogiBranch::where('province_id', $provinceRow->id)->first() : null);
             $instPayload = [
                 'id' => (string) Str::uuid(),
                 'code' => !empty($v['code']) ? trim($v['code']) : null,
@@ -693,6 +695,9 @@ class EloquentManageRepository
             'account_status' => $accStatus,
             'is_active' => $accStatus === 'ACTIVE',
         ];
+        if ($accStatus !== 'ACTIVE') {
+            $updateData['remember_token'] = null;
+        }
         if (!empty($v['name'])) $updateData['full_name'] = $v['name'];
         if (!empty($v['email'])) $updateData['email'] = strtolower(trim($v['email']));
         if (!empty($v['role'])) {
@@ -719,9 +724,13 @@ class EloquentManageRepository
             $prov = $provQuery->first();
 
             $branchId = !empty($v['branch_id']) && Str::isUuid((string) $v['branch_id']) ? (string) $v['branch_id'] : null;
-            $branch = $branchId
-                ? PogiBranch::find($branchId)
-                : ($prov ? PogiBranch::where('province_id', $prov->id)->first() : null);
+            if (!empty($v['_preserve_branch'])) {
+                $branch = $branchId ? PogiBranch::find($branchId) : null;
+            } else {
+                $branch = $branchId
+                    ? PogiBranch::find($branchId)
+                    : ($prov ? PogiBranch::where('province_id', $prov->id)->first() : null);
+            }
 
             $instId = !empty($v['institution_id']) && Str::isUuid((string) $v['institution_id']) ? (string) $v['institution_id'] : null;
             $inst = $instId
@@ -867,8 +876,12 @@ class EloquentManageRepository
             if ($prov) {
                 $upd['province_id'] = $prov->id;
                 if (Schema::hasColumn('institutions', 'branch_id')) {
-                    $upd['branch_id'] = PogiBranch::where('province_id', $prov->id)->value('id');
+                    $upd['branch_id'] = !empty($v['branch_id'])
+                        ? $v['branch_id']
+                        : PogiBranch::where('province_id', $prov->id)->value('id');
                 }
+            } elseif (!empty($v['branch_id']) && Schema::hasColumn('institutions', 'branch_id')) {
+                $upd['branch_id'] = $v['branch_id'];
             }
             Institution::where('id', $id)->update($upd);
             $label = $v['name'];
@@ -931,6 +944,13 @@ class EloquentManageRepository
             ];
             if (!empty($v['password'])) {
                 $upd['password_hash'] = Hash::make($v['password']);
+                $upd['remember_token'] = null;
+                if (Schema::hasColumn('users', 'password_changed_at')) {
+                    $upd['password_changed_at'] = now();
+                }
+            }
+            if ($accStatus !== 'ACTIVE') {
+                $upd['remember_token'] = null;
             }
             User::where('id', $id)->update($upd);
             $label = $v['name'];

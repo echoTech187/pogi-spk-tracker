@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM">
+  <meta name="csrf-token" content="">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css?v=1795530451';document.head.appendChild(l);"></script>
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -27,8 +27,8 @@
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles & Reusable Drawer-Bottom Component -->
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/drawer-bottom.css">
+  <link rel="stylesheet" href="/css/style.css?v=1796627754">
+  <link rel="stylesheet" href="/css/drawer-bottom.css?v=1796632512">
   <style>
     /* =========================================================
        Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
@@ -448,7 +448,7 @@
   <div class="px-3 py-4 flex-1 overflow-y-auto space-y-6">
 
         <div>
-      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
         PEMANTAUAN NASIONAL
       </div>
       <nav class="space-y-1">
@@ -497,7 +497,7 @@
     </div>
 
         <div data-rbac="menu.manage|menu.rbac">
-      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
         KELOLA DATA INDUK
       </div>
       <nav class="space-y-1">
@@ -539,14 +539,14 @@
     <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl flex items-center justify-between gap-2 shadow-2xs">
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="sidebarUserAvatar" class="w-9 h-9 rounded-full bg-[#16b3ac] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
-          DI
+          PD
         </div>
         <div class="min-w-0" id="sidebarUserInfo">
-          <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">Dian Imas</div>
-          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">demo.admin@pogi.or.id</div>
+          <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">Pengurus Demo POGI</div>
+          <div class="text-[10px] text-slate-500 font-mono truncate" id="sidebarUserEmail">demo@pogi.or.id</div>
         </div>
       </div>
-      <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
+      <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
       </button>
     </div>
@@ -666,7 +666,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">2 hari yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">5 hari yang lalu</div>
                 </div>
               </a>
                           </div>
@@ -681,17 +681,17 @@
               
       <!-- User Avatar Profile Circle -->
       <div class="relative">
-        <button type="button" id="topUserBtn" onclick="toggleTopUserDropdown()" class="w-9 h-9 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white font-black text-xs flex items-center justify-center shadow-xs transition cursor-pointer ring-2 ring-emerald-600/20" title="Profil Pengguna">
-          <span id="headerUserInitials">DI</span>
+        <button type="button" id="topUserBtn" onclick="toggleTopUserDropdown()" aria-label="Profil Pengguna" class="w-9 h-9 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white font-black text-xs flex items-center justify-center shadow-xs transition cursor-pointer ring-2 ring-emerald-600/20" title="Profil Pengguna">
+          <span id="headerUserInitials">PD</span>
         </button>
         <!-- User Profile Dropdown Menu -->
         <div id="topUserDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
           <div class="px-4 py-2 border-b border-slate-100 flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-[#16b3ac] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs" id="headerDropdownAvatar">
-              DI
+              PD
             </div>
             <div class="min-w-0">
-              <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Dian Imas</div>
+              <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Pengurus Demo POGI</div>
               <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">Super Admin Sistem</div>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold mt-1">
                 <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
@@ -859,19 +859,19 @@
                   </div>
   </div>
 
-  <script>
-    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
+    <script>
+    window.AUTH_USER = {"id":"00000000-0000-4000-8000-000000000001","name":"Pengurus Demo POGI","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
     window.AUTH_PERMISSIONS = {"menu.dashboard":true,"menu.admin_performance":true,"page.admin_performance":true,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":true,"page.provinces":true,"menu.events":true,"menu.activity":true,"menu.reports":true,"page.reports":true,"menu.manage":true,"menu.kmk_2026":true,"menu.rbac":true,"menu.lms_plataran":true,"menu.manage.doctor":true,"menu.manage.institution":true,"menu.manage.event":true,"menu.manage.category":true,"menu.manage.user":true,"menu.manage.settings":true,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":true,"btn.dashboard.switch_scope":true,"btn.dashboard.follow_up":true,"btn.performance.rebalance":true,"btn.doctors.add":true,"btn.doctors.wa_blast":true,"btn.doctors.send_reminder":true,"btn.doctors.consent_invite":true,"btn.doctors.approve_pending":true,"btn.doctors.pic_assign":true,"btn.doctor_detail.verify_credits":true,"btn.doctor_detail.upload_doc":true,"btn.doctor_detail.doc_status":true,"btn.doctor_detail.verify_consent":true,"btn.sip.create":true,"btn.sip.advance":true,"btn.sip.export":true,"btn.events.register":true,"btn.events.manage_shortcut":true,"btn.events.export":true,"btn.activity.export":true,"btn.activity.cron_sim":true,"btn.manage.create":true,"btn.manage.import":true,"btn.manage.edit":true,"btn.manage.delete":true,"btn.manage.export":true,"btn.manage.settings_save":true,"menu.portal_skp":true,"menu.portal_documents":true,"menu.portal_deficits":true,"menu.portal_consent":true,"btn.portal.upload_doc":true,"btn.portal.consent_sign":true};
-    window.AUTH_RBAC_RULES = {"menu.dashboard":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.dashboard\"]"]},"menu.admin_performance":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.admin_performance\"]"]},"page.admin_performance":{"allowed":true,"type":"PAGE","selectors":[]},"menu.doctors":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.doctors\"]"]},"menu.doctor_detail":{"allowed":true,"type":"PAGE","selectors":[]},"menu.sip":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.sip\"]"]},"menu.provinces":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.provinces\"]"]},"page.provinces":{"allowed":true,"type":"PAGE","selectors":[]},"menu.events":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.events\"]"]},"menu.activity":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.activity\"]"]},"menu.reports":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.reports\"]"]},"page.reports":{"allowed":true,"type":"PAGE","selectors":[]},"menu.manage":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage\"]"]},"menu.kmk_2026":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.kmk_2026\"]"]},"menu.rbac":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.rbac\"]"]},"menu.lms_plataran":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.lms_plataran\"]"]},"menu.manage.doctor":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.doctor\"]"]},"menu.manage.institution":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.institution\"]"]},"menu.manage.event":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.event\"]"]},"menu.manage.category":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.category\"]"]},"menu.manage.user":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.user\"]"]},"menu.manage.settings":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.settings\"]"]},"header.portal_kemenkes":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.portal_kemenkes\"]"]},"header.notifications":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.notifications\"]"]},"header.activity_link":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.activity_link\"]"]},"btn.dashboard.switch_scope":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.switch_scope\"]"]},"btn.dashboard.follow_up":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.follow_up\"]"]},"btn.performance.rebalance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.performance.rebalance\"]"]},"btn.doctors.add":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.add\"]"]},"btn.doctors.wa_blast":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.wa_blast\"]","#btnWaBlastMassal"]},"btn.doctors.send_reminder":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.send_reminder\"]"]},"btn.doctors.consent_invite":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.consent_invite\"]","#wsBtnSendConsentInvite"]},"btn.doctors.approve_pending":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.approve_pending\"]"]},"btn.doctors.pic_assign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.pic_assign\"]"]},"btn.doctor_detail.verify_credits":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_credits\"]"]},"btn.doctor_detail.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.upload_doc\"]"]},"btn.doctor_detail.doc_status":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.doc_status\"]"]},"btn.doctor_detail.verify_consent":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_consent\"]"]},"btn.sip.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.create\"]"]},"btn.sip.advance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.advance\"]"]},"btn.sip.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.export\"]"]},"btn.events.register":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.register\"]"]},"btn.events.manage_shortcut":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.manage_shortcut\"]"]},"btn.events.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.export\"]"]},"btn.activity.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.activity.export\"]"]},"btn.activity.cron_sim":{"allowed":true,"type":"FEATURE","selectors":["[data-rbac=\"btn.activity.cron_sim\"]"]},"btn.manage.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.create\"]"]},"btn.manage.import":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.import\"]"]},"btn.manage.edit":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.edit\"]"]},"btn.manage.delete":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.delete\"]"]},"btn.manage.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.export\"]"]},"btn.manage.settings_save":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.settings_save\"]"]},"menu.portal_skp":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_skp\"]"]},"menu.portal_documents":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_documents\"]"]},"menu.portal_deficits":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_deficits\"]"]},"menu.portal_consent":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_consent\"]"]},"btn.portal.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.upload_doc\"]"]},"btn.portal.consent_sign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.consent_sign\"]"]}};
+    window.AUTH_RBAC_RULES = {"menu.dashboard":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.dashboard\u0022]"]},"menu.admin_performance":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.admin_performance\u0022]"]},"page.admin_performance":{"allowed":true,"type":"PAGE","selectors":[]},"menu.doctors":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.doctors\u0022]"]},"menu.doctor_detail":{"allowed":true,"type":"PAGE","selectors":[]},"menu.sip":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.sip\u0022]"]},"menu.provinces":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.provinces\u0022]"]},"page.provinces":{"allowed":true,"type":"PAGE","selectors":[]},"menu.events":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.events\u0022]"]},"menu.activity":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.activity\u0022]"]},"menu.reports":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.reports\u0022]"]},"page.reports":{"allowed":true,"type":"PAGE","selectors":[]},"menu.manage":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage\u0022]"]},"menu.kmk_2026":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.kmk_2026\u0022]"]},"menu.rbac":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.rbac\u0022]"]},"menu.lms_plataran":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.lms_plataran\u0022]"]},"menu.manage.doctor":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.doctor\u0022]"]},"menu.manage.institution":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.institution\u0022]"]},"menu.manage.event":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.event\u0022]"]},"menu.manage.category":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.category\u0022]"]},"menu.manage.user":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.user\u0022]"]},"menu.manage.settings":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.settings\u0022]"]},"header.portal_kemenkes":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022header.portal_kemenkes\u0022]"]},"header.notifications":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022header.notifications\u0022]"]},"header.activity_link":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022header.activity_link\u0022]"]},"btn.dashboard.switch_scope":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.dashboard.switch_scope\u0022]"]},"btn.dashboard.follow_up":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.dashboard.follow_up\u0022]"]},"btn.performance.rebalance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.performance.rebalance\u0022]"]},"btn.doctors.add":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.add\u0022]"]},"btn.doctors.wa_blast":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.wa_blast\u0022]","#btnWaBlastMassal"]},"btn.doctors.send_reminder":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.send_reminder\u0022]"]},"btn.doctors.consent_invite":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.consent_invite\u0022]","#wsBtnSendConsentInvite"]},"btn.doctors.approve_pending":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.approve_pending\u0022]"]},"btn.doctors.pic_assign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.pic_assign\u0022]"]},"btn.doctor_detail.verify_credits":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.verify_credits\u0022]"]},"btn.doctor_detail.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.upload_doc\u0022]"]},"btn.doctor_detail.doc_status":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.doc_status\u0022]"]},"btn.doctor_detail.verify_consent":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.verify_consent\u0022]"]},"btn.sip.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.sip.create\u0022]"]},"btn.sip.advance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.sip.advance\u0022]"]},"btn.sip.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.sip.export\u0022]"]},"btn.events.register":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.events.register\u0022]"]},"btn.events.manage_shortcut":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.events.manage_shortcut\u0022]"]},"btn.events.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.events.export\u0022]"]},"btn.activity.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.activity.export\u0022]"]},"btn.activity.cron_sim":{"allowed":true,"type":"FEATURE","selectors":["[data-rbac=\u0022btn.activity.cron_sim\u0022]"]},"btn.manage.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.create\u0022]"]},"btn.manage.import":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.import\u0022]"]},"btn.manage.edit":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.edit\u0022]"]},"btn.manage.delete":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.delete\u0022]"]},"btn.manage.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.export\u0022]"]},"btn.manage.settings_save":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.settings_save\u0022]"]},"menu.portal_skp":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_skp\u0022]"]},"menu.portal_documents":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_documents\u0022]"]},"menu.portal_deficits":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_deficits\u0022]"]},"menu.portal_consent":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_consent\u0022]"]},"btn.portal.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.portal.upload_doc\u0022]"]},"btn.portal.consent_sign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.portal.consent_sign\u0022]"]}};
     window.AUTH_ROLE_META = {"code":"SUPER_ADMIN","name":"Super Admin Sistem","color":"purple","scope_type":"NATIONAL","is_locked_full":true};
     window.ACTIVE_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
   </script>
   <!-- Core Scripts -->
-  <script src="/js/vendor/lottie.min.js"></script>
-  <script src="/js/pogi_lottie.js"></script>
-  <script src="/js/drawer-bottom.js"></script>
-  <script src="/js/navigation.js"></script>
-    <script src="/js/pdf_exporter.js"></script>
+  <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
+  <script src="/js/pogi_lottie.js?v=1796281694"></script>
+  <script src="/js/drawer-bottom.js?v=1796972949"></script>
+  <script src="/js/navigation.js?v=1796972941"></script>
+    <script src="/js/pdf_exporter.js?v=1797068866"></script>
   <script>
     
     // Delegated Shared Pagination Component
@@ -901,8 +901,8 @@
     }
 
     const IS_DOCTOR_PORTAL = false;
-    const LIVE_SERVER_EVENTS = [{"id":"02fe4db4-bf26-479a-ba45-e2fd756e495b","title":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal","type":"Pembelajaran","category":"Simposium Ilmiah","credits":1.5,"creditsDisplay":"1.50","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-101","course_id":"PS-COURSE-501","isActive":false,"registrationStatus":null,"registeredCount":1,"doneCount":1,"doctors":"1 terdaftar (1 tuntas)","participants":[{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Budi Santoso, Sp.OG","pogiId":"#POGI-2026-3975","province":"Banten","institution":"RS Bethsaida Serpong","status":"DONE","credits":1.5}]},{"id":"4f972b67-1f6e-4698-a1f1-9d9835de81f2","title":"Webinar Kesehatan Jiwa di Layanan Primer \u0026 Postpartum","type":"Pembelajaran","category":"Seminar \/ Webinar","credits":1,"creditsDisplay":"1.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-110","course_id":"PS-COURSE-510","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"5dd05a54-d9a2-437f-b372-ab4d82ffd440","title":"Webinar Vaksinasi Dewasa \u0026 Imunisasi Kehamilan","type":"Pembelajaran","category":"Seminar \/ Webinar","credits":0.5,"creditsDisplay":"0.50","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-106","course_id":"PS-COURSE-506","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"6d88a936-3ede-40ae-9887-f4c3ed4904c5","title":"Penyuluhan Gizi Seimbang Ibu Hamil \u0026 Cegah Stunting","type":"Pengabdian","category":"Penyuluhan Kesehatan Masyarakat","credits":0.5,"creditsDisplay":"0.50","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-108","course_id":"PS-COURSE-508","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"a1259655-7a34-45b1-8984-8d3223399a84","title":"Tindakan Medis Terjadwal Triwulan IV (Sectio Caesarea)","type":"Pelayanan","category":"Tindakan Medis","credits":2,"creditsDisplay":"2.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-107","course_id":"PS-COURSE-507","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"a6ca280c-002c-440f-be4a-ab3f8d1963fa","title":"Jaga IGD Maternal PONEK Oktober-November","type":"Pelayanan","category":"Jaga IGD \/ Piket","credits":1,"creditsDisplay":"1.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-104","course_id":"PS-COURSE-504","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"b1e7693e-1ec0-4cbe-a4fa-1cd7b74e9e3d","title":"Bakti Sosial Pemeriksaan Lansia \u0026 Kesehatan Reproduksi","type":"Pengabdian","category":"Bakti Sosial","credits":0.5,"creditsDisplay":"0.50","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-109","course_id":"PS-COURSE-509","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"baad2e46-917d-4bfe-a290-811094174844","title":"Workshop USG Point-of-Care Fetomaternal","type":"Pembelajaran","category":"Workshop \/ Pelatihan","credits":2,"creditsDisplay":"2.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-103","course_id":"PS-COURSE-503","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"d574e9a9-31dc-4a47-bdd3-61127b21b613","title":"Bakti Sosial Khitanan Massal \u0026 Skrining Serviks","type":"Pengabdian","category":"Bakti Sosial","credits":1,"creditsDisplay":"1.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-102","course_id":"PS-COURSE-502","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"d71b9a6d-1cf5-44ea-b94b-08b528cd7074","title":"Praktik Klinis Poliklinik Triwulan IV","type":"Pelayanan","category":"Praktik Klinis","credits":5,"creditsDisplay":"5.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-105","course_id":"PS-COURSE-505","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]}];
-    const LIVE_SERVER_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Budi Santoso, Sp.OG","pogiId":"#POGI-2026-3975","province":"Banten","institution":"RS Bethsaida Serpong"}];
+    const LIVE_SERVER_EVENTS = [{"id":"02fe4db4-bf26-479a-ba45-e2fd756e495b","title":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal","type":"Pembelajaran","category":"Simposium Ilmiah","credits":1.5,"creditsDisplay":"1.50","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-101","course_id":"PS-COURSE-501","isActive":false,"registrationStatus":null,"registeredCount":1,"doneCount":1,"doctors":"1 terdaftar (1 tuntas)","participants":[{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Anggota Demo, Sp.OG, Sp.OG","pogiId":"#POGI-2026-3975","province":"Banten","institution":"RS Bethsaida Serpong","status":"DONE","credits":1.5}]},{"id":"4f972b67-1f6e-4698-a1f1-9d9835de81f2","title":"Webinar Kesehatan Jiwa di Layanan Primer \u0026 Postpartum","type":"Pembelajaran","category":"Seminar \/ Webinar","credits":1,"creditsDisplay":"1.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-110","course_id":"PS-COURSE-510","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"5dd05a54-d9a2-437f-b372-ab4d82ffd440","title":"Webinar Vaksinasi Dewasa \u0026 Imunisasi Kehamilan","type":"Pembelajaran","category":"Seminar \/ Webinar","credits":0.5,"creditsDisplay":"0.50","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-106","course_id":"PS-COURSE-506","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"6d88a936-3ede-40ae-9887-f4c3ed4904c5","title":"Penyuluhan Gizi Seimbang Ibu Hamil \u0026 Cegah Stunting","type":"Pengabdian","category":"Penyuluhan Kesehatan Masyarakat","credits":0.5,"creditsDisplay":"0.50","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-108","course_id":"PS-COURSE-508","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"a1259655-7a34-45b1-8984-8d3223399a84","title":"Tindakan Medis Terjadwal Triwulan IV (Sectio Caesarea)","type":"Pelayanan","category":"Tindakan Medis","credits":2,"creditsDisplay":"2.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-107","course_id":"PS-COURSE-507","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"a6ca280c-002c-440f-be4a-ab3f8d1963fa","title":"Jaga IGD Maternal PONEK Oktober-November","type":"Pelayanan","category":"Jaga IGD \/ Piket","credits":1,"creditsDisplay":"1.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-104","course_id":"PS-COURSE-504","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"b1e7693e-1ec0-4cbe-a4fa-1cd7b74e9e3d","title":"Bakti Sosial Pemeriksaan Lansia \u0026 Kesehatan Reproduksi","type":"Pengabdian","category":"Bakti Sosial","credits":0.5,"creditsDisplay":"0.50","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-109","course_id":"PS-COURSE-509","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"baad2e46-917d-4bfe-a290-811094174844","title":"Workshop USG Point-of-Care Fetomaternal","type":"Pembelajaran","category":"Workshop \/ Pelatihan","credits":2,"creditsDisplay":"2.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-103","course_id":"PS-COURSE-503","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"d574e9a9-31dc-4a47-bdd3-61127b21b613","title":"Bakti Sosial Khitanan Massal \u0026 Skrining Serviks","type":"Pengabdian","category":"Bakti Sosial","credits":1,"creditsDisplay":"1.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-102","course_id":"PS-COURSE-502","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]},{"id":"d71b9a6d-1cf5-44ea-b94b-08b528cd7074","title":"Praktik Klinis Poliklinik Triwulan IV","type":"Pelayanan","category":"Praktik Klinis","credits":5,"creditsDisplay":"5.00","date":"19 Dec 2026","eventTime":null,"registrationStartDate":null,"registrationEndDate":null,"venue":"PP POGI \u0026 Kolegium Obgyn","accreditation":"KMK-AKRED-2026-105","course_id":"PS-COURSE-505","isActive":false,"registrationStatus":null,"registeredCount":0,"doneCount":0,"doctors":"0 peserta","participants":[]}];
+    const LIVE_SERVER_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Anggota Demo, Sp.OG, Sp.OG","pogiId":"#POGI-2026-3975","province":"Banten","institution":"RS Bethsaida Serpong"}];
     window.LIVE_SERVER_EVENTS = LIVE_SERVER_EVENTS;
     window.LIVE_SERVER_DOCTORS = LIVE_SERVER_DOCTORS;
     let activeFilter = 'ALL';
@@ -941,7 +941,7 @@
       try {
         const res = await fetch('/events/' + encodeURIComponent(eventId) + '/register', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM' },
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9' },
           body: JSON.stringify({})
         });
         const data = await res.json();
@@ -1174,11 +1174,11 @@
             return `
               <tr class="hover:bg-slate-50/80 transition">
                 <td class="py-3.5 px-4">
-                  <div class="font-bold text-slate-900 text-xs leading-snug">${eventTitle}</div>
+                  <div class="font-bold text-slate-900 text-xs leading-snug">${escapeEvHtml(eventTitle)}</div>
                   <div class="text-[10px] text-slate-500 font-medium mt-0.5 flex items-center gap-1.5 flex-wrap">
-                    <span class="inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[11px] text-slate-400">calendar_month</span>${e.date || 'Periode Q4 2026'}</span>
+                    <span class="inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[11px] text-slate-400">calendar_month</span>${escapeEvHtml(e.date || 'Periode Q4 2026')}</span>
                     <span>&bull;</span>
-                    <span>${eventVenue}</span>
+                    <span>${escapeEvHtml(eventVenue)}</span>
                   </div>
                 </td>
                 <td class="py-3.5 px-4">
@@ -1189,16 +1189,16 @@
                 <td class="py-3.5 px-4 text-xs font-semibold text-slate-600">
                   <div class="flex items-center gap-1 text-slate-700">
                     <span class="material-symbols-outlined text-xs text-slate-400 shrink-0">location_on</span>
-                    <span class="truncate max-w-xs">${eventVenue}</span>
+                    <span class="truncate max-w-xs">${escapeEvHtml(eventVenue)}</span>
                   </div>
                 </td>
                 <td class="py-3.5 px-4 text-center">
                   <span class="px-2.5 py-1 rounded-lg bg-[#16b3ac] text-white font-black text-xs shadow-2xs">
-                    ${creditsVal} SKP
+                    ${escapeEvHtml(creditsVal)} SKP
                   </span>
                 </td>
                 <td class="py-3.5 px-4 text-center">
-                  <span class="text-xs font-black text-slate-800">${docCount}</span>
+                  <span class="text-xs font-black text-slate-800">${escapeEvHtml(docCount)}</span>
                 </td>
                 <td class="py-3.5 px-4 text-center">
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -1206,7 +1206,7 @@
                   </span>
                 </td>
                 <td class="py-3.5 px-4 text-center">
-                  <button type="button" onclick="openEventParticipants('${e.id}', '${eventTitle.replace(/'/g, "\\'")}', '${creditsVal}')" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:border-[#16b3ac] hover:bg-emerald-50 text-slate-700 hover:text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 shadow-2xs cursor-pointer">
+                  <button type="button" data-event-id="${escapeEvHtml(e.id)}" data-event-title="${escapeEvHtml(eventTitle)}" data-event-credits="${escapeEvHtml(creditsVal)}" onclick="openEventParticipants(this.dataset.eventId, this.dataset.eventTitle, this.dataset.eventCredits)" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:border-[#16b3ac] hover:bg-emerald-50 text-slate-700 hover:text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 shadow-2xs cursor-pointer">
                     <span class="material-symbols-outlined text-sm">groups</span>
                     <span>Lihat Peserta</span>
                   </button>
@@ -1246,16 +1246,16 @@
                     ${typeLabel}
                   </span>
                   <span class="px-2.5 py-1 rounded-xl bg-[#16b3ac] text-white font-black text-xs shrink-0 shadow-2xs">
-                    ${creditsVal} SKP
+                    ${escapeEvHtml(creditsVal)} SKP
                   </span>
                 </div>
                 <div>
-                  <div class="font-bold text-slate-900 text-xs sm:text-sm leading-snug">${eventTitle}</div>
-                  <div class="text-[10px] text-slate-400 font-mono mt-1">${e.date || 'Q4 2026'} &bull; ${eventVenue}</div>
+                  <div class="font-bold text-slate-900 text-xs sm:text-sm leading-snug">${escapeEvHtml(eventTitle)}</div>
+                  <div class="text-[10px] text-slate-400 font-mono mt-1">${escapeEvHtml(e.date || 'Q4 2026')} &bull; ${escapeEvHtml(eventVenue)}</div>
                 </div>
                 <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 text-xs">
-                  <span class="text-slate-500 font-medium text-[11px]">Peserta: <strong class="text-slate-900 font-bold">${docCount}</strong></span>
-                  <button type="button" onclick="openEventParticipants('${e.id}', '${eventTitle.replace(/'/g, "\\'")}', '${creditsVal}')" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:border-[#16b3ac] hover:bg-emerald-50 hover:text-[#16b3ac] transition shadow-2xs cursor-pointer inline-flex items-center gap-1">
+                  <span class="text-slate-500 font-medium text-[11px]">Peserta: <strong class="text-slate-900 font-bold">${escapeEvHtml(docCount)}</strong></span>
+                  <button type="button" data-event-id="${escapeEvHtml(e.id)}" data-event-title="${escapeEvHtml(eventTitle)}" data-event-credits="${escapeEvHtml(creditsVal)}" onclick="openEventParticipants(this.dataset.eventId, this.dataset.eventTitle, this.dataset.eventCredits)" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:border-[#16b3ac] hover:bg-emerald-50 hover:text-[#16b3ac] transition shadow-2xs cursor-pointer inline-flex items-center gap-1">
                     <span class="material-symbols-outlined text-sm">groups</span>
                     <span>Lihat Peserta</span>
                   </button>
@@ -1395,10 +1395,6 @@
     const exportEventParticipants = () => window.exportEventParticipantsPdf && window.exportEventParticipantsPdf();
     const exportEventCSV = () => window.exportEventsPdf && window.exportEventsPdf();
 
-    function openAddEventModal() {
-      showToast('Form pendaftaran kegiatan baru akan segera dibuka...', 'info');
-    }
-  
 </script>
 </body>
 </html>

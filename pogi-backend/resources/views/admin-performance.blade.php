@@ -417,6 +417,7 @@
 
 @section('scripts')
   <!-- Shared Scripts -->
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pdf_exporter.js') }}"></script>
   <script>
     const IS_SUPER_ADMIN = @json(Auth::user()?->role === 'SUPER_ADMIN');
     const LIVE_SERVER_ADMINS = @json($admins ?? []);
@@ -468,6 +469,7 @@
         return;
       }
 
+      const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
       container.innerHTML = admins.map(a => {
         // Percentage of 24 hours SLA limit
         const pct = Math.min(100, Math.round((a.avgSla / 24) * 100));
@@ -485,12 +487,12 @@
           <div class="space-y-1">
             <div class="flex items-center justify-between text-xs gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="w-6 h-6 rounded-lg ${a.avatarBg} flex items-center justify-center font-bold text-[10px] shrink-0 shadow-2xs">${a.avatar}</span>
-                <span class="font-bold text-slate-800 truncate text-xs">${a.displayName}</span>
-                <span class="text-[10px] text-slate-400 font-medium whitespace-nowrap shrink-0">(${a.doctorCount} dok)</span>
+                <span class="w-6 h-6 rounded-lg ${esc(a.avatarBg)} flex items-center justify-center font-bold text-[10px] shrink-0 shadow-2xs">${esc(a.avatar)}</span>
+                <span class="font-bold text-slate-800 truncate text-xs">${esc(a.displayName)}</span>
+                <span class="text-[10px] text-slate-400 font-medium whitespace-nowrap shrink-0">(${Number(a.doctorCount || 0)} dok)</span>
               </div>
               <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <span class="font-mono font-black text-slate-900 text-xs whitespace-nowrap">${a.avgSla} Jam</span>
+                <span class="font-mono font-black text-slate-900 text-xs whitespace-nowrap">${Number(a.avgSla || 0)} Jam</span>
                 <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${badgeColor}">SLA ${pct}%</span>
               </div>
             </div>
@@ -779,6 +781,7 @@
           </div>
         `;
       } else {
+        const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
         docListCont.innerHTML = doctors.map(d => {
           const statusBadge = (d.status === 'Complete' || d.status === 'COMPLETE')
             ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#16b3ac]">Complete</span>`
@@ -786,11 +789,11 @@
           return `
             <div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition text-xs border border-transparent hover:border-slate-100 gap-2">
               <div class="min-w-0 flex-1">
-                <a href="/doctor-detail?id=${d.id}" class="font-bold text-slate-900 hover:text-[#16b3ac] hover:underline truncate block">${d.name}</a>
-                <div class="text-[10px] text-slate-400 font-mono mt-0.5 truncate">STR: ${d.strNumber || '-'} &bull; ${d.hospital || '-'}</div>
+                <a href="/doctor-detail?id=${encodeURIComponent(d.id || '')}" class="font-bold text-slate-900 hover:text-[#16b3ac] hover:underline truncate block">${esc(d.name)}</a>
+                <div class="text-[10px] text-slate-400 font-mono mt-0.5 truncate">STR: ${esc(d.strNumber || '-')} &bull; ${esc(d.hospital || '-')}</div>
               </div>
               <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <span class="font-mono font-bold text-slate-700 text-[11px] whitespace-nowrap">${d.q4Credits || 0} SKP</span>
+                <span class="font-mono font-bold text-slate-700 text-[11px] whitespace-nowrap">${Number(d.q4Credits || 0)} SKP</span>
                 ${statusBadge}
               </div>
             </div>
@@ -827,13 +830,14 @@
           </div>
         `;
       } else {
+        const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
         actCont.innerHTML = adminActs.slice(0, 10).map(act => `
           <div class="flex items-start gap-2 text-xs py-1">
             <span class="material-symbols-outlined text-xs text-[#16b3ac] mt-0.5">check_circle</span>
             <div class="min-w-0 flex-1">
-              <div class="font-bold text-slate-800">${act.action}</div>
-              <div class="text-[11px] text-slate-600">${act.details}</div>
-              <div class="text-[10px] text-slate-400 font-mono mt-0.5">${act.timestamp}</div>
+              <div class="font-bold text-slate-800">${esc(act.action)}</div>
+              <div class="text-[11px] text-slate-600">${esc(act.details)}</div>
+              <div class="text-[10px] text-slate-400 font-mono mt-0.5">${esc(act.timestamp)}</div>
             </div>
           </div>
         `).join('');
@@ -851,16 +855,17 @@
       const adminSelect = document.getElementById('rebalanceTargetAdminSelect');
       if (!docSelect || !adminSelect) return;
 
+      const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
       const doctors = LIVE_SERVER_DOCTORS || [];
       docSelect.innerHTML = doctors.map(d => `
-        <option value="${d.id}">${d.name} (Saat ini dipegang: ${d.assignedTo || 'Unassigned'})</option>
+        <option value="${esc(d.id)}">${esc(d.name)} (Saat ini dipegang: ${esc(d.assignedTo || 'Unassigned')})</option>
       `).join('');
 
       const admins = (LIVE_SERVER_ADMINS && LIVE_SERVER_ADMINS.length > 0)
         ? LIVE_SERVER_ADMINS
         : [];
       adminSelect.innerHTML = admins.map(a => `
-        <option value="${a.id}">${a.name} (${a.doctorCount || 0} Dokter)</option>
+        <option value="${esc(a.id)}">${esc(a.name)} (${Number(a.doctorCount || 0)} Dokter)</option>
       `).join('');
 
       if (typeof window.pogiSyncSelect2 === 'function') {
@@ -972,20 +977,21 @@
           </div>
         `;
       } else {
+        const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
         checklistCont.innerHTML = assignedDocs.map(d => {
           const isComplete = (d.status === 'Complete' || d.status === 'COMPLETE');
           return `
             <label class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition cursor-pointer select-none">
               <div class="flex items-center gap-2.5 min-w-0">
-                <input type="checkbox" value="${d.id}" onchange="updateTransferDocCount()" class="transfer-doc-checkbox w-4 h-4 rounded text-[#16b3ac] focus:ring-[#16b3ac] border-slate-300 cursor-pointer">
+                <input type="checkbox" value="${esc(d.id)}" onchange="updateTransferDocCount()" class="transfer-doc-checkbox w-4 h-4 rounded text-[#16b3ac] focus:ring-[#16b3ac] border-slate-300 cursor-pointer">
                 <div class="min-w-0">
-                  <div class="font-bold text-slate-800 text-xs truncate">${d.name}</div>
-                  <div class="text-[10px] text-slate-400 font-mono truncate">STR: ${d.strNumber || '-'} &bull; ${d.hospital || '-'}</div>
+                  <div class="font-bold text-slate-800 text-xs truncate">${esc(d.name)}</div>
+                  <div class="text-[10px] text-slate-400 font-mono truncate">STR: ${esc(d.strNumber || '-')} &bull; ${esc(d.hospital || '-')}</div>
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="font-mono font-bold text-slate-600 text-[11px]">${d.q4Credits || 0} SKP</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isComplete ? 'bg-emerald-100 text-[#16b3ac]' : 'bg-rose-50 text-rose-700'}">${d.status || 'Incomplete'}</span>
+                <span class="font-mono font-bold text-slate-600 text-[11px]">${Number(d.q4Credits || 0)} SKP</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isComplete ? 'bg-emerald-100 text-[#16b3ac]' : 'bg-rose-50 text-rose-700'}">${esc(d.status || 'Incomplete')}</span>
               </div>
             </label>
           `;
@@ -1144,6 +1150,7 @@
             });
           }
 
+          const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
           cardCont.className = 'p-4 rounded-2xl border border-amber-200 bg-amber-50/70 text-xs';
           cardCont.innerHTML = `
             <div class="flex items-start gap-3">
@@ -1153,7 +1160,7 @@
               <div>
                 <div class="font-extrabold text-amber-950 text-xs">Peringatan Disparitas Beban Terdeteksi</div>
                 <p class="text-amber-800 text-[11px] mt-0.5 leading-relaxed">
-                  Terdapat selisih kuota <strong>${diff} dokter</strong> antara <strong>${maxAdmin.name}</strong> (${maxCount} dokter) dan <strong>${minAdmin.name}</strong> (${minCount} dokter). Direkomendasikan memindahkan <strong>${doctorsToMove.length} dokter</strong> untuk menjaga SLA &lt; 24 jam.
+                  Terdapat selisih kuota <strong>${diff} dokter</strong> antara <strong>${esc(maxAdmin.name)}</strong> (${maxCount} dokter) dan <strong>${esc(minAdmin.name)}</strong> (${minCount} dokter). Direkomendasikan memindahkan <strong>${doctorsToMove.length} dokter</strong> untuk menjaga SLA &lt; 24 jam.
                 </p>
               </div>
             </div>
@@ -1168,12 +1175,12 @@
                 </div>
                 <div>
                   <div class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5">
-                    <span class="text-slate-600">${plan.fromAdmin.name}</span>
+                    <span class="text-slate-600">${esc(plan.fromAdmin.name)}</span>
                     <span class="material-symbols-outlined text-xs text-slate-400">arrow_forward</span>
-                    <span class="text-[#16b3ac]">${plan.toAdmin.name}</span>
+                    <span class="text-[#16b3ac]">${esc(plan.toAdmin.name)}</span>
                   </div>
                   <div class="text-[11px] text-slate-500 mt-0.5">
-                    Pindahkan <strong>${plan.doctors.length} Dokter</strong>: ${plan.doctors.map(d => d.name).join(', ')}
+                    Pindahkan <strong>${plan.doctors.length} Dokter</strong>: ${plan.doctors.map(d => esc(d.name)).join(', ')}
                   </div>
                 </div>
               </div>
@@ -1259,10 +1266,43 @@
     }
 
     function exportKpiReport() {
-      showToast('Mengunduh Laporan Rekap KPI & SLA Kinerja Admin (Q4 2026)...', 'success');
-      setTimeout(() => {
-        showToast('File Rekap_KPI_Kinerja_Admin_POGI_2026.pdf berhasil diunduh!', 'info');
-      }, 1000);
+      const admins = Array.isArray(LIVE_SERVER_ADMINS) ? LIVE_SERVER_ADMINS : [];
+      const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      if (typeof PogiPdfExporter !== 'undefined' && typeof PogiPdfExporter.printDocument === 'function') {
+        showToast('Menyiapkan dokumen resmi PDF Rekap KPI & SLA Pengelola...', 'info');
+        PogiPdfExporter.printDocument({
+          title: 'LAPORAN REKAP KPI & SLA KINERJA PENGELOLA (ADMIN POGI)',
+          docCode: `POGI-KPI-${Date.now().toString().slice(-6)}`,
+          subtitle: 'Evaluasi Produktivitas Verifikasi Berkas SKP, SLA Penanganan, dan Beban Dokter Binaan',
+          orientation: 'landscape',
+          summaryStats: [
+            { label: 'Total Pengelola', value: `${admins.length} Admin`, type: 'info' },
+            { label: 'Total Dokter Binaan', value: `${(LIVE_SERVER_DOCTORS || []).length} Dokter`, type: 'info' }
+          ],
+          columns: [
+            { label: 'No', align: 'center', thStyle: 'width: 30px;' },
+            { label: 'Nama Pengelola', thStyle: 'width: 180px;' },
+            { label: 'Dokter Binaan', align: 'center', thStyle: 'width: 90px;' },
+            { label: 'Tuntas', align: 'center', thStyle: 'width: 80px;' },
+            { label: 'Berkas Diproses', align: 'center', thStyle: 'width: 100px;' },
+            { label: 'Rata-rata SLA', align: 'center', thStyle: 'width: 100px;' },
+            { label: 'Approval Rate', align: 'center', thStyle: 'width: 100px;' },
+            { label: 'Skor Kinerja', align: 'center', thStyle: 'width: 90px;' }
+          ],
+          rows: admins.map((a, idx) => [
+            idx + 1,
+            `<strong>${esc(a.displayName || a.name || '-')}</strong>`,
+            `${Number(a.doctorCount || 0)} Dokter`,
+            `${Number(a.completeDoctors || 0)}`,
+            `${Number(a.processedDocs || 0)} Berkas`,
+            `${Number(a.avgSla || 0)} Jam`,
+            `${Number(a.approvalRate || 0)}%`,
+            `<strong>${Number(a.overallScore || 0)}</strong>`
+          ])
+        });
+      } else {
+        showToast('Modul PDF sedang dimuat, silakan coba beberapa saat lagi.', 'warning');
+      }
     }
   </script>
 

@@ -56,6 +56,8 @@ class ActivityController extends Controller
             $rawLogsQuery->where('audit_logs.user_id', $authUser?->id ?: '__none__');
         }
 
+        $scopedAuditLogsBase = clone $rawLogsQuery;
+
         $rawLogs = $rawLogsQuery
             ->orderBy('audit_logs.created_at', 'desc')
             ->limit(500)
@@ -269,12 +271,12 @@ class ActivityController extends Controller
             ];
         });
 
-        $totalLogs = DB::table('audit_logs')->count();
+        $totalLogs = (clone $scopedAuditLogsBase)->count('audit_logs.id');
         $todayStart = Carbon::today();
-        $todayActions = DB::table('audit_logs')->where('created_at', '>=', $todayStart)->count();
-        $uniqueUsers = DB::table('audit_logs')->distinct('user_id')->count('user_id');
-        $securityActions = DB::table('audit_logs')
-            ->whereIn('action', [
+        $todayActions = (clone $scopedAuditLogsBase)->where('audit_logs.created_at', '>=', $todayStart)->count('audit_logs.id');
+        $uniqueUsers = (clone $scopedAuditLogsBase)->distinct()->count('audit_logs.user_id');
+        $securityActions = (clone $scopedAuditLogsBase)
+            ->whereIn('audit_logs.action', [
                 'REASSIGN_DOCTOR_PIC',
                 'KEMENKES_PORTAL_ACCESS',
                 'LOGIN',
@@ -291,12 +293,13 @@ class ActivityController extends Controller
                 'VERIFY_KEMENKES_CONSENT',
                 'REQUEST_KEMENKES_CONSENT_REVISION',
             ])
-            ->count();
+            ->count('audit_logs.id');
 
-        $incompleteDoctors = DB::table('doctors')
+        $incompleteDoctorsQuery = DB::table('doctors')
             ->whereNull('deleted_at')
-            ->where('status', '!=', 'COMPLETE')
-            ->count();
+            ->where('status', '!=', 'COMPLETE');
+        $scopeService->applyDoctorQueryScope($incompleteDoctorsQuery, $authUser, 'doctors');
+        $incompleteDoctors = $incompleteDoctorsQuery->count();
 
         $metrics = [
             'total_logs' => $totalLogs,

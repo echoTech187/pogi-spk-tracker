@@ -60,7 +60,7 @@
 @endsection
 
 @section('scripts')
-  <script src="/js/pdf_exporter.js"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pdf_exporter.js') }}"></script>
   <script>
     
     // Delegated Shared Pagination Component
@@ -182,7 +182,7 @@
               <tr class="hover:bg-slate-50 transition border-b border-slate-100">
                 <td class="py-3 px-2.5 xl:px-3.5 text-center text-slate-400 font-mono text-[11px]">${start + idx + 1}</td>
                 <td class="py-3 px-2.5 xl:px-3.5">
-                  <div class="font-extrabold text-slate-900">${p.name}</div>
+                  <div class="font-extrabold text-slate-900">${window.pogiEscapeHtml(p.name)}</div>
                   <div class="text-[10px] text-slate-400">Pengurus Cabang POGI Daerah</div>
                 </td>
                 <td class="py-3 px-2.5 xl:px-3.5 text-center font-bold text-slate-800">${p.doctors}</td>
@@ -233,7 +233,7 @@
                       ${start + idx + 1}
                     </span>
                     <div class="min-w-0">
-                      <div class="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">${p.name}</div>
+                      <div class="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">${window.pogiEscapeHtml(p.name)}</div>
                       <div class="text-[10px] text-slate-400">Pengurus Cabang POGI Daerah</div>
                     </div>
                   </div>

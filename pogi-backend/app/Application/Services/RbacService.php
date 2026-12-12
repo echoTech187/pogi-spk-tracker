@@ -54,6 +54,7 @@ class RbacService
         $this->bootstrappedInRequest = false;
         try {
             Cache::forget(self::CACHE_KEY);
+            Cache::forget('pogi_rbac_bootstrapped_v1');
         } catch (\Throwable $e) {
             // non-fatal
         }
@@ -250,7 +251,7 @@ class RbacService
             }
             if (!empty($rows)) {
                 foreach (array_chunk($rows, 200) as $chunk) {
-                    DB::table('rbac_role_permissions')->insert($chunk);
+                    DB::table('rbac_role_permissions')->insertOrIgnore($chunk);
                 }
             }
         }
@@ -698,33 +699,37 @@ class RbacService
         if ($hasScopeColumn) {
             $rolePayload['scope_type'] = $scopeType;
         }
-        $role = RbacRole::create($rolePayload);
+        $role = DB::transaction(function () use ($rolePayload, $copyFrom, $code, $actorId) {
+            $role = RbacRole::create($rolePayload);
 
-        $perms = RbacPermission::all();
-        $sourcePerms = $copyFrom
-            ? RbacRolePermission::where('role_code', $copyFrom)->pluck('allowed', 'permission_id')->all()
-            : [];
-        $sourceLocked = $copyFrom ? (bool) RbacRole::where('code', $copyFrom)->value('is_locked_full') : false;
+            $perms = RbacPermission::all();
+            $sourcePerms = $copyFrom
+                ? RbacRolePermission::where('role_code', $copyFrom)->pluck('allowed', 'permission_id')->all()
+                : [];
+            $sourceLocked = $copyFrom ? (bool) RbacRole::where('code', $copyFrom)->value('is_locked_full') : false;
 
-        $now = now();
-        $rows = [];
-        foreach ($perms as $p) {
-            $allowed = $copyFrom
-                ? ($sourceLocked ? ($p->key !== 'menu.rbac') : (bool) ($sourcePerms[$p->id] ?? false))
-                : ($p->key === 'menu.dashboard');
-            $rows[] = [
-                'id' => (string) Str::uuid(),
-                'role_code' => $code,
-                'permission_id' => $p->id,
-                'allowed' => $allowed ? 1 : 0,
-                'updated_by' => $actorId,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ];
-        }
-        if (!empty($rows)) {
-            DB::table('rbac_role_permissions')->insert($rows);
-        }
+            $now = now();
+            $rows = [];
+            foreach ($perms as $p) {
+                $allowed = $copyFrom
+                    ? ($sourceLocked ? ($p->key !== 'menu.rbac') : (bool) ($sourcePerms[$p->id] ?? false))
+                    : ($p->key === 'menu.dashboard');
+                $rows[] = [
+                    'id' => (string) Str::uuid(),
+                    'role_code' => $code,
+                    'permission_id' => $p->id,
+                    'allowed' => $allowed ? 1 : 0,
+                    'updated_by' => $actorId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+            if (!empty($rows)) {
+                DB::table('rbac_role_permissions')->insert($rows);
+            }
+
+            return $role;
+        });
 
         $this->clearCache();
         $this->recordAudit($actorId, 'CREATE_RBAC_ROLE', 'rbac_roles', $role->id, [
@@ -818,39 +823,43 @@ class RbacService
             $selectorsRaw = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', $selectorsRaw))));
         }
 
-        $maxOrder = (int) RbacPermission::max('sort_order');
-        $perm = RbacPermission::create([
-            'id' => (string) Str::uuid(),
-            'key' => $key,
-            'module' => trim((string) ($data['module'] ?? 'Aturan UI Kustom')) ?: 'Aturan UI Kustom',
-            'type' => strtoupper((string) ($data['type'] ?? RbacCatalog::TYPE_CUSTOM_UI)),
-            'label' => trim((string) $data['label']),
-            'description' => $data['description'] ?? null,
-            'ui_selectors' => is_array($selectorsRaw) ? $selectorsRaw : [],
-            'route_pattern' => $data['route_pattern'] ?? null,
-            'is_system' => false,
-            'sort_order' => $maxOrder + 10,
-        ]);
-
-        $initialRoles = array_map([$this, 'normalizeRoleCode'], (array) ($data['initial_roles'] ?? ['SUPER_ADMIN']));
-        $allRoles = RbacRole::all();
-        $now = now();
-        $rows = [];
-        foreach ($allRoles as $r) {
-            $allowed = $r->is_locked_full || in_array($r->code, $initialRoles, true);
-            $rows[] = [
+        $perm = DB::transaction(function () use ($key, $data, $selectorsRaw, $actorId) {
+            $maxOrder = (int) RbacPermission::max('sort_order');
+            $perm = RbacPermission::create([
                 'id' => (string) Str::uuid(),
-                'role_code' => $r->code,
-                'permission_id' => $perm->id,
-                'allowed' => $allowed ? 1 : 0,
-                'updated_by' => $actorId,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ];
-        }
-        if (!empty($rows)) {
-            DB::table('rbac_role_permissions')->insert($rows);
-        }
+                'key' => $key,
+                'module' => trim((string) ($data['module'] ?? 'Aturan UI Kustom')) ?: 'Aturan UI Kustom',
+                'type' => strtoupper((string) ($data['type'] ?? RbacCatalog::TYPE_CUSTOM_UI)),
+                'label' => trim((string) $data['label']),
+                'description' => $data['description'] ?? null,
+                'ui_selectors' => is_array($selectorsRaw) ? $selectorsRaw : [],
+                'route_pattern' => $data['route_pattern'] ?? null,
+                'is_system' => false,
+                'sort_order' => $maxOrder + 10,
+            ]);
+
+            $initialRoles = array_map([$this, 'normalizeRoleCode'], (array) ($data['initial_roles'] ?? ['SUPER_ADMIN']));
+            $allRoles = RbacRole::all();
+            $now = now();
+            $rows = [];
+            foreach ($allRoles as $r) {
+                $allowed = $r->is_locked_full || in_array($r->code, $initialRoles, true);
+                $rows[] = [
+                    'id' => (string) Str::uuid(),
+                    'role_code' => $r->code,
+                    'permission_id' => $perm->id,
+                    'allowed' => $allowed ? 1 : 0,
+                    'updated_by' => $actorId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+            if (!empty($rows)) {
+                DB::table('rbac_role_permissions')->insert($rows);
+            }
+
+            return $perm;
+        });
 
         $this->clearCache();
         $this->recordAudit($actorId, 'CREATE_RBAC_PERMISSION', 'rbac_permissions', $perm->id, [

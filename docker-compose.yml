@@ -32,8 +32,11 @@ services:
       retries: 12
       start_period: 30s
     logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
     networks:
       - pogi_net
+      - openwa_net
 
   web:
     build:
@@ -46,7 +49,9 @@ services:
     environment:
       TZ: Asia/Jakarta
     ports:
-      - "${APP_PORT:-8080}:80"
+      - "${APP_BIND_HOST:-127.0.0.1}:${APP_PORT:-8081}:80"
+    volumes:
+      - app_storage:/var/www/html/storage:ro
     depends_on:
       app:
         condition: service_healthy
@@ -78,15 +83,24 @@ services:
       APP_AUTO_BOOTSTRAP_DB: "false"
       APP_RUN_MIGRATIONS: "false"
       APP_SEED_DEMO_DATA: "false"
-      APP_CACHE_ON_BOOT: "true"
+      APP_CACHE_ON_BOOT: "false"
     volumes:
       - app_storage:/var/www/html/storage
     depends_on:
       app:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'foreach (glob(\"/proc/[0-9]*/cmdline\") as $$f) { if (str_contains((string) @file_get_contents($$f), \"queue:work\")) exit(0); } exit(1);'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
     networks:
       - pogi_net
+      - openwa_net
 
   scheduler:
     build:
@@ -106,15 +120,24 @@ services:
       APP_AUTO_BOOTSTRAP_DB: "false"
       APP_RUN_MIGRATIONS: "false"
       APP_SEED_DEMO_DATA: "false"
-      APP_CACHE_ON_BOOT: "true"
+      APP_CACHE_ON_BOOT: "false"
     volumes:
       - app_storage:/var/www/html/storage
     depends_on:
       app:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'foreach (glob(\"/proc/[0-9]*/cmdline\") as $$f) { if (str_contains((string) @file_get_contents($$f), \"schedule:work\")) exit(0); } exit(1);'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
     networks:
       - pogi_net
+      - openwa_net
 
   db:
     image: mysql:8.4
@@ -130,7 +153,7 @@ services:
     environment:
       TZ: Asia/Jakarta
     ports:
-      - "${DB_EXPOSE_PORT:-3307}:3306"
+      - "${DB_BIND_HOST:-127.0.0.1}:${DB_EXPOSE_PORT:-3307}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -147,37 +170,58 @@ services:
     image: redis:7-alpine
     container_name: pogi-redis
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    env_file:
+      - path: .env.docker
+        required: true
+    command:
+      - sh
+      - -c
+      - |
+        if [ -n "$$REDIS_PASSWORD" ] && [ "$$REDIS_PASSWORD" != "null" ]; then
+          exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"
+        else
+          exec redis-server --appendonly yes
+        fi
     environment:
       TZ: Asia/Jakarta
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "if [ -n \"$$REDIS_PASSWORD\" ] && [ \"$$REDIS_PASSWORD\" != \"null\" ]; then redis-cli -a \"$$REDIS_PASSWORD\" ping; else redis-cli ping; fi"]
       interval: 10s
       timeout: 3s
       retries: 5
     logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
     networks:
       - pogi_net
 
   openwa:
     image: rmyndharis/openwa:latest
     container_name: pogi-openwa
-    profiles: ["openwa"]
     restart: unless-stopped
     stop_grace_period: 90s
     environment:
       TZ: Asia/Jakarta
       ENGINE_TYPE: ${OPENWA_ENGINE_TYPE:-baileys}
+      AUTO_START_SESSIONS: ${OPENWA_AUTO_START_SESSIONS:-true}
       CSP_UPGRADE_INSECURE_REQUESTS: ${OPENWA_CSP_UPGRADE_INSECURE_REQUESTS:-false}
     ports:
       - "${OPENWA_BIND_HOST:-127.0.0.1}:${OPENWA_EXPOSE_PORT:-2785}:2785"
     volumes:
       - openwa_data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "const net=require('net');const s=net.connect(2785,'127.0.0.1',()=>{s.end();process.exit(0)});s.on('error',()=>process.exit(1));"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
     logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
     networks:
-      - pogi_net
+      - openwa_net
 
 volumes:
   app_storage:
@@ -187,4 +231,6 @@ volumes:
 
 networks:
   pogi_net:
+    driver: bridge
+  openwa_net:
     driver: bridge

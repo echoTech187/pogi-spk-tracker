@@ -96,7 +96,7 @@
         <p class="text-xs text-slate-500 mt-0.5">Perbarui nama lengkap, alamat email login, dan nomor telepon/WhatsApp aktif Anda.</p>
       </div>
 
-      <form method="POST" action="{{ route('profile.update') }}" class="p-5 sm:p-6 space-y-4 text-xs">
+      <form id="profileUpdateForm" method="POST" action="{{ route('profile.update') }}" class="p-5 sm:p-6 space-y-4 text-xs">
         @csrf
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -115,7 +115,7 @@
 
           <div>
             <label for="profilePhone" class="block font-bold text-slate-700 mb-1.5">Nomor Telepon / WhatsApp</label>
-            <input type="text" id="profilePhone" name="phone_number" placeholder="Contoh: 081234567890"
+            <input type="text" id="profilePhone" name="phone_number" autocomplete="tel" placeholder="Contoh: 081234567890"
               value="{{ old('phone_number', $authUser?->phone_number ?? '') }}"
               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/25 focus:border-[#16b3ac] transition" />
           </div>
@@ -144,7 +144,7 @@
         <p class="text-xs text-slate-500 mt-0.5">Gunakan kata sandi yang kuat (minimal 8 karakter dengan kombinasi huruf besar, huruf kecil, dan angka).</p>
       </div>
 
-      <form method="POST" action="{{ route('profile.password') }}" class="p-5 sm:p-6 space-y-4 text-xs">
+      <form id="profilePasswordForm" method="POST" action="{{ route('profile.password') }}" class="p-5 sm:p-6 space-y-4 text-xs">
         @csrf
         <div class="space-y-4 max-w-lg">
           <div>
@@ -225,6 +225,19 @@
       input.type = show ? 'text' : 'password';
       const icon = btn?.querySelector('.material-symbols-outlined');
       if (icon) icon.innerText = show ? 'visibility_off' : 'visibility';
+      if (btn) btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Lihat password');
     }
+
+    ['profileUpdateForm', 'profilePasswordForm'].forEach((formId) => {
+      const form = document.getElementById(formId);
+      if (!form) return;
+      form.addEventListener('submit', () => {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn && !submitBtn.disabled) {
+          submitBtn.disabled = true;
+          submitBtn.classList.add('opacity-70', 'cursor-wait');
+        }
+      });
+    });
   </script>
 @endsection

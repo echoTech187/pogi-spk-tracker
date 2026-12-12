@@ -165,7 +165,8 @@ class CronController extends Controller
             $ran['wa_reminder'] = ['trigger' => 'H-2', 'output' => trim(Artisan::output())];
         }
 
-        if ($now->isLastOfMonth()) {
+        // Jalankan cutoff bulanan hanya menjelang tutup hari akhir bulan (23:55+ WIB) agar tick pagi tidak mengunci terlalu dini
+        if ($now->isLastOfMonth() && $now->hour === 23 && $now->minute >= 55) {
             Artisan::call('pogi:monthly-cutoff');
             $ran['monthly_cutoff'] = ['output' => trim(Artisan::output())];
         }

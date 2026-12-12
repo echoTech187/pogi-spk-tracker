@@ -17,9 +17,10 @@ class NikCipher
         $trimmed = trim($raw);
         if (str_starts_with($trimmed, 'base64:')) {
             $decoded = base64_decode(substr($trimmed, 7), true);
-            if ($decoded !== false && $decoded !== '') {
-                $trimmed = $decoded;
+            if ($decoded === false || $decoded === '') {
+                throw new \RuntimeException('Format base64 pada kunci enkripsi NIK tidak valid.');
             }
+            $trimmed = $decoded;
         }
 
         return hash('sha256', $trimmed, true);

@@ -31,12 +31,20 @@ class RequirePermission
             return redirect()->guest(route('login'))->with('error', 'Silakan masuk terlebih dahulu untuk mengakses sistem.');
         }
 
-        if (!$user->is_active) {
+        $accStatus = strtoupper((string) ($user->account_status ?? ($user->is_active ? 'ACTIVE' : 'INACTIVE')));
+        if (!$user->is_active || $accStatus !== 'ACTIVE') {
             auth()->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            if ($request->hasSession()) {
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
 
-            return redirect()->route('login')->with('error', 'Akun pengurus Anda berstatus non-aktif. Silakan hubungi Sekretariat PP POGI.');
+            $msg = 'Akun pengurus Anda berstatus non-aktif. Silakan hubungi Sekretariat PP POGI.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 403);
+            }
+
+            return redirect()->route('login')->with('error', $msg);
         }
 
         $flatPerms = [];

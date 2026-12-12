@@ -158,6 +158,15 @@ class Prioritas3OperationalIntegrationTest extends TestCase
             'doctor_id' => $docB->id,
         ]);
 
+        // Pastikan Riwayat Aksi Terbaru di workspace dokter juga menampilkan aksi WA tersebut
+        $wsRes = $this->actingAs($superAdmin)->getJson("/doctors/{$docA->id}/workspace");
+        $wsRes->assertStatus(200)->assertJsonPath('success', true);
+        $actions = collect($wsRes->json('admin_logs') ?? [])->pluck('action')->all();
+        $this->assertTrue(
+            collect($actions)->contains(fn ($a) => str_contains((string) $a, 'WhatsApp')),
+            'Workspace admin_logs harus mencakup riwayat pengiriman WhatsApp dokter.'
+        );
+
         // 2. Target wilayah tidak dikenal harus fail-closed (0 penerima, bukan broadcast nasional)
         $resUnknown = $this->actingAs($superAdmin)->postJson('/dashboard/send-follow-up', [
             'target' => 'Provinsi_Tidak_Dikenal_XYZ',
@@ -520,5 +529,177 @@ class Prioritas3OperationalIntegrationTest extends TestCase
         $uuidResult = $gateway->sendText('087875856918', 'Uji resolusi UUID OpenWA');
         $this->assertTrue($uuidResult['sent']);
         Http::assertSent(fn ($req) => $req->url() === 'http://openwa-uuid.local:2785/api/sessions/58c165d8-cd94-4727-a211-e5add9d3dfd6/messages/send-text');
+    }
+
+    public function test_wa_queue_retries_transient_5xx_and_fails_permanently_on_400(): void
+    {
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->firstOrFail();
+        $branch = DB::table('pogi_branches')->first();
+        $this->assertNotNull($branch);
+
+        $doctor = $this->createTestDoctor([
+            'full_name' => 'Dr. Uji Retry WA',
+            'branch_id' => $branch->id,
+            'province_id' => $branch->province_id,
+            'whatsapp_number' => '081234567899',
+            'status' => 'INCOMPLETE',
+        ]);
+
+        DB::table('wa_message_queue')->where('status', 'QUEUED')->update(['status' => 'SKIPPED_TEST']);
+
+        $campaignId = (string) Str::uuid();
+        DB::table('wa_blast_campaigns')->insert([
+            'id' => $campaignId,
+            'title' => 'Uji Retry Transient vs 400',
+            'trigger_type' => 'MANUAL',
+            'template_type' => 'REMINDER',
+            'message_template' => 'Test',
+            'total_recipients' => 2,
+            'successful_sends' => 0,
+            'failed_sends' => 0,
+            'created_by_user_id' => $superAdmin->id,
+            'created_at' => Carbon::now(),
+        ]);
+
+        $transientId = (string) Str::uuid();
+        $permanentId = (string) Str::uuid();
+        DB::table('wa_message_queue')->insert([
+            [
+                'id' => $transientId,
+                'campaign_id' => $campaignId,
+                'doctor_id' => $doctor->id,
+                'recipient_phone' => '+6281234567891',
+                'recipient_name' => 'Transient 503',
+                'message_body' => 'Retry 503',
+                'status' => 'QUEUED',
+                'retry_count' => 0,
+                'jitter_ms' => 1500,
+                'scheduled_at' => Carbon::now(),
+                'created_at' => Carbon::now(),
+            ],
+            [
+                'id' => $permanentId,
+                'campaign_id' => $campaignId,
+                'doctor_id' => $doctor->id,
+                'recipient_phone' => '+6281234567892',
+                'recipient_name' => 'Permanent 400',
+                'message_body' => 'Permanent 400',
+                'status' => 'QUEUED',
+                'retry_count' => 0,
+                'jitter_ms' => 1500,
+                'scheduled_at' => Carbon::now(),
+                'created_at' => Carbon::now(),
+            ],
+        ]);
+
+        Http::fake([
+            'https://retry-wa.local/send' => function ($request) {
+                $to = (string) ($request['to'] ?? '');
+                if ($to === '+6281234567891') {
+                    return Http::response(['error' => 'upstream down'], 503);
+                }
+                return Http::response(['error' => 'not registered'], 400);
+            },
+        ]);
+        config([
+            'services.whatsapp.driver' => 'generic',
+            'services.whatsapp.gateway_url' => 'https://retry-wa.local/send',
+            'services.whatsapp.gateway_token' => 'retry-token',
+        ]);
+
+        $this->assertSame(0, Artisan::call('pogi:wa-process-queue', ['--limit' => 5]));
+
+        $this->assertDatabaseHas('wa_message_queue', [
+            'id' => $transientId,
+            'status' => 'QUEUED',
+            'retry_count' => 1,
+        ]);
+        $this->assertDatabaseHas('wa_message_queue', [
+            'id' => $permanentId,
+            'status' => 'FAILED',
+            'retry_count' => 1,
+        ]);
+        $this->assertDatabaseHas('wa_blast_campaigns', [
+            'id' => $campaignId,
+            'failed_sends' => 1,
+        ]);
+    }
+
+    public function test_workspace_summary_includes_consent_audit_and_immediate_wa_batch(): void
+    {
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->firstOrFail();
+        $branch = DB::table('pogi_branches')->first();
+        $this->assertNotNull($branch);
+
+        $doctor = $this->createTestDoctor([
+            'full_name' => 'Dr. Consent & Immediate WA',
+            'branch_id' => $branch->id,
+            'province_id' => $branch->province_id,
+            'whatsapp_number' => '081234567888',
+            'status' => 'INCOMPLETE',
+        ]);
+
+        $consentId = (string) Str::uuid();
+        DB::table('doctor_kemenkes_consents')->insert([
+            'id' => $consentId,
+            'doctor_id' => $doctor->id,
+            'recipient_user_id' => $superAdmin->id,
+            'letter_number' => 'SP-POGI-TEST-01',
+            'doctor_name' => $doctor->full_name,
+            'specialization' => 'Spesialis Obstetri dan Ginekologi (Sp.OG)',
+            'str_number' => '32.73.100.2.21.9999',
+            'kemenkes_membership_id' => 'KEM-TEST-01',
+            'birth_place' => 'Jakarta',
+            'birth_date' => '1985-01-01',
+            'address' => 'Jl. Kesehatan No. 1, Jakarta',
+            'phone_email' => '081234567888 / dr.test@pogi.or.id',
+            'recipient_name' => $superAdmin->full_name,
+            'recipient_title' => 'Administrator PP POGI',
+            'recipient_contact' => $superAdmin->email ?? 'admin@pogi.or.id',
+            'purpose' => 'Pemantauan kecukupan 160 SKP dan pengurusan SIP',
+            'signature_data_url' => 'data:image/png;base64,iVBORw0KGgo=',
+            'signed_location' => 'Jakarta',
+            'signed_at' => Carbon::now(),
+            'valid_from' => Carbon::now()->toDateString(),
+            'valid_until' => Carbon::now()->addYears(5)->toDateString(),
+            'status' => 'ACTIVE',
+            'admin_verification_status' => 'PENDING_REVIEW',
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
+
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $superAdmin->id,
+            'action' => 'SIGN_KEMENKES_ACCESS_CONSENT',
+            'entity_name' => 'doctor_kemenkes_consents',
+            'entity_id' => $consentId,
+            'created_at' => Carbon::now(),
+        ]);
+
+        Http::fake([
+            'https://immediate-wa.local/send' => Http::response(['ok' => true], 200),
+        ]);
+        config([
+            'services.whatsapp.driver' => 'generic',
+            'services.whatsapp.gateway_url' => 'https://immediate-wa.local/send',
+            'services.whatsapp.gateway_token' => 'imm-token',
+        ]);
+
+        $res = $this->actingAs($superAdmin)->postJson('/dashboard/send-follow-up', [
+            'doctor_id' => $doctor->id,
+            'target' => $branch->branch_code,
+            'channels' => ['whatsapp'],
+            'message' => 'Pengingat cepat [Nama Dokter].',
+        ]);
+        $res->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('wa_dispatched_count', 1);
+
+        $wsRes = $this->actingAs($superAdmin)->getJson("/doctors/{$doctor->id}/workspace");
+        $wsRes->assertStatus(200);
+        $actions = collect($wsRes->json('admin_logs') ?? [])->pluck('action')->all();
+        $this->assertContains('Persetujuan Akses Kemenkes', $actions);
+        $this->assertContains('Pengingat WhatsApp Terkirim', $actions);
     }
 }

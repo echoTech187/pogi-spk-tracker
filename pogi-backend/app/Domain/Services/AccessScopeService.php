@@ -93,11 +93,12 @@ class AccessScopeService
         }
 
         // SELF (DOKTER or self-scoped custom role)
-        if (empty($user->id) && empty($user->email)) {
+        $emailLower = trim((string) ($user->email ?? '')) !== ''
+            ? strtolower(trim((string) $user->email))
+            : null;
+        if (empty($user->id) && $emailLower === null) {
             return $query->whereRaw('1 = 0');
         }
-
-        $emailLower = ! empty($user->email) ? strtolower(trim((string) $user->email)) : null;
 
         return $query->where(function ($q) use ($prefix, $user, $emailLower) {
             if (! empty($user->id)) {
@@ -221,7 +222,8 @@ class AccessScopeService
         ?object $targetUser = null,
         ?string $requestedRole = null,
         ?string $requestedBranchId = null,
-        ?string $requestedStatus = null
+        ?string $requestedStatus = null,
+        bool $branchProvided = false
     ): array {
         if (! $actor) {
             return ['allowed' => false, 'message' => 'Sesi pengguna tidak ditemukan.'];
@@ -261,6 +263,9 @@ class AccessScopeService
             }
             if ($targetUser && (string) ($targetUser->branch_id ?? '') !== (string) $actor->branch_id) {
                 return ['allowed' => false, 'message' => 'Anda hanya dapat mengelola akun pada cabang POGI Anda sendiri.'];
+            }
+            if ($branchProvided && empty($requestedBranchId)) {
+                return ['allowed' => false, 'message' => 'Admin Cabang tidak boleh mengosongkan cabang POGI pengguna.'];
             }
             if ($requestedBranchId !== null && (string) $requestedBranchId !== (string) $actor->branch_id) {
                 return ['allowed' => false, 'message' => 'Admin Cabang hanya dapat menugaskan pengguna ke cabangnya sendiri.'];

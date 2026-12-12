@@ -391,26 +391,22 @@
 
 
   <!-- jsPDF & AutoTable for Client-Side Dynamic PDF Generation -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-  <script>
-    if (!window.jspdf) {
-      document.write('<script src="/js/vendor/jspdf.umd.min.js"><\/script>');
-      document.write('<script src="/js/vendor/jspdf.plugin.autotable.min.js"><\/script>');
-    }
-  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var s=document.createElement('script');s.src='{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.umd.min.js') }}';document.head.appendChild(s);"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" onerror="var s=document.createElement('script');s.src='{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.plugin.autotable.min.js') }}';document.head.appendChild(s);"></script>
 
-  <script>
-    window.AUTH_USER = {!! json_encode([
+  @php
+    $reportsAuthUserPayload = [
       'id'     => Auth::id() ?? 'auth-user',
       'name'   => Auth::user()?->full_name ?? Auth::user()?->name,
       'email'  => Auth::user()?->email ?? '',
       'role'   => Auth::user()?->role ?? 'ADMIN_PUSAT',
-      'branch' => Auth::user()?->branch ?? 'Pusat'
-    ]) !!};
+      'branch' => Auth::user()?->branch ?? 'Pusat',
+    ];
+  @endphp
+  <script>
+    window.AUTH_USER = @json($reportsAuthUserPayload);
   </script>
-  <script src="/js/navigation.js"></script>
-  <script src="/js/pdf_exporter.js"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pdf_exporter.js') }}"></script>
   <script>
     let chartMonthInstance = null;
     let chartTypeInstance = null;

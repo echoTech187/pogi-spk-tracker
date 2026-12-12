@@ -46,11 +46,14 @@ $localPdo = new PDO("mysql:host={$localHost};port={$localPort};dbname={$localDb}
 ]);
 
 // Koneksi TiDB Cloud
-$connectTidb = function () use ($tidbHost, $tidbPort, $tidbDb, $tidbUser, $tidbPass): PDO {
+$tidbCaPath = file_exists(__DIR__ . '/../config/cacert.pem')
+    ? __DIR__ . '/../config/cacert.pem'
+    : '/etc/ssl/certs/ca-certificates.crt';
+$connectTidb = function () use ($tidbHost, $tidbPort, $tidbDb, $tidbUser, $tidbPass, $tidbCaPath): PDO {
     $pdo = new PDO("mysql:host={$tidbHost};port={$tidbPort};dbname={$tidbDb};charset=utf8mb4", $tidbUser, $tidbPass, [
-        PDO::MYSQL_ATTR_SSL_CA               => true,
-        PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
-        PDO::ATTR_ERRMODE                    => PDO::ERRMODE_EXCEPTION,
+        PDO::MYSQL_ATTR_SSL_CA                 => $tidbCaPath,
+        PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => true,
+        PDO::ATTR_ERRMODE                      => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE         => PDO::FETCH_ASSOC,
         PDO::ATTR_TIMEOUT                    => 120,
     ]);
@@ -68,14 +71,14 @@ echo "1. Terhubung ke Local MySQL dan TiDB Cloud.\n";
 $tidbPdo->exec("
     CREATE TABLE IF NOT EXISTS `skp_regulation_settings` (
       `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-      `regulation_name` varchar(150) NOT NULL DEFAULT 'KMK HK.01.07/MENKES/1561/2024',
+      `regulation_name` varchar(150) NOT NULL DEFAULT 'KMK HK.01.07/MENKES/1111/2026',
       `target_total_credits` decimal(5,2) NOT NULL DEFAULT '160.00',
-      `pct_pelayanan` decimal(5,2) NOT NULL DEFAULT '35.00',
-      `target_pelayanan_credits` decimal(5,2) NOT NULL DEFAULT '56.00',
-      `pct_pembelajaran` decimal(5,2) NOT NULL DEFAULT '45.00',
-      `target_pembelajaran_credits` decimal(5,2) NOT NULL DEFAULT '72.00',
-      `pct_pengabdian` decimal(5,2) NOT NULL DEFAULT '5.00',
-      `target_pengabdian_credits` decimal(5,2) NOT NULL DEFAULT '8.00',
+      `pct_pelayanan` decimal(5,2) NOT NULL DEFAULT '60.00',
+      `target_pelayanan_credits` decimal(5,2) NOT NULL DEFAULT '96.00',
+      `pct_pembelajaran` decimal(5,2) NOT NULL DEFAULT '20.00',
+      `target_pembelajaran_credits` decimal(5,2) NOT NULL DEFAULT '32.00',
+      `pct_pengabdian` decimal(5,2) NOT NULL DEFAULT '2.00',
+      `target_pengabdian_credits` decimal(5,2) NOT NULL DEFAULT '3.20',
       `description` text,
       `updated_by` varchar(100) DEFAULT NULL,
       `created_at` timestamp NULL DEFAULT NULL,
@@ -137,13 +140,19 @@ $tables = [
     'institutions',
     'users',
     'doctors',
+    'doctor_additional_institutions',
     'sip_applications',
     'event_categories',
     'skp_events',
     'doctor_skp_periods',
     'skp_entries',
     'doctor_documents',
+    'doctor_kemenkes_consents',
+    'doctor_kemenkes_consent_invites',
     'skp_regulation_settings',
+    'rbac_roles',
+    'rbac_permissions',
+    'rbac_role_permissions',
     'monthly_cutoff_snapshots',
     'monthly_doctor_cutoff_details',
     'audit_logs',
@@ -157,6 +166,13 @@ $CHUNK = 100; // batch multi-row insert per 100 rows agar super cepat dan tidak 
 $tidbPdo->exec("SET FOREIGN_KEY_CHECKS = 0;");
 
 foreach ($tables as $table) {
+    $localHasTable = !empty($localPdo->query("SHOW TABLES LIKE '{$table}'")->fetchAll());
+    $tidbHasTable = !empty($tidbPdo->query("SHOW TABLES LIKE '{$table}'")->fetchAll());
+    if (!$localHasTable || !$tidbHasTable) {
+        echo "Lewati tabel `{$table}` (belum ada di salah satu DB).\n";
+        continue;
+    }
+
     echo "Menyinkronkan tabel: `{$table}`... ";
     flush();
 

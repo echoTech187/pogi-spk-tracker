@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/drawer-bottom.css">
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
+  <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/style.css') }}">
+  <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/drawer-bottom.css') }}">
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='{{ \App\Support\AssetUrl::versioned('css/tailwind.bundle.css') }}';document.head.appendChild(l);"></script>
   <style>
     body.consent-ambient {
       font-family: 'Public Sans', 'Manrope', system-ui, sans-serif;
@@ -104,7 +104,7 @@
             <span class="text-slate-500 font-bold block text-[10px] uppercase tracking-wider">Batas Percobaan</span>
             <span class="font-extrabold text-slate-900 mt-0.5 block">Sisa <span id="otpRemainingLabel">{{ $otpRemainingAttempts ?? 5 }}</span> / {{ $otpMaxAttempts ?? 5 }} kali</span>
           </div>
-          <div class="border-l border-slate-300/60 pl-3">
+          <div class="border-t pt-2.5 sm:border-t-0 sm:pt-0 sm:border-l border-slate-300/60 sm:pl-3">
             <span class="text-slate-500 font-bold block text-[10px] uppercase tracking-wider">Berlaku OTP</span>
             <span class="font-bold text-slate-800 mt-0.5 block">{{ $otpExpiresAtLabel ?? '24 Jam' }}</span>
           </div>
@@ -313,11 +313,10 @@
     @endif
   </main>
 
-  <script src="/js/vendor/lottie.min.js"></script>
-  <script src="/js/pogi_lottie.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script>if (!window.jspdf) { document.write('<script src="/js/vendor/jspdf.umd.min.js"><\/script>'); }</script>
-  <script src="/js/kemenkes_consent_pdf.js"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/vendor/lottie.min.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pogi_lottie.js') }}"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var s=document.createElement('script');s.src='{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.umd.min.js') }}';document.head.appendChild(s);"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/kemenkes_consent_pdf.js') }}"></script>
   <script>
     const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     let INV_CONSENT_OBJ = @json($activeConsent ?? null);
@@ -543,6 +542,6 @@
     close-action="closeInvConsentPreviewModal()"
     close-aria-label="Tutup"
   />
-  <script src="/js/drawer-bottom.js"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/drawer-bottom.js') }}"></script>
 </body>
 </html>

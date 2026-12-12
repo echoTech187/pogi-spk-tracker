@@ -18,13 +18,19 @@ class RunMonthlyCutoffCommand extends Command
         $now = Carbon::now('Asia/Jakarta');
         $year = (int) ($this->option('year') ?: $now->year);
         $month = (int) ($this->option('month') ?: $now->month);
+        if ($year < 2020 || $year > 2100 || $month < 1 || $month > 12) {
+            $this->error("Parameter periode cutoff tidak valid ({$year}-{$month}).");
+            return self::FAILURE;
+        }
 
         $alreadyLocked = false;
-        DB::transaction(function () use ($year, $month, $now, &$alreadyLocked, &$totalDoctors, &$completeDoctors, &$complianceRate) {
+        $savedDisk = null;
+        $savedFile = null;
+        try {
+        DB::transaction(function () use ($year, $month, $now, &$alreadyLocked, &$totalDoctors, &$completeDoctors, &$complianceRate, &$savedDisk, &$savedFile) {
             $exists = DB::table('monthly_cutoff_snapshots')
                 ->where('period_year', $year)
                 ->where('period_month', $month)
-                ->where('is_locked', true)
                 ->lockForUpdate()
                 ->exists();
 
@@ -64,6 +70,8 @@ class RunMonthlyCutoffCommand extends Command
             if (!$disk->put($reportFile, $pdfBytes)) {
                 throw new \RuntimeException('PDF cutoff tidak dapat disimpan; snapshot tidak dikunci.');
             }
+            $savedDisk = $disk;
+            $savedFile = $reportFile;
 
             DB::table('monthly_cutoff_snapshots')->insert([
                 'id' => $snapshotId,
@@ -79,7 +87,7 @@ class RunMonthlyCutoffCommand extends Command
                 'pdf_sha256' => hash('sha256', $pdfBytes),
                 'pdf_file_size_bytes' => strlen($pdfBytes),
                 'is_locked' => true,
-                'generated_by_user_id' => DB::table('users')->whereNull('deleted_at')->where('role', 'SUPER_ADMIN')->value('id'),
+                'generated_by_user_id' => null,
                 'created_at' => $now,
             ]);
 
@@ -132,6 +140,16 @@ class RunMonthlyCutoffCommand extends Command
                 'created_at' => $now,
             ]);
         });
+        } catch (\Throwable $e) {
+            if ($savedDisk && $savedFile) {
+                try {
+                    $savedDisk->delete($savedFile);
+                } catch (\Throwable) {
+                    // Non-fatal cleanup error
+                }
+            }
+            throw $e;
+        }
 
         if ($alreadyLocked) {
             $this->info("Snapshot cutoff {$year}-{$month} sudah terkunci.");

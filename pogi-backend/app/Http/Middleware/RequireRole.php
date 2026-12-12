@@ -27,12 +27,20 @@ class RequireRole
         }
 
         // 2. Cek Status Akun Aktif
-        if (!$user->is_active) {
+        $accStatus = strtoupper((string) ($user->account_status ?? ($user->is_active ? 'ACTIVE' : 'INACTIVE')));
+        if (!$user->is_active || $accStatus !== 'ACTIVE') {
             auth()->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            if ($request->hasSession()) {
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
 
-            return redirect()->route('login')->with('error', 'Akun pengurus Anda berstatus non-aktif. Silakan hubungi Sekretariat PP POGI.');
+            $msg = 'Akun pengurus Anda berstatus non-aktif. Silakan hubungi Sekretariat PP POGI.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 403);
+            }
+
+            return redirect()->route('login')->with('error', $msg);
         }
 
         // 3. Super Admin bypass (Memiliki wewenang di seluruh modul)
@@ -42,7 +50,7 @@ class RequireRole
 
         // 4. Periksa kecocokan peran
         if (!$user->hasRole($roles)) {
-            $userRole = strtoupper((string) $user->role);
+            $userRole = $user->getRoleValue();
             $requiredRolesText = implode(', ', $roles);
 
             if ($request->expectsJson()) {

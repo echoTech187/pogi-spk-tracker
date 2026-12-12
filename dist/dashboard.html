@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Konsol pemantauan kecukupan 160 SKP dan pengurusan rekomendasi SIP Dokter Spesialis Obstetri & Ginekologi se-Indonesia — Pengurus Pusat POGI.">
-  <meta name="csrf-token" content="epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM">
+  <meta name="csrf-token" content="">
   <title>POGI SKP Tracker - Dashboard Pemantauan SKP Nasional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css';document.head.appendChild(l);"></script>
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css?v=1795530451';document.head.appendChild(l);"></script>
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -27,8 +27,8 @@
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles & Reusable Drawer-Bottom Component -->
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/drawer-bottom.css">
+  <link rel="stylesheet" href="/css/style.css?v=1796627754">
+  <link rel="stylesheet" href="/css/drawer-bottom.css?v=1796632512">
   <style>
     /* =========================================================
        Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
@@ -448,7 +448,7 @@
   <div class="px-3 py-4 flex-1 overflow-y-auto space-y-6">
 
         <div>
-      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
         PEMANTAUAN NASIONAL
       </div>
       <nav class="space-y-1">
@@ -497,7 +497,7 @@
     </div>
 
         <div data-rbac="menu.manage|menu.rbac">
-      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+      <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
         KELOLA DATA INDUK
       </div>
       <nav class="space-y-1">
@@ -539,14 +539,14 @@
     <div id="sidebarUserProfileCard" class="p-2.5 rounded-xl flex items-center justify-between gap-2 shadow-2xs">
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="sidebarUserAvatar" class="w-9 h-9 rounded-full bg-[#16b3ac] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
-          DI
+          PD
         </div>
         <div class="min-w-0" id="sidebarUserInfo">
-          <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">Dian Imas</div>
-          <div class="text-[10px] text-slate-400 font-mono truncate" id="sidebarUserEmail">demo.admin@pogi.or.id</div>
+          <div class="text-xs font-bold text-slate-900 truncate" id="sidebarUserName">Pengurus Demo POGI</div>
+          <div class="text-[10px] text-slate-500 font-mono truncate" id="sidebarUserEmail">demo@pogi.or.id</div>
         </div>
       </div>
-      <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
+      <button type="button" id="sidebarLogoutBtn" onclick="performLogout()" aria-label="Keluar" title="Keluar" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
       </button>
     </div>
@@ -666,7 +666,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">2 hari yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">5 hari yang lalu</div>
                 </div>
               </a>
                           </div>
@@ -681,17 +681,17 @@
               
       <!-- User Avatar Profile Circle -->
       <div class="relative">
-        <button type="button" id="topUserBtn" onclick="toggleTopUserDropdown()" class="w-9 h-9 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white font-black text-xs flex items-center justify-center shadow-xs transition cursor-pointer ring-2 ring-emerald-600/20" title="Profil Pengguna">
-          <span id="headerUserInitials">DI</span>
+        <button type="button" id="topUserBtn" onclick="toggleTopUserDropdown()" aria-label="Profil Pengguna" class="w-9 h-9 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white font-black text-xs flex items-center justify-center shadow-xs transition cursor-pointer ring-2 ring-emerald-600/20" title="Profil Pengguna">
+          <span id="headerUserInitials">PD</span>
         </button>
         <!-- User Profile Dropdown Menu -->
         <div id="topUserDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
           <div class="px-4 py-2 border-b border-slate-100 flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-[#16b3ac] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs" id="headerDropdownAvatar">
-              DI
+              PD
             </div>
             <div class="min-w-0">
-              <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Dian Imas</div>
+              <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Pengurus Demo POGI</div>
               <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">Super Admin Sistem</div>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold mt-1">
                 <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
@@ -1185,9 +1185,10 @@
                 </div>
                 <div id="topProvincesList" class="space-y-1.5 text-xs font-medium max-h-72 overflow-y-auto pr-0.5">
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Banten')"
-                       onmouseleave="resetMapProvince('Banten')"
-                       onclick="openProvinceHospitalsModal('Banten')">
+                       data-province-name="Banten"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Banten</span>
@@ -1200,9 +1201,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Aceh')"
-                       onmouseleave="resetMapProvince('Aceh')"
-                       onclick="openProvinceHospitalsModal('Aceh')">
+                       data-province-name="Aceh"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Aceh</span>
@@ -1215,9 +1217,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Bali')"
-                       onmouseleave="resetMapProvince('Bali')"
-                       onclick="openProvinceHospitalsModal('Bali')">
+                       data-province-name="Bali"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Bali</span>
@@ -1230,9 +1233,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Bengkulu')"
-                       onmouseleave="resetMapProvince('Bengkulu')"
-                       onclick="openProvinceHospitalsModal('Bengkulu')">
+                       data-province-name="Bengkulu"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Bengkulu</span>
@@ -1245,9 +1249,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('DI Yogyakarta')"
-                       onmouseleave="resetMapProvince('DI Yogyakarta')"
-                       onclick="openProvinceHospitalsModal('DI Yogyakarta')">
+                       data-province-name="DI Yogyakarta"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">DI Yogyakarta</span>
@@ -1260,9 +1265,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('DKI Jakarta')"
-                       onmouseleave="resetMapProvince('DKI Jakarta')"
-                       onclick="openProvinceHospitalsModal('DKI Jakarta')">
+                       data-province-name="DKI Jakarta"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">DKI Jakarta</span>
@@ -1275,9 +1281,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Gorontalo')"
-                       onmouseleave="resetMapProvince('Gorontalo')"
-                       onclick="openProvinceHospitalsModal('Gorontalo')">
+                       data-province-name="Gorontalo"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Gorontalo</span>
@@ -1290,9 +1297,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Jambi')"
-                       onmouseleave="resetMapProvince('Jambi')"
-                       onclick="openProvinceHospitalsModal('Jambi')">
+                       data-province-name="Jambi"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Jambi</span>
@@ -1305,9 +1313,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Jawa Barat')"
-                       onmouseleave="resetMapProvince('Jawa Barat')"
-                       onclick="openProvinceHospitalsModal('Jawa Barat')">
+                       data-province-name="Jawa Barat"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Jawa Barat</span>
@@ -1320,9 +1329,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Jawa Tengah')"
-                       onmouseleave="resetMapProvince('Jawa Tengah')"
-                       onclick="openProvinceHospitalsModal('Jawa Tengah')">
+                       data-province-name="Jawa Tengah"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Jawa Tengah</span>
@@ -1335,9 +1345,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Jawa Timur')"
-                       onmouseleave="resetMapProvince('Jawa Timur')"
-                       onclick="openProvinceHospitalsModal('Jawa Timur')">
+                       data-province-name="Jawa Timur"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Jawa Timur</span>
@@ -1350,9 +1361,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Kalimantan Barat')"
-                       onmouseleave="resetMapProvince('Kalimantan Barat')"
-                       onclick="openProvinceHospitalsModal('Kalimantan Barat')">
+                       data-province-name="Kalimantan Barat"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Kalimantan Barat</span>
@@ -1365,9 +1377,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Kalimantan Selatan')"
-                       onmouseleave="resetMapProvince('Kalimantan Selatan')"
-                       onclick="openProvinceHospitalsModal('Kalimantan Selatan')">
+                       data-province-name="Kalimantan Selatan"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Kalimantan Selatan</span>
@@ -1380,9 +1393,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Kalimantan Tengah')"
-                       onmouseleave="resetMapProvince('Kalimantan Tengah')"
-                       onclick="openProvinceHospitalsModal('Kalimantan Tengah')">
+                       data-province-name="Kalimantan Tengah"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Kalimantan Tengah</span>
@@ -1395,9 +1409,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Kalimantan Timur')"
-                       onmouseleave="resetMapProvince('Kalimantan Timur')"
-                       onclick="openProvinceHospitalsModal('Kalimantan Timur')">
+                       data-province-name="Kalimantan Timur"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Kalimantan Timur</span>
@@ -1410,9 +1425,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Kalimantan Utara')"
-                       onmouseleave="resetMapProvince('Kalimantan Utara')"
-                       onclick="openProvinceHospitalsModal('Kalimantan Utara')">
+                       data-province-name="Kalimantan Utara"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Kalimantan Utara</span>
@@ -1425,9 +1441,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Kepulauan Bangka Belitung')"
-                       onmouseleave="resetMapProvince('Kepulauan Bangka Belitung')"
-                       onclick="openProvinceHospitalsModal('Kepulauan Bangka Belitung')">
+                       data-province-name="Kepulauan Bangka Belitung"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Kepulauan Bangka Belitung</span>
@@ -1440,9 +1457,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Kepulauan Riau')"
-                       onmouseleave="resetMapProvince('Kepulauan Riau')"
-                       onclick="openProvinceHospitalsModal('Kepulauan Riau')">
+                       data-province-name="Kepulauan Riau"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Kepulauan Riau</span>
@@ -1455,9 +1473,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Lampung')"
-                       onmouseleave="resetMapProvince('Lampung')"
-                       onclick="openProvinceHospitalsModal('Lampung')">
+                       data-province-name="Lampung"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Lampung</span>
@@ -1470,9 +1489,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Maluku')"
-                       onmouseleave="resetMapProvince('Maluku')"
-                       onclick="openProvinceHospitalsModal('Maluku')">
+                       data-province-name="Maluku"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Maluku</span>
@@ -1485,9 +1505,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Maluku Utara')"
-                       onmouseleave="resetMapProvince('Maluku Utara')"
-                       onclick="openProvinceHospitalsModal('Maluku Utara')">
+                       data-province-name="Maluku Utara"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Maluku Utara</span>
@@ -1500,9 +1521,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Nusa Tenggara Barat')"
-                       onmouseleave="resetMapProvince('Nusa Tenggara Barat')"
-                       onclick="openProvinceHospitalsModal('Nusa Tenggara Barat')">
+                       data-province-name="Nusa Tenggara Barat"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Nusa Tenggara Barat</span>
@@ -1515,9 +1537,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Nusa Tenggara Timur')"
-                       onmouseleave="resetMapProvince('Nusa Tenggara Timur')"
-                       onclick="openProvinceHospitalsModal('Nusa Tenggara Timur')">
+                       data-province-name="Nusa Tenggara Timur"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Nusa Tenggara Timur</span>
@@ -1530,9 +1553,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Papua')"
-                       onmouseleave="resetMapProvince('Papua')"
-                       onclick="openProvinceHospitalsModal('Papua')">
+                       data-province-name="Papua"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Papua</span>
@@ -1545,9 +1569,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Papua Barat')"
-                       onmouseleave="resetMapProvince('Papua Barat')"
-                       onclick="openProvinceHospitalsModal('Papua Barat')">
+                       data-province-name="Papua Barat"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Papua Barat</span>
@@ -1560,9 +1585,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Papua Barat Daya')"
-                       onmouseleave="resetMapProvince('Papua Barat Daya')"
-                       onclick="openProvinceHospitalsModal('Papua Barat Daya')">
+                       data-province-name="Papua Barat Daya"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Papua Barat Daya</span>
@@ -1575,9 +1601,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Papua Pegunungan')"
-                       onmouseleave="resetMapProvince('Papua Pegunungan')"
-                       onclick="openProvinceHospitalsModal('Papua Pegunungan')">
+                       data-province-name="Papua Pegunungan"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Papua Pegunungan</span>
@@ -1590,9 +1617,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Papua Selatan')"
-                       onmouseleave="resetMapProvince('Papua Selatan')"
-                       onclick="openProvinceHospitalsModal('Papua Selatan')">
+                       data-province-name="Papua Selatan"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Papua Selatan</span>
@@ -1605,9 +1633,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Papua Tengah')"
-                       onmouseleave="resetMapProvince('Papua Tengah')"
-                       onclick="openProvinceHospitalsModal('Papua Tengah')">
+                       data-province-name="Papua Tengah"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Papua Tengah</span>
@@ -1620,9 +1649,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Riau')"
-                       onmouseleave="resetMapProvince('Riau')"
-                       onclick="openProvinceHospitalsModal('Riau')">
+                       data-province-name="Riau"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Riau</span>
@@ -1635,9 +1665,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Sulawesi Barat')"
-                       onmouseleave="resetMapProvince('Sulawesi Barat')"
-                       onclick="openProvinceHospitalsModal('Sulawesi Barat')">
+                       data-province-name="Sulawesi Barat"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Sulawesi Barat</span>
@@ -1650,9 +1681,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Sulawesi Selatan')"
-                       onmouseleave="resetMapProvince('Sulawesi Selatan')"
-                       onclick="openProvinceHospitalsModal('Sulawesi Selatan')">
+                       data-province-name="Sulawesi Selatan"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Sulawesi Selatan</span>
@@ -1665,9 +1697,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Sulawesi Tengah')"
-                       onmouseleave="resetMapProvince('Sulawesi Tengah')"
-                       onclick="openProvinceHospitalsModal('Sulawesi Tengah')">
+                       data-province-name="Sulawesi Tengah"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Sulawesi Tengah</span>
@@ -1680,9 +1713,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Sulawesi Tenggara')"
-                       onmouseleave="resetMapProvince('Sulawesi Tenggara')"
-                       onclick="openProvinceHospitalsModal('Sulawesi Tenggara')">
+                       data-province-name="Sulawesi Tenggara"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Sulawesi Tenggara</span>
@@ -1695,9 +1729,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Sulawesi Utara')"
-                       onmouseleave="resetMapProvince('Sulawesi Utara')"
-                       onclick="openProvinceHospitalsModal('Sulawesi Utara')">
+                       data-province-name="Sulawesi Utara"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Sulawesi Utara</span>
@@ -1710,9 +1745,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Sumatera Barat')"
-                       onmouseleave="resetMapProvince('Sumatera Barat')"
-                       onclick="openProvinceHospitalsModal('Sumatera Barat')">
+                       data-province-name="Sumatera Barat"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Sumatera Barat</span>
@@ -1725,9 +1761,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Sumatera Selatan')"
-                       onmouseleave="resetMapProvince('Sumatera Selatan')"
-                       onclick="openProvinceHospitalsModal('Sumatera Selatan')">
+                       data-province-name="Sumatera Selatan"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Sumatera Selatan</span>
@@ -1740,9 +1777,10 @@
                     </div>
                   </div>
                                                     <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-                       onmouseenter="highlightMapProvince('Sumatera Utara')"
-                       onmouseleave="resetMapProvince('Sumatera Utara')"
-                       onclick="openProvinceHospitalsModal('Sumatera Utara')">
+                       data-province-name="Sumatera Utara"
+                       onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+                       onmouseleave="resetMapProvince(this.dataset.provinceName)"
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 truncate text-xs">Sumatera Utara</span>
@@ -1787,7 +1825,7 @@
                   </div>
                   <div class="min-w-0">
                     <div class="font-bold text-slate-900">Verifikasi Kredit SKP &bull; <span class="text-slate-500 font-normal">Vivi</span></div>
-                    <div class="text-[11px] text-slate-600 truncate mt-0.5">Simposium Akhir Tahun Kardiologi Klinis &amp; Maternal (1.50 SKP PEMBELAJARAN) - dr. Budi Santoso, Sp.OG</div>
+                    <div class="text-[11px] text-slate-600 truncate mt-0.5">Simposium Akhir Tahun Kardiologi Klinis &amp; Maternal (1.50 SKP PEMBELAJARAN) - dr. Anggota Demo, Sp.OG, Sp.OG</div>
                   </div>
                 </div>
                 <div class="text-[10px] text-slate-400 font-medium shrink-0">1 minggu yang lalu</div>
@@ -1988,22 +2026,22 @@
                   </div>
   </div>
 
-  <script>
-    window.AUTH_USER = {"id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","name":"Dian Imas","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
+    <script>
+    window.AUTH_USER = {"id":"00000000-0000-4000-8000-000000000001","name":"Pengurus Demo POGI","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
     window.AUTH_PERMISSIONS = {"menu.dashboard":true,"menu.admin_performance":true,"page.admin_performance":true,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":true,"page.provinces":true,"menu.events":true,"menu.activity":true,"menu.reports":true,"page.reports":true,"menu.manage":true,"menu.kmk_2026":true,"menu.rbac":true,"menu.lms_plataran":true,"menu.manage.doctor":true,"menu.manage.institution":true,"menu.manage.event":true,"menu.manage.category":true,"menu.manage.user":true,"menu.manage.settings":true,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":true,"btn.dashboard.switch_scope":true,"btn.dashboard.follow_up":true,"btn.performance.rebalance":true,"btn.doctors.add":true,"btn.doctors.wa_blast":true,"btn.doctors.send_reminder":true,"btn.doctors.consent_invite":true,"btn.doctors.approve_pending":true,"btn.doctors.pic_assign":true,"btn.doctor_detail.verify_credits":true,"btn.doctor_detail.upload_doc":true,"btn.doctor_detail.doc_status":true,"btn.doctor_detail.verify_consent":true,"btn.sip.create":true,"btn.sip.advance":true,"btn.sip.export":true,"btn.events.register":true,"btn.events.manage_shortcut":true,"btn.events.export":true,"btn.activity.export":true,"btn.activity.cron_sim":true,"btn.manage.create":true,"btn.manage.import":true,"btn.manage.edit":true,"btn.manage.delete":true,"btn.manage.export":true,"btn.manage.settings_save":true,"menu.portal_skp":true,"menu.portal_documents":true,"menu.portal_deficits":true,"menu.portal_consent":true,"btn.portal.upload_doc":true,"btn.portal.consent_sign":true};
-    window.AUTH_RBAC_RULES = {"menu.dashboard":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.dashboard\"]"]},"menu.admin_performance":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.admin_performance\"]"]},"page.admin_performance":{"allowed":true,"type":"PAGE","selectors":[]},"menu.doctors":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.doctors\"]"]},"menu.doctor_detail":{"allowed":true,"type":"PAGE","selectors":[]},"menu.sip":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.sip\"]"]},"menu.provinces":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.provinces\"]"]},"page.provinces":{"allowed":true,"type":"PAGE","selectors":[]},"menu.events":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.events\"]"]},"menu.activity":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.activity\"]"]},"menu.reports":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.reports\"]"]},"page.reports":{"allowed":true,"type":"PAGE","selectors":[]},"menu.manage":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage\"]"]},"menu.kmk_2026":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.kmk_2026\"]"]},"menu.rbac":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.rbac\"]"]},"menu.lms_plataran":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.lms_plataran\"]"]},"menu.manage.doctor":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.doctor\"]"]},"menu.manage.institution":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.institution\"]"]},"menu.manage.event":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.event\"]"]},"menu.manage.category":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.category\"]"]},"menu.manage.user":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.user\"]"]},"menu.manage.settings":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.manage.settings\"]"]},"header.portal_kemenkes":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.portal_kemenkes\"]"]},"header.notifications":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.notifications\"]"]},"header.activity_link":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"header.activity_link\"]"]},"btn.dashboard.switch_scope":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.switch_scope\"]"]},"btn.dashboard.follow_up":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.dashboard.follow_up\"]"]},"btn.performance.rebalance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.performance.rebalance\"]"]},"btn.doctors.add":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.add\"]"]},"btn.doctors.wa_blast":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.wa_blast\"]","#btnWaBlastMassal"]},"btn.doctors.send_reminder":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.send_reminder\"]"]},"btn.doctors.consent_invite":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.consent_invite\"]","#wsBtnSendConsentInvite"]},"btn.doctors.approve_pending":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.approve_pending\"]"]},"btn.doctors.pic_assign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctors.pic_assign\"]"]},"btn.doctor_detail.verify_credits":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_credits\"]"]},"btn.doctor_detail.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.upload_doc\"]"]},"btn.doctor_detail.doc_status":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.doc_status\"]"]},"btn.doctor_detail.verify_consent":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.doctor_detail.verify_consent\"]"]},"btn.sip.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.create\"]"]},"btn.sip.advance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.advance\"]"]},"btn.sip.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.sip.export\"]"]},"btn.events.register":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.register\"]"]},"btn.events.manage_shortcut":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.manage_shortcut\"]"]},"btn.events.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.events.export\"]"]},"btn.activity.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.activity.export\"]"]},"btn.activity.cron_sim":{"allowed":true,"type":"FEATURE","selectors":["[data-rbac=\"btn.activity.cron_sim\"]"]},"btn.manage.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.create\"]"]},"btn.manage.import":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.import\"]"]},"btn.manage.edit":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.edit\"]"]},"btn.manage.delete":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.delete\"]"]},"btn.manage.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.export\"]"]},"btn.manage.settings_save":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.manage.settings_save\"]"]},"menu.portal_skp":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_skp\"]"]},"menu.portal_documents":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_documents\"]"]},"menu.portal_deficits":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_deficits\"]"]},"menu.portal_consent":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\"menu.portal_consent\"]"]},"btn.portal.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.upload_doc\"]"]},"btn.portal.consent_sign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\"btn.portal.consent_sign\"]"]}};
+    window.AUTH_RBAC_RULES = {"menu.dashboard":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.dashboard\u0022]"]},"menu.admin_performance":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.admin_performance\u0022]"]},"page.admin_performance":{"allowed":true,"type":"PAGE","selectors":[]},"menu.doctors":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.doctors\u0022]"]},"menu.doctor_detail":{"allowed":true,"type":"PAGE","selectors":[]},"menu.sip":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.sip\u0022]"]},"menu.provinces":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.provinces\u0022]"]},"page.provinces":{"allowed":true,"type":"PAGE","selectors":[]},"menu.events":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.events\u0022]"]},"menu.activity":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.activity\u0022]"]},"menu.reports":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.reports\u0022]"]},"page.reports":{"allowed":true,"type":"PAGE","selectors":[]},"menu.manage":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage\u0022]"]},"menu.kmk_2026":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.kmk_2026\u0022]"]},"menu.rbac":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.rbac\u0022]"]},"menu.lms_plataran":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.lms_plataran\u0022]"]},"menu.manage.doctor":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.doctor\u0022]"]},"menu.manage.institution":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.institution\u0022]"]},"menu.manage.event":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.event\u0022]"]},"menu.manage.category":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.category\u0022]"]},"menu.manage.user":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.user\u0022]"]},"menu.manage.settings":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.manage.settings\u0022]"]},"header.portal_kemenkes":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022header.portal_kemenkes\u0022]"]},"header.notifications":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022header.notifications\u0022]"]},"header.activity_link":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022header.activity_link\u0022]"]},"btn.dashboard.switch_scope":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.dashboard.switch_scope\u0022]"]},"btn.dashboard.follow_up":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.dashboard.follow_up\u0022]"]},"btn.performance.rebalance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.performance.rebalance\u0022]"]},"btn.doctors.add":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.add\u0022]"]},"btn.doctors.wa_blast":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.wa_blast\u0022]","#btnWaBlastMassal"]},"btn.doctors.send_reminder":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.send_reminder\u0022]"]},"btn.doctors.consent_invite":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.consent_invite\u0022]","#wsBtnSendConsentInvite"]},"btn.doctors.approve_pending":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.approve_pending\u0022]"]},"btn.doctors.pic_assign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctors.pic_assign\u0022]"]},"btn.doctor_detail.verify_credits":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.verify_credits\u0022]"]},"btn.doctor_detail.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.upload_doc\u0022]"]},"btn.doctor_detail.doc_status":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.doc_status\u0022]"]},"btn.doctor_detail.verify_consent":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.doctor_detail.verify_consent\u0022]"]},"btn.sip.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.sip.create\u0022]"]},"btn.sip.advance":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.sip.advance\u0022]"]},"btn.sip.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.sip.export\u0022]"]},"btn.events.register":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.events.register\u0022]"]},"btn.events.manage_shortcut":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.events.manage_shortcut\u0022]"]},"btn.events.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.events.export\u0022]"]},"btn.activity.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.activity.export\u0022]"]},"btn.activity.cron_sim":{"allowed":true,"type":"FEATURE","selectors":["[data-rbac=\u0022btn.activity.cron_sim\u0022]"]},"btn.manage.create":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.create\u0022]"]},"btn.manage.import":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.import\u0022]"]},"btn.manage.edit":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.edit\u0022]"]},"btn.manage.delete":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.delete\u0022]"]},"btn.manage.export":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.export\u0022]"]},"btn.manage.settings_save":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.manage.settings_save\u0022]"]},"menu.portal_skp":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_skp\u0022]"]},"menu.portal_documents":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_documents\u0022]"]},"menu.portal_deficits":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_deficits\u0022]"]},"menu.portal_consent":{"allowed":true,"type":"MENU","selectors":["[data-rbac=\u0022menu.portal_consent\u0022]"]},"btn.portal.upload_doc":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.portal.upload_doc\u0022]"]},"btn.portal.consent_sign":{"allowed":true,"type":"BUTTON","selectors":["[data-rbac=\u0022btn.portal.consent_sign\u0022]"]}};
     window.AUTH_ROLE_META = {"code":"SUPER_ADMIN","name":"Super Admin Sistem","color":"purple","scope_type":"NATIONAL","is_locked_full":true};
     window.ACTIVE_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
   </script>
   <!-- Core Scripts -->
-  <script src="/js/vendor/lottie.min.js"></script>
-  <script src="/js/pogi_lottie.js"></script>
-  <script src="/js/drawer-bottom.js"></script>
-  <script src="/js/navigation.js"></script>
-    <script src="/assets/data/indonesia-38-provinces.js"></script>
-  <script src="/js/pdf_exporter.js"></script>
+  <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
+  <script src="/js/pogi_lottie.js?v=1796281694"></script>
+  <script src="/js/drawer-bottom.js?v=1796972949"></script>
+  <script src="/js/navigation.js?v=1796972941"></script>
+    <script src="/assets/data/indonesia-38-provinces.js?v=1795533494"></script>
+  <script src="/js/pdf_exporter.js?v=1797068866"></script>
   <script>
-    const POGI_SERVER_DATA = {"totalDoctors":1,"avgProgressPct":1,"completeCount":0,"incompleteCount":1,"pendingCount":0,"completePct":0,"incompletePct":100,"avgPelayananPct":0,"avgPengabdianPct":0,"avgPembelajaranPct":4.7,"avgAccumulationPct":1.6,"lowestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"highestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"provincesData":[{"id":"11","name":"Aceh","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"51","name":"Bali","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"36","name":"Banten","doctors":1,"complete":0,"incomplete":1,"completionRate":0},{"id":"17","name":"Bengkulu","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"34","name":"DI Yogyakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"31","name":"DKI Jakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"75","name":"Gorontalo","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"15","name":"Jambi","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"32","name":"Jawa Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"33","name":"Jawa Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"35","name":"Jawa Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"61","name":"Kalimantan Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"63","name":"Kalimantan Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"62","name":"Kalimantan Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"64","name":"Kalimantan Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"65","name":"Kalimantan Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"19","name":"Kepulauan Bangka Belitung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"21","name":"Kepulauan Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"18","name":"Lampung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"81","name":"Maluku","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"82","name":"Maluku Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"52","name":"Nusa Tenggara Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"53","name":"Nusa Tenggara Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"92","name":"Papua","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"91","name":"Papua Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"96","name":"Papua Barat Daya","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"95","name":"Papua Pegunungan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"93","name":"Papua Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"94","name":"Papua Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"14","name":"Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"76","name":"Sulawesi Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"73","name":"Sulawesi Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"72","name":"Sulawesi Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"74","name":"Sulawesi Tenggara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"71","name":"Sulawesi Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"13","name":"Sumatera Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"16","name":"Sumatera Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"12","name":"Sumatera Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0}],"topProvinces":[{"name":"Banten","doctors":1,"completionRate":0}],"scopeOptions":[{"id":"all","name":"Semua Wilayah Nasional (38 Provinsi)","count":1},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","count":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","count":0},{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","count":1},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","count":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","count":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","count":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","count":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","count":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","count":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","count":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","count":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","count":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","count":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","count":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","count":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","count":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","count":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","count":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","count":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","count":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","count":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","count":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","count":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","count":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","count":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","count":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","count":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","count":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","count":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","count":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","count":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","count":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","count":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","count":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","count":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","count":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","count":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","count":0}],"recentActivities":[{"actor":"Vivi","action":"Verifikasi Kredit SKP","details":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal (1.50 SKP PEMBELAJARAN) - dr. Budi Santoso, Sp.OG","timestamp":"1 minggu yang lalu","category":"Verification"}],"activeScope":"all","activeScopeLabel":"Semua Wilayah Nasional (38 Provinsi)","isFromLiveDatabase":true,"targetPelayanan":96,"targetPengabdian":3.2,"targetPembelajaran":32,"targetTotal":160,"targetFleksibilitas":0,"avgFleksibilitasPct":0,"avgTotalSkp":1.5,"sumTotalSkp":1.5,"avgPelayananSkp":0,"avgPengabdianSkp":0,"avgPembelajaranSkp":1.5,"activeAccountsCount":1,"inactiveAccountsCount":0,"blockAccountsCount":0,"branchesCount":1,"institutionsCount":1,"cycleYearCounts":{"1":1,"2":0,"3":0,"4":0,"5":0},"progressDistribution":{"0-24":1,"25-49":0,"50-74":0,"75-99":0,"100":0},"topBranchesPreview":[{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","total":1,"complete":0},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","total":0,"complete":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","total":0,"complete":0},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","total":0,"complete":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","total":0,"complete":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","total":0,"complete":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","total":0,"complete":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","total":0,"complete":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","total":0,"complete":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","total":0,"complete":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","total":0,"complete":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","total":0,"complete":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","total":0,"complete":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","total":0,"complete":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","total":0,"complete":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","total":0,"complete":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","total":0,"complete":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","total":0,"complete":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","total":0,"complete":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","total":0,"complete":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","total":0,"complete":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","total":0,"complete":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","total":0,"complete":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","total":0,"complete":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","total":0,"complete":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","total":0,"complete":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","total":0,"complete":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","total":0,"complete":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","total":0,"complete":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","total":0,"complete":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","total":0,"complete":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","total":0,"complete":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","total":0,"complete":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","total":0,"complete":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","total":0,"complete":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","total":0,"complete":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","total":0,"complete":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","total":0,"complete":0}],"topInstitutionsPreview":[{"id":"31e2617a-bf1b-484a-a602-bb11b77b7372","name":"RS Bethsaida Serpong","total":1,"complete":0}],"incompleteTriage":{"waitingVerification":0,"criticalYear45":0,"deficitPelayanan":1,"deficitPembelajaran":1,"deficitPengabdian":1},"completeDoctorsList":[],"incompleteDoctorsList":[{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Budi Santoso, Sp.OG","branch":"POGI Cabang Banten","province":"Banten","total":1.5,"targetTotal":160,"pct":0.9,"cycleYear":1,"pendingItems":0,"pendingSkp":0,"shortages":["Pelayanan -96","Pembelajaran -30.5","Pengabdian -3.2"]}],"syncedAt":"10 Dec 2026, 11.03 WIB"};
+    const POGI_SERVER_DATA = {"totalDoctors":1,"avgProgressPct":1,"completeCount":0,"incompleteCount":1,"pendingCount":0,"completePct":0,"incompletePct":100,"avgPelayananPct":0,"avgPengabdianPct":0,"avgPembelajaranPct":4.7,"avgAccumulationPct":1.6,"lowestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"highestProvinces":[{"name":"Banten","total":1,"complete":0,"pct":0}],"provincesData":[{"id":"11","name":"Aceh","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"51","name":"Bali","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"36","name":"Banten","doctors":1,"complete":0,"incomplete":1,"completionRate":0},{"id":"17","name":"Bengkulu","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"34","name":"DI Yogyakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"31","name":"DKI Jakarta","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"75","name":"Gorontalo","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"15","name":"Jambi","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"32","name":"Jawa Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"33","name":"Jawa Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"35","name":"Jawa Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"61","name":"Kalimantan Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"63","name":"Kalimantan Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"62","name":"Kalimantan Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"64","name":"Kalimantan Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"65","name":"Kalimantan Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"19","name":"Kepulauan Bangka Belitung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"21","name":"Kepulauan Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"18","name":"Lampung","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"81","name":"Maluku","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"82","name":"Maluku Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"52","name":"Nusa Tenggara Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"53","name":"Nusa Tenggara Timur","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"92","name":"Papua","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"91","name":"Papua Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"96","name":"Papua Barat Daya","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"95","name":"Papua Pegunungan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"93","name":"Papua Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"94","name":"Papua Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"14","name":"Riau","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"76","name":"Sulawesi Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"73","name":"Sulawesi Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"72","name":"Sulawesi Tengah","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"74","name":"Sulawesi Tenggara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"71","name":"Sulawesi Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"13","name":"Sumatera Barat","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"16","name":"Sumatera Selatan","doctors":0,"complete":0,"incomplete":0,"completionRate":0},{"id":"12","name":"Sumatera Utara","doctors":0,"complete":0,"incomplete":0,"completionRate":0}],"topProvinces":[{"name":"Banten","doctors":1,"completionRate":0}],"scopeOptions":[{"id":"all","name":"Semua Wilayah Nasional (38 Provinsi)","count":1},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","count":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","count":0},{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","count":1},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","count":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","count":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","count":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","count":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","count":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","count":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","count":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","count":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","count":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","count":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","count":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","count":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","count":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","count":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","count":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","count":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","count":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","count":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","count":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","count":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","count":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","count":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","count":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","count":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","count":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","count":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","count":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","count":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","count":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","count":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","count":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","count":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","count":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","count":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","count":0}],"recentActivities":[{"actor":"Anggota / Pengurus Demo","action":"Verifikasi Kredit SKP","details":"Simposium Akhir Tahun Kardiologi Klinis \u0026 Maternal (1.50 SKP PEMBELAJARAN) - dr. Anggota Demo, Sp.OG, Sp.OG","timestamp":"1 minggu yang lalu","category":"Verification"}],"activeScope":"all","activeScopeLabel":"Semua Wilayah Nasional (38 Provinsi)","isFromLiveDatabase":true,"targetPelayanan":96,"targetPengabdian":3.2,"targetPembelajaran":32,"targetTotal":160,"targetFleksibilitas":0,"avgFleksibilitasPct":0,"avgTotalSkp":1.5,"sumTotalSkp":1.5,"avgPelayananSkp":0,"avgPengabdianSkp":0,"avgPembelajaranSkp":1.5,"activeAccountsCount":1,"inactiveAccountsCount":0,"blockAccountsCount":0,"branchesCount":1,"institutionsCount":1,"cycleYearCounts":{"1":1,"2":0,"3":0,"4":0,"5":0},"progressDistribution":{"0-24":1,"25-49":0,"50-74":0,"75-99":0,"100":0},"topBranchesPreview":[{"id":"69b38169-01b4-4bbc-831e-e5084389e405","name":"POGI Cabang Banten","total":1,"complete":0},{"id":"3185af45-9695-43bd-8125-25734c9e98a8","name":"POGI Cabang Aceh","total":0,"complete":0},{"id":"9eb234ac-31c8-44c1-a45d-96162a05ae6d","name":"POGI Cabang Bali","total":0,"complete":0},{"id":"6d1b7399-8978-4616-a120-38d48b154c76","name":"POGI Cabang Bengkulu","total":0,"complete":0},{"id":"3dc69eda-cc0d-498b-9cee-32aa12283891","name":"POGI Cabang DI Yogyakarta","total":0,"complete":0},{"id":"b800841f-8173-44eb-a99e-3eea6b954ae1","name":"POGI Cabang DKI Jakarta","total":0,"complete":0},{"id":"792b3a9d-fc49-4c1d-986c-2985614595ed","name":"POGI Cabang Gorontalo","total":0,"complete":0},{"id":"22919d7f-ed31-48c1-a8be-c237b262c426","name":"POGI Cabang Jambi","total":0,"complete":0},{"id":"adcaebb5-2733-4f51-8a87-54ff5fec1f30","name":"POGI Cabang Jawa Barat","total":0,"complete":0},{"id":"dfb0b922-47e2-4356-8bba-93fbb3697bf1","name":"POGI Cabang Jawa Tengah","total":0,"complete":0},{"id":"3002f685-d938-427d-a8df-1ffeb1962b04","name":"POGI Cabang Jawa Timur","total":0,"complete":0},{"id":"d1d7c1da-fe02-4d86-af2d-7688816b22fc","name":"POGI Cabang Kalimantan Barat","total":0,"complete":0},{"id":"9d15f886-14fb-4794-be2c-ef426857f3da","name":"POGI Cabang Kalimantan Selatan","total":0,"complete":0},{"id":"c53cc695-7b72-42cf-a06c-b04937c34af8","name":"POGI Cabang Kalimantan Tengah","total":0,"complete":0},{"id":"7c6a767e-0b29-47f5-ac14-251145f44514","name":"POGI Cabang Kalimantan Timur","total":0,"complete":0},{"id":"f893b502-10cc-41bc-939c-9a9deb2eeb00","name":"POGI Cabang Kalimantan Utara","total":0,"complete":0},{"id":"b7ce2997-c743-47d0-a9da-87783a948e19","name":"POGI Cabang Kepulauan Bangka Belitung","total":0,"complete":0},{"id":"e8c25f48-0134-493d-914a-eb29af710544","name":"POGI Cabang Kepulauan Riau","total":0,"complete":0},{"id":"ff8ddb5c-ac4c-48d9-901f-1b21cd36b290","name":"POGI Cabang Lampung","total":0,"complete":0},{"id":"3d0ef5d0-9cfb-469f-8602-790ad7e6547a","name":"POGI Cabang Maluku","total":0,"complete":0},{"id":"263205a2-1242-487f-8bb5-e61b8891f3ce","name":"POGI Cabang Maluku Utara","total":0,"complete":0},{"id":"c7e32d2f-05b8-4758-8011-15f69c24bbe4","name":"POGI Cabang Nusa Tenggara Barat","total":0,"complete":0},{"id":"5ce3bfca-9bfe-40c0-bb75-5b242dd7bd8e","name":"POGI Cabang Nusa Tenggara Timur","total":0,"complete":0},{"id":"392b0e4c-193d-476c-8514-81f967b3ca51","name":"POGI Cabang Papua","total":0,"complete":0},{"id":"0abe6c30-13c3-4d85-8929-0a8e2b9fd640","name":"POGI Cabang Papua Barat","total":0,"complete":0},{"id":"5a285f2e-b2de-42de-be6a-3af871ba747c","name":"POGI Cabang Papua Barat Daya","total":0,"complete":0},{"id":"d8f76cf9-bd48-4d81-a041-de252a3effc3","name":"POGI Cabang Papua Pegunungan","total":0,"complete":0},{"id":"b00242f8-a3f6-4552-80ea-369b6169a66d","name":"POGI Cabang Papua Selatan","total":0,"complete":0},{"id":"f61bf33e-6f17-4172-809f-79004ba78272","name":"POGI Cabang Papua Tengah","total":0,"complete":0},{"id":"212c5b1a-d35d-4d54-9b74-7dfbb82baf25","name":"POGI Cabang Riau","total":0,"complete":0},{"id":"39cfa147-1cf9-4df7-8cd5-ee06920bddff","name":"POGI Cabang Sulawesi Barat","total":0,"complete":0},{"id":"e2c84d25-a770-4009-b80f-009617a598df","name":"POGI Cabang Sulawesi Selatan","total":0,"complete":0},{"id":"92eabfd9-5a76-4921-9b39-6a8b32f12d37","name":"POGI Cabang Sulawesi Tengah","total":0,"complete":0},{"id":"c1104227-0956-4785-b3b2-f0ec6a1d7b73","name":"POGI Cabang Sulawesi Tenggara","total":0,"complete":0},{"id":"1286c853-da80-453d-9b9d-aeb17e27c515","name":"POGI Cabang Sulawesi Utara","total":0,"complete":0},{"id":"4a8db153-6dc2-4478-aad0-351b31d226e4","name":"POGI Cabang Sumatera Barat","total":0,"complete":0},{"id":"d880e6c1-0966-453c-8f66-a5524ac97a53","name":"POGI Cabang Sumatera Selatan","total":0,"complete":0},{"id":"5bf244e7-6ba9-476c-832e-cb58a5f66e71","name":"POGI Cabang Sumatera Utara","total":0,"complete":0}],"topInstitutionsPreview":[{"id":"31e2617a-bf1b-484a-a602-bb11b77b7372","name":"RS Bethsaida Serpong","total":1,"complete":0}],"incompleteTriage":{"waitingVerification":0,"criticalYear45":0,"deficitPelayanan":1,"deficitPembelajaran":1,"deficitPengabdian":1},"completeDoctorsList":[],"incompleteDoctorsList":[{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Anggota Demo, Sp.OG, Sp.OG","branch":"POGI Cabang Banten","province":"Banten","total":1.5,"targetTotal":160,"pct":0.9,"cycleYear":1,"pendingItems":0,"pendingSkp":0,"shortages":["Pelayanan -96","Pembelajaran -30.5","Pengabdian -3.2"]}],"syncedAt":"12 Dec 2026, 16.59 WIB"};
     let leafletMap = null;
     let geoJsonLayer = null;
     const provinceLayerMap = {};
@@ -2073,12 +2111,13 @@
 
         return `
           <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
-               onmouseenter="highlightMapProvince('${item.name}')"
-               onmouseleave="resetMapProvince('${item.name}')"
-               onclick="openProvinceHospitalsModal('${item.name}')">
+               data-province-name="${window.pogiEscapeHtml(item.name)}"
+               onmouseenter="highlightMapProvince(this.dataset.provinceName)"
+               onmouseleave="resetMapProvince(this.dataset.provinceName)"
+               onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0 shadow-2xs"></span>
-              <span class="font-bold text-slate-800 truncate text-xs">${item.name}</span>
+              <span class="font-bold text-slate-800 truncate text-xs">${window.pogiEscapeHtml(item.name)}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-[10px] text-slate-400 font-semibold">${item.doctors} Dokter</span>
@@ -2166,7 +2205,7 @@
           layer.bindTooltip(`
             <div class="text-left font-sans p-1">
               <div class="flex items-center justify-between gap-3 mb-1">
-                <div class="font-black text-white text-xs">${provName}</div>
+                <div class="font-black text-white text-xs">${window.pogiEscapeHtml(provName)}</div>
                 ${statusBadge}
               </div>
               <div class="text-[11px] text-slate-200 font-bold">${docText}</div>
@@ -2248,7 +2287,7 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM',
+            'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9',
             'Accept': 'application/json'
           },
           body: JSON.stringify({
@@ -2336,7 +2375,7 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM',
+            'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9',
             'Accept': 'application/json'
           },
           body: JSON.stringify({ target, channels, message })
@@ -2402,7 +2441,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'epLbh9xw507EGKOgfDWdo1MIVtis4HxsAtmy7KDM'
+          'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9'
         },
         body: JSON.stringify({
           doctor_id: doctorId || null,
@@ -2414,13 +2453,13 @@
       .then(data => {
         if (data.success) {
           showToast('Sesi Kemenkes tercatat otomatis ke log kinerja admin!', 'success');
-          window.open(data.portal_url || 'https://satusehat.kemkes.go.id/sdmk/login', '_blank');
+          window.open(data.portal_url || 'https://satusehat.kemkes.go.id/sdmk/login', '_blank', 'noopener,noreferrer');
         } else {
-          window.open('https://satusehat.kemkes.go.id/sdmk/login', '_blank');
+          window.open('https://satusehat.kemkes.go.id/sdmk/login', '_blank', 'noopener,noreferrer');
         }
       })
       .catch(() => {
-        window.open('https://satusehat.kemkes.go.id/sdmk/login', '_blank');
+        window.open('https://satusehat.kemkes.go.id/sdmk/login', '_blank', 'noopener,noreferrer');
       });
     }
 
@@ -2530,7 +2569,7 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${insts.map(rs => `
-                  <div role="button" tabindex="0" onclick="window.location.href='/doctors?institution=' + encodeURIComponent(${JSON.stringify(rs.name)}) + ${JSON.stringify(branchSuffix)}"
+                  <div role="button" tabindex="0" data-inst-name="${escKpiHtml(rs.name)}" data-branch-suffix="${escKpiHtml(branchSuffix)}" onclick="window.location.href='/doctors?institution=' + encodeURIComponent(this.dataset.instName || '') + (this.dataset.branchSuffix || '')"
                     class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
                     <span class="font-bold text-slate-800 truncate">${escKpiHtml(rs.name)}</span>
                     <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${rs.total} Dr (${rs.complete} Tuntas)</span>
@@ -2550,7 +2589,7 @@
                 class="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
                 ${branches.map(b => `
-                  <div role="button" tabindex="0" data-search="${escKpiHtml(b.name)}" onclick="${b.id ? `selectOrgScope(${JSON.stringify(b.id)})` : `window.location.href='/doctors'`}"
+                  <div role="button" tabindex="0" data-search="${escKpiHtml(b.name)}" data-branch-id="${escKpiHtml(b.id || '')}" onclick="this.dataset.branchId ? selectOrgScope(this.dataset.branchId) : (window.location.href='/doctors')"
                     class="kpi-drill-row flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
                     <span class="font-bold text-slate-800 truncate">${escKpiHtml(b.name)}</span>
                     <span class="text-[11px] font-bold ${b.total > 0 ? 'text-[#16b3ac]' : 'text-slate-400'} shrink-0">${b.total} Dr (${b.complete} Tuntas)</span>

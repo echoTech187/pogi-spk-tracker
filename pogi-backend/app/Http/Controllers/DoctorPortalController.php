@@ -116,7 +116,7 @@ class DoctorPortalController extends Controller
                 ->where('doctor_id', $doctor->id)
                 ->first();
 
-        $reg = SkpRegulationSetting::getActiveSettings();
+        $reg = SkpRegulationSetting::getActiveSettings($doctor->regulation_tier_code ?? null);
         $targetTotal = (float) ($reg->target_total_credits ?: 160.0);
         $minPemb = (float) ($reg->target_pembelajaran_credits ?: ($targetTotal * (((float) ($reg->pct_pembelajaran ?? 20.0)) / 100.0)));
         $maxPemb = $targetTotal * (((float) ($reg->max_pct_pembelajaran ?? 40.0)) / 100.0);
@@ -132,12 +132,34 @@ class DoctorPortalController extends Controller
 
         $pendingCredits = (float) DB::table('skp_entries')
             ->where('doctor_id', $doctor->id)
+            ->when($period, function ($q) use ($period) {
+                $q->where(function ($sub) use ($period) {
+                    $sub->where('period_id', $period->id);
+                    if ((int) ($period->cycle_number ?? 1) === 1) {
+                        $sub->orWhereNull('period_id');
+                    }
+                });
+            })
             ->whereIn('status', ['SUBMITTED', 'PENDING'])
+            ->whereExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('doctor_documents')
+                    ->whereColumn('doctor_documents.skp_entry_id', 'skp_entries.id')
+                    ->whereNull('doctor_documents.deleted_at');
+            })
             ->sum('credit_amount');
 
         $entries = DB::table('skp_entries as se')
             ->leftJoin('users as v', 'se.verified_by_user_id', '=', 'v.id')
             ->where('se.doctor_id', $doctor->id)
+            ->when($period, function ($q) use ($period) {
+                $q->where(function ($sub) use ($period) {
+                    $sub->where('se.period_id', $period->id);
+                    if ((int) ($period->cycle_number ?? 1) === 1) {
+                        $sub->orWhereNull('se.period_id');
+                    }
+                });
+            })
             ->select('se.*', 'v.full_name as verifier_name')
             ->orderByDesc('se.activity_date')
             ->orderByDesc('se.created_at')
@@ -148,6 +170,14 @@ class DoctorPortalController extends Controller
             ->leftJoin('users as v', 'dd.verified_by_user_id', '=', 'v.id')
             ->where('dd.doctor_id', $doctor->id)
             ->whereNull('dd.deleted_at')
+            ->when($period, function ($q) use ($period) {
+                $q->where(function ($sub) use ($period) {
+                    $sub->where('se.period_id', $period->id);
+                    if ((int) ($period->cycle_number ?? 1) === 1) {
+                        $sub->orWhereNull('se.period_id');
+                    }
+                });
+            })
             ->select(
                 'dd.*',
                 'se.domain as entry_domain',
@@ -560,7 +590,7 @@ class DoctorPortalController extends Controller
             ->when($hasRegEnd, function ($q) use ($hasEventTime, $nowDateTime, $today) {
                 $q->whereNotNull('e.registration_end_date');
                 if ($hasEventTime) {
-                    $q->whereRaw("CONCAT(DATE(e.registration_end_date), ' ', COALESCE(e.event_time, '00:00:00')) > ?", [$nowDateTime]);
+                    $q->whereRaw("CONCAT(DATE(e.registration_end_date), ' ', COALESCE(e.event_time, '23:59:59')) >= ?", [$nowDateTime]);
                 } else {
                     $q->whereDate('e.registration_end_date', '>=', $today);
                 }
@@ -568,7 +598,7 @@ class DoctorPortalController extends Controller
                 $q->where(function ($sub) use ($hasEventTime, $nowDateTime, $today) {
                     $sub->whereNull('e.event_date');
                     if ($hasEventTime) {
-                        $sub->orWhereRaw("CONCAT(DATE(e.event_date), ' ', COALESCE(e.event_time, '00:00:00')) > ?", [$nowDateTime]);
+                        $sub->orWhereRaw("CONCAT(DATE(e.event_date), ' ', COALESCE(e.event_time, '23:59:59')) >= ?", [$nowDateTime]);
                     } else {
                         $sub->orWhereDate('e.event_date', '>=', $today);
                     }
@@ -634,10 +664,6 @@ class DoctorPortalController extends Controller
         $now = Carbon::now();
         $romanMonths = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
         $romanMonth = $romanMonths[max(0, min(11, $now->month - 1))];
-        $seqCount = DB::table('doctor_kemenkes_consents')
-            ->whereYear('created_at', $now->year)
-            ->count() + 1;
-        $letterNumber = sprintf('%03d/POGI-AKSES/%s/%d', $seqCount, $romanMonth, $now->year);
 
         $phoneEmail = implode(' / ', array_values(array_filter([
             $doctor->whatsapp_number ?: null,
@@ -648,6 +674,7 @@ class DoctorPortalController extends Controller
 
         $consentId = (string) Str::uuid();
         $signedLocation = trim((string) ($validated['signed_location'] ?? ($doctor->institution_city ?: $doctor->province_name ?: 'Jakarta')));
+        $letterNumber = '';
 
         DB::transaction(function () use (
             $doctor,
@@ -655,13 +682,24 @@ class DoctorPortalController extends Controller
             $validated,
             $sigUrl,
             $now,
-            $letterNumber,
+            $romanMonth,
+            &$letterNumber,
             $phoneEmail,
             $addressCombined,
             $recipient,
             $consentId,
             $signedLocation
         ) {
+            DB::table('doctors')->where('id', $doctor->id)->lockForUpdate()->first();
+            $seqCount = DB::table('doctor_kemenkes_consents')
+                ->whereYear('created_at', $now->year)
+                ->lockForUpdate()
+                ->count() + 1;
+            do {
+                $letterNumber = sprintf('%03d/POGI-AKSES/%s/%d', $seqCount, $romanMonth, $now->year);
+                $seqCount++;
+            } while (DB::table('doctor_kemenkes_consents')->where('letter_number', $letterNumber)->exists());
+
             DB::table('doctor_kemenkes_consents')
                 ->where('doctor_id', $doctor->id)
                 ->where('status', 'ACTIVE')
@@ -758,20 +796,29 @@ class DoctorPortalController extends Controller
 
         $portalUser = null;
         if ($activatePortalUser) {
+            $linkedTrashed = false;
             if (!empty($doctor->user_id)) {
-                $portalUser = User::find($doctor->user_id);
-            }
-            if (!$portalUser && !empty($doctor->email)) {
-                $candidate = User::where('email', strtolower(trim((string) $doctor->email)))->first();
-                if ($candidate && $candidate->isDoctor()) {
+                $candidate = User::withTrashed()->find($doctor->user_id);
+                if ($candidate && $candidate->trashed()) {
+                    $linkedTrashed = true;
+                } elseif ($candidate && $candidate->isDoctor()) {
                     $portalUser = $candidate;
                 }
             }
-            if (!$portalUser) {
+            if (!$portalUser && !$linkedTrashed && !empty($doctor->email)) {
+                $candidate = User::withTrashed()->where('email', strtolower(trim((string) $doctor->email)))->first();
+                if ($candidate && $candidate->trashed() && $candidate->isDoctor()) {
+                    $linkedTrashed = true;
+                } elseif ($candidate && $candidate->isDoctor()) {
+                    $portalUser = $candidate;
+                }
+            }
+            if (!$portalUser && !$linkedTrashed) {
                 $rawEmail = strtolower(trim((string) ($doctor->email ?? '')));
-                $emailTaken = $rawEmail === '' || User::where('email', $rawEmail)->exists();
+                $emailTaken = $rawEmail === '' || User::withTrashed()->where('email', $rawEmail)->exists();
+                $cleanDocUuid = str_replace('-', '', (string) $doctor->id);
                 $portalEmail = $emailTaken
-                    ? ('dokter.' . substr((string) $doctor->id, 0, 8) . '@portal.pogi.or.id')
+                    ? ('dokter.' . $cleanDocUuid . '@portal.pogi.or.id')
                     : $rawEmail;
 
                 $portalUser = User::create([
@@ -785,12 +832,12 @@ class DoctorPortalController extends Controller
                     'is_active' => true,
                     'account_status' => 'ACTIVE',
                 ]);
-            } elseif (empty($portalUser->password_hash)) {
+            } elseif ($portalUser && empty($portalUser->password_hash)) {
                 $portalUser->password_hash = Hash::make(trim($plainPassword));
                 $portalUser->save();
             }
 
-            if ($doctor->user_id !== $portalUser->id) {
+            if ($portalUser && $doctor->user_id !== $portalUser->id) {
                 DB::table('doctors')->where('id', $doctor->id)->update([
                     'user_id' => $portalUser->id,
                     'updated_at' => $now,
@@ -1351,11 +1398,20 @@ class DoctorPortalController extends Controller
 
         // Lapis 2: Rate limiter berbasis IP + invite untuk menahan serangan burst
         $throttleKey = 'consent_invite_verify|' . $invite->id . '|' . $request->ip();
-        if (RateLimiter::tooManyAttempts($throttleKey, 8)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
+        $tooMany = false;
+        $retrySeconds = 60;
+        try {
+            $tooMany = RateLimiter::tooManyAttempts($throttleKey, 8);
+            if ($tooMany) {
+                $retrySeconds = RateLimiter::availableIn($throttleKey);
+            }
+        } catch (\Throwable) {
+            $tooMany = false;
+        }
+        if ($tooMany) {
             return response()->json([
                 'success' => false,
-                'message' => "Terlalu banyak permintaan dari alamat IP ini. Coba lagi dalam {$seconds} detik.",
+                'message' => "Terlalu banyak permintaan dari alamat IP ini. Coba lagi dalam {$retrySeconds} detik.",
             ], 429);
         }
 
@@ -1495,7 +1551,11 @@ class DoctorPortalController extends Controller
         });
 
         if (empty($outcome['ok'])) {
-            RateLimiter::hit($throttleKey, 60);
+            try {
+                RateLimiter::hit($throttleKey, 60);
+            } catch (\Throwable) {
+                // Non-fatal bila cache backend tidak tersedia
+            }
             return response()->json([
                 'success' => false,
                 'reason' => $outcome['reason'] ?? 'error',
@@ -1504,7 +1564,11 @@ class DoctorPortalController extends Controller
             ], $outcome['status'] ?? 422);
         }
 
-        RateLimiter::clear($throttleKey);
+        try {
+            RateLimiter::clear($throttleKey);
+        } catch (\Throwable) {
+            // Non-fatal
+        }
         $request->session()->regenerate();
         $request->session()->put('verified_consent_invite_nonce_' . $invite->id, $nonce);
 
@@ -1601,15 +1665,28 @@ class DoctorPortalController extends Controller
         ]);
 
         $username = trim((string) ($validated['plataran_sehat_username'] ?: $activeConsent->kemenkes_membership_id ?: $doctor->plataran_sehat_username));
-        $portalUser = $this->persistKemenkesCredentials($doctor, $activeConsent, $doctor->user_id ?: null, $username, $validated['plataran_sehat_password'], $request, true);
-
         $now = Carbon::now();
-        DB::table('doctor_kemenkes_consent_invites')
-            ->where('id', $invite->id)
-            ->update([
-                'used_at' => $now,
-                'updated_at' => $now,
-            ]);
+
+        $portalUser = DB::transaction(function () use ($invite, $doctor, $activeConsent, $username, $validated, $request, $now) {
+            $lockedInvite = DB::table('doctor_kemenkes_consent_invites')
+                ->where('id', $invite->id)
+                ->lockForUpdate()
+                ->first();
+            if (!$lockedInvite || !empty($lockedInvite->used_at)) {
+                abort(410, 'Tautan undangan ini sudah pernah digunakan.');
+            }
+
+            $userResult = $this->persistKemenkesCredentials($doctor, $activeConsent, $doctor->user_id ?: null, $username, $validated['plataran_sehat_password'], $request, true);
+
+            DB::table('doctor_kemenkes_consent_invites')
+                ->where('id', $invite->id)
+                ->update([
+                    'used_at' => $now,
+                    'updated_at' => $now,
+                ]);
+
+            return $userResult;
+        });
         $request->session()->forget('verified_consent_invite_nonce_' . $invite->id);
 
         $portalStatus = strtoupper((string) ($portalUser?->account_status ?? ($portalUser?->is_active ? 'ACTIVE' : 'INACTIVE')));

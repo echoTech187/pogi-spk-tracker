@@ -42,7 +42,7 @@
       $pemb = (float) ($period->achieved_pembelajaran_credits ?? 0);
       $totalAchieved = (float) ($period->achieved_total_credits ?? ($pel + $peng + $pemb));
 
-      $reg = $regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
+      $reg = $regulationSettings ?? $activeRegulationSettings ?? null;
       $targetTotal = (float) ($reg->target_total_credits ?: 160);
       $targetPel = (float) ($reg->target_pelayanan_credits ?: 96);
       $targetPeng = (float) ($reg->target_pengabdian_credits ?: 3.2);
@@ -925,24 +925,26 @@
   </x-drawer-bottom>
 
   <!-- Scripts -->
-  <script>
-    window.AUTH_USER = {!! json_encode([
+  @php
+    $detailAuthUserPayload = [
       'id'     => Auth::id() ?? 'auth-user',
       'name'   => Auth::user()?->full_name ?? Auth::user()?->name ?? 'Pengurus POGI',
       'email'  => Auth::user()?->email ?? '',
       'role'   => Auth::user()?->role ?? 'DOKTER',
-      'branch' => Auth::user()?->branch ?? 'Pusat'
-    ]) !!};
+      'branch' => Auth::user()?->branch ?? 'Pusat',
+    ];
+  @endphp
+  <script>
+    window.AUTH_USER = @json($detailAuthUserPayload);
   </script>
-  <script src="/js/navigation.js"></script>
-  <script src="/js/pdf_exporter.js"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pdf_exporter.js') }}"></script>
   <script>
     const LIVE_SERVER_DOCTOR = @json($doctor ?? null);
     const LIVE_SERVER_DOCUMENTS = @json($documents ?? []);
     const LIVE_SERVER_PERIOD = @json($period ?? null);
     const LIVE_SERVER_ENTRIES = @json($skpEntries ?? []);
     const LIVE_SERVER_MISSING_DOCS = @json($missingDocs ?? null);
-    const LIVE_SERVER_REGULATION_SETTINGS = @json($regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings());
+    const LIVE_SERVER_REGULATION_SETTINGS = @json($regulationSettings ?? $activeRegulationSettings ?? null);
 
     let activeDoctor = null;
     let currentDetailTab = 'logbook';
@@ -1683,21 +1685,21 @@
             </button>
           ` : (isDone ? `
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              ${act.statusLabel || '✓ Terverifikasi Kemenkes'}
+              ${window.pogiEscapeHtml(act.statusLabel || '✓ Terverifikasi Kemenkes')}
             </span>
           ` : (isRejected ? `
             <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                ${act.statusLabel || '✕ Ditolak'}
+                ${window.pogiEscapeHtml(act.statusLabel || '✕ Ditolak')}
               </span>
-              ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+              ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" data-entry-id="${window.pogiEscapeHtml(act.id)}" onclick="openUploadForLogbookEntry(this.dataset.entryId)" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
             </div>
           ` : `
             <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
                 Belum Ada Berkas
               </span>
-              ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+              ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" data-entry-id="${window.pogiEscapeHtml(act.id)}" onclick="openUploadForLogbookEntry(this.dataset.entryId)" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
             </div>
           `));
 
@@ -1774,16 +1776,16 @@
                 } else if (isDone) {
                   return `
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      ${act.statusLabel || '✓ Terverifikasi Kemenkes'}
+                      ${window.pogiEscapeHtml(act.statusLabel || '✓ Terverifikasi Kemenkes')}
                     </span>
                   `;
                 } else if (isRejected) {
                   return `
                     <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                        ${act.statusLabel || '✕ Ditolak'}
+                        ${window.pogiEscapeHtml(act.statusLabel || '✕ Ditolak')}
                       </span>
-                      ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" title="Unggah berkas bukti kegiatan secara manual oleh Admin POGI" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+                      ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" data-entry-id="${window.pogiEscapeHtml(act.id)}" onclick="openUploadForLogbookEntry(this.dataset.entryId)" title="Unggah berkas bukti kegiatan secara manual oleh Admin POGI" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
                     </div>
                   `;
                 } else {
@@ -1792,7 +1794,7 @@
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
                         Belum Ada Berkas
                       </span>
-                      ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" onclick="openUploadForLogbookEntry('${String(act.id).replace(/'/g, "\\'")}')" title="Unggah berkas bukti kegiatan secara manual oleh Admin POGI" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
+                      ${CAN_UPLOAD_EVENT_DOC && act.id ? `<button type="button" data-entry-id="${window.pogiEscapeHtml(act.id)}" onclick="openUploadForLogbookEntry(this.dataset.entryId)" title="Unggah berkas bukti kegiatan secara manual oleh Admin POGI" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#16b3ac] hover:bg-[#129993] text-white transition cursor-pointer inline-flex items-center gap-1 shadow-2xs rbac-operational"><span class="material-symbols-outlined text-[12px]">upload_file</span><span>Unggah Berkas</span></button>` : ''}
                     </div>
                   `;
                 }
@@ -1895,12 +1897,14 @@
               selectClass = 'bg-rose-50 text-rose-800 border-rose-200';
             }
 
+            const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+            const safeDriveUrl = typeof window.pogiSafeHttpUrl === 'function' ? window.pogiSafeHttpUrl(f.driveUrl) : (String(f.driveUrl || '').startsWith('https://') ? f.driveUrl : '');
             const mobileStatusSelector = f.status === 'DONE' ? `
               <span class="inline-flex items-center gap-1 text-[10px] font-black rounded-full border px-2.5 py-0.5 text-center ${selectClass}" title="Dokumen yang sudah disahkan (DONE) bersifat final dan terkunci">
                 &#10003; DONE (Final)
               </span>
             ` : (CAN_EDIT_DOC_STATUS ? `
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" style="min-height: 0 !important; height: auto !important; padding: 2px 8px !important; font-size: 10px !important; line-height: 1.4 !important; width: auto !important;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select data-doc-id="${esc(f.id)}" onchange="handleDocStatusChange(this.dataset.docId, this.value)" style="min-height: 0 !important; height: auto !important; padding: 2px 8px !important; font-size: 10px !important; line-height: 1.4 !important; width: auto !important;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
                 <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE</option>
@@ -1908,7 +1912,7 @@
               </select>
             ` : `
               <span class="inline-flex items-center text-[10px] font-black rounded-full border px-2.5 py-0.5 text-center ${selectClass}">
-                ${f.status}
+                ${esc(f.status)}
               </span>
             `);
 
@@ -1935,8 +1939,8 @@
                   <div class="flex items-start gap-2 min-w-0 flex-1">
                     <span class="material-symbols-outlined text-rose-600 text-xl shrink-0 mt-0.5">picture_as_pdf</span>
                     <div class="min-w-0 flex-1">
-                      <div class="font-bold text-slate-900 text-xs break-words leading-snug">${f.filename}</div>
-                      <div class="text-[10px] text-slate-400 font-mono mt-0.5">ID: ${f.id} &bull; ${f.size}</div>
+                      <div class="font-bold text-slate-900 text-xs break-words leading-snug">${esc(f.filename)}</div>
+                      <div class="text-[10px] text-slate-400 font-mono mt-0.5">ID: ${esc(f.id)} &bull; ${esc(f.size)}</div>
                     </div>
                   </div>
                   <div class="shrink-0">
@@ -1947,7 +1951,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
                   <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                     ${catBadge}
-                    <span class="text-slate-400 text-[10px] font-mono">Cloud: ${f.uploadedInternal}</span>
+                    <span class="text-slate-400 text-[10px] font-mono">Cloud: ${esc(f.uploadedInternal)}</span>
                   </div>
                   <div class="min-w-0 max-w-full flex items-center gap-1">
                     <span class="text-[11px] text-slate-400 font-bold uppercase">Status:</span>
@@ -1957,8 +1961,8 @@
 
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
                   <div>
-                    ${f.driveUrl ? `
-                      <a href="${f.driveUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 hover:text-sky-900 transition">
+                    ${safeDriveUrl ? `
+                      <a href="${esc(safeDriveUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 hover:text-sky-900 transition">
                         <span class="material-symbols-outlined text-xs text-sky-600">cloud</span>
                         <span>Google Drive</span>
                         <span class="material-symbols-outlined text-[10px]">open_in_new</span>
@@ -1968,10 +1972,10 @@
                     `}
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="previewDocFile('${window.pogiEscapeHtml(f.filename).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.category).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.driveUrl || '').replace(/'/g, "\\'")}', ${Number(f.skpValue || 0)})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
+                    <button type="button" data-file-name="${esc(f.filename)}" data-category="${esc(f.category)}" data-drive-url="${esc(safeDriveUrl || '')}" data-skp="${Number(f.skpValue || 0)}" onclick="previewDocFile(this.dataset.fileName, this.dataset.category, this.dataset.driveUrl, Number(this.dataset.skp || 0))" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
                       <span class="material-symbols-outlined text-xs">visibility</span> Pratinjau
                     </button>
-                    <button type="button" onclick="showToast('Mengunduh salinan berkas resmi ${f.filename}...', 'success')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
+                    <button type="button" data-file-name="${esc(f.filename)}" onclick="showToast('Mengunduh salinan berkas resmi ' + (this.dataset.fileName || '') + '...', 'success')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
                       <span class="material-symbols-outlined text-xs">download</span> Unduh
                     </button>
                   </div>
@@ -1984,7 +1988,8 @@
 
       if (repoTbody) {
         if (!docs || docs.length === 0) {
-          const filterDesc = `${selectedActivityYear ? 'Tahun ke-' + selectedActivityYear : ''} ${selectedActivityDomain ? 'Ranah ' + selectedActivityDomain : ''}`.trim();
+          const escFilter = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+          const filterDesc = escFilter(`${selectedActivityYear ? 'Tahun ke-' + selectedActivityYear : ''} ${selectedActivityDomain ? 'Ranah ' + selectedActivityDomain : ''}`.trim());
           repoTbody.innerHTML = allDocs.length > 0 && isRepoFiltered ? `
             <tr>
               <td colspan="9" class="py-14 px-4 text-center">
@@ -2022,7 +2027,9 @@
             </tr>
           `;
         } else {
+          const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
           repoTbody.innerHTML = docs.map(f => {
+          const safeDriveUrl = typeof window.pogiSafeHttpUrl === 'function' ? window.pogiSafeHttpUrl(f.driveUrl) : (String(f.driveUrl || '').startsWith('https://') ? f.driveUrl : '');
           let selectClass = 'bg-amber-50 text-amber-800 border-amber-200';
           if (f.status === 'DONE') {
             selectClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
@@ -2038,7 +2045,7 @@
             </span>
           ` : (CAN_EDIT_DOC_STATUS ? `
             <div class="inline-flex items-center">
-              <select onchange="handleDocStatusChange('${f.id}', this.value)" style="min-height: 0 !important; height: auto !important; padding: 2px 8px !important; font-size: 10px !important; line-height: 1.4 !important; width: auto !important;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
+              <select data-doc-id="${esc(f.id)}" onchange="handleDocStatusChange(this.dataset.docId, this.value)" style="min-height: 0 !important; height: auto !important; padding: 2px 8px !important; font-size: 10px !important; line-height: 1.4 !important; width: auto !important;" class="max-w-[130px] truncate text-[10px] font-extrabold rounded-full border cursor-pointer outline-none transition text-center shadow-2xs ${selectClass}" title="Klik untuk mengubah status siklus hidup dokumen">
                 <option value="NOT_SUBMITTED" ${f.status === 'NOT_SUBMITTED' ? 'selected' : ''}>NOT_SUBMITTED</option>
                 <option value="SUBMITTED" ${f.status === 'SUBMITTED' ? 'selected' : ''}>SUBMITTED</option>
                 <option value="DONE" ${f.status === 'DONE' ? 'selected' : ''}>&#10003; DONE</option>
@@ -2047,7 +2054,7 @@
             </div>
           ` : `
             <span class="inline-flex items-center text-[10px] font-black rounded-full border px-2.5 py-0.5 text-center ${selectClass}" title="Hanya Super Admin & Admin POGI yang dapat mengubah status dokumen">
-              ${f.status}
+              ${esc(f.status)}
             </span>
           `);
 
@@ -2069,9 +2076,9 @@
           }
 
           let driveLink = '';
-          if (f.driveUrl) {
+          if (safeDriveUrl) {
             driveLink = `
-              <a href="${f.driveUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 hover:text-sky-900 border border-sky-200 font-bold text-[11px] transition shadow-2xs group" title="${f.driveUrl}">
+              <a href="${esc(safeDriveUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 hover:text-sky-900 border border-sky-200 font-bold text-[11px] transition shadow-2xs group" title="${esc(safeDriveUrl)}">
                 <span class="material-symbols-outlined text-xs text-sky-600 group-hover:scale-110 transition-transform">cloud</span>
                 <span>Buka Google Drive</span>
                 <span class="material-symbols-outlined text-[10px] text-sky-400">open_in_new</span>
@@ -2092,8 +2099,8 @@
                 <div class="flex items-center gap-2">
                   <span class="material-symbols-outlined text-rose-600 text-lg">picture_as_pdf</span>
                   <div>
-                    <div class="font-bold text-slate-900">${f.filename}</div>
-                    <div class="text-[10px] text-slate-400 font-mono">ID: ${f.id}</div>
+                    <div class="font-bold text-slate-900">${esc(f.filename)}</div>
+                    <div class="text-[10px] text-slate-400 font-mono">ID: ${esc(f.id)}</div>
                   </div>
                 </div>
               </td>
@@ -2102,22 +2109,22 @@
               <td class="py-3 px-3">${driveLink}</td>
               <td class="py-3 px-3 text-slate-500">
                 <div class="flex items-center gap-1 font-mono text-[11px]">
-                  <span>${f.size}</span>
+                  <span>${esc(f.size)}</span>
                 </div>
               </td>
-              <td class="py-3 px-3 text-slate-600 font-mono text-[11px]">${f.uploadedInternal}</td>
+              <td class="py-3 px-3 text-slate-600 font-mono text-[11px]">${esc(f.uploadedInternal)}</td>
               <td class="py-3 px-3 text-center">${statusSelector}</td>
-              <td class="py-3 px-3 text-slate-600 font-mono text-[11px]">${f.uploadedKemenkes}</td>
+              <td class="py-3 px-3 text-slate-600 font-mono text-[11px]">${esc(f.uploadedKemenkes)}</td>
               <td class="py-3 px-3 text-center">
                 <div class="inline-flex items-center gap-1">
-                  <button type="button" onclick="previewDocFile('${window.pogiEscapeHtml(f.filename).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.category).replace(/'/g, "\\'")}', '${window.pogiEscapeHtml(f.driveUrl || '').replace(/'/g, "\\'")}', ${Number(f.skpValue || 0)})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition flex items-center gap-1 cursor-pointer">
+                  <button type="button" data-file-name="${esc(f.filename)}" data-category="${esc(f.category)}" data-drive-url="${esc(safeDriveUrl || '')}" data-skp="${Number(f.skpValue || 0)}" onclick="previewDocFile(this.dataset.fileName, this.dataset.category, this.dataset.driveUrl, Number(this.dataset.skp || 0))" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition flex items-center gap-1 cursor-pointer">
                     <span class="material-symbols-outlined text-xs">visibility</span> Pratinjau
                   </button>
-                  ${f.driveUrl ? `
-                  <a href="${f.driveUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-[11px] transition flex items-center gap-1" title="Buka Google Drive">
+                  ${safeDriveUrl ? `
+                  <a href="${esc(safeDriveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-[11px] transition flex items-center gap-1" title="Buka Google Drive">
                     <span class="material-symbols-outlined text-xs text-sky-600">open_in_new</span> Drive
                   </a>` : ''}
-                  <button type="button" onclick="showToast('Mengunduh salinan berkas resmi ${f.filename}...', 'success')" class="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[11px] transition flex items-center gap-1">
+                  <button type="button" data-file-name="${esc(f.filename)}" onclick="showToast('Mengunduh salinan berkas resmi ' + (this.dataset.fileName || '') + '...', 'success')" class="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[11px] transition flex items-center gap-1">
                     <span class="material-symbols-outlined text-xs">download</span> Unduh
                   </button>
                 </div>
@@ -2151,14 +2158,14 @@
               <div class="flex items-start gap-2.5">
                 <span class="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">warning</span>
                 <div>
-                  <h4 class="font-extrabold text-amber-900 text-sm">${alertTitle}</h4>
+                  <h4 class="font-extrabold text-amber-900 text-sm">${window.pogiEscapeHtml(alertTitle)}</h4>
                   <p class="text-amber-800 text-xs mt-1 leading-relaxed">
-                    ${summaryText} Unggah berkas bukti baru agar seluruh ranah SKP terpenuhi sesuai target ${activeRegName}.
+                    ${window.pogiEscapeHtml(summaryText)} Unggah berkas bukti baru agar seluruh ranah SKP terpenuhi sesuai target ${window.pogiEscapeHtml(activeRegName)}.
                   </p>
                 </div>
               </div>
               ${CAN_UPLOAD_DOC ? `
-              <button type="button" onclick="${firstItem ? `openUploadDoctorDocModal('${firstItem.domain}', '${(firstItem.name || '').replace(/'/g, "\\'")}', '${firstItem.code}')` : `openUploadDoctorDocModal()`}" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shrink-0 transition flex items-center gap-1.5 shadow-xs rbac-write cursor-pointer">
+              <button type="button" data-domain="${window.pogiEscapeHtml(firstItem?.domain || '')}" data-name="${window.pogiEscapeHtml(firstItem?.name || '')}" data-code="${window.pogiEscapeHtml(firstItem?.code || '')}" onclick="this.dataset.domain ? openUploadDoctorDocModal(this.dataset.domain, this.dataset.name, this.dataset.code) : openUploadDoctorDocModal()" class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shrink-0 transition flex items-center gap-1.5 shadow-xs rbac-write cursor-pointer">
                 <span class="material-symbols-outlined text-sm">add_circle</span>
                 <span>Unggah Berkas Susulan</span>
               </button>` : ''}
@@ -2212,22 +2219,23 @@
             </div>
           `;
         } else {
+          const escM = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
           missingMobileList.innerHTML = detectorItems.map(m => `
             <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
-                  <span class="font-mono font-bold text-slate-500 text-[10px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 inline-block">${m.code}</span>
-                  <h4 class="font-bold text-slate-900 text-xs mt-1 leading-snug break-words">${m.name}</h4>
+                  <span class="font-mono font-bold text-slate-500 text-[10px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 inline-block">${escM(m.code)}</span>
+                  <h4 class="font-bold text-slate-900 text-xs mt-1 leading-snug break-words">${escM(m.name)}</h4>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${m.statusBadgeClass}">${m.status}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${escM(m.statusBadgeClass)}">${escM(m.status)}</span>
               </div>
               <div class="p-2.5 rounded-xl bg-amber-50/50 border border-amber-100 text-xs text-slate-600 leading-relaxed">
-                <span class="text-amber-800 font-bold">Kendala:</span> ${m.reason}
+                <span class="text-amber-800 font-bold">Kendala:</span> ${escM(m.reason)}
               </div>
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${m.domain}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${escM(m.domain)}</span>
                 ${CAN_UPLOAD_DOC ? `
-                <button type="button" onclick="openUploadDoctorDocModal('${m.domain}', '${(m.name || '').replace(/'/g, "\\'")}', '${m.code}')" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
+                <button type="button" data-domain="${escM(m.domain)}" data-name="${escM(m.name || '')}" data-code="${escM(m.code)}" onclick="openUploadDoctorDocModal(this.dataset.domain, this.dataset.name, this.dataset.code)" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs rbac-write cursor-pointer">
                   <span class="material-symbols-outlined text-xs">upload</span>
                   <span>Unggah Berkas</span>
                 </button>` : ''}
@@ -2260,16 +2268,17 @@
             </tr>
           `;
         } else {
+          const escM = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
           missingTbody.innerHTML = detectorItems.map(m => `
             <tr class="hover:bg-slate-50 transition">
-              <td class="py-3 px-3 font-mono font-bold text-slate-700 text-[11px]">${m.code}</td>
-              <td class="py-3 px-3 font-bold text-slate-900">${m.name}</td>
-              <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${m.domain}</span></td>
-              <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${m.statusBadgeClass}">${m.status}</span></td>
-              <td class="py-3 px-3 text-slate-600 max-w-xs truncate" title="${(m.reason || '').replace(/"/g, '&quot;')}">${m.reason}</td>
+              <td class="py-3 px-3 font-mono font-bold text-slate-700 text-[11px]">${escM(m.code)}</td>
+              <td class="py-3 px-3 font-bold text-slate-900">${escM(m.name)}</td>
+              <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${escM(m.domain)}</span></td>
+              <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${escM(m.statusBadgeClass)}">${escM(m.status)}</span></td>
+              <td class="py-3 px-3 text-slate-600 max-w-xs truncate" title="${escM(m.reason || '')}">${escM(m.reason)}</td>
               <td class="py-3 px-3 text-center">
                 ${CAN_UPLOAD_DOC ? `
-                <button type="button" onclick="openUploadDoctorDocModal('${m.domain}', '${(m.name || '').replace(/'/g, "\\'")}', '${m.code}')" class="px-2.5 py-1 rounded bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-[11px] transition inline-flex items-center gap-1 shadow-2xs rbac-write cursor-pointer" title="Unggah berkas untuk melengkapi ${m.code}">
+                <button type="button" data-domain="${escM(m.domain)}" data-name="${escM(m.name || '')}" data-code="${escM(m.code)}" onclick="openUploadDoctorDocModal(this.dataset.domain, this.dataset.name, this.dataset.code)" class="px-2.5 py-1 rounded bg-[#16b3ac] hover:bg-[#129993] text-white font-bold text-[11px] transition inline-flex items-center gap-1 shadow-2xs rbac-write cursor-pointer" title="Unggah berkas untuk melengkapi ${escM(m.code)}">
                   <span class="material-symbols-outlined text-xs">upload</span> Unggah Berkas
                 </button>` : '<span class="text-[11px] text-slate-400">Hanya Lihat</span>'}
               </td>
@@ -3490,10 +3499,10 @@
     function showMissingDocsAlert() {
       const missingCount = LIVE_SERVER_MISSING_DOCS?.missingCount || 1;
       showToast(`Dokumen bukti wajib belum lengkap (terdeteksi ${missingCount} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.`, 'warning');
-      const repTab = document.getElementById('tab-doc-repository');
-      if (repTab) {
-        switchDocTab('repository');
-        document.getElementById('doctorMissingDocsBanner')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const detTab = document.getElementById('tab-btn-detector');
+      if (detTab) {
+        switchDetailTab('detector');
+        document.getElementById('missingDetectorAlertBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
 
@@ -3537,10 +3546,12 @@
           activeDoctor.q4Credits = data.data.totalCredits;
         }
 
-        // Tandai LIVE_SERVER_ENTRIES ke status DONE
+        // Tandai LIVE_SERVER_ENTRIES ke status DONE sambil catat ranah yang disahkan
+        const verifiedDomainsSet = new Set();
         if (typeof LIVE_SERVER_ENTRIES !== 'undefined') {
           LIVE_SERVER_ENTRIES.forEach(e => {
-            if (e.status === 'PENDING' || e.status === 'NOT_SUBMITTED') {
+            if (e.status === 'PENDING' || e.status === 'SUBMITTED' || (e.status === 'NOT_SUBMITTED' && e.has_document)) {
+              if (e.domain || e.category) verifiedDomainsSet.add(e.domain || e.category);
               e.status = 'DONE';
               e.statusLabel = '✓ Terverifikasi Kemenkes';
               e.statusClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -3581,18 +3592,19 @@
         }
 
         // Buka Modal Dialog Rincian Sukses Verifikasi
-        showVerificationSuccessModal(activeDoctor, addedCredit, prevPemb, newPemb, prevStatus);
+        const verifiedDomainsLabel = verifiedDomainsSet.size > 0 ? Array.from(verifiedDomainsSet).join(', ') : 'Terverifikasi';
+        showVerificationSuccessModal(activeDoctor, addedCredit, prevPemb, newPemb, prevStatus, verifiedDomainsLabel);
       })
       .catch(err => {
         showToast('Gagal menyimpan verifikasi kredit SKP ke server. Silakan coba kembali.', 'error');
       });
     }
 
-    function showVerificationSuccessModal(doc, addedCredit, prevPemb, newPemb, prevStatus) {
+    function showVerificationSuccessModal(doc, addedCredit, prevPemb, newPemb, prevStatus, domainLabel) {
       const modal = document.getElementById('doctorVerificationSuccessModal');
       if (!modal) return;
       document.getElementById('modalVerifDocName').innerText = doc.name;
-      document.getElementById('modalVerifAddedCredit').innerText = `+${addedCredit.toFixed(1)} SKP (Pembelajaran)`;
+      document.getElementById('modalVerifAddedCredit').innerText = `+${addedCredit.toFixed(1)} SKP (${domainLabel || 'Terverifikasi'})`;
       const targetPembSetting = Number((window.LIVE_SERVER_REGULATION_SETTINGS && window.LIVE_SERVER_REGULATION_SETTINGS.target_pembelajaran_credits) || 32);
       document.getElementById('modalVerifPembProg').innerText = `${Number(prevPemb).toFixed(1)} ➔ ${Number(newPemb).toFixed(1)} SKP / ${targetPembSetting} SKP`;
 
@@ -3724,8 +3736,8 @@
         if (metaDiv && LIVE_DOCTOR_KEMENKES_CONSENT) {
           const verifierName = LIVE_DOCTOR_KEMENKES_CONSENT.admin_verified_by_name || 'Admin POGI';
           const verifNotes = LIVE_DOCTOR_KEMENKES_CONSENT.admin_verification_notes || '';
-          metaDiv.innerHTML = `Diperiksa oleh: <strong class="text-slate-800">${verifierName}</strong>` +
-            (verifNotes ? ` <span class="ml-1 text-slate-700">&bull; Catatan: <em>${verifNotes.replace(/</g, '&lt;')}</em></span>` : '');
+          metaDiv.innerHTML = `Diperiksa oleh: <strong class="text-slate-800">${window.pogiEscapeHtml(verifierName)}</strong>` +
+            (verifNotes ? ` <span class="ml-1 text-slate-700">&bull; Catatan: <em>${window.pogiEscapeHtml(verifNotes)}</em></span>` : '');
           metaDiv.classList.remove('hidden');
         }
 
@@ -3846,11 +3858,6 @@
       });
     }
   </script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script>
-    if (!window.jspdf) {
-      document.write('<script src="/js/vendor/jspdf.umd.min.js"><\/script>');
-    }
-  </script>
-  <script src="{{ asset('js/kemenkes_consent_pdf.js') }}"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var s=document.createElement('script');s.src='{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.umd.min.js') }}';document.head.appendChild(s);"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/kemenkes_consent_pdf.js') }}"></script>
 @endsection

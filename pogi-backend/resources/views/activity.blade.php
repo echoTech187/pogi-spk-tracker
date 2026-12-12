@@ -266,7 +266,7 @@
     </x-slot:footer>
   </x-drawer-bottom>
 
-  <script src="/js/pdf_exporter.js"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/pdf_exporter.js') }}"></script>
   <script>
     // Delegated Shared Pagination Component
     function renderMedCredPaginationControls(opts) {
@@ -576,7 +576,7 @@
             const initial = esc((a.actor || 'S').charAt(0).toUpperCase());
 
             return `
-              <tr role="button" tabindex="0" class="hover:bg-slate-50/80 transition-colors group cursor-pointer" onclick="openAuditDetailModal('${esc(a.id)}')">
+              <tr role="button" tabindex="0" class="hover:bg-slate-50/80 transition-colors group cursor-pointer" onclick="openAuditDetailModal('${esc(a.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAuditDetailModal('${esc(a.id)}');}">
                 <td class="py-3.5 px-5">
                   <div class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-50 to-emerald-100 border border-emerald-200/80 text-[#16b3ac] font-black text-xs flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
@@ -636,7 +636,7 @@
             const initial = esc((a.actor || 'S').charAt(0).toUpperCase());
 
             return `
-              <div role="button" tabindex="0" class="bg-white rounded-2xl border border-slate-200/90 p-4 space-y-2.5 shadow-2xs hover:border-[#16b3ac]/50 transition cursor-pointer" onclick="openAuditDetailModal('${esc(a.id)}')">
+              <div role="button" tabindex="0" class="bg-white rounded-2xl border border-slate-200/90 p-4 space-y-2.5 shadow-2xs hover:border-[#16b3ac]/50 transition cursor-pointer" onclick="openAuditDetailModal('${esc(a.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAuditDetailModal('${esc(a.id)}');}">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-50 to-emerald-100 border border-emerald-200/80 text-[#16b3ac] font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
@@ -846,17 +846,18 @@
         { label: 'Rincian Jejak Audit', thStyle: 'width: 320px;' }
       ];
 
+      const escPdf = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
       const rows = list.map((a, idx) => {
         const catMeta = getActivityCategoryMeta(resolveActivityCategory(a));
 
         return [
           idx + 1,
-          `<span style="color:#475569; font-size:7pt; font-family:monospace;">${a.timestamp || a.time_text || '-'}</span>`,
-          `<strong>${a.actor || a.user_name || 'System'}</strong>`,
-          `<span style="font-size:7pt; color:#64748b; font-family:monospace;">${a.role || a.user_role || 'USER'}</span>`,
-          `<strong>${a.action || a.action_name || '-'}</strong>`,
-          `<span class="badge ${catMeta.pdfClass}">${catMeta.label}</span>`,
-          `<span style="font-size:7.5pt; color:#334155;">${(a.details || a.details_text || '-').replace(/"/g, '&quot;')}</span>`
+          `<span style="color:#475569; font-size:7pt; font-family:monospace;">${escPdf(a.timestamp || a.time_text || '-')}</span>`,
+          `<strong>${escPdf(a.actor || a.user_name || 'System')}</strong>`,
+          `<span style="font-size:7pt; color:#64748b; font-family:monospace;">${escPdf(a.role || a.user_role || 'USER')}</span>`,
+          `<strong>${escPdf(a.action || a.action_name || '-')}</strong>`,
+          `<span class="badge ${escPdf(catMeta.pdfClass)}">${escPdf(catMeta.label)}</span>`,
+          `<span style="font-size:7.5pt; color:#334155;">${escPdf(a.details || a.details_text || '-')}</span>`
         ];
       });
 

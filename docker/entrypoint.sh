@@ -74,4 +74,8 @@ if [ "${APP_ENV:-production}" = "production" ] && [ "${APP_CACHE_ON_BOOT:-true}"
     php artisan view:cache --no-interaction
 fi
 
+if [ "$(id -u)" -eq 0 ]; then
+    chown -R www-data:www-data storage bootstrap/cache
+fi
+
 exec "$@"
