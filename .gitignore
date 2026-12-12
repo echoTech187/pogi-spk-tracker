@@ -18,3 +18,5 @@ pogi-backend/.vscode
 pogi-backend/docs
 .agents/skills/verify-pogi/.proof.json
 .env.docker
+ARCHITECTURE.pdf
+README.pdf
