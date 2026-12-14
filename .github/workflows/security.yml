@@ -19,7 +19,7 @@ jobs:
           php-version: "8.2"
       - name: Audit production dependencies
         working-directory: pogi-backend
-        run: composer audit --no-dev --no-interaction
+        run: composer audit --locked --no-dev --no-interaction
 
   larastan:
     name: Larastan / PHPStan Analysis
@@ -36,6 +36,9 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Run Larastan
         working-directory: pogi-backend
+        env:
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          ENCRYPTION_MASTER_KEY: base64:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=
         run: php -d memory_limit=512M vendor/bin/phpstan analyse --no-progress
 
   semgrep:

@@ -43,6 +43,12 @@ if (in_array('users', $existingTables, true) && in_array('doctors', $existingTab
     exit(0);
 }
 
+try {
+    $pdo->exec("ALTER DATABASE `{$quotedDb}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+} catch (Throwable $e) {
+    // Ignore if user lacks ALTER privilege on pre-provisioned managed DB.
+}
+
 fwrite(STDOUT, "[docker-bootstrap] Initializing base schema in `{$database}`...\n");
 
 $tables = [
@@ -402,6 +408,10 @@ $tables = [
 foreach ($tables as $ddl) {
     $pdo->exec($ddl);
 }
+
+$pdo->exec("INSERT INTO skp_regulation_settings (id, regulation_name, target_total_credits, pct_pelayanan, target_pelayanan_credits, pct_pembelajaran, target_pembelajaran_credits, pct_pengabdian, target_pengabdian_credits, description, updated_by)
+    VALUES (1, 'KMK No. HK.01.07/MENKES/1111/2026', 160.00, 60.00, 96.00, 20.00, 32.00, 2.00, 3.20, 'Standar resmi Kemenkes RI KMK No. HK.01.07/MENKES/1111/2026', 'SYSTEM')
+    ON DUPLICATE KEY UPDATE id=id");
 
 foreach ([
     '0001_01_01_000000_create_users_table',
