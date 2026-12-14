@@ -788,7 +788,7 @@
         'POGI-17': [-3.7928, 102.2608],   // Bengkulu
         'POGI-18': [-5.4292, 105.2610],   // Lampung (Bandar Lampung)
         'POGI-19': [-2.1316, 106.1169],   // Bangka Belitung (Pangkalpinang)
-        'POGI-36': [-6.1200, 106.1503],   // Banten (Serang)
+        'POGI-36': [-6.1994, 106.6317],   // Banten (Tangerang)
         'POGI-31': [-6.2088, 106.8456],   // Jakarta
         'POGI-32': [-6.9175, 107.6191],   // Jawa Barat (Bandung)
         'POGI-BMS': [-7.4243, 109.2302],  // Banyumas (Purwokerto)
@@ -803,7 +803,7 @@
         'POGI-61': [-0.0263, 109.3425],   // Kalimantan Barat (Pontianak)
         'POGI-62': [-2.2161, 113.9135],   // Kalimantan Tengah (Palangka Raya)
         'POGI-63': [-3.3194, 114.5908],   // Kalimantan Selatan (Banjarmasin)
-        'POGI-64': [-0.5022, 117.1536],   // Kalimantan Timur (Samarinda)
+        'POGI-64': [-1.2379, 116.8529],   // Kalimantan Timur (Balikpapan)
         'POGI-65': [3.3000, 117.6333],    // Kalimantan Utara (Tarakan)
         'POGI-71': [1.4748, 124.8421],    // Sulawesi Utara (Manado)
         'POGI-75': [0.5435, 123.0568],    // Gorontalo
@@ -812,7 +812,7 @@
         'POGI-74': [-3.9985, 122.5129],   // Sulawesi Tenggara (Kendari)
         'POGI-81': [-3.6954, 128.1814],   // Maluku (Ambon)
         'POGI-82': [0.7893, 127.3658],    // Maluku Utara (Ternate)
-        'POGI-91': [-0.8615, 134.0620],   // Papua Barat (Manokwari)
+        'POGI-91': [-0.8833, 131.2667],   // Papua Barat (Sorong)
         'POGI-92': [-2.5916, 140.6690]    // Papua (Jayapura)
       };
 
@@ -827,7 +827,7 @@
         'bengkulu': [-3.7928, 102.2608],
         'lampung': [-5.4292, 105.2610],
         'bangka belitung': [-2.1316, 106.1169],
-        'banten': [-6.1200, 106.1503],
+        'banten': [-6.1994, 106.6317],
         'jakarta': [-6.2088, 106.8456],
         'jawa barat': [-6.9175, 107.6191],
         'banyumas': [-7.4243, 109.2302],
@@ -842,7 +842,7 @@
         'kalimantan barat': [-0.0263, 109.3425],
         'kalimantan tengah': [-2.2161, 113.9135],
         'kalimantan selatan': [-3.3194, 114.5908],
-        'kalimantan timur': [-0.5022, 117.1536],
+        'kalimantan timur': [-1.2379, 116.8529],
         'kalimantan utara': [3.3000, 117.6333],
         'sulawesi utara': [1.4748, 124.8421],
         'gorontalo': [0.5435, 123.0568],
@@ -851,7 +851,7 @@
         'sulawesi tenggara': [-3.9985, 122.5129],
         'maluku': [-3.6954, 128.1814],
         'maluku utara': [0.7893, 127.3658],
-        'papua barat': [-0.8615, 134.0620],
+        'papua barat': [-0.8833, 131.2667],
         'papua': [-2.5916, 140.6690]
       };
 
