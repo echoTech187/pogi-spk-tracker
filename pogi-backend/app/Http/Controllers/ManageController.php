@@ -53,6 +53,7 @@ class ManageController extends Controller
         $data['canSaveSettings'] = \App\Support\Rbac::can('btn.manage.settings_save', $user);
         $data['canMutateMasterData'] = $data['canCreateMaster'] || $data['canImportMaster'] || $data['canEditMaster'] || $data['canDeleteMaster'];
         $data['rbacRoles'] = app(\App\Application\Services\RbacService::class)->getMatrix()['roles'] ?? [];
+        $data['branches'] = DB::table('pogi_branches')->orderBy('branch_name')->get(['id', 'branch_name']);
         $counts = $data['masterCounts'] ?? [];
         $cap = (int) ($data['ssrCap'] ?? 500);
         $data['manageServerPagination'] = [
@@ -1025,7 +1026,10 @@ class ManageController extends Controller
                 });
             }
             if ($provinceFilter !== '' && strtoupper($provinceFilter) !== 'ALL') {
-                $query->where('provinces.name', $provinceFilter);
+                $query->where(function ($sub) use ($provinceFilter) {
+                    $sub->where('pogi_branches.branch_name', $provinceFilter)
+                        ->orWhere('provinces.name', $provinceFilter);
+                });
             }
             if ($status === 'ACTIVE') {
                 $query->whereRaw('COALESCE(doc_user.is_active, 1) = 1');
@@ -1065,7 +1069,10 @@ class ManageController extends Controller
                 $query->where(fn ($sub) => $sub->where('institutions.name', 'like', "%{$escapedQ}%")->orWhere('institutions.city', 'like', "%{$escapedQ}%")->orWhere('institutions.code', 'like', "%{$escapedQ}%"));
             }
             if ($provinceFilter !== '' && strtoupper($provinceFilter) !== 'ALL') {
-                $query->where('provinces.name', $provinceFilter);
+                $query->where(function ($sub) use ($provinceFilter) {
+                    $sub->where('pogi_branches.branch_name', $provinceFilter)
+                        ->orWhere('provinces.name', $provinceFilter);
+                });
             }
             if ($typeFilter !== '' && strtoupper($typeFilter) !== 'ALL') {
                 $query->where('institutions.institution_type', $typeFilter);

@@ -156,7 +156,10 @@ class DoctorController extends Controller
         }
         if ($request->filled('province') && strtoupper((string) $request->query('province')) !== 'ALL') {
             $prov = $this->escapeLike(trim((string) $request->query('province')));
-            $query->where('provinces.name', 'like', "%{$prov}%");
+            $query->where(function ($sub) use ($prov) {
+                $sub->where('provinces.name', 'like', "%{$prov}%")
+                    ->orWhere('pogi_branches.branch_name', 'like', "%{$prov}%");
+            });
         }
         if ($request->filled('institution') && strtoupper((string) $request->query('institution')) !== 'ALL') {
             $inst = $this->escapeLike(trim((string) $request->query('institution')));

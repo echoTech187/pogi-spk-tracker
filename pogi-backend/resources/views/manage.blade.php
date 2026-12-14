@@ -71,47 +71,12 @@
           </div>
 
           <div>
-            <label for="manageDoctorProvFilter" class="block font-bold text-slate-700 mb-1 text-xs">Provinsi / Wilayah Cabang</label>
+            <label for="manageDoctorProvFilter" class="block font-bold text-slate-700 mb-1 text-xs">Cabang POGI</label>
             <select id="manageDoctorProvFilter" onchange="filterManageDoctorTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
-              <option value="ALL">Semua Cabang (35 Cabang)</option>
-            <option value="Aceh">Aceh</option>
-            <option value="Bali">Bali</option>
-            <option value="Banten">Banten</option>
-            <option value="Bengkulu">Bengkulu</option>
-            <option value="DI Yogyakarta">DI Yogyakarta</option>
-            <option value="DKI Jakarta">DKI Jakarta</option>
-            <option value="Gorontalo">Gorontalo</option>
-            <option value="Jambi">Jambi</option>
-            <option value="Jawa Barat">Jawa Barat</option>
-            <option value="Jawa Tengah">Jawa Tengah</option>
-            <option value="Jawa Timur">Jawa Timur</option>
-            <option value="Kalimantan Barat">Kalimantan Barat</option>
-            <option value="Kalimantan Selatan">Kalimantan Selatan</option>
-            <option value="Kalimantan Tengah">Kalimantan Tengah</option>
-            <option value="Kalimantan Timur">Kalimantan Timur</option>
-            <option value="Kalimantan Utara">Kalimantan Utara</option>
-            <option value="Kepulauan Bangka Belitung">Kepulauan Bangka Belitung</option>
-            <option value="Kepulauan Riau">Kepulauan Riau</option>
-            <option value="Lampung">Lampung</option>
-            <option value="Maluku">Maluku</option>
-            <option value="Maluku Utara">Maluku Utara</option>
-            <option value="Nusa Tenggara Barat">Nusa Tenggara Barat</option>
-            <option value="Nusa Tenggara Timur">Nusa Tenggara Timur</option>
-            <option value="Papua">Papua</option>
-            <option value="Papua Barat">Papua Barat</option>
-            <option value="Papua Barat Daya">Papua Barat Daya</option>
-            <option value="Papua Pegunungan">Papua Pegunungan</option>
-            <option value="Papua Selatan">Papua Selatan</option>
-            <option value="Papua Tengah">Papua Tengah</option>
-            <option value="Riau">Riau</option>
-            <option value="Sulawesi Barat">Sulawesi Barat</option>
-            <option value="Sulawesi Selatan">Sulawesi Selatan</option>
-            <option value="Sulawesi Tengah">Sulawesi Tengah</option>
-            <option value="Sulawesi Tenggara">Sulawesi Tenggara</option>
-            <option value="Sulawesi Utara">Sulawesi Utara</option>
-            <option value="Sumatera Barat">Sumatera Barat</option>
-            <option value="Sumatera Selatan">Sumatera Selatan</option>
-            <option value="Sumatera Utara">Sumatera Utara</option>
+              <option value="ALL">Semua Cabang</option>
+              @foreach($branches ?? [] as $b)
+                <option value="{{ $b->branch_name }}">{{ $b->branch_name }}</option>
+              @endforeach
             </select>
           </div>
 
@@ -199,47 +164,12 @@
           </div>
 
           <div>
-            <label for="manageInstProvFilter" class="block font-bold text-slate-700 mb-1 text-xs">Cabang / Wilayah</label>
+            <label for="manageInstProvFilter" class="block font-bold text-slate-700 mb-1 text-xs">Cabang POGI</label>
             <select id="manageInstProvFilter" onchange="filterManageInstTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Cabang</option>
-            <option value="Aceh">Aceh</option>
-            <option value="Bali">Bali</option>
-            <option value="Banten">Banten</option>
-            <option value="Bengkulu">Bengkulu</option>
-            <option value="DI Yogyakarta">DI Yogyakarta</option>
-            <option value="DKI Jakarta">DKI Jakarta</option>
-            <option value="Gorontalo">Gorontalo</option>
-            <option value="Jambi">Jambi</option>
-            <option value="Jawa Barat">Jawa Barat</option>
-            <option value="Jawa Tengah">Jawa Tengah</option>
-            <option value="Jawa Timur">Jawa Timur</option>
-            <option value="Kalimantan Barat">Kalimantan Barat</option>
-            <option value="Kalimantan Selatan">Kalimantan Selatan</option>
-            <option value="Kalimantan Tengah">Kalimantan Tengah</option>
-            <option value="Kalimantan Timur">Kalimantan Timur</option>
-            <option value="Kalimantan Utara">Kalimantan Utara</option>
-            <option value="Kepulauan Bangka Belitung">Kepulauan Bangka Belitung</option>
-            <option value="Kepulauan Riau">Kepulauan Riau</option>
-            <option value="Lampung">Lampung</option>
-            <option value="Maluku">Maluku</option>
-            <option value="Maluku Utara">Maluku Utara</option>
-            <option value="Nusa Tenggara Barat">Nusa Tenggara Barat</option>
-            <option value="Nusa Tenggara Timur">Nusa Tenggara Timur</option>
-            <option value="Papua">Papua</option>
-            <option value="Papua Barat">Papua Barat</option>
-            <option value="Papua Barat Daya">Papua Barat Daya</option>
-            <option value="Papua Pegunungan">Papua Pegunungan</option>
-            <option value="Papua Selatan">Papua Selatan</option>
-            <option value="Papua Tengah">Papua Tengah</option>
-            <option value="Riau">Riau</option>
-            <option value="Sulawesi Barat">Sulawesi Barat</option>
-            <option value="Sulawesi Selatan">Sulawesi Selatan</option>
-            <option value="Sulawesi Tengah">Sulawesi Tengah</option>
-            <option value="Sulawesi Tenggara">Sulawesi Tenggara</option>
-            <option value="Sulawesi Utara">Sulawesi Utara</option>
-            <option value="Sumatera Barat">Sumatera Barat</option>
-            <option value="Sumatera Selatan">Sumatera Selatan</option>
-            <option value="Sumatera Utara">Sumatera Utara</option>
+              @foreach($branches ?? [] as $b)
+                <option value="{{ $b->branch_name }}">{{ $b->branch_name }}</option>
+              @endforeach
             </select>
           </div>
 
@@ -2382,7 +2312,7 @@
       const all = getDefaultListForTab('doctor');
       const filtered = all.filter(d => {
         const matchQ = (d.name || '').toLowerCase().includes(q) || (d.nik && d.nik.includes(q)) || (d.pogiId && d.pogiId.toLowerCase().includes(q)) || (d.strNumber && d.strNumber.includes(q));
-        const matchProv = prov === 'ALL' || d.province === prov;
+        const matchProv = prov === 'ALL' || d.branch === prov || d.branch_name === prov || d.province === prov;
         const isDocActive = (d.is_active === true || d.status === 'Active' || d.status === 'ACTIVE' || d.status === 'Aktif' || d.raw_status === 'ACTIVE');
         let matchStat = true;
         if (stat === 'ACTIVE') {
@@ -2569,7 +2499,7 @@
       const all = getDefaultListForTab('institution');
       const filtered = all.filter(i => {
         const matchQ = (i.name || '').toLowerCase().includes(q) || (i.address || '').toLowerCase().includes(q) || (i.code || '').toLowerCase().includes(q);
-        const matchProv = prov === 'ALL' || i.province === prov;
+        const matchProv = prov === 'ALL' || i.branch_name === prov || i.branch === prov || i.province === prov;
         const iType = (i.institution_type || i.type || '').trim().toLowerCase();
         const matchType = type === 'ALL' || iType === type.trim().toLowerCase();
         return matchQ && matchProv && matchType;
