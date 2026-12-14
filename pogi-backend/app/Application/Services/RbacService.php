@@ -51,10 +51,8 @@ class RbacService
     public function clearCache(): void
     {
         $this->memoizedMatrix = null;
-        $this->bootstrappedInRequest = false;
         try {
             Cache::forget(self::CACHE_KEY);
-            Cache::forget('pogi_rbac_bootstrapped_v1');
         } catch (\Throwable $e) {
             // non-fatal
         }
@@ -85,64 +83,70 @@ class RbacService
             // ignore cache error
         }
 
-        try {
-            if (!Schema::hasTable('rbac_roles')) {
-                Schema::create('rbac_roles', function (\Illuminate\Database\Schema\Blueprint $table) {
-                    $table->uuid('id')->primary();
-                    $table->string('code', 64)->unique();
-                    $table->string('name', 120);
-                    $table->text('description')->nullable();
-                    $table->string('color', 32)->default('teal');
-                    $table->string('scope_type', 16)->default('NATIONAL');
-                    $table->boolean('is_system')->default(true);
-                    $table->boolean('is_locked_full')->default(false);
-                    $table->boolean('is_active')->default(true);
-                    $table->integer('sort_order')->default(0);
-                    $table->timestamps();
-                });
-            }
-
-            if (!Schema::hasTable('rbac_permissions')) {
-                Schema::create('rbac_permissions', function (\Illuminate\Database\Schema\Blueprint $table) {
-                    $table->uuid('id')->primary();
-                    $table->string('key', 120)->unique();
-                    $table->string('module', 80)->index();
-                    $table->string('type', 32)->default('BUTTON')->index();
-                    $table->string('label', 160);
-                    $table->text('description')->nullable();
-                    $table->json('ui_selectors')->nullable();
-                    $table->string('route_pattern', 160)->nullable();
-                    $table->boolean('is_system')->default(true);
-                    $table->integer('sort_order')->default(0);
-                    $table->timestamps();
-                });
-            }
-
-            if (!Schema::hasTable('rbac_role_permissions')) {
-                Schema::create('rbac_role_permissions', function (\Illuminate\Database\Schema\Blueprint $table) {
-                    $table->uuid('id')->primary();
-                    $table->string('role_code', 64)->index();
-                    $table->uuid('permission_id');
-                    $table->boolean('allowed')->default(false);
-                    $table->string('updated_by', 64)->nullable();
-                    $table->timestamps();
-
-                    $table->unique(['role_code', 'permission_id'], 'rbac_role_perm_unique');
-                    $table->foreign('permission_id')
-                        ->references('id')
-                        ->on('rbac_permissions')
-                        ->onDelete('cascade');
-                });
-            }
-        } catch (\Throwable $e) {
-            return false;
-        }
-
         $now = now();
         $defaultRoles = RbacCatalog::defaultRoles();
         $defaultPermissions = RbacCatalog::defaultPermissions();
 
-        $existingRoles = DB::table('rbac_roles')->pluck('code')->all();
+        try {
+            $existingRoles = DB::table('rbac_roles')->pluck('code')->all();
+            $existingPermMap = DB::table('rbac_permissions')->pluck('id', 'key')->all();
+        } catch (\Throwable $e) {
+            try {
+                if (!Schema::hasTable('rbac_roles')) {
+                    Schema::create('rbac_roles', function (\Illuminate\Database\Schema\Blueprint $table) {
+                        $table->uuid('id')->primary();
+                        $table->string('code', 64)->unique();
+                        $table->string('name', 120);
+                        $table->text('description')->nullable();
+                        $table->string('color', 32)->default('teal');
+                        $table->string('scope_type', 16)->default('NATIONAL');
+                        $table->boolean('is_system')->default(true);
+                        $table->boolean('is_locked_full')->default(false);
+                        $table->boolean('is_active')->default(true);
+                        $table->integer('sort_order')->default(0);
+                        $table->timestamps();
+                    });
+                }
+
+                if (!Schema::hasTable('rbac_permissions')) {
+                    Schema::create('rbac_permissions', function (\Illuminate\Database\Schema\Blueprint $table) {
+                        $table->uuid('id')->primary();
+                        $table->string('key', 120)->unique();
+                        $table->string('module', 80)->index();
+                        $table->string('type', 32)->default('BUTTON')->index();
+                        $table->string('label', 160);
+                        $table->text('description')->nullable();
+                        $table->json('ui_selectors')->nullable();
+                        $table->string('route_pattern', 160)->nullable();
+                        $table->boolean('is_system')->default(true);
+                        $table->integer('sort_order')->default(0);
+                        $table->timestamps();
+                    });
+                }
+
+                if (!Schema::hasTable('rbac_role_permissions')) {
+                    Schema::create('rbac_role_permissions', function (\Illuminate\Database\Schema\Blueprint $table) {
+                        $table->uuid('id')->primary();
+                        $table->string('role_code', 64)->index();
+                        $table->uuid('permission_id');
+                        $table->boolean('allowed')->default(false);
+                        $table->string('updated_by', 64)->nullable();
+                        $table->timestamps();
+
+                        $table->unique(['role_code', 'permission_id'], 'rbac_role_perm_unique');
+                        $table->foreign('permission_id')
+                            ->references('id')
+                            ->on('rbac_permissions')
+                            ->onDelete('cascade');
+                    });
+                }
+
+                $existingRoles = DB::table('rbac_roles')->pluck('code')->all();
+                $existingPermMap = DB::table('rbac_permissions')->pluck('id', 'key')->all();
+            } catch (\Throwable $inner) {
+                return false;
+            }
+        }
         $missingRoles = array_filter($defaultRoles, fn($r) => !in_array($r['code'], $existingRoles, true));
         $hasScopeColumn = Schema::hasColumn('rbac_roles', 'scope_type');
 
@@ -166,9 +170,9 @@ class RbacService
             DB::table('rbac_roles')->insertOrIgnore($roleRow);
         }
 
-        $existingPermMap = DB::table('rbac_permissions')->pluck('id', 'key')->all();
-        $allRoleCodes = DB::table('rbac_roles')->pluck('code')->all();
-        $roleLockedMap = DB::table('rbac_roles')->pluck('is_locked_full', 'code')->all();
+        $roleRecords = DB::table('rbac_roles')->select('code', 'is_locked_full')->get();
+        $allRoleCodes = $roleRecords->pluck('code')->all();
+        $roleLockedMap = $roleRecords->pluck('is_locked_full', 'code')->all();
 
         $insertedNewPermission = false;
 
