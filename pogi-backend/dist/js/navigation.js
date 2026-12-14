@@ -1960,6 +1960,130 @@ window.pogiOpenFullscreenDocPreview = function pogiOpenFullscreenDocPreview(opts
   modal.classList.remove('hidden');
 };
 
+// =========================================================
+// GLOBAL SUBMIT & MUTATION LOADING OVERLAY (All Pages)
+// =========================================================
+(function initPogiGlobalLoadingOverlay() {
+  if (window.__pogiGlobalLoadingInitialized) return;
+  window.__pogiGlobalLoadingInitialized = true;
+
+  let pendingFetchCount = 0;
+  let pendingFormSubmit = false;
+
+  function ensureGlobalLoadingOverlay() {
+    let overlay = document.getElementById('pogiGlobalLoadingOverlay');
+    if (overlay) return overlay;
+    if (!document.body) return null;
+
+    overlay = document.createElement('div');
+    overlay.id = 'pogiGlobalLoadingOverlay';
+    overlay.className = 'fixed inset-0 z-[10040] bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4';
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-live', 'polite');
+    overlay.setAttribute('aria-busy', 'false');
+    overlay.innerHTML = `
+      <div class="bg-white/95 border border-slate-200/90 rounded-3xl max-w-sm w-full p-6 shadow-2xl flex flex-col items-center text-center gap-3.5">
+        <div class="relative w-14 h-14 flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full border-4 border-teal-100"></div>
+          <div class="w-14 h-14 rounded-full border-4 border-[#16b3ac] border-t-transparent motion-safe:animate-spin"></div>
+          <span class="material-symbols-outlined text-[#0f8b85] text-xl absolute" aria-hidden="true">sync</span>
+        </div>
+        <div class="space-y-1">
+          <h3 id="pogiGlobalLoadingTitle" class="font-black text-slate-900 text-sm">Memproses Permintaan...</h3>
+          <p id="pogiGlobalLoadingSubtitle" class="text-[11px] text-slate-500 leading-relaxed">Menyimpan perubahan dan menyinkronkan data. Mohon tunggu sebentar...</p>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full w-2/3 bg-gradient-to-r from-[#16b3ac] to-emerald-400 rounded-full motion-safe:animate-pulse"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    return overlay;
+  }
+
+  function isRbacOverlayVisible() {
+    const rbacOverlay = document.getElementById('rbacLoadingOverlay');
+    return Boolean(rbacOverlay && !rbacOverlay.classList.contains('hidden'));
+  }
+
+  window.pogiGlobalLoading = function (
+    active,
+    title = 'Memproses Permintaan...',
+    subtitle = 'Menyimpan perubahan dan menyinkronkan data. Mohon tunggu sebentar...'
+  ) {
+    const overlay = ensureGlobalLoadingOverlay();
+    if (!overlay) return;
+
+    const show = Boolean(active) && !isRbacOverlayVisible();
+    const titleEl = document.getElementById('pogiGlobalLoadingTitle');
+    const subEl = document.getElementById('pogiGlobalLoadingSubtitle');
+    if (titleEl && title) titleEl.textContent = title;
+    if (subEl && subtitle) subEl.textContent = subtitle;
+
+    overlay.classList.toggle('hidden', !show);
+    overlay.setAttribute('aria-busy', show ? 'true' : 'false');
+  };
+
+  function resolveTriggerLabel() {
+    const el = document.activeElement;
+    if (!el || !el.tagName) return '';
+    const btn = el.closest ? el.closest('button, [type="submit"]') : null;
+    if (!btn) return '';
+    const txt = (btn.dataset?.loadingText || btn.innerText || btn.value || '').replace(/\s+/g, ' ').trim();
+    if (!txt || txt.length > 48) return '';
+    return txt;
+  }
+
+  if (typeof window.fetch === 'function' && !window.__pogiFetchLoadingWrapped) {
+    const origFetch = window.fetch.bind(window);
+    window.__pogiFetchLoadingWrapped = true;
+    window.fetch = async function (input, init) {
+      const method = String((init && init.method) || (input && typeof input === 'object' && input.method) || 'GET').toUpperCase();
+      const skip = Boolean(init && init.skipGlobalLoading);
+      const isMutation = !skip && (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE');
+
+      if (!isMutation) {
+        return origFetch(input, init);
+      }
+
+      const label = resolveTriggerLabel();
+      const title = label ? `Memproses: ${label}...` : 'Memproses Permintaan...';
+      pendingFetchCount += 1;
+      window.pogiGlobalLoading(true, title, 'Menyimpan perubahan dan menyinkronkan data. Mohon tunggu sebentar...');
+      try {
+        return await origFetch(input, init);
+      } finally {
+        pendingFetchCount = Math.max(0, pendingFetchCount - 1);
+        if (pendingFetchCount === 0 && !pendingFormSubmit) {
+          window.pogiGlobalLoading(false);
+        }
+      }
+    };
+  }
+
+  document.addEventListener('submit', function (e) {
+    const form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    if (e.defaultPrevented || form.dataset?.skipGlobalLoading === '1') return;
+    const method = String(form.getAttribute('method') || form.method || 'GET').toUpperCase();
+    if (method === 'GET') return;
+
+    pendingFormSubmit = true;
+    const label = resolveTriggerLabel();
+    const title = label ? `Memproses: ${label}...` : 'Mengirim Data...';
+    window.pogiGlobalLoading(true, title, 'Sedang memproses permintaan Anda. Mohon tunggu sebentar...');
+    form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {
+      btn.disabled = true;
+    });
+  }, false);
+
+  window.addEventListener('pageshow', function () {
+    pendingFetchCount = 0;
+    pendingFormSubmit = false;
+    window.pogiGlobalLoading(false);
+  });
+})();
+
 window.pogiCloseFullscreenDocPreview = function pogiCloseFullscreenDocPreview(modalId, embedFrameId) {
   const frame = embedFrameId ? document.getElementById(embedFrameId) : null;
   if (frame) frame.src = 'about:blank';

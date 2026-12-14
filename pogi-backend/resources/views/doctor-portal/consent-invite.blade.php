@@ -543,5 +543,6 @@
     close-aria-label="Tutup"
   />
   <script src="{{ \App\Support\AssetUrl::versioned('js/drawer-bottom.js') }}"></script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/navigation.js') }}"></script>
 </body>
 </html>

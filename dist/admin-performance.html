@@ -1198,7 +1198,7 @@
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1796972949"></script>
-  <script src="/js/navigation.js?v=1797232879"></script>
+  <script src="/js/navigation.js?v=1797233558"></script>
     <!-- Shared Scripts -->
   <script src="/js/pdf_exporter.js?v=1797219358"></script>
   <script>
@@ -1686,7 +1686,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'CGJHNyrcVjisZzAfEkyhiJGN13VGPh8EAjNHVlDU';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'AylCgsZsTqA15jC87lxorytkrwOpFfA279htIIHV';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1834,7 +1834,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'CGJHNyrcVjisZzAfEkyhiJGN13VGPh8EAjNHVlDU';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'AylCgsZsTqA15jC87lxorytkrwOpFfA279htIIHV';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2016,7 +2016,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'CGJHNyrcVjisZzAfEkyhiJGN13VGPh8EAjNHVlDU';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'AylCgsZsTqA15jC87lxorytkrwOpFfA279htIIHV';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);

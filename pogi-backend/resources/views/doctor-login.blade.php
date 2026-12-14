@@ -243,5 +243,6 @@
       if (lbl) lbl.textContent = 'Memproses masuk...';
     });
   </script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/navigation.js') }}"></script>
 </body>
 </html>
