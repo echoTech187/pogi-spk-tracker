@@ -413,19 +413,19 @@ class EloquentManageRepository
                 'plataran_sehat_pass_encrypted' => $plataranPass,
                 'status' => 'INCOMPLETE',
             ];
-            if (Schema::hasColumn('doctors', 'birth_place')) {
+            if (\App\Support\SchemaColumnCache::has('doctors', 'birth_place')) {
                 $docData['birth_place'] = !empty($v['birth_place']) ? trim((string) $v['birth_place']) : null;
             }
-            if (Schema::hasColumn('doctors', 'birth_date')) {
+            if (\App\Support\SchemaColumnCache::has('doctors', 'birth_date')) {
                 $docData['birth_date'] = !empty($v['birth_date']) ? Carbon::parse($v['birth_date'])->toDateString() : null;
             }
-            if (Schema::hasColumn('doctors', 'address')) {
+            if (\App\Support\SchemaColumnCache::has('doctors', 'address')) {
                 $docData['address'] = !empty($v['address']) ? trim((string) $v['address']) : null;
             }
-            if (Schema::hasColumn('doctors', 'is_active')) {
+            if (\App\Support\SchemaColumnCache::has('doctors', 'is_active')) {
                 $docData['is_active'] = $isActive;
             }
-            if (Schema::hasColumn('doctors', 'regulation_tier_code')) {
+            if (\App\Support\SchemaColumnCache::has('doctors', 'regulation_tier_code')) {
                 $docData['regulation_tier_code'] = $tierCode;
             }
             $doc = Doctor::create($docData);
@@ -526,13 +526,13 @@ class EloquentManageRepository
                 'city' => !empty($v['city']) ? trim($v['city']) : null,
                 'address' => $instAddr,
             ];
-            if (Schema::hasColumn('institutions', 'branch_id')) {
+            if (\App\Support\SchemaColumnCache::has('institutions', 'branch_id')) {
                 $instPayload['branch_id'] = $branchRow?->id;
             }
-            if (Schema::hasColumn('institutions', 'is_active')) {
+            if (\App\Support\SchemaColumnCache::has('institutions', 'is_active')) {
                 $instPayload['is_active'] = $isActive;
             }
-            if (Schema::hasColumn('institutions', 'status')) {
+            if (\App\Support\SchemaColumnCache::has('institutions', 'status')) {
                 $instPayload['status'] = $stVal;
             }
             $inst = Institution::create($instPayload);
@@ -579,16 +579,16 @@ class EloquentManageRepository
                 'contact_email' => !empty($v['contact_email']) ? trim((string) $v['contact_email']) : null,
                 'contact_phone' => !empty($v['contact_phone']) ? trim((string) $v['contact_phone']) : null,
             ];
-            if (Schema::hasColumn('pogi_branches', 'chair_name')) {
+            if (\App\Support\SchemaColumnCache::has('pogi_branches', 'chair_name')) {
                 $branchPayload['chair_name'] = !empty($v['chair_name']) ? trim((string) $v['chair_name']) : null;
             }
-            if (Schema::hasColumn('pogi_branches', 'chair_title')) {
+            if (\App\Support\SchemaColumnCache::has('pogi_branches', 'chair_title')) {
                 $branchPayload['chair_title'] = !empty($v['chair_title']) ? trim((string) $v['chair_title']) : ('Ketua ' . $branchPayload['branch_name']);
             }
-            if (Schema::hasColumn('pogi_branches', 'latitude')) {
+            if (\App\Support\SchemaColumnCache::has('pogi_branches', 'latitude')) {
                 $branchPayload['latitude'] = isset($v['latitude']) && $v['latitude'] !== '' ? (float) $v['latitude'] : null;
             }
-            if (Schema::hasColumn('pogi_branches', 'longitude')) {
+            if (\App\Support\SchemaColumnCache::has('pogi_branches', 'longitude')) {
                 $branchPayload['longitude'] = isset($v['longitude']) && $v['longitude'] !== '' ? (float) $v['longitude'] : null;
             }
 
@@ -653,19 +653,19 @@ class EloquentManageRepository
                 'kemenkes_accreditation_number' => !empty($v['kemenkes_accreditation_number']) ? trim($v['kemenkes_accreditation_number']) : null,
                 'plataran_sehat_course_id' => !empty($v['plataran_sehat_course_id']) ? trim($v['plataran_sehat_course_id']) : null,
             ];
-            if (Schema::hasColumn('skp_events', 'event_time')) {
+            if (\App\Support\SchemaColumnCache::has('skp_events', 'event_time')) {
                 $createPayload['event_time'] = $eventTimeNorm;
             }
-            if (Schema::hasColumn('skp_events', 'registration_start_date')) {
+            if (\App\Support\SchemaColumnCache::has('skp_events', 'registration_start_date')) {
                 $createPayload['registration_start_date'] = $regStartDate;
             }
             $isActiveEv = array_key_exists('is_active', $v)
                 ? (bool) $v['is_active']
                 : (!array_key_exists('status', $v) || !in_array(strtoupper(trim((string) $v['status'])), ['INACTIVE', 'DITUTUP', 'CLOSED', '0', 'FALSE'], true));
-            if (Schema::hasColumn('skp_events', 'registration_end_date')) {
+            if (\App\Support\SchemaColumnCache::has('skp_events', 'registration_end_date')) {
                 $createPayload['registration_end_date'] = $regEndDate;
             }
-            if (Schema::hasColumn('skp_events', 'is_active')) {
+            if (\App\Support\SchemaColumnCache::has('skp_events', 'is_active')) {
                 $createPayload['is_active'] = $isActiveEv;
             }
             $ev = SkpEvent::create($createPayload);
@@ -706,7 +706,7 @@ class EloquentManageRepository
                 'default_credit_value' => $defCred,
                 'description' => !empty($v['description']) ? trim($v['description']) : null,
             ];
-            if (Schema::hasColumn('event_categories', 'is_active')) {
+            if (\App\Support\SchemaColumnCache::has('event_categories', 'is_active')) {
                 $catCreatePayload['is_active'] = $catIsActive;
             }
             $cat = EventCategory::create($catCreatePayload);
@@ -814,13 +814,13 @@ class EloquentManageRepository
 
             $upd = ['full_name' => $v['name']];
             if (!empty($v['specialization_title'])) $upd['specialization_title'] = trim($v['specialization_title']);
-            if (array_key_exists('birth_place', $v) && Schema::hasColumn('doctors', 'birth_place')) {
+            if (array_key_exists('birth_place', $v) && \App\Support\SchemaColumnCache::has('doctors', 'birth_place')) {
                 $upd['birth_place'] = !empty($v['birth_place']) ? trim((string) $v['birth_place']) : null;
             }
-            if (array_key_exists('birth_date', $v) && Schema::hasColumn('doctors', 'birth_date')) {
+            if (array_key_exists('birth_date', $v) && \App\Support\SchemaColumnCache::has('doctors', 'birth_date')) {
                 $upd['birth_date'] = !empty($v['birth_date']) ? Carbon::parse($v['birth_date'])->toDateString() : null;
             }
-            if (array_key_exists('address', $v) && Schema::hasColumn('doctors', 'address')) {
+            if (array_key_exists('address', $v) && \App\Support\SchemaColumnCache::has('doctors', 'address')) {
                 $upd['address'] = !empty($v['address']) ? trim((string) $v['address']) : null;
             }
             if (!empty($v['npa_pogi'])) $upd['npa_pogi'] = trim($v['npa_pogi']);
@@ -851,7 +851,7 @@ class EloquentManageRepository
                 }
             }
 
-            if (Schema::hasColumn('doctors', 'is_active')) {
+            if (\App\Support\SchemaColumnCache::has('doctors', 'is_active')) {
                 if (array_key_exists('is_active', $v)) {
                     $upd['is_active'] = (bool) $v['is_active'];
                 } elseif (!empty($v['status'])) {
@@ -863,7 +863,7 @@ class EloquentManageRepository
                     }
                 }
             }
-            if (Schema::hasColumn('doctors', 'regulation_tier_code') && !empty($v['regulation_tier_code'])) {
+            if (\App\Support\SchemaColumnCache::has('doctors', 'regulation_tier_code') && !empty($v['regulation_tier_code'])) {
                 $upd['regulation_tier_code'] = strtoupper(trim((string) $v['regulation_tier_code']));
             }
 
@@ -945,20 +945,20 @@ class EloquentManageRepository
                 'city' => !empty($v['city']) ? trim($v['city']) : null,
                 'address' => !empty($v['address']) ? $v['address'] : '',
             ];
-            if (Schema::hasColumn('institutions', 'is_active')) {
+            if (\App\Support\SchemaColumnCache::has('institutions', 'is_active')) {
                 $upd['is_active'] = $isActive;
             }
-            if (Schema::hasColumn('institutions', 'status')) {
+            if (\App\Support\SchemaColumnCache::has('institutions', 'status')) {
                 $upd['status'] = $isActive ? 'ACTIVE' : 'INACTIVE';
             }
             if ($prov) {
                 $upd['province_id'] = $prov->id;
-                if (Schema::hasColumn('institutions', 'branch_id')) {
+                if (\App\Support\SchemaColumnCache::has('institutions', 'branch_id')) {
                     $upd['branch_id'] = !empty($v['branch_id'])
                         ? $v['branch_id']
                         : PogiBranch::where('province_id', $prov->id)->value('id');
                 }
-            } elseif (!empty($v['branch_id']) && Schema::hasColumn('institutions', 'branch_id')) {
+            } elseif (!empty($v['branch_id']) && \App\Support\SchemaColumnCache::has('institutions', 'branch_id')) {
                 $upd['branch_id'] = $v['branch_id'];
             }
             Institution::where('id', $id)->update($upd);
@@ -990,16 +990,16 @@ class EloquentManageRepository
             if ($provinceRow) {
                 $upd['province_id'] = $provinceRow->id;
             }
-            if (Schema::hasColumn('pogi_branches', 'chair_name')) {
+            if (\App\Support\SchemaColumnCache::has('pogi_branches', 'chair_name')) {
                 $upd['chair_name'] = !empty($v['chair_name']) ? trim((string) $v['chair_name']) : null;
             }
-            if (Schema::hasColumn('pogi_branches', 'chair_title')) {
+            if (\App\Support\SchemaColumnCache::has('pogi_branches', 'chair_title')) {
                 $upd['chair_title'] = !empty($v['chair_title']) ? trim((string) $v['chair_title']) : null;
             }
-            if (Schema::hasColumn('pogi_branches', 'latitude')) {
+            if (\App\Support\SchemaColumnCache::has('pogi_branches', 'latitude')) {
                 $upd['latitude'] = isset($v['latitude']) && $v['latitude'] !== '' ? (float) $v['latitude'] : null;
             }
-            if (Schema::hasColumn('pogi_branches', 'longitude')) {
+            if (\App\Support\SchemaColumnCache::has('pogi_branches', 'longitude')) {
                 $upd['longitude'] = isset($v['longitude']) && $v['longitude'] !== '' ? (float) $v['longitude'] : null;
             }
 
@@ -1023,21 +1023,21 @@ class EloquentManageRepository
             if (!empty($v['date'])) {
                 try { $upd['event_date'] = Carbon::parse($v['date'])->toDateString(); } catch (\Throwable $e) {}
             }
-            if (Schema::hasColumn('skp_events', 'event_time') && array_key_exists('event_time', $v)) {
+            if (\App\Support\SchemaColumnCache::has('skp_events', 'event_time') && array_key_exists('event_time', $v)) {
                 $evTimeRaw = !empty($v['event_time']) ? trim((string) $v['event_time']) : null;
                 $upd['event_time'] = $evTimeRaw ? (strlen($evTimeRaw) === 5 ? $evTimeRaw . ':00' : $evTimeRaw) : null;
             }
-            if (Schema::hasColumn('skp_events', 'registration_start_date') && array_key_exists('registration_start_date', $v)) {
+            if (\App\Support\SchemaColumnCache::has('skp_events', 'registration_start_date') && array_key_exists('registration_start_date', $v)) {
                 $upd['registration_start_date'] = !empty($v['registration_start_date'])
                     ? Carbon::parse($v['registration_start_date'])->toDateString()
                     : null;
             }
-            if (Schema::hasColumn('skp_events', 'registration_end_date') && array_key_exists('registration_end_date', $v)) {
+            if (\App\Support\SchemaColumnCache::has('skp_events', 'registration_end_date') && array_key_exists('registration_end_date', $v)) {
                 $upd['registration_end_date'] = !empty($v['registration_end_date'])
                     ? Carbon::parse($v['registration_end_date'])->toDateString()
                     : null;
             }
-            if (Schema::hasColumn('skp_events', 'is_active')) {
+            if (\App\Support\SchemaColumnCache::has('skp_events', 'is_active')) {
                 if (array_key_exists('is_active', $v) && $v['is_active'] !== null) {
                     $upd['is_active'] = (bool) $v['is_active'];
                 } elseif (array_key_exists('status', $v) && $v['status'] !== null) {
@@ -1055,7 +1055,7 @@ class EloquentManageRepository
             if (isset($v['default_credit_value']) && $v['default_credit_value'] !== '') {
                 $upd['default_credit_value'] = (float) $v['default_credit_value'];
             }
-            if (Schema::hasColumn('event_categories', 'is_active')) {
+            if (\App\Support\SchemaColumnCache::has('event_categories', 'is_active')) {
                 if (array_key_exists('is_active', $v) && $v['is_active'] !== null) {
                     $upd['is_active'] = (bool) $v['is_active'];
                 } elseif (array_key_exists('status', $v) && $v['status'] !== null) {
@@ -1079,7 +1079,7 @@ class EloquentManageRepository
             if (!empty($v['password'])) {
                 $upd['password_hash'] = Hash::make($v['password']);
                 $upd['remember_token'] = null;
-                if (Schema::hasColumn('users', 'password_changed_at')) {
+                if (\App\Support\SchemaColumnCache::has('users', 'password_changed_at')) {
                     $upd['password_changed_at'] = now();
                 }
             }
@@ -1123,7 +1123,7 @@ class EloquentManageRepository
         } elseif ($type === 'branch') {
             $hasDocs = Doctor::where('branch_id', $id)->whereNull('deleted_at')->exists();
             $hasUsers = User::where('branch_id', $id)->whereNull('deleted_at')->exists();
-            $hasInsts = Schema::hasColumn('institutions', 'branch_id')
+            $hasInsts = \App\Support\SchemaColumnCache::has('institutions', 'branch_id')
                 ? Institution::where('branch_id', $id)->exists()
                 : false;
             if ($hasDocs || $hasUsers || $hasInsts) {

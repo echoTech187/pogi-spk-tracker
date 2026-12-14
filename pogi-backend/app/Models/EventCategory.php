@@ -21,6 +21,11 @@ class EventCategory extends Model
         'domain',
         'default_credit_value',
         'description',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     public function events(): HasMany
