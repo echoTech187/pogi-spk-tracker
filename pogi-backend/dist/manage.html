@@ -1356,7 +1356,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="O37ktEdYkaXnjnPYobTW7KYi7GgBXmpxBMYCOrB9" autocomplete="off">
+          <input type="hidden" name="_token" value="moT74uZYxTZSQWsHiS6xaMPvlfc3HGJpdb9Lhmlb" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -3372,21 +3372,25 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'O37ktEdYkaXnjnPYobTW7KYi7GgBXmpxBMYCOrB9';
+      const token = document.querySelector('input[name="_token"]')?.value || 'moT74uZYxTZSQWsHiS6xaMPvlfc3HGJpdb9Lhmlb';
 
+      const numOr = (val, fallback) => {
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : fallback;
+      };
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,
-        target_total_credits: parseFloat(document.getElementById('settingTargetTotal').value) || 160,
+        target_total_credits: numOr(document.getElementById('settingTargetTotal').value, 160),
         cycle_years: parseInt(document.getElementById('settingCycleYears')?.value || '5', 10) || 5,
-        pct_pelayanan: parseFloat(document.getElementById('settingPctPelayanan').value) || 60,
-        target_pelayanan_credits: parseFloat(document.getElementById('settingTargetPelayanan').value) || 96,
-        max_pct_pelayanan: parseFloat(document.getElementById('settingMaxPctPelayanan')?.value || '80') || 80,
-        pct_pembelajaran: parseFloat(document.getElementById('settingPctPembelajaran').value) || 20,
-        target_pembelajaran_credits: parseFloat(document.getElementById('settingTargetPembelajaran').value) || 32,
-        max_pct_pembelajaran: parseFloat(document.getElementById('settingMaxPctPembelajaran')?.value || '40') || 40,
-        pct_pengabdian: parseFloat(document.getElementById('settingPctPengabdian').value) || 2,
-        target_pengabdian_credits: parseFloat(document.getElementById('settingTargetPengabdian').value) || 3.2,
-        max_pct_pengabdian: parseFloat(document.getElementById('settingMaxPctPengabdian')?.value || '10') || 10,
+        pct_pelayanan: numOr(document.getElementById('settingPctPelayanan').value, 60),
+        target_pelayanan_credits: numOr(document.getElementById('settingTargetPelayanan').value, 96),
+        max_pct_pelayanan: numOr(document.getElementById('settingMaxPctPelayanan')?.value ?? '80', 80),
+        pct_pembelajaran: numOr(document.getElementById('settingPctPembelajaran').value, 20),
+        target_pembelajaran_credits: numOr(document.getElementById('settingTargetPembelajaran').value, 32),
+        max_pct_pembelajaran: numOr(document.getElementById('settingMaxPctPembelajaran')?.value ?? '40', 40),
+        pct_pengabdian: numOr(document.getElementById('settingPctPengabdian').value, 2),
+        target_pengabdian_credits: numOr(document.getElementById('settingTargetPengabdian').value, 3.2),
+        max_pct_pengabdian: numOr(document.getElementById('settingMaxPctPengabdian')?.value ?? '10', 10),
         description: document.getElementById('settingDescription').value,
         _token: token
       };
@@ -5736,6 +5740,7 @@
           userList[usrIdx].email = payload.email;
           userList[usrIdx].phone_number = payload.phone_number;
           userList[usrIdx].role = payload.role;
+          userList[usrIdx].raw_role = (data.item && data.item.raw_role) ? data.item.raw_role : String(payload.role || '').trim().toUpperCase().replace(/[\s/]+/g, '_');
           userList[usrIdx].account_status = payload.account_status;
           userList[usrIdx].is_active = (payload.account_status === 'ACTIVE');
           userList[usrIdx].branch_id = payload.branch_id;

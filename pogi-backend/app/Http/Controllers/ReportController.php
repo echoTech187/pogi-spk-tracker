@@ -248,13 +248,6 @@ class ReportController extends Controller
         };
 
         $monthlyData = [];
-        foreach ($snapshots->where('period_year', '!=', $currentYear) as $priorSnap) {
-            $py = (int) ($priorSnap->period_year ?? 0);
-            $pm = (int) ($priorSnap->period_month ?? 0);
-            if ($py > 0 && $pm >= 1 && $pm <= 12) {
-                $monthlyData[] = $buildSnapshotEntry($priorSnap, $py, $pm, false);
-            }
-        }
         for ($m = 1; $m <= 12; $m++) {
             $snap = $snapshotByMonth->get($m);
             $isCurrent = $m === $currentMonth;
@@ -309,6 +302,13 @@ class ReportController extends Controller
                     ],
                     'update' => $m < $currentMonth ? 'Belum Ada Snapshot' : ('Belum Cutoff (' . Carbon::create($currentYear, $m, 1)->endOfMonth()->day . " {$monthShorts[$m]} {$currentYear})"),
                 ];
+            }
+        }
+        foreach ($snapshots->where('period_year', '!=', $currentYear) as $priorSnap) {
+            $py = (int) ($priorSnap->period_year ?? 0);
+            $pm = (int) ($priorSnap->period_month ?? 0);
+            if ($py > 0 && $pm >= 1 && $pm <= 12) {
+                $monthlyData[] = $buildSnapshotEntry($priorSnap, $py, $pm, false);
             }
         }
 
