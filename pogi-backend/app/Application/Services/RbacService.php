@@ -920,7 +920,7 @@ class RbacService
         $perm->module = trim((string) ($data['module'] ?? $perm->module));
         $perm->description = $data['description'] ?? $perm->description;
         $perm->ui_selectors = is_array($selectorsRaw) ? $selectorsRaw : [];
-        if (!$perm->is_system && isset($data['type'])) {
+        if (isset($data['type'])) {
             $perm->type = strtoupper((string) $data['type']);
         }
         if (!$perm->is_system && array_key_exists('route_pattern', $data)) {

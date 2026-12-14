@@ -979,7 +979,6 @@
               <option value="PAGE">Halaman / Akses URL</option>
               <option value="FEATURE">Fitur / API</option>
             </select>
-            <p id="rbacPermTypeLockHint" class="hidden text-[10px] text-amber-600 font-semibold mt-1">Terkunci otomatis pada aturan bawaan sistem.</p>
           </div>
         </div>
 
@@ -1834,7 +1833,6 @@
     const typSel = document.getElementById('rbacPermType');
     typSel.value = 'CUSTOM_UI';
     typSel.disabled = false;
-    document.getElementById('rbacPermTypeLockHint')?.classList.add('hidden');
     if (window.jQuery && window.jQuery.fn?.select2 && window.jQuery(typSel).hasClass('select2-hidden-accessible')) {
       window.jQuery(typSel).trigger('change.select2');
     }
@@ -1869,8 +1867,7 @@
     document.getElementById('rbacPermModule').value = p.module || '';
     const typSel = document.getElementById('rbacPermType');
     typSel.value = p.type || 'BUTTON';
-    typSel.disabled = Boolean(p.is_system);
-    document.getElementById('rbacPermTypeLockHint')?.classList.toggle('hidden', !p.is_system);
+    typSel.disabled = false;
     if (window.jQuery && window.jQuery.fn?.select2 && window.jQuery(typSel).hasClass('select2-hidden-accessible')) {
       window.jQuery(typSel).trigger('change.select2');
     }
