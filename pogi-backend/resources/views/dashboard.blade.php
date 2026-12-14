@@ -336,7 +336,7 @@
                 <span class="material-symbols-outlined text-[#16b3ac] text-xl shrink-0">map</span>
                 <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Sebaran Dokter per Cabang</h2>
               </div>
-              <p id="mapSubTitle" class="text-xs text-slate-500 mt-0.5">{{ $summary->totalDoctors }} dokter di 35 cabang POGI.</p>
+              <p id="mapSubTitle" class="text-xs text-slate-500 mt-0.5">{{ $summary->totalDoctors }} dokter di {{ count($summary->topBranchesPreview ?? []) ?: 36 }} cabang POGI.</p>
             </div>
           </div>
 
@@ -372,9 +372,23 @@
               </div>
             </div>
 
-            <!-- Right Ranked List: Kepatuhan Semua Provinsi Teregistrasi -->
+            <!-- Right Ranked List: Kepatuhan Semua Cabang POGI Teregistrasi -->
             @php
-              $allRankedProvinces = collect($summary->provincesData ?? $summary->topProvinces ?? [])
+              $rawBranches = !empty($summary->topBranchesPreview)
+                ? collect($summary->topBranchesPreview)->map(function ($b) {
+                    $docs = (int) ($b['total'] ?? $b['doctors'] ?? 0);
+                    $comp = (int) ($b['complete'] ?? 0);
+                    return [
+                        'id' => $b['id'] ?? '',
+                        'name' => $b['name'] ?? '-',
+                        'doctors' => $docs,
+                        'complete' => $comp,
+                        'completionRate' => $docs > 0 ? round(($comp / $docs) * 100, 1) : 0.0,
+                    ];
+                })
+                : collect($summary->provincesData ?? $summary->topProvinces ?? []);
+
+              $allRankedProvinces = $rawBranches
                 ->sortByDesc(fn($p) => [($p['completionRate'] ?? 0), ($p['doctors'] ?? 0)])
                 ->values()
                 ->all();
