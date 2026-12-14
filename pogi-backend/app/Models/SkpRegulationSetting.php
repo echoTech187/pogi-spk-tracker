@@ -3,8 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 
 class SkpRegulationSetting extends Model
 {
@@ -137,30 +136,73 @@ class SkpRegulationSetting extends Model
         return $this->effectiveTotalCredits($pelayanan, $pembelajaran, $pengabdian) >= $targetTotal;
     }
 
+    /** @var array<string, self> */
+    private static array $requestCache = [];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => self::clearActiveSettingsCache());
+        static::deleted(fn () => self::clearActiveSettingsCache());
+    }
+
+    public static function clearActiveSettingsCache(): void
+    {
+        self::$requestCache = [];
+        try {
+            foreach (['__default__', 'SP_OG', 'SUBSPESIALIS', 'PPDS'] as $tier) {
+                Cache::forget('pogi.skp_regulation.' . $tier);
+            }
+        } catch (\Throwable $e) {
+            // non-fatal
+        }
+    }
+
     /**
      * Ambil pengaturan regulasi aktif (mendukung multi-tier Sp.OG / Subspesialis / PPDS) dengan fallback aman.
      */
     public static function getActiveSettings(?string $tierCode = null): self
     {
-        try {
-            if (Schema::hasTable('skp_regulation_settings')) {
-                $hasTierCol = Schema::hasColumn('skp_regulation_settings', 'tier_code');
-                if ($hasTierCol && !empty($tierCode)) {
-                    $normalizedTier = strtoupper(trim($tierCode));
+        $normalizedTier = !empty($tierCode) ? strtoupper(trim($tierCode)) : '';
+        $cacheKey = $normalizedTier !== '' ? $normalizedTier : '__default__';
+
+        if (isset(self::$requestCache[$cacheKey])) {
+            return self::$requestCache[$cacheKey];
+        }
+
+        $resolver = function () use ($normalizedTier): ?self {
+            try {
+                if ($normalizedTier !== '') {
                     $tiered = self::query()->where('tier_code', $normalizedTier)->first();
                     if ($tiered) {
                         return $tiered;
                     }
                 }
-                $settings = $hasTierCol
-                    ? (self::query()->where('tier_code', 'SP_OG')->first() ?? self::query()->first())
-                    : self::query()->first();
-                if ($settings) {
-                    return $settings;
+
+                return self::query()->where('tier_code', 'SP_OG')->first()
+                    ?? self::query()->first();
+            } catch (\Throwable $e) {
+                try {
+                    return self::query()->first();
+                } catch (\Throwable $ignored) {
+                    return null;
                 }
             }
-        } catch (\Throwable $e) {
-            // fallback below
+        };
+
+        $resolved = null;
+        if (!app()->runningUnitTests()) {
+            try {
+                $resolved = Cache::remember('pogi.skp_regulation.' . $cacheKey, 60, $resolver);
+            } catch (\Throwable $e) {
+                $resolved = $resolver();
+            }
+        } else {
+            $resolved = $resolver();
+        }
+
+        if ($resolved instanceof self) {
+            self::$requestCache[$cacheKey] = $resolved;
+            return $resolved;
         }
 
         $fallback = new self();

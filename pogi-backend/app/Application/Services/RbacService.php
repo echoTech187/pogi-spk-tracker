@@ -282,6 +282,25 @@ class RbacService
             return $this->memoizedMatrix;
         }
 
+        try {
+            $data = Cache::remember(self::CACHE_KEY, 300, function () {
+                $loaded = $this->loadMatrixFromDb();
+                if (empty($loaded['roles']) || count($loaded['permissions']) < count(RbacCatalog::defaultPermissions())) {
+                    if ($this->ensureBootstrapped()) {
+                        $loaded = $this->loadMatrixFromDb();
+                    }
+                }
+                return $loaded;
+            });
+
+            if (!empty($data['roles'])) {
+                $this->memoizedMatrix = $data;
+                return $data;
+            }
+        } catch (\Throwable $e) {
+            // Fall through to bootstrap & fallback below
+        }
+
         $hasDb = $this->ensureBootstrapped();
         if (!$hasDb) {
             $this->memoizedMatrix = $this->buildFallbackMatrix();
@@ -289,9 +308,7 @@ class RbacService
         }
 
         try {
-            $data = Cache::remember(self::CACHE_KEY, 300, function () {
-                return $this->loadMatrixFromDb();
-            });
+            $data = Cache::remember(self::CACHE_KEY, 300, fn () => $this->loadMatrixFromDb());
             $this->memoizedMatrix = $data;
             return $data;
         } catch (\Throwable $e) {
