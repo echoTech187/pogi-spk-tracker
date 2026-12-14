@@ -976,8 +976,10 @@
               <option value="CUSTOM_UI">Aturan UI Kustom (CSS Selector)</option>
               <option value="BUTTON">Tombol &amp; Aksi UI</option>
               <option value="MENU">Menu Navigasi</option>
+              <option value="PAGE">Halaman / Akses URL</option>
               <option value="FEATURE">Fitur / API</option>
             </select>
+            <p id="rbacPermTypeLockHint" class="hidden text-[10px] text-amber-600 font-semibold mt-1">Terkunci otomatis pada aturan bawaan sistem.</p>
           </div>
         </div>
 
@@ -1071,7 +1073,7 @@
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1796972949"></script>
-  <script src="/js/navigation.js?v=1797232794"></script>
+  <script src="/js/navigation.js?v=1797232879"></script>
   <script>
   let RBAC_STATE = {
     roles: [{"id":"7985fbee-f56b-4398-99b0-10513e47f016","code":"SUPER_ADMIN","name":"Super Admin Sistem","description":"Kendali penuh seluruh modul, master data, regulasi, penugasan PIC, dan matriks RBAC.","color":"purple","scope_type":"NATIONAL","is_system":true,"is_locked_full":true,"is_active":true,"sort_order":10},{"id":"b00375d2-549f-4ce8-a73b-b16c083272f3","code":"ADMIN_PUSAT","name":"POGI Pusat (Monitoring)","description":"Pemantauan nasional seluruh cabang, SLA, log aktivitas, \u0026 laporan dalam mode hanya-lihat (view-only).","color":"indigo","scope_type":"NATIONAL","is_system":true,"is_locked_full":false,"is_active":true,"sort_order":20},{"id":"484a2426-963c-4bfe-8ff1-9cab2e680230","code":"ADMIN_POGI","name":"Admin POGI (Operasional)","description":"Verifikasi SKP dokter binaan, unggah \u0026 validasi berkas bukti, kirim pengingat WA\/OTP, dan pengurusan SIP.","color":"emerald","scope_type":"PIC","is_system":true,"is_locked_full":false,"is_active":true,"sort_order":30},{"id":"72107e07-013a-4a55-85ef-3b81fd3423fa","code":"ADMIN_CABANG","name":"Admin Cabang Daerah","description":"Pemantauan anggota POGI, SIP, dan kegiatan ilmiah khusus wilayah cabang dalam mode hanya-lihat.","color":"sky","scope_type":"BRANCH","is_system":true,"is_locked_full":false,"is_active":true,"sort_order":40},{"id":"6283c4da-37c6-48c8-acae-a7cecee35230","code":"DOKTER","name":"Dokter Spesialis Obgyn","description":"Portal mandiri anggota untuk memantau SKP \u0026 menandatangani surat persetujuan akses + kredensial Kemenkes.","color":"teal","scope_type":"SELF","is_system":true,"is_locked_full":false,"is_active":true,"sort_order":50}],
@@ -1826,11 +1828,16 @@
     const keyInput = document.getElementById('rbacPermKey');
     keyInput.value = '';
     keyInput.readOnly = false;
+    keyInput.classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
     document.getElementById('rbacPermLabel').value = '';
     document.getElementById('rbacPermModule').value = 'Aturan UI Kustom';
     const typSel = document.getElementById('rbacPermType');
     typSel.value = 'CUSTOM_UI';
     typSel.disabled = false;
+    document.getElementById('rbacPermTypeLockHint')?.classList.add('hidden');
+    if (window.jQuery && window.jQuery.fn?.select2 && window.jQuery(typSel).hasClass('select2-hidden-accessible')) {
+      window.jQuery(typSel).trigger('change.select2');
+    }
     document.getElementById('rbacPermSelectors').value = '';
     document.getElementById('rbacPermRoute').value = '';
     document.getElementById('rbacPermDesc').value = '';
@@ -1857,11 +1864,16 @@
     const keyInput = document.getElementById('rbacPermKey');
     keyInput.value = p.key;
     keyInput.readOnly = true;
+    keyInput.classList.add('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
     document.getElementById('rbacPermLabel').value = p.label || '';
     document.getElementById('rbacPermModule').value = p.module || '';
     const typSel = document.getElementById('rbacPermType');
     typSel.value = p.type || 'BUTTON';
     typSel.disabled = Boolean(p.is_system);
+    document.getElementById('rbacPermTypeLockHint')?.classList.toggle('hidden', !p.is_system);
+    if (window.jQuery && window.jQuery.fn?.select2 && window.jQuery(typSel).hasClass('select2-hidden-accessible')) {
+      window.jQuery(typSel).trigger('change.select2');
+    }
     document.getElementById('rbacPermSelectors').value = (p.ui_selectors || []).join(', ');
     document.getElementById('rbacPermRoute').value = p.route_pattern || '';
     document.getElementById('rbacPermDesc').value = p.description || '';

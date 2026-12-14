@@ -235,8 +235,10 @@
               <option value="CUSTOM_UI">Aturan UI Kustom (CSS Selector)</option>
               <option value="BUTTON">Tombol &amp; Aksi UI</option>
               <option value="MENU">Menu Navigasi</option>
+              <option value="PAGE">Halaman / Akses URL</option>
               <option value="FEATURE">Fitur / API</option>
             </select>
+            <p id="rbacPermTypeLockHint" class="hidden text-[10px] text-amber-600 font-semibold mt-1">Terkunci otomatis pada aturan bawaan sistem.</p>
           </div>
         </div>
 
@@ -1061,11 +1063,16 @@
     const keyInput = document.getElementById('rbacPermKey');
     keyInput.value = '';
     keyInput.readOnly = false;
+    keyInput.classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
     document.getElementById('rbacPermLabel').value = '';
     document.getElementById('rbacPermModule').value = 'Aturan UI Kustom';
     const typSel = document.getElementById('rbacPermType');
     typSel.value = 'CUSTOM_UI';
     typSel.disabled = false;
+    document.getElementById('rbacPermTypeLockHint')?.classList.add('hidden');
+    if (window.jQuery && window.jQuery.fn?.select2 && window.jQuery(typSel).hasClass('select2-hidden-accessible')) {
+      window.jQuery(typSel).trigger('change.select2');
+    }
     document.getElementById('rbacPermSelectors').value = '';
     document.getElementById('rbacPermRoute').value = '';
     document.getElementById('rbacPermDesc').value = '';
@@ -1092,11 +1099,16 @@
     const keyInput = document.getElementById('rbacPermKey');
     keyInput.value = p.key;
     keyInput.readOnly = true;
+    keyInput.classList.add('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
     document.getElementById('rbacPermLabel').value = p.label || '';
     document.getElementById('rbacPermModule').value = p.module || '';
     const typSel = document.getElementById('rbacPermType');
     typSel.value = p.type || 'BUTTON';
     typSel.disabled = Boolean(p.is_system);
+    document.getElementById('rbacPermTypeLockHint')?.classList.toggle('hidden', !p.is_system);
+    if (window.jQuery && window.jQuery.fn?.select2 && window.jQuery(typSel).hasClass('select2-hidden-accessible')) {
+      window.jQuery(typSel).trigger('change.select2');
+    }
     document.getElementById('rbacPermSelectors').value = (p.ui_selectors || []).join(', ');
     document.getElementById('rbacPermRoute').value = p.route_pattern || '';
     document.getElementById('rbacPermDesc').value = p.description || '';
