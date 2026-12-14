@@ -29,34 +29,48 @@
 
     <!-- Top Segmented Tabs (Doctor, Institution, SKP Event, Event Category, User, Settings) -->
     <div class="p-1.5 bg-slate-100/90 rounded-2xl grid grid-cols-2 sm:grid-cols-3 xl:flex xl:flex-wrap items-center gap-1.5 text-xs font-bold text-slate-600 border border-slate-200/70">
-      <button type="button" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="py-2 px-3 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center justify-center sm:justify-start gap-1.5 font-black cursor-pointer">
+      @rbac('menu.manage.doctor')
+      <button type="button" data-rbac="menu.manage.doctor" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="py-2 px-3 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center justify-center sm:justify-start gap-1.5 font-black cursor-pointer">
         <span class="material-symbols-outlined text-sm text-[#16b3ac] shrink-0">person</span>
         <span><span class="sm:hidden">Dokter</span><span class="hidden sm:inline">1. Data Dokter</span></span>
       </button>
-      <button type="button" onclick="switchManageTab('institution')" id="tab-btn-institution" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+      @endrbac
+      @rbac('menu.manage.institution')
+      <button type="button" data-rbac="menu.manage.institution" onclick="switchManageTab('institution')" id="tab-btn-institution" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
         <span class="material-symbols-outlined text-sm shrink-0">domain</span>
         <span><span class="sm:hidden">RS Jejaring</span><span class="hidden sm:inline">2. Fasilitas Kesehatan</span></span>
       </button>
-      <button type="button" onclick="switchManageTab('branch')" id="tab-btn-branch" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+      @endrbac
+      @rbac('menu.manage.branch')
+      <button type="button" data-rbac="menu.manage.branch" onclick="switchManageTab('branch')" id="tab-btn-branch" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
         <span class="material-symbols-outlined text-sm shrink-0">hub</span>
         <span><span class="sm:hidden">Cabang</span><span class="hidden sm:inline">Cabang POGI</span></span>
       </button>
-      <button type="button" onclick="switchManageTab('event')" id="tab-btn-event" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+      @endrbac
+      @rbac('menu.manage.event')
+      <button type="button" data-rbac="menu.manage.event" onclick="switchManageTab('event')" id="tab-btn-event" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
         <span class="material-symbols-outlined text-sm shrink-0">calendar_month</span>
         <span><span class="sm:hidden">Kegiatan SKP</span><span class="hidden sm:inline">3. Katalog Kegiatan SKP</span></span>
       </button>
-      <button type="button" onclick="switchManageTab('category')" id="tab-btn-category" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+      @endrbac
+      @rbac('menu.manage.category')
+      <button type="button" data-rbac="menu.manage.category" onclick="switchManageTab('category')" id="tab-btn-category" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
         <span class="material-symbols-outlined text-sm shrink-0">category</span>
         <span><span class="sm:hidden">Kategori</span><span class="hidden sm:inline">4. Kategori Kegiatan</span></span>
       </button>
-      <button type="button" onclick="switchManageTab('user')" id="tab-btn-user" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+      @endrbac
+      @rbac('menu.manage.user')
+      <button type="button" data-rbac="menu.manage.user" onclick="switchManageTab('user')" id="tab-btn-user" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
         <span class="material-symbols-outlined text-sm shrink-0">manage_accounts</span>
         <span><span class="sm:hidden">User &amp; Akses</span><span class="hidden sm:inline">5. User &amp; Hak Akses</span></span>
       </button>
-      <button type="button" onclick="switchManageTab('settings')" id="tab-btn-settings" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+      @endrbac
+      @rbac('menu.manage.settings')
+      <button type="button" data-rbac="menu.manage.settings" onclick="switchManageTab('settings')" id="tab-btn-settings" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
         <span class="material-symbols-outlined text-sm shrink-0">tune</span>
         <span><span class="sm:hidden">Regulasi SKP</span><span class="hidden sm:inline">6. Regulasi SKP</span></span>
       </button>
+      @endrbac
     </div>
 
     <!-- ========================================== -->
@@ -96,7 +110,9 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
           <div class="flex items-center">
-            <button type="button" onclick="resetManageDoctorFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
+            @rbac('btn.manage.reset_filter')
+            <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageDoctorFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
+            @endrbac
           </div>
           <div class="grid grid-cols-1 sm:flex sm:items-center gap-2">
             @if($canImportMaster)
@@ -193,7 +209,9 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
           <div class="flex items-center">
-            <button type="button" onclick="resetManageInstFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
+            @rbac('btn.manage.reset_filter')
+            <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageInstFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
+            @endrbac
           </div>
           <div class="grid grid-cols-1 sm:flex sm:items-center gap-2">
             @if($canImportMaster)
@@ -263,10 +281,12 @@
             </div>
           </div>
           <div class="flex items-end gap-2">
-            <button type="button" onclick="resetManageBranchFilters()" class="px-3.5 py-2 rounded-xl text-slate-500 hover:text-[#16b3ac] hover:bg-emerald-50 font-bold text-xs flex items-center gap-1 transition cursor-pointer">
+            @rbac('btn.manage.reset_filter')
+            <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageBranchFilters()" class="px-3.5 py-2 rounded-xl text-slate-500 hover:text-[#16b3ac] hover:bg-emerald-50 font-bold text-xs flex items-center gap-1 transition cursor-pointer">
               <span class="material-symbols-outlined text-sm">filter_alt_off</span>
               <span>Reset</span>
             </button>
+            @endrbac
             @rbac('btn.manage.create')
             <button type="button" data-rbac="btn.manage.create" onclick="openAddModal()" class="ml-auto px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer">
               <span class="material-symbols-outlined text-sm">add_location_alt</span>
@@ -336,7 +356,9 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs pt-1 border-t border-slate-100 text-slate-500">
           <div class="flex items-center">
-            <button type="button" onclick="resetManageEventFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
+            @rbac('btn.manage.reset_filter')
+            <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageEventFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
+            @endrbac
           </div>
           <div class="grid grid-cols-1 sm:flex items-center gap-2 w-full sm:w-auto">
             @if($canImportMaster)
@@ -429,7 +451,9 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs pt-1 border-t border-slate-100 text-slate-500">
           <div class="flex items-center">
-            <button type="button" onclick="resetManageCatFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
+            @rbac('btn.manage.reset_filter')
+            <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageCatFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
+            @endrbac
           </div>
           <div class="grid grid-cols-1 sm:flex items-center gap-2 w-full sm:w-auto">
             @if($canImportMaster)
@@ -524,7 +548,9 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs pt-1 border-t border-slate-100 text-slate-500">
           <div class="flex items-center">
-            <button type="button" onclick="resetManageUserFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
+            @rbac('btn.manage.reset_filter')
+            <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageUserFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
+            @endrbac
           </div>
           <div class="flex items-center gap-2 w-full sm:w-auto">
             @if($canCreateMaster)
@@ -595,12 +621,12 @@
               Komposisi pemenuhan kecukupan SKP khusus <strong class="text-slate-700">Dokter dan Dokter Spesialis</strong> (3 ranah wajib tanpa komposisi bebas) sesuai Tabel 1 <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#16b3ac] hover:underline">Keputusan Menteri Kesehatan RI Nomor HK.01.07/MENKES/1111/2026</a>.
             </p>
           </div>
-          @if($canSaveSettings)
-          <button type="button" data-rbac="btn.manage.settings_save" onclick="resetSkpSettingsToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer shrink-0">
+          @rbac('btn.manage.settings_reset')
+          <button type="button" data-rbac="btn.manage.settings_reset" onclick="resetSkpSettingsToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer shrink-0">
             <span class="material-symbols-outlined text-sm">restart_alt</span>
             <span>Reset Standar Dokter Spesialis</span>
           </button>
-          @endif
+          @endrbac
         </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
@@ -1214,10 +1240,12 @@
     document.addEventListener('DOMContentLoaded', () => {
       const urlParams = new URLSearchParams(window.location.search);
       const tabParam = urlParams.get('tab');
-      if (tabParam && ['doctor', 'institution', 'branch', 'event', 'category', 'user', 'settings'].includes(tabParam)) {
+      const allowedTabs = ['doctor', 'institution', 'branch', 'event', 'category', 'user', 'settings'];
+      const firstVisibleTab = allowedTabs.find(t => document.getElementById('tab-btn-' + t)) || 'doctor';
+      if (tabParam && allowedTabs.includes(tabParam) && document.getElementById('tab-btn-' + tabParam)) {
         switchManageTab(tabParam);
       } else {
-        switchManageTab('doctor');
+        switchManageTab(firstVisibleTab);
       }
       setTimeout(initManageFilterSelect2, 50);
 
