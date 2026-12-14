@@ -212,6 +212,7 @@
   >
         <input type="hidden" id="rbacPermId" value="" />
         <input type="hidden" id="rbacPermIsSystem" value="0" />
+        <div id="rbacPermFormError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -1056,6 +1057,7 @@
 
   function openRbacPermissionModal() {
     PERM_KEY_TOUCHED = false;
+    document.getElementById('rbacPermFormError')?.classList.add('hidden');
     document.getElementById('rbacPermId').value = '';
     document.getElementById('rbacPermIsSystem').value = '0';
     document.getElementById('rbacPermModalTitle').textContent = 'Tambah Aturan Visibilitas UI / Tombol';
@@ -1091,6 +1093,7 @@
     const p = RBAC_STATE.permissions.find(x => x.id === id);
     if (!p) return;
     PERM_KEY_TOUCHED = true;
+    document.getElementById('rbacPermFormError')?.classList.add('hidden');
     document.getElementById('rbacPermId').value = p.id;
     document.getElementById('rbacPermIsSystem').value = p.is_system ? '1' : '0';
     document.getElementById('rbacPermModalTitle').textContent = 'Edit Aturan: ' + p.key;
@@ -1133,6 +1136,11 @@
       initial_roles: initialRoles,
     };
 
+    const errBox = document.getElementById('rbacPermFormError');
+    if (errBox) {
+      errBox.classList.add('hidden');
+      errBox.textContent = '';
+    }
     const url = id ? `/rbac/permissions/${encodeURIComponent(id)}/update` : '/rbac/permissions';
     setRbacLoading(true, id ? 'Memperbarui Aturan UI...' : 'Menambahkan Aturan UI...', 'Menyimpan definisi izin dan selector UI ke katalog RBAC.');
     try {
@@ -1141,7 +1149,12 @@
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfRbac() },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        data = {};
+      }
       if (res.ok && data.success) {
         RBAC_STATE.roles = data.data.roles;
         RBAC_STATE.permissions = data.data.permissions;
@@ -1151,10 +1164,22 @@
         closeRbacPermissionModal();
         if (typeof showToast === 'function') showToast(data.message, 'success');
       } else {
-        if (typeof showToast === 'function') showToast(data.message || 'Gagal menyimpan aturan.', 'error');
+        const errMsg = res.status === 419
+          ? 'Sesi keamanan kedaluwarsa (419). Silakan muat ulang halaman lalu coba lagi.'
+          : (data.message || `Gagal menyimpan aturan (HTTP ${res.status}).`);
+        if (errBox) {
+          errBox.textContent = errMsg;
+          errBox.classList.remove('hidden');
+        }
+        if (typeof showToast === 'function') showToast(errMsg, 'error');
       }
     } catch (err) {
-      if (typeof showToast === 'function') showToast('Terjadi kesalahan jaringan.', 'error');
+      const netMsg = 'Terjadi kesalahan jaringan atau batas waktu server habis. Silakan coba lagi.';
+      if (errBox) {
+        errBox.textContent = netMsg;
+        errBox.classList.remove('hidden');
+      }
+      if (typeof showToast === 'function') showToast(netMsg, 'error');
     } finally {
       setRbacLoading(false);
     }

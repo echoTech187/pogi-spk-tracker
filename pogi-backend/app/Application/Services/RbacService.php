@@ -923,7 +923,7 @@ class RbacService
         if (isset($data['type'])) {
             $perm->type = strtoupper((string) $data['type']);
         }
-        if (!$perm->is_system && array_key_exists('route_pattern', $data)) {
+        if (array_key_exists('route_pattern', $data)) {
             $perm->route_pattern = $data['route_pattern'];
         }
         $perm->save();
