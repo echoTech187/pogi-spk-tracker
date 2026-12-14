@@ -2100,6 +2100,7 @@
       } else if (tab === 'event') {
         params.set('q', (document.getElementById('searchManageEventInput')?.value || '').trim());
         params.set('type', document.getElementById('manageEventTypeFilter')?.value || 'ALL');
+        params.set('status', document.getElementById('manageEventStatusFilter')?.value || 'ALL');
       } else if (tab === 'category') {
         params.set('q', (document.getElementById('searchManageCatInput')?.value || '').trim());
         params.set('type', document.getElementById('manageCatTypeFilter')?.value || 'ALL');
@@ -2894,7 +2895,10 @@
         const matchQ = (e.name || e.title || '').toLowerCase().includes(q) || (e.category || '').toLowerCase().includes(q);
         const matchType = type === 'ALL' || e.type === type;
         const eStatus = String(e.status || 'Dibuka').toUpperCase();
-        const matchStatus = status === 'ALL' || eStatus === status.toUpperCase();
+        const fStatus = status.toUpperCase();
+        const matchStatus = fStatus === 'ALL'
+          || eStatus === fStatus
+          || (fStatus === 'SELESAI' && ['SELESAI', 'BERAKHIR', 'DITUTUP', 'NONAKTIF'].includes(eStatus));
         return matchQ && matchType && matchStatus;
       });
       renderManageEventTable(filtered, true);

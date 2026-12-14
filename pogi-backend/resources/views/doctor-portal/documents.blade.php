@@ -452,6 +452,9 @@
       const submitNow = Boolean(document.getElementById('portalDocSubmitNow')?.checked);
       if (!filename || !driveUrl) { if (typeof showToast === 'function') showToast('Nama dokumen & tautan Drive wajib diisi.', 'warning'); return; }
 
+      const submitBtn = document.getElementById('portalDocSubmitBtn');
+      if (submitBtn && submitBtn.disabled) return;
+      if (submitBtn) submitBtn.disabled = true;
       try {
         if (editingPortalDocId) {
           const domUpper = catLabel.toUpperCase() === 'ADMINISTRASI' ? 'PEMBELAJARAN' : catLabel.toUpperCase();
@@ -489,6 +492,8 @@
         else if (typeof showToast === 'function') showToast(data.message || 'Gagal mengunggah.', 'error');
       } catch (err) {
         if (typeof showToast === 'function') showToast(window.pogiFormatError ? window.pogiFormatError(err, 'Gagal menghubungi server.') : 'Gagal menghubungi server.', 'error');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     }
 
@@ -504,6 +509,9 @@
         : false;
       if (!ok) return;
 
+      const submitBtn = document.getElementById('portalDocSubmitBtn');
+      if (submitBtn && submitBtn.disabled) return;
+      if (submitBtn) submitBtn.disabled = true;
       try {
         const res = await fetch(`/doctors/{{ $doctor->id }}/documents/${encodeURIComponent(docId)}`, {
           method: 'DELETE',

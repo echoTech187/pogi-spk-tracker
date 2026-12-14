@@ -406,7 +406,7 @@ class DashboardController extends Controller
                     )
                     ->groupBy('pogi_branches.id')
                     ->havingRaw('COUNT(doctors.id) > 0')
-                    ->orderByRaw("(SUM(CASE WHEN doctors.status = 'COMPLETE' THEN 1 ELSE 0 END) / COUNT(doctors.id)) ASC")
+                    ->orderByRaw("(SUM(CASE WHEN doctors.status = 'COMPLETE' THEN 1 ELSE 0 END) * 1.0 / NULLIF(COUNT(doctors.id), 0)) ASC")
                     ->limit(5)
                     ->pluck('id')
                     ->all();

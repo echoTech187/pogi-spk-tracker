@@ -1154,6 +1154,7 @@ class ManageController extends Controller
                 ->leftJoin('pogi_branches', 'institutions.branch_id', '=', 'pogi_branches.id')
                 ->select(
                     'institutions.*',
+                    'institutions.institution_type as type',
                     'provinces.name as province_name',
                     'provinces.name as province',
                     'pogi_branches.branch_name'
@@ -1197,6 +1198,9 @@ class ManageController extends Controller
                 : collect();
             $items = $instItems->map(function ($row) use ($instDocCounts) {
                 $row->doctorsCount = (int) ($instDocCounts[$row->id] ?? 0);
+                $row->lastActivity = $row->updated_at
+                    ? \Carbon\Carbon::parse($row->updated_at)->locale('id')->translatedFormat('d M Y, H:i') . ' WIB'
+                    : '-';
                 return $row;
             })->all();
         } elseif ($entity === 'branch') {
@@ -1262,6 +1266,15 @@ class ManageController extends Controller
             if ($typeFilter !== '' && strtoupper($typeFilter) !== 'ALL') {
                 $query->where('event_categories.domain', strtoupper($typeFilter));
             }
+            if ($status === 'DIBUKA') {
+                $query->where('skp_events.is_active', true);
+            } elseif (in_array($status, ['SELESAI', 'BERAKHIR', 'DITUTUP', 'NONAKTIF'], true)) {
+                $todayDate = now()->toDateString();
+                $query->where(function ($sub) use ($todayDate) {
+                    $sub->where('skp_events.is_active', false)
+                        ->orWhereDate('skp_events.event_date', '<', $todayDate);
+                });
+            }
             $paginator = $query->orderByDesc('skp_events.event_date')->paginate($perPage);
             $eventItems = collect($paginator->items());
             $eventIds = $eventItems->pluck('id')->all();
@@ -1299,7 +1312,21 @@ class ManageController extends Controller
             $query = DB::table('users')
                 ->leftJoin('pogi_branches', 'users.branch_id', '=', 'pogi_branches.id')
                 ->whereNull('users.deleted_at')
-                ->select('users.id', 'users.full_name as name', 'users.email', 'users.phone_number', 'users.role as raw_role', 'users.role', 'users.branch_id', 'users.is_active', 'users.account_status', 'pogi_branches.branch_name');
+                ->select(
+                    'users.id',
+                    'users.full_name as name',
+                    'users.email',
+                    'users.phone_number',
+                    'users.role as raw_role',
+                    'users.role',
+                    'users.branch_id',
+                    'users.is_active',
+                    'users.account_status',
+                    'users.created_at',
+                    'users.last_login_at',
+                    'users.email_verified_at',
+                    'pogi_branches.branch_name'
+                );
             if ($q !== '') {
                 $query->where(fn ($sub) => $sub->where('users.full_name', 'like', "%{$escapedQ}%")->orWhere('users.email', 'like', "%{$escapedQ}%"));
             }
@@ -1311,8 +1338,21 @@ class ManageController extends Controller
                 $query->where('users.account_status', $status);
             }
             $paginator = $query->orderBy('users.full_name')->paginate($perPage);
-            $items = collect($paginator->items())->map(function ($u) {
+            $userItems = collect($paginator->items());
+            $userIds = $userItems->pluck('id')->all();
+            $assignedDocCounts = !empty($userIds)
+                ? DB::table('doctors')->select('assigned_pic_id', DB::raw('COUNT(*) as cnt'))->whereNull('deleted_at')->whereIn('assigned_pic_id', $userIds)->groupBy('assigned_pic_id')->pluck('cnt', 'assigned_pic_id')
+                : collect();
+            $auditActionCounts = !empty($userIds)
+                ? DB::table('audit_logs')->select('user_id', DB::raw('COUNT(*) as cnt'))->whereIn('user_id', $userIds)->groupBy('user_id')->pluck('cnt', 'user_id')
+                : collect();
+            $items = $userItems->map(function ($u) use ($assignedDocCounts, $auditActionCounts) {
                 $u->role = \App\Infrastructure\Persistence\Repositories\EloquentManageRepository::ROLE_DISPLAY_MAP[$u->raw_role] ?? $u->raw_role;
+                $u->created = $u->created_at ? \Carbon\Carbon::parse($u->created_at)->format('d M Y') : '-';
+                $u->last_login = $u->last_login_at ? \Carbon\Carbon::parse($u->last_login_at)->format('d M Y, H:i') . ' WIB' : 'Belum Pernah';
+                $u->email_verified = !empty($u->email_verified_at);
+                $u->assigned_doctors_count = (int) ($assignedDocCounts[$u->id] ?? 0);
+                $u->audit_actions_count = (int) ($auditActionCounts[$u->id] ?? 0);
                 return $u;
             })->all();
         }
