@@ -168,7 +168,7 @@
       </nav>
     </div>
 
-    @if(\App\Support\Rbac::can(['menu.manage', 'menu.manage.doctor', 'menu.manage.institution', 'menu.manage.event', 'menu.manage.category', 'menu.manage.user', 'menu.manage.settings', 'menu.rbac']))
+    @if(\App\Support\Rbac::can(['menu.manage', 'menu.manage.doctor', 'menu.manage.institution', 'menu.manage.branch', 'menu.manage.event', 'menu.manage.category', 'menu.manage.user', 'menu.manage.settings', 'menu.rbac']))
     <div data-rbac="menu.manage|menu.rbac">
       <div class="px-3 mb-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
         KELOLA DATA INDUK
@@ -187,8 +187,8 @@
           <span>Fasilitas Kesehatan</span>
         </a>
         @endif
-        @if(\App\Support\Rbac::can('menu.manage'))
-        <a href="{{ url('/manage?tab=branch') }}" data-rbac="menu.manage" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition {{ $activeManageTab === 'branch' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+        @if(\App\Support\Rbac::can('menu.manage.branch'))
+        <a href="{{ url('/manage?tab=branch') }}" data-rbac="menu.manage.branch" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition {{ $activeManageTab === 'branch' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[18px]">hub</span>
           <span>Master Cabang</span>
         </a>

@@ -228,7 +228,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('perm:menu.manage');
     Route::get('/api/manage/{entity}', [ManageController::class, 'paginatedMaster'])
         ->name('api.manage.paginate')
-        ->middleware('perm:menu.manage|menu.manage.doctor|menu.manage.institution|menu.manage.event|menu.manage.category|menu.manage.user');
+        ->middleware('perm:menu.manage|menu.manage.doctor|menu.manage.institution|menu.manage.branch|menu.manage.event|menu.manage.category|menu.manage.user');
     Route::post('/api/settings/skp-regulation', [ManageController::class, 'handleRegulationSettingsApi'])
         ->name('api.settings.skp-regulation.post')
         ->middleware('perm:btn.manage.settings_save');

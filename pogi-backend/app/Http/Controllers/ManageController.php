@@ -980,7 +980,7 @@ class ManageController extends Controller
         $permMap = [
             'doctor' => ['menu.manage.doctor', 'menu.manage'],
             'institution' => ['menu.manage.institution', 'menu.manage'],
-            'branch' => ['menu.manage'],
+            'branch' => ['menu.manage.branch', 'menu.manage'],
             'event' => ['menu.manage.event', 'menu.manage'],
             'category' => ['menu.manage.category', 'menu.manage'],
             'user' => ['menu.manage.user'],

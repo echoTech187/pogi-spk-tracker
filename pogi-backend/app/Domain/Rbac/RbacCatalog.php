@@ -294,6 +294,17 @@ class RbacCatalog
                 'sort_order' => $nextOrder(),
             ],
             [
+                'key' => 'menu.manage.branch',
+                'module' => 'Submenu Master Data',
+                'type' => self::TYPE_MENU,
+                'label' => 'Submenu Sidebar: Master Cabang',
+                'description' => 'Menampilkan tautan tab Master Cabang POGI di sidebar dan tab Kelola Data Induk.',
+                'ui_selectors' => ['[data-rbac="menu.manage.branch"]', '#tab-btn-branch'],
+                'route_pattern' => '/manage?tab=branch',
+                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT'],
+                'sort_order' => $nextOrder(),
+            ],
+            [
                 'key' => 'menu.manage.event',
                 'module' => 'Submenu Master Data',
                 'type' => self::TYPE_MENU,

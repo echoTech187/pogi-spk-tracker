@@ -509,7 +509,7 @@
           <span class="material-symbols-outlined text-[18px]">domain</span>
           <span>Fasilitas Kesehatan</span>
         </a>
-                        <a href="/manage?tab=branch" data-rbac="menu.manage" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <a href="/manage?tab=branch" data-rbac="menu.manage.branch" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">hub</span>
           <span>Master Cabang</span>
         </a>
@@ -1686,7 +1686,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'uPmmpJYnD44pdp8mtE9iFSfHfgjNW6YFgmWMZAuw';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'fOikaET8ngBNUNURW4p2yrifaomNJN9InJt6vCeO';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1834,7 +1834,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'uPmmpJYnD44pdp8mtE9iFSfHfgjNW6YFgmWMZAuw';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'fOikaET8ngBNUNURW4p2yrifaomNJN9InJt6vCeO';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2016,7 +2016,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'uPmmpJYnD44pdp8mtE9iFSfHfgjNW6YFgmWMZAuw';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'fOikaET8ngBNUNURW4p2yrifaomNJN9InJt6vCeO';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);
