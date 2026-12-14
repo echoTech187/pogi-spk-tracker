@@ -1113,8 +1113,8 @@
       ];
     @endphp
     const MANAGE_SERVER_PAGINATION = @json($manageServerPaginationJson);
-    const serverManageMeta = { doctor: null, institution: null, event: null, category: null, user: null };
-    const serverManageCtrl = { doctor: null, institution: null, event: null, category: null, user: null };
+    const serverManageMeta = { doctor: null, institution: null, branch: null, event: null, category: null, user: null };
+    const serverManageCtrl = { doctor: null, institution: null, branch: null, event: null, category: null, user: null };
 
     function renderManageTableActions(type, id) {
       if (!CAN_EDIT_MASTER && !CAN_DELETE_MASTER) {
@@ -2616,7 +2616,7 @@
                 <td class="py-3 px-3 text-center">
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${docCnt} Dr / ${instCnt} RS</span>
                 </td>
-                <td class="py-3 px-3 text-center whitespace-nowrap">${buildManageRowActions('branch', b.id)}</td>
+                <td class="py-3 px-3 text-center whitespace-nowrap">${renderManageTableActions('branch', b.id)}</td>
               </tr>`;
           }).join('');
         }
@@ -2634,7 +2634,7 @@
                 </div>
                 <div class="text-[11px] font-semibold text-emerald-700">${esc(b.chair_name || '-')}</div>
                 <div class="text-[10px] text-slate-500">${esc(b.contact_phone || '-')} • ${esc(b.contact_email || '-')}</div>
-                <div class="pt-1 flex justify-end gap-1.5">${buildManageMobileActions('branch', b.id)}</div>
+                ${renderManageCardActions('branch', b.id)}
               </div>`;
           }).join('');
         }
