@@ -340,8 +340,8 @@ class ManageController extends Controller
         $find = function(array $aliases) use ($row) {
             foreach ($aliases as $alias) {
                 foreach ($row as $k => $v) {
-                    $cleanK = strtolower(trim(str_replace(['_', '-', '.', ' '], '', (string) $k)));
-                    $cleanAlias = strtolower(trim(str_replace(['_', '-', '.', ' '], '', (string) $alias)));
+                    $cleanK = strtolower(trim(str_replace(['_', '-', '.', ' ', '/'], '', (string) $k)));
+                    $cleanAlias = strtolower(trim(str_replace(['_', '-', '.', ' ', '/'], '', (string) $alias)));
                     if ($cleanK === $cleanAlias && $v !== null && $v !== '') {
                         return trim((string) $v);
                     }
@@ -397,8 +397,8 @@ class ManageController extends Controller
         }
 
         if ($entityType === 'event') {
-            $name = $find(['name', 'title', 'nama', 'judul', 'judulkegiatan', 'namaevent']);
-            $credits = (float) ($find(['credits', 'credit_value', 'nilaikredit', 'skp', 'nilaiskp']) ?? 2.0);
+            $name = $find(['name', 'title', 'nama', 'judul', 'judulkegiatan', 'judulkegiatanilmiah', 'namaevent']);
+            $credits = (float) ($find(['credits', 'credit_value', 'nilaikredit', 'nilaikreditskp', 'skp', 'nilaiskp']) ?? 2.0);
             if ($credits <= 0) $credits = 2.0;
 
             $domain = strtoupper((string) ($find(['type', 'domain', 'ranah', 'ranahskp', 'bidang']) ?? 'PEMBELAJARAN'));
@@ -416,7 +416,7 @@ class ManageController extends Controller
                 'registration_start_date' => $find(['registration_start_date', 'tanggalmulaipendaftaran', 'tanggalmulaidaftar', 'mulaidaftar', 'start_date']),
                 'registration_end_date' => $find(['registration_end_date', 'tanggalberakhirpendaftaran', 'tanggalberakhirdaftar', 'tutupdaftar', 'end_date']),
                 'organizer' => $find(['organizer', 'penyelenggara']) ?? 'PP POGI',
-                'kemenkes_accreditation_number' => $find(['kemenkes_accreditation_number', 'noakreditasi', 'akreditasi']),
+                'kemenkes_accreditation_number' => $find(['kemenkes_accreditation_number', 'noakreditasikemenkes', 'noakreditasi', 'akreditasi']),
                 'plataran_sehat_course_id' => $find(['plataran_sehat_course_id', 'courseid', 'courseidplataransehat']),
             ];
         }
@@ -427,7 +427,7 @@ class ManageController extends Controller
             if (!in_array($domain, ['PEMBELAJARAN', 'PELAYANAN', 'PENGABDIAN'], true)) {
                 $domain = 'PEMBELAJARAN';
             }
-            $defCredits = (float) ($find(['default_credit_value', 'credits', 'nilaikredit', 'standarnilaiskp', 'nilaiskp']) ?? 2.0);
+            $defCredits = (float) ($find(['default_credit_value', 'credits', 'nilaikredit', 'defaultnilaiskp', 'standarnilaiskp', 'nilaiskp']) ?? 2.0);
 
             return [
                 'name' => $name,
@@ -1083,6 +1083,7 @@ class ManageController extends Controller
                 ->select(
                     'doctors.id',
                     'doctors.full_name as name',
+                    'doctors.specialization_title',
                     'doctors.npa_pogi',
                     'doctors.npa_pogi as pogiId',
                     'doctors.str_number',
@@ -1092,6 +1093,12 @@ class ManageController extends Controller
                     'doctors.email',
                     'doctors.whatsapp_number as phone',
                     'doctors.plataran_sehat_username',
+                    'doctors.birth_place',
+                    'doctors.birth_date',
+                    'doctors.address',
+                    'period.achieved_pelayanan_credits as pelAchieved',
+                    'period.achieved_pengabdian_credits as pengAchieved',
+                    'period.achieved_pembelajaran_credits as pembAchieved',
                     DB::raw($docIsActiveExpr . ' as doc_is_active'),
                     'doctors.status as compliance_status',
                     'doctors.branch_id',

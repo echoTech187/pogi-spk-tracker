@@ -90,6 +90,13 @@
           <span>PDF</span>
         </button>
 
+        @if($canAddDoctor)
+          <button type="button" data-rbac="btn.doctors.add" onclick="openAddDoctorModal()" class="h-9 px-3.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 shadow-xs rbac-write rbac-operational cursor-pointer active:scale-95">
+            <span class="material-symbols-outlined text-base">person_add</span>
+            <span>Tambah Dokter</span>
+          </button>
+        @endif
+
         @if($canWaBlast)
           <button type="button" data-rbac="btn.doctors.wa_blast" onclick="openWaBlastModal()" id="btnWaBlastMassal" class="h-9 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold transition inline-flex items-center gap-1.5 shadow-xs rbac-write rbac-operational cursor-pointer active:scale-95">
             <span class="material-symbols-outlined text-base">campaign</span>
@@ -4091,8 +4098,8 @@
                 </td>
                 <td class="py-2.5 px-2 text-center whitespace-nowrap">${pendingVal > 0 ? `<span class="text-amber-600 font-bold">${formatNumberID(pendingVal)}</span>` : `<span class="text-slate-400">—</span>`}</td>
                 <td class="py-2.5 px-2 text-center whitespace-nowrap">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black tracking-tight ${(d.currentYear || 5) >= 5 ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-sky-50 text-sky-700 border border-sky-200'}">
-                    Thn ${d.currentYear || 5}
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black tracking-tight ${(d.currentYear || 0) >= 5 ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-sky-50 text-sky-700 border border-sky-200'}">
+                    ${d.currentYear ? `Thn ${d.currentYear}` : '—'}
                   </span>
                 </td>
                 <td class="py-2.5 px-2 whitespace-nowrap">${renderDomainCell(stats.pengabdian.achieved, stats.pengabdian.target)}</td>
@@ -4628,21 +4635,32 @@
       let phone = (document.getElementById('newDocPhone')?.value || '').trim();
       const prov = document.getElementById('newDocProv')?.value || 'DKI Jakarta';
       const instSel = document.getElementById('newDocInstId') || document.getElementById('newDocInst');
-      const inst = instSel ? (instSel.options?.[instSel.selectedIndex]?.text || instSel.value || '-') : '-';
+      const instVal = instSel ? (instSel.value || '') : '';
+      const inst = instSel ? (instSel.options?.[instSel.selectedIndex]?.text || instVal || '') : '';
       const email = (document.getElementById('newDocEmail')?.value || '').trim();
       const status = document.getElementById('newDocStatus')?.value || 'ACTIVE';
       const periodStart = (document.getElementById('newDocPeriodStart')?.value || '2026-01-01').trim();
       const periodEnd = (document.getElementById('newDocPeriodEnd')?.value || '2030-12-31').trim();
       const lmsUser = (document.getElementById('newDocPlataranUser')?.value || document.getElementById('newDocLmsUsername')?.value || '').trim();
       const lmsPass = (document.getElementById('newDocPlataranPass')?.value || document.getElementById('newDocLmsPassword')?.value || '').trim();
-      const assignedTo = (document.getElementById('newDocAssignedTo') ? document.getElementById('newDocAssignedTo').value : 'Anna');
+      const picEl = document.getElementById('newDocAssignedTo');
+      const assignedPicVal = picEl ? (picEl.value || '').trim() : '';
+      const assignedTo = picEl ? (picEl.options?.[picEl.selectedIndex]?.text || assignedPicVal) : '';
 
       if (!name) {
         showToast('Mohon masukkan nama dokter!', 'error');
         return;
       }
+      if (!str) {
+        showToast('Mohon masukkan Nomor STR dokter!', 'error');
+        return;
+      }
       if (!email) {
         showToast('Mohon masukkan email dokter!', 'error');
+        return;
+      }
+      if (!phone) {
+        showToast('Mohon masukkan Nomor HP / WhatsApp dokter!', 'error');
         return;
       }
 
@@ -4650,10 +4668,9 @@
         phone = '+62' + phone.substring(1);
       } else if (phone && !phone.startsWith('+')) {
         phone = '+62' + phone;
-      } else if (!phone) {
-        phone = '+628123456789';
       }
 
+      const isUuidVal = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v || '');
       const initials = name.replace(/dr\.\s*|Sp\.OG|Sp\.PD|Prof\.|Dr\./gi, '').trim().split(' ').filter(c => /[A-Za-z]/.test(c)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'DR';
       const yearMatch = periodEnd.match(/\d{4}/);
       const endYear = yearMatch ? yearMatch[0] : '2030';
@@ -4667,8 +4684,10 @@
         str,
         phone,
         province: prov,
-        institution: inst,
-        assigned_to: assignedTo,
+        institution_id: isUuidVal(instVal) ? instVal : null,
+        institution: instVal ? inst : null,
+        assigned_pic_id: isUuidVal(assignedPicVal) ? assignedPicVal : null,
+        assigned_to: assignedPicVal ? assignedTo : null,
         email,
         status,
         period_start: periodStart,

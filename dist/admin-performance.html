@@ -1200,7 +1200,7 @@
   <script src="/js/drawer-bottom.js?v=1796972949"></script>
   <script src="/js/navigation.js?v=1797233558"></script>
     <!-- Shared Scripts -->
-  <script src="/js/pdf_exporter.js?v=1797219358"></script>
+  <script src="/js/pdf_exporter.js?v=1797235724"></script>
   <script>
     const IS_SUPER_ADMIN = true;
     const LIVE_SERVER_ADMINS = [{"id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","name":"Vivi","displayName":"Vivi","avatar":"VI","avatarBg":"bg-indigo-600 text-white","initials":"VI","role":"Admin POGI","doctorCount":1,"completeCount":0,"complianceRate":0,"processedDocs":2,"avgSla":36.4,"approvalRate":100,"rejections":0,"overallScore":31,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Under Capacity (3%)","workloadClass":"bg-sky-50 text-sky-700 border-sky-200"},{"id":"03bbce59-7dc4-4dc2-bce7-11e893ef4068","name":"Anna","displayName":"Anna","avatar":"AN","avatarBg":"bg-[#16b3ac] text-white","initials":"AN","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"622b9c53-db7f-44b1-939d-2b1721bee869","name":"Dewi Lestari","displayName":"Dewi","avatar":"DL","avatarBg":"bg-emerald-600 text-white","initials":"DL","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"66340565-af3f-43d4-bdcf-79a84de7c99b","name":"Fikri Ramadhan","displayName":"Fikri","avatar":"FR","avatarBg":"bg-teal-600 text-white","initials":"FR","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"},{"id":"32b2b767-5289-4957-8fb1-3647ab88d42d","name":"Lily","displayName":"Lily","avatar":"LI","avatarBg":"bg-sky-700 text-white","initials":"LI","role":"Admin POGI","doctorCount":0,"completeCount":0,"complianceRate":0,"processedDocs":0,"avgSla":0,"approvalRate":0,"rejections":0,"overallScore":0,"tier":"Needs Attention \u26a0\ufe0f","tierBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","workloadStatus":"Kapasitas Longgar (0%)","workloadClass":"bg-slate-50 text-slate-500 border-slate-200"}];
@@ -1686,7 +1686,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'xgCmjgHwStg4l3Le2UcWKtJzsVo6uddsYUoff88K';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'TkRuZQi9f5AjgGpJFBjfIjsmD7GzBNI1GPFuCHcz';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1834,7 +1834,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'xgCmjgHwStg4l3Le2UcWKtJzsVo6uddsYUoff88K';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'TkRuZQi9f5AjgGpJFBjfIjsmD7GzBNI1GPFuCHcz';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2016,7 +2016,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'xgCmjgHwStg4l3Le2UcWKtJzsVo6uddsYUoff88K';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'TkRuZQi9f5AjgGpJFBjfIjsmD7GzBNI1GPFuCHcz';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);
@@ -2076,7 +2076,7 @@
             idx + 1,
             `<strong>${esc(a.displayName || a.name || '-')}</strong>`,
             `${Number(a.doctorCount || 0)} Dokter`,
-            `${Number(a.completeDoctors || 0)}`,
+            `${Number(a.completeCount ?? a.completeDoctors ?? 0)}`,
             `${Number(a.processedDocs || 0)} Berkas`,
             `${Number(a.avgSla || 0)} Jam`,
             `${Number(a.approvalRate || 0)}%`,

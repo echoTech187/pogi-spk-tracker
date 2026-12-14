@@ -266,6 +266,8 @@ class ActivityController extends Controller
                 'action_name' => $actionName,
                 'details_text' => $details,
                 'category' => $cat,
+                'ip_address' => $l->ip_address ?: '127.0.0.1',
+                'new_values' => $l->new_values,
                 'time_text' => $timeText,
                 'created_at' => (string) $l->created_at,
             ];

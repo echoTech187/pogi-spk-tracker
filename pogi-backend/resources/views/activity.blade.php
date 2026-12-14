@@ -811,14 +811,9 @@
           }
         }
         
-        // Fallback jika response bukan JSON (misal file HTML statis)
-        updateCategoryCountBadges();
-        renderActivityTable(activeCategory, (document.getElementById('searchActivityInput')?.value || ''), false);
-        showToast('Log aktivitas berhasil disegarkan!', 'info');
+        showToast('Gagal memuat ulang log aktivitas dari server.', 'error');
       } catch (err) {
-        updateCategoryCountBadges();
-        renderActivityTable(activeCategory, (document.getElementById('searchActivityInput')?.value || ''), false);
-        showToast('Log aktivitas berhasil disegarkan!', 'info');
+        showToast('Gagal memuat ulang log aktivitas (kesalahan jaringan).', 'error');
       } finally {
         setTimeout(() => {
           if (icon) icon.classList.remove('animate-spin');

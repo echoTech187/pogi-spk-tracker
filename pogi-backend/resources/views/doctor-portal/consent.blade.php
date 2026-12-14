@@ -369,7 +369,7 @@
             @endif
           </div>
           <div class="relative">
-            <input id="step2Password" name="plataran_sehat_password" type="password" required minlength="4"
+            <input id="step2Password" name="plataran_sehat_password" type="password" required minlength="8"
               placeholder="{{ $hasLmsPassword ? 'Masukkan kata sandi baru jika ingin memperbarui...' : 'Masukkan kata sandi akun Plataran Sehat / Kemenkes Anda' }}"
               class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]"  autocomplete="new-password" />
             <button type="button" onclick="toggleStep2PasswordVisibility()"

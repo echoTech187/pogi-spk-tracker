@@ -414,11 +414,16 @@ class DashboardController extends Controller
                 $query->whereIn('doctors.branch_id', $lowestBranches);
                 $targetLabel = '5 Cabang Kepatuhan Terendah';
             } elseif ($target !== 'all_incomplete') {
+                $targetSpaced = str_replace(['-', '_'], ' ', $target);
                 $escapedTarget = addcslashes($target, '%_\\');
+                $escapedTargetSpaced = addcslashes($targetSpaced, '%_\\');
                 $matchedBranch = DB::table('pogi_branches')
-                    ->where('branch_code', $target)
-                    ->when(\Illuminate\Support\Str::isUuid($target), fn ($q) => $q->orWhere('id', $target))
-                    ->orWhere('branch_name', 'like', "%{$escapedTarget}%")
+                    ->where(function ($q) use ($target, $escapedTarget, $escapedTargetSpaced) {
+                        $q->where('branch_code', $target)
+                            ->when(\Illuminate\Support\Str::isUuid($target), fn ($sub) => $sub->orWhere('id', $target))
+                            ->orWhere('branch_name', 'like', "%{$escapedTarget}%")
+                            ->orWhere('branch_name', 'like', "%{$escapedTargetSpaced}%");
+                    })
                     ->first();
 
                 if ($matchedBranch) {
@@ -426,8 +431,11 @@ class DashboardController extends Controller
                     $targetLabel = "Cabang {$matchedBranch->branch_name}";
                 } else {
                     $matchedProvince = DB::table('provinces')
-                        ->where('id', $target)
-                        ->orWhere('name', 'like', "%{$escapedTarget}%")
+                        ->where(function ($q) use ($target, $escapedTarget, $escapedTargetSpaced) {
+                            $q->where('id', $target)
+                                ->orWhere('name', 'like', "%{$escapedTarget}%")
+                                ->orWhere('name', 'like', "%{$escapedTargetSpaced}%");
+                        })
                         ->first();
                     if ($matchedProvince) {
                         $query->where('doctors.province_id', $matchedProvince->id);

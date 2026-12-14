@@ -574,6 +574,12 @@
       const doctors = (matchedEvent && Array.isArray(matchedEvent.participants))
         ? matchedEvent.participants
         : [];
+      window.ACTIVE_EVENT_FOR_PDF = {
+        id: eventId,
+        title: title,
+        credits: credits,
+        participants: doctors,
+      };
       const doneCnt = doctors.filter(d => String(d.status || '').toUpperCase() === 'DONE').length;
 
       if (titleEl) titleEl.innerText = 'Peserta: ' + title;

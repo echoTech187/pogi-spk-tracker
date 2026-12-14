@@ -858,8 +858,14 @@ function exportEventsPdf() {
  * 3. EXPORT PESERTA EVENT KE PDF
  */
 function exportEventParticipantsPdf() {
-  const doctors = ((typeof window !== 'undefined' && Array.isArray(window.LIVE_SERVER_DOCTORS) && window.LIVE_SERVER_DOCTORS.length > 0) ? window.LIVE_SERVER_DOCTORS : (typeof PogiStore !== 'undefined' ? PogiStore.getDoctors() : [])).slice(0, 15);
-  
+  const activeEv = (typeof window !== 'undefined' && window.ACTIVE_EVENT_FOR_PDF) ? window.ACTIVE_EVENT_FOR_PDF : null;
+  const doctors = activeEv && Array.isArray(activeEv.participants)
+    ? activeEv.participants
+    : ((typeof window !== 'undefined' && Array.isArray(window.LIVE_SERVER_DOCTORS) && window.LIVE_SERVER_DOCTORS.length > 0) ? window.LIVE_SERVER_DOCTORS : (typeof PogiStore !== 'undefined' ? PogiStore.getDoctors() : [])).slice(0, 15);
+  const evCredits = activeEv && activeEv.credits !== undefined ? Number(activeEv.credits) : 1.5;
+  const evTitle = activeEv && activeEv.title ? activeEv.title : 'Kegiatan Ilmiah POGI';
+  const doneCount = doctors.filter(d => String(d.status || '').toUpperCase() === 'DONE').length;
+
   const columns = [
     { label: 'No', align: 'center', thStyle: 'width: 30px;' },
     { label: 'Nama Dokter Peserta', thStyle: 'width: 220px;' },
@@ -870,24 +876,33 @@ function exportEventParticipantsPdf() {
     { label: 'Kredit SKP', align: 'center', thStyle: 'width: 100px;' }
   ];
 
-  const rows = doctors.map((d, idx) => [
-    idx + 1,
-    `<strong>${pogiPdfEsc(d.name)}</strong>`,
-    pogiPdfEsc(d.pogiId || '-'),
-    pogiPdfEsc(d.province || '-'),
-    pogiPdfEsc(d.hospital || '-'),
-    '<span class="badge badge-complete">&#10003; Tuntas Hadir</span>',
-    '<strong style="color:#16b3ac;">+1.5 SKP Terverifikasi</strong>'
-  ]);
+  const rows = doctors.map((d, idx) => {
+    const st = String(d.status || '').toUpperCase();
+    const statusBadge = st === 'DONE'
+      ? '<span class="badge badge-complete">&#10003; Tuntas &amp; Disahkan</span>'
+      : (st === 'SUBMITTED' || st === 'PENDING'
+        ? '<span class="badge" style="background:#fef3c7;color:#92400e;">Menunggu Verifikasi</span>'
+        : '<span class="badge" style="background:#f0fdfa;color:#0f766e;">Terdaftar</span>');
+    const crVal = d.credits !== undefined ? Number(d.credits) : evCredits;
+    return [
+      idx + 1,
+      `<strong>${pogiPdfEsc(d.name)}</strong>`,
+      pogiPdfEsc(d.pogiId || d.npa_pogi || '-'),
+      pogiPdfEsc(d.branch || d.province || '-'),
+      pogiPdfEsc(d.hospital || d.institution || '-'),
+      statusBadge,
+      `<strong style="color:#16b3ac;">+${crVal} SKP</strong>`
+    ];
+  });
 
   PogiPdfExporter.printDocument({
-    title: 'DAFTAR HADIR & REKAPITULASI KREDIT SKP PESERTA EVENT',
+    title: `DAFTAR HADIR PESERTA: ${evTitle}`,
     docCode: `POGI-ABS-PDF-${Date.now().toString().slice(-6)}`,
-    subtitle: 'Verifikasi Absensi & Pencairan Kredit SKP Peserta ke Database Plataran Sehat Kemenkes',
+    subtitle: 'Verifikasi Absensi & Perolehan Kredit SKP Peserta Terintegrasi Plataran Sehat Kemenkes',
     orientation: 'portrait',
     summaryStats: [
-      { label: 'Peserta Tuntas', value: `${doctors.length} Dokter`, type: 'success' },
-      { label: 'Status Verifikasi', value: '100% Terverifikasi', type: 'success' }
+      { label: 'Total Peserta', value: `${doctors.length} Dokter`, type: 'primary' },
+      { label: 'Peserta Tuntas', value: `${doneCount} Dokter`, type: 'success' }
     ],
     columns,
     rows
@@ -1490,12 +1505,11 @@ function printOnePogiMonthlyReportPdf(monthName) {
   const ctx = (typeof window !== 'undefined' && window.LIVE_REPORT_PDF_CONTEXT) ? window.LIVE_REPORT_PDF_CONTEXT : {};
   const metrics = ctx.metrics || {};
   const reg = ctx.regulation || {};
-  const breakdown = ctx.domainBreakdown || {};
+  const selected = findMonthlyReportEntry(monthlyList, monthName) || {};
+  const breakdown = selected.status_breakdown || ctx.domainBreakdown || {};
   const topDoctors = Array.isArray(ctx.topDoctors) ? ctx.topDoctors : [];
   const topEvents = Array.isArray(ctx.topEvents) ? ctx.topEvents : [];
   const topProvinces = Array.isArray(ctx.topProvinces) ? ctx.topProvinces : [];
-
-  const selected = findMonthlyReportEntry(monthlyList, monthName) || {};
   const period = selected.name || monthName || 'Periode Berjalan';
   const JsPdf = getJsPdfInstance();
 

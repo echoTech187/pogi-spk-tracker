@@ -1293,7 +1293,7 @@
             idx + 1,
             `<strong>${esc(a.displayName || a.name || '-')}</strong>`,
             `${Number(a.doctorCount || 0)} Dokter`,
-            `${Number(a.completeDoctors || 0)}`,
+            `${Number(a.completeCount ?? a.completeDoctors ?? 0)}`,
             `${Number(a.processedDocs || 0)} Berkas`,
             `${Number(a.avgSla || 0)} Jam`,
             `${Number(a.approvalRate || 0)}%`,

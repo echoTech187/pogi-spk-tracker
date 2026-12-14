@@ -165,7 +165,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('perm:btn.doctors.pic_assign|btn.performance.rebalance');
     Route::post('/doctors/{id}/assign-pic', [DoctorController::class, 'assignPic'])
         ->name('doctors.assign-pic')
-        ->middleware('perm:btn.doctors.pic_assign');
+        ->middleware('perm:btn.doctors.pic_assign|btn.performance.rebalance');
 
     // 2.6 Peta Provinsi, Dashboard Pengurusan SIP & Katalog Events
     Route::get('/sip', [SipController::class, 'index'])

@@ -180,57 +180,87 @@ class ReportController extends Controller
             ->where('period_year', $currentYear)
             ->keyBy('period_month');
 
+        $buildSnapshotEntry = function ($snap, int $year, int $m, bool $isCurrent) use (
+            $snapshotDetailsById,
+            $scope,
+            $totalDoctors,
+            $completeDoctors,
+            $incompleteDoctors,
+            $totalSkp,
+            $pendingSkp,
+            $pendingDocsCount,
+            $pelSkp,
+            $pengSkp,
+            $pembSkp,
+            $domainBreakdown,
+            $targetTotalMonth,
+            $targetPelMonth,
+            $targetPengMonth,
+            $targetPembMonth,
+            $monthNames,
+            $monthShorts
+        ) {
+            $det = $snapshotDetailsById[(string) $snap->id] ?? null;
+            $snapTotalDoctors = $scope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL
+                ? (int) ($snap->total_doctors_monitored ?? $snap->total_doctors ?? $totalDoctors)
+                : (int) ($det->scoped_total ?? 0);
+            $snapComplete = $scope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL
+                ? (int) ($snap->total_complete_doctors ?? $snap->complete_doctors ?? 0)
+                : (int) ($det->scoped_complete ?? 0);
+            $snapIncomplete = $scope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL
+                ? (int) ($snap->total_incomplete_doctors ?? $snap->incomplete_doctors ?? max(0, $snapTotalDoctors - $snapComplete))
+                : (int) ($det->scoped_incomplete ?? max(0, $snapTotalDoctors - $snapComplete));
+            $snapVerifiedSkp = $scope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL
+                ? (float) ($snap->total_skp_verified ?? $snap->total_verified_skp ?? 0)
+                : round((float) ($det->scoped_total_skp ?? 0), 1);
+            $snapPel = round((float) ($det->scoped_pel ?? 0), 1);
+            $snapPeng = round((float) ($det->scoped_peng ?? 0), 1);
+            $snapPemb = round((float) ($det->scoped_pemb ?? 0), 1);
+            $snapUpdate = $snap->created_at
+                ? Carbon::parse($snap->created_at)->format('d M Y, H:i') . ' WIB'
+                : "Snapshot {$monthShorts[$m]} {$year}";
+
+            return [
+                'period_month' => $m,
+                'period_year' => $year,
+                'name' => "{$monthNames[$m]} {$year}",
+                'short' => $monthShorts[$m],
+                'target' => $targetTotalMonth,
+                'target_pel' => $targetPelMonth,
+                'target_peng' => $targetPengMonth,
+                'target_pemb' => $targetPembMonth,
+                'real' => $isCurrent ? $totalSkp : $snapVerifiedSkp,
+                'total_doctors' => $isCurrent ? $totalDoctors : $snapTotalDoctors,
+                'complete' => $isCurrent ? $completeDoctors : $snapComplete,
+                'incomplete' => $isCurrent ? $incompleteDoctors : $snapIncomplete,
+                'pending_skp' => $isCurrent ? $pendingSkp : ($scope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL ? (float) ($snap->total_skp_pending ?? 0) : 0.0),
+                'pending_doctors' => $isCurrent ? $pendingDocsCount : 0,
+                'pel' => $isCurrent ? $pelSkp : $snapPel,
+                'peng' => $isCurrent ? $pengSkp : $snapPeng,
+                'pemb' => $isCurrent ? $pembSkp : $snapPemb,
+                'status_breakdown' => $isCurrent ? $domainBreakdown : [
+                    'PEMBELAJARAN' => ['DONE' => $snapPemb, 'SUBMITTED' => 0.0, 'REJECTED' => 0.0, 'NOT_SUBMITTED' => 0.0],
+                    'PELAYANAN' => ['DONE' => $snapPel, 'SUBMITTED' => 0.0, 'REJECTED' => 0.0, 'NOT_SUBMITTED' => 0.0],
+                    'PENGABDIAN' => ['DONE' => $snapPeng, 'SUBMITTED' => 0.0, 'REJECTED' => 0.0, 'NOT_SUBMITTED' => 0.0],
+                ],
+                'update' => $snapUpdate,
+            ];
+        };
+
         $monthlyData = [];
+        foreach ($snapshots->where('period_year', '!=', $currentYear) as $priorSnap) {
+            $py = (int) ($priorSnap->period_year ?? 0);
+            $pm = (int) ($priorSnap->period_month ?? 0);
+            if ($py > 0 && $pm >= 1 && $pm <= 12) {
+                $monthlyData[] = $buildSnapshotEntry($priorSnap, $py, $pm, false);
+            }
+        }
         for ($m = 1; $m <= 12; $m++) {
             $snap = $snapshotByMonth->get($m);
             $isCurrent = $m === $currentMonth;
 
             if ($snap) {
-                $det = $snapshotDetailsById[(string) $snap->id] ?? null;
-                $snapTotalDoctors = $scope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL
-                    ? (int) ($snap->total_doctors_monitored ?? $snap->total_doctors ?? $totalDoctors)
-                    : (int) ($det->scoped_total ?? 0);
-                $snapComplete = $scope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL
-                    ? (int) ($snap->total_complete_doctors ?? $snap->complete_doctors ?? 0)
-                    : (int) ($det->scoped_complete ?? 0);
-                $snapIncomplete = $scope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL
-                    ? (int) ($snap->total_incomplete_doctors ?? $snap->incomplete_doctors ?? max(0, $snapTotalDoctors - $snapComplete))
-                    : (int) ($det->scoped_incomplete ?? max(0, $snapTotalDoctors - $snapComplete));
-                $snapVerifiedSkp = $scope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL
-                    ? (float) ($snap->total_skp_verified ?? $snap->total_verified_skp ?? 0)
-                    : round((float) ($det->scoped_total_skp ?? 0), 1);
-                $snapPel = round((float) ($det->scoped_pel ?? 0), 1);
-                $snapPeng = round((float) ($det->scoped_peng ?? 0), 1);
-                $snapPemb = round((float) ($det->scoped_pemb ?? 0), 1);
-                $snapUpdate = $snap->created_at
-                    ? Carbon::parse($snap->created_at)->format('d M Y, H:i') . ' WIB'
-                    : "Snapshot {$monthShorts[$m]} {$currentYear}";
-
-                $monthlyData[] = [
-                    'period_month' => $m,
-                    'period_year' => $currentYear,
-                    'name' => "{$monthNames[$m]} {$currentYear}",
-                    'short' => $monthShorts[$m],
-                    'target' => $targetTotalMonth,
-                    'target_pel' => $targetPelMonth,
-                    'target_peng' => $targetPengMonth,
-                    'target_pemb' => $targetPembMonth,
-                    'real' => $isCurrent ? $totalSkp : $snapVerifiedSkp,
-                    'total_doctors' => $isCurrent ? $totalDoctors : $snapTotalDoctors,
-                    'complete' => $isCurrent ? $completeDoctors : $snapComplete,
-                    'incomplete' => $isCurrent ? $incompleteDoctors : $snapIncomplete,
-                    'pending_skp' => $isCurrent ? $pendingSkp : ($scope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL ? (float) ($snap->total_skp_pending ?? 0) : 0.0),
-                    'pending_doctors' => $isCurrent ? $pendingDocsCount : 0,
-                    'pel' => $isCurrent ? $pelSkp : $snapPel,
-                    'peng' => $isCurrent ? $pengSkp : $snapPeng,
-                    'pemb' => $isCurrent ? $pembSkp : $snapPemb,
-                    'status_breakdown' => $isCurrent ? $domainBreakdown : [
-                        'PEMBELAJARAN' => ['DONE' => $snapPemb, 'SUBMITTED' => 0.0, 'REJECTED' => 0.0, 'NOT_SUBMITTED' => 0.0],
-                        'PELAYANAN' => ['DONE' => $snapPel, 'SUBMITTED' => 0.0, 'REJECTED' => 0.0, 'NOT_SUBMITTED' => 0.0],
-                        'PENGABDIAN' => ['DONE' => $snapPeng, 'SUBMITTED' => 0.0, 'REJECTED' => 0.0, 'NOT_SUBMITTED' => 0.0],
-                    ],
-                    'update' => $snapUpdate,
-                ];
+                $monthlyData[] = $buildSnapshotEntry($snap, $currentYear, $m, $isCurrent);
             } elseif ($isCurrent) {
                 $monthlyData[] = [
                     'period_month' => $m,

@@ -2100,7 +2100,7 @@ class DoctorController extends Controller
         $user = Auth::user();
 
         // Otorisasi berbasis Matriks RBAC (default: Super Admin)
-        if (!$user || !\App\Support\Rbac::can('btn.doctors.pic_assign', $user)) {
+        if (!$user || (!\App\Support\Rbac::can('btn.doctors.pic_assign', $user) && !\App\Support\Rbac::can('btn.performance.rebalance', $user))) {
             return response()->json([
                 'success' => false,
                 'status' => 'error',

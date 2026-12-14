@@ -403,6 +403,7 @@
 </x-drawer-bottom>
 
 <script src="{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.umd.min.js') }}"></script>
+<script src="{{ \App\Support\AssetUrl::versioned('js/pdf_exporter.js') }}"></script>
 <script>
 const SIP_APPS = @json($sipAppsJson);
 const PRIORITY_DOCS = @json($priorityDocsJson);
@@ -962,11 +963,11 @@ function exportSipPdf() {
     title: 'Rekapitulasi Pengurusan & Pemantauan SIP Dokter Sp.OG',
     subtitle: 'Alur Resmi Rekomendasi POGI & Dinkes / PTSP',
     orientation: 'landscape',
-    metaItems: [
+    summaryStats: [
       { label: 'Total Dokter', value: '{{ $metrics["total_doctors"] ?? 0 }}' },
-      { label: 'SIP Aktif', value: '{{ $metrics["sip_aktif"] ?? 0 }}' },
-      { label: 'Akan Habis (<=6 Bln)', value: '{{ $metrics["sip_akan_habis"] ?? 0 }}' },
-      { label: 'Expired', value: '{{ $metrics["sip_expired"] ?? 0 }}' },
+      { label: 'SIP Aktif', value: '{{ $metrics["sip_aktif"] ?? 0 }}', type: 'success' },
+      { label: 'Akan Habis (<=6 Bln)', value: '{{ $metrics["sip_akan_habis"] ?? 0 }}', type: 'warning' },
+      { label: 'Expired', value: '{{ $metrics["sip_expired"] ?? 0 }}', type: 'danger' },
     ],
     columns: ['Kode', 'Nama Dokter Sp.OG', 'Cabang POGI', 'Jenis', 'Tahap Alur', 'No. Rekomendasi POGI', 'No. PTSP / SIP Terbit'],
     rows,

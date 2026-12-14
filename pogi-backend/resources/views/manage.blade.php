@@ -1342,9 +1342,9 @@
             'Email': d.email || '-',
             'No WhatsApp / HP': d.phone || '-',
             'Status': (d.is_active === true || d.status === 'Active' || d.status === 'ACTIVE' || d.status === 'Aktif') ? 'Active' : 'Non-Active',
-            'SKP Pelayanan': Number(d.pelAchieved || 0),
-            'SKP Pengabdian': Number(d.pengAchieved || 0),
-            'SKP Pembelajaran': Number(d.pembAchieved || 0),
+            'SKP Pelayanan': Number(d.pelAchieved ?? d.pelayananCredits ?? d.pelayanan?.achieved ?? 0),
+            'SKP Pengabdian': Number(d.pengAchieved ?? d.pengabdianCredits ?? d.pengabdian?.achieved ?? 0),
+            'SKP Pembelajaran': Number(d.pembAchieved ?? d.pembelajaranCredits ?? d.pembelajaran?.achieved ?? 0),
             'SKP Kuartal Ini (Q4)': Number(qAchieved),
             'Total Capaian SKP': Number(total5)
           };
@@ -4128,7 +4128,7 @@
 
           const payload = {
             name: name,
-            specialization_title: 'Sp.OG',
+            specialization_title: docs[docIdx]?.specialization_title || 'Sp.OG',
             birth_place: (document.getElementById('editDocBirthPlace')?.value || '').trim() || null,
             birth_date: document.getElementById('editDocBirthDate')?.value || null,
             address: (document.getElementById('editDocAddress')?.value || '').trim() || null,
@@ -4681,8 +4681,6 @@
         const matched = (window.LIVE_MANAGE_BRANCHES || []).find(b => b.branch_name && b.branch_name.toLowerCase().includes(provName.toLowerCase()));
         if (matched) {
           branchId = matched.id;
-        } else if (window.LIVE_MANAGE_BRANCHES && window.LIVE_MANAGE_BRANCHES.length > 0) {
-          branchId = window.LIVE_MANAGE_BRANCHES[0].id;
         }
 
         const addPicEl = document.getElementById('addDocAssignedTo');

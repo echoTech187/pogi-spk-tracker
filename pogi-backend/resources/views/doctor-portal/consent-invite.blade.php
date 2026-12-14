@@ -299,7 +299,7 @@
             </div>
             <div>
               <label for="invStep2Password" class="block text-xs font-extrabold text-slate-700 mb-1">Kata Sandi Akun Kemenkes / Plataran Sehat <span class="text-rose-500">*</span></label>
-              <input id="invStep2Password" type="password" required minlength="4" placeholder="Masukkan kata sandi LMS Kemenkes Anda"
+              <input id="invStep2Password" type="password" required minlength="8" placeholder="Masukkan kata sandi LMS Kemenkes Anda"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#16b3ac]"  autocomplete="current-password" />
             </div>
             <button type="submit" id="btnInvStep2Submit"

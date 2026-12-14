@@ -1310,6 +1310,7 @@
   </div>
 
 <script src="/js/vendor/jspdf.umd.min.js?v=1795208746"></script>
+<script src="/js/pdf_exporter.js?v=1797235724"></script>
 <script>
 const SIP_APPS = [];
 const PRIORITY_DOCS = [];
@@ -1869,11 +1870,11 @@ function exportSipPdf() {
     title: 'Rekapitulasi Pengurusan & Pemantauan SIP Dokter Sp.OG',
     subtitle: 'Alur Resmi Rekomendasi POGI & Dinkes / PTSP',
     orientation: 'landscape',
-    metaItems: [
+    summaryStats: [
       { label: 'Total Dokter', value: '1' },
-      { label: 'SIP Aktif', value: '1' },
-      { label: 'Akan Habis (<=6 Bln)', value: '0' },
-      { label: 'Expired', value: '0' },
+      { label: 'SIP Aktif', value: '1', type: 'success' },
+      { label: 'Akan Habis (<=6 Bln)', value: '0', type: 'warning' },
+      { label: 'Expired', value: '0', type: 'danger' },
     ],
     columns: ['Kode', 'Nama Dokter Sp.OG', 'Cabang POGI', 'Jenis', 'Tahap Alur', 'No. Rekomendasi POGI', 'No. PTSP / SIP Terbit'],
     rows,

@@ -875,7 +875,7 @@
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1796972949"></script>
   <script src="/js/navigation.js?v=1797233558"></script>
-    <script src="/js/pdf_exporter.js?v=1797219358"></script>
+    <script src="/js/pdf_exporter.js?v=1797235724"></script>
   <script>
     
     // Delegated Shared Pagination Component
@@ -945,7 +945,7 @@
       try {
         const res = await fetch('/events/' + encodeURIComponent(eventId) + '/register', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': 'xgCmjgHwStg4l3Le2UcWKtJzsVo6uddsYUoff88K' },
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': 'TkRuZQi9f5AjgGpJFBjfIjsmD7GzBNI1GPFuCHcz' },
           body: JSON.stringify({})
         });
         const data = await res.json();
@@ -1298,6 +1298,12 @@
       const doctors = (matchedEvent && Array.isArray(matchedEvent.participants))
         ? matchedEvent.participants
         : [];
+      window.ACTIVE_EVENT_FOR_PDF = {
+        id: eventId,
+        title: title,
+        credits: credits,
+        participants: doctors,
+      };
       const doneCnt = doctors.filter(d => String(d.status || '').toUpperCase() === 'DONE').length;
 
       if (titleEl) titleEl.innerText = 'Peserta: ' + title;
