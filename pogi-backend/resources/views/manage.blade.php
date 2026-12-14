@@ -2579,10 +2579,9 @@
       renderManageInstTable(null, true);
     }
 
-    function renderManageBranchTable(filteredList, resetPage = true) {
-      if (resetPage) managePagination.branch.page = 1;
-      const list = filteredList !== null ? filteredList : (window.LIVE_MANAGE_BRANCHES || []);
-      const { pagedItems, totalPages, totalItems, start, end } = applyPagination('branch', list);
+    function renderManageBranchTable(filteredList, resetPage = true, isServerPage = false) {
+      const { totalPages, start, end, rows: pagedItems } = resolveManagePageSlice('branch', filteredList, resetPage, isServerPage);
+      const totalItems = managePagination.branch.total;
       const tbody = document.getElementById('manageBranchTableBody');
       const mobileContainer = document.getElementById('manageBranchMobileCards');
       const esc = window.pogiEscapeHtml;
@@ -2655,7 +2654,7 @@
     }
 
     function changeManageBranchPage(p) { changeManagePage('branch', p); }
-    function setManageBranchPageLimit(limit) { setManagePageLimit('branch', limit); }
+    function setManageBranchPageLimit(limit) { setManageLimit('branch', limit); }
 
     function filterManageBranchTable() {
       const q = (document.getElementById('searchManageBranchInput')?.value || '').toLowerCase();
