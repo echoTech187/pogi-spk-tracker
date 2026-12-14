@@ -366,7 +366,7 @@
                   </div>
                   <div class="flex items-center gap-1.5 text-slate-500">
                     <span class="w-3 h-3 rounded-full bg-[#94a3b8] inline-block shadow-2xs"></span>
-                    <span>Bukan Cabang POGI / 0 Dokter</span>
+                    <span>0 Dokter</span>
                   </div>
                 </div>
               </div>
@@ -743,6 +743,8 @@
       }).join('');
     }
 
+    const branchMarkerMap = {};
+
     function initInteractiveIndonesiaMap() {
       const mapContainer = document.getElementById('interactiveIndonesiaMap');
       if (!mapContainer || typeof L === 'undefined' || typeof INDONESIA_38_GEOJSON === 'undefined') return;
@@ -761,90 +763,183 @@
         attributionControl: false
       });
 
-      const pogiProvinces = (POGI_SERVER_DATA && POGI_SERVER_DATA.provincesData && POGI_SERVER_DATA.provincesData.length)
-        ? POGI_SERVER_DATA.provincesData
-        : [];
-
-      function getProvinceStats(featureProps) {
-        if (!featureProps) return null;
-        const pId = String(featureProps.id || featureProps.KODE_PROV || '');
-        const provName = featureProps.PROVINSI || featureProps.name || '';
-        const norm = provName.toLowerCase().replace(/^(provinsi|daerah khusus ibukota|daerah istimewa)\s+/i, '').trim();
-        return pogiProvinces.find(p => {
-          if (pId && String(p.id) === pId) return true;
-          const pNorm = (p.name || '').toLowerCase().replace(/^(provinsi|daerah khusus ibukota|daerah istimewa)\s+/i, '').trim();
-          return pNorm === norm || (p.name && p.name.toLowerCase().includes(norm)) || (norm && norm.includes((p.name || '').toLowerCase()));
-        });
-      }
-
-      function getProvinceColor(stat) {
-        if (!stat || stat.hasBranch === false || stat.doctors === 0) return '#94a3b8'; // Abu-abu: Tidak terdaftar cabang / Tidak ada dokter
-        const rate = stat.completionRate;
-        if (rate >= 85) return '#16a34a'; // Hijau (Terpenuhi: >= 85%)
-        if (rate >= 50) return '#eab308'; // Kuning (Hampir Memenuhi: 50% - 84%)
-        return '#dc2626';                 // Merah (Sangat Kurang: < 50%)
-      }
-
+      // Base Indonesia Map (neutral soft slate, because multiple POGI branches can exist in one province)
       geoJsonLayer = L.geoJSON(INDONESIA_38_GEOJSON, {
-        style: function(feature) {
-          const stat = getProvinceStats(feature.properties);
-          const fillColor = getProvinceColor(stat);
+        interactive: false,
+        style: function() {
           return {
-            fillColor: fillColor,
+            fillColor: '#e2e8f0',
             weight: 1,
             opacity: 1,
             color: '#ffffff',
-            fillOpacity: 0.95
+            fillOpacity: 0.9
           };
-        },
-        onEachFeature: function(feature, layer) {
-          const provName = feature.properties.PROVINSI || feature.properties.name || '';
-          const stat = getProvinceStats(feature.properties);
-          provinceLayerMap[provName.toLowerCase()] = layer;
-
-          const docText = stat ? `${stat.doctors} Dokter Obgyn` : '0 Dokter Terdata';
-          const completeText = stat ? `${stat.complete} / ${stat.doctors} Selesai (${stat.completionRate.toFixed(0)}%)` : '0%';
-          const incompleteCount = stat ? stat.incomplete : 0;
-
-          let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-red-900/90 text-red-200 border border-red-500/50">● Sangat Kurang</span>';
-          if (stat && stat.hasBranch === false) {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-600">Tidak Terdaftar Cabang</span>';
-          } else if (!stat || stat.doctors === 0) {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-600">0 Dokter</span>';
-          } else if (stat.completionRate >= 85) {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-900/90 text-emerald-200 border border-emerald-500/50">● Terpenuhi</span>';
-          } else if (stat.completionRate >= 50) {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-900/90 text-amber-200 border border-amber-500/50">● Hampir Memenuhi</span>';
-          }
-
-          layer.bindTooltip(`
-            <div class="text-left font-sans p-1">
-              <div class="flex items-center justify-between gap-3 mb-1">
-                <div class="font-black text-white text-xs">${window.pogiEscapeHtml(provName)}</div>
-                ${statusBadge}
-              </div>
-              <div class="text-[11px] text-slate-200 font-bold">${docText}</div>
-              <div class="text-[10px] text-slate-300 mt-0.5">Target SKP Terpenuhi: <strong class="text-white">${completeText}</strong></div>
-              <div class="text-[10px] text-rose-300 font-semibold mt-0.5">Belum Melengkapi SKP: ${incompleteCount} Dokter</div>
-            </div>
-          `, { sticky: true });
-
-          layer.on({
-            mouseover: function(e) {
-              const l = e.target;
-              l.setStyle({ weight: 2.5, color: '#16b3ac', fillOpacity: 1 });
-              l.bringToFront();
-            },
-            mouseout: function(e) {
-              geoJsonLayer.resetStyle(e.target);
-            },
-            click: function() {
-              const targetProv = (stat && stat.name) ? stat.name : provName;
-              openProvinceHospitalsModal(targetProv);
-            }
-          });
         }
       }).addTo(leafletMap);
+
+      const BRANCH_COORDS = {
+        'POGI-11': [5.5483, 95.3238],     // Aceh (Banda Aceh)
+        'POGI-12': [3.5952, 98.6722],     // Sumatera Utara (Medan)
+        'POGI-13': [-0.9471, 100.4172],   // Sumatera Barat (Padang)
+        'POGI-14': [0.5071, 101.4478],    // Riau (Pekanbaru)
+        'POGI-21': [1.0456, 104.0305],    // Kepulauan Riau (Batam)
+        'POGI-15': [-1.6101, 103.6131],   // Jambi
+        'POGI-16': [-2.9761, 104.7754],   // Sumatera Selatan (Palembang)
+        'POGI-17': [-3.7928, 102.2608],   // Bengkulu
+        'POGI-18': [-5.4292, 105.2610],   // Lampung (Bandar Lampung)
+        'POGI-19': [-2.1316, 106.1169],   // Bangka Belitung (Pangkalpinang)
+        'POGI-36': [-6.1200, 106.1503],   // Banten (Serang)
+        'POGI-31': [-6.2088, 106.8456],   // Jakarta
+        'POGI-32': [-6.9175, 107.6191],   // Jawa Barat (Bandung)
+        'POGI-BMS': [-7.4243, 109.2302],  // Banyumas (Purwokerto)
+        'POGI-33': [-6.9667, 110.4167],   // Semarang
+        'POGI-SLO': [-7.5755, 110.8243],  // Surakarta (Solo)
+        'POGI-34': [-7.7956, 110.3695],   // Yogyakarta
+        'POGI-35': [-7.2575, 112.7521],   // Surabaya
+        'POGI-MLG': [-7.9666, 112.6326],  // Malang
+        'POGI-51': [-8.6705, 115.2126],   // Bali (Denpasar)
+        'POGI-52': [-8.5833, 116.1167],   // NTB (Mataram)
+        'POGI-53': [-10.1772, 123.6070],  // NTT (Kupang)
+        'POGI-61': [-0.0263, 109.3425],   // Kalimantan Barat (Pontianak)
+        'POGI-62': [-2.2161, 113.9135],   // Kalimantan Tengah (Palangka Raya)
+        'POGI-63': [-3.3194, 114.5908],   // Kalimantan Selatan (Banjarmasin)
+        'POGI-64': [-0.5022, 117.1536],   // Kalimantan Timur (Samarinda)
+        'POGI-65': [3.3000, 117.6333],    // Kalimantan Utara (Tarakan)
+        'POGI-71': [1.4748, 124.8421],    // Sulawesi Utara (Manado)
+        'POGI-75': [0.5435, 123.0568],    // Gorontalo
+        'POGI-72': [-0.8917, 119.8707],   // Sulawesi Tengah (Palu)
+        'POGI-MKS': [-5.1477, 119.4327],  // Makassar
+        'POGI-74': [-3.9985, 122.5129],   // Sulawesi Tenggara (Kendari)
+        'POGI-81': [-3.6954, 128.1814],   // Maluku (Ambon)
+        'POGI-82': [0.7893, 127.3658],    // Maluku Utara (Ternate)
+        'POGI-91': [-0.8615, 134.0620],   // Papua Barat (Manokwari)
+        'POGI-92': [-2.5916, 140.6690]    // Papua (Jayapura)
+      };
+
+      const BRANCH_NAME_FALLBACK_COORDS = {
+        'aceh': [5.5483, 95.3238],
+        'sumatera utara': [3.5952, 98.6722],
+        'sumatera barat': [-0.9471, 100.4172],
+        'riau': [0.5071, 101.4478],
+        'kepulauan riau': [1.0456, 104.0305],
+        'jambi': [-1.6101, 103.6131],
+        'sumatera selatan': [-2.9761, 104.7754],
+        'bengkulu': [-3.7928, 102.2608],
+        'lampung': [-5.4292, 105.2610],
+        'bangka belitung': [-2.1316, 106.1169],
+        'banten': [-6.1200, 106.1503],
+        'jakarta': [-6.2088, 106.8456],
+        'jawa barat': [-6.9175, 107.6191],
+        'banyumas': [-7.4243, 109.2302],
+        'semarang': [-6.9667, 110.4167],
+        'surakarta': [-7.5755, 110.8243],
+        'yogyakarta': [-7.7956, 110.3695],
+        'surabaya': [-7.2575, 112.7521],
+        'malang': [-7.9666, 112.6326],
+        'bali': [-8.6705, 115.2126],
+        'ntb': [-8.5833, 116.1167],
+        'ntt': [-10.1772, 123.6070],
+        'kalimantan barat': [-0.0263, 109.3425],
+        'kalimantan tengah': [-2.2161, 113.9135],
+        'kalimantan selatan': [-3.3194, 114.5908],
+        'kalimantan timur': [-0.5022, 117.1536],
+        'kalimantan utara': [3.3000, 117.6333],
+        'sulawesi utara': [1.4748, 124.8421],
+        'gorontalo': [0.5435, 123.0568],
+        'sulawesi tengah': [-0.8917, 119.8707],
+        'makassar': [-5.1477, 119.4327],
+        'sulawesi tenggara': [-3.9985, 122.5129],
+        'maluku': [-3.6954, 128.1814],
+        'maluku utara': [0.7893, 127.3658],
+        'papua barat': [-0.8615, 134.0620],
+        'papua': [-2.5916, 140.6690]
+      };
+
+      function getBranchCoords(branch) {
+        if (branch.code && BRANCH_COORDS[branch.code]) return BRANCH_COORDS[branch.code];
+        const lower = (branch.name || '').toLowerCase();
+        for (const k in BRANCH_NAME_FALLBACK_COORDS) {
+          if (lower.includes(k)) return BRANCH_NAME_FALLBACK_COORDS[k];
+        }
+        return null;
+      }
+
+      function getBranchMarkerColor(doctors, rate) {
+        if (!doctors || doctors === 0) return '#94a3b8';
+        if (rate >= 85) return '#16a34a';
+        if (rate >= 50) return '#eab308';
+        return '#dc2626';
+      }
+
+      const branchList = (POGI_SERVER_DATA && POGI_SERVER_DATA.topBranchesPreview && POGI_SERVER_DATA.topBranchesPreview.length)
+        ? POGI_SERVER_DATA.topBranchesPreview
+        : [];
+
+      branchList.forEach(b => {
+        const coords = getBranchCoords(b);
+        if (!coords) return;
+        const doctors = Number(b.total || b.doctors || 0);
+        const complete = Number(b.complete || 0);
+        const incomplete = Math.max(0, doctors - complete);
+        const rate = doctors > 0 ? Math.round((complete / doctors) * 1000) / 10 : 0;
+        const fillColor = getBranchMarkerColor(doctors, rate);
+        const baseRadius = doctors > 0 ? Math.min(13, Math.max(7, 6 + Math.sqrt(doctors))) : 6;
+
+        const marker = L.circleMarker(coords, {
+          radius: baseRadius,
+          fillColor: fillColor,
+          color: '#ffffff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.95
+        }).addTo(leafletMap);
+
+        marker._pogiBaseStyle = { radius: baseRadius, color: '#ffffff', weight: 2, fillOpacity: 0.95 };
+        branchMarkerMap[(b.name || '').toLowerCase()] = marker;
+
+        let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-red-900/90 text-red-200 border border-red-500/50">● Sangat Kurang</span>';
+        if (doctors === 0) {
+          statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-600">0 Dokter</span>';
+        } else if (rate >= 85) {
+          statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-900/90 text-emerald-200 border border-emerald-500/50">● Terpenuhi</span>';
+        } else if (rate >= 50) {
+          statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-900/90 text-amber-200 border border-amber-500/50">● Hampir Memenuhi</span>';
+        }
+
+        const chairLine = b.chairName
+          ? `<div class="text-[10px] text-emerald-300 font-semibold mb-1">${window.pogiEscapeHtml(b.chairName)}</div>`
+          : '';
+
+        marker.bindTooltip(`
+          <div class="text-left font-sans p-1">
+            <div class="flex items-center justify-between gap-3 mb-0.5">
+              <div class="font-black text-white text-xs">${window.pogiEscapeHtml(b.name)}</div>
+              ${statusBadge}
+            </div>
+            ${chairLine}
+            <div class="text-[11px] text-slate-200 font-bold">${doctors} Dokter Obgyn</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">Target SKP Terpenuhi: <strong class="text-white">${complete} / ${doctors} (${rate.toFixed(0)}%)</strong></div>
+            <div class="text-[10px] text-rose-300 font-semibold mt-0.5">Belum Melengkapi SKP: ${incomplete} Dokter</div>
+          </div>
+        `, { sticky: true });
+
+        marker.on({
+          mouseover: function(e) {
+            const m = e.target;
+            m.setStyle({ weight: 3, color: '#0f172a', fillOpacity: 1 });
+            m.setRadius(baseRadius + 4);
+            m.bringToFront();
+          },
+          mouseout: function(e) {
+            const m = e.target;
+            m.setStyle(m._pogiBaseStyle);
+            m.setRadius(baseRadius);
+          },
+          click: function() {
+            openProvinceHospitalsModal(b.name);
+          }
+        });
+      });
 
       // Fit map bounds edge-to-edge (Aceh to Papua) using fractional zoomSnap
       const fitIndonesiaBounds = () => {
@@ -863,24 +958,27 @@
     }
 
     function highlightMapProvince(name) {
-      if (!provinceLayerMap) return;
-      const key = name.toLowerCase();
-      for (const k in provinceLayerMap) {
-        if (k.includes(key) || key.includes(k)) {
-          const layer = provinceLayerMap[k];
-          layer.setStyle({ weight: 3, color: '#16b3ac', fillOpacity: 1 });
-          layer.bringToFront();
-        }
+      if (!branchMarkerMap) return;
+      const key = (name || '').toLowerCase();
+      const marker = branchMarkerMap[key];
+      if (marker) {
+        marker.setStyle({ weight: 3, color: '#0f172a', fillOpacity: 1 });
+        marker.setRadius((marker._pogiBaseStyle?.radius || 8) + 5);
+        marker.bringToFront();
+        marker.openTooltip();
       }
     }
 
     function resetMapProvince(name) {
-      if (!geoJsonLayer || !provinceLayerMap) return;
-      const key = name.toLowerCase();
-      for (const k in provinceLayerMap) {
-        if (k.includes(key) || key.includes(k)) {
-          geoJsonLayer.resetStyle(provinceLayerMap[k]);
+      if (!branchMarkerMap) return;
+      const key = (name || '').toLowerCase();
+      const marker = branchMarkerMap[key];
+      if (marker) {
+        if (marker._pogiBaseStyle) {
+          marker.setStyle(marker._pogiBaseStyle);
+          marker.setRadius(marker._pogiBaseStyle.radius);
         }
+        marker.closeTooltip();
       }
     }
 

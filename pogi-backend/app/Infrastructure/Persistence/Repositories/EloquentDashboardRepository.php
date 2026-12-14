@@ -414,21 +414,28 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             ->orderBy('branch_name')
             ->get();
         $branchPreviewById = [];
-        foreach ($topBranchesPreview as $bp) {
+        foreach ($topBranchesPreview as $idx => $bp) {
             if (!empty($bp['id'])) {
-                $branchPreviewById[$bp['id']] = $bp;
+                $branchPreviewById[$bp['id']] = $idx;
             }
         }
         foreach ($branches as $branch) {
+            $bId = (string) $branch->id;
             $scopeOptions[] = [
-                'id' => (string) $branch->id,
+                'id' => $bId,
                 'name' => $branch->branch_name,
                 'count' => $branch->doctors_count,
             ];
-            if (!$resolvedBranchId && !$picUserId && !isset($branchPreviewById[(string) $branch->id])) {
+            if (isset($branchPreviewById[$bId])) {
+                $idx = $branchPreviewById[$bId];
+                $topBranchesPreview[$idx]['code'] = (string) ($branch->branch_code ?? '');
+                $topBranchesPreview[$idx]['chairName'] = (string) ($branch->chair_name ?? '');
+            } elseif (!$resolvedBranchId && !$picUserId) {
                 $topBranchesPreview[] = [
-                    'id' => (string) $branch->id,
+                    'id' => $bId,
+                    'code' => (string) ($branch->branch_code ?? ''),
                     'name' => (string) $branch->branch_name,
+                    'chairName' => (string) ($branch->chair_name ?? ''),
                     'total' => 0,
                     'complete' => 0,
                 ];
