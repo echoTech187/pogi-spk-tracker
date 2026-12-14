@@ -2647,14 +2647,15 @@
         startIdx: totalItems === 0 ? 0 : start + 1,
         endIdx: end,
         itemLabel: 'cabang POGI',
-        onPageChangeFn: 'changeManageBranchPage',
-        onLimitChangeFn: 'setManageBranchPageLimit',
-        currentLimit: managePagination.branch.limit
+        onPageChangeFn: "changeManagePageTab.bind(null, 'branch')",
+        onLimitChangeFn: "setManagePageLimitTab.bind(null, 'branch')",
+        currentLimit: managePagination.branch.limit,
+        limits: [10, 25, 50]
       });
     }
 
-    function changeManageBranchPage(p) { changeManagePage('branch', p); }
-    function setManageBranchPageLimit(limit) { setManageLimit('branch', limit); }
+    function changeManageBranchPage(p) { changeManagePageTab('branch', p); }
+    function setManageBranchPageLimit(limit) { setManagePageLimitTab('branch', limit); }
 
     function filterManageBranchTable() {
       const q = (document.getElementById('searchManageBranchInput')?.value || '').toLowerCase();
