@@ -1038,7 +1038,7 @@
               <span class="material-symbols-outlined text-sm">filter_alt_off</span>
               <span>Reset</span>
             </button>
-                        <button type="button" data-rbac="btn.manage.create" onclick="openManageAddModal()" class="ml-auto px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                        <button type="button" data-rbac="btn.manage.create" onclick="openAddModal()" class="ml-auto px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer">
               <span class="material-symbols-outlined text-sm">add_location_alt</span>
               <span>Tambah Cabang</span>
             </button>
@@ -1352,7 +1352,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="IBgCjK3HzxOehKTViwNxK4kQ53X8K9NYHYZGO505" autocomplete="off">
+          <input type="hidden" name="_token" value="AdL8hjdjfAQIvfDYlCmqItHoTwqNaoLqjfiyEBBC" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -3347,7 +3347,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'IBgCjK3HzxOehKTViwNxK4kQ53X8K9NYHYZGO505';
+      const token = document.querySelector('input[name="_token"]')?.value || 'AdL8hjdjfAQIvfDYlCmqItHoTwqNaoLqjfiyEBBC';
 
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,
@@ -4048,8 +4048,8 @@
         startIdx: totalItems === 0 ? 0 : start + 1,
         endIdx: end,
         itemLabel: 'cabang POGI',
-        onPageChangeFn: "changeManagePageTab.bind(null, 'branch')",
-        onLimitChangeFn: "setManagePageLimitTab.bind(null, 'branch')",
+        onPageChangeFn: 'changeManageBranchPage',
+        onLimitChangeFn: 'setManageBranchPageLimit',
         currentLimit: managePagination.branch.limit,
         limits: [10, 25, 50]
       });

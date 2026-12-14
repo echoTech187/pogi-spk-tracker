@@ -1682,7 +1682,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'IBgCjK3HzxOehKTViwNxK4kQ53X8K9NYHYZGO505';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'AdL8hjdjfAQIvfDYlCmqItHoTwqNaoLqjfiyEBBC';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1830,7 +1830,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'IBgCjK3HzxOehKTViwNxK4kQ53X8K9NYHYZGO505';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'AdL8hjdjfAQIvfDYlCmqItHoTwqNaoLqjfiyEBBC';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2012,7 +2012,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'IBgCjK3HzxOehKTViwNxK4kQ53X8K9NYHYZGO505';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'AdL8hjdjfAQIvfDYlCmqItHoTwqNaoLqjfiyEBBC';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);

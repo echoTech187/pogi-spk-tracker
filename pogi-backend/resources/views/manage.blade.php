@@ -268,7 +268,7 @@
               <span>Reset</span>
             </button>
             @rbac('btn.manage.create')
-            <button type="button" data-rbac="btn.manage.create" onclick="openManageAddModal()" class="ml-auto px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+            <button type="button" data-rbac="btn.manage.create" onclick="openAddModal()" class="ml-auto px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer">
               <span class="material-symbols-outlined text-sm">add_location_alt</span>
               <span>Tambah Cabang</span>
             </button>
@@ -2647,8 +2647,8 @@
         startIdx: totalItems === 0 ? 0 : start + 1,
         endIdx: end,
         itemLabel: 'cabang POGI',
-        onPageChangeFn: "changeManagePageTab.bind(null, 'branch')",
-        onLimitChangeFn: "setManagePageLimitTab.bind(null, 'branch')",
+        onPageChangeFn: 'changeManageBranchPage',
+        onLimitChangeFn: 'setManageBranchPageLimit',
         currentLimit: managePagination.branch.limit,
         limits: [10, 25, 50]
       });
