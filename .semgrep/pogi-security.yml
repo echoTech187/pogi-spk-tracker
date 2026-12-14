@@ -1,0 +1,41 @@
+rules:
+  - id: pogi-blade-unescaped-output
+    patterns:
+      - pattern-regex: '\{\!\!.*\!\!\}'
+    paths:
+      include:
+        - pogi-backend/resources/views/
+    message: "Hindari raw unescaped output {!! ... !!} pada Blade template untuk mencegah XSS; gunakan {{ ... }} atau @json(...)."
+    languages: [generic]
+    severity: ERROR
+
+  - id: pogi-mass-assignment-request-all
+    patterns:
+      - pattern-either:
+          - pattern: $request->all()
+          - pattern: request()->all()
+    paths:
+      include:
+        - pogi-backend/app/
+    message: "Dilarang menggunakan $request->all() untuk mencegah Mass Assignment; gunakan $request->validate(...) atau field eksplisit."
+    languages: [php]
+    severity: ERROR
+
+  - id: pogi-get-logout-csrf
+    pattern-regex: "Route::match\\([^\\)]*'get'[^\\)]*'/logout'"
+    paths:
+      include:
+        - pogi-backend/routes/
+    message: "Route /logout tidak boleh menerima HTTP GET (risiko Logout CSRF); gunakan Route::post('/logout', ...)."
+    languages: [php]
+    severity: ERROR
+
+  - id: pogi-insecure-rand-in-auth-or-security
+    pattern: rand(...)
+    paths:
+      include:
+        - pogi-backend/app/Http/Controllers/Auth/
+        - pogi-backend/app/Infrastructure/Security/
+    message: "Gunakan random_int() / random_bytes() (CSPRNG) pada modul autentikasi atau keamanan, bukan rand()."
+    languages: [php]
+    severity: ERROR

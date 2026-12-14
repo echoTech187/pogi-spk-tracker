@@ -84,8 +84,8 @@ class DoctorPortalLoginTest extends TestCase
             $this->get('/portal/documents')
                 ->assertStatus(200)
                 ->assertSee('Berkas &amp; Bukti SKP Saya', false)
-                ->assertSee('Mode Hanya-Lihat')
-                ->assertDontSee('Unggah Bukti SKP (Google Drive)');
+                ->assertSee('Unggah Bukti SKP (Google Drive)')
+                ->assertDontSee('Mode Hanya-Lihat');
 
             $this->get('/portal/deficits')
                 ->assertStatus(200)

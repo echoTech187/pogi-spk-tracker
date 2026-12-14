@@ -870,7 +870,7 @@
         </div>
         <div class="neu-inset flex items-center gap-2.5 self-start md:self-auto px-4 py-2 rounded-2xl text-xs">
           <span class="text-slate-500 font-medium">Target Prorata Saat Ini:</span>
-          <strong class="text-slate-900 font-extrabold">1 SKP</strong>
+          <strong class="text-slate-900 font-extrabold">1.1 SKP</strong>
           <span class="text-slate-300">&bull;</span>
           <span class="text-slate-500 font-medium">Realisasi:</span>
           <strong class="text-emerald-700 font-extrabold">1.5 SKP</strong>
@@ -1916,10 +1916,12 @@
           const isSameBranch = !userBranch || userBranch === 'nasional' || (docBranch && docBranch === userBranch);
 
           if (!isSameBranch) {
+            const safeProv = window.pogiEscapeHtml(doc.province || '');
+            const safeUserBranch = window.pogiEscapeHtml(currentUser.branch || '');
             actionContainer.innerHTML = `
-              <span class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs" title="Dokter terdaftar di ${doc.province}, Anda Admin Cabang ${currentUser.branch}">
+              <span class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs" title="Dokter terdaftar di ${safeProv}, Anda Admin Cabang ${safeUserBranch}">
                 <span class="material-symbols-outlined text-base text-amber-600">lock</span>
-                <span>Dokter Cabang ${doc.province} (Hanya Lihat)</span>
+                <span>Dokter Cabang ${safeProv} (Hanya Lihat)</span>
               </span>
             `;
           } else {
@@ -3161,7 +3163,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9',
+          'X-CSRF-TOKEN': 'bfQzSGgHyJKO9DijqkYNdXQhE56gdcBmiqyePh6P',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -3308,7 +3310,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9',
+          'X-CSRF-TOKEN': 'bfQzSGgHyJKO9DijqkYNdXQhE56gdcBmiqyePh6P',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
@@ -3360,7 +3362,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9',
+          'X-CSRF-TOKEN': 'bfQzSGgHyJKO9DijqkYNdXQhE56gdcBmiqyePh6P',
           'Accept': 'application/json'
         },
         body: JSON.stringify({ status: newStatus, reason: rejectReason })
@@ -4222,7 +4224,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9',
+          'X-CSRF-TOKEN': 'bfQzSGgHyJKO9DijqkYNdXQhE56gdcBmiqyePh6P',
           'Accept': 'application/json'
         }
       })
@@ -4571,6 +4573,6 @@
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1796972949"></script>
-  <script src="/js/navigation.js?v=1796972941"></script>
+  <script src="/js/navigation.js?v=1797140938"></script>
   </body>
 </html>

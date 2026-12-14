@@ -44,7 +44,7 @@
           </div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5 tracking-tight">Masuk Sistem SKP POGI</h2>
           <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-            Sistem terpusat pemantauan kewajiban 160 SKP / 5 tahun bagi dokter spesialis obstetri &amp; ginekologi di 38 provinsi di Indonesia (3 Subbidang: Pelayanan, Pengabdian, Pembelajaran).
+            Sistem terpusat pemantauan kewajiban 160 SKP / 5 tahun bagi dokter spesialis obstetri &amp; ginekologi di 35 cabang POGI di Indonesia (3 Subbidang: Pelayanan, Pengabdian, Pembelajaran).
           </p>
         </div>
 
@@ -182,7 +182,7 @@
         <div class="p-4 rounded-2xl bg-white/60 backdrop-blur-sm shadow-lg flex items-center justify-between text-xs">
           <div>
             <div class="text-[10px] text-[#0f766e] uppercase font-bold">Cakupan Wilayah</div>
-            <div class="text-base font-extrabold text-slate-900 mt-0.5">38 Provinsi POGI</div>
+            <div class="text-base font-extrabold text-slate-900 mt-0.5">35 Cabang POGI</div>
           </div>
           <div class="h-8 w-px bg-slate-200/80"></div>
           <div>

@@ -637,7 +637,7 @@ async function performLogout() {
       document.body.appendChild(form);
       form.submit();
     } else {
-      window.location.href = '/logout';
+      window.location.href = '/login';
     }
   }
 }
@@ -899,7 +899,7 @@ function applyRbacEnforcement() {
         orgSpan.innerText = 'Dokter Spesialis POGI';
       } else {
         if (!orgSpan.innerText.includes('POGI Cabang')) {
-          orgSpan.innerText = 'Semua Wilayah Nasional (38 Cabang)';
+          orgSpan.innerText = 'Semua Wilayah Nasional (35 Cabang)';
         }
       }
     }

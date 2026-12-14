@@ -73,7 +73,7 @@
           <div>
             <label for="manageDoctorProvFilter" class="block font-bold text-slate-700 mb-1 text-xs">Provinsi / Wilayah Cabang</label>
             <select id="manageDoctorProvFilter" onchange="filterManageDoctorTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
-              <option value="ALL">Semua Cabang (38 Provinsi)</option>
+              <option value="ALL">Semua Cabang (35 Cabang)</option>
             <option value="Aceh">Aceh</option>
             <option value="Bali">Bali</option>
             <option value="Banten">Banten</option>

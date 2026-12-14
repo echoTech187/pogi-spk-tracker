@@ -148,13 +148,15 @@ class AuthController extends Controller
         // 2. Verifikasi status keaktifan akun (ACTIVE / INACTIVE / BLOCK)
         $accStatus = strtoupper((string) ($user->account_status ?? ($user->is_active ? 'ACTIVE' : 'INACTIVE')));
         if ($accStatus === 'BLOCK') {
+            $this->safeRateHit($throttleKey, 60);
             return back()->withErrors([
-                'email' => 'Akun pengurus ini telah diblokir (BLOCK). Silakan hubungi Super Admin PP POGI.',
+                'email' => 'Akun pengurus ini tidak dapat diakses. Silakan hubungi Super Admin PP POGI.',
             ])->withInput($request->only('email'));
         }
         if ($accStatus !== 'ACTIVE' || !$user->is_active) {
+            $this->safeRateHit($throttleKey, 60);
             return back()->withErrors([
-                'email' => 'Akun pengurus ini berstatus non-aktif (INACTIVE). Silakan hubungi Sekretariat PP POGI.',
+                'email' => 'Akun pengurus ini berstatus non-aktif. Silakan hubungi Sekretariat PP POGI.',
             ])->withInput($request->only('email'));
         }
 
@@ -286,6 +288,7 @@ class AuthController extends Controller
         }
 
         if ($portalUser && $portalUser->trashed()) {
+            $this->safeRateHit($throttleKey, 60);
             return back()->withErrors([
                 'identifier' => 'Akun Portal Dokter Anda telah dihapus atau dinonaktifkan. Silakan hubungi Pengurus Pusat/Cabang POGI.',
             ])->withInput($request->only('identifier'));
@@ -293,16 +296,8 @@ class AuthController extends Controller
 
         // Autentikasi Portal terpisah dari pencabutan Consent Kemenkes:
         // 1) Utamakan users.password_hash jika akun portal aktif sudah ada,
-        // 2) Fallback ke plataran_sehat_pass_encrypted (dekripsi aman + kompatibilitas legacy plaintext).
-        $rawEncryptedLmsPass = trim((string) ($doctor->plataran_sehat_pass_encrypted ?? ''));
-        $storedLmsPass = '';
-        if ($rawEncryptedLmsPass !== '') {
-            try {
-                $storedLmsPass = trim((string) Crypt::decryptString($rawEncryptedLmsPass));
-            } catch (\Throwable) {
-                $storedLmsPass = $rawEncryptedLmsPass;
-            }
-        }
+        // 2) Fallback ke plataran_sehat_pass_encrypted (otomatis didekripsi & fail-closed oleh accessor Doctor).
+        $storedLmsPass = trim((string) ($doctor->plataran_sehat_pass_encrypted ?? ''));
         $hasCustomPortalPassword = $portalUser && !empty($portalUser->password_changed_at);
         $hasPortalHash = $portalUser && !empty($portalUser->password_hash);
         $matchedByPortalHash = $hasPortalHash && Hash::check($password, (string) $portalUser->password_hash);

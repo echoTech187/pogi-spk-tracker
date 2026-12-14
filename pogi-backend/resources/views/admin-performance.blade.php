@@ -955,7 +955,7 @@
         targetSelect.innerHTML = `<option value="">Tidak ada admin lain yang tersedia</option>`;
       } else {
         targetSelect.innerHTML = otherAdmins.map(a => `
-          <option value="${a.id}">${a.name} (${a.doctorCount || 0} Dokter)</option>
+          <option value="${window.pogiEscapeHtml(a.id)}">${window.pogiEscapeHtml(a.name)} (${Number(a.doctorCount || 0)} Dokter)</option>
         `).join('');
       }
 

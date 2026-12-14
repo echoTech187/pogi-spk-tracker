@@ -37,7 +37,7 @@ Route::get('/consent-akses/{token}', [DoctorPortalController::class, 'showInvite
 Route::post('/consent-akses/{token}/verify', [DoctorPortalController::class, 'verifyInvite'])->middleware('throttle:15,1')->name('consent.invite.verify');
 Route::post('/consent-akses/{token}/sign', [DoctorPortalController::class, 'signInviteConsent'])->middleware('throttle:15,1')->name('consent.invite.sign');
 Route::post('/consent-akses/{token}/credentials', [DoctorPortalController::class, 'completeInviteCredentials'])->middleware('throttle:15,1')->name('consent.invite.credentials');
-Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/switch-role', [AuthController::class, 'switchRole'])->middleware(['auth', 'active', 'role:SUPER_ADMIN'])->name('switch-role');
 
 // Cron Endpoints (Terproteksi Bearer/Header CRON_SECRET untuk Vercel Crons)

@@ -1,0 +1,58 @@
+# Defensive Security & Static Analysis (SAST) Runner for POGI SKP Tracker
+# Usage:
+#   docker compose -f docker-compose.security.yml run --rm semgrep
+#   docker compose -f docker-compose.security.yml run --rm larastan
+#   docker compose -f docker-compose.security.yml run --rm composer-audit
+
+services:
+  semgrep:
+    image: semgrep/semgrep:latest
+    container_name: pogi-sast-semgrep
+    working_dir: /src
+    volumes:
+      - ./:/src:ro
+    command:
+      - semgrep
+      - scan
+      - --config
+      - .semgrep/pogi-security.yml
+      - --config
+      - p/php
+      - --config
+      - p/security-audit
+      - --error
+      - pogi-backend/app
+      - pogi-backend/routes
+      - pogi-backend/resources/views
+      - pogi-backend/public/js
+    security_opt:
+      - no-new-privileges:true
+
+  larastan:
+    image: php:8.2-cli-alpine
+    container_name: pogi-sast-larastan
+    working_dir: /var/www/html
+    volumes:
+      - ./pogi-backend:/var/www/html:ro
+    command:
+      - php
+      - -d
+      - memory_limit=512M
+      - vendor/bin/phpstan
+      - analyse
+      - --no-progress
+    security_opt:
+      - no-new-privileges:true
+
+  composer-audit:
+    image: composer:2
+    container_name: pogi-sast-composer-audit
+    working_dir: /app
+    volumes:
+      - ./pogi-backend:/app:ro
+    command:
+      - audit
+      - --no-dev
+      - --no-interaction
+    security_opt:
+      - no-new-privileges:true

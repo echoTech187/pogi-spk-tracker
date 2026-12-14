@@ -756,10 +756,10 @@ class RbacCatalog
                 'module' => 'Portal Dokter (B2C)',
                 'type' => self::TYPE_BUTTON,
                 'label' => 'Tombol Unggah Bukti SKP Mandiri (Dokter)',
-                'description' => 'Menampilkan tombol/modal Unggah Bukti SKP pada Portal Dokter (Default nonaktif karena view-only).',
+                'description' => 'Menampilkan tombol/modal Unggah Bukti SKP Google Drive pada Portal Dokter.',
                 'ui_selectors' => ['[data-rbac="btn.portal.upload_doc"]'],
                 'route_pattern' => 'POST /doctors/{id}/documents (Portal)',
-                'default_roles' => ['SUPER_ADMIN'],
+                'default_roles' => ['SUPER_ADMIN', 'DOKTER'],
                 'sort_order' => $nextOrder(),
             ],
             [

@@ -80,7 +80,7 @@ class Doctor extends Model
                 try {
                     return Crypt::decryptString($value);
                 } catch (\Throwable) {
-                    return (string) $value; // Fallback untuk data legacy plain-text
+                    return null; // Fail-closed jika ciphertext rusak atau kunci tidak cocok
                 }
             },
             set: function ($value) {

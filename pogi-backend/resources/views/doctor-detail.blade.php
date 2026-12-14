@@ -1216,10 +1216,12 @@
           const isSameBranch = !userBranch || userBranch === 'nasional' || (docBranch && docBranch === userBranch);
 
           if (!isSameBranch) {
+            const safeProv = window.pogiEscapeHtml(doc.province || '');
+            const safeUserBranch = window.pogiEscapeHtml(currentUser.branch || '');
             actionContainer.innerHTML = `
-              <span class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs" title="Dokter terdaftar di ${doc.province}, Anda Admin Cabang ${currentUser.branch}">
+              <span class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs" title="Dokter terdaftar di ${safeProv}, Anda Admin Cabang ${safeUserBranch}">
                 <span class="material-symbols-outlined text-base text-amber-600">lock</span>
-                <span>Dokter Cabang ${doc.province} (Hanya Lihat)</span>
+                <span>Dokter Cabang ${safeProv} (Hanya Lihat)</span>
               </span>
             `;
           } else {

@@ -12,7 +12,7 @@
       </div>
       <div>
         <h1 class="text-lg sm:text-xl font-black text-slate-900">Berkas &amp; Bukti SKP Saya</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Pantau daftar tautan Google Drive sertifikat pembelajaran, logbook pelayanan, dan pengabdian Anda beserta status verifikasi Admin POGI (Hanya-Lihat).</p>
+        <p class="text-xs text-slate-500 mt-0.5">Kelola dan pantau daftar tautan Google Drive sertifikat pembelajaran, logbook pelayanan, dan pengabdian Anda beserta status verifikasi Admin POGI.</p>
       </div>
     </div>
     @rbac('btn.portal.upload_doc')

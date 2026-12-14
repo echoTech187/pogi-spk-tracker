@@ -1194,7 +1194,7 @@
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1796972949"></script>
-  <script src="/js/navigation.js?v=1796972941"></script>
+  <script src="/js/navigation.js?v=1797140938"></script>
     <!-- Shared Scripts -->
   <script src="/js/pdf_exporter.js?v=1797068866"></script>
   <script>
@@ -1682,7 +1682,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'bfQzSGgHyJKO9DijqkYNdXQhE56gdcBmiqyePh6P';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1734,7 +1734,7 @@
         targetSelect.innerHTML = `<option value="">Tidak ada admin lain yang tersedia</option>`;
       } else {
         targetSelect.innerHTML = otherAdmins.map(a => `
-          <option value="${a.id}">${a.name} (${a.doctorCount || 0} Dokter)</option>
+          <option value="${window.pogiEscapeHtml(a.id)}">${window.pogiEscapeHtml(a.name)} (${Number(a.doctorCount || 0)} Dokter)</option>
         `).join('');
       }
 
@@ -1830,7 +1830,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'bfQzSGgHyJKO9DijqkYNdXQhE56gdcBmiqyePh6P';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2012,7 +2012,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'IJ56cX24vdFd1KZtvOSJeW4XawTNSek9Q8DLNGU9';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'bfQzSGgHyJKO9DijqkYNdXQhE56gdcBmiqyePh6P';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);

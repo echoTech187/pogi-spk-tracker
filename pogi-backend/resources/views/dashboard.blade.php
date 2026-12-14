@@ -336,7 +336,7 @@
                 <span class="material-symbols-outlined text-[#16b3ac] text-xl shrink-0">map</span>
                 <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Sebaran Dokter per Provinsi</h2>
               </div>
-              <p id="mapSubTitle" class="text-xs text-slate-500 mt-0.5">{{ $summary->totalDoctors }} dokter di 38 provinsi.</p>
+              <p id="mapSubTitle" class="text-xs text-slate-500 mt-0.5">{{ $summary->totalDoctors }} dokter di 35 cabang POGI.</p>
             </div>
           </div>
 
@@ -870,6 +870,7 @@
 
     const WA_GATEWAY_CONFIGURED = @json(trim((string) config('services.whatsapp.gateway_url', '')) !== '');
     const CAN_SEND_FOLLOWUP = @json(\App\Support\Rbac::can('btn.dashboard.follow_up'));
+    const IS_SUPER_ADMIN = @json(strtoupper((string) (($user->role ?? null) instanceof \BackedEnum ? $user->role->value : ($user->role ?? ''))) === 'SUPER_ADMIN');
     const PROVINCE_MODAL_DOCTORS = new Map();
 
     async function sendProvinceDoctorWa(btnEl, docId) {
@@ -1672,10 +1673,10 @@
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
                     ${waActionHtml}
-                    <a href="/doctor-detail?id=${encodeURIComponent(d.id)}" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-[11px] font-extrabold transition inline-flex items-center gap-1">
+                    ${IS_SUPER_ADMIN ? '' : `<a href="/doctor-detail?id=${encodeURIComponent(d.id)}" class="px-3 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-[11px] font-extrabold transition inline-flex items-center gap-1">
                       <span>Portofolio</span>
                       <span class="material-symbols-outlined text-xs">arrow_forward</span>
-                    </a>
+                    </a>`}
                   </div>
                 </div>
 

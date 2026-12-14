@@ -24,7 +24,8 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         $isIsolatedSentinel = in_array($branchId, ['__unassigned_branch__', '__self_isolated__'], true);
         $targetBranch = null;
         if ($branchId && $branchId !== 'all' && !$isIsolatedSentinel) {
-            $escapedBranch = addcslashes($branchId, '%_\\');
+            $lookupBranch = strtolower($branchId) === 'dki' ? 'Jakarta' : $branchId;
+            $escapedBranch = addcslashes($lookupBranch, '%_\\');
             $targetBranch = PogiBranch::query()
                 ->when(Str::isUuid($branchId), fn ($q) => $q->where('id', $branchId))
                 ->orWhere('branch_code', $branchId)
@@ -393,7 +394,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         // Scope options for branch selector
         $scopeOptions = ($resolvedBranchId || $picUserId || $isIsolatedSentinel)
             ? []
-            : [['id' => 'all', 'name' => 'Semua Wilayah Nasional (38 Provinsi)', 'count' => $totalDoctors]];
+            : [['id' => 'all', 'name' => 'Semua Wilayah Nasional (35 Cabang)', 'count' => $totalDoctors]];
         $branches = PogiBranch::withCount([
             'doctors' => function ($q) use ($picUserId) {
                 $q->whereNull('deleted_at')
@@ -428,7 +429,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
         usort($topBranchesPreview, fn($a, $b) => $b['total'] <=> $a['total'] ?: strcmp($a['name'], $b['name']));
 
         $activeScope = $targetBranch ? $targetBranch->id : ($branchId ?: 'all');
-        $activeScopeLabel = $targetBranch ? $targetBranch->branch_name : ($picUserId ? 'Dokter Binaan PIC Saya' : 'Semua Wilayah Nasional (38 Provinsi)');
+        $activeScopeLabel = $targetBranch ? $targetBranch->branch_name : ($picUserId ? 'Dokter Binaan PIC Saya' : 'Semua Wilayah Nasional (35 Cabang)');
         $recentActivities = $isIsolatedSentinel
             ? []
             : $this->getRecentActivitiesFromDatabase($resolvedBranchId, $picUserId);

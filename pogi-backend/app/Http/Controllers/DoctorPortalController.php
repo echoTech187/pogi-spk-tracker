@@ -913,10 +913,10 @@ class DoctorPortalController extends Controller
 
         $validated = $request->validate([
             'plataran_sehat_username' => ['nullable', 'string', 'max:150'],
-            'plataran_sehat_password' => ['required', 'string', 'min:4', 'max:255'],
+            'plataran_sehat_password' => ['required', 'string', 'min:8', 'max:255'],
         ], [
             'plataran_sehat_password.required' => 'Kata sandi akun Kemenkes / Plataran Sehat wajib diisi.',
-            'plataran_sehat_password.min' => 'Kata sandi minimal 4 karakter.',
+            'plataran_sehat_password.min' => 'Kata sandi minimal 8 karakter.',
         ]);
 
         $username = trim((string) ($validated['plataran_sehat_username'] ?: $activeConsent->kemenkes_membership_id ?: $doctor->plataran_sehat_username));
@@ -1658,10 +1658,10 @@ class DoctorPortalController extends Controller
 
         $validated = $request->validate([
             'plataran_sehat_username' => ['nullable', 'string', 'max:150'],
-            'plataran_sehat_password' => ['required', 'string', 'min:4', 'max:255'],
+            'plataran_sehat_password' => ['required', 'string', 'min:8', 'max:255'],
         ], [
             'plataran_sehat_password.required' => 'Kata sandi akun Kemenkes / Plataran Sehat wajib diisi.',
-            'plataran_sehat_password.min' => 'Kata sandi minimal 4 karakter.',
+            'plataran_sehat_password.min' => 'Kata sandi minimal 8 karakter.',
         ]);
 
         $username = trim((string) ($validated['plataran_sehat_username'] ?: $activeConsent->kemenkes_membership_id ?: $doctor->plataran_sehat_username));

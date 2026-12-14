@@ -260,7 +260,7 @@ class FaseBWorkflowAndConsistencyTest extends TestCase
                 ->assertStatus(200)
                 ->assertJsonPath('success', true);
         } finally {
-            $rbac->updateMatrix(['DOKTER' => ['btn.portal.upload_doc' => false]]);
+            $rbac->updateMatrix(['DOKTER' => ['btn.portal.upload_doc' => true]]);
         }
     }
 

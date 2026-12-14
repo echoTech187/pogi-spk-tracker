@@ -9,7 +9,7 @@
         Distribusi &amp; Kepatuhan Cabang POGI
       </h1>
       <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
-        Pemetaan persebaran dokter spesialis obstetri &amp; ginekologi dan tingkat kepatuhan pemenuhan standar 160 SKP di 38 cabang POGI seluruh Indonesia.
+        Pemetaan persebaran dokter spesialis obstetri &amp; ginekologi dan tingkat kepatuhan pemenuhan standar 160 SKP di 35 cabang POGI seluruh Indonesia.
       </p>
     </div>
 

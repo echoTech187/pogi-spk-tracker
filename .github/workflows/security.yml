@@ -1,0 +1,58 @@
+name: Security & Static Analysis (SAST)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  composer-audit:
+    name: Composer Production Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+      - name: Audit production dependencies
+        working-directory: pogi-backend
+        run: composer audit --no-dev --no-interaction
+
+  larastan:
+    name: Larastan / PHPStan Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo, pdo_mysql, mbstring, openssl, json, zip, gd
+      - name: Install Composer dependencies
+        working-directory: pogi-backend
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Run Larastan
+        working-directory: pogi-backend
+        run: php -d memory_limit=512M vendor/bin/phpstan analyse --no-progress
+
+  semgrep:
+    name: Semgrep SAST Scan
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Semgrep custom & Laravel rules
+        run: |
+          semgrep scan \
+            --config .semgrep/pogi-security.yml \
+            --config p/php \
+            --config p/security-audit \
+            --error \
+            pogi-backend/app \
+            pogi-backend/routes \
+            pogi-backend/resources/views \
+            pogi-backend/public/js

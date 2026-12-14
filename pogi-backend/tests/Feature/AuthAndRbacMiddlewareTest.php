@@ -188,15 +188,15 @@ class AuthAndRbacMiddlewareTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_authenticated_user_can_logout_via_get(): void
+    public function test_get_logout_is_rejected_to_prevent_csrf(): void
     {
         $superAdmin = $this->makeUser('SUPER_ADMIN');
 
         $this->actingAs($superAdmin)
             ->get('/logout')
-            ->assertRedirect('/login');
+            ->assertStatus(405);
 
-        $this->assertGuest();
+        $this->assertAuthenticated();
     }
 
     public function test_login_with_wrong_password_fails(): void
@@ -311,15 +311,12 @@ class AuthAndRbacMiddlewareTest extends TestCase
             ->assertSee('Mode Hanya-Lihat');
         $this->actingAs($adminCabang)->postJson('/sip/applications', ['doctor_id' => $doctor->id])->assertStatus(403);
 
-        // 3. DOKTER: hanya bisa /portal/consent/* & /profile/*, mutasi dokumen & daftar event ditolak 403
+        // 3. DOKTER: bisa /portal/consent/*, /profile/* & unggah dokumen miliknya; verifikasi admin & daftar event admin ditolak 403
         if ($doctorUser) {
             $this->actingAs($doctorUser)->get('/portal/consent')->assertStatus(200);
             $this->actingAs($doctorUser)->get('/profile')->assertStatus(200);
-            $this->actingAs($doctorUser)->postJson("/doctors/{$doctor->id}/documents", [
-                'filename' => 'BlockedDokter.pdf',
-                'category' => 'Pembelajaran',
-                'skp_value' => 2.0,
-                'google_drive_url' => 'https://drive.google.com/file/d/BlockedDoc/view',
+            $this->actingAs($doctorUser)->postJson("/doctors/{$doctor->id}/documents/nonexistent/status", [
+                'status' => 'DONE',
             ])->assertStatus(403);
 
             if ($event) {
