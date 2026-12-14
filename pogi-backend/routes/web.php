@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\Route;
 // =========================================================================
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:15,1')->name('login.post');
+Route::get('/doctor', [AuthController::class, 'showDoctorLoginForm'])->name('doctor.login');
 Route::get('/doctor/login', [AuthController::class, 'showDoctorLoginForm'])->name('doctor.login');
 Route::post('/doctor/login', [AuthController::class, 'doctorLogin'])->middleware('throttle:15,1')->name('doctor.login.post');
 Route::get('/consent-akses/{token}', [DoctorPortalController::class, 'showInvite'])->name('consent.invite.show');
