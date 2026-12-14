@@ -509,6 +509,10 @@
           <span class="material-symbols-outlined text-[18px]">domain</span>
           <span>Fasilitas Kesehatan</span>
         </a>
+                        <a href="/manage?tab=branch" data-rbac="menu.manage" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-[18px]">hub</span>
+          <span>Master Cabang</span>
+        </a>
                         <a href="/manage?tab=event" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100">
           <span class="material-symbols-outlined text-[18px]">calendar_month</span>
           <span>Kegiatan SKP</span>
@@ -1352,7 +1356,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="AdL8hjdjfAQIvfDYlCmqItHoTwqNaoLqjfiyEBBC" autocomplete="off">
+          <input type="hidden" name="_token" value="uPmmpJYnD44pdp8mtE9iFSfHfgjNW6YFgmWMZAuw" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -2615,7 +2619,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       const urlParams = new URLSearchParams(window.location.search);
       const tabParam = urlParams.get('tab');
-      if (tabParam && ['doctor', 'institution', 'event', 'category', 'user', 'settings'].includes(tabParam)) {
+      if (tabParam && ['doctor', 'institution', 'branch', 'event', 'category', 'user', 'settings'].includes(tabParam)) {
         switchManageTab(tabParam);
       } else {
         switchManageTab('doctor');
@@ -3347,7 +3351,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'AdL8hjdjfAQIvfDYlCmqItHoTwqNaoLqjfiyEBBC';
+      const token = document.querySelector('input[name="_token"]')?.value || 'uPmmpJYnD44pdp8mtE9iFSfHfgjNW6YFgmWMZAuw';
 
       const payload = {
         regulation_name: document.getElementById('settingRegulationName').value,

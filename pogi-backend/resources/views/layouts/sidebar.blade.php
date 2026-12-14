@@ -187,6 +187,12 @@
           <span>Fasilitas Kesehatan</span>
         </a>
         @endif
+        @if(\App\Support\Rbac::can('menu.manage'))
+        <a href="{{ url('/manage?tab=branch') }}" data-rbac="menu.manage" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition {{ $activeManageTab === 'branch' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+          <span class="material-symbols-outlined text-[18px]">hub</span>
+          <span>Master Cabang</span>
+        </a>
+        @endif
         @if(\App\Support\Rbac::can('menu.manage.event'))
         <a href="{{ url('/manage?tab=event') }}" data-rbac="menu.manage.event" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition {{ $activeManageTab === 'event' ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[18px]">calendar_month</span>

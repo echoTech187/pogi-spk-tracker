@@ -1214,7 +1214,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       const urlParams = new URLSearchParams(window.location.search);
       const tabParam = urlParams.get('tab');
-      if (tabParam && ['doctor', 'institution', 'event', 'category', 'user', 'settings'].includes(tabParam)) {
+      if (tabParam && ['doctor', 'institution', 'branch', 'event', 'category', 'user', 'settings'].includes(tabParam)) {
         switchManageTab(tabParam);
       } else {
         switchManageTab('doctor');
