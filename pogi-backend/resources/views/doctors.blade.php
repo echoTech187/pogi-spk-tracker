@@ -251,9 +251,9 @@
         @if(!$isCabangUser)
         <!-- Provinsi Filter -->
         <div class="{{ $defaultDoctorsView === 'workspace' ? 'w-full' : ($hidePicDropdown ? 'lg:col-span-6' : 'lg:col-span-4') }}">
-          <label for="provinceFilter" class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Cabang / Provinsi</label>
+          <label for="provinceFilter" class="block text-[11px] font-bold text-slate-700 mb-1.5 whitespace-nowrap">Cabang POGI</label>
           <select id="provinceFilter" onchange="applyDoctorFilters()" class="w-full h-[38px] px-3 bg-white/90 border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800">
-            <option value="ALL">Semua Provinsi (38)</option>
+            <option value="ALL">Semua Cabang</option>
             @if(!empty($provinces))
               @foreach($provinces as $p)
                 <option value="{{ $p->name }}">{{ $p->name }}</option>

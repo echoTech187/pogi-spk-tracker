@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'POGI SKP Tracker - Monitoring Kepatuhan 38 Provinsi')
+@section('title', 'POGI SKP Tracker - Direktori & Kepatuhan Cabang POGI')
 @section('content')
 
     <!-- Clean Page Header (Modern Enterprise Standard matching Activity Log) -->
@@ -17,7 +17,7 @@
     <div class="p-2 sm:p-2.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition hover:border-slate-300 focus-within:border-[#16b3ac] focus-within:ring-2 focus-within:ring-[#16b3ac]/15">
       <div class="flex-1 flex items-center gap-2.5 px-2">
         <span class="material-symbols-outlined text-slate-400 text-lg">search</span>
-        <input id="searchProvinceInput" onkeyup="filterProvinces()" type="text" placeholder="Cari nama provinsi atau cabang POGI daerah..." class="w-full text-xs font-medium text-slate-800 placeholder:text-slate-400 bg-transparent focus:outline-none" />
+        <input id="searchProvinceInput" onkeyup="filterProvinces()" type="text" placeholder="Cari nama cabang POGI, ketua pengurus, atau kontak..." class="w-full text-xs font-medium text-slate-800 placeholder:text-slate-400 bg-transparent focus:outline-none" />
       </div>
       <div class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-1 border-t sm:border-t-0 sm:border-l border-slate-100 shrink-0">
         <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
@@ -27,14 +27,15 @@
       </div>
     </div>
 
-    <!-- Tabel 38 Provinsi -->
+    <!-- Tabel Cabang POGI -->
     <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
       <div class="hidden md:block overflow-x-auto">
-        <table class="w-full text-left text-xs whitespace-nowrap">
+        <table class="w-full text-left text-xs">
           <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
             <tr>
               <th class="py-3 px-2.5 xl:px-3.5 w-10 text-center" scope="col">#</th>
-              <th class="py-3 px-2.5 xl:px-3.5" scope="col">Nama Provinsi / Cabang POGI</th>
+              <th class="py-3 px-2.5 xl:px-3.5" scope="col">Cabang POGI &amp; Pengurus</th>
+              <th class="py-3 px-2.5 xl:px-3.5" scope="col">Kontak Sekretariat</th>
               <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Dokter</th>
               <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Complete</th>
               <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Incomplete</th>
@@ -69,7 +70,8 @@
     }
 
 
-    const LIVE_SERVER_PROVINCES = @json($provinces ?? []);
+    const LIVE_SERVER_BRANCHES = @json($branches ?? []);
+    const LIVE_SERVER_PROVINCES = LIVE_SERVER_BRANCHES.length > 0 ? LIVE_SERVER_BRANCHES : @json($provinces ?? []);
     let provincePagination = { page: 1, limit: 10, total: LIVE_SERVER_PROVINCES.length || 0 };
     let currentFilteredProvinces = null;
 
@@ -106,7 +108,11 @@
       if (!tbody && !mobileContainer) return;
 
       const filtered = provinces.filter(p => {
-        const matchText = p.name.toLowerCase().includes(filterText.toLowerCase());
+        const q = filterText.toLowerCase();
+        const matchText = (p.name || '').toLowerCase().includes(q)
+          || (p.chairName || '').toLowerCase().includes(q)
+          || (p.email || '').toLowerCase().includes(q)
+          || (p.phone || '').toLowerCase().includes(q);
         const matchZero = hideZero ? p.doctors > 0 : true;
         return matchText && matchZero;
       });
@@ -126,14 +132,14 @@
         if (tbody) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="8" class="py-14 px-4 text-center">
+              <td colspan="9" class="py-14 px-4 text-center">
                 <div class="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">
                   <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center shadow-2xs">
                     <span class="material-symbols-outlined text-2xl">location_off</span>
                   </div>
-                  <div class="font-bold text-sm text-slate-800">Tidak Ada Wilayah Cabang</div>
+                  <div class="font-bold text-sm text-slate-800">Tidak Ada Cabang POGI</div>
                   <p class="text-xs text-slate-500 leading-relaxed">
-                    Tidak ditemukan provinsi atau cabang POGI yang cocok dengan kriteria pencarian dan filter saat ini.
+                    Tidak ditemukan cabang POGI yang cocok dengan kriteria pencarian dan filter saat ini.
                   </p>
                   <button type="button" onclick="const s = document.getElementById('searchProvinceInput'); if (s) { s.value = ''; filterProvinces(); }" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
                     <span class="material-symbols-outlined text-sm">filter_alt_off</span>
@@ -181,9 +187,15 @@
             return `
               <tr class="hover:bg-slate-50 transition border-b border-slate-100">
                 <td class="py-3 px-2.5 xl:px-3.5 text-center text-slate-400 font-mono text-[11px]">${start + idx + 1}</td>
-                <td class="py-3 px-2.5 xl:px-3.5">
+                <td class="py-3 px-2.5 xl:px-3.5 min-w-[220px]">
                   <div class="font-extrabold text-slate-900">${window.pogiEscapeHtml(p.name)}</div>
-                  <div class="text-[10px] text-slate-400">Pengurus Cabang POGI Daerah</div>
+                  <div class="text-[11px] font-semibold text-emerald-700 mt-0.5">${window.pogiEscapeHtml(p.chairName || '-')}</div>
+                  <div class="text-[10px] text-slate-400">${window.pogiEscapeHtml(p.chairTitle || 'Ketua Cabang')}</div>
+                </td>
+                <td class="py-3 px-2.5 xl:px-3.5 min-w-[230px] max-w-[300px]">
+                  <div class="text-[11px] font-semibold text-slate-700">${window.pogiEscapeHtml(p.phone || '-')}</div>
+                  <div class="text-[10px] text-[#16b3ac] truncate">${window.pogiEscapeHtml(p.email || '-')}</div>
+                  <div class="text-[10px] text-slate-400 line-clamp-2 mt-0.5">${window.pogiEscapeHtml(p.address || '-')}</div>
                 </td>
                 <td class="py-3 px-2.5 xl:px-3.5 text-center font-bold text-slate-800">${p.doctors}</td>
                 <td class="py-3 px-2.5 xl:px-3.5 text-center font-black text-emerald-700">${p.complete}</td>
@@ -199,7 +211,7 @@
                 </td>
                 <td class="py-3 px-2.5 xl:px-3.5 text-center">${statusBadge}</td>
                 <td class="py-3 px-2.5 xl:px-3.5 text-center">
-                  <a href="/doctors?province=${encodeURIComponent(p.name)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 whitespace-nowrap">
+                  <a href="/doctors?province=${encodeURIComponent(p.provinceName || p.name)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 whitespace-nowrap">
                     <span class="material-symbols-outlined text-xs">group</span>
                     <span>Lihat Dokter (${p.doctors})</span>
                   </a>
@@ -234,7 +246,8 @@
                     </span>
                     <div class="min-w-0">
                       <div class="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">${window.pogiEscapeHtml(p.name)}</div>
-                      <div class="text-[10px] text-slate-400">Pengurus Cabang POGI Daerah</div>
+                      <div class="text-[11px] font-semibold text-emerald-700">${window.pogiEscapeHtml(p.chairName || '-')}</div>
+                      <div class="text-[10px] text-slate-400">${window.pogiEscapeHtml(p.phone || '-')} • ${window.pogiEscapeHtml(p.email || '-')}</div>
                     </div>
                   </div>
                   ${statusBadge}
@@ -268,7 +281,7 @@
                 </div>
 
                 <!-- Action Link -->
-                <a href="/doctors?province=${encodeURIComponent(p.name)}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center justify-center gap-1.5 shadow-2xs border border-emerald-200/80 cursor-pointer">
+                <a href="/doctors?province=${encodeURIComponent(p.provinceName || p.name)}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center justify-center gap-1.5 shadow-2xs border border-emerald-200/80 cursor-pointer">
                   <span class="material-symbols-outlined text-sm">group</span>
                   <span>Lihat Dokter (${p.doctors})</span>
                 </a>

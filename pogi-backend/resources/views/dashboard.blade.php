@@ -248,7 +248,7 @@
           <!-- Card Header & Toggle -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900">Kepatuhan per Provinsi</h2>
+              <h2 class="text-base font-extrabold text-slate-900">Kepatuhan per Cabang</h2>
               <p class="text-xs text-slate-500 mt-0.5">Pemenuhan periode berjalan 2026</p>
             </div>
             <!-- Toggle Metric: Percentage vs Number of doctors -->
@@ -322,7 +322,7 @@
           <!-- Card Footer Link -->
           <div class="flex justify-end pt-3 border-t border-slate-100">
             <a href="/provinces" class="inline-flex items-center gap-1 text-xs font-extrabold text-slate-700 hover:text-[#16b3ac] transition">
-              <span>Lihat semua provinsi</span>
+              <span>Lihat semua cabang</span>
               <span class="material-symbols-outlined text-sm">chevron_right</span>
             </a>
           </div>
@@ -334,7 +334,7 @@
             <div>
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-[#16b3ac] text-xl shrink-0">map</span>
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Sebaran Dokter per Provinsi</h2>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Sebaran Dokter per Cabang</h2>
               </div>
               <p id="mapSubTitle" class="text-xs text-slate-500 mt-0.5">{{ $summary->totalDoctors }} dokter di 35 cabang POGI.</p>
             </div>
@@ -383,9 +383,9 @@
               <div class="space-y-3">
                 <div class="pb-2 border-b border-slate-200/70">
                   <div class="text-xs font-black uppercase tracking-wider text-slate-800">
-                    Kepatuhan Provinsi ({{ count($allRankedProvinces) }})
+                    Kepatuhan Cabang ({{ count($allRankedProvinces) }})
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Klik provinsi untuk melihat sebaran faskes.</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Klik cabang untuk melihat sebaran faskes.</p>
                 </div>
                 <div id="topProvincesList" class="space-y-1.5 text-xs font-medium max-h-72 overflow-y-auto pr-0.5">
                 @forelse($allRankedProvinces as $item)

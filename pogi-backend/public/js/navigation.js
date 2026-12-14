@@ -151,7 +151,7 @@ function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches, scope
       <div class="px-4 py-4 text-center text-slate-400">
         <span class="material-symbols-outlined text-2xl text-slate-300">person_search</span>
         <div class="font-bold text-xs mt-1 text-slate-600">Data tidak ditemukan untuk "${safeQuery}"</div>
-        <div class="text-[10px] text-slate-400">Coba cari dengan nama dokter, RS/faskes, cabang POGI, provinsi, NPA, STR, atau SIP</div>
+        <div class="text-[10px] text-slate-400">Coba cari dengan nama dokter, RS/faskes, cabang POGI, NPA, STR, atau SIP</div>
         ${scopeNotice}
       </div>
     `;

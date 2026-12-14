@@ -98,6 +98,7 @@ class ProvinceController extends Controller
 
         $nationalSummary = [
             'total_provinces' => count($provincesData),
+            'total_branches' => 0,
             'total_doctors' => $totalDoctorsAll,
             'total_complete' => $totalCompleteAll,
             'total_incomplete' => $totalIncompleteAll,
@@ -106,8 +107,95 @@ class ProvinceController extends Controller
             'lowest_province' => $lowestProvince ? $lowestProvince['name'] . ' (' . $lowestProvince['completionRate'] . '%)' : '-',
         ];
 
+        $branchQuery = DB::table('pogi_branches as b')
+            ->leftJoin('provinces as prov', 'b.province_id', '=', 'prov.id')
+            ->leftJoin('doctors', function ($join) use ($picUserId, $branchId, $selfUserId, $user) {
+                $join->on('b.id', '=', 'doctors.branch_id')
+                     ->whereNull('doctors.deleted_at');
+                if ($picUserId) {
+                    $join->where('doctors.assigned_pic_id', '=', $picUserId);
+                }
+                if ($branchId) {
+                    $join->where('doctors.branch_id', '=', $branchId);
+                }
+                if ($selfUserId !== null || ($picUserId === null && $branchId === null && !$user)) {
+                    if ($selfUserId && !empty($user?->email)) {
+                        $emailLower = strtolower(trim((string) $user->email));
+                        $join->where(function ($sub) use ($selfUserId, $emailLower) {
+                            $sub->where('doctors.user_id', '=', $selfUserId)
+                                ->orWhere(function ($legacy) use ($emailLower) {
+                                    $legacy->whereNull('doctors.user_id')
+                                        ->whereRaw('LOWER(doctors.email) = ?', [$emailLower]);
+                                });
+                        });
+                    } else {
+                        $join->where('doctors.user_id', '=', $selfUserId ?: '__none__');
+                    }
+                }
+            })
+            ->select(
+                'b.id',
+                'b.branch_code',
+                'b.branch_name',
+                'b.chair_name',
+                'b.chair_title',
+                'b.secretariat_address',
+                'b.contact_email',
+                'b.contact_phone',
+                'prov.name as province_name'
+            )
+            ->selectRaw('COUNT(doctors.id) as doctors_count')
+            ->selectRaw("SUM(CASE WHEN doctors.status = 'COMPLETE' THEN 1 ELSE 0 END) as complete_count")
+            ->selectRaw("SUM(CASE WHEN doctors.status = 'INCOMPLETE' THEN 1 ELSE 0 END) as incomplete_count")
+            ->selectRaw("SUM(CASE WHEN doctors.status = 'PENDING_REVIEW' THEN 1 ELSE 0 END) as pending_count")
+            ->groupBy(
+                'b.id',
+                'b.branch_code',
+                'b.branch_name',
+                'b.chair_name',
+                'b.chair_title',
+                'b.secretariat_address',
+                'b.contact_email',
+                'b.contact_phone',
+                'prov.name'
+            );
+
+        if ($picUserId || $branchId || $scope === \App\Domain\Services\AccessScopeService::SCOPE_SELF) {
+            $branchQuery->havingRaw('COUNT(doctors.id) > 0');
+        }
+
+        $branchesData = $branchQuery
+            ->orderBy('b.branch_name')
+            ->get()
+            ->map(function ($b) {
+                $docs = (int) $b->doctors_count;
+                $comp = (int) ($b->complete_count ?? 0);
+                $incomp = (int) ($b->incomplete_count ?? 0);
+                return [
+                    'id' => (string) $b->id,
+                    'code' => (string) $b->branch_code,
+                    'name' => (string) $b->branch_name,
+                    'provinceName' => (string) ($b->province_name ?: $b->branch_name),
+                    'chairName' => (string) ($b->chair_name ?: '-'),
+                    'chairTitle' => (string) ($b->chair_title ?: 'Ketua Cabang'),
+                    'address' => (string) ($b->secretariat_address ?: '-'),
+                    'email' => (string) ($b->contact_email ?: '-'),
+                    'phone' => (string) ($b->contact_phone ?: '-'),
+                    'doctors' => $docs,
+                    'complete' => $comp,
+                    'incomplete' => $incomp,
+                    'pending' => (int) ($b->pending_count ?? 0),
+                    'completionRate' => $docs > 0 ? round(($comp / $docs) * 100, 1) : 0.0,
+                ];
+            })
+            ->values()
+            ->all();
+
+        $nationalSummary['total_branches'] = count($branchesData);
+
         return view('provinces', [
             'provinces' => $provincesData,
+            'branches' => $branchesData,
             'rankedProvinces' => $rankedProvinces,
             'nationalSummary' => $nationalSummary,
         ]);

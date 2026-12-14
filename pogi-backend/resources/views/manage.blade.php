@@ -199,9 +199,9 @@
           </div>
 
           <div>
-            <label for="manageInstProvFilter" class="block font-bold text-slate-700 mb-1 text-xs">Provinsi / Wilayah</label>
+            <label for="manageInstProvFilter" class="block font-bold text-slate-700 mb-1 text-xs">Cabang / Wilayah</label>
             <select id="manageInstProvFilter" onchange="filterManageInstTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
-              <option value="ALL">Semua Provinsi (38 Wilayah)</option>
+              <option value="ALL">Semua Cabang</option>
             <option value="Aceh">Aceh</option>
             <option value="Bali">Bali</option>
             <option value="Banten">Banten</option>

@@ -165,7 +165,8 @@ class SkpRegulationSetting extends Model
         $normalizedTier = !empty($tierCode) ? strtoupper(trim($tierCode)) : '';
         $cacheKey = $normalizedTier !== '' ? $normalizedTier : '__default__';
 
-        if (isset(self::$requestCache[$cacheKey])) {
+        $isTestingRuntime = class_exists(\PHPUnit\Framework\TestCase::class, false);
+        if (!$isTestingRuntime && isset(self::$requestCache[$cacheKey])) {
             return self::$requestCache[$cacheKey];
         }
 
@@ -190,7 +191,7 @@ class SkpRegulationSetting extends Model
         };
 
         $resolved = null;
-        if (!app()->runningUnitTests()) {
+        if (!$isTestingRuntime) {
             try {
                 $resolved = Cache::remember('pogi.skp_regulation.' . $cacheKey, 60, $resolver);
             } catch (\Throwable $e) {
@@ -201,7 +202,9 @@ class SkpRegulationSetting extends Model
         }
 
         if ($resolved instanceof self) {
-            self::$requestCache[$cacheKey] = $resolved;
+            if (!$isTestingRuntime) {
+                self::$requestCache[$cacheKey] = $resolved;
+            }
             return $resolved;
         }
 

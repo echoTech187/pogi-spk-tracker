@@ -114,7 +114,7 @@
         <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] sticky top-0 z-10">
           <tr>
             <th class="py-2.5 px-3" scope="col">Nama Dokter &amp; Gelar</th>
-            <th class="py-2.5 px-3" scope="col">Provinsi Cabang</th>
+            <th class="py-2.5 px-3" scope="col">Cabang POGI</th>
             <th class="py-2.5 px-3" scope="col">Rumah Sakit</th>
             <th class="py-2.5 px-3 text-center" scope="col">Status</th>
             <th class="py-2.5 px-3 text-center" scope="col">Perolehan</th>

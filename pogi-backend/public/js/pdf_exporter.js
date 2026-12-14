@@ -759,7 +759,7 @@ function exportDoctorsPdf(customDocs) {
   const columns = [
     { label: 'No', align: 'center', thStyle: 'width: 25px;' },
     { label: 'Dokter Obgyn & No Anggota', thStyle: 'width: 170px;' },
-    { label: 'Cabang Provinsi & RS Jejaring', thStyle: 'width: 160px;' },
+    { label: 'Cabang POGI & RS Jejaring', thStyle: 'width: 160px;' },
     { label: `● Pelayanan (${period === '5YEARS' ? 'Min ' + minPel : 'Tgt ' + (minPel / regCycles).toFixed(1)})`, align: 'center', thStyle: 'width: 85px;' },
     { label: `● Pengabdian (${period === '5YEARS' ? 'Min ' + minPeng : 'Tgt ' + (minPeng / regCycles).toFixed(1)})`, align: 'center', thStyle: 'width: 85px;' },
     { label: `● Pembelajaran (${period === '5YEARS' ? 'Min ' + minPemb : 'Tgt ' + (minPemb / regCycles).toFixed(1)})`, align: 'center', thStyle: 'width: 90px;' },
@@ -864,7 +864,7 @@ function exportEventParticipantsPdf() {
     { label: 'No', align: 'center', thStyle: 'width: 30px;' },
     { label: 'Nama Dokter Peserta', thStyle: 'width: 220px;' },
     { label: 'No. Anggota POGI', thStyle: 'width: 130px;' },
-    { label: 'Cabang Provinsi', thStyle: 'width: 140px;' },
+    { label: 'Cabang POGI', thStyle: 'width: 140px;' },
     { label: 'Rumah Sakit / Faskes', thStyle: 'width: 200px;' },
     { label: 'Kehadiran & Absensi', align: 'center', thStyle: 'width: 110px;' },
     { label: 'Kredit SKP', align: 'center', thStyle: 'width: 100px;' }
@@ -906,7 +906,7 @@ function exportProvincesPdf() {
 
   const columns = [
     { label: 'No', align: 'center', thStyle: 'width: 30px;' },
-    { label: 'Cabang POGI / Provinsi', thStyle: 'width: 220px;' },
+    { label: 'Cabang POGI', thStyle: 'width: 220px;' },
     { label: 'Jumlah Dokter Obgyn', align: 'center', thStyle: 'width: 120px;' },
     { label: 'Target Terpenuhi (Complete)', align: 'center', thStyle: 'width: 140px;' },
     { label: 'Belum Terpenuhi (Incomplete)', align: 'center', thStyle: 'width: 140px;' },
@@ -934,12 +934,12 @@ function exportProvincesPdf() {
   });
 
   PogiPdfExporter.printDocument({
-    title: 'MATRIKS REKAPITULASI CAPAIAN 160 SKP 38 CABANG PROVINSI POGI',
+    title: 'MATRIKS REKAPITULASI CAPAIAN 160 SKP CABANG POGI',
     docCode: `POGI-PROV-PDF-${Date.now().toString().slice(-6)}`,
     subtitle: 'Pemetaan Nasional Kepatuhan Kredit SKP Dokter Spesialis Obstetri & Ginekologi se-Indonesia',
     orientation: 'portrait',
     summaryStats: [
-      { label: 'Total Cabang', value: `${totalProv} Provinsi`, type: 'info' },
+      { label: 'Total Cabang', value: `${totalProv} Cabang`, type: 'info' },
       { label: 'Total Dokter Obgyn', value: `${totalDoctors} Dokter`, type: 'info' },
       { label: 'Complete Nasional', value: `${totalComplete} Dokter`, type: 'success' },
       { label: 'Rata-Rata Capaian', value: `${avgRate}%`, type: 'success' }
@@ -1005,7 +1005,7 @@ function exportActiveManageTabPdf(targetTab) {
       { label: 'No', align: 'center', thStyle: 'width: 30px;' },
       { label: 'Kode RS', thStyle: 'width: 100px;' },
       { label: 'Nama Rumah Sakit / Faskes', thStyle: 'width: 260px;' },
-      { label: 'Provinsi Cabang', thStyle: 'width: 160px;' },
+      { label: 'Cabang POGI', thStyle: 'width: 160px;' },
       { label: 'Tipe / Kelas RS', align: 'center', thStyle: 'width: 100px;' },
       { label: 'Jumlah Dokter Obgyn', align: 'center', thStyle: 'width: 120px;' },
       { label: 'Status Akreditasi', align: 'center', thStyle: 'width: 100px;' }
@@ -1661,12 +1661,12 @@ function printOnePogiMonthlyReportPdf(monthName) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
   doc.setTextColor(15, 23, 42);
-  doc.text('5. SEBARAN KEPATUHAN PROVINSI TERATAS', 40, curY);
+  doc.text('5. SEBARAN KEPATUHAN CABANG TERATAS', 40, curY);
 
   doc.autoTable({
     startY: curY + 6,
     margin: { left: 40, right: 40 },
-    head: [['No', 'Provinsi Cabang POGI', 'Total Dokter', 'Complete', 'Tingkat Kepatuhan (%)']],
+    head: [['No', 'Cabang POGI', 'Total Dokter', 'Complete', 'Tingkat Kepatuhan (%)']],
     body: topProvinces.length > 0
       ? topProvinces.map((p, i) => {
           const tot = Number(p.doctors_count || 0);
