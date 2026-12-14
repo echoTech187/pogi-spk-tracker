@@ -430,12 +430,16 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
                 $idx = $branchPreviewById[$bId];
                 $topBranchesPreview[$idx]['code'] = (string) ($branch->branch_code ?? '');
                 $topBranchesPreview[$idx]['chairName'] = (string) ($branch->chair_name ?? '');
+                $topBranchesPreview[$idx]['latitude'] = isset($branch->latitude) ? (float) $branch->latitude : null;
+                $topBranchesPreview[$idx]['longitude'] = isset($branch->longitude) ? (float) $branch->longitude : null;
             } elseif (!$resolvedBranchId && !$picUserId) {
                 $topBranchesPreview[] = [
                     'id' => $bId,
                     'code' => (string) ($branch->branch_code ?? ''),
                     'name' => (string) $branch->branch_name,
                     'chairName' => (string) ($branch->chair_name ?? ''),
+                    'latitude' => isset($branch->latitude) ? (float) $branch->latitude : null,
+                    'longitude' => isset($branch->longitude) ? (float) $branch->longitude : null,
                     'total' => 0,
                     'complete' => 0,
                 ];

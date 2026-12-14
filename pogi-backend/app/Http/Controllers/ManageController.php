@@ -53,7 +53,7 @@ class ManageController extends Controller
         $data['canSaveSettings'] = \App\Support\Rbac::can('btn.manage.settings_save', $user);
         $data['canMutateMasterData'] = $data['canCreateMaster'] || $data['canImportMaster'] || $data['canEditMaster'] || $data['canDeleteMaster'];
         $data['rbacRoles'] = app(\App\Application\Services\RbacService::class)->getMatrix()['roles'] ?? [];
-        $data['branches'] = DB::table('pogi_branches')->orderBy('branch_name')->get(['id', 'branch_name']);
+        $data['filterBranches'] = DB::table('pogi_branches')->orderBy('branch_name')->get(['id', 'branch_name']);
         $counts = $data['masterCounts'] ?? [];
         $cap = (int) ($data['ssrCap'] ?? 500);
         $data['manageServerPagination'] = [
@@ -170,6 +170,8 @@ class ManageController extends Controller
                 if (!empty($branchProv)) {
                     $v['province'] = $branchProv;
                 }
+            } elseif ($entityType === 'branch' && !$scopeService->isNational($actor)) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak: Master Cabang POGI hanya dapat ditambahkan oleh Pengurus Pusat (Nasional).'], 403);
             }
 
             $item = $this->manageRepo->createEntity($entityType, $v, Auth::id());
@@ -532,8 +534,8 @@ class ManageController extends Controller
                 if (!empty($branchProv)) {
                     $v['province'] = $branchProv;
                 }
-            } elseif (in_array($type, ['event', 'category'], true) && !$scopeService->isNational($actor)) {
-                return response()->json(['success' => false, 'message' => 'Akses ditolak: Master Event dan Kategori SKP hanya dapat diubah oleh Pengurus Pusat (Nasional).'], 403);
+            } elseif (in_array($type, ['event', 'category', 'branch'], true) && !$scopeService->isNational($actor)) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak: Master Cabang, Event, dan Kategori SKP hanya dapat diubah oleh Pengurus Pusat (Nasional).'], 403);
             }
 
             $this->manageRepo->updateEntity($type, $id, $v, Auth::id());
@@ -565,7 +567,7 @@ class ManageController extends Controller
             return $denied;
         }
         try {
-            if (!in_array($type, ['doctor', 'institution', 'event', 'category', 'user'], true)) {
+            if (!in_array($type, ['doctor', 'institution', 'branch', 'event', 'category', 'user'], true)) {
                 return response()->json(['success' => false, 'message' => 'Tipe entitas tidak valid.'], 422);
             }
 
@@ -608,12 +610,18 @@ class ManageController extends Controller
                 if (!empty($branchProv)) {
                     $v['province'] = $branchProv;
                 }
-            } elseif (in_array($type, ['event', 'category'], true) && !$scopeService->isNational($actor)) {
-                return response()->json(['success' => false, 'message' => 'Akses ditolak: Master Event dan Kategori SKP hanya dapat dihapus oleh Pengurus Pusat (Nasional).'], 403);
+            } elseif (in_array($type, ['event', 'category', 'branch'], true) && !$scopeService->isNational($actor)) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak: Master Cabang, Event, dan Kategori SKP hanya dapat dihapus oleh Pengurus Pusat (Nasional).'], 403);
             }
 
             $this->manageRepo->deleteEntity($type, $id, Auth::id());
             return response()->json(['success' => true]);
+        } catch (ValidationException $ve) {
+            return response()->json([
+                'success' => false,
+                'message' => $ve->getMessage(),
+                'errors' => $ve->errors(),
+            ], 422);
         } catch (\Throwable $e) {
             Log::error("Failed to delete entity {$type} {$id}: " . $e->getMessage(), [
                 'exception' => $e,
@@ -663,6 +671,19 @@ class ManageController extends Controller
                 'address' => ['nullable', 'string', 'max:500'],
                 'status' => ['nullable', 'string', 'in:ACTIVE,INACTIVE,Aktif,Nonaktif,active,inactive'],
                 'is_active' => ['nullable'],
+            ]),
+            'branch' => $request->validate([
+                'branch_code' => ['required', 'string', 'max:30'],
+                'branch_name' => ['required', 'string', 'max:150'],
+                'province_id' => ['nullable', 'string', 'max:10'],
+                'province' => ['nullable', 'string', 'max:120'],
+                'chair_name' => ['nullable', 'string', 'max:200'],
+                'chair_title' => ['nullable', 'string', 'max:200'],
+                'contact_email' => ['nullable', 'email', 'max:150'],
+                'contact_phone' => ['nullable', 'string', 'max:30'],
+                'secretariat_address' => ['nullable', 'string', 'max:500'],
+                'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+                'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             ]),
             'event' => $request->validate([
                 'name' => ['required', 'string', 'max:250'],
@@ -755,6 +776,19 @@ class ManageController extends Controller
                 'address' => ['nullable', 'string', 'max:500'],
                 'status' => ['nullable', 'string', 'in:ACTIVE,INACTIVE,Aktif,Nonaktif,active,inactive'],
                 'is_active' => ['nullable'],
+            ]),
+            'branch' => $request->validate([
+                'branch_code' => ['required', 'string', 'max:30'],
+                'branch_name' => ['required', 'string', 'max:150'],
+                'province_id' => ['nullable', 'string', 'max:10'],
+                'province' => ['nullable', 'string', 'max:120'],
+                'chair_name' => ['nullable', 'string', 'max:200'],
+                'chair_title' => ['nullable', 'string', 'max:200'],
+                'contact_email' => ['nullable', 'email', 'max:150'],
+                'contact_phone' => ['nullable', 'string', 'max:30'],
+                'secretariat_address' => ['nullable', 'string', 'max:500'],
+                'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+                'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             ]),
             'event' => $request->validate([
                 'name' => ['required', 'string', 'max:250'],
@@ -946,6 +980,7 @@ class ManageController extends Controller
         $permMap = [
             'doctor' => ['menu.manage.doctor', 'menu.manage'],
             'institution' => ['menu.manage.institution', 'menu.manage'],
+            'branch' => ['menu.manage'],
             'event' => ['menu.manage.event', 'menu.manage'],
             'category' => ['menu.manage.category', 'menu.manage'],
             'user' => ['menu.manage.user'],
@@ -1078,6 +1113,21 @@ class ManageController extends Controller
                 $query->where('institutions.institution_type', $typeFilter);
             }
             $paginator = $query->orderBy('institutions.name')->paginate($perPage);
+            $items = $paginator->items();
+        } elseif ($entity === 'branch') {
+            $query = DB::table('pogi_branches as b')
+                ->leftJoin('provinces as prov', 'b.province_id', '=', 'prov.id')
+                ->select('b.*', 'prov.name as province_name');
+            if (!$scopeService->isNational($user)) {
+                $scopeService->applyBranchColumnScope($query, $user, 'b.id');
+            }
+            if ($q !== '') {
+                $query->where(fn ($sub) => $sub->where('b.branch_name', 'like', "%{$escapedQ}%")
+                    ->orWhere('b.branch_code', 'like', "%{$escapedQ}%")
+                    ->orWhere('b.chair_name', 'like', "%{$escapedQ}%")
+                    ->orWhere('b.contact_email', 'like', "%{$escapedQ}%"));
+            }
+            $paginator = $query->orderBy('b.branch_name')->paginate($perPage);
             $items = $paginator->items();
         } elseif ($entity === 'event') {
             $query = DB::table('skp_events')

@@ -856,6 +856,13 @@
       };
 
       function getBranchCoords(branch) {
+        if (branch.latitude !== null && branch.latitude !== undefined && branch.longitude !== null && branch.longitude !== undefined) {
+          const lat = Number(branch.latitude);
+          const lng = Number(branch.longitude);
+          if (!Number.isNaN(lat) && !Number.isNaN(lng) && (lat !== 0 || lng !== 0)) {
+            return [lat, lng];
+          }
+        }
         if (branch.code && BRANCH_COORDS[branch.code]) return BRANCH_COORDS[branch.code];
         const lower = (branch.name || '').toLowerCase();
         for (const k in BRANCH_NAME_FALLBACK_COORDS) {

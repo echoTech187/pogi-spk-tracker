@@ -37,6 +37,10 @@
         <span class="material-symbols-outlined text-sm shrink-0">domain</span>
         <span><span class="sm:hidden">RS Jejaring</span><span class="hidden sm:inline">2. Fasilitas Kesehatan</span></span>
       </button>
+      <button type="button" onclick="switchManageTab('branch')" id="tab-btn-branch" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
+        <span class="material-symbols-outlined text-sm shrink-0">hub</span>
+        <span><span class="sm:hidden">Cabang</span><span class="hidden sm:inline">Cabang POGI</span></span>
+      </button>
       <button type="button" onclick="switchManageTab('event')" id="tab-btn-event" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer">
         <span class="material-symbols-outlined text-sm shrink-0">calendar_month</span>
         <span><span class="sm:hidden">Kegiatan SKP</span><span class="hidden sm:inline">3. Katalog Kegiatan SKP</span></span>
@@ -74,7 +78,7 @@
             <label for="manageDoctorProvFilter" class="block font-bold text-slate-700 mb-1 text-xs">Cabang POGI</label>
             <select id="manageDoctorProvFilter" onchange="filterManageDoctorTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Cabang</option>
-              @foreach($branches ?? [] as $b)
+              @foreach($filterBranches ?? $branches ?? [] as $b)
                 <option value="{{ $b->branch_name }}">{{ $b->branch_name }}</option>
               @endforeach
             </select>
@@ -167,7 +171,7 @@
             <label for="manageInstProvFilter" class="block font-bold text-slate-700 mb-1 text-xs">Cabang POGI</label>
             <select id="manageInstProvFilter" onchange="filterManageInstTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               <option value="ALL">Semua Cabang</option>
-              @foreach($branches ?? [] as $b)
+              @foreach($filterBranches ?? $branches ?? [] as $b)
                 <option value="{{ $b->branch_name }}">{{ $b->branch_name }}</option>
               @endforeach
             </select>
@@ -242,6 +246,56 @@
 
         <!-- MedCred Pagination Footer -->
         <div id="manageInstPagination" class="px-4 py-3.5 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PANE: MASTER CABANG POGI                   -->
+    <!-- ========================================== -->
+    <div id="pane-branch" class="hidden space-y-4">
+      <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="searchManageBranchInput" class="block font-bold text-slate-700 mb-1 text-xs">Cari Cabang POGI / Ketua / Kontak</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>
+              <input id="searchManageBranchInput" onkeyup="filterManageBranchTable()" type="text" placeholder="Ketik nama cabang, kode POGI, nama ketua, email..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-700" />
+            </div>
+          </div>
+          <div class="flex items-end gap-2">
+            <button type="button" onclick="resetManageBranchFilters()" class="px-3.5 py-2 rounded-xl text-slate-500 hover:text-[#16b3ac] hover:bg-emerald-50 font-bold text-xs flex items-center gap-1 transition cursor-pointer">
+              <span class="material-symbols-outlined text-sm">filter_alt_off</span>
+              <span>Reset</span>
+            </button>
+            @rbac('btn.manage.create')
+            <button type="button" data-rbac="btn.manage.create" onclick="openManageAddModal()" class="ml-auto px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-sm">add_location_alt</span>
+              <span>Tambah Cabang</span>
+            </button>
+            @endrbac
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
+              <tr>
+                <th class="py-3 px-3 w-10 text-center" scope="col">#</th>
+                <th class="py-3 px-3" scope="col">Cabang POGI &amp; Kode</th>
+                <th class="py-3 px-3" scope="col">Ketua / Pengurus</th>
+                <th class="py-3 px-3" scope="col">Kontak Sekretariat</th>
+                <th class="py-3 px-3" scope="col">Koordinat Peta</th>
+                <th class="py-3 px-3 text-center" scope="col">Dokter / RS</th>
+                <th class="py-3 px-3 text-center" scope="col">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="manageBranchTableBody" class="divide-y divide-slate-100 font-medium"></tbody>
+          </table>
+        </div>
+        <div id="manageBranchMobileCards" class="md:hidden space-y-3 p-4"></div>
+        <div id="manageBranchPagination" class="px-4 py-3.5 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
       </div>
     </div>
 
@@ -1127,6 +1181,7 @@
     const managePagination = {
       doctor: { page: 1, limit: 10, total: 0 },
       institution: { page: 1, limit: 10, total: 0 },
+      branch: { page: 1, limit: 10, total: 0 },
       event: { page: 1, limit: 10, total: 0 },
       category: { page: 1, limit: 10, total: 0 },
       user: { page: 1, limit: 10, total: 0 }
@@ -1135,6 +1190,7 @@
     const currentFilteredCache = {
       doctor: null,
       institution: null,
+      branch: null,
       event: null,
       category: null,
       user: null
@@ -1716,7 +1772,7 @@
 
     function switchManageTab(tab) {
       currentTab = tab;
-      const allTabs = ['doctor', 'institution', 'event', 'category', 'user', 'settings'];
+      const allTabs = ['doctor', 'institution', 'branch', 'event', 'category', 'user', 'settings'];
 
       allTabs.forEach(t => {
         const pane = document.getElementById('pane-' + t);
@@ -1745,6 +1801,7 @@
       const titles = {
         doctor: { bc: 'Master Dokter Spesialis Obgyn', btn: 'Tambah Dokter' },
         institution: { bc: 'Master RS & Institusi Faskes', btn: 'Tambah RS / Faskes' },
+        branch: { bc: 'Master Cabang POGI Indonesia', btn: 'Tambah Cabang' },
         event: { bc: 'Master Kegiatan SKP Terakreditasi', btn: 'Tambah Kegiatan SKP' },
         category: { bc: 'Master Kategori Kegiatan SKP', btn: 'Tambah Kategori' },
         user: { bc: 'Master Pengguna & Hak Akses', btn: 'Tambah Admin / User' },
@@ -1762,6 +1819,7 @@
 
       if (tab === 'doctor') renderManageDoctorTable(null, true);
       if (tab === 'institution') renderManageInstTable(null, true);
+      if (tab === 'branch') renderManageBranchTable(null, true);
       if (tab === 'event') renderManageEventTable(null, true);
       if (tab === 'category') renderManageCatTable(null, true);
       if (tab === 'user') renderManageUserTable(null, true);
@@ -2074,6 +2132,7 @@
     function getDefaultListForTab(tab) {
       if (tab === 'doctor') return window.LIVE_MANAGE_DOCTORS || [];
       if (tab === 'institution') return window.LIVE_MANAGE_INSTITUTIONS || [];
+      if (tab === 'branch') return window.LIVE_MANAGE_BRANCHES || [];
       if (tab === 'event') return window.LIVE_MANAGE_EVENTS || [];
       if (tab === 'category') return window.LIVE_MANAGE_CATEGORIES || [];
       if (tab === 'user') return window.LIVE_MANAGE_USERS || [];
@@ -2083,6 +2142,7 @@
     function triggerTabRender(tab, resetPage = false, isServerPage = false) {
       if (tab === 'doctor') renderManageDoctorTable(currentFilteredCache.doctor, resetPage, isServerPage);
       if (tab === 'institution') renderManageInstTable(currentFilteredCache.institution, resetPage, isServerPage);
+      if (tab === 'branch') renderManageBranchTable(currentFilteredCache.branch, resetPage, isServerPage);
       if (tab === 'event') renderManageEventTable(currentFilteredCache.event, resetPage, isServerPage);
       if (tab === 'category') renderManageCatTable(currentFilteredCache.category, resetPage, isServerPage);
       if (tab === 'user') renderManageUserTable(currentFilteredCache.user, resetPage, isServerPage);
@@ -2517,6 +2577,105 @@
         document.getElementById('manageInstTypeFilter').value = 'ALL';
       }
       renderManageInstTable(null, true);
+    }
+
+    function renderManageBranchTable(filteredList, resetPage = true) {
+      if (resetPage) managePagination.branch.page = 1;
+      const list = filteredList !== null ? filteredList : (window.LIVE_MANAGE_BRANCHES || []);
+      const { pagedItems, totalPages, totalItems, start, end } = applyPagination('branch', list);
+      const tbody = document.getElementById('manageBranchTableBody');
+      const mobileContainer = document.getElementById('manageBranchMobileCards');
+      const esc = window.pogiEscapeHtml;
+
+      if (pagedItems.length === 0) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="py-12 text-center text-slate-400">Tidak ada cabang POGI yang sesuai filter.</td></tr>';
+        if (mobileContainer) mobileContainer.innerHTML = '<div class="py-10 text-center text-xs text-slate-400">Tidak ada cabang POGI yang sesuai filter.</div>';
+      } else {
+        if (tbody) {
+          tbody.innerHTML = pagedItems.map((b, idx) => {
+            const lat = b.latitude !== null && b.latitude !== undefined && b.latitude !== '' ? Number(b.latitude).toFixed(4) : '-';
+            const lng = b.longitude !== null && b.longitude !== undefined && b.longitude !== '' ? Number(b.longitude).toFixed(4) : '-';
+            const docCnt = Number(b.doctor_count ?? 0);
+            const instCnt = Number(b.institutions_count ?? 0);
+            return `
+              <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                <td class="py-3 px-3 text-center text-slate-400 font-mono text-[11px]">${start + idx + 1}</td>
+                <td class="py-3 px-3">
+                  <div class="font-bold text-slate-900">${esc(b.branch_name || '-')}</div>
+                  <div class="text-[10px] text-slate-400 font-mono">${esc(b.branch_code || '-')} • ${esc(b.province_name || '-')}</div>
+                </td>
+                <td class="py-3 px-3">
+                  <div class="text-xs font-semibold text-emerald-700">${esc(b.chair_name || '-')}</div>
+                  <div class="text-[10px] text-slate-400">${esc(b.chair_title || 'Ketua Cabang')}</div>
+                </td>
+                <td class="py-3 px-3 max-w-[260px]">
+                  <div class="text-xs font-semibold text-slate-700">${esc(b.contact_phone || '-')}</div>
+                  <div class="text-[10px] text-[#16b3ac] truncate">${esc(b.contact_email || '-')}</div>
+                  <div class="text-[10px] text-slate-400 line-clamp-1">${esc(b.secretariat_address || '-')}</div>
+                </td>
+                <td class="py-3 px-3 font-mono text-[11px] text-slate-600">${lat}, ${lng}</td>
+                <td class="py-3 px-3 text-center">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${docCnt} Dr / ${instCnt} RS</span>
+                </td>
+                <td class="py-3 px-3 text-center whitespace-nowrap">${buildManageRowActions('branch', b.id)}</td>
+              </tr>`;
+          }).join('');
+        }
+        if (mobileContainer) {
+          mobileContainer.innerHTML = pagedItems.map(b => {
+            const docCnt = Number(b.doctor_count ?? 0);
+            return `
+              <div class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-slate-900 text-xs">${esc(b.branch_name || '-')}</div>
+                    <div class="text-[10px] text-slate-400 font-mono">${esc(b.branch_code || '-')}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${docCnt} Dr</span>
+                </div>
+                <div class="text-[11px] font-semibold text-emerald-700">${esc(b.chair_name || '-')}</div>
+                <div class="text-[10px] text-slate-500">${esc(b.contact_phone || '-')} • ${esc(b.contact_email || '-')}</div>
+                <div class="pt-1 flex justify-end gap-1.5">${buildManageMobileActions('branch', b.id)}</div>
+              </div>`;
+          }).join('');
+        }
+      }
+      renderMedCredPaginationControls({
+        containerId: 'manageBranchPagination',
+        currentPage: managePagination.branch.page,
+        totalPages,
+        totalItems,
+        startIdx: totalItems === 0 ? 0 : start + 1,
+        endIdx: end,
+        itemLabel: 'cabang POGI',
+        onPageChangeFn: 'changeManageBranchPage',
+        onLimitChangeFn: 'setManageBranchPageLimit',
+        currentLimit: managePagination.branch.limit
+      });
+    }
+
+    function changeManageBranchPage(p) { changeManagePage('branch', p); }
+    function setManageBranchPageLimit(limit) { setManagePageLimit('branch', limit); }
+
+    function filterManageBranchTable() {
+      const q = (document.getElementById('searchManageBranchInput')?.value || '').toLowerCase();
+      const all = getDefaultListForTab('branch');
+      const filtered = all.filter(b =>
+        (b.branch_name || '').toLowerCase().includes(q) ||
+        (b.branch_code || '').toLowerCase().includes(q) ||
+        (b.chair_name || '').toLowerCase().includes(q) ||
+        (b.contact_email || '').toLowerCase().includes(q) ||
+        (b.contact_phone || '').toLowerCase().includes(q)
+      );
+      currentFilteredCache.branch = filtered;
+      renderManageBranchTable(filtered, true);
+    }
+
+    function resetManageBranchFilters() {
+      const el = document.getElementById('searchManageBranchInput');
+      if (el) el.value = '';
+      currentFilteredCache.branch = null;
+      renderManageBranchTable(null, true);
     }
 
     // ==========================================
@@ -3748,6 +3907,36 @@
             ]))}</div>
             <div>${uiPasswordWithConfirm('editUsrPass', 'editUsrPassConfirm', 'Reset Password Baru (Opsional)', 'Kosongkan jika tidak diubah')}</div>
           `);
+      } else if (type === 'branch') {
+        const item = getDefaultListForTab('branch').find(b => String(b.id) === String(id));
+        if (!item) return;
+        const escM = window.pogiEscapeHtml;
+        setModalMeta('edit', 'branch', 'Edit Cabang: ' + item.branch_name, 'Perbarui identitas cabang POGI, ketua pengurus, kontak sekretariat, dan koordinat peta');
+        container.innerHTML =
+          uiSection('hub', 'Identitas Cabang & Wilayah', `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>${uiField('Kode Cabang', true, `<input required type="text" id="editBrCode" value="${escM(item.branch_code || '')}" class="${UI_INPUT} font-mono uppercase" />`)}</div>
+              <div class="sm:col-span-2">${uiField('Nama Cabang POGI', true, `<input required type="text" id="editBrName" value="${escM(item.branch_name || '')}" class="${UI_INPUT}" />`)}</div>
+            </div>
+            <div>${uiField('Provinsi Wilayah', true, `<select id="editBrProv" class="${UI_SELECT}">${(window.LIVE_MANAGE_PROVINCES || []).map(p => `<option value="${escM(p.id)}" ${String(p.id) === String(item.province_id) ? 'selected' : ''}>${escM(p.name)}</option>`).join('')}</select>`)}</div>
+          `) +
+          uiSection('badge', 'Pengurus & Kontak Sekretariat', `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>${uiField('Nama Ketua Cabang', false, `<input type="text" id="editBrChair" value="${escM(item.chair_name || '')}" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Jabatan Pengurus', false, `<input type="text" id="editBrChairTitle" value="${escM(item.chair_title || '')}" class="${UI_INPUT}" />`)}</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>${uiField('No. Telepon / WhatsApp', false, `<input type="text" id="editBrPhone" value="${escM(item.contact_phone || '')}" class="${UI_INPUT} font-mono" />`)}</div>
+              <div>${uiField('Email Sekretariat', false, `<input type="email" id="editBrEmail" value="${escM(item.contact_email || '')}" class="${UI_INPUT} font-mono" />`)}</div>
+            </div>
+            <div>${uiField('Alamat Sekretariat', false, `<textarea id="editBrAddr" rows="2" class="${UI_TEXTAREA}">${escM(item.secretariat_address || '')}</textarea>`)}</div>
+          `) +
+          uiSection('pin_drop', 'Titik Koordinat Peta Dashboard', `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>${uiField('Latitude', false, `<input type="number" step="0.000001" id="editBrLat" value="${escM(item.latitude ?? '')}" placeholder="-6.208800" class="${UI_INPUT} font-mono" />`)}</div>
+              <div>${uiField('Longitude', false, `<input type="number" step="0.000001" id="editBrLng" value="${escM(item.longitude ?? '')}" placeholder="106.845600" class="${UI_INPUT} font-mono" />`)}</div>
+            </div>
+          `);
       }
 
       modal.classList.remove('hidden');
@@ -3971,6 +4160,35 @@
           currentFilteredCache.institution = null;
           renderManageInstTable(null, false);
           showToast('Data Institusi berhasil diperbarui!', 'success');
+        } else if (type === 'branch') {
+          const brList = window.LIVE_MANAGE_BRANCHES || [];
+          const brIdx = brList.findIndex(b => String(b.id) === String(id));
+          if (brIdx === -1) { showToast('Data cabang tidak ditemukan di cache.', 'error'); return; }
+          const provSel = document.getElementById('editBrProv');
+          const provName = provSel?.options[provSel.selectedIndex]?.text || brList[brIdx].province_name || '-';
+          const payload = {
+            branch_code: document.getElementById('editBrCode').value.trim().toUpperCase(),
+            branch_name: document.getElementById('editBrName').value.trim(),
+            province_id: provSel?.value || null,
+            chair_name: document.getElementById('editBrChair').value.trim(),
+            chair_title: document.getElementById('editBrChairTitle').value.trim(),
+            contact_phone: document.getElementById('editBrPhone').value.trim(),
+            contact_email: document.getElementById('editBrEmail').value.trim(),
+            secretariat_address: document.getElementById('editBrAddr').value.trim(),
+            latitude: document.getElementById('editBrLat').value,
+            longitude: document.getElementById('editBrLng').value
+          };
+          const res = await fetch('/manage/branch/' + encodeURIComponent(id) + '/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) { showToast(extractValidationMessage(data, 'Gagal memperbarui cabang.'), 'error'); return; }
+          Object.assign(brList[brIdx], payload, { province_name: provName });
+          currentFilteredCache.branch = null;
+          renderManageBranchTable(null, false);
+          showToast('Data Cabang POGI berhasil diperbarui!', 'success');
         } else if (type === 'event') {
           const evList = window.LIVE_MANAGE_EVENTS || [];
           const evIdx = evList.findIndex(e => String(e.id) === String(id));
@@ -4144,6 +4362,9 @@
       } else if (type === 'institution') {
         window.LIVE_MANAGE_INSTITUTIONS = (window.LIVE_MANAGE_INSTITUTIONS || []).filter(i => String(i.id) !== String(id));
         renderManageInstTable(null, false);
+      } else if (type === 'branch') {
+        window.LIVE_MANAGE_BRANCHES = (window.LIVE_MANAGE_BRANCHES || []).filter(b => String(b.id) !== String(id));
+        renderManageBranchTable(null, false);
       } else if (type === 'event') {
         window.LIVE_MANAGE_EVENTS = (window.LIVE_MANAGE_EVENTS || []).filter(e => String(e.id) !== String(id));
         renderManageEventTable(null, false);
@@ -4297,6 +4518,33 @@
               { value: 'BLOCK', label: 'BLOCK', dotClass: 'bg-rose-500', activeClass: 'bg-rose-600 text-white border-rose-600 shadow-xs' }
             ]))}</div>
             <div>${uiPasswordWithConfirm('addUsrPass', 'addUsrPassConfirm', 'Password', 'Minimal 8 karakter', true)}</div>
+          `);
+      } else if (currentTab === 'branch') {
+        setModalMeta('add', 'branch', 'Tambah Cabang POGI Baru', 'Daftarkan cabang daerah resmi beserta pengurus, kontak sekretariat, dan titik koordinat peta');
+        container.innerHTML =
+          uiSection('hub', 'Identitas Cabang & Wilayah', `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>${uiField('Kode Cabang', true, `<input required type="text" id="addBrCode" placeholder="POGI-XX" class="${UI_INPUT} font-mono uppercase" />`)}</div>
+              <div class="sm:col-span-2">${uiField('Nama Cabang POGI', true, `<input required type="text" id="addBrName" placeholder="POGI Cabang ..." class="${UI_INPUT}" />`)}</div>
+            </div>
+            <div>${uiField('Provinsi Wilayah', true, `<select id="addBrProv" class="${UI_SELECT}">${(window.LIVE_MANAGE_PROVINCES || []).map(p => `<option value="${window.pogiEscapeHtml(p.id)}">${window.pogiEscapeHtml(p.name)}</option>`).join('')}</select>`)}</div>
+          `) +
+          uiSection('badge', 'Pengurus & Kontak Sekretariat', `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>${uiField('Nama Ketua Cabang', false, `<input type="text" id="addBrChair" placeholder="dr. ..., Sp.OG" class="${UI_INPUT}" />`)}</div>
+              <div>${uiField('Jabatan Pengurus', false, `<input type="text" id="addBrChairTitle" placeholder="Ketua POGI Cabang ..." class="${UI_INPUT}" />`)}</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>${uiField('No. Telepon / WhatsApp', false, `<input type="text" id="addBrPhone" placeholder="0812-..." class="${UI_INPUT} font-mono" />`)}</div>
+              <div>${uiField('Email Sekretariat', false, `<input type="email" id="addBrEmail" placeholder="sekretariat@..." class="${UI_INPUT} font-mono" />`)}</div>
+            </div>
+            <div>${uiField('Alamat Sekretariat', false, `<textarea id="addBrAddr" rows="2" placeholder="Alamat lengkap sekretariat..." class="${UI_TEXTAREA}"></textarea>`)}</div>
+          `) +
+          uiSection('pin_drop', 'Titik Koordinat Peta Dashboard', `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>${uiField('Latitude', false, `<input type="number" step="0.000001" id="addBrLat" placeholder="-6.208800" class="${UI_INPUT} font-mono" />`)}</div>
+              <div>${uiField('Longitude', false, `<input type="number" step="0.000001" id="addBrLng" placeholder="106.845600" class="${UI_INPUT} font-mono" />`)}</div>
+            </div>
           `);
       }
 
@@ -4467,6 +4715,17 @@
         payload.branch_id = document.getElementById('addUsrBranch')?.value || null;
         payload.password = addPass || null;
         payload.password_confirmation = addPassConfirm || null;
+      } else if (currentTab === 'branch') {
+        payload.branch_code = document.getElementById('addBrCode').value.trim().toUpperCase();
+        payload.branch_name = document.getElementById('addBrName').value.trim();
+        payload.province_id = document.getElementById('addBrProv')?.value || null;
+        payload.chair_name = document.getElementById('addBrChair').value.trim();
+        payload.chair_title = document.getElementById('addBrChairTitle').value.trim();
+        payload.contact_phone = document.getElementById('addBrPhone').value.trim();
+        payload.contact_email = document.getElementById('addBrEmail').value.trim();
+        payload.secretariat_address = document.getElementById('addBrAddr').value.trim();
+        payload.latitude = document.getElementById('addBrLat').value;
+        payload.longitude = document.getElementById('addBrLng').value;
       }
 
       const defaultBtnHtml = '<span class="material-symbols-outlined text-[16px]">check_circle</span><span>Simpan Data</span>';
@@ -4503,6 +4762,9 @@
         } else if (currentTab === 'institution') {
           renderManageInstTable(null, true);
           showToast('Institusi baru berhasil disimpan ke basis data!', 'success');
+        } else if (currentTab === 'branch') {
+          renderManageBranchTable(null, true);
+          showToast('Cabang POGI baru berhasil disimpan ke basis data!', 'success');
         } else if (currentTab === 'event') {
           renderManageEventTable(null, true);
           showToast('SKP Event baru berhasil disimpan ke basis data!', 'success');

@@ -97,7 +97,9 @@ class EloquentManageRepository
             : collect();
 
         $branchesQuery = PogiBranch::query()
-            ->withCount('doctors as doctor_count')
+            ->leftJoin('provinces as prov', 'pogi_branches.province_id', '=', 'prov.id')
+            ->select('pogi_branches.*', 'prov.name as province_name')
+            ->withCount(['doctors as doctor_count', 'institutions as institutions_count'])
             ->orderBy('branch_name');
         if (!$isNational) {
             $scopeService->applyBranchColumnScope($branchesQuery, $actor, 'pogi_branches.id');
@@ -126,6 +128,7 @@ class EloquentManageRepository
             'user' => $isNational ? User::count() : 0,
             'doctor' => (clone $scopedDoctorQuery)->count(),
             'institution' => (clone $scopedInstitutionQuery)->count(),
+            'branch' => $branches->count(),
             'category' => EventCategory::count(),
             'event' => SkpEvent::count(),
         ];
@@ -548,6 +551,61 @@ class EloquentManageRepository
                 'updated_at' => $inst->updated_at?->toISOString() ?? $now->toISOString(),
                 'lastActivity' => $now->format('d M Y, H.i') . ' WIB',
             ];
+        } elseif ($entityType === 'branch') {
+            $provQuery = Province::query();
+            if (!empty($v['province_id'])) {
+                $provQuery->where('id', $v['province_id']);
+            } elseif (!empty($v['province'])) {
+                $provQuery->where('id', $v['province'])->orWhere('name', 'like', '%' . $v['province'] . '%');
+            }
+            $provinceRow = $provQuery->first() ?? Province::first();
+
+            $branchCode = strtoupper(trim((string) $v['branch_code']));
+            if (PogiBranch::where('branch_code', $branchCode)->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'branch_code' => ['Kode cabang sudah digunakan oleh cabang POGI lain.'],
+                ]);
+            }
+
+            $branchPayload = [
+                'id' => (string) Str::uuid(),
+                'province_id' => $provinceRow?->id ?? '31',
+                'branch_code' => $branchCode,
+                'branch_name' => trim((string) $v['branch_name']),
+                'secretariat_address' => !empty($v['secretariat_address']) ? trim((string) $v['secretariat_address']) : null,
+                'contact_email' => !empty($v['contact_email']) ? trim((string) $v['contact_email']) : null,
+                'contact_phone' => !empty($v['contact_phone']) ? trim((string) $v['contact_phone']) : null,
+            ];
+            if (Schema::hasColumn('pogi_branches', 'chair_name')) {
+                $branchPayload['chair_name'] = !empty($v['chair_name']) ? trim((string) $v['chair_name']) : null;
+            }
+            if (Schema::hasColumn('pogi_branches', 'chair_title')) {
+                $branchPayload['chair_title'] = !empty($v['chair_title']) ? trim((string) $v['chair_title']) : ('Ketua ' . $branchPayload['branch_name']);
+            }
+            if (Schema::hasColumn('pogi_branches', 'latitude')) {
+                $branchPayload['latitude'] = isset($v['latitude']) && $v['latitude'] !== '' ? (float) $v['latitude'] : null;
+            }
+            if (Schema::hasColumn('pogi_branches', 'longitude')) {
+                $branchPayload['longitude'] = isset($v['longitude']) && $v['longitude'] !== '' ? (float) $v['longitude'] : null;
+            }
+
+            $branch = PogiBranch::create($branchPayload);
+            $item = [
+                'id' => $branch->id,
+                'branch_code' => $branch->branch_code,
+                'branch_name' => $branch->branch_name,
+                'province_id' => $branch->province_id,
+                'province_name' => $provinceRow?->name ?? '-',
+                'chair_name' => $branch->chair_name ?? null,
+                'chair_title' => $branch->chair_title ?? null,
+                'secretariat_address' => $branch->secretariat_address,
+                'contact_email' => $branch->contact_email,
+                'contact_phone' => $branch->contact_phone,
+                'latitude' => $branch->latitude ?? null,
+                'longitude' => $branch->longitude ?? null,
+                'doctor_count' => 0,
+                'institutions_count' => 0,
+            ];
         } elseif ($entityType === 'event') {
             $domain = strtoupper((string) ($v['type'] ?? 'PEMBELAJARAN'));
             $catRow = !empty($v['category_id'])
@@ -885,6 +943,48 @@ class EloquentManageRepository
             }
             Institution::where('id', $id)->update($upd);
             $label = $v['name'];
+        } elseif ($type === 'branch') {
+            $branch = PogiBranch::findOrFail($id);
+            $branchCode = strtoupper(trim((string) $v['branch_code']));
+            if (PogiBranch::where('branch_code', $branchCode)->where('id', '!=', $id)->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'branch_code' => ['Kode cabang sudah digunakan oleh cabang POGI lain.'],
+                ]);
+            }
+
+            $provQuery = Province::query();
+            if (!empty($v['province_id'])) {
+                $provQuery->where('id', $v['province_id']);
+            } elseif (!empty($v['province'])) {
+                $provQuery->where('id', $v['province'])->orWhere('name', 'like', '%' . $v['province'] . '%');
+            }
+            $provinceRow = $provQuery->first();
+
+            $upd = [
+                'branch_code' => $branchCode,
+                'branch_name' => trim((string) $v['branch_name']),
+                'secretariat_address' => !empty($v['secretariat_address']) ? trim((string) $v['secretariat_address']) : null,
+                'contact_email' => !empty($v['contact_email']) ? trim((string) $v['contact_email']) : null,
+                'contact_phone' => !empty($v['contact_phone']) ? trim((string) $v['contact_phone']) : null,
+            ];
+            if ($provinceRow) {
+                $upd['province_id'] = $provinceRow->id;
+            }
+            if (Schema::hasColumn('pogi_branches', 'chair_name')) {
+                $upd['chair_name'] = !empty($v['chair_name']) ? trim((string) $v['chair_name']) : null;
+            }
+            if (Schema::hasColumn('pogi_branches', 'chair_title')) {
+                $upd['chair_title'] = !empty($v['chair_title']) ? trim((string) $v['chair_title']) : null;
+            }
+            if (Schema::hasColumn('pogi_branches', 'latitude')) {
+                $upd['latitude'] = isset($v['latitude']) && $v['latitude'] !== '' ? (float) $v['latitude'] : null;
+            }
+            if (Schema::hasColumn('pogi_branches', 'longitude')) {
+                $upd['longitude'] = isset($v['longitude']) && $v['longitude'] !== '' ? (float) $v['longitude'] : null;
+            }
+
+            $branch->update($upd);
+            $label = $upd['branch_name'];
         } elseif ($type === 'event') {
             $domain = strtoupper((string) ($v['type'] ?? 'PEMBELAJARAN'));
             $catRow = !empty($v['category_id'])
@@ -986,6 +1086,18 @@ class EloquentManageRepository
         } elseif ($type === 'institution') {
             Doctor::where('primary_institution_id', $id)->update(['primary_institution_id' => null]);
             Institution::where('id', $id)->delete();
+        } elseif ($type === 'branch') {
+            $hasDocs = Doctor::where('branch_id', $id)->whereNull('deleted_at')->exists();
+            $hasUsers = User::where('branch_id', $id)->whereNull('deleted_at')->exists();
+            $hasInsts = Schema::hasColumn('institutions', 'branch_id')
+                ? Institution::where('branch_id', $id)->exists()
+                : false;
+            if ($hasDocs || $hasUsers || $hasInsts) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'branch' => ['Cabang tidak dapat dihapus karena masih memiliki dokter, pengurus, atau fasilitas kesehatan terkait.'],
+                ]);
+            }
+            PogiBranch::where('id', $id)->delete();
         } elseif ($type === 'event') {
             DB::table('skp_entries')->where('event_id', $id)->update(['event_id' => null]);
             SkpEvent::where('id', $id)->delete();

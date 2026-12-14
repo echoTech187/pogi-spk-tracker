@@ -20,9 +20,13 @@ class PogiBranch extends Model
         'province_id',
         'branch_code',
         'branch_name',
+        'chair_name',
+        'chair_title',
         'secretariat_address',
         'contact_email',
         'contact_phone',
+        'latitude',
+        'longitude',
     ];
 
     public function province(): BelongsTo
@@ -33,5 +37,10 @@ class PogiBranch extends Model
     public function doctors(): HasMany
     {
         return $this->hasMany(Doctor::class, 'branch_id');
+    }
+
+    public function institutions(): HasMany
+    {
+        return $this->hasMany(Institution::class, 'branch_id');
     }
 }
