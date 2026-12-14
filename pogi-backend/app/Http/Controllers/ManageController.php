@@ -1083,11 +1083,7 @@ class ManageController extends Controller
                     ->pluck('cnt', 'primary_institution_id')
                 : collect();
             $items = $instItems->map(function ($row) use ($instDocCounts) {
-                $row->doctorsCount = (int) ($instDocCounts[$row->id] ?? 0);
-                $row->lastActivity = $row->updated_at
-                    ? \Carbon\Carbon::parse($row->updated_at)->locale('id')->translatedFormat('d M Y, H:i') . ' WIB'
-                    : '-';
-                return $row;
+                return \App\Domain\Manage\MasterEntitySchema::hydrateInstitutionRow($row, (int) ($instDocCounts[$row->id] ?? 0));
             })->all();
         } elseif ($entity === 'branch') {
             $query = DB::table('pogi_branches as b')
@@ -1172,11 +1168,7 @@ class ManageController extends Controller
                     ->pluck('done_count', 'event_id')
                 : collect();
             $items = $eventItems->map(function ($row) use ($eventDoneCounts) {
-                $done = (int) ($eventDoneCounts[$row->id] ?? 0);
-                $row->doctorsCompleted = $done;
-                $row->doctors = $done . ' selesai';
-                $row->status = ($row->is_active ?? true) ? 'Dibuka' : 'Ditutup';
-                return $row;
+                return \App\Domain\Manage\MasterEntitySchema::hydrateEventRow($row, (int) ($eventDoneCounts[$row->id] ?? 0));
             })->all();
         } elseif ($entity === 'category') {
             $query = DB::table('event_categories')
@@ -1189,10 +1181,7 @@ class ManageController extends Controller
             }
             $paginator = $query->orderBy('name')->paginate($perPage);
             $items = collect($paginator->items())->map(function ($row) {
-                $isActive = (bool) ($row->is_active ?? true);
-                $row->status = $isActive ? 'ACTIVE' : 'INACTIVE';
-                $row->standardSkp = ($row->default_credit_value ?? 2) . ' SKP';
-                return $row;
+                return \App\Domain\Manage\MasterEntitySchema::hydrateCategoryRow($row);
             })->all();
         } else {
             $query = DB::table('users')

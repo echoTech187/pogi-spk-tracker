@@ -213,11 +213,7 @@ class EloquentManageRepository
             ->limit($ssrCap)
             ->get()
             ->map(function (Institution $inst) {
-                $lastTimestamp = $inst->updated_at ?? $inst->created_at;
-                $formattedTime = $lastTimestamp ? Carbon::parse($lastTimestamp)->format('d M Y, H.i') . ' WIB' : '-';
-                $isActive = $inst->is_active !== null ? (bool) $inst->is_active : ($inst->status !== 'INACTIVE' && $inst->status !== 'Nonaktif');
-                $statusLabel = $isActive ? 'Aktif' : 'Nonaktif';
-                return (object) [
+                $row = (object) [
                     'id' => $inst->id,
                     'province_id' => $inst->province_id,
                     'code' => $inst->code,
@@ -228,13 +224,15 @@ class EloquentManageRepository
                     'city' => $inst->city,
                     'province_name' => $inst->province?->name,
                     'province' => $inst->province?->name,
-                    'doctorsCount' => (int) ($inst->doctors_count ?? $inst->doctorsCount ?? 0),
-                    'type' => $inst->institution_type ?: 'RS Jejaring',
-                    'is_active' => $isActive,
-                    'status' => $statusLabel,
+                    'is_active' => $inst->is_active,
+                    'status' => $inst->status,
+                    'created_at' => $inst->created_at?->toISOString(),
                     'updated_at' => $inst->updated_at?->toISOString() ?? $inst->created_at?->toISOString(),
-                    'lastActivity' => $formattedTime,
                 ];
+                return \App\Domain\Manage\MasterEntitySchema::hydrateInstitutionRow(
+                    $row,
+                    (int) ($inst->doctors_count ?? $inst->doctorsCount ?? 0)
+                );
             });
 
         $defaultTypes = ['RSUD', 'RSUP', 'RS Swasta', 'RS Jejaring', 'Klinik Utama', 'Klinik Pratama', 'Puskesmas'];
@@ -251,16 +249,15 @@ class EloquentManageRepository
             ->orderBy('name')
             ->get()
             ->map(function (EventCategory $cat) {
-                return (object) [
+                $row = (object) [
                     'id' => $cat->id,
                     'name' => $cat->name,
                     'domain' => $cat->domain,
                     'default_credit_value' => $cat->default_credit_value,
                     'description' => $cat->description,
-                    'type' => $cat->domain ?? 'Pembelajaran',
-                    'standardSkp' => ($cat->default_credit_value ?? 2) . ' SKP',
-                    'status' => ($cat->is_active ?? true) ? 'ACTIVE' : 'INACTIVE',
+                    'is_active' => $cat->is_active ?? true,
                 ];
+                return \App\Domain\Manage\MasterEntitySchema::hydrateCategoryRow($row);
             });
 
         $eventCompletions = DB::table('skp_entries')
@@ -276,30 +273,13 @@ class EloquentManageRepository
             ->get()
             ->map(function (SkpEvent $e) use ($eventCompletions) {
                 $doneCount = (int) ($eventCompletions[$e->id] ?? 0);
-                $now = Carbon::now();
-                $today = $now->copy()->startOfDay();
-                $regStart = $e->registration_start_date ?? null;
-                $effectiveEnd = ($e->registration_end_date ?? null) ?: $e->event_date;
-                $eventTimeShort = !empty($e->event_time) ? substr((string) $e->event_time, 0, 5) : '';
-                $cutoffAt = !empty($effectiveEnd)
-                    ? Carbon::parse($effectiveEnd . ' ' . (!empty($e->event_time) ? $e->event_time : '00:00:00'))
-                    : null;
-                if (!($e->is_active ?? true)) {
-                    $statusLabel = 'Nonaktif';
-                } elseif (!empty($regStart) && Carbon::parse($regStart)->startOfDay()->gt($today)) {
-                    $statusLabel = 'Belum Dibuka';
-                } elseif ($cutoffAt && $now->gte($cutoffAt)) {
-                    $statusLabel = 'Berakhir';
-                } else {
-                    $statusLabel = 'Dibuka';
-                }
-                return (object) [
+                $row = (object) [
                     'id' => $e->id,
                     'category_id' => $e->category_id,
                     'name' => $e->title,
                     'title' => $e->title,
                     'date' => $e->event_date,
-                    'event_time' => $eventTimeShort,
+                    'event_time' => $e->event_time,
                     'registration_start_date' => $e->registration_start_date ?? null,
                     'registration_end_date' => $e->registration_end_date ?? null,
                     'is_active' => (bool) ($e->is_active ?? true),
@@ -311,10 +291,8 @@ class EloquentManageRepository
                     'category_name' => $e->category?->name,
                     'category' => $e->category?->name,
                     'type' => $e->category?->domain ?? 'Pembelajaran',
-                    'doctors' => "{$doneCount} selesai",
-                    'doctorsCompleted' => $doneCount,
-                    'status' => $statusLabel,
                 ];
+                return \App\Domain\Manage\MasterEntitySchema::hydrateEventRow($row, $doneCount);
             });
 
         $adminPogiList = User::where('role', 'ADMIN_POGI')

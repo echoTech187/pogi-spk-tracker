@@ -116,4 +116,66 @@ class MasterEntitySchema
 
         return $row;
     }
+
+    public static function computeEventStatusLabel(bool $isActive, ?string $regStart, ?string $regEnd, ?string $eventDate, ?string $eventTime): string
+    {
+        if (!$isActive) {
+            return 'Nonaktif';
+        }
+        $now = \Carbon\Carbon::now();
+        $today = $now->copy()->startOfDay();
+        if (!empty($regStart) && \Carbon\Carbon::parse($regStart)->startOfDay()->gt($today)) {
+            return 'Belum Dibuka';
+        }
+        $effectiveEnd = $regEnd ?: $eventDate;
+        $cutoffAt = !empty($effectiveEnd)
+            ? \Carbon\Carbon::parse($effectiveEnd . ' ' . (!empty($eventTime) ? $eventTime : '00:00:00'))
+            : null;
+        if ($cutoffAt && $now->gte($cutoffAt)) {
+            return 'Berakhir';
+        }
+        return 'Dibuka';
+    }
+
+    public static function hydrateInstitutionRow(object $row, int $doctorsCount): object
+    {
+        $lastTimestamp = $row->updated_at ?? $row->created_at ?? null;
+        $formattedTime = $lastTimestamp ? \Carbon\Carbon::parse($lastTimestamp)->format('d M Y, H.i') . ' WIB' : '-';
+        $isActive = isset($row->is_active) && $row->is_active !== null
+            ? (bool) $row->is_active
+            : (($row->status ?? null) !== 'INACTIVE' && ($row->status ?? null) !== 'Nonaktif');
+        $row->doctorsCount = $doctorsCount;
+        $row->type = ($row->institution_type ?? null) ?: 'RS Jejaring';
+        $row->is_active = $isActive;
+        $row->status = $isActive ? 'Aktif' : 'Nonaktif';
+        $row->lastActivity = $formattedTime;
+        return $row;
+    }
+
+    public static function hydrateEventRow(object $row, int $doneCount): object
+    {
+        $isActive = (bool) ($row->is_active ?? true);
+        $eventTimeRaw = $row->event_time ?? null;
+        $row->event_time = !empty($eventTimeRaw) ? substr((string) $eventTimeRaw, 0, 5) : '';
+        $row->is_active = $isActive;
+        $row->doctorsCompleted = $doneCount;
+        $row->doctors = "{$doneCount} selesai";
+        $row->status = self::computeEventStatusLabel(
+            $isActive,
+            $row->registration_start_date ?? null,
+            $row->registration_end_date ?? null,
+            $row->date ?? ($row->event_date ?? null),
+            $eventTimeRaw
+        );
+        return $row;
+    }
+
+    public static function hydrateCategoryRow(object $row): object
+    {
+        $isActive = (bool) ($row->is_active ?? true);
+        $row->type = $row->domain ?? ($row->type ?? 'Pembelajaran');
+        $row->standardSkp = ($row->default_credit_value ?? 2) . ' SKP';
+        $row->status = $isActive ? 'ACTIVE' : 'INACTIVE';
+        return $row;
+    }
 }
