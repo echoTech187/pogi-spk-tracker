@@ -366,7 +366,7 @@
                   </div>
                   <div class="flex items-center gap-1.5 text-slate-500">
                     <span class="w-3 h-3 rounded-full bg-[#94a3b8] inline-block shadow-2xs"></span>
-                    <span>Tidak Ada Dokter</span>
+                    <span>Bukan Cabang POGI / 0 Dokter</span>
                   </div>
                 </div>
               </div>
@@ -778,7 +778,7 @@
       }
 
       function getProvinceColor(stat) {
-        if (!stat || stat.doctors === 0) return '#94a3b8'; // Abu-abu: Tidak ada dokter
+        if (!stat || stat.hasBranch === false || stat.doctors === 0) return '#94a3b8'; // Abu-abu: Tidak terdaftar cabang / Tidak ada dokter
         const rate = stat.completionRate;
         if (rate >= 85) return '#16a34a'; // Hijau (Terpenuhi: >= 85%)
         if (rate >= 50) return '#eab308'; // Kuning (Hampir Memenuhi: 50% - 84%)
@@ -807,7 +807,9 @@
           const incompleteCount = stat ? stat.incomplete : 0;
 
           let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-red-900/90 text-red-200 border border-red-500/50">● Sangat Kurang</span>';
-          if (!stat || stat.doctors === 0) {
+          if (stat && stat.hasBranch === false) {
+            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-600">Tidak Terdaftar Cabang</span>';
+          } else if (!stat || stat.doctors === 0) {
             statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-600">0 Dokter</span>';
           } else if (stat.completionRate >= 85) {
             statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-900/90 text-emerald-200 border border-emerald-500/50">● Terpenuhi</span>';

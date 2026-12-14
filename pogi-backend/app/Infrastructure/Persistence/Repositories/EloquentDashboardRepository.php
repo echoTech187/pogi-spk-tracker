@@ -328,6 +328,13 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             ->orderBy('provinces.name')
             ->get();
 
+        $registeredBranchProvinceIds = DB::table('pogi_branches')
+            ->whereNotNull('province_id')
+            ->pluck('province_id')
+            ->map(fn ($id) => (string) $id)
+            ->flip()
+            ->all();
+
         $provincesData = [];
         foreach ($provinceRows as $row) {
             $docs = (int) $row->doctors_count;
@@ -338,6 +345,7 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             $provincesData[] = [
                 'id' => (string) $row->id,
                 'name' => (string) $row->name,
+                'hasBranch' => isset($registeredBranchProvinceIds[(string) $row->id]),
                 'doctors' => $docs,
                 'complete' => $comp,
                 'incomplete' => $incomp,
