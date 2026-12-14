@@ -51,7 +51,29 @@ class ManageController extends Controller
         $data['canDeleteMaster'] = \App\Support\Rbac::can('btn.manage.delete', $user);
         $data['canExportMaster'] = \App\Support\Rbac::can('btn.manage.export', $user);
         $data['canSaveSettings'] = \App\Support\Rbac::can('btn.manage.settings_save', $user);
-        $data['canMutateMasterData'] = $data['canCreateMaster'] || $data['canImportMaster'] || $data['canEditMaster'] || $data['canDeleteMaster'];
+
+        $manageTabActions = [
+            'doctor' => ['create', 'import', 'export', 'edit', 'delete'],
+            'institution' => ['create', 'import', 'export', 'edit', 'delete'],
+            'branch' => ['create', 'edit', 'delete'],
+            'event' => ['create', 'import', 'export', 'edit', 'delete'],
+            'category' => ['create', 'import', 'export', 'edit', 'delete'],
+            'user' => ['create', 'edit', 'delete'],
+        ];
+        $canManageTabPerms = [];
+        $anyTabMutate = false;
+        foreach ($manageTabActions as $tabKey => $actions) {
+            $canManageTabPerms[$tabKey] = [];
+            foreach ($actions as $action) {
+                $allowed = \App\Support\Rbac::can("btn.manage.{$tabKey}.{$action}", $user);
+                $canManageTabPerms[$tabKey][$action] = $allowed;
+                if ($allowed && in_array($action, ['create', 'import', 'edit', 'delete'], true)) {
+                    $anyTabMutate = true;
+                }
+            }
+        }
+        $data['canManageTabPerms'] = $canManageTabPerms;
+        $data['canMutateMasterData'] = $data['canCreateMaster'] || $data['canImportMaster'] || $data['canEditMaster'] || $data['canDeleteMaster'] || $anyTabMutate;
         $data['rbacRoles'] = app(\App\Application\Services\RbacService::class)->getMatrix()['roles'] ?? [];
         $data['filterBranches'] = DB::table('pogi_branches')->orderBy('branch_name')->get(['id', 'branch_name']);
         $counts = $data['masterCounts'] ?? [];
@@ -98,12 +120,18 @@ class ManageController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        if ($denied = $this->denyUnlessPermission(['btn.manage.create', 'btn.doctors.add'])) {
+        $entityType = (string) $request->input('entity_type');
+        $allowedCreatePerms = ['btn.manage.create', 'btn.doctors.add'];
+        if (in_array($entityType, ['doctor', 'institution', 'branch', 'event', 'category', 'user'], true)) {
+            $allowedCreatePerms[] = "btn.manage.{$entityType}.create";
+        }
+        if ($denied = $this->denyUnlessPermission($allowedCreatePerms)) {
             return $denied;
         }
         try {
-            $entityType = (string) $request->input('entity_type');
-            $hasManageCreate = \App\Support\Rbac::can('btn.manage.create', Auth::user());
+            $hasManageCreate = \App\Support\Rbac::can('btn.manage.create', Auth::user())
+                || (in_array($entityType, ['doctor', 'institution', 'branch', 'event', 'category', 'user'], true)
+                    && \App\Support\Rbac::can("btn.manage.{$entityType}.create", Auth::user()));
             if (!$hasManageCreate && $entityType !== 'doctor') {
                 return response()->json([
                     'success' => false,
@@ -199,7 +227,12 @@ class ManageController extends Controller
      */
     public function import(Request $request): JsonResponse
     {
-        if ($denied = $this->denyUnlessPermission('btn.manage.import')) {
+        $entityTypeInput = (string) $request->input('entity_type');
+        $allowedImportPerms = ['btn.manage.import'];
+        if (in_array($entityTypeInput, ['doctor', 'institution', 'event', 'category'], true)) {
+            $allowedImportPerms[] = "btn.manage.{$entityTypeInput}.import";
+        }
+        if ($denied = $this->denyUnlessPermission($allowedImportPerms)) {
             return $denied;
         }
         $validated = $request->validate([
@@ -412,7 +445,7 @@ class ManageController extends Controller
      */
     public function updateUserStatus(Request $request, string $id): JsonResponse
     {
-        if ($denied = $this->denyUnlessPermission('btn.manage.edit')) {
+        if ($denied = $this->denyUnlessPermission(['btn.manage.user.edit', 'btn.manage.edit'])) {
             return $denied;
         }
         $v = $request->validate([
@@ -454,7 +487,11 @@ class ManageController extends Controller
      */
     public function update(Request $request, string $type, string $id): JsonResponse
     {
-        if ($denied = $this->denyUnlessPermission('btn.manage.edit')) {
+        $allowedEditPerms = ['btn.manage.edit'];
+        if (in_array($type, ['doctor', 'institution', 'branch', 'event', 'category', 'user'], true)) {
+            $allowedEditPerms[] = "btn.manage.{$type}.edit";
+        }
+        if ($denied = $this->denyUnlessPermission($allowedEditPerms)) {
             return $denied;
         }
         try {
@@ -563,7 +600,11 @@ class ManageController extends Controller
      */
     public function destroy(Request $request, string $type, string $id): JsonResponse
     {
-        if ($denied = $this->denyUnlessPermission('btn.manage.delete')) {
+        $allowedDeletePerms = ['btn.manage.delete'];
+        if (in_array($type, ['doctor', 'institution', 'branch', 'event', 'category', 'user'], true)) {
+            $allowedDeletePerms[] = "btn.manage.{$type}.delete";
+        }
+        if ($denied = $this->denyUnlessPermission($allowedDeletePerms)) {
             return $denied;
         }
         try {

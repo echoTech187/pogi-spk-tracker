@@ -234,19 +234,19 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('perm:btn.manage.settings_save');
     Route::post('/manage/store', [ManageController::class, 'store'])
         ->name('manage.store')
-        ->middleware('perm:btn.manage.create|btn.doctors.add');
+        ->middleware('perm:btn.manage.create|btn.doctors.add|btn.manage.doctor.create|btn.manage.institution.create|btn.manage.branch.create|btn.manage.event.create|btn.manage.category.create|btn.manage.user.create');
     Route::post('/manage/import', [ManageController::class, 'import'])
         ->name('manage.import')
-        ->middleware('perm:btn.manage.import');
+        ->middleware('perm:btn.manage.import|btn.manage.doctor.import|btn.manage.institution.import|btn.manage.event.import|btn.manage.category.import');
     Route::post('/manage/users/{id}/status', [ManageController::class, 'updateUserStatus'])
         ->name('manage.users.status')
-        ->middleware('perm:btn.manage.edit');
+        ->middleware('perm:btn.manage.edit|btn.manage.user.edit');
     Route::post('/manage/{type}/{id}/update', [ManageController::class, 'update'])
         ->name('manage.update')
-        ->middleware('perm:btn.manage.edit');
+        ->middleware('perm:btn.manage.edit|btn.manage.doctor.edit|btn.manage.institution.edit|btn.manage.branch.edit|btn.manage.event.edit|btn.manage.category.edit|btn.manage.user.edit');
     Route::delete('/manage/{type}/{id}', [ManageController::class, 'destroy'])
         ->name('manage.destroy')
-        ->middleware('perm:btn.manage.delete');
+        ->middleware('perm:btn.manage.delete|btn.manage.doctor.delete|btn.manage.institution.delete|btn.manage.branch.delete|btn.manage.event.delete|btn.manage.category.delete|btn.manage.user.delete');
 
     // 2.11 Manajemen RBAC & Visibilitas UI Dinamis (Ketat Super Admin + perm:menu.rbac)
     Route::get('/rbac', [RbacController::class, 'index'])
