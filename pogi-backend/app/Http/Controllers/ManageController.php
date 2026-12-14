@@ -378,7 +378,7 @@ class ManageController extends Controller
         }
 
         if ($entityType === 'institution') {
-            $name = $find(['name', 'nama', 'namars', 'namarumahsakit', 'namafaskes', 'faskes']);
+            $name = $find(['name', 'nama', 'namars', 'namarumahsakit', 'namarumahsakitfaskes', 'namafaskes', 'faskes']);
             $prov = $find(['province', 'provinsi', 'wilayah']) ?? 'DKI Jakarta';
             $st = strtoupper((string) ($find(['status', 'statusfaskes']) ?? 'ACTIVE'));
             $isActive = !in_array($st, ['NONAKTIF', 'INACTIVE', '0', 'FALSE'], true);
@@ -1180,10 +1180,12 @@ class ManageController extends Controller
             if ($typeFilter !== '' && strtoupper($typeFilter) !== 'ALL') {
                 $query->where('institutions.institution_type', $typeFilter);
             }
-            if ($status === 'ACTIVE') {
-                $query->where('institutions.is_active', true);
-            } elseif ($status === 'INACTIVE') {
-                $query->where('institutions.is_active', false);
+            if (\Illuminate\Support\Facades\Schema::hasColumn('institutions', 'is_active')) {
+                if ($status === 'ACTIVE') {
+                    $query->where('institutions.is_active', true);
+                } elseif ($status === 'INACTIVE') {
+                    $query->where('institutions.is_active', false);
+                }
             }
             $paginator = $query->orderBy('institutions.name')->paginate($perPage);
             $instItems = collect($paginator->items());
