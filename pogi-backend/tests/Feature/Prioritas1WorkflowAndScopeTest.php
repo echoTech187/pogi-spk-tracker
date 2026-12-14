@@ -121,8 +121,7 @@ class Prioritas1WorkflowAndScopeTest extends TestCase
                     'registration_start_date' => Carbon::yesterday()->toDateString(),
                     'registration_end_date' => Carbon::tomorrow()->toDateString(),
                 ]);
-                $this->actingAs($cabangUser)->postJson('/events/register', [
-                    'event_id' => $event->id,
+                $this->actingAs($cabangUser)->postJson("/events/{$event->id}/register", [
                     'doctor_id' => $otherDoc->id,
                 ])->assertStatus(403);
             }
