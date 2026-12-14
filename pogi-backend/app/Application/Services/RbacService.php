@@ -64,14 +64,20 @@ class RbacService
      * Sinkronisasi katalog peran & izin default secara idempoten ke DB.
      * Menambahkan item katalog baru tanpa menimpa perubahan yang sudah dilakukan Admin.
      */
+    private function catalogSignature(): string
+    {
+        return md5(implode('|', array_column(RbacCatalog::defaultPermissions(), 'key')));
+    }
+
     public function ensureBootstrapped(): bool
     {
         if ($this->bootstrappedInRequest) {
             return true;
         }
 
+        $catalogSig = $this->catalogSignature();
         try {
-            if (Cache::get('pogi_rbac_bootstrapped_v1') === true) {
+            if (Cache::get('pogi_rbac_bootstrapped_v1') === $catalogSig) {
                 $this->bootstrappedInRequest = true;
                 return true;
             }
@@ -266,7 +272,7 @@ class RbacService
 
         $this->bootstrappedInRequest = true;
         try {
-            Cache::put('pogi_rbac_bootstrapped_v1', true, 3600);
+            Cache::put('pogi_rbac_bootstrapped_v1', $catalogSig, 3600);
         } catch (\Throwable $e) {
             // non-fatal
         }
@@ -282,10 +288,12 @@ class RbacService
             return $this->memoizedMatrix;
         }
 
+        $expectedCount = count(RbacCatalog::defaultPermissions());
+
         try {
-            $data = Cache::remember(self::CACHE_KEY, 300, function () {
+            $data = Cache::remember(self::CACHE_KEY, 300, function () use ($expectedCount) {
                 $loaded = $this->loadMatrixFromDb();
-                if (empty($loaded['roles']) || count($loaded['permissions']) < count(RbacCatalog::defaultPermissions())) {
+                if (empty($loaded['roles']) || count($loaded['permissions']) < $expectedCount) {
                     if ($this->ensureBootstrapped()) {
                         $loaded = $this->loadMatrixFromDb();
                     }
@@ -293,10 +301,15 @@ class RbacService
                 return $loaded;
             });
 
-            if (!empty($data['roles'])) {
+            if (!empty($data['roles']) && count($data['permissions'] ?? []) >= $expectedCount) {
                 $this->memoizedMatrix = $data;
                 return $data;
             }
+
+            // Cache lama terdeteksi (mis. izin baru ditambahkan ke RbacCatalog setelah deploy)
+            Cache::forget(self::CACHE_KEY);
+            Cache::forget('pogi_rbac_bootstrapped_v1');
+            $this->bootstrappedInRequest = false;
         } catch (\Throwable $e) {
             // Fall through to bootstrap & fallback below
         }
