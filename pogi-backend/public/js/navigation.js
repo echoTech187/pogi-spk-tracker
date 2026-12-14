@@ -1782,7 +1782,15 @@ window.addEventListener('load', hoistAllModalsToBody);
           });
         } else if (m.type === 'attributes' && m.target && m.target.tagName === 'SELECT' && m.attributeName === 'disabled') {
           if (window.jQuery && m.target.classList.contains('select2-hidden-accessible')) {
-            window.jQuery(m.target).prop('disabled', m.target.disabled).trigger('change.select2');
+            const stateStr = m.target.disabled ? '1' : '0';
+            if (m.target.dataset.pogiS2Disabled !== stateStr) {
+              m.target.dataset.pogiS2Disabled = stateStr;
+              const s2Instance = window.jQuery(m.target).data('select2');
+              if (s2Instance && s2Instance.$container) {
+                s2Instance.$container.toggleClass('select2-container--disabled', Boolean(m.target.disabled));
+              }
+              window.jQuery(m.target).trigger('change.select2');
+            }
           }
         }
       }
