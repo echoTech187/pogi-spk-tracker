@@ -846,7 +846,9 @@ class DoctorController extends Controller
             'assigned_pic_id' => $pic?->id,
             'plataran_sehat_username' => $lmsUser ? trim($lmsUser) : null,
             'plataran_sehat_pass_encrypted' => $lmsPass ? Crypt::encryptString(trim($lmsPass)) : null,
-            'status' => 'INCOMPLETE',
+            'status' => in_array(strtoupper((string) $request->input('status', '')), ['COMPLETE', 'INCOMPLETE', 'PENDING_REVIEW'], true)
+                ? strtoupper((string) $request->input('status'))
+                : 'INCOMPLETE',
             'birth_place' => $birthPlace,
             'birth_date' => $birthDate,
             'address' => $address,
@@ -855,6 +857,15 @@ class DoctorController extends Controller
             'created_at' => $now,
             'updated_at' => $now,
         ];
+
+        if (Schema::hasColumn('doctors', 'is_active')) {
+            if ($request->has('is_active')) {
+                $insertData['is_active'] = $request->boolean('is_active');
+            } else {
+                $rawDocStatus = strtoupper(trim((string) $request->input('status', 'ACTIVE')));
+                $insertData['is_active'] = !in_array($rawDocStatus, ['INACTIVE', 'NON-ACTIVE', 'NONAKTIF', '0', 'FALSE'], true);
+            }
+        }
 
         if (Schema::hasColumn('doctors', 'regulation_tier_code')) {
             $insertData['regulation_tier_code'] = $tierCode;

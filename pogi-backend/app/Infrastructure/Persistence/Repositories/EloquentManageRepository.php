@@ -259,7 +259,7 @@ class EloquentManageRepository
                     'description' => $cat->description,
                     'type' => $cat->domain ?? 'Pembelajaran',
                     'standardSkp' => ($cat->default_credit_value ?? 2) . ' SKP',
-                    'status' => 'ACTIVE',
+                    'status' => ($cat->is_active ?? true) ? 'ACTIVE' : 'INACTIVE',
                 ];
             });
 
@@ -424,6 +424,9 @@ class EloquentManageRepository
             }
             if (Schema::hasColumn('doctors', 'is_active')) {
                 $docData['is_active'] = $isActive;
+            }
+            if (Schema::hasColumn('doctors', 'regulation_tier_code')) {
+                $docData['regulation_tier_code'] = $tierCode;
             }
             $doc = Doctor::create($docData);
 
@@ -656,8 +659,14 @@ class EloquentManageRepository
             if (Schema::hasColumn('skp_events', 'registration_start_date')) {
                 $createPayload['registration_start_date'] = $regStartDate;
             }
+            $isActiveEv = array_key_exists('is_active', $v)
+                ? (bool) $v['is_active']
+                : (!array_key_exists('status', $v) || !in_array(strtoupper(trim((string) $v['status'])), ['INACTIVE', 'DITUTUP', 'CLOSED', '0', 'FALSE'], true));
             if (Schema::hasColumn('skp_events', 'registration_end_date')) {
                 $createPayload['registration_end_date'] = $regEndDate;
+            }
+            if (Schema::hasColumn('skp_events', 'is_active')) {
+                $createPayload['is_active'] = $isActiveEv;
             }
             $ev = SkpEvent::create($createPayload);
 
@@ -673,7 +682,7 @@ class EloquentManageRepository
                 'event_time' => $eventTimeShort,
                 'registration_start_date' => $regStartDate,
                 'registration_end_date' => $regEndDate,
-                'is_active' => true,
+                'is_active' => $isActiveEv,
                 'type' => ucfirst(strtolower($resolvedDomain)),
                 'credits' => (float) $v['credits'],
                 'creditsDisplay' => (string) $v['credits'],
@@ -681,19 +690,26 @@ class EloquentManageRepository
                 'plataran_sehat_course_id' => $ev->plataran_sehat_course_id,
                 'doctors' => '0 selesai',
                 'doctorsCompleted' => 0,
-                'status' => 'Dibuka',
+                'status' => $isActiveEv ? 'Dibuka' : 'Ditutup',
             ];
         } elseif ($entityType === 'category') {
             $domain = strtoupper($v['type']);
             $defCred = isset($v['default_credit_value']) && $v['default_credit_value'] !== '' ? (float) $v['default_credit_value'] : 2.0;
+            $catIsActive = array_key_exists('is_active', $v)
+                ? (bool) $v['is_active']
+                : (strtoupper(trim((string) ($v['status'] ?? 'ACTIVE'))) !== 'INACTIVE');
 
-            $cat = EventCategory::create([
+            $catCreatePayload = [
                 'id' => (string) Str::uuid(),
                 'name' => $v['name'],
                 'domain' => $domain,
                 'default_credit_value' => $defCred,
                 'description' => !empty($v['description']) ? trim($v['description']) : null,
-            ]);
+            ];
+            if (Schema::hasColumn('event_categories', 'is_active')) {
+                $catCreatePayload['is_active'] = $catIsActive;
+            }
+            $cat = EventCategory::create($catCreatePayload);
 
             $item = [
                 'id' => $cat->id,
@@ -703,7 +719,7 @@ class EloquentManageRepository
                 'default_credit_value' => $defCred,
                 'standardSkp' => $defCred . ' SKP',
                 'description' => $cat->description,
-                'status' => $v['status'] ?? 'ACTIVE',
+                'status' => $catIsActive ? 'ACTIVE' : 'INACTIVE',
             ];
         } elseif ($entityType === 'user') {
             $dbRole = self::ROLE_ENUM_MAP[$v['role']] ?? strtoupper(str_replace(' ', '_', $v['role']));
@@ -737,7 +753,8 @@ class EloquentManageRepository
             ];
         }
 
-        $this->recordAudit($actorId, 'CREATE_' . strtoupper($entityType), $entityType, $item['id'], "Menambahkan master {$entityType}: {$item['name']}");
+        $auditItemName = $item['name'] ?? $item['branch_name'] ?? $item['id'] ?? $entityType;
+        $this->recordAudit($actorId, 'CREATE_' . strtoupper($entityType), $entityType, $item['id'], "Menambahkan master {$entityType}: {$auditItemName}");
         return $item;
     }
 
@@ -845,6 +862,9 @@ class EloquentManageRepository
                         $upd['is_active'] = false;
                     }
                 }
+            }
+            if (Schema::hasColumn('doctors', 'regulation_tier_code') && !empty($v['regulation_tier_code'])) {
+                $upd['regulation_tier_code'] = strtoupper(trim((string) $v['regulation_tier_code']));
             }
 
             $hasPicKey = array_key_exists('assigned_pic_id', $v) || array_key_exists('assigned_to', $v);
@@ -1017,6 +1037,13 @@ class EloquentManageRepository
                     ? Carbon::parse($v['registration_end_date'])->toDateString()
                     : null;
             }
+            if (Schema::hasColumn('skp_events', 'is_active')) {
+                if (array_key_exists('is_active', $v) && $v['is_active'] !== null) {
+                    $upd['is_active'] = (bool) $v['is_active'];
+                } elseif (array_key_exists('status', $v) && $v['status'] !== null) {
+                    $upd['is_active'] = !in_array(strtoupper(trim((string) $v['status'])), ['INACTIVE', 'DITUTUP', 'CLOSED', '0', 'FALSE'], true);
+                }
+            }
             SkpEvent::where('id', $id)->update($upd);
             $label = $v['name'];
         } elseif ($type === 'category') {
@@ -1027,6 +1054,13 @@ class EloquentManageRepository
             ];
             if (isset($v['default_credit_value']) && $v['default_credit_value'] !== '') {
                 $upd['default_credit_value'] = (float) $v['default_credit_value'];
+            }
+            if (Schema::hasColumn('event_categories', 'is_active')) {
+                if (array_key_exists('is_active', $v) && $v['is_active'] !== null) {
+                    $upd['is_active'] = (bool) $v['is_active'];
+                } elseif (array_key_exists('status', $v) && $v['status'] !== null) {
+                    $upd['is_active'] = strtoupper(trim((string) $v['status'])) !== 'INACTIVE';
+                }
             }
             EventCategory::where('id', $id)->update($upd);
             $label = $v['name'];

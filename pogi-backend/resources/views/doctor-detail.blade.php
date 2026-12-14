@@ -2474,7 +2474,13 @@
         },
         body: JSON.stringify(payload)
       })
-      .then(res => res.json())
+      .then(async res => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || `Gagal mengunggah berkas (HTTP ${res.status}).`);
+        }
+        return data;
+      })
       .then(data => {
         if (data.success && data.document) {
           // 1. Simpan dokumen ke Repositori Cloud
@@ -2621,7 +2627,13 @@
         },
         body: JSON.stringify({ assigned_pic_id: newAdminId })
       })
-      .then(res => res.json())
+      .then(async res => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || (data.status !== 'success' && !data.success)) {
+          throw new Error(data.message || `Gagal memperbarui Admin PIC (HTTP ${res.status}).`);
+        }
+        return data;
+      })
       .then(data => {
         if (data.status === 'success') {
           activeDoctor.assignedTo = newAdminName;
@@ -3534,7 +3546,13 @@
           'Accept': 'application/json'
         }
       })
-      .then(res => res.json())
+      .then(async res => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || `Gagal memverifikasi kredit SKP (HTTP ${res.status}).`);
+        }
+        return data;
+      })
       .then(data => {
         const newPemb = (data.data && data.data.pembelajaran !== undefined) ? data.data.pembelajaran : (prevPemb + addedCredit);
         const newStatus = (data.data && data.data.doctorStatus) ? data.data.doctorStatus : 'Complete';

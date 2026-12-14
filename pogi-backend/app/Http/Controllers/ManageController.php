@@ -697,6 +697,8 @@ class ManageController extends Controller
                 'assigned_pic_id' => ['nullable', 'string', 'max:36'],
                 'phone' => ['nullable', 'string', 'max:30'],
                 'status' => ['nullable', 'in:ACTIVE,INACTIVE,COMPLETE,INCOMPLETE,PENDING_REVIEW'],
+                'is_active' => ['nullable', 'boolean'],
+                'regulation_tier_code' => ['nullable', 'string', 'max:50'],
                 'period_start' => ['nullable', 'string', 'max:50'],
                 'period_end' => ['nullable', 'string', 'max:50'],
                 'plataran_sehat_username' => ['nullable', 'string', 'max:150'],
@@ -708,6 +710,7 @@ class ManageController extends Controller
                 'institution_type' => ['nullable', 'string', 'max:50'],
                 'hospital_class' => ['nullable', 'string', 'max:10'],
                 'province' => ['required', 'string', 'max:120'],
+                'branch_id' => ['nullable', 'string', 'max:36'],
                 'city' => ['nullable', 'string', 'max:100'],
                 'address' => ['nullable', 'string', 'max:500'],
                 'status' => ['nullable', 'string', 'in:ACTIVE,INACTIVE,Aktif,Nonaktif,active,inactive'],
@@ -748,6 +751,8 @@ class ManageController extends Controller
                 ])),
                 'kemenkes_accreditation_number' => ['nullable', 'string', 'max:100'],
                 'plataran_sehat_course_id' => ['nullable', 'string', 'max:100'],
+                'is_active' => ['nullable', 'boolean'],
+                'status' => ['nullable', 'string', 'max:30'],
             ], [
                 'registration_start_date.before_or_equal' => 'Tanggal mulai pendaftaran tidak boleh melewati tanggal pelaksanaan.',
                 'registration_end_date.after_or_equal' => 'Tanggal berakhir pendaftaran tidak boleh sebelum tanggal mulai pendaftaran.',
@@ -759,6 +764,8 @@ class ManageController extends Controller
                 'type' => ['required', 'string', 'max:50'],
                 'default_credit_value' => ['nullable', 'numeric', 'min:0'],
                 'description' => ['nullable', 'string', 'max:500'],
+                'status' => ['nullable', 'string', 'in:ACTIVE,INACTIVE,active,inactive'],
+                'is_active' => ['nullable', 'boolean'],
             ]),
             'user' => $request->validate([
                 'name' => ['required', 'string', 'max:150'],
@@ -802,6 +809,8 @@ class ManageController extends Controller
                 'assigned_pic_id' => ['nullable', 'string', 'max:36'],
                 'phone' => ['nullable', 'string', 'max:30'],
                 'status' => ['nullable', 'in:ACTIVE,INACTIVE,COMPLETE,INCOMPLETE,PENDING_REVIEW'],
+                'is_active' => ['nullable', 'boolean'],
+                'regulation_tier_code' => ['nullable', 'string', 'max:50'],
                 'period_start' => ['nullable', 'string', 'max:50'],
                 'period_end' => ['nullable', 'string', 'max:50'],
                 'plataran_sehat_username' => ['nullable', 'string', 'max:150'],
@@ -813,6 +822,7 @@ class ManageController extends Controller
                 'institution_type' => ['nullable', 'string', 'max:50'],
                 'hospital_class' => ['nullable', 'string', 'max:10'],
                 'province' => ['required', 'string', 'max:120'],
+                'branch_id' => ['nullable', 'string', 'max:36'],
                 'city' => ['nullable', 'string', 'max:100'],
                 'address' => ['nullable', 'string', 'max:500'],
                 'status' => ['nullable', 'string', 'in:ACTIVE,INACTIVE,Aktif,Nonaktif,active,inactive'],
@@ -853,6 +863,8 @@ class ManageController extends Controller
                 ])),
                 'kemenkes_accreditation_number' => ['nullable', 'string', 'max:100'],
                 'plataran_sehat_course_id' => ['nullable', 'string', 'max:100'],
+                'is_active' => ['nullable', 'boolean'],
+                'status' => ['nullable', 'string', 'max:30'],
             ], [
                 'registration_start_date.before_or_equal' => 'Tanggal mulai pendaftaran tidak boleh melewati tanggal pelaksanaan.',
                 'registration_end_date.after_or_equal' => 'Tanggal berakhir pendaftaran tidak boleh sebelum tanggal mulai pendaftaran.',
@@ -864,6 +876,8 @@ class ManageController extends Controller
                 'type' => ['required', 'string', 'max:50'],
                 'default_credit_value' => ['nullable', 'numeric', 'min:0'],
                 'description' => ['nullable', 'string', 'max:500'],
+                'status' => ['nullable', 'string', 'in:ACTIVE,INACTIVE,active,inactive'],
+                'is_active' => ['nullable', 'boolean'],
             ]),
             'user' => $request->validate([
                 'name' => ['required', 'string', 'max:150'],
@@ -967,8 +981,9 @@ class ManageController extends Controller
         if (array_key_exists('max_pct_flexibility', $validated) && $validated['max_pct_flexibility'] !== null) {
             $settings->max_pct_flexibility = (float) $validated['max_pct_flexibility'];
         }
-        if ($request->filled('description')) {
-            $settings->description = $validated['description'];
+        if ($request->has('description')) {
+            $descVal = $validated['description'] !== null ? trim((string) $validated['description']) : null;
+            $settings->description = $descVal === '' ? null : $descVal;
         }
         $settings->updated_by = Auth::user()?->full_name ?? Auth::user()?->name ?? 'SUPER_ADMIN';
         $settings->save();
@@ -1051,6 +1066,10 @@ class ManageController extends Controller
         $roleFilter = trim((string) $request->query('role', 'ALL'));
 
         if ($entity === 'doctor') {
+            $hasDoctorIsActiveCol = \Illuminate\Support\Facades\Schema::hasColumn('doctors', 'is_active');
+            $docIsActiveExpr = $hasDoctorIsActiveCol
+                ? 'COALESCE(doctors.is_active, doc_user.is_active, 1)'
+                : 'COALESCE(doc_user.is_active, 1)';
             $query = DB::table('doctors')
                 ->leftJoin('pogi_branches', 'doctors.branch_id', '=', 'pogi_branches.id')
                 ->leftJoin('provinces', 'doctors.province_id', '=', 'provinces.id')
@@ -1073,7 +1092,7 @@ class ManageController extends Controller
                     'doctors.email',
                     'doctors.whatsapp_number as phone',
                     'doctors.plataran_sehat_username',
-                    DB::raw('COALESCE(doc_user.is_active, 1) as doc_is_active'),
+                    DB::raw($docIsActiveExpr . ' as doc_is_active'),
                     'doctors.status as compliance_status',
                     'doctors.branch_id',
                     'doctors.province_id',
@@ -1108,9 +1127,9 @@ class ManageController extends Controller
                 });
             }
             if ($status === 'ACTIVE') {
-                $query->whereRaw('COALESCE(doc_user.is_active, 1) = 1');
+                $query->whereRaw($docIsActiveExpr . ' = 1');
             } elseif ($status === 'INACTIVE') {
-                $query->whereRaw('COALESCE(doc_user.is_active, 1) = 0');
+                $query->whereRaw($docIsActiveExpr . ' = 0');
             } elseif (in_array($status, ['COMPLETE', 'INCOMPLETE'], true)) {
                 $query->where('doctors.status', $status);
             }
@@ -1153,8 +1172,26 @@ class ManageController extends Controller
             if ($typeFilter !== '' && strtoupper($typeFilter) !== 'ALL') {
                 $query->where('institutions.institution_type', $typeFilter);
             }
+            if ($status === 'ACTIVE') {
+                $query->where('institutions.is_active', true);
+            } elseif ($status === 'INACTIVE') {
+                $query->where('institutions.is_active', false);
+            }
             $paginator = $query->orderBy('institutions.name')->paginate($perPage);
-            $items = $paginator->items();
+            $instItems = collect($paginator->items());
+            $instIds = $instItems->pluck('id')->all();
+            $instDocCounts = !empty($instIds)
+                ? DB::table('doctors')
+                    ->select('primary_institution_id', DB::raw('COUNT(*) as cnt'))
+                    ->whereNull('deleted_at')
+                    ->whereIn('primary_institution_id', $instIds)
+                    ->groupBy('primary_institution_id')
+                    ->pluck('cnt', 'primary_institution_id')
+                : collect();
+            $items = $instItems->map(function ($row) use ($instDocCounts) {
+                $row->doctorsCount = (int) ($instDocCounts[$row->id] ?? 0);
+                return $row;
+            })->all();
         } elseif ($entity === 'branch') {
             $query = DB::table('pogi_branches as b')
                 ->leftJoin('provinces as prov', 'b.province_id', '=', 'prov.id')
@@ -1169,7 +1206,28 @@ class ManageController extends Controller
                     ->orWhere('b.contact_email', 'like', "%{$escapedQ}%"));
             }
             $paginator = $query->orderBy('b.branch_name')->paginate($perPage);
-            $items = $paginator->items();
+            $branchItems = collect($paginator->items());
+            $branchIds = $branchItems->pluck('id')->all();
+            $branchDocCounts = !empty($branchIds)
+                ? DB::table('doctors')
+                    ->select('branch_id', DB::raw('COUNT(*) as cnt'))
+                    ->whereNull('deleted_at')
+                    ->whereIn('branch_id', $branchIds)
+                    ->groupBy('branch_id')
+                    ->pluck('cnt', 'branch_id')
+                : collect();
+            $branchInstCounts = !empty($branchIds)
+                ? DB::table('institutions')
+                    ->select('branch_id', DB::raw('COUNT(*) as cnt'))
+                    ->whereIn('branch_id', $branchIds)
+                    ->groupBy('branch_id')
+                    ->pluck('cnt', 'branch_id')
+                : collect();
+            $items = $branchItems->map(function ($row) use ($branchDocCounts, $branchInstCounts) {
+                $row->doctor_count = (int) ($branchDocCounts[$row->id] ?? 0);
+                $row->institutions_count = (int) ($branchInstCounts[$row->id] ?? 0);
+                return $row;
+            })->all();
         } elseif ($entity === 'event') {
             $query = DB::table('skp_events')
                 ->leftJoin('event_categories', 'skp_events.category_id', '=', 'event_categories.id')
@@ -1198,7 +1256,22 @@ class ManageController extends Controller
                 $query->where('event_categories.domain', strtoupper($typeFilter));
             }
             $paginator = $query->orderByDesc('skp_events.event_date')->paginate($perPage);
-            $items = $paginator->items();
+            $eventItems = collect($paginator->items());
+            $eventIds = $eventItems->pluck('id')->all();
+            $eventDoneCounts = !empty($eventIds)
+                ? DB::table('skp_entries')
+                    ->select('event_id', DB::raw('COUNT(DISTINCT doctor_id) as done_count'))
+                    ->whereIn('event_id', $eventIds)
+                    ->groupBy('event_id')
+                    ->pluck('done_count', 'event_id')
+                : collect();
+            $items = $eventItems->map(function ($row) use ($eventDoneCounts) {
+                $done = (int) ($eventDoneCounts[$row->id] ?? 0);
+                $row->doctorsCompleted = $done;
+                $row->doctors = $done . ' selesai';
+                $row->status = ($row->is_active ?? true) ? 'Dibuka' : 'Ditutup';
+                return $row;
+            })->all();
         } elseif ($entity === 'category') {
             $query = DB::table('event_categories')
                 ->select('event_categories.*', 'event_categories.domain as type');
@@ -1209,7 +1282,12 @@ class ManageController extends Controller
                 $query->where('domain', strtoupper($typeFilter));
             }
             $paginator = $query->orderBy('name')->paginate($perPage);
-            $items = $paginator->items();
+            $items = collect($paginator->items())->map(function ($row) {
+                $isActive = (bool) ($row->is_active ?? true);
+                $row->status = $isActive ? 'ACTIVE' : 'INACTIVE';
+                $row->standardSkp = ($row->default_credit_value ?? 2) . ' SKP';
+                return $row;
+            })->all();
         } else {
             $query = DB::table('users')
                 ->leftJoin('pogi_branches', 'users.branch_id', '=', 'pogi_branches.id')

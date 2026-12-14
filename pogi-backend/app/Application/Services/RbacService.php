@@ -64,7 +64,9 @@ class RbacService
      */
     private function catalogSignature(): string
     {
-        return md5(implode('|', array_column(RbacCatalog::defaultPermissions(), 'key')));
+        $roleCodes = array_column(RbacCatalog::defaultRoles(), 'code');
+        $permKeys = array_column(RbacCatalog::defaultPermissions(), 'key');
+        return md5(implode('|', $roleCodes) . '::' . implode('|', $permKeys));
     }
 
     public function ensureBootstrapped(): bool
@@ -792,7 +794,7 @@ class RbacService
             }
             $role->scope_type = $nextScope;
         }
-        if (!$role->is_locked_full && array_key_exists('is_active', $data)) {
+        if (!$role->is_locked_full && array_key_exists('is_active', $data) && $data['is_active'] !== null) {
             $role->is_active = (bool) $data['is_active'];
         }
         $role->save();

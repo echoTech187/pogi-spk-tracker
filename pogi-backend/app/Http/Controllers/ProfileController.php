@@ -76,14 +76,19 @@ class ProfileController extends Controller
         ]);
 
         $newEmail = strtolower(trim($validated['email']));
-        $conflictDoctor = DB::table('doctors')
-            ->whereNull('deleted_at')
-            ->whereRaw('LOWER(email) = ?', [$newEmail])
-            ->where(function ($q) use ($user) {
-                $q->whereNull('user_id')
-                    ->orWhere('user_id', '!=', $user->id);
-            })
-            ->exists();
+        $currentEmail = strtolower(trim((string) ($user->email ?? '')));
+        $userRole = $user->role instanceof \BackedEnum ? strtoupper((string) $user->role->value) : strtoupper((string) ($user->role ?? ''));
+        $conflictDoctor = false;
+        if ($newEmail !== $currentEmail || $userRole !== 'DOKTER') {
+            $conflictDoctor = DB::table('doctors')
+                ->whereNull('deleted_at')
+                ->whereRaw('LOWER(email) = ?', [$newEmail])
+                ->where(function ($q) use ($user) {
+                    $q->whereNull('user_id')
+                        ->orWhere('user_id', '!=', $user->id);
+                })
+                ->exists();
+        }
 
         if ($conflictDoctor) {
             if ($request->expectsJson()) {
