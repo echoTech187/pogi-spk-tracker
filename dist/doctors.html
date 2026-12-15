@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797330285">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797330893">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -770,7 +770,7 @@
 
     <!-- Clean Executive Header + Workspace Actions -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-      <div class="space-y-1 min-w-0">
+      <div class="hidden sm:block space-y-1 min-w-0">
         <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
           Direktori Kecukupan SKP Anggota POGI
         </h1>
@@ -2428,7 +2428,7 @@
     let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
     let workspaceMode = "table";
     window.__POGI_DOCTORS_CONFIG__ = {
-      csrfToken: "tZwAdnu8ISlc6ANmH5nRR8hT9mLIkjUKNmIhlijb",
+      csrfToken: "9XkI3kiExBO88NmaEAafb9xYZCBlaIcmQX8eixSQ",
       sipApplicationsUrl: "\/sip\/applications"    };
     const IS_OPERATIONAL_ADMIN = true;
     const WA_GATEWAY_CONFIGURED = false;
@@ -2442,6 +2442,6 @@
     const CAN_CREATE_SIP = true;
     const CAN_ADVANCE_SIP = true;
   </script>
-  <script src="/js/pages/doctors.min.js?v=1797329541"></script>
+  <script src="/js/pages/doctors.min.js?v=1797330894"></script>
       </body>
 </html>

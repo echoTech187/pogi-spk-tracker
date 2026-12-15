@@ -7,7 +7,7 @@
 
     <!-- Clean Page Header (Modern Enterprise Standard) -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
-      <div class="space-y-1.5 min-w-0">
+      <div class="hidden sm:block space-y-1.5 min-w-0">
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Log Aktivitas &amp; Jejak Audit Operasional</span>
         </h1>
