@@ -86,7 +86,7 @@ async function wChatSendToPic() {
   if (btn) btn.disabled = true;
   try {
     const cfg = window.__POGI_CHAT_WIDGET_CONFIG__ || {};
-    const res = await fetch(cfg.storeThreadUrl || '/api/chat/threads', {
+    const res = await fetch(cfg.storeThreadUrl || '/chat/threads', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

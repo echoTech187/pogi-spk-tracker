@@ -136,20 +136,21 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('perm:btn.portal.consent_sign');
 
     // 2.4c Layanan Konsultasi Terpandu & Live Chat Dokter <-> PIC (Tanpa AI)
+    // Gunakan prefix /chat/* (bukan /api/*) agar tidak terpotong basePath /api/index.php di Vercel PHP runtime
     Route::get('/chat', [\App\Http\Controllers\PicChatController::class, 'index'])
         ->name('pic-chat.index')
         ->middleware('perm:menu.pic_chat|menu.portal_skp|menu.dashboard');
-    Route::get('/api/chat/catalog', [\App\Http\Controllers\PicChatController::class, 'catalog'])
+    Route::get('/chat/catalog', [\App\Http\Controllers\PicChatController::class, 'catalog'])
         ->name('pic-chat.catalog');
-    Route::get('/api/chat/threads', [\App\Http\Controllers\PicChatController::class, 'threads'])
+    Route::get('/chat/threads', [\App\Http\Controllers\PicChatController::class, 'threads'])
         ->name('pic-chat.threads');
-    Route::post('/api/chat/threads', [\App\Http\Controllers\PicChatController::class, 'storeThread'])
+    Route::post('/chat/threads', [\App\Http\Controllers\PicChatController::class, 'storeThread'])
         ->name('pic-chat.threads.store');
-    Route::get('/api/chat/threads/{id}/messages', [\App\Http\Controllers\PicChatController::class, 'messages'])
+    Route::get('/chat/threads/{id}/messages', [\App\Http\Controllers\PicChatController::class, 'messages'])
         ->name('pic-chat.messages');
-    Route::post('/api/chat/threads/{id}/messages', [\App\Http\Controllers\PicChatController::class, 'sendMessage'])
+    Route::post('/chat/threads/{id}/messages', [\App\Http\Controllers\PicChatController::class, 'sendMessage'])
         ->name('pic-chat.messages.store');
-    Route::post('/api/chat/threads/{id}/status', [\App\Http\Controllers\PicChatController::class, 'updateStatus'])
+    Route::post('/chat/threads/{id}/status', [\App\Http\Controllers\PicChatController::class, 'updateStatus'])
         ->name('pic-chat.status');
     Route::post('/doctors/{id}/consent-invite', [DoctorPortalController::class, 'generateInvite'])
         ->name('doctors.consent-invite')

@@ -21,7 +21,7 @@ async function loadPicChatThreads() {
   const listEl = document.getElementById('picChatThreadList');
   const badgeEl = document.getElementById('picChatUnreadBadge');
   const statusFilter = document.getElementById('picChatStatusFilter')?.value || '';
-  const baseUrl = window.__POGI_PIC_CHAT_CONFIG__?.threadsUrl || '/api/chat/threads';
+  const baseUrl = window.__POGI_PIC_CHAT_CONFIG__?.threadsUrl || '/chat/threads';
   const url = statusFilter ? `${baseUrl}?status=${encodeURIComponent(statusFilter)}` : baseUrl;
 
   try {
@@ -81,7 +81,7 @@ async function openPicChatThread(threadId, silent = false) {
   if (activeEl) activeEl.classList.remove('hidden');
 
   try {
-    const res = await fetch(`/api/chat/threads/${encodeURIComponent(threadId)}/messages`, {
+    const res = await fetch(`/chat/threads/${encodeURIComponent(threadId)}/messages`, {
       headers: { Accept: 'application/json' }
     });
     const data = await res.json();
@@ -158,7 +158,7 @@ async function submitPicChatReply(e) {
   const btn = document.getElementById('picChatSendBtn');
   if (btn) btn.disabled = true;
   try {
-    const res = await fetch(`/api/chat/threads/${encodeURIComponent(picChatActiveThreadId)}/messages`, {
+    const res = await fetch(`/chat/threads/${encodeURIComponent(picChatActiveThreadId)}/messages`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -182,7 +182,7 @@ async function submitPicChatReply(e) {
 async function togglePicChatStatus() {
   if (!picChatActiveThreadId) return;
   const nextStatus = picChatActiveStatus === 'RESOLVED' ? 'OPEN' : 'RESOLVED';
-  const res = await fetch(`/api/chat/threads/${encodeURIComponent(picChatActiveThreadId)}/status`, {
+  const res = await fetch(`/chat/threads/${encodeURIComponent(picChatActiveThreadId)}/status`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -302,7 +302,7 @@ async function submitGuidedChatThread() {
   const btn = document.getElementById('guidedSubmitBtn');
   if (btn) btn.disabled = true;
   try {
-    const res = await fetch(window.__POGI_PIC_CHAT_CONFIG__?.storeThreadUrl || '/api/chat/threads', {
+    const res = await fetch(window.__POGI_PIC_CHAT_CONFIG__?.storeThreadUrl || '/chat/threads', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

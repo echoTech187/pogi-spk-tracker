@@ -49,25 +49,25 @@ class PicChatTest extends TestCase
             ->assertSee('doctorFloatingChatRoot', false)
             ->assertSee('Tanya PIC POGI');
 
-        $this->actingAs($docUser)->getJson('/api/chat/catalog')
+        $this->actingAs($docUser)->getJson('/chat/catalog')
             ->assertStatus(200)
             ->assertJsonPath('success', true)
             ->assertJsonCount(5, 'topics');
 
         // 2. Reject starting chat without mandatory topic & service choice
-        $this->actingAs($docUser)->postJson('/api/chat/threads', [
+        $this->actingAs($docUser)->postJson('/chat/threads', [
             'message' => 'Halo dok saya mau tanya langsung tanpa pilih topik',
         ])->assertStatus(422);
 
         // 3. Reject invalid topic/service combination
-        $this->actingAs($docUser)->postJson('/api/chat/threads', [
+        $this->actingAs($docUser)->postJson('/chat/threads', [
             'topic_code' => 'INVALID',
             'service_code' => 'NONE',
             'message' => 'Halo saya mau tanya',
         ])->assertStatus(422);
 
         // 4. Create guided chat thread -> routed to assigned PIC with polite system context
-        $createRes = $this->actingAs($docUser)->postJson('/api/chat/threads', [
+        $createRes = $this->actingAs($docUser)->postJson('/chat/threads', [
             'topic_code' => 'SIP',
             'service_code' => 'SIP_RENEWAL',
             'message' => 'Selamat siang, mohon dibantu pengecekan berkas perpanjangan SIP saya.',
@@ -87,12 +87,12 @@ class PicChatTest extends TestCase
 
         // 5. Assigned PIC reads thread -> unread resets, then sends polite reply -> unread_for_doctor becomes 1
         $this->actingAs($assignedPic)->get('/chat')->assertStatus(200)->assertSee('Inbox Konsultasi Dokter');
-        $this->actingAs($assignedPic)->getJson("/api/chat/threads/{$threadId}/messages")
+        $this->actingAs($assignedPic)->getJson("/chat/threads/{$threadId}/messages")
             ->assertStatus(200)
             ->assertJsonPath('thread.can_reply', true)
             ->assertJsonCount(2, 'messages');
 
-        $this->actingAs($assignedPic)->postJson("/api/chat/threads/{$threadId}/messages", [
+        $this->actingAs($assignedPic)->postJson("/chat/threads/{$threadId}/messages", [
             'body' => 'Selamat siang, Dok. Baik, saya segera periksa berkas SIP Anda hari ini.',
         ])->assertStatus(201)->assertJsonPath('success', true);
 
@@ -103,21 +103,21 @@ class PicChatTest extends TestCase
         ]);
 
         // 6. ADMIN_PUSAT can view nationally, but is strictly view-only (cannot reply -> 403)
-        $this->actingAs($adminPusat)->getJson("/api/chat/threads/{$threadId}/messages")
+        $this->actingAs($adminPusat)->getJson("/chat/threads/{$threadId}/messages")
             ->assertStatus(200)
             ->assertJsonPath('thread.can_reply', false);
-        $this->actingAs($adminPusat)->postJson("/api/chat/threads/{$threadId}/messages", [
+        $this->actingAs($adminPusat)->postJson("/chat/threads/{$threadId}/messages", [
             'body' => 'Coba balas dari view-only',
         ])->assertStatus(403);
 
         // 7. Another ADMIN_POGI who is NOT the assigned PIC is blocked (403)
         if ($picUsers->count() >= 2) {
             $otherPic = $picUsers->get(1);
-            $this->actingAs($otherPic)->getJson("/api/chat/threads/{$threadId}/messages")->assertStatus(403);
+            $this->actingAs($otherPic)->getJson("/chat/threads/{$threadId}/messages")->assertStatus(403);
         }
 
         // 8. Mark thread RESOLVED
-        $this->actingAs($superAdmin)->postJson("/api/chat/threads/{$threadId}/status", [
+        $this->actingAs($superAdmin)->postJson("/chat/threads/{$threadId}/status", [
             'status' => 'RESOLVED',
         ])->assertStatus(200)->assertJsonPath('status', 'RESOLVED');
     }
