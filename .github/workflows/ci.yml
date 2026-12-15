@@ -95,12 +95,6 @@ jobs:
           ENCRYPTION_MASTER_KEY: base64:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=
         run: php artisan test
 
-      - name: Build Tailwind CSS production bundle
-        working-directory: pogi-backend
-        run: |
-          npm ci --no-audit --no-fund
-          npm run css:build
-
       - name: Verify static dist parity
         env:
           DB_CONNECTION: mysql
@@ -117,6 +111,12 @@ jobs:
           for page in login.html doctor-login.html dashboard.html index.html doctors.html sip.html doctor-detail.html events.html activity.html provinces.html reports.html admin-performance.html manage.html rbac.html profile.html; do
             test -s "dist/$page"
           done
+
+      - name: Build Tailwind CSS production bundle
+        working-directory: pogi-backend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run css:build
 
       - name: Run Playwright E2E smoke test
         working-directory: pogi-backend

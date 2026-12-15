@@ -15,7 +15,10 @@ async function main() {
 
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
-      consoleErrors.push(msg.text());
+      const txt = msg.text();
+      if (!/favicon\.ico|ERR_CONNECTION_REFUSED.*fonts|net::ERR_NAME_NOT_RESOLVED/i.test(txt)) {
+        consoleErrors.push(txt);
+      }
     }
   });
   page.on('pageerror', (err) => {

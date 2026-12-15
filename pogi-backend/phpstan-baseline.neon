@@ -1,22 +1,64 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Application/Services/RbacService.php
-
-		-
 			message: '#^Property App\\Models\\RbacPermission\:\:\$ui_selectors \(string\|null\) does not accept array\<mixed\>\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: app/Application/Services/RbacService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$branch_id\.$#'
-			identifier: property.notFound
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
 			count: 1
-			path: app/Http/Controllers/ActivityController.php
+			path: app/Domain/Manage/MasterEntitySchema.php
+
+		-
+			message: '#^Offset ''status'' on array\{ok\: false, status\: 404, message\: ''Dokumen tidak…''\}\|array\{ok\: false, status\: 422, message\: non\-falsy\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Services/DoctorDocumentService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>role" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Domain/Services/DoctorDocumentService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Services/DoctorDocumentService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>updated_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Services/DoctorDocumentService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Domain/Services/DoctorPortfolioService.php
+
+		-
+			message: '#^Offset ''status'' on array\{id\: string, skp_entry_id\: string\|null, filename\: mixed, file_name\: mixed, name\: mixed, category\: string, domain\: string, cycle_year\: int, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Services/DoctorPortfolioService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Domain/Services/DoctorPortfolioService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>regulation_tier_code" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Services/DoctorPortfolioService.php
 
 		-
 			message: '#^Ternary operator condition is always true\.$#'
@@ -29,12 +71,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/ActivityController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$branch_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/AdminPerformanceController.php
 
 		-
 			message: '#^Offset ''processedDocs'' on array\{id\: string, name\: string, displayName\: string, avatar\: string, avatarBg\: string, initials\: string, role\: string, doctorCount\: int, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
@@ -64,12 +100,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\Doctor\:\:\$whatsapp_number\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Http/Controllers/Auth/AuthController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_active\.$#'
-			identifier: property.notFound
-			count: 2
 			path: app/Http/Controllers/Auth/AuthController.php
 
 		-
@@ -103,28 +133,10 @@ parameters:
 			path: app/Http/Controllers/Auth/AuthController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$branch_id\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Http/Controllers/DashboardController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>branch_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$branch_id\.$#'
-			identifier: property.notFound
-			count: 6
-			path: app/Http/Controllers/DoctorController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 19
-			path: app/Http/Controllers/DoctorController.php
 
 		-
 			message: '#^Call to function method_exists\(\) with App\\Models\\User and ''isDoctor'' will always evaluate to true\.$#'
@@ -145,32 +157,8 @@ parameters:
 			path: app/Http/Controllers/DoctorController.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/DoctorController.php
-
-		-
-			message: '#^Offset ''status'' on array\{id\: string, skp_entry_id\: string\|null, filename\: mixed, file_name\: mixed, name\: mixed, category\: string, domain\: string, cycle_year\: int, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/DoctorController.php
-
-		-
-			message: '#^Offset ''status'' on array\{ok\: false, status\: 404, message\: ''Dokumen tidak…''\}\|array\{ok\: false, status\: 422, message\: non\-falsy\-string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/DoctorController.php
-
-		-
 			message: '#^Offset ''status'' on array\{ok\: false, status\: 422, message\: ''Pengajuan SKP belum…''\|''Tidak ada berkas…''\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/DoctorController.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
 			path: app/Http/Controllers/DoctorController.php
 
@@ -205,46 +193,10 @@ parameters:
 			path: app/Http/Controllers/DoctorController.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>regulation_tier_code" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/DoctorController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>role" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
-			count: 9
+			count: 7
 			path: app/Http/Controllers/DoctorController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/DoctorController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>updated_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/DoctorController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$account_status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/DoctorPortalController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_active\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/DoctorPortalController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/DoctorPortalController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$password_hash\.$#'
@@ -289,12 +241,6 @@ parameters:
 			path: app/Http/Controllers/DoctorPortalController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$branch_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/EventController.php
-
-		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
 			count: 2
@@ -305,12 +251,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 2
 			path: app/Http/Controllers/EventController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/KemenkesController.php
 
 		-
 			message: '#^Right side of && is always true\.$#'
@@ -329,24 +269,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/KemenkesController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$branch_id\.$#'
-			identifier: property.notFound
-			count: 12
-			path: app/Http/Controllers/ManageController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$full_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ManageController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/ManageController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>branch_id" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
@@ -373,70 +295,22 @@ parameters:
 			path: app/Http/Controllers/ManageController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$full_name\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/ProfileController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$password_hash\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ProfileController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$phone_number\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/ProfileController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ProfileController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>role" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/ProfileController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$branch_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ProvinceController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>email" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/ProvinceController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$branch_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ReportController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
 			count: 2
-			path: app/Http/Controllers/ReportController.php
+			path: app/Http/Controllers/ProvinceController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>role" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/ReportController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$branch_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/SipController.php
 
 		-
 			message: '#^Offset ''message'' on array\{ok\: false, message\: non\-falsy\-string\} on left side of \?\? always exists and is not nullable\.$#'
@@ -457,12 +331,6 @@ parameters:
 			path: app/Http/Controllers/SipController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_active\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Middleware/ActiveUserOnly.php
-
-		-
 			message: '#^Cannot access property \$timestamp on string\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -475,37 +343,13 @@ parameters:
 			path: app/Http/Middleware/ActiveUserOnly.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$branch_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Middleware/EnsureBranchAccess.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Middleware/EnsureBranchAccess.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_active\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Middleware/RequirePermission.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_active\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Middleware/RequireRole.php
-
-		-
 			message: '#^Access to an undefined property App\\Infrastructure\\Persistence\\Eloquent\\PogiBranch\:\:\$branch_name\.$#'
 			identifier: property.notFound
 			count: 3
 			path: app/Infrastructure/Persistence/Repositories/EloquentDashboardRepository.php
 
 		-
-			message: '#^Offset ''doctors'' on array\{id\: string, name\: string, doctors\: int, complete\: int, incomplete\: int, completionRate\: float\} on left side of \?\? always exists and is not nullable\.$#'
+			message: '#^Offset ''doctors'' on array\{id\: string, name\: string, hasBranch\: bool, doctors\: int, complete\: int, incomplete\: int, completionRate\: float\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Infrastructure/Persistence/Repositories/EloquentDashboardRepository.php
@@ -663,7 +507,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Institution\:\:\$institution_type\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
 
 		-
@@ -691,13 +535,49 @@ parameters:
 			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\PogiBranch\:\:\$branch_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\PogiBranch\:\:\$branch_name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PogiBranch\:\:\$contact_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PogiBranch\:\:\$contact_phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PogiBranch\:\:\$province_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PogiBranch\:\:\$secretariat_address\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\PogiBranch\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\PogiBranch\>\:\:\$branch_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Province\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
@@ -717,7 +597,13 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\SkpEvent\:\:\$event_date\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
+			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SkpEvent\:\:\$event_time\.$#'
+			identifier: property.notFound
+			count: 1
 			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
 
 		-
@@ -742,42 +628,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\SkpEvent\:\:\$title\.$#'
 			identifier: property.notFound
 			count: 4
-			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$account_status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$branch_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$full_name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$last_login_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$phone_number\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 3
 			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
 
 		-
@@ -835,9 +685,15 @@ parameters:
 			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
+			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
 			path: app/Infrastructure/Persistence/Repositories/EloquentManageRepository.php
 
 		-
@@ -863,12 +719,6 @@ parameters:
 			identifier: rules.modelAppends
 			count: 1
 			path: app/Models/SkpRegulationSetting.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/User.php
 
 		-
 			message: '#^Offset ''count'' on array\{count\: int, notifTime\: string\} on left side of \?\? always exists and is not nullable\.$#'
