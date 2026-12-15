@@ -3,9 +3,9 @@
     <!-- ========================================== -->
     <div id="pane-institution" class="hidden space-y-4">
       <!-- Toolbar Filters -->
-      <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div>
+      <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3 sm:space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+          <div class="col-span-2 lg:col-span-1">
             <label for="searchManageInstInput" class="block font-bold text-slate-700 mb-1 text-xs">Cari Rumah Sakit / Klinik / Alamat</label>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>

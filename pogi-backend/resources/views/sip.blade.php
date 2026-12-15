@@ -50,7 +50,7 @@
   </div>
 
   <!-- 4 Summary KPI Cards -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
     <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
       <div class="flex items-center justify-between gap-3 mb-2">
         <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Dokter Terpantau</span>
@@ -135,10 +135,10 @@
       </button>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
       @foreach($stageMeta as $key => $meta)
         <button type="button" onclick="filterByStage('{{ $key }}')" data-stage-card="{{ $key }}"
-          class="stage-pipeline-card text-left p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/40 hover:border-[#16b3ac] transition flex flex-col justify-between gap-2 cursor-pointer">
+          class="stage-pipeline-card {{ $loop->last ? 'col-span-2 sm:col-span-1' : '' }} text-left p-3 sm:p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/40 hover:border-[#16b3ac] transition flex flex-col justify-between gap-2 cursor-pointer">
           <div class="flex items-center justify-between gap-2">
             <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white border border-slate-200 text-[11px] font-black text-slate-700 font-mono">
               {{ $meta['step'] }}

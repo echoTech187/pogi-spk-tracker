@@ -2,8 +2,8 @@
     <!-- PANE: MASTER CABANG POGI                   -->
     <!-- ========================================== -->
     <div id="pane-branch" class="hidden space-y-4">
-      <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3 sm:space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           <div class="sm:col-span-2">
             <label for="searchManageBranchInput" class="block font-bold text-slate-700 mb-1 text-xs">Cari Cabang POGI / Ketua / Kontak</label>
             <div class="relative flex items-center">

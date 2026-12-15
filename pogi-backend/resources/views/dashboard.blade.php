@@ -60,7 +60,7 @@
         </div>
 
         <!-- 4 Primary Metric Cards (Interaktif dengan Drill-Down & Transparansi Rumus) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           <!-- Total Doctors -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('total')" onkeydown="if(event.key==='Enter')openKpiDrilldown('total')"
             title="Klik untuk melihat rincian status akun, sebaran tahun siklus, dan cabang POGI"

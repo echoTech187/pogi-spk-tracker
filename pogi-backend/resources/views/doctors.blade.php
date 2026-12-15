@@ -122,7 +122,7 @@
     </div>
 
     <!-- AGENDA KERJA HARIAN (CLEAN & TANPA TERPOTONG) -->
-    <div id="adminWorkAgendaStrip" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
+    <div id="adminWorkAgendaStrip" class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
       <button type="button" onclick="applyWorkAgendaPreset('pending')" id="agendaCard-pending"
         class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">

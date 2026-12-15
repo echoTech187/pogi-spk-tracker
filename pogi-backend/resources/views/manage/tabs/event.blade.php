@@ -3,9 +3,9 @@
     <!-- ========================================== -->
     <div id="pane-event" class="hidden space-y-4">
       <!-- Toolbar Filters -->
-      <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div>
+      <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3 sm:space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+          <div class="col-span-2 lg:col-span-1">
             <label for="searchManageEventInput" class="block font-bold text-slate-700 mb-1 text-xs">Cari Event / Topik Ilmiah</label>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>
@@ -39,7 +39,7 @@
             <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageEventFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
             @endrbac
           </div>
-          <div class="grid grid-cols-1 sm:flex items-center gap-2 w-full sm:w-auto">
+          <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
             @rbac('btn.manage.event.import')
             <button type="button" data-rbac="btn.manage.event.import" onclick="openManageImportModal('event')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Event SKP dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
