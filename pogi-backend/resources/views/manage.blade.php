@@ -23,7 +23,7 @@
 @endphp
 
   <!-- Main Body -->
-  <div class="space-y-4 sm:space-y-5 pb-24 sm:pb-0">
+  <div class="space-y-4 sm:space-y-5 pb-16 sm:pb-0">
 
     <!-- Clean Page Header (Hidden on mobile to maximize above-the-fold data) -->
     <div class="hidden sm:flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-1">
@@ -113,57 +113,9 @@
 @endsection
 
 @section('modals')
-  <!-- Mobile Bottom Navigation (Direct child of body so fixed bottom-0 anchors to true viewport) -->
-  <nav id="manageMobileBottomNav" aria-label="Navigasi Master Data Mobile" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] print:hidden">
-    <div class="flex items-stretch h-16 px-1.5 overflow-x-auto no-scrollbar gap-0.5">
-      @rbac('menu.manage.doctor')
-      <button type="button" data-rbac="menu.manage.doctor" onclick="switchManageTab('doctor')" id="mobile-tab-btn-doctor" class="min-w-[68px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-extrabold text-[#0f766e] transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px] fill" aria-hidden="true">person</span>
-        <span>Dokter</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.institution')
-      <button type="button" data-rbac="menu.manage.institution" onclick="switchManageTab('institution')" id="mobile-tab-btn-institution" class="min-w-[74px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">domain</span>
-        <span>Faskes</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.branch')
-      <button type="button" data-rbac="menu.manage.branch" onclick="switchManageTab('branch')" id="mobile-tab-btn-branch" class="min-w-[68px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">hub</span>
-        <span>Cabang</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.event')
-      <button type="button" data-rbac="menu.manage.event" onclick="switchManageTab('event')" id="mobile-tab-btn-event" class="min-w-[72px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
-        <span>Event SKP</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.category')
-      <button type="button" data-rbac="menu.manage.category" onclick="switchManageTab('category')" id="mobile-tab-btn-category" class="min-w-[70px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">category</span>
-        <span>Kategori</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.user')
-      <button type="button" data-rbac="menu.manage.user" onclick="switchManageTab('user')" id="mobile-tab-btn-user" class="min-w-[68px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">manage_accounts</span>
-        <span>Pengguna</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.settings')
-      <button type="button" data-rbac="menu.manage.settings" onclick="switchManageTab('settings')" id="mobile-tab-btn-settings" class="min-w-[70px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">tune</span>
-        <span>Regulasi</span>
-      </button>
-      @endrbac
-    </div>
-  </nav>
-
   @if($canMutateMaster)
     <button type="button" id="manageMobileFab" onclick="openActiveAddModal()" aria-label="Tambah Data"
-      class="sm:hidden fixed bottom-20 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
+      class="sm:hidden fixed bottom-5 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
       <span class="material-symbols-outlined text-xl" id="manageMobileFabIcon" aria-hidden="true">person_add</span>
       <span id="manageMobileFabLabel" class="sr-only">Tambah Dokter</span>
     </button>

@@ -668,21 +668,12 @@
       allTabs.forEach(t => {
         const pane = document.getElementById('pane-' + t);
         const topBtn = document.getElementById('tab-btn-' + t);
-        const mobBtn = document.getElementById('mobile-tab-btn-' + t);
         const sideBtn = document.getElementById('side-nav-' + t);
 
         if (t === tab) {
           if (pane) pane.classList.remove('hidden');
           if (topBtn) {
             topBtn.className = 'py-2 px-3 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center gap-1.5 font-black cursor-pointer shrink-0 whitespace-nowrap';
-          }
-          if (mobBtn) {
-            mobBtn.className = 'min-w-[68px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-extrabold text-[#0f766e] transition cursor-pointer shrink-0 whitespace-nowrap';
-            const mobIcon = mobBtn.querySelector('.material-symbols-outlined');
-            if (mobIcon) mobIcon.classList.add('fill');
-            if (typeof mobBtn.scrollIntoView === 'function') {
-              try { mobBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
-            }
           }
           if (sideBtn) {
             sideBtn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition bg-[#16b3ac] text-white shadow-xs';
@@ -691,11 +682,6 @@
           if (pane) pane.classList.add('hidden');
           if (topBtn) {
             topBtn.className = 'py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap';
-          }
-          if (mobBtn) {
-            mobBtn.className = 'min-w-[68px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap';
-            const mobIcon = mobBtn.querySelector('.material-symbols-outlined');
-            if (mobIcon) mobIcon.classList.remove('fill');
           }
           if (sideBtn) {
             sideBtn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100';

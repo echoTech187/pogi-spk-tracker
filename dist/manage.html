@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797332097">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797332232">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -732,7 +732,7 @@
       <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in focus:outline-none">
         
   <!-- Main Body -->
-  <div class="space-y-4 sm:space-y-5 pb-24 sm:pb-0">
+  <div class="space-y-4 sm:space-y-5 pb-16 sm:pb-0">
 
     <!-- Clean Page Header (Hidden on mobile to maximize above-the-fold data) -->
     <div class="hidden sm:flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-1">
@@ -1415,7 +1415,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="PquZOmcJYLX1O99geZTQn3Yhf8K3Pc0fFwwz1z1P" autocomplete="off">
+          <input type="hidden" name="_token" value="RhrnSj77JpbHFo9nK3mJURrgPGMQ4GOMz2crj1MR" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -1668,42 +1668,8 @@
   </div>
 
   <!-- Global Application Modals (Outside Main Stacking Context for Full Viewport Overlay) -->
-    <!-- Mobile Bottom Navigation (Direct child of body so fixed bottom-0 anchors to true viewport) -->
-  <nav id="manageMobileBottomNav" aria-label="Navigasi Master Data Mobile" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] print:hidden">
-    <div class="flex items-stretch h-16 px-1.5 overflow-x-auto no-scrollbar gap-0.5">
-            <button type="button" data-rbac="menu.manage.doctor" onclick="switchManageTab('doctor')" id="mobile-tab-btn-doctor" class="min-w-[68px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-extrabold text-[#0f766e] transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px] fill" aria-hidden="true">person</span>
-        <span>Dokter</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.institution" onclick="switchManageTab('institution')" id="mobile-tab-btn-institution" class="min-w-[74px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">domain</span>
-        <span>Faskes</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.branch" onclick="switchManageTab('branch')" id="mobile-tab-btn-branch" class="min-w-[68px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">hub</span>
-        <span>Cabang</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.event" onclick="switchManageTab('event')" id="mobile-tab-btn-event" class="min-w-[72px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
-        <span>Event SKP</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.category" onclick="switchManageTab('category')" id="mobile-tab-btn-category" class="min-w-[70px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">category</span>
-        <span>Kategori</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.user" onclick="switchManageTab('user')" id="mobile-tab-btn-user" class="min-w-[68px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">manage_accounts</span>
-        <span>Pengguna</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.settings" onclick="switchManageTab('settings')" id="mobile-tab-btn-settings" class="min-w-[70px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">tune</span>
-        <span>Regulasi</span>
-      </button>
-          </div>
-  </nav>
-
-      <button type="button" id="manageMobileFab" onclick="openActiveAddModal()" aria-label="Tambah Data"
-      class="sm:hidden fixed bottom-20 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
+        <button type="button" id="manageMobileFab" onclick="openActiveAddModal()" aria-label="Tambah Data"
+      class="sm:hidden fixed bottom-5 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
       <span class="material-symbols-outlined text-xl" id="manageMobileFabIcon" aria-hidden="true">person_add</span>
       <span id="manageMobileFabLabel" class="sr-only">Tambah Dokter</span>
     </button>
@@ -2604,7 +2570,7 @@
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1796972949"></script>
-  <script src="/js/navigation.js?v=1797332069"></script>
+  <script src="/js/navigation.js?v=1797332130"></script>
     <script src="/js/pdf_exporter.js?v=1797235724"></script>
   <script>
     window.LIVE_MANAGE_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","npa_pogi":"#POGI-DEMO-0000","pogiId":"#POGI-2026-3975","name":"dr. Anggota Demo, Sp.OG, Sp.OG","specialization_title":"Sp.OG","birth_place":"-","birth_date":"-","address":"-","nik":"-","str_number":"00.00.000.0.00.000000","sip_number":"SIP-DEMO-000","sip_expiry_date":"2030-12-31","email":"demo@pogi.or.id","phone":"+628000000000","plataran_sehat_username":"demo_lms_user","plataran_sehat_password":"","period_start":"2026-12-01","period_end":"2031-11-30","is_active":true,"status":"Active","raw_status":"ACTIVE","compliance_status":"Incomplete","assigned_pic_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","assigned_to":"Vivi","assigned_pic_name":"Anggota / Pengurus Demo","province_id":"36","province":"Banten","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","branch":"POGI Cabang Banten","primary_institution_id":"31e2617a-bf1b-484a-a602-bb11b77b7372","institution":"RS Bethsaida Serpong","hospital":"RS Bethsaida Serpong","target_credits":160,"total5YearAchieved":1.5,"qAchieved":1.5,"qTarget":8,"skpDisplay":"1.5 \/ 160","pelayanan":{"achieved":0,"target":96},"pengabdian":{"achieved":0,"target":3.2},"pembelajaran":{"achieved":1.5,"target":32},"fleksibilitas":{"achieved":0,"target":0},"pelayananCredits":0,"pengabdianCredits":0,"pembelajaranCredits":1.5,"pendingCredits":0,"avatar":"DB","initials":"DB","lastActivity":"07 Dec 2026, 16.32 WIB"}];
@@ -2633,7 +2599,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "PquZOmcJYLX1O99geZTQn3Yhf8K3Pc0fFwwz1z1P",
+    csrfToken: "RhrnSj77JpbHFo9nK3mJURrgPGMQ4GOMz2crj1MR",
     skpTargets: {
       total: 160,
       cycleYears: 5,
@@ -2643,6 +2609,6 @@
     }
   };
 </script>
-<script src="/js/pages/manage.min.js?v=1797331794"></script>
+<script src="/js/pages/manage.min.js?v=1797332234"></script>
       </body>
 </html>
