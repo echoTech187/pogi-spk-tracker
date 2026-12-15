@@ -84,7 +84,7 @@
         </p>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0 flex-wrap">
+      <div class="hidden sm:flex items-center gap-2 shrink-0 flex-wrap">
         <button type="button" onclick="triggerDoctorsPdfExport()" class="h-9 px-3.5 rounded-xl bg-white/90 border border-slate-200/90 hover:bg-white text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
           <span class="material-symbols-outlined text-base text-[#0f766e]">picture_as_pdf</span>
           <span>PDF</span>
@@ -204,6 +204,10 @@
               class="sm:hidden h-[38px] px-3 rounded-xl bg-white border border-slate-200/90 text-slate-700 font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-base text-[#16b3ac]">tune</span>
               <span>Filter</span>
+            </button>
+            <button type="button" onclick="document.getElementById('doctorsMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Anggota POGI"
+              class="sm:hidden w-[38px] h-[38px] rounded-xl bg-white border border-slate-200/90 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
             </button>
           </div>
         </div>
@@ -1170,5 +1174,50 @@
     const CAN_CREATE_SIP = @json($canCreateSip);
     const CAN_ADVANCE_SIP = @json($canAdvanceSip);
   </script>
+  @if($canAddDoctor)
+    <button type="button" id="doctorsMobileFab" data-rbac="btn.doctors.add" onclick="openAddDoctorModal()" aria-label="Tambah Dokter"
+      class="sm:hidden fixed bottom-5 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">person_add</span>
+      <span class="sr-only">Tambah Dokter</span>
+    </button>
+  @endif
+
+  <x-drawer-bottom
+    id="doctorsMobileActionsDrawer"
+    heading-tag="h3"
+    title="Opsi Anggota POGI"
+    subtitle="Ekspor laporan &amp; pengiriman pesan massal"
+    icon="more_vert"
+    max-width="max-w-md"
+    close-action="document.getElementById('doctorsMobileActionsDrawer')?.classList.add('hidden')"
+    close-aria-label="Tutup Opsi"
+    body-class="p-4 space-y-2.5"
+  >
+    <button type="button" onclick="document.getElementById('doctorsMobileActionsDrawer')?.classList.add('hidden'); triggerDoctorsPdfExport()"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 text-[#0f766e] flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">picture_as_pdf</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Ekspor Laporan PDF</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Unduh rekapitulasi kecukupan SKP anggota POGI</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
+    @if($canWaBlast)
+    <button type="button" data-rbac="btn.doctors.wa_blast" onclick="document.getElementById('doctorsMobileActionsDrawer')?.classList.add('hidden'); openWaBlastModal()"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">campaign</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Kirim WA Massal</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Kirim pengingat SKP &amp; SIP ke dokter binaan</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
+    @endif
+  </x-drawer-bottom>
+
   <script src="{{ \App\Support\AssetUrl::versioned('js/pages/doctors.min.js') }}"></script>
 @endsection

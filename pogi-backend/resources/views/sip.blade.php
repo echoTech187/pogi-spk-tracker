@@ -28,7 +28,7 @@
       </p>
     </div>
 
-    <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
+    <div class="hidden sm:flex items-center gap-2.5 shrink-0 flex-wrap">
       @rbac('btn.sip.export')
       <button type="button" data-rbac="btn.sip.export" onclick="exportSipPdf()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
         <span class="material-symbols-outlined text-base text-[#16b3ac]">picture_as_pdf</span>
@@ -183,6 +183,12 @@
               <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
               <span>Filter</span>
             </button>
+            @rbac('btn.sip.export')
+            <button type="button" data-rbac="btn.sip.export" onclick="document.getElementById('sipMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Pengurusan SIP"
+              class="sm:hidden w-[38px] h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+            @endrbac
           </div>
         </div>
         <div id="sipFilterDrawer" data-mobile-filter-drawer="Filter Pengurusan SIP" class="hidden sm:contents">
@@ -409,6 +415,40 @@
     <button type="button" onclick="closeAdvanceSipModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Batal</button>
     <button type="submit" id="advSubmitBtn" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs cursor-pointer">Simpan Pembaruan</button>
   </x-slot:footer>
+</x-drawer-bottom>
+
+@if($canCreateSip ?? false)
+  <button type="button" id="sipMobileFab" data-rbac="btn.sip.create" onclick="openCreateSipModal()" aria-label="Ajukan Pengurusan SIP"
+    class="sm:hidden fixed bottom-5 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
+    <span class="material-symbols-outlined text-xl" aria-hidden="true">add_circle</span>
+    <span class="sr-only">Ajukan Pengurusan SIP</span>
+  </button>
+@endif
+
+<x-drawer-bottom
+  id="sipMobileActionsDrawer"
+  heading-tag="h3"
+  title="Opsi Pengurusan SIP"
+  subtitle="Ekspor dokumen rekapitulasi SIP"
+  icon="more_vert"
+  max-width="max-w-md"
+  close-action="document.getElementById('sipMobileActionsDrawer')?.classList.add('hidden')"
+  close-aria-label="Tutup Opsi"
+  body-class="p-4 space-y-2.5"
+>
+  @rbac('btn.sip.export')
+  <button type="button" data-rbac="btn.sip.export" onclick="document.getElementById('sipMobileActionsDrawer')?.classList.add('hidden'); exportSipPdf()"
+    class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+    <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 text-[#0f766e] flex items-center justify-center shrink-0">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">picture_as_pdf</span>
+    </div>
+    <div class="min-w-0 flex-1">
+      <div class="text-sm font-extrabold text-slate-900">Unduh Rekap SIP (PDF)</div>
+      <div class="text-[11px] text-slate-500 mt-0.5">Ekspor daftar antrean &amp; status penerbitan SIP</div>
+    </div>
+    <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+  </button>
+  @endrbac
 </x-drawer-bottom>
 
 <script src="{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.umd.min.js') }}"></script>

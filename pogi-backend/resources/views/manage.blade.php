@@ -121,6 +121,23 @@
     </button>
   @endif
 
+  <!-- Mobile Secondary Actions Drawer (Import / Export) -->
+  <x-drawer-bottom
+    id="manageMobileActionsDrawer"
+    heading-tag="h3"
+    title-id="manageMobileActionsTitle"
+    subtitle-id="manageMobileActionsSubtitle"
+    body-id="manageMobileActionsBody"
+    title="Opsi Data"
+    subtitle="Import atau export spreadsheet (.xlsx)"
+    icon="more_vert"
+    max-width="max-w-md"
+    close-action="closeManageMobileActionsDrawer()"
+    close-aria-label="Tutup Opsi"
+    body-class="p-4 space-y-2.5"
+  >
+  </x-drawer-bottom>
+
   <!-- Modal Add Generic Master Item -->
   <x-drawer-bottom
     id="manageAddModal"

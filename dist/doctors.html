@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797332232">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797332659">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -779,7 +779,7 @@
         </p>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0 flex-wrap">
+      <div class="hidden sm:flex items-center gap-2 shrink-0 flex-wrap">
         <button type="button" onclick="triggerDoctorsPdfExport()" class="h-9 px-3.5 rounded-xl bg-white/90 border border-slate-200/90 hover:bg-white text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
           <span class="material-symbols-outlined text-base text-[#0f766e]">picture_as_pdf</span>
           <span>PDF</span>
@@ -889,6 +889,10 @@
               class="sm:hidden h-[38px] px-3 rounded-xl bg-white border border-slate-200/90 text-slate-700 font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-base text-[#16b3ac]">tune</span>
               <span>Filter</span>
+            </button>
+            <button type="button" onclick="document.getElementById('doctorsMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Anggota POGI"
+              class="sm:hidden w-[38px] h-[38px] rounded-xl bg-white border border-slate-200/90 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
             </button>
           </div>
         </div>
@@ -2428,7 +2432,7 @@
     let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
     let workspaceMode = "table";
     window.__POGI_DOCTORS_CONFIG__ = {
-      csrfToken: "RhrnSj77JpbHFo9nK3mJURrgPGMQ4GOMz2crj1MR",
+      csrfToken: "KDO12OVhlBoyPTbkHyjNJmMmsCazpDNDGSH1Cy5W",
       sipApplicationsUrl: "\/sip\/applications"    };
     const IS_OPERATIONAL_ADMIN = true;
     const WA_GATEWAY_CONFIGURED = false;
@@ -2442,6 +2446,59 @@
     const CAN_CREATE_SIP = true;
     const CAN_ADVANCE_SIP = true;
   </script>
-  <script src="/js/pages/doctors.min.js?v=1797332234"></script>
+      <button type="button" id="doctorsMobileFab" data-rbac="btn.doctors.add" onclick="openAddDoctorModal()" aria-label="Tambah Dokter"
+      class="sm:hidden fixed bottom-5 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">person_add</span>
+      <span class="sr-only">Tambah Dokter</span>
+    </button>
+  
+  <div id="doctorsMobileActionsDrawer" role="dialog" aria-modal="true" aria-labelledby="doctorsMobileActionsDrawerTitle" onclick="if(event.target === this) { document.getElementById(&#039;doctorsMobileActionsDrawer&#039;)?.classList.add(&#039;hidden&#039;) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
+      <!-- Modal Header (Sticky) -->
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div id="doctorsMobileActionsDrawerIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+              <span id="doctorsMobileActionsDrawerIcon" class="material-symbols-outlined text-xl" aria-hidden="true">more_vert</span>
+            </div>
+                    <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="doctorsMobileActionsDrawerTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Opsi Anggota POGI</h3>
+                          </div>
+            <p id="doctorsMobileActionsDrawerSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Ekspor laporan &amp;amp; pengiriman pesan massal</p>
+          </div>
+        </div>
+        <button type="button" aria-label="Tutup Opsi" title="Tutup" onclick="document.getElementById(&#039;doctorsMobileActionsDrawer&#039;)?.classList.add(&#039;hidden&#039;)" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+                        <div id="doctorsMobileActionsDrawerBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0 p-4 space-y-2.5">
+            <button type="button" onclick="document.getElementById('doctorsMobileActionsDrawer')?.classList.add('hidden'); triggerDoctorsPdfExport()"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 text-[#0f766e] flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">picture_as_pdf</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Ekspor Laporan PDF</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Unduh rekapitulasi kecukupan SKP anggota POGI</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
+        <button type="button" data-rbac="btn.doctors.wa_blast" onclick="document.getElementById('doctorsMobileActionsDrawer')?.classList.add('hidden'); openWaBlastModal()"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">campaign</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Kirim WA Massal</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Kirim pengingat SKP &amp; SIP ke dokter binaan</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
+          </div>
+                          </div>
+  </div>
+
+  <script src="/js/pages/doctors.min.js?v=1797332660"></script>
       </body>
 </html>

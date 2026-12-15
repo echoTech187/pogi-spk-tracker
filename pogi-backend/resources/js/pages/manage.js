@@ -371,6 +371,68 @@
       currentImportParsedRows = [];
     }
 
+    function openManageMobileActionsDrawer(tab) {
+      const targetTab = tab || currentTab || 'doctor';
+      const drawer = document.getElementById('manageMobileActionsDrawer');
+      const titleEl = document.getElementById('manageMobileActionsTitle');
+      const subEl = document.getElementById('manageMobileActionsSubtitle');
+      const bodyEl = document.getElementById('manageMobileActionsBody');
+      if (!drawer || !bodyEl) return;
+
+      const labels = {
+        doctor: 'Data Dokter',
+        institution: 'RS &amp; Faskes',
+        event: 'Kegiatan SKP',
+        category: 'Kategori Kegiatan'
+      };
+      if (titleEl) titleEl.innerHTML = 'Opsi ' + (labels[targetTab] || 'Data');
+      if (subEl) subEl.textContent = 'Pilih tindakan import atau export (.xlsx)';
+
+      const canImport = canManageTab(targetTab, 'import');
+      const canExport = canManageTab(targetTab, 'export');
+      let html = '';
+
+      if (canImport) {
+        html += `
+          <button type="button" onclick="closeManageMobileActionsDrawer(); openManageImportModal('${targetTab}')"
+            class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">upload_file</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-extrabold text-slate-900">Import Data Excel</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Unggah file .xlsx untuk memperbarui atau menambah data massal</div>
+            </div>
+            <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+          </button>
+        `;
+      }
+
+      if (canExport) {
+        html += `
+          <button type="button" onclick="closeManageMobileActionsDrawer(); exportManageTabExcel('${targetTab}')"
+            class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+            <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 text-[#0f766e] flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">file_download</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-extrabold text-slate-900">Export Data Excel (.xlsx)</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Unduh daftar data aktif sesuai filter saat ini</div>
+            </div>
+            <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+          </button>
+        `;
+      }
+
+      bodyEl.innerHTML = html || '<div class="text-xs text-slate-500 text-center py-4">Tidak ada opsi tindakan tersedia.</div>';
+      drawer.classList.remove('hidden');
+    }
+
+    function closeManageMobileActionsDrawer() {
+      const drawer = document.getElementById('manageMobileActionsDrawer');
+      if (drawer) drawer.classList.add('hidden');
+    }
+
     function downloadImportTemplate() {
       if (typeof XLSX === 'undefined') {
         showToast('Library SheetJS (Excel) belum dimuat. Muat ulang halaman lalu coba lagi.', 'warning');

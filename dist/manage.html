@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797332232">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797332659">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -797,7 +797,11 @@
                 <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
                 <span>Filter</span>
               </button>
-            </div>
+                            <button type="button" onclick="openManageMobileActionsDrawer('doctor')" aria-label="Opsi Import &amp; Export Dokter"
+                class="sm:hidden w-[38px] h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+              </button>
+                          </div>
           </div>
 
           <div id="manageDoctorFilterDrawer" data-mobile-filter-drawer="Filter Data Dokter" class="hidden sm:contents">
@@ -859,7 +863,7 @@
               <div class="flex items-center">
                                 <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageDoctorFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
                               </div>
-              <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
+              <div class="hidden sm:flex sm:items-center gap-2">
                                 <button type="button" data-rbac="btn.manage.doctor.import" onclick="openManageImportModal('doctor')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Dokter dari File Excel">
                   <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
                   <span>Import</span>
@@ -929,7 +933,11 @@
                 <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
                 <span>Filter</span>
               </button>
-            </div>
+                            <button type="button" onclick="openManageMobileActionsDrawer('institution')" aria-label="Opsi Import &amp; Export Faskes"
+                class="sm:hidden w-[38px] h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+              </button>
+                          </div>
           </div>
 
           <div id="manageInstFilterDrawer" data-mobile-filter-drawer="Filter RS &amp; Faskes" class="hidden sm:contents">
@@ -997,7 +1005,7 @@
               <div class="flex items-center">
                                 <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageInstFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
                               </div>
-              <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
+              <div class="hidden sm:flex sm:items-center gap-2">
                                 <button type="button" data-rbac="btn.manage.institution.import" onclick="openManageImportModal('institution')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data RS / Faskes dari File Excel">
                   <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
                   <span>Import</span>
@@ -1120,7 +1128,11 @@
                 <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
                 <span>Filter</span>
               </button>
-            </div>
+                            <button type="button" onclick="openManageMobileActionsDrawer('event')" aria-label="Opsi Import &amp; Export Event SKP"
+                class="sm:hidden w-[38px] h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+              </button>
+                          </div>
           </div>
 
           <div id="manageEventFilterDrawer" data-mobile-filter-drawer="Filter Event SKP" class="hidden sm:contents">
@@ -1147,7 +1159,7 @@
               <div class="flex items-center">
                                 <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageEventFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
                               </div>
-              <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+              <div class="hidden sm:flex items-center gap-2 w-full sm:w-auto">
                                 <button type="button" data-rbac="btn.manage.event.import" onclick="openManageImportModal('event')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Event SKP dari File Excel">
                   <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
                   <span>Import</span>
@@ -1217,7 +1229,11 @@
                 <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
                 <span>Filter</span>
               </button>
-            </div>
+                            <button type="button" onclick="openManageMobileActionsDrawer('category')" aria-label="Opsi Import &amp; Export Kategori"
+                class="sm:hidden w-[38px] h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+              </button>
+                          </div>
           </div>
 
           <div id="manageCategoryFilterDrawer" data-mobile-filter-drawer="Filter Kategori Kegiatan" class="hidden sm:contents">
@@ -1244,7 +1260,7 @@
               <div class="flex items-center">
                                 <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageCatFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
                               </div>
-              <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+              <div class="hidden sm:flex items-center gap-2 w-full sm:w-auto">
                                 <button type="button" data-rbac="btn.manage.category.import" onclick="openManageImportModal('category')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Kategori dari File Excel">
                   <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
                   <span>Import</span>
@@ -1415,7 +1431,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="RhrnSj77JpbHFo9nK3mJURrgPGMQ4GOMz2crj1MR" autocomplete="off">
+          <input type="hidden" name="_token" value="KDO12OVhlBoyPTbkHyjNJmMmsCazpDNDGSH1Cy5W" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -1674,6 +1690,33 @@
       <span id="manageMobileFabLabel" class="sr-only">Tambah Dokter</span>
     </button>
   
+  <!-- Mobile Secondary Actions Drawer (Import / Export) -->
+  <div id="manageMobileActionsDrawer" role="dialog" aria-modal="true" aria-labelledby="manageMobileActionsTitle" onclick="if(event.target === this) { closeManageMobileActionsDrawer() }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
+      <!-- Modal Header (Sticky) -->
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div id="manageMobileActionsDrawerIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+              <span id="manageMobileActionsDrawerIcon" class="material-symbols-outlined text-xl" aria-hidden="true">more_vert</span>
+            </div>
+                    <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="manageMobileActionsTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Opsi Data</h3>
+                          </div>
+            <p id="manageMobileActionsSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Import atau export spreadsheet (.xlsx)</p>
+          </div>
+        </div>
+        <button type="button" aria-label="Tutup Opsi" title="Tutup" onclick="closeManageMobileActionsDrawer()" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+                        <div id="manageMobileActionsBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0 p-4 space-y-2.5">
+            
+          </div>
+                          </div>
+  </div>
+
   <!-- Modal Add Generic Master Item -->
   <div id="manageAddModal" role="dialog" aria-modal="true" aria-labelledby="manageAddModalTitle" onclick="if(event.target === this) { closeManageAddModal() }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
@@ -2599,7 +2642,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "RhrnSj77JpbHFo9nK3mJURrgPGMQ4GOMz2crj1MR",
+    csrfToken: "KDO12OVhlBoyPTbkHyjNJmMmsCazpDNDGSH1Cy5W",
     skpTargets: {
       total: 160,
       cycleYears: 5,
@@ -2609,6 +2652,6 @@
     }
   };
 </script>
-<script src="/js/pages/manage.min.js?v=1797332234"></script>
+<script src="/js/pages/manage.min.js?v=1797332660"></script>
       </body>
 </html>

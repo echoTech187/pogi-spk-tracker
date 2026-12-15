@@ -17,6 +17,12 @@
                 <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
                 <span>Filter</span>
               </button>
+              @if(!empty($canManageTabPerms['category']['import']) || !empty($canManageTabPerms['category']['export']))
+              <button type="button" onclick="openManageMobileActionsDrawer('category')" aria-label="Opsi Import &amp; Export Kategori"
+                class="sm:hidden w-[38px] h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+              </button>
+              @endif
             </div>
           </div>
 
@@ -46,7 +52,7 @@
                 <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageCatFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
                 @endrbac
               </div>
-              <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+              <div class="hidden sm:flex items-center gap-2 w-full sm:w-auto">
                 @rbac('btn.manage.category.import')
                 <button type="button" data-rbac="btn.manage.category.import" onclick="openManageImportModal('category')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Kategori dari File Excel">
                   <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>

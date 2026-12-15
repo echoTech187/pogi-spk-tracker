@@ -17,6 +17,12 @@
                 <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
                 <span>Filter</span>
               </button>
+              @if(!empty($canManageTabPerms['institution']['import']) || !empty($canManageTabPerms['institution']['export']))
+              <button type="button" onclick="openManageMobileActionsDrawer('institution')" aria-label="Opsi Import &amp; Export Faskes"
+                class="sm:hidden w-[38px] h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+              </button>
+              @endif
             </div>
           </div>
 
@@ -50,7 +56,7 @@
                 <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageInstFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
                 @endrbac
               </div>
-              <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
+              <div class="hidden sm:flex sm:items-center gap-2">
                 @rbac('btn.manage.institution.import')
                 <button type="button" data-rbac="btn.manage.institution.import" onclick="openManageImportModal('institution')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data RS / Faskes dari File Excel">
                   <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>

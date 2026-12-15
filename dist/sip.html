@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797332232">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797332659">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -749,7 +749,7 @@
       </p>
     </div>
 
-    <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
+    <div class="hidden sm:flex items-center gap-2.5 shrink-0 flex-wrap">
             <button type="button" data-rbac="btn.sip.export" onclick="exportSipPdf()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
         <span class="material-symbols-outlined text-base text-[#16b3ac]">picture_as_pdf</span>
         <span>Unduh Rekap SIP</span>
@@ -945,7 +945,11 @@
               <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
               <span>Filter</span>
             </button>
-          </div>
+                        <button type="button" data-rbac="btn.sip.export" onclick="document.getElementById('sipMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Pengurusan SIP"
+              class="sm:hidden w-[38px] h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+                      </div>
         </div>
         <div id="sipFilterDrawer" data-mobile-filter-drawer="Filter Pengurusan SIP" class="hidden sm:contents">
           <div>
@@ -1322,6 +1326,48 @@
           </div>
   </div>
 
+  <button type="button" id="sipMobileFab" data-rbac="btn.sip.create" onclick="openCreateSipModal()" aria-label="Ajukan Pengurusan SIP"
+    class="sm:hidden fixed bottom-5 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
+    <span class="material-symbols-outlined text-xl" aria-hidden="true">add_circle</span>
+    <span class="sr-only">Ajukan Pengurusan SIP</span>
+  </button>
+
+<div id="sipMobileActionsDrawer" role="dialog" aria-modal="true" aria-labelledby="sipMobileActionsDrawerTitle" onclick="if(event.target === this) { document.getElementById(&#039;sipMobileActionsDrawer&#039;)?.classList.add(&#039;hidden&#039;) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
+      <!-- Modal Header (Sticky) -->
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div id="sipMobileActionsDrawerIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+              <span id="sipMobileActionsDrawerIcon" class="material-symbols-outlined text-xl" aria-hidden="true">more_vert</span>
+            </div>
+                    <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="sipMobileActionsDrawerTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Opsi Pengurusan SIP</h3>
+                          </div>
+            <p id="sipMobileActionsDrawerSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Ekspor dokumen rekapitulasi SIP</p>
+          </div>
+        </div>
+        <button type="button" aria-label="Tutup Opsi" title="Tutup" onclick="document.getElementById(&#039;sipMobileActionsDrawer&#039;)?.classList.add(&#039;hidden&#039;)" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+                        <div id="sipMobileActionsDrawerBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0 p-4 space-y-2.5">
+            <button type="button" data-rbac="btn.sip.export" onclick="document.getElementById('sipMobileActionsDrawer')?.classList.add('hidden'); exportSipPdf()"
+    class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+    <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 text-[#0f766e] flex items-center justify-center shrink-0">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">picture_as_pdf</span>
+    </div>
+    <div class="min-w-0 flex-1">
+      <div class="text-sm font-extrabold text-slate-900">Unduh Rekap SIP (PDF)</div>
+      <div class="text-[11px] text-slate-500 mt-0.5">Ekspor daftar antrean &amp; status penerbitan SIP</div>
+    </div>
+    <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+  </button>
+          </div>
+                          </div>
+  </div>
+
 <script src="/js/vendor/jspdf.umd.min.js?v=1795208746"></script>
 <script src="/js/pdf_exporter.js?v=1797235724"></script>
 <script>
@@ -1331,9 +1377,9 @@ const DOCTOR_OPTIONS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr.
 const STAGE_META = {"PENGAJUAN":{"step":1,"label":"1. Pengajuan SIP","short":"Pengajuan","desc":"Permohonan baru \/ perpanjangan \/ mutasi diterima portal.","badge":"bg-slate-100 text-slate-700 border-slate-200"},"CEK_SKP_BERKAS":{"step":2,"label":"2. Cek Kecukupan SKP \u0026 Berkas","short":"Cek SKP \u0026 Berkas","desc":"Verifikasi 160 SKP (KMK 1111\/2026), STR aktif, \u0026 bukti fisik.","badge":"bg-amber-50 text-amber-800 border-amber-200"},"REKOMENDASI_POGI":{"step":3,"label":"3. Surat Rekomendasi POGI","short":"Rekomendasi POGI","desc":"Penerbitan surat rekomendasi resmi oleh POGI Cabang \/ Pusat.","badge":"bg-sky-50 text-sky-700 border-sky-200"},"PROSES_DINKES_PTSP":{"step":4,"label":"4. Proses Dinkes \/ PTSP","short":"Dinkes \/ PTSP","desc":"Pengajuan aktif di Dinas Kesehatan \/ Mal Pelayanan Publik.","badge":"bg-indigo-50 text-indigo-700 border-indigo-200"},"SIP_TERBIT":{"step":5,"label":"5. SIP Resmi Terbit","short":"SIP Terbit","desc":"Nomor \u0026 masa berlaku SIP baru tersinkron ke profil dokter.","badge":"bg-emerald-50 text-[#16b3ac] border-emerald-200"},"REVISI_DITOLAK":{"step":0,"label":"Perlu Revisi \/ Ditolak Dinkes","short":"Perlu Revisi","desc":"Berkas dikembalikan oleh POGI atau Dinkes\/PTSP untuk perbaikan.","badge":"bg-rose-50 text-rose-700 border-rose-200"},"DIBATALKAN":{"step":0,"label":"Permohonan Dibatalkan","short":"Dibatalkan","desc":"Permohonan pengurusan SIP dibatalkan dan ditutup.","badge":"bg-slate-100 text-slate-500 border-slate-200"}};
 const CAN_MANAGE_SIP = true;
 const CAN_CREATE_SIP = true;
-  window.__POGI_SIP_CONFIG__ = { csrfToken: "RhrnSj77JpbHFo9nK3mJURrgPGMQ4GOMz2crj1MR" };
+  window.__POGI_SIP_CONFIG__ = { csrfToken: "KDO12OVhlBoyPTbkHyjNJmMmsCazpDNDGSH1Cy5W" };
 </script>
-<script src="/js/pages/sip.min.js?v=1797332234"></script>
+<script src="/js/pages/sip.min.js?v=1797332660"></script>
       </main>
     </div>
   </div>
