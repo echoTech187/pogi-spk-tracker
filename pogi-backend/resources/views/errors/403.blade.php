@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='{{ \App\Support\AssetUrl::versioned('css/tailwind.bundle.css') }}';document.head.appendChild(l);"></script>
+  <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/tailwind.bundle.css') }}">
   <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/style.css') }}">
 </head>
 <body class="h-full bg-[#021d15] text-slate-100 flex items-center justify-center p-4">

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css?v=1795530451';document.head.appendChild(l);"></script>
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797299889">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -3809,7 +3809,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify({
             facility_name: document.getElementById('wsAddSipFacility')?.value || '',
@@ -3842,7 +3842,7 @@
       try {
         const res = await fetch(`/doctors/${encodeURIComponent(selectedDoctorId)}/sips/${encodeURIComponent(sipId)}`, {
           method: 'DELETE',
-          headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh' }
+          headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf' }
         });
         const payload = await res.json().catch(() => ({}));
         if (!res.ok || !payload.success) throw new Error(payload.message || 'Gagal menghapus SIP tambahan.');
@@ -3869,7 +3869,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify({ stage: 'REVISI_DITOLAK', notes: reason.trim() })
         });
@@ -3901,7 +3901,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify({
             doctor_id: selectedDoctorId,
@@ -3955,7 +3955,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify(body)
         });
@@ -4097,7 +4097,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify({ status: newStatus, reason })
         });
@@ -4141,7 +4141,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           }
         });
         const data = await res.json().catch(() => ({}));
@@ -4200,7 +4200,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify({ assigned_pic_id: newPicId })
         });
@@ -4312,7 +4312,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify({ status, notes })
         });
@@ -4354,7 +4354,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4443,7 +4443,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify({
             filename: filename,
@@ -4491,7 +4491,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -4559,7 +4559,7 @@
         method: 'POST',
         headers: {
           'Accept': 'application/json',
-          'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+          'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
         }
       });
       const data = await res.json();
@@ -4908,7 +4908,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify({
             title: titleEl.value.trim(),
@@ -4950,7 +4950,7 @@
           method: 'DELETE',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           }
         });
         const payload = await res.json().catch(() => ({}));
@@ -4996,7 +4996,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify(bodyPayload)
         });
@@ -5033,7 +5033,7 @@
           method: 'DELETE',
           headers: {
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           }
         });
         const payload = await res.json().catch(() => ({}));
@@ -5551,7 +5551,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify(payload)
         });
@@ -5826,7 +5826,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify({
             doctor_id: doc.id,
@@ -5969,7 +5969,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh',
+          'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf',
           'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
@@ -6229,7 +6229,7 @@
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh'
+            'X-CSRF-TOKEN': 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf'
           },
           body: JSON.stringify(payload)
         });

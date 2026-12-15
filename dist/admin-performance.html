@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css?v=1795530451';document.head.appendChild(l);"></script>
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797299889">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -1686,7 +1686,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1834,7 +1834,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2016,7 +2016,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);

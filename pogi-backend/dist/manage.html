@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/tailwind.bundle.css?v=1795530451';document.head.appendChild(l);"></script>
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797299889">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -1350,7 +1350,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh" autocomplete="off">
+          <input type="hidden" name="_token" value="kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -3366,7 +3366,7 @@
       if (e) e.preventDefault();
       const btn = document.getElementById('btnSaveSkpSettings');
       const feedback = document.getElementById('settingsFeedbackBox');
-      const token = document.querySelector('input[name="_token"]')?.value || 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh';
+      const token = document.querySelector('input[name="_token"]')?.value || 'kYdyj7XFfLY53I8cwV2hP5X4UL8H5pw2uCIIflmf';
 
       const numOr = (val, fallback) => {
         const n = parseFloat(val);
