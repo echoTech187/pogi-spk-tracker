@@ -37,51 +37,51 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs (Bottom Navigation on Mobile, Top Segmented Tabs on Desktop) -->
-    <nav aria-label="Navigasi Master Data" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-1 overflow-x-auto no-scrollbar sm:static sm:z-auto sm:p-1.5 sm:bg-slate-100/90 sm:rounded-2xl sm:shadow-none sm:border sm:border-slate-200/70 sm:flex-wrap text-[10px] sm:text-xs font-bold text-slate-600 print:hidden">
+    <!-- Desktop Top Segmented Tabs -->
+    <div class="hidden sm:flex sm:flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl text-xs font-bold text-slate-600 border border-slate-200/70">
       @rbac('menu.manage.doctor')
-      <button type="button" data-rbac="menu.manage.doctor" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="py-1.5 px-2.5 sm:py-2 sm:px-3 rounded-xl bg-emerald-50/80 sm:bg-white text-[#0f766e] sm:text-slate-900 sm:shadow-2xs transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-0.5 sm:gap-1.5 font-black cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-lg sm:text-sm text-[#16b3ac] shrink-0">person</span>
-        <span><span class="sm:hidden">Dokter</span><span class="hidden sm:inline">1. Data Dokter</span></span>
+      <button type="button" data-rbac="menu.manage.doctor" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="py-2 px-3 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center gap-1.5 font-black cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-sm text-[#16b3ac] shrink-0">person</span>
+        <span>1. Data Dokter</span>
       </button>
       @endrbac
       @rbac('menu.manage.institution')
-      <button type="button" data-rbac="menu.manage.institution" onclick="switchManageTab('institution')" id="tab-btn-institution" class="py-1.5 px-2.5 sm:py-2 sm:px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-0.5 sm:gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">domain</span>
-        <span><span class="sm:hidden">RS Jejaring</span><span class="hidden sm:inline">2. Fasilitas Kesehatan</span></span>
+      <button type="button" data-rbac="menu.manage.institution" onclick="switchManageTab('institution')" id="tab-btn-institution" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-sm shrink-0">domain</span>
+        <span>2. Fasilitas Kesehatan</span>
       </button>
       @endrbac
       @rbac('menu.manage.branch')
-      <button type="button" data-rbac="menu.manage.branch" onclick="switchManageTab('branch')" id="tab-btn-branch" class="py-1.5 px-2.5 sm:py-2 sm:px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-0.5 sm:gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">hub</span>
-        <span><span class="sm:hidden">Cabang</span><span class="hidden sm:inline">Cabang POGI</span></span>
+      <button type="button" data-rbac="menu.manage.branch" onclick="switchManageTab('branch')" id="tab-btn-branch" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-sm shrink-0">hub</span>
+        <span>Cabang POGI</span>
       </button>
       @endrbac
       @rbac('menu.manage.event')
-      <button type="button" data-rbac="menu.manage.event" onclick="switchManageTab('event')" id="tab-btn-event" class="py-1.5 px-2.5 sm:py-2 sm:px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-0.5 sm:gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">calendar_month</span>
-        <span><span class="sm:hidden">Kegiatan SKP</span><span class="hidden sm:inline">3. Katalog Kegiatan SKP</span></span>
+      <button type="button" data-rbac="menu.manage.event" onclick="switchManageTab('event')" id="tab-btn-event" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-sm shrink-0">calendar_month</span>
+        <span>3. Katalog Kegiatan SKP</span>
       </button>
       @endrbac
       @rbac('menu.manage.category')
-      <button type="button" data-rbac="menu.manage.category" onclick="switchManageTab('category')" id="tab-btn-category" class="py-1.5 px-2.5 sm:py-2 sm:px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-0.5 sm:gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">category</span>
-        <span><span class="sm:hidden">Kategori</span><span class="hidden sm:inline">4. Kategori Kegiatan</span></span>
+      <button type="button" data-rbac="menu.manage.category" onclick="switchManageTab('category')" id="tab-btn-category" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-sm shrink-0">category</span>
+        <span>4. Kategori Kegiatan</span>
       </button>
       @endrbac
       @rbac('menu.manage.user')
-      <button type="button" data-rbac="menu.manage.user" onclick="switchManageTab('user')" id="tab-btn-user" class="py-1.5 px-2.5 sm:py-2 sm:px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-0.5 sm:gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">manage_accounts</span>
-        <span><span class="sm:hidden">User &amp; Akses</span><span class="hidden sm:inline">5. User &amp; Hak Akses</span></span>
+      <button type="button" data-rbac="menu.manage.user" onclick="switchManageTab('user')" id="tab-btn-user" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-sm shrink-0">manage_accounts</span>
+        <span>5. User &amp; Hak Akses</span>
       </button>
       @endrbac
       @rbac('menu.manage.settings')
-      <button type="button" data-rbac="menu.manage.settings" onclick="switchManageTab('settings')" id="tab-btn-settings" class="py-1.5 px-2.5 sm:py-2 sm:px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-0.5 sm:gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">tune</span>
-        <span><span class="sm:hidden">Regulasi SKP</span><span class="hidden sm:inline">6. Regulasi SKP</span></span>
+      <button type="button" data-rbac="menu.manage.settings" onclick="switchManageTab('settings')" id="tab-btn-settings" class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-sm shrink-0">tune</span>
+        <span>6. Regulasi SKP</span>
       </button>
       @endrbac
-    </nav>
+    </div>
 
     @include('manage.tabs.doctor')
     @include('manage.tabs.institution')
@@ -109,17 +109,66 @@
     @endif
   </div>
   @endif
-  @if($canMutateMaster)
-    <button type="button" id="manageMobileFab" onclick="openActiveAddModal()" aria-label="Tambah Data"
-      class="sm:hidden fixed bottom-20 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer">
-      <span class="material-symbols-outlined text-xl" id="manageMobileFabIcon" aria-hidden="true">person_add</span>
-      <span id="manageMobileFabLabel" class="sr-only">Tambah Dokter</span>
-    </button>
-  @endif
 </div>
 @endsection
 
 @section('modals')
+  <!-- Mobile Bottom Navigation (Direct child of body so fixed bottom-0 anchors to true viewport) -->
+  <nav id="manageMobileBottomNav" aria-label="Navigasi Master Data Mobile" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] print:hidden">
+    <div class="flex items-stretch h-16 px-1.5 overflow-x-auto no-scrollbar gap-0.5">
+      @rbac('menu.manage.doctor')
+      <button type="button" data-rbac="menu.manage.doctor" onclick="switchManageTab('doctor')" id="mobile-tab-btn-doctor" class="min-w-[68px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-extrabold text-[#0f766e] transition cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-[22px] fill" aria-hidden="true">person</span>
+        <span>Dokter</span>
+      </button>
+      @endrbac
+      @rbac('menu.manage.institution')
+      <button type="button" data-rbac="menu.manage.institution" onclick="switchManageTab('institution')" id="mobile-tab-btn-institution" class="min-w-[74px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">domain</span>
+        <span>Faskes</span>
+      </button>
+      @endrbac
+      @rbac('menu.manage.branch')
+      <button type="button" data-rbac="menu.manage.branch" onclick="switchManageTab('branch')" id="mobile-tab-btn-branch" class="min-w-[68px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">hub</span>
+        <span>Cabang</span>
+      </button>
+      @endrbac
+      @rbac('menu.manage.event')
+      <button type="button" data-rbac="menu.manage.event" onclick="switchManageTab('event')" id="mobile-tab-btn-event" class="min-w-[72px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
+        <span>Event SKP</span>
+      </button>
+      @endrbac
+      @rbac('menu.manage.category')
+      <button type="button" data-rbac="menu.manage.category" onclick="switchManageTab('category')" id="mobile-tab-btn-category" class="min-w-[70px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">category</span>
+        <span>Kategori</span>
+      </button>
+      @endrbac
+      @rbac('menu.manage.user')
+      <button type="button" data-rbac="menu.manage.user" onclick="switchManageTab('user')" id="mobile-tab-btn-user" class="min-w-[68px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">manage_accounts</span>
+        <span>Pengguna</span>
+      </button>
+      @endrbac
+      @rbac('menu.manage.settings')
+      <button type="button" data-rbac="menu.manage.settings" onclick="switchManageTab('settings')" id="mobile-tab-btn-settings" class="min-w-[70px] flex-1 flex flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-900 transition cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">tune</span>
+        <span>Regulasi</span>
+      </button>
+      @endrbac
+    </div>
+  </nav>
+
+  @if($canMutateMaster)
+    <button type="button" id="manageMobileFab" onclick="openActiveAddModal()" aria-label="Tambah Data"
+      class="sm:hidden fixed bottom-20 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
+      <span class="material-symbols-outlined text-xl" id="manageMobileFabIcon" aria-hidden="true">person_add</span>
+      <span id="manageMobileFabLabel" class="sr-only">Tambah Dokter</span>
+    </button>
+  @endif
+
   <!-- Modal Add Generic Master Item -->
   <x-drawer-bottom
     id="manageAddModal"
