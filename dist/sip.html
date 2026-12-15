@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797328186">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797328476">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -27,7 +27,7 @@
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles & Reusable Drawer-Bottom Component -->
-  <link rel="stylesheet" href="/css/style.css?v=1797328114">
+  <link rel="stylesheet" href="/css/style.css?v=1797328519">
   <link rel="stylesheet" href="/css/drawer-bottom.css?v=1796632512">
   <style>
     /* =========================================================
@@ -1322,7 +1322,7 @@ const DOCTOR_OPTIONS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr.
 const STAGE_META = {"PENGAJUAN":{"step":1,"label":"1. Pengajuan SIP","short":"Pengajuan","desc":"Permohonan baru \/ perpanjangan \/ mutasi diterima portal.","badge":"bg-slate-100 text-slate-700 border-slate-200"},"CEK_SKP_BERKAS":{"step":2,"label":"2. Cek Kecukupan SKP \u0026 Berkas","short":"Cek SKP \u0026 Berkas","desc":"Verifikasi 160 SKP (KMK 1111\/2026), STR aktif, \u0026 bukti fisik.","badge":"bg-amber-50 text-amber-800 border-amber-200"},"REKOMENDASI_POGI":{"step":3,"label":"3. Surat Rekomendasi POGI","short":"Rekomendasi POGI","desc":"Penerbitan surat rekomendasi resmi oleh POGI Cabang \/ Pusat.","badge":"bg-sky-50 text-sky-700 border-sky-200"},"PROSES_DINKES_PTSP":{"step":4,"label":"4. Proses Dinkes \/ PTSP","short":"Dinkes \/ PTSP","desc":"Pengajuan aktif di Dinas Kesehatan \/ Mal Pelayanan Publik.","badge":"bg-indigo-50 text-indigo-700 border-indigo-200"},"SIP_TERBIT":{"step":5,"label":"5. SIP Resmi Terbit","short":"SIP Terbit","desc":"Nomor \u0026 masa berlaku SIP baru tersinkron ke profil dokter.","badge":"bg-emerald-50 text-[#16b3ac] border-emerald-200"},"REVISI_DITOLAK":{"step":0,"label":"Perlu Revisi \/ Ditolak Dinkes","short":"Perlu Revisi","desc":"Berkas dikembalikan oleh POGI atau Dinkes\/PTSP untuk perbaikan.","badge":"bg-rose-50 text-rose-700 border-rose-200"},"DIBATALKAN":{"step":0,"label":"Permohonan Dibatalkan","short":"Dibatalkan","desc":"Permohonan pengurusan SIP dibatalkan dan ditutup.","badge":"bg-slate-100 text-slate-500 border-slate-200"}};
 const CAN_MANAGE_SIP = true;
 const CAN_CREATE_SIP = true;
-  window.__POGI_SIP_CONFIG__ = { csrfToken: "7fHUDrBRCa4sCG55Rmslc8GJqYWY2lgLnsMKNkzw" };
+  window.__POGI_SIP_CONFIG__ = { csrfToken: "bSUdjHyNyoBifHXZBs0I9Ko8L8L6Yp6zJhKN52Q3" };
 </script>
 <script src="/js/pages/sip.min.js?v=1797327613"></script>
       </main>
@@ -1343,29 +1343,5 @@ const CAN_CREATE_SIP = true;
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1796972949"></script>
   <script src="/js/navigation.js?v=1797327518"></script>
-        <nav aria-label="Navigasi Cepat Mobile" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] print:hidden">
-  <div class="flex items-stretch justify-around h-16 px-1">
-                <a href="/dashboard" data-rbac="menu.dashboard" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-[#0f766e]">
-        <span class="material-symbols-outlined text-[22px] fill" aria-hidden="true">dashboard</span>
-        <span class="truncate max-w-full px-0.5">Beranda</span>
-      </a>
-                  <a href="/doctors" data-rbac="menu.doctors" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
-        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">stethoscope</span>
-        <span class="truncate max-w-full px-0.5">Dokter</span>
-      </a>
-                  <a href="/sip" data-rbac="menu.sip" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
-        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">verified_user</span>
-        <span class="truncate max-w-full px-0.5">SIP</span>
-      </a>
-                  <a href="/chat" data-rbac="menu.pic_chat" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
-        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">support_agent</span>
-        <span class="truncate max-w-full px-0.5">Chat PIC</span>
-      </a>
-            <button type="button" onclick="toggleMobileSidebar(true)" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
-        <span>Menu</span>
-      </button>
-      </div>
-</nav>
-</body>
+        </body>
 </html>

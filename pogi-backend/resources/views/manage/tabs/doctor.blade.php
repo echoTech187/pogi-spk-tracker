@@ -39,7 +39,7 @@
             <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageDoctorFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
             @endrbac
           </div>
-          <div class="grid grid-cols-1 sm:flex sm:items-center gap-2">
+          <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
             @rbac('btn.manage.doctor.import')
             <button type="button" data-rbac="btn.manage.doctor.import" onclick="openManageImportModal('doctor')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Dokter dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
@@ -53,7 +53,7 @@
             </button>
             @endrbac
             @rbac('btn.manage.doctor.create')
-            <button type="button" data-rbac="btn.manage.doctor.create" onclick="openActiveAddModal()" class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+            <button type="button" data-rbac="btn.manage.doctor.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">person_add</span>
               <span>Tambah Dokter</span>
             </button>

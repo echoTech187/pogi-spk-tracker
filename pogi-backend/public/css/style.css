@@ -240,7 +240,8 @@ button, a, [role="button"] {
    Mobile-First & Senior-Friendly (50+) Readability & Touch Targets
    ========================================================================== */
 @media (max-width: 1023px) {
-  main {
+  body:has(#doctorFloatingChatRoot) main,
+  body:has(nav[aria-label="Navigasi Cepat Mobile"]) main {
     padding-bottom: 6.25rem !important;
   }
 

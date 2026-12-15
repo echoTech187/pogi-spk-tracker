@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797328186">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797328476">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -27,7 +27,7 @@
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles & Reusable Drawer-Bottom Component -->
-  <link rel="stylesheet" href="/css/style.css?v=1797328114">
+  <link rel="stylesheet" href="/css/style.css?v=1797328519">
   <link rel="stylesheet" href="/css/drawer-bottom.css?v=1796632512">
   <style>
     /* =========================================================
@@ -852,7 +852,7 @@
           <div class="flex items-center">
                         <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageDoctorFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
                       </div>
-          <div class="grid grid-cols-1 sm:flex sm:items-center gap-2">
+          <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
                         <button type="button" data-rbac="btn.manage.doctor.import" onclick="openManageImportModal('doctor')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Dokter dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
               <span>Import</span>
@@ -861,7 +861,7 @@
               <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
               <span>Export</span>
             </button>
-                                    <button type="button" data-rbac="btn.manage.doctor.create" onclick="openActiveAddModal()" class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+                                    <button type="button" data-rbac="btn.manage.doctor.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">person_add</span>
               <span>Tambah Dokter</span>
             </button>
@@ -979,7 +979,7 @@
           <div class="flex items-center">
                         <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageInstFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
                       </div>
-          <div class="grid grid-cols-1 sm:flex sm:items-center gap-2">
+          <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
                         <button type="button" data-rbac="btn.manage.institution.import" onclick="openManageImportModal('institution')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data RS / Faskes dari File Excel">
               <span class="material-symbols-outlined text-emerald-600 text-base">upload_file</span>
               <span>Import</span>
@@ -988,7 +988,7 @@
               <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
               <span>Export</span>
             </button>
-                                    <button type="button" data-rbac="btn.manage.institution.create" onclick="openActiveAddModal()" class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+                                    <button type="button" data-rbac="btn.manage.institution.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">domain_add</span>
               <span>Tambah Institusi</span>
             </button>
@@ -1121,7 +1121,7 @@
               <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
               <span>Export</span>
             </button>
-                                    <button type="button" data-rbac="btn.manage.event.create" onclick="openActiveAddModal()" class="px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+                                    <button type="button" data-rbac="btn.manage.event.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">add_circle</span>
               <span>Tambah Event SKP</span>
             </button>
@@ -1207,7 +1207,7 @@
               <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
               <span>Export</span>
             </button>
-                                    <button type="button" data-rbac="btn.manage.category.create" onclick="openActiveAddModal()" class="px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+                                    <button type="button" data-rbac="btn.manage.category.create" onclick="openActiveAddModal()" class="col-span-2 sm:col-span-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">category</span>
               <span>Tambah Kategori</span>
             </button>
@@ -1287,7 +1287,7 @@
                         <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageUserFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
                       </div>
           <div class="flex items-center gap-2 w-full sm:w-auto">
-                        <button type="button" data-rbac="btn.manage.user.create" onclick="openActiveAddModal()" class="w-full sm:w-auto px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+                        <button type="button" data-rbac="btn.manage.user.create" onclick="openActiveAddModal()" class="w-full sm:w-auto col-span-2 sm:col-span-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">manage_accounts</span>
               <span>Tambah Pengguna</span>
             </button>
@@ -1354,7 +1354,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="7fHUDrBRCa4sCG55Rmslc8GJqYWY2lgLnsMKNkzw" autocomplete="off">
+          <input type="hidden" name="_token" value="bSUdjHyNyoBifHXZBs0I9Ko8L8L6Yp6zJhKN52Q3" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -2532,7 +2532,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "7fHUDrBRCa4sCG55Rmslc8GJqYWY2lgLnsMKNkzw",
+    csrfToken: "bSUdjHyNyoBifHXZBs0I9Ko8L8L6Yp6zJhKN52Q3",
     skpTargets: {
       total: 160,
       cycleYears: 5,
@@ -2543,29 +2543,5 @@
   };
 </script>
 <script src="/js/pages/manage.min.js?v=1797327613"></script>
-      <nav aria-label="Navigasi Cepat Mobile" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] print:hidden">
-  <div class="flex items-stretch justify-around h-16 px-1">
-                <a href="/dashboard" data-rbac="menu.dashboard" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-[#0f766e]">
-        <span class="material-symbols-outlined text-[22px] fill" aria-hidden="true">dashboard</span>
-        <span class="truncate max-w-full px-0.5">Beranda</span>
-      </a>
-                  <a href="/doctors" data-rbac="menu.doctors" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
-        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">stethoscope</span>
-        <span class="truncate max-w-full px-0.5">Dokter</span>
-      </a>
-                  <a href="/sip" data-rbac="menu.sip" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
-        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">verified_user</span>
-        <span class="truncate max-w-full px-0.5">SIP</span>
-      </a>
-                  <a href="/chat" data-rbac="menu.pic_chat" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
-        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">support_agent</span>
-        <span class="truncate max-w-full px-0.5">Chat PIC</span>
-      </a>
-            <button type="button" onclick="toggleMobileSidebar(true)" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
-        <span>Menu</span>
-      </button>
-      </div>
-</nav>
-</body>
+      </body>
 </html>

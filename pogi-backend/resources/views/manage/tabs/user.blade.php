@@ -44,7 +44,7 @@
           </div>
           <div class="flex items-center gap-2 w-full sm:w-auto">
             @if(!empty($canManageTabPerms['user']['create']))
-            <button type="button" data-rbac="btn.manage.user.create" onclick="openActiveAddModal()" class="w-full sm:w-auto px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
+            <button type="button" data-rbac="btn.manage.user.create" onclick="openActiveAddModal()" class="w-full sm:w-auto col-span-2 sm:col-span-1 px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational">
               <span class="material-symbols-outlined text-sm">manage_accounts</span>
               <span>Tambah Pengguna</span>
             </button>
