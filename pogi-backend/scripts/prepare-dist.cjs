@@ -4,8 +4,8 @@ const { execFileSync, spawnSync } = require('child_process');
 
 const backendDir = path.resolve(__dirname, '..');
 const rootDir = path.resolve(backendDir, '..');
-const distDir = path.join(backendDir, 'dist');
-const rootDistDir = path.join(rootDir, 'dist');
+const distDir = path.join(rootDir, 'dist');
+const backendDistDir = path.join(backendDir, 'dist');
 const publicDir = path.join(backendDir, 'public');
 
 console.log('[prepare-dist] Preparing dist directory for Vercel deployment...');
@@ -81,10 +81,10 @@ if (!fs.existsSync(indexFile) && fs.existsSync(dashFile)) {
   fs.copyFileSync(dashFile, indexFile);
 }
 
-// 4. Mirror dist to root dist cleanly so root-level Vercel builds stay pruned & synced
-if (fs.existsSync(path.resolve(backendDir, '..')) && rootDistDir !== distDir) {
-  cleanDirSync(rootDistDir, false);
-  copyDirSync(distDir, rootDistDir);
+// 4. Mirror to pogi-backend/dist only when running inside a Vercel build container (not committed in Git)
+if (process.env.VERCEL && backendDistDir !== distDir) {
+  cleanDirSync(backendDistDir, false);
+  copyDirSync(distDir, backendDistDir);
 }
 
 console.log('[prepare-dist] Successfully prepared dist directory with all pages and assets!');

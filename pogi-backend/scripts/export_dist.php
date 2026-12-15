@@ -11,7 +11,7 @@ $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
 $backendDir = dirname(__DIR__);
-$distDir = $backendDir . '/dist';
+$distDir = dirname($backendDir) . '/dist';
 $publicDir = $backendDir . '/public';
 
 echo "[export_dist] Exporting Blade views to $distDir...\n";
