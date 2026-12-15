@@ -24,7 +24,7 @@ class Prioritas4UiAndAccessibilityTest extends TestCase
         foreach ([
             'activity.blade.php' => 'activity.js',
             'doctors.blade.php' => 'doctors.js',
-            'events.blade.php' => null,
+            'events.blade.php' => 'events.js',
             'manage.blade.php' => 'manage.js',
             'provinces.blade.php' => 'provinces.js',
         ] as $viewFile => $pageJs) {

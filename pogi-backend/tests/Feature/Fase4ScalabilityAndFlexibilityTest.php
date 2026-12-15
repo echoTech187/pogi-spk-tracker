@@ -131,7 +131,7 @@ class Fase4ScalabilityAndFlexibilityTest extends TestCase
 
     public function test_static_dist_export_sanitizes_sensitive_pii(): void
     {
-        $distManage = base_path('dist/manage.html');
+        $distManage = dirname(base_path()) . '/dist/manage.html';
         $this->assertFileExists($distManage);
         $html = file_get_contents($distManage);
         $this->assertStringNotContainsString('super@example.com', $html);
