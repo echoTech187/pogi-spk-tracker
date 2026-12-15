@@ -235,3 +235,84 @@ button, a, [role="button"] {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Mobile-First & Senior-Friendly (50+) Readability & Touch Targets
+   ========================================================================== */
+@media (max-width: 1023px) {
+  main {
+    padding-bottom: 6.25rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* Tingkatkan keterbacaan teks kecil agar nyaman dibaca dokter usia 50+ */
+  .text-\[9px\],
+  .text-\[10px\] {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+  }
+  .text-\[11px\],
+  .text-xs {
+    font-size: 13.5px !important;
+    line-height: 1.45 !important;
+  }
+
+  /* Perjelas kontras teks sekunder di layar HP */
+  .text-slate-400 {
+    color: #475569 !important;
+  }
+  .text-slate-500 {
+    color: #334155 !important;
+  }
+
+  /* Target sentuh minimal 44px untuk tombol, select, dan input utama */
+  main button:not([role="switch"]):not(.pogi-compact-btn),
+  main a.nav-item,
+  main select,
+  main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]) {
+    min-height: 44px;
+  }
+
+  main input[type="checkbox"],
+  main input[type="radio"] {
+    width: 20px;
+    height: 20px;
+  }
+
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Mode Teks Besar & Kontras Tinggi (Ramah Mata 50+) */
+html.pogi-senior-mode {
+  font-size: 18px;
+}
+
+html.pogi-senior-mode body {
+  line-height: 1.6;
+}
+
+html.pogi-senior-mode .text-xs,
+html.pogi-senior-mode .text-\[11px\],
+html.pogi-senior-mode .text-\[10px\] {
+  font-size: 0.92rem !important;
+  line-height: 1.5 !important;
+}
+
+html.pogi-senior-mode .text-slate-400,
+html.pogi-senior-mode .text-slate-500 {
+  color: #1e293b !important;
+}
+
+html.pogi-senior-mode button:not([role="switch"]),
+html.pogi-senior-mode select,
+html.pogi-senior-mode input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+  min-height: 48px;
+}

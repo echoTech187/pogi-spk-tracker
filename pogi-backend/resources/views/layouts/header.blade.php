@@ -53,8 +53,20 @@
       </div>
     @endif
 
-    <!-- Right: Portal Aksi, Notifikasi & Profil User -->
+    <!-- Right: Portal Aksi, Mode Ramah Mata (50+), Notifikasi & Profil User -->
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <button
+        type="button"
+        id="pogiSeniorModeBtn"
+        onclick="window.togglePogiSeniorMode()"
+        aria-pressed="false"
+        title="Aktifkan/Nonaktifkan Mode Teks Besar (Ramah Mata 50+)"
+        class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/90 hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-[#0f766e] text-xs font-extrabold shadow-2xs transition cursor-pointer min-h-[40px]"
+      >
+        <span class="material-symbols-outlined text-base" aria-hidden="true">text_fields</span>
+        <span class="hidden sm:inline" id="pogiSeniorModeLabel">Teks Besar</span>
+        <span class="sm:hidden">Aa+</span>
+      </button>
       @if($isDoctorHeader)
         @rbac('menu.lms_plataran')
         <a href="https://lms.kemkes.go.id/" target="_blank" rel="noopener noreferrer" data-rbac="menu.lms_plataran"

@@ -2169,4 +2169,47 @@ window.pogiCloseFullscreenDocPreview = function pogiCloseFullscreenDocPreview(mo
   if (modal) modal.classList.add('hidden');
 };
 
+(function initPogiSeniorMode() {
+  function syncBtn(enabled) {
+    const btn = document.getElementById('pogiSeniorModeBtn');
+    const lbl = document.getElementById('pogiSeniorModeLabel');
+    if (btn) {
+      btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      btn.classList.toggle('bg-teal-50', enabled);
+      btn.classList.toggle('border-[#16b3ac]', enabled);
+      btn.classList.toggle('text-[#0f766e]', enabled);
+    }
+    if (lbl) {
+      lbl.textContent = enabled ? 'Teks Besar: Aktif' : 'Teks Besar';
+    }
+  }
+
+  function applySeniorMode(enabled) {
+    document.documentElement.classList.toggle('pogi-senior-mode', Boolean(enabled));
+    syncBtn(Boolean(enabled));
+  }
+
+  window.togglePogiSeniorMode = function () {
+    const next = !document.documentElement.classList.contains('pogi-senior-mode');
+    try {
+      localStorage.setItem('pogi_senior_mode', next ? '1' : '0');
+    } catch (_) {}
+    applySeniorMode(next);
+    if (typeof window.showToast === 'function') {
+      window.showToast(
+        next ? 'Mode Teks Besar (Ramah Mata 50+) diaktifkan.' : 'Ukuran teks kembali ke standar.',
+        'info'
+      );
+    }
+  };
+
+  try {
+    const saved = localStorage.getItem('pogi_senior_mode') === '1';
+    if (saved) {
+      document.documentElement.classList.add('pogi-senior-mode');
+    }
+    document.addEventListener('DOMContentLoaded', () => syncBtn(saved));
+  } catch (_) {}
+})();
+
 

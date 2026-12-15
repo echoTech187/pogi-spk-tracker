@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797325523">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797327612">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -27,7 +27,7 @@
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles & Reusable Drawer-Bottom Component -->
-  <link rel="stylesheet" href="/css/style.css?v=1797300263">
+  <link rel="stylesheet" href="/css/style.css?v=1797327517">
   <link rel="stylesheet" href="/css/drawer-bottom.css?v=1796632512">
   <style>
     /* =========================================================
@@ -647,8 +647,20 @@
         </div>
       </div>
     
-    <!-- Right: Portal Aksi, Notifikasi & Profil User -->
+    <!-- Right: Portal Aksi, Mode Ramah Mata (50+), Notifikasi & Profil User -->
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <button
+        type="button"
+        id="pogiSeniorModeBtn"
+        onclick="window.togglePogiSeniorMode()"
+        aria-pressed="false"
+        title="Aktifkan/Nonaktifkan Mode Teks Besar (Ramah Mata 50+)"
+        class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/90 hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-[#0f766e] text-xs font-extrabold shadow-2xs transition cursor-pointer min-h-[40px]"
+      >
+        <span class="material-symbols-outlined text-base" aria-hidden="true">text_fields</span>
+        <span class="hidden sm:inline" id="pogiSeniorModeLabel">Teks Besar</span>
+        <span class="sm:hidden">Aa+</span>
+      </button>
               <!-- Notification Bell with Red Dot Indicator -->
                 <div class="relative" data-rbac="header.notifications">
           <button type="button" id="topNotifBtn" onclick="toggleTopNotifDropdown()" class="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" aria-label="Notifikasi">
@@ -1354,7 +1366,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="ME07NdbivXHc6YlHUh6Okby48Wisz6XL8xachBz5" autocomplete="off">
+          <input type="hidden" name="_token" value="rqXGijz2ac6v0Tkr9DssJT65EZEDShVZnamB0qQZ" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -2503,7 +2515,7 @@
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1796972949"></script>
-  <script src="/js/navigation.js?v=1797326570"></script>
+  <script src="/js/navigation.js?v=1797327518"></script>
     <script src="/js/pdf_exporter.js?v=1797235724"></script>
   <script>
     window.LIVE_MANAGE_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","npa_pogi":"#POGI-DEMO-0000","pogiId":"#POGI-2026-3975","name":"dr. Anggota Demo, Sp.OG, Sp.OG","specialization_title":"Sp.OG","birth_place":"-","birth_date":"-","address":"-","nik":"-","str_number":"00.00.000.0.00.000000","sip_number":"SIP-DEMO-000","sip_expiry_date":"2030-12-31","email":"demo@pogi.or.id","phone":"+628000000000","plataran_sehat_username":"demo_lms_user","plataran_sehat_password":"","period_start":"2026-12-01","period_end":"2031-11-30","is_active":true,"status":"Active","raw_status":"ACTIVE","compliance_status":"Incomplete","assigned_pic_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","assigned_to":"Vivi","assigned_pic_name":"Anggota / Pengurus Demo","province_id":"36","province":"Banten","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","branch":"POGI Cabang Banten","primary_institution_id":"31e2617a-bf1b-484a-a602-bb11b77b7372","institution":"RS Bethsaida Serpong","hospital":"RS Bethsaida Serpong","target_credits":160,"total5YearAchieved":1.5,"qAchieved":1.5,"qTarget":8,"skpDisplay":"1.5 \/ 160","pelayanan":{"achieved":0,"target":96},"pengabdian":{"achieved":0,"target":3.2},"pembelajaran":{"achieved":1.5,"target":32},"fleksibilitas":{"achieved":0,"target":0},"pelayananCredits":0,"pengabdianCredits":0,"pembelajaranCredits":1.5,"pendingCredits":0,"avatar":"DB","initials":"DB","lastActivity":"07 Dec 2026, 16.32 WIB"}];
@@ -2532,7 +2544,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "ME07NdbivXHc6YlHUh6Okby48Wisz6XL8xachBz5",
+    csrfToken: "rqXGijz2ac6v0Tkr9DssJT65EZEDShVZnamB0qQZ",
     skpTargets: {
       total: 160,
       cycleYears: 5,
@@ -2542,6 +2554,30 @@
     }
   };
 </script>
-<script src="/js/pages/manage.min.js?v=1797325517"></script>
-    </body>
+<script src="/js/pages/manage.min.js?v=1797327613"></script>
+      <nav aria-label="Navigasi Cepat Mobile" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] print:hidden">
+  <div class="flex items-stretch justify-around h-16 px-1">
+                <a href="/dashboard" data-rbac="menu.dashboard" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-[#0f766e]">
+        <span class="material-symbols-outlined text-[22px] fill" aria-hidden="true">dashboard</span>
+        <span class="truncate max-w-full px-0.5">Beranda</span>
+      </a>
+                  <a href="/doctors" data-rbac="menu.doctors" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
+        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">stethoscope</span>
+        <span class="truncate max-w-full px-0.5">Dokter</span>
+      </a>
+                  <a href="/sip" data-rbac="menu.sip" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
+        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">verified_user</span>
+        <span class="truncate max-w-full px-0.5">SIP</span>
+      </a>
+                  <a href="/chat" data-rbac="menu.pic_chat" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
+        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">support_agent</span>
+        <span class="truncate max-w-full px-0.5">Chat PIC</span>
+      </a>
+            <button type="button" onclick="toggleMobileSidebar(true)" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        <span>Menu</span>
+      </button>
+      </div>
+</nav>
+</body>
 </html>

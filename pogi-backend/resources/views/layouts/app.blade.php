@@ -474,5 +474,6 @@
   @if(in_array($layoutRoleVal, ['DOKTER', 'USER_DOKTER'], true) && !Request::is('chat*'))
     @include('partials.doctor-chat-widget')
   @endif
+  @include('partials.mobile-bottom-nav')
 </body>
 </html>

@@ -2,7 +2,7 @@
   $widgetTopics = \App\Domain\Chat\GuidedChatCatalog::topics();
   $widgetGreeting = \App\Domain\Chat\GuidedChatCatalog::politeGreeting((string) (auth()->user()->full_name ?? 'Dokter'));
 @endphp
-<div id="doctorFloatingChatRoot" data-rbac="menu.pic_chat" class="fixed bottom-5 right-5 z-40">
+<div id="doctorFloatingChatRoot" data-rbac="menu.pic_chat" class="fixed bottom-20 right-4 lg:bottom-5 lg:right-5 z-40">
   <button
     type="button"
     onclick="openDoctorChatWidget()"

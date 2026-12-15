@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797325523">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797327612">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -27,7 +27,7 @@
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles & Reusable Drawer-Bottom Component -->
-  <link rel="stylesheet" href="/css/style.css?v=1797300263">
+  <link rel="stylesheet" href="/css/style.css?v=1797327517">
   <link rel="stylesheet" href="/css/drawer-bottom.css?v=1796632512">
   <style>
     /* =========================================================
@@ -647,8 +647,20 @@
         </div>
       </div>
     
-    <!-- Right: Portal Aksi, Notifikasi & Profil User -->
+    <!-- Right: Portal Aksi, Mode Ramah Mata (50+), Notifikasi & Profil User -->
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <button
+        type="button"
+        id="pogiSeniorModeBtn"
+        onclick="window.togglePogiSeniorMode()"
+        aria-pressed="false"
+        title="Aktifkan/Nonaktifkan Mode Teks Besar (Ramah Mata 50+)"
+        class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/90 hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-[#0f766e] text-xs font-extrabold shadow-2xs transition cursor-pointer min-h-[40px]"
+      >
+        <span class="material-symbols-outlined text-base" aria-hidden="true">text_fields</span>
+        <span class="hidden sm:inline" id="pogiSeniorModeLabel">Teks Besar</span>
+        <span class="sm:hidden">Aa+</span>
+      </button>
               <!-- Notification Bell with Red Dot Indicator -->
                 <div class="relative" data-rbac="header.notifications">
           <button type="button" id="topNotifBtn" onclick="toggleTopNotifDropdown()" class="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" aria-label="Notifikasi">
@@ -1654,7 +1666,7 @@
     const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"hasShortfall":true,"missingCount":3,"summary":"Terdeteksi 2 kategori berkas wajib belum memiliki dokumen bukti untuk target Tahun ke-1 (32 SKP).","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan untuk target Tahun ke-1 minimal 19.2 SKP (dari total 96 SKP \/ 5 tahun)."},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","isHardMissing":true,"status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan untuk target Tahun ke-1 minimal 0.6 SKP (5 tahun: 3.2 SKP)."},{"code":"DOC-SKP-02","name":"Tambahan Sertifikat Pembelajaran Ilmiah (Kurang 4.9 SKP)","domain":"Pembelajaran","isHardMissing":false,"shortfall":4.9,"status":"Kurang SKP (1.5\/6.4)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru 1.5 dari target Tahun ke-1 minimal 6.4 SKP (5 tahun: 32\u201364 SKP)."}]};
     const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
     window.__POGI_DETAIL_CONFIG__ = {
-      csrfToken: "ME07NdbivXHc6YlHUh6Okby48Wisz6XL8xachBz5",
+      csrfToken: "rqXGijz2ac6v0Tkr9DssJT65EZEDShVZnamB0qQZ",
       currentDoctorCycleYear: 1,
       canUploadEventDoc: true,
       canEditDocStatus: true,
@@ -1662,7 +1674,7 @@
       consentDoctorId: "6b673c7a-ea59-4832-a958-a65e5be7df29",
       kemenkesConsent: {"id":"1fdec331-1033-4c3c-8c99-e583d096dac7","doctor_id":"6b673c7a-ea59-4832-a958-a65e5be7df29","recipient_user_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","letter_number":"001\/POGI-AKSES\/XII\/2026","doctor_name":"Anggota / Pengurus Demo","specialization":"Sp.OG","str_number":"00.00.000.0.00.000000","kemenkes_membership_id":"-","birth_place":"-","birth_date":"-","address":"-","phone_email":"demo@pogi.or.id","recipient_name":"Vivi","recipient_title":"Admin Pendamping \/ POGI Cabang Banten","recipient_contact":"demo@pogi.or.id","purpose":"Pendataan, verifikasi, dan pemantauan kecukupan SKP serta pemenuhan regulasi Kemenkes pada Sistem Plataran Sehat \/ SKP POGI.","signature_data_url":"-","signed_location":"Banten","signed_at":"2026-12-03 13:37:59","valid_from":"2026-12-03","valid_until":"2031-11-30","status":"ACTIVE","admin_verification_status":"VERIFIED","admin_verified_by_user_id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","admin_verified_at":"2026-12-08 09:58:24","admin_verification_notes":"Dokumen PDF Surat Pernyataan dan tanda tangan dokter telah dicek dan dikonfirmasi benar.","revoked_at":null,"created_at":"2026-12-03 13:37:59","updated_at":"2026-12-08 09:58:24","admin_verified_by_name":"Pengurus Demo"}    };
   </script>
-  <script src="/js/pages/doctor-detail.min.js?v=1797325517"></script>
+  <script src="/js/pages/doctor-detail.min.js?v=1797327612"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var s=document.createElement('script');s.src='/js/vendor/jspdf.umd.min.js?v=1795208746';document.head.appendChild(s);"></script>
   <script src="/js/kemenkes_consent_pdf.js?v=1796642236"></script>
       </main>
@@ -1682,6 +1694,30 @@
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1796972949"></script>
-  <script src="/js/navigation.js?v=1797326570"></script>
-      </body>
+  <script src="/js/navigation.js?v=1797327518"></script>
+        <nav aria-label="Navigasi Cepat Mobile" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] print:hidden">
+  <div class="flex items-stretch justify-around h-16 px-1">
+                <a href="/dashboard" data-rbac="menu.dashboard" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-[#0f766e]">
+        <span class="material-symbols-outlined text-[22px] fill" aria-hidden="true">dashboard</span>
+        <span class="truncate max-w-full px-0.5">Beranda</span>
+      </a>
+                  <a href="/doctors" data-rbac="menu.doctors" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
+        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">stethoscope</span>
+        <span class="truncate max-w-full px-0.5">Dokter</span>
+      </a>
+                  <a href="/sip" data-rbac="menu.sip" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
+        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">verified_user</span>
+        <span class="truncate max-w-full px-0.5">SIP</span>
+      </a>
+                  <a href="/chat" data-rbac="menu.pic_chat" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
+        <span class="material-symbols-outlined text-[22px] " aria-hidden="true">support_agent</span>
+        <span class="truncate max-w-full px-0.5">Chat PIC</span>
+      </a>
+            <button type="button" onclick="toggleMobileSidebar(true)" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        <span>Menu</span>
+      </button>
+      </div>
+</nav>
+</body>
 </html>

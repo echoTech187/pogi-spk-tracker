@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   <link rel="stylesheet" href="/css/login-fallback.css?v=1796010310">
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797325523">
-  <link rel="stylesheet" href="/css/style.css?v=1797300263">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797327612">
+  <link rel="stylesheet" href="/css/style.css?v=1797327517">
 </head>
 <body class="h-full bg-[#16b3ac] lg:bg-[#031f1e] text-slate-800 antialiased font-sans">
   <div class="flex min-h-screen min-h-[100dvh] w-full flex-col lg:flex-row bg-[#16b3ac] lg:bg-[#031f1e] overflow-x-hidden">
@@ -19,21 +19,21 @@
     <!-- Form Autentikasi B2C Dokter (Kanan di Desktop) -->
     <div class="order-1 lg:order-2 flex-1 lg:flex-initial lg:w-1/2 bg-[#16b3ac] lg:bg-white flex flex-col justify-between px-6 py-6 sm:px-12 sm:py-10 lg:p-16 min-h-[100dvh] lg:min-h-0">
 
-      <div class="w-full max-w-md mx-auto my-auto py-2 sm:py-4">
+      <div class="w-full max-w-md mx-auto my-auto py-4 bg-white border border-slate-100 rounded-[28px] p-6 sm:p-8 shadow-xl lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0 lg:shadow-none">
 
         <!-- Mobile Brand & Heading -->
         <div class="lg:hidden flex flex-col items-center text-center mb-6">
-          <div class="px-5 py-2.5 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/20 flex items-center justify-center gap-3 shadow-md mb-3.5">
+          <div class="px-5 py-2 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center gap-3 shadow-2xs mb-3.5">
             <img src="/SPRIN.png" alt="Logo SPRIN" width="44" height="44" class="h-11 w-auto object-contain">
             <img src="/logo.png" alt="Logo POGI" width="44" height="44" class="h-11 w-auto object-contain">
           </div>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white border border-white/25 text-[10px] font-extrabold uppercase tracking-wider mb-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
-            PORTAL MANDIRI DOKTER SP.OG (B2C)
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-[#0f766e] border border-teal-200 text-xs font-extrabold uppercase tracking-wider mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#16b3ac] animate-pulse"></span>
+            PORTAL MANDIRI DOKTER SP.OG
           </span>
-          <h1 class="text-2xl font-black text-white tracking-tight">Masuk Akun Dokter POGI</h1>
-          <p class="text-xs text-emerald-100/90 mt-1 max-w-xs leading-relaxed">
-            Satu akun LMS Plataran Sehat untuk memantau capaian 160 SKP dan pengajuan rekomendasi SIP Anda.
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight">Masuk Akun Dokter POGI</h1>
+          <p class="text-sm text-slate-600 mt-1.5 max-w-xs leading-relaxed">
+            Gunakan <strong>Nomor STR</strong> dan kata sandi LMS Plataran Sehat Anda.
           </p>
         </div>
 
@@ -50,50 +50,50 @@
         </div>
 
         <form id="pogiDoctorLoginForm" action="/doctor/login" method="POST" class="space-y-4 mt-5">
-          <input type="hidden" name="_token" value="OzVjXR3dHeEJm1ThdflhKAl2IQlCZdOZ1Mw3wz5M" autocomplete="off">                              
+          <input type="hidden" name="_token" value="HaGMbO1lIq0ytzEJ7k4NA7mGzL67uINCyhO5wSLg" autocomplete="off">                              
           <div>
-            <label for="inputIdentifier" class="block text-xs font-bold text-white lg:text-slate-700 mb-1.5">
+            <label for="inputIdentifier" class="block text-sm lg:text-xs font-extrabold text-slate-800 lg:text-slate-700 mb-1.5">
               Nomor STR
             </label>
             <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">badge</span>
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-lg">badge</span>
               <input id="inputIdentifier" name="identifier" type="text" inputmode="text" autocomplete="username" maxlength="150" required autofocus
                 placeholder="Contoh: 3211100124123456"
                 value=""
                 oninput="formatStrInput(this)"
-                class="w-full pl-10 pr-4 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-base sm:text-xs font-mono text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
+                class="w-full min-h-[48px] pl-11 pr-4 py-3 bg-slate-50 lg:bg-white border border-slate-300 lg:border-slate-200 rounded-xl text-base font-mono text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac] shadow-2xs transition" />
             </div>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label for="inputDoctorPassword" class="text-xs font-bold text-white lg:text-slate-700">Kata Sandi LMS Plataran Sehat</label>
+              <label for="inputDoctorPassword" class="text-sm lg:text-xs font-extrabold text-slate-800 lg:text-slate-700">Kata Sandi LMS Plataran Sehat</label>
               <a href="https://lms.kemkes.go.id/" target="_blank" rel="noopener noreferrer"
-                class="text-[11px] text-emerald-100 hover:text-white font-semibold underline decoration-white/30 lg:decoration-transparent lg:text-[#16b3ac] lg:hover:underline inline-flex items-center gap-0.5">
+                class="text-xs lg:text-[11px] text-[#0f766e] hover:underline font-bold inline-flex items-center gap-0.5">
                 <span>Buka LMS Kemenkes</span>
-                <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+                <span class="material-symbols-outlined text-[13px]">open_in_new</span>
               </a>
             </div>
             <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">vpn_key</span>
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-lg">vpn_key</span>
               <input id="inputDoctorPassword" name="password" type="password" autocomplete="current-password" required
-                placeholder="Masukkan kata sandi LMS Plataran Sehat Anda"
-                class="w-full pl-10 pr-11 py-2.5 bg-white border border-white/30 lg:border-slate-200 rounded-xl text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 lg:focus:ring-[#16b3ac] shadow-sm transition" />
+                placeholder="Masukkan kata sandi LMS Anda"
+                class="w-full min-h-[48px] pl-11 pr-12 py-3 bg-slate-50 lg:bg-white border border-slate-300 lg:border-slate-200 rounded-xl text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac] shadow-2xs transition" />
               <button type="button" onclick="toggleDoctorPassVisibility(this)"
                 aria-label="Tampilkan atau sembunyikan kata sandi"
-                class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-700 text-base cursor-pointer"
+                class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-600 hover:text-slate-900 text-xl cursor-pointer"
                 title="Tampilkan/Sembunyikan Kata Sandi">visibility</button>
             </div>
           </div>
 
-          <div class="flex items-center justify-between text-xs pt-1">
-            <label for="rememberDoctorLogin" class="flex items-center gap-2 cursor-pointer text-white/95 lg:text-slate-600 font-medium select-none">
-              <input id="rememberDoctorLogin" type="checkbox" name="remember" checked class="w-4 h-4 rounded text-slate-900 lg:text-[#16b3ac] focus:ring-2 focus:ring-white lg:focus:ring-[#16b3ac] border-white/40 lg:border-slate-300" />
+          <div class="flex items-center justify-between text-sm lg:text-xs pt-1">
+            <label for="rememberDoctorLogin" class="flex items-center gap-2.5 cursor-pointer text-slate-700 font-semibold select-none">
+              <input id="rememberDoctorLogin" type="checkbox" name="remember" checked class="w-5 h-5 rounded text-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac] border-slate-300" />
               <span>Ingat sesi saya di perangkat ini</span>
             </label>
           </div>
 
-          <button id="btnDoctorLoginSubmit" type="submit" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 lg:bg-[#16b3ac] lg:hover:bg-[#129993] disabled:opacity-70 disabled:cursor-not-allowed text-white font-extrabold text-sm rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 cursor-pointer">
+          <button id="btnDoctorLoginSubmit" type="submit" class="w-full min-h-[50px] py-3.5 px-4 bg-[#16b3ac] hover:bg-[#129993] disabled:opacity-70 disabled:cursor-not-allowed text-white font-extrabold text-base lg:text-sm rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 cursor-pointer">
             <span id="btnDoctorLoginSubmitLabel">Masuk ke Portofolio SKP Saya</span>
             <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
           </button>
@@ -180,7 +180,7 @@
 
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
-  <script src="/js/pages/doctor-login.min.js?v=1797325517"></script>
-  <script src="/js/navigation.js?v=1797326570"></script>
+  <script src="/js/pages/doctor-login.min.js?v=1797327612"></script>
+  <script src="/js/navigation.js?v=1797327518"></script>
 </body>
 </html>
