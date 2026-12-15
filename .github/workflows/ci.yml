@@ -95,6 +95,12 @@ jobs:
           ENCRYPTION_MASTER_KEY: base64:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=
         run: php artisan test
 
+      - name: Build Tailwind CSS production bundle
+        working-directory: pogi-backend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run css:build
+
       - name: Verify static dist parity
         env:
           DB_CONNECTION: mysql

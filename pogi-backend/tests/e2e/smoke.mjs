@@ -84,6 +84,21 @@ async function main() {
     await page.goto(`${BASE_URL}/doctor-detail`, { waitUntil: 'networkidle' });
     await page.locator('h1, h2').first().waitFor({ state: 'visible', timeout: 10000 });
 
+    // 5. Doctor Portal login page smoke (/doctor/login)
+    console.log('[E2E] Checking /doctor/login');
+    const docContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const docPage = await docContext.newPage();
+    docPage.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(`[doctor] ${msg.text()}`);
+    });
+    docPage.on('pageerror', (err) => pageErrors.push(`[doctor] ${String(err)}`));
+    docPage.on('response', (res) => {
+      if (res.status() >= 500) serverErrors.push(`[doctor] ${res.status()} ${res.url()}`);
+    });
+    await docPage.goto(`${BASE_URL}/doctor/login`, { waitUntil: 'networkidle' });
+    await docPage.locator('input[name="str_number"], input[type="text"]').first().waitFor({ state: 'visible', timeout: 10000 });
+    await docContext.close();
+
     if (consoleErrors.length || pageErrors.length || serverErrors.length) {
       console.error('[E2E] Errors detected:', { consoleErrors, pageErrors, serverErrors });
       process.exitCode = 1;
