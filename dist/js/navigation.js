@@ -1091,10 +1091,9 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
   let btnsHtml = '';
   const isFirst = currentPage <= 1;
   btnsHtml += `
-    <button type="button" aria-label="Halaman sebelumnya" onclick="${invokePage(currentPage - 1)}" ${isFirst ? 'disabled class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
-      <span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_left</span>
+    <button type="button" aria-label="Halaman sebelumnya" onclick="${invokePage(currentPage - 1)}" ${isFirst ? 'disabled class="w-8 h-8 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center justify-center gap-1 shrink-0"' : 'class="w-8 h-8 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center justify-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
+      <span class="material-symbols-outlined text-base sm:text-sm" aria-hidden="true">chevron_left</span>
       <span class="hidden sm:inline">${compact ? 'Prev' : 'Sebelumnya'}</span>
-      ${compact ? '' : '<span class="sm:hidden">Prev</span>'}
     </button>
   `;
 
@@ -1107,7 +1106,7 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
   }
 
   if (!compact && startP > 1) {
-    btnsHtml += `<button type="button" aria-label="Halaman 1" onclick="${invokePage(1)}" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
+    btnsHtml += `<button type="button" aria-label="Halaman 1" onclick="${invokePage(1)}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
     if (startP > 2) {
       btnsHtml += '<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>';
     }
@@ -1116,7 +1115,7 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
   for (let p = startP; p <= endP; p++) {
     const isActive = (p === currentPage);
     btnsHtml += `
-      <button type="button" aria-label="Halaman ${p}" ${isActive ? 'aria-current="page"' : ''} onclick="${invokePage(p)}" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+      <button type="button" aria-label="Halaman ${p}" ${isActive ? 'aria-current="page"' : ''} onclick="${invokePage(p)}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
         ${p}
       </button>
     `;
@@ -1126,15 +1125,14 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
     if (endP < totalPages - 1) {
       btnsHtml += '<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>';
     }
-    btnsHtml += `<button type="button" aria-label="Halaman ${totalPages}" onclick="${invokePage(totalPages)}" class="w-9 h-9 rounded-lg text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
+    btnsHtml += `<button type="button" aria-label="Halaman ${totalPages}" onclick="${invokePage(totalPages)}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
   }
 
   const isLast = currentPage >= totalPages;
   btnsHtml += `
-    <button type="button" aria-label="Halaman berikutnya" onclick="${invokePage(currentPage + 1)}" ${isLast ? 'disabled class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1 shrink-0"' : 'class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
+    <button type="button" aria-label="Halaman berikutnya" onclick="${invokePage(currentPage + 1)}" ${isLast ? 'disabled class="w-8 h-8 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center justify-center gap-1 shrink-0"' : 'class="w-8 h-8 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center justify-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
       <span class="hidden sm:inline">${compact ? 'Next' : 'Selanjutnya'}</span>
-      ${compact ? '' : '<span class="sm:hidden">Next</span>'}
-      <span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</span>
+      <span class="material-symbols-outlined text-base sm:text-sm" aria-hidden="true">chevron_right</span>
     </button>
   `;
 
@@ -1142,8 +1140,8 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
   if (safeLimitFn && limits && limits.length > 0) {
     limitSelectorHtml = `
       <div class="flex items-center gap-1.5 shrink-0">
-        ${compact ? '' : '<span class="text-slate-400 text-[11px]">Tampilkan:</span>'}
-        <select aria-label="Jumlah data per halaman" onchange="${safeLimitFn}(this.value)" class="py-1 px-2 border border-slate-200 rounded-lg bg-white text-slate-700 text-xs font-bold focus:outline-none">
+        ${compact ? '' : '<span class="hidden sm:inline text-slate-400 text-[11px]">Tampilkan:</span>'}
+        <select aria-label="Jumlah data per halaman" onchange="${safeLimitFn}(this.value)" class="h-8 py-1 px-2 border border-slate-200 rounded-xl bg-white text-slate-700 text-xs font-bold focus:outline-none">
           ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${compact ? `${l}/hal` : l}</option>`).join('')}
         </select>
       </div>
@@ -1166,12 +1164,12 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
     `;
   } else {
     el.innerHTML = `
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-2 w-full sm:w-auto text-slate-500 font-medium text-xs">
-          <div class="text-[11px] sm:text-xs text-slate-600 text-center sm:text-left">
-            Menampilkan <strong class="text-slate-900">${startIdx} — ${endIdx}</strong> dari <strong class="text-slate-900">${totalItems}</strong> <span class="hidden sm:inline">${window.pogiEscapeHtml(itemLabel)}</span><span class="sm:hidden">data</span>
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 w-full">
+        <div class="flex flex-row items-center justify-between sm:justify-start gap-2 w-full sm:w-auto text-slate-500 font-medium text-xs">
+          <div class="text-[11px] sm:text-xs text-slate-600">
+            <span class="hidden sm:inline">Menampilkan </span><strong class="text-slate-900">${startIdx}–${endIdx}</strong> dari <strong class="text-slate-900">${totalItems}</strong> <span class="hidden sm:inline">${window.pogiEscapeHtml(itemLabel)}</span><span class="sm:hidden">data</span>
           </div>
-          ${limitSelectorHtml ? `<div class="self-center sm:self-auto">${limitSelectorHtml}</div>` : ''}
+          ${limitSelectorHtml ? `<div class="shrink-0">${limitSelectorHtml}</div>` : ''}
         </div>
         <div class="flex items-center justify-center gap-1 sm:gap-1.5 flex-nowrap w-full sm:w-auto overflow-x-auto no-scrollbar py-0.5">
           ${btnsHtml}
