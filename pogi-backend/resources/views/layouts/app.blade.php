@@ -466,5 +466,13 @@
   <script src="{{ \App\Support\AssetUrl::versioned('js/drawer-bottom.js') }}"></script>
   <script src="{{ \App\Support\AssetUrl::versioned('js/navigation.js') }}"></script>
   @yield('scripts')
+  @php
+    $layoutRoleVal = Auth::user()?->role instanceof \App\Domain\Entities\SystemRole
+      ? Auth::user()->role->value
+      : strtoupper((string) (Auth::user()?->role ?? ''));
+  @endphp
+  @if(in_array($layoutRoleVal, ['DOKTER', 'USER_DOKTER'], true) && !Request::is('chat*'))
+    @include('partials.doctor-chat-widget')
+  @endif
 </body>
 </html>

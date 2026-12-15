@@ -1,6 +1,6 @@
 # Portal Mandiri Dokter Sp.OG & Tokenized Consent Invite
 
-Owns: `pogi-backend/resources/views/doctor-portal/**`, `pogi-backend/app/Http/Controllers/DoctorPortalController.php`
+Owns: `pogi-backend/resources/views/doctor-portal/**`, `pogi-backend/resources/views/pic-chat.blade.php`, `pogi-backend/resources/views/partials/doctor-chat-widget.blade.php`, `pogi-backend/app/Http/Controllers/DoctorPortalController.php`, `pogi-backend/app/Http/Controllers/PicChatController.php`
 Preconditions: signed in as `DOKTER` or guest with valid OTP consent token
 
 ## Reach

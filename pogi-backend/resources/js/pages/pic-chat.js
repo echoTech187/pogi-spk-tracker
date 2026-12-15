@@ -1,0 +1,344 @@
+let picChatActiveThreadId = null;
+let picChatActiveStatus = 'OPEN';
+let picChatPollTimer = null;
+let guidedSelectedTopic = null;
+let guidedSelectedService = null;
+
+function escChatHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getPicChatCsrf() {
+  return window.__POGI_PIC_CHAT_CONFIG__?.csrfToken || document.querySelector('meta[name="csrf-token"]')?.content || '';
+}
+
+async function loadPicChatThreads() {
+  const listEl = document.getElementById('picChatThreadList');
+  const badgeEl = document.getElementById('picChatUnreadBadge');
+  const statusFilter = document.getElementById('picChatStatusFilter')?.value || '';
+  const baseUrl = window.__POGI_PIC_CHAT_CONFIG__?.threadsUrl || '/api/chat/threads';
+  const url = statusFilter ? `${baseUrl}?status=${encodeURIComponent(statusFilter)}` : baseUrl;
+
+  try {
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || 'Gagal memuat percakapan.');
+
+    const threads = data.threads || [];
+    const unreadTotal = Number(data.unread_total || 0);
+    if (badgeEl) {
+      badgeEl.textContent = `${unreadTotal} baru`;
+      badgeEl.classList.toggle('hidden', unreadTotal <= 0);
+    }
+
+    if (!listEl) return;
+    if (threads.length === 0) {
+      listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Belum ada sesi konsultasi.</div>';
+      return;
+    }
+
+    listEl.innerHTML = threads.map((t) => {
+      const isActive = String(t.id) === String(picChatActiveThreadId);
+      const statusBadge = t.status === 'RESOLVED'
+        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        : (t.status === 'IN_PROGRESS' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-amber-50 text-amber-800 border-amber-200');
+      const unreadDot = t.unread_count > 0
+        ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">${t.unread_count}</span>`
+        : '';
+      return `
+        <button type="button" onclick="openPicChatThread('${escChatHtml(t.id)}')" class="w-full text-left p-3 rounded-2xl border transition cursor-pointer ${isActive ? 'bg-teal-50/90 border-[#16b3ac] shadow-2xs' : 'bg-white border-slate-200/80 hover:border-teal-300'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-mono font-bold text-slate-500">${escChatHtml(t.ticket_code)}</span>
+            <div class="flex items-center gap-1">
+              ${unreadDot}
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border ${statusBadge}">${escChatHtml(t.status)}</span>
+            </div>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900 mt-1 truncate">${escChatHtml(t.doctor_name)}</div>
+          <div class="text-[11px] font-semibold text-[#0f766e] truncate">${escChatHtml(t.topic_label)} &bull; ${escChatHtml(t.service_label)}</div>
+          <div class="text-[10px] text-slate-400 mt-1 flex items-center justify-between">
+            <span class="truncate">${escChatHtml(t.branch_name)}</span>
+            <span class="shrink-0">${escChatHtml(t.last_message_at)}</span>
+          </div>
+        </button>
+      `;
+    }).join('');
+  } catch (err) {
+    if (listEl) listEl.innerHTML = '<div class="p-4 text-center text-xs text-rose-600">Gagal memuat daftar konsultasi.</div>';
+  }
+}
+
+async function openPicChatThread(threadId, silent = false) {
+  picChatActiveThreadId = threadId;
+  const emptyEl = document.getElementById('picChatEmptyState');
+  const activeEl = document.getElementById('picChatActivePane');
+  if (emptyEl) emptyEl.classList.add('hidden');
+  if (activeEl) activeEl.classList.remove('hidden');
+
+  try {
+    const res = await fetch(`/api/chat/threads/${encodeURIComponent(threadId)}/messages`, {
+      headers: { Accept: 'application/json' }
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || 'Gagal memuat pesan.');
+
+    const t = data.thread;
+    picChatActiveStatus = t.status;
+    const elTicket = document.getElementById('chatHeaderTicket');
+    const elStatus = document.getElementById('chatHeaderStatus');
+    const elTopic = document.getElementById('chatHeaderTopic');
+    const elDoctor = document.getElementById('chatHeaderDoctor');
+    const elMeta = document.getElementById('chatHeaderMeta');
+    const elResolve = document.getElementById('chatResolveBtn');
+
+    if (elTicket) elTicket.textContent = t.ticket_code;
+    if (elStatus) elStatus.textContent = t.status;
+    if (elTopic) elTopic.textContent = `${t.topic_label} • ${t.service_label}`;
+    if (elDoctor) elDoctor.textContent = `${t.doctor_name} (STR: ${t.doctor_str || '-'})`;
+    if (elMeta) elMeta.textContent = `${t.branch_name} • PIC: ${t.pic_name} • Status SKP: ${t.doctor_skp_status || '-'}`;
+    if (elResolve) {
+      elResolve.classList.toggle('hidden', !t.can_reply);
+      elResolve.textContent = t.status === 'RESOLVED' ? 'Buka Kembali' : 'Tandai Selesai';
+    }
+
+    const box = document.getElementById('picChatMessagesBox');
+    const isDoctor = Boolean(window.__POGI_PIC_CHAT_CONFIG__?.isDoctor);
+    if (box) {
+      box.innerHTML = (data.messages || []).map((m) => {
+        if (m.sender_role === 'SYSTEM') {
+          return `
+            <div class="p-3 rounded-2xl bg-slate-100/90 border border-slate-200 text-[11px] text-slate-700 whitespace-pre-line">
+              <div class="font-extrabold text-slate-800 mb-1">${escChatHtml(m.sender_name)}</div>
+              ${escChatHtml(m.body)}
+            </div>
+          `;
+        }
+        const isMine = (isDoctor && m.sender_role === 'DOKTER') || (!isDoctor && m.sender_role === 'PIC');
+        return `
+          <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[82%] p-3 rounded-2xl text-xs whitespace-pre-line shadow-2xs ${isMine ? 'bg-[#16b3ac] text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">
+              <div class="text-[10px] font-extrabold ${isMine ? 'text-teal-50' : 'text-[#0f766e]'} mb-1">${escChatHtml(m.sender_name)}</div>
+              <div>${escChatHtml(m.body)}</div>
+              <div class="text-[9px] mt-1.5 ${isMine ? 'text-teal-100 text-right' : 'text-slate-400'}">${escChatHtml(m.created_at)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (!silent) box.scrollTop = box.scrollHeight;
+    }
+
+    if (!silent) loadPicChatThreads();
+  } catch (err) {
+    if (!silent && typeof showToast === 'function') {
+      showToast(window.pogiFormatError ? window.pogiFormatError(err, 'Gagal memuat percakapan.') : 'Gagal memuat percakapan.', 'error');
+    }
+  }
+}
+
+function insertPicQuickReply(text) {
+  const input = document.getElementById('picChatReplyInput');
+  if (input) {
+    input.value = text;
+    input.focus();
+  }
+}
+
+async function submitPicChatReply(e) {
+  e.preventDefault();
+  if (!picChatActiveThreadId) return;
+  const input = document.getElementById('picChatReplyInput');
+  const body = (input?.value || '').trim();
+  if (!body) return;
+
+  const btn = document.getElementById('picChatSendBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(`/api/chat/threads/${encodeURIComponent(picChatActiveThreadId)}/messages`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-CSRF-TOKEN': getPicChatCsrf()
+      },
+      body: JSON.stringify({ body })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      if (input) input.value = '';
+      await openPicChatThread(picChatActiveThreadId);
+    } else if (typeof showToast === 'function') {
+      showToast(data.message || 'Gagal mengirim pesan.', 'error');
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function togglePicChatStatus() {
+  if (!picChatActiveThreadId) return;
+  const nextStatus = picChatActiveStatus === 'RESOLVED' ? 'OPEN' : 'RESOLVED';
+  const res = await fetch(`/api/chat/threads/${encodeURIComponent(picChatActiveThreadId)}/status`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      'X-CSRF-TOKEN': getPicChatCsrf()
+    },
+    body: JSON.stringify({ status: nextStatus })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok && data.success) {
+    if (typeof showToast === 'function') showToast(data.message || 'Status diperbarui.', 'success');
+    await openPicChatThread(picChatActiveThreadId);
+  }
+}
+
+// Guided Pre-Chat Triage Modal
+function openGuidedChatModal() {
+  guidedSelectedTopic = null;
+  guidedSelectedService = null;
+  renderGuidedTopics();
+  document.getElementById('guidedStep1')?.classList.remove('hidden');
+  document.getElementById('guidedStep2')?.classList.add('hidden');
+  document.getElementById('guidedStep3')?.classList.add('hidden');
+  document.getElementById('guidedSubmitBtn')?.classList.add('hidden');
+  const msgEl = document.getElementById('guidedInitialMessage');
+  if (msgEl) msgEl.value = '';
+
+  if (typeof window.PogiDrawer !== 'undefined' && typeof window.PogiDrawer.open === 'function') {
+    window.PogiDrawer.open('guidedChatModal');
+  } else {
+    document.getElementById('guidedChatModal')?.classList.remove('hidden');
+  }
+}
+
+function closeGuidedChatModal() {
+  if (typeof window.PogiDrawer !== 'undefined' && typeof window.PogiDrawer.close === 'function') {
+    window.PogiDrawer.close('guidedChatModal');
+  } else {
+    document.getElementById('guidedChatModal')?.classList.add('hidden');
+  }
+}
+
+function renderGuidedTopics() {
+  const container = document.getElementById('guidedTopicOptions');
+  const topics = window.__POGI_PIC_CHAT_CONFIG__?.topics || [];
+  if (!container) return;
+  container.innerHTML = topics.map((t) => `
+    <button type="button" onclick="selectGuidedTopic('${escChatHtml(t.code)}')" class="w-full text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-[#16b3ac] hover:bg-teal-50/50 transition flex items-start gap-3 cursor-pointer">
+      <span class="material-symbols-outlined text-[#16b3ac] text-xl mt-0.5">${escChatHtml(t.icon || 'help')}</span>
+      <div>
+        <div class="font-extrabold text-slate-900">${escChatHtml(t.label)}</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">${escChatHtml(t.subtitle || '')}</div>
+      </div>
+    </button>
+  `).join('');
+}
+
+function selectGuidedTopic(topicCode) {
+  const topics = window.__POGI_PIC_CHAT_CONFIG__?.topics || [];
+  guidedSelectedTopic = topics.find((t) => t.code === topicCode) || null;
+  if (!guidedSelectedTopic) return;
+
+  const svcEl = document.getElementById('guidedServiceOptions');
+  if (svcEl) {
+    svcEl.innerHTML = (guidedSelectedTopic.services || []).map((s) => `
+      <button type="button" onclick="selectGuidedService('${escChatHtml(s.code)}')" class="w-full text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-[#16b3ac] hover:bg-teal-50/50 transition font-bold text-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+        <span>${escChatHtml(s.label)}</span>
+        <span class="material-symbols-outlined text-slate-400 text-base">chevron_right</span>
+      </button>
+    `).join('');
+  }
+  document.getElementById('guidedStep1')?.classList.add('hidden');
+  document.getElementById('guidedStep2')?.classList.remove('hidden');
+  document.getElementById('guidedStep3')?.classList.add('hidden');
+  document.getElementById('guidedSubmitBtn')?.classList.add('hidden');
+}
+
+function selectGuidedService(serviceCode) {
+  if (!guidedSelectedTopic) return;
+  guidedSelectedService = (guidedSelectedTopic.services || []).find((s) => s.code === serviceCode) || null;
+  if (!guidedSelectedService) return;
+
+  const sumEl = document.getElementById('guidedSelectedSummary');
+  const helpEl = document.getElementById('guidedSelfHelpText');
+  if (sumEl) sumEl.textContent = `${guidedSelectedTopic.label} — ${guidedSelectedService.label}`;
+  if (helpEl) helpEl.textContent = guidedSelectedService.self_help || '';
+
+  document.getElementById('guidedStep2')?.classList.add('hidden');
+  document.getElementById('guidedStep3')?.classList.remove('hidden');
+  document.getElementById('guidedSubmitBtn')?.classList.remove('hidden');
+}
+
+function backToGuidedStep1() {
+  document.getElementById('guidedStep1')?.classList.remove('hidden');
+  document.getElementById('guidedStep2')?.classList.add('hidden');
+  document.getElementById('guidedStep3')?.classList.add('hidden');
+  document.getElementById('guidedSubmitBtn')?.classList.add('hidden');
+}
+
+function backToGuidedStep2() {
+  document.getElementById('guidedStep2')?.classList.remove('hidden');
+  document.getElementById('guidedStep3')?.classList.add('hidden');
+  document.getElementById('guidedSubmitBtn')?.classList.add('hidden');
+}
+
+async function submitGuidedChatThread() {
+  if (!guidedSelectedTopic || !guidedSelectedService) {
+    if (typeof showToast === 'function') showToast('Mohon pilih jenis keperluan dan layanan terlebih dahulu.', 'warning');
+    return;
+  }
+  const msg = (document.getElementById('guidedInitialMessage')?.value || '').trim();
+  if (msg.length < 5) {
+    if (typeof showToast === 'function') showToast('Mohon tuliskan detail singkat pertanyaan Anda (minimal 5 karakter).', 'warning');
+    return;
+  }
+
+  const btn = document.getElementById('guidedSubmitBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(window.__POGI_PIC_CHAT_CONFIG__?.storeThreadUrl || '/api/chat/threads', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-CSRF-TOKEN': getPicChatCsrf()
+      },
+      body: JSON.stringify({
+        topic_code: guidedSelectedTopic.code,
+        service_code: guidedSelectedService.code,
+        message: msg
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      if (typeof showToast === 'function') showToast(data.message || 'Konsultasi berhasil dikirim ke Admin PIC.', 'success');
+      closeGuidedChatModal();
+      await loadPicChatThreads();
+      if (data.data?.id) await openPicChatThread(data.data.id);
+    } else if (typeof showToast === 'function') {
+      showToast(data.message || 'Gagal memulai sesi konsultasi.', 'error');
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadPicChatThreads();
+  const params = new URLSearchParams(window.location.search);
+  const openId = params.get('thread');
+  if (openId) openPicChatThread(openId);
+
+  picChatPollTimer = window.setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      loadPicChatThreads();
+      if (picChatActiveThreadId) openPicChatThread(picChatActiveThreadId, true);
+    }
+  }, 10000);
+});

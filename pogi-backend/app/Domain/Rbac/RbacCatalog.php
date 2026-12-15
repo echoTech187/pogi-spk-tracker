@@ -1086,6 +1086,17 @@ class RbacCatalog
                 'sort_order' => $nextOrder(),
             ],
             [
+                'key' => 'menu.pic_chat',
+                'module' => 'Layanan & Konsultasi PIC',
+                'type' => self::TYPE_MENU,
+                'label' => 'Menu Konsultasi & Chat Dokter <-> PIC',
+                'description' => 'Menampilkan menu Konsultasi PIC & mengizinkan akses ke /chat serta widget Tanya PIC.',
+                'ui_selectors' => ['[data-rbac="menu.pic_chat"]'],
+                'route_pattern' => 'GET /chat',
+                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_POGI', 'ADMIN_CABANG', 'DOKTER'],
+                'sort_order' => $nextOrder(),
+            ],
+            [
                 'key' => 'btn.portal.upload_doc',
                 'module' => 'Portal Dokter (B2C)',
                 'type' => self::TYPE_BUTTON,
