@@ -113,15 +113,7 @@ class EloquentManageRepository
 
         $scopedInstitutionQuery = Institution::query();
         if (!$isNational) {
-            if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
-                if (empty($actor?->branch_id)) {
-                    $scopedInstitutionQuery->whereRaw('1 = 0');
-                } else {
-                    $scopedInstitutionQuery->where('branch_id', $actor->branch_id);
-                }
-            } else {
-                $scopedInstitutionQuery->whereRaw('1 = 0');
-            }
+            $scopeService->applyBranchColumnScope($scopedInstitutionQuery, $actor, 'institutions.branch_id');
         }
 
         $masterCounts = [
