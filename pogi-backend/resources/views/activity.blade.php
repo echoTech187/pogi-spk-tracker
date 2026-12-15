@@ -17,7 +17,7 @@
       </div>
 
       <!-- Action Toolbar Header -->
-      <div class="grid grid-cols-1 sm:flex sm:items-center gap-2 shrink-0 w-full sm:w-auto">
+      <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0 w-full sm:w-auto">
         <button type="button" onclick="triggerRefreshActivityLog()" class="h-10 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer active:scale-95 whitespace-nowrap" title="Muat ulang jejak audit terbaru dari basis data">
           <span class="material-symbols-outlined text-base text-[#16b3ac]" id="refreshIcon">refresh</span>
           <span>Segarkan Log</span>
@@ -32,7 +32,7 @@
     </div>
 
     <!-- 4 Modern Metric Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
       <!-- Pengguna Aktif -->
       <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
         <div class="flex items-center justify-between gap-3">
@@ -133,7 +133,7 @@
         <!-- Filter Category Tabs & Integrated Search -->
         <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-2 border-t border-slate-100 min-w-0">
           <div class="w-full xl:w-auto">
-            <div class="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl text-xs font-bold text-slate-600" id="activityCategoryFilterTabs">
+            <div class="flex items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl text-xs font-bold text-slate-600 overflow-x-auto no-scrollbar sm:flex-wrap" id="activityCategoryFilterTabs">
               <button type="button" onclick="filterActivityCategory('ALL')" id="tab-act-all" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-2xs transition font-black flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap">
                 <span>Semua Log</span>
                 <span id="badge-count-all" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 font-bold">0</span>

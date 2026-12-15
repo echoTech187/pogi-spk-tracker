@@ -278,14 +278,14 @@
 
       <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-2.5 border-t border-slate-200/60 text-slate-500">
         <!-- Quick Pipeline Status Filter Pills -->
-        <div class="neu-inset inline-flex items-center gap-1 p-1 rounded-xl text-[11px] flex-wrap">
-          <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-3 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer">
+        <div class="neu-inset inline-flex items-center gap-1 p-1 rounded-xl text-[11px] w-full sm:w-auto overflow-x-auto no-scrollbar">
+          <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-3 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer shrink-0 whitespace-nowrap">
             Semua ({{ $metrics['total'] ?? 0 }})
           </button>
-          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer">
+          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer shrink-0 whitespace-nowrap">
             Belum Tuntas ({{ $metrics['incomplete'] ?? 0 }})
           </button>
-          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer">
+          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer shrink-0 whitespace-nowrap">
             Tuntas ({{ $metrics['complete'] ?? 0 }})
           </button>
           <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer">

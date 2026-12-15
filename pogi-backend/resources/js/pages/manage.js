@@ -673,7 +673,7 @@
         if (t === tab) {
           if (pane) pane.classList.remove('hidden');
           if (topBtn) {
-            topBtn.className = 'py-2 px-3 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center justify-center sm:justify-start gap-1.5 font-black cursor-pointer';
+            topBtn.className = 'py-2 px-3 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center justify-center sm:justify-start gap-1.5 font-black cursor-pointer shrink-0 whitespace-nowrap';
           }
           if (sideBtn) {
             sideBtn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition bg-[#16b3ac] text-white shadow-xs';
@@ -681,7 +681,7 @@
         } else {
           if (pane) pane.classList.add('hidden');
           if (topBtn) {
-            topBtn.className = 'py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer';
+            topBtn.className = 'py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center sm:justify-start gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap';
           }
           if (sideBtn) {
             sideBtn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100';
@@ -690,13 +690,13 @@
       });
 
       const titles = {
-        doctor: { bc: 'Master Dokter Spesialis Obgyn', btn: 'Tambah Dokter' },
-        institution: { bc: 'Master RS & Institusi Faskes', btn: 'Tambah RS / Faskes' },
-        branch: { bc: 'Master Cabang POGI Indonesia', btn: 'Tambah Cabang' },
-        event: { bc: 'Master Kegiatan SKP Terakreditasi', btn: 'Tambah Kegiatan SKP' },
-        category: { bc: 'Master Kategori Kegiatan SKP', btn: 'Tambah Kategori' },
-        user: { bc: 'Master Pengguna & Hak Akses', btn: 'Tambah Admin / User' },
-        settings: { bc: 'Konfigurasi Komposisi SKP Dokter Spesialis (KMK 1111/2026)', btn: 'Pengaturan SKP' }
+        doctor: { bc: 'Master Dokter Spesialis Obgyn', btn: 'Tambah Dokter', icon: 'person_add' },
+        institution: { bc: 'Master RS & Institusi Faskes', btn: 'Tambah RS / Faskes', icon: 'add_business' },
+        branch: { bc: 'Master Cabang POGI Indonesia', btn: 'Tambah Cabang', icon: 'add_location_alt' },
+        event: { bc: 'Master Kegiatan SKP Terakreditasi', btn: 'Tambah Kegiatan SKP', icon: 'event_available' },
+        category: { bc: 'Master Kategori Kegiatan SKP', btn: 'Tambah Kategori', icon: 'add_circle' },
+        user: { bc: 'Master Pengguna & Hak Akses', btn: 'Tambah Admin / User', icon: 'person_add' },
+        settings: { bc: 'Konfigurasi Komposisi SKP Dokter Spesialis (KMK 1111/2026)', btn: 'Pengaturan SKP', icon: 'tune' }
       };
 
       const bcEl = document.getElementById('breadcrumbCurrent');
@@ -706,6 +706,19 @@
       if (addBtnTextEl && titles[tab]) addBtnTextEl.innerText = titles[tab].btn;
       if (topAddBtn) {
         topAddBtn.style.display = tab === 'settings' ? 'none' : '';
+      }
+
+      const mobileFab = document.getElementById('manageMobileFab');
+      if (mobileFab) {
+        const canCreateForTab = tab !== 'settings' && Boolean(document.querySelector(`[data-rbac="btn.manage.${tab}.create"]`));
+        mobileFab.classList.toggle('hidden', !canCreateForTab);
+        if (canCreateForTab && titles[tab]) {
+          const fabLabel = document.getElementById('manageMobileFabLabel');
+          const fabIcon = document.getElementById('manageMobileFabIcon');
+          if (fabLabel) fabLabel.textContent = titles[tab].btn;
+          if (fabIcon) fabIcon.textContent = titles[tab].icon;
+          mobileFab.setAttribute('aria-label', titles[tab].btn);
+        }
       }
 
       if (tab === 'doctor') renderManageDoctorTable(null, true);

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797328720">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797329540">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -920,11 +920,11 @@
   <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
     <!-- Tabs Header -->
     <div class="px-4 sm:px-6 pt-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <button type="button" id="tabBtnApps" onclick="switchSipTab('applications')" class="px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-[#16b3ac] text-[#16b3ac] bg-emerald-50/40 transition cursor-pointer">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button type="button" id="tabBtnApps" onclick="switchSipTab('applications')" class="px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-[#16b3ac] text-[#16b3ac] bg-emerald-50/40 transition cursor-pointer shrink-0 whitespace-nowrap">
           Antrean Pengurusan SIP (0)
         </button>
-        <button type="button" id="tabBtnPriority" onclick="switchSipTab('priority')" class="px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer">
+        <button type="button" id="tabBtnPriority" onclick="switchSipTab('priority')" class="px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer shrink-0 whitespace-nowrap">
           Monitoring SIP &le; 6 Bln / Expired (0)
         </button>
       </div>
@@ -935,76 +935,85 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <div>
           <label for="sipSearchInput" class="block font-bold text-slate-700 mb-1">Cari Dokter / Kode / No. Rekomendasi</label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
-            <input id="sipSearchInput" type="text" oninput="renderSipTable()" placeholder="Nama dokter, kode SIP, cabang..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 min-w-0">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
+              <input id="sipSearchInput" type="text" oninput="renderSipTable()" placeholder="Nama dokter, kode SIP, cabang..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+            </div>
+            <button type="button" onclick="openMobileFilterDrawer('sipFilterDrawer')" aria-label="Buka Filter Pengurusan SIP"
+              class="sm:hidden h-[38px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
+              <span>Filter</span>
+            </button>
           </div>
         </div>
-        <div>
-          <label for="sipStageFilter" class="block font-bold text-slate-700 mb-1">Tahap Pengurusan</label>
-          <select id="sipStageFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
-            <option value="ALL">Semua Tahap</option>
-                          <option value="PENGAJUAN">1. Pengajuan SIP</option>
-                          <option value="CEK_SKP_BERKAS">2. Cek Kecukupan SKP &amp; Berkas</option>
-                          <option value="REKOMENDASI_POGI">3. Surat Rekomendasi POGI</option>
-                          <option value="PROSES_DINKES_PTSP">4. Proses Dinkes / PTSP</option>
-                          <option value="SIP_TERBIT">5. SIP Resmi Terbit</option>
-                          <option value="REVISI_DITOLAK">Perlu Revisi / Ditolak Dinkes</option>
-                          <option value="DIBATALKAN">Permohonan Dibatalkan</option>
-                      </select>
-        </div>
-        <div>
-          <label for="sipTypeFilter" class="block font-bold text-slate-700 mb-1">Jenis Permohonan</label>
-          <select id="sipTypeFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
-            <option value="ALL">Semua Jenis</option>
-            <option value="PERPANJANGAN">Perpanjangan SIP</option>
-            <option value="BARU">Penerbitan SIP Baru</option>
-            <option value="MUTASI_TEMPAT">Mutasi / Pindah Praktik</option>
-          </select>
-        </div>
-        <div>
-          <label for="sipBranchFilter" class="block font-bold text-slate-700 mb-1">Cabang POGI</label>
-          <select id="sipBranchFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
-            <option value="ALL">Semua Cabang</option>
-                          <option value="POGI Cabang Aceh">POGI Cabang Aceh</option>
-                          <option value="POGI Cabang Bali">POGI Cabang Bali</option>
-                          <option value="POGI Cabang Banten">POGI Cabang Banten</option>
-                          <option value="POGI Cabang Bengkulu">POGI Cabang Bengkulu</option>
-                          <option value="POGI Cabang DI Yogyakarta">POGI Cabang DI Yogyakarta</option>
-                          <option value="POGI Cabang DKI Jakarta">POGI Cabang DKI Jakarta</option>
-                          <option value="POGI Cabang Gorontalo">POGI Cabang Gorontalo</option>
-                          <option value="POGI Cabang Jambi">POGI Cabang Jambi</option>
-                          <option value="POGI Cabang Jawa Barat">POGI Cabang Jawa Barat</option>
-                          <option value="POGI Cabang Jawa Tengah">POGI Cabang Jawa Tengah</option>
-                          <option value="POGI Cabang Jawa Timur">POGI Cabang Jawa Timur</option>
-                          <option value="POGI Cabang Kalimantan Barat">POGI Cabang Kalimantan Barat</option>
-                          <option value="POGI Cabang Kalimantan Selatan">POGI Cabang Kalimantan Selatan</option>
-                          <option value="POGI Cabang Kalimantan Tengah">POGI Cabang Kalimantan Tengah</option>
-                          <option value="POGI Cabang Kalimantan Timur">POGI Cabang Kalimantan Timur</option>
-                          <option value="POGI Cabang Kalimantan Utara">POGI Cabang Kalimantan Utara</option>
-                          <option value="POGI Cabang Kepulauan Bangka Belitung">POGI Cabang Kepulauan Bangka Belitung</option>
-                          <option value="POGI Cabang Kepulauan Riau">POGI Cabang Kepulauan Riau</option>
-                          <option value="POGI Cabang Lampung">POGI Cabang Lampung</option>
-                          <option value="POGI Cabang Maluku">POGI Cabang Maluku</option>
-                          <option value="POGI Cabang Maluku Utara">POGI Cabang Maluku Utara</option>
-                          <option value="POGI Cabang Nusa Tenggara Barat">POGI Cabang Nusa Tenggara Barat</option>
-                          <option value="POGI Cabang Nusa Tenggara Timur">POGI Cabang Nusa Tenggara Timur</option>
-                          <option value="POGI Cabang Papua">POGI Cabang Papua</option>
-                          <option value="POGI Cabang Papua Barat">POGI Cabang Papua Barat</option>
-                          <option value="POGI Cabang Papua Barat Daya">POGI Cabang Papua Barat Daya</option>
-                          <option value="POGI Cabang Papua Pegunungan">POGI Cabang Papua Pegunungan</option>
-                          <option value="POGI Cabang Papua Selatan">POGI Cabang Papua Selatan</option>
-                          <option value="POGI Cabang Papua Tengah">POGI Cabang Papua Tengah</option>
-                          <option value="POGI Cabang Riau">POGI Cabang Riau</option>
-                          <option value="POGI Cabang Sulawesi Barat">POGI Cabang Sulawesi Barat</option>
-                          <option value="POGI Cabang Sulawesi Selatan">POGI Cabang Sulawesi Selatan</option>
-                          <option value="POGI Cabang Sulawesi Tengah">POGI Cabang Sulawesi Tengah</option>
-                          <option value="POGI Cabang Sulawesi Tenggara">POGI Cabang Sulawesi Tenggara</option>
-                          <option value="POGI Cabang Sulawesi Utara">POGI Cabang Sulawesi Utara</option>
-                          <option value="POGI Cabang Sumatera Barat">POGI Cabang Sumatera Barat</option>
-                          <option value="POGI Cabang Sumatera Selatan">POGI Cabang Sumatera Selatan</option>
-                          <option value="POGI Cabang Sumatera Utara">POGI Cabang Sumatera Utara</option>
-                      </select>
+        <div id="sipFilterDrawer" data-mobile-filter-drawer="Filter Pengurusan SIP" class="hidden sm:contents">
+          <div>
+            <label for="sipStageFilter" class="block font-bold text-slate-700 mb-1">Tahap Pengurusan</label>
+            <select id="sipStageFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+              <option value="ALL">Semua Tahap</option>
+                              <option value="PENGAJUAN">1. Pengajuan SIP</option>
+                              <option value="CEK_SKP_BERKAS">2. Cek Kecukupan SKP &amp; Berkas</option>
+                              <option value="REKOMENDASI_POGI">3. Surat Rekomendasi POGI</option>
+                              <option value="PROSES_DINKES_PTSP">4. Proses Dinkes / PTSP</option>
+                              <option value="SIP_TERBIT">5. SIP Resmi Terbit</option>
+                              <option value="REVISI_DITOLAK">Perlu Revisi / Ditolak Dinkes</option>
+                              <option value="DIBATALKAN">Permohonan Dibatalkan</option>
+                          </select>
+          </div>
+          <div>
+            <label for="sipTypeFilter" class="block font-bold text-slate-700 mb-1">Jenis Permohonan</label>
+            <select id="sipTypeFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+              <option value="ALL">Semua Jenis</option>
+              <option value="PERPANJANGAN">Perpanjangan SIP</option>
+              <option value="BARU">Penerbitan SIP Baru</option>
+              <option value="MUTASI_TEMPAT">Mutasi / Pindah Praktik</option>
+            </select>
+          </div>
+          <div>
+            <label for="sipBranchFilter" class="block font-bold text-slate-700 mb-1">Cabang POGI</label>
+            <select id="sipBranchFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+              <option value="ALL">Semua Cabang</option>
+                              <option value="POGI Cabang Aceh">POGI Cabang Aceh</option>
+                              <option value="POGI Cabang Bali">POGI Cabang Bali</option>
+                              <option value="POGI Cabang Banten">POGI Cabang Banten</option>
+                              <option value="POGI Cabang Bengkulu">POGI Cabang Bengkulu</option>
+                              <option value="POGI Cabang DI Yogyakarta">POGI Cabang DI Yogyakarta</option>
+                              <option value="POGI Cabang DKI Jakarta">POGI Cabang DKI Jakarta</option>
+                              <option value="POGI Cabang Gorontalo">POGI Cabang Gorontalo</option>
+                              <option value="POGI Cabang Jambi">POGI Cabang Jambi</option>
+                              <option value="POGI Cabang Jawa Barat">POGI Cabang Jawa Barat</option>
+                              <option value="POGI Cabang Jawa Tengah">POGI Cabang Jawa Tengah</option>
+                              <option value="POGI Cabang Jawa Timur">POGI Cabang Jawa Timur</option>
+                              <option value="POGI Cabang Kalimantan Barat">POGI Cabang Kalimantan Barat</option>
+                              <option value="POGI Cabang Kalimantan Selatan">POGI Cabang Kalimantan Selatan</option>
+                              <option value="POGI Cabang Kalimantan Tengah">POGI Cabang Kalimantan Tengah</option>
+                              <option value="POGI Cabang Kalimantan Timur">POGI Cabang Kalimantan Timur</option>
+                              <option value="POGI Cabang Kalimantan Utara">POGI Cabang Kalimantan Utara</option>
+                              <option value="POGI Cabang Kepulauan Bangka Belitung">POGI Cabang Kepulauan Bangka Belitung</option>
+                              <option value="POGI Cabang Kepulauan Riau">POGI Cabang Kepulauan Riau</option>
+                              <option value="POGI Cabang Lampung">POGI Cabang Lampung</option>
+                              <option value="POGI Cabang Maluku">POGI Cabang Maluku</option>
+                              <option value="POGI Cabang Maluku Utara">POGI Cabang Maluku Utara</option>
+                              <option value="POGI Cabang Nusa Tenggara Barat">POGI Cabang Nusa Tenggara Barat</option>
+                              <option value="POGI Cabang Nusa Tenggara Timur">POGI Cabang Nusa Tenggara Timur</option>
+                              <option value="POGI Cabang Papua">POGI Cabang Papua</option>
+                              <option value="POGI Cabang Papua Barat">POGI Cabang Papua Barat</option>
+                              <option value="POGI Cabang Papua Barat Daya">POGI Cabang Papua Barat Daya</option>
+                              <option value="POGI Cabang Papua Pegunungan">POGI Cabang Papua Pegunungan</option>
+                              <option value="POGI Cabang Papua Selatan">POGI Cabang Papua Selatan</option>
+                              <option value="POGI Cabang Papua Tengah">POGI Cabang Papua Tengah</option>
+                              <option value="POGI Cabang Riau">POGI Cabang Riau</option>
+                              <option value="POGI Cabang Sulawesi Barat">POGI Cabang Sulawesi Barat</option>
+                              <option value="POGI Cabang Sulawesi Selatan">POGI Cabang Sulawesi Selatan</option>
+                              <option value="POGI Cabang Sulawesi Tengah">POGI Cabang Sulawesi Tengah</option>
+                              <option value="POGI Cabang Sulawesi Tenggara">POGI Cabang Sulawesi Tenggara</option>
+                              <option value="POGI Cabang Sulawesi Utara">POGI Cabang Sulawesi Utara</option>
+                              <option value="POGI Cabang Sumatera Barat">POGI Cabang Sumatera Barat</option>
+                              <option value="POGI Cabang Sumatera Selatan">POGI Cabang Sumatera Selatan</option>
+                              <option value="POGI Cabang Sumatera Utara">POGI Cabang Sumatera Utara</option>
+                          </select>
+          </div>
         </div>
       </div>
 
@@ -1322,9 +1331,9 @@ const DOCTOR_OPTIONS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr.
 const STAGE_META = {"PENGAJUAN":{"step":1,"label":"1. Pengajuan SIP","short":"Pengajuan","desc":"Permohonan baru \/ perpanjangan \/ mutasi diterima portal.","badge":"bg-slate-100 text-slate-700 border-slate-200"},"CEK_SKP_BERKAS":{"step":2,"label":"2. Cek Kecukupan SKP \u0026 Berkas","short":"Cek SKP \u0026 Berkas","desc":"Verifikasi 160 SKP (KMK 1111\/2026), STR aktif, \u0026 bukti fisik.","badge":"bg-amber-50 text-amber-800 border-amber-200"},"REKOMENDASI_POGI":{"step":3,"label":"3. Surat Rekomendasi POGI","short":"Rekomendasi POGI","desc":"Penerbitan surat rekomendasi resmi oleh POGI Cabang \/ Pusat.","badge":"bg-sky-50 text-sky-700 border-sky-200"},"PROSES_DINKES_PTSP":{"step":4,"label":"4. Proses Dinkes \/ PTSP","short":"Dinkes \/ PTSP","desc":"Pengajuan aktif di Dinas Kesehatan \/ Mal Pelayanan Publik.","badge":"bg-indigo-50 text-indigo-700 border-indigo-200"},"SIP_TERBIT":{"step":5,"label":"5. SIP Resmi Terbit","short":"SIP Terbit","desc":"Nomor \u0026 masa berlaku SIP baru tersinkron ke profil dokter.","badge":"bg-emerald-50 text-[#16b3ac] border-emerald-200"},"REVISI_DITOLAK":{"step":0,"label":"Perlu Revisi \/ Ditolak Dinkes","short":"Perlu Revisi","desc":"Berkas dikembalikan oleh POGI atau Dinkes\/PTSP untuk perbaikan.","badge":"bg-rose-50 text-rose-700 border-rose-200"},"DIBATALKAN":{"step":0,"label":"Permohonan Dibatalkan","short":"Dibatalkan","desc":"Permohonan pengurusan SIP dibatalkan dan ditutup.","badge":"bg-slate-100 text-slate-500 border-slate-200"}};
 const CAN_MANAGE_SIP = true;
 const CAN_CREATE_SIP = true;
-  window.__POGI_SIP_CONFIG__ = { csrfToken: "F33QYyaTScOyJejwMV9SyYZd9wSgysvZ4fuCI8NY" };
+  window.__POGI_SIP_CONFIG__ = { csrfToken: "nDThdtQBnwHFYEqPJkMZlm8o1YvqyK5QJBhRqEsR" };
 </script>
-<script src="/js/pages/sip.min.js?v=1797327613"></script>
+<script src="/js/pages/sip.min.js?v=1797329541"></script>
       </main>
     </div>
   </div>

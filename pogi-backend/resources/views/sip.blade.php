@@ -158,11 +158,11 @@
   <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
     <!-- Tabs Header -->
     <div class="px-4 sm:px-6 pt-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <button type="button" id="tabBtnApps" onclick="switchSipTab('applications')" class="px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-[#16b3ac] text-[#16b3ac] bg-emerald-50/40 transition cursor-pointer">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button type="button" id="tabBtnApps" onclick="switchSipTab('applications')" class="px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-[#16b3ac] text-[#16b3ac] bg-emerald-50/40 transition cursor-pointer shrink-0 whitespace-nowrap">
           Antrean Pengurusan SIP ({{ $metrics['total_applications'] ?? 0 }})
         </button>
-        <button type="button" id="tabBtnPriority" onclick="switchSipTab('priority')" class="px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer">
+        <button type="button" id="tabBtnPriority" onclick="switchSipTab('priority')" class="px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer shrink-0 whitespace-nowrap">
           Monitoring SIP &le; 6 Bln / Expired ({{ count($priorityDoctors ?? []) }})
         </button>
       </div>
@@ -173,37 +173,46 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <div>
           <label for="sipSearchInput" class="block font-bold text-slate-700 mb-1">Cari Dokter / Kode / No. Rekomendasi</label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
-            <input id="sipSearchInput" type="text" oninput="renderSipTable()" placeholder="Nama dokter, kode SIP, cabang..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 min-w-0">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
+              <input id="sipSearchInput" type="text" oninput="renderSipTable()" placeholder="Nama dokter, kode SIP, cabang..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
+            </div>
+            <button type="button" onclick="openMobileFilterDrawer('sipFilterDrawer')" aria-label="Buka Filter Pengurusan SIP"
+              class="sm:hidden h-[38px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
+              <span>Filter</span>
+            </button>
           </div>
         </div>
-        <div>
-          <label for="sipStageFilter" class="block font-bold text-slate-700 mb-1">Tahap Pengurusan</label>
-          <select id="sipStageFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
-            <option value="ALL">Semua Tahap</option>
-            @foreach(($allStageMeta ?? $stageMeta) as $key => $meta)
-              <option value="{{ $key }}">{{ $meta['label'] }}</option>
-            @endforeach
-          </select>
-        </div>
-        <div>
-          <label for="sipTypeFilter" class="block font-bold text-slate-700 mb-1">Jenis Permohonan</label>
-          <select id="sipTypeFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
-            <option value="ALL">Semua Jenis</option>
-            <option value="PERPANJANGAN">Perpanjangan SIP</option>
-            <option value="BARU">Penerbitan SIP Baru</option>
-            <option value="MUTASI_TEMPAT">Mutasi / Pindah Praktik</option>
-          </select>
-        </div>
-        <div>
-          <label for="sipBranchFilter" class="block font-bold text-slate-700 mb-1">Cabang POGI</label>
-          <select id="sipBranchFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
-            <option value="ALL">Semua Cabang</option>
-            @foreach($branches ?? [] as $br)
-              <option value="{{ $br }}">{{ $br }}</option>
-            @endforeach
-          </select>
+        <div id="sipFilterDrawer" data-mobile-filter-drawer="Filter Pengurusan SIP" class="hidden sm:contents">
+          <div>
+            <label for="sipStageFilter" class="block font-bold text-slate-700 mb-1">Tahap Pengurusan</label>
+            <select id="sipStageFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+              <option value="ALL">Semua Tahap</option>
+              @foreach(($allStageMeta ?? $stageMeta) as $key => $meta)
+                <option value="{{ $key }}">{{ $meta['label'] }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div>
+            <label for="sipTypeFilter" class="block font-bold text-slate-700 mb-1">Jenis Permohonan</label>
+            <select id="sipTypeFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+              <option value="ALL">Semua Jenis</option>
+              <option value="PERPANJANGAN">Perpanjangan SIP</option>
+              <option value="BARU">Penerbitan SIP Baru</option>
+              <option value="MUTASI_TEMPAT">Mutasi / Pindah Praktik</option>
+            </select>
+          </div>
+          <div>
+            <label for="sipBranchFilter" class="block font-bold text-slate-700 mb-1">Cabang POGI</label>
+            <select id="sipBranchFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
+              <option value="ALL">Semua Cabang</option>
+              @foreach($branches ?? [] as $br)
+                <option value="{{ $br }}">{{ $br }}</option>
+              @endforeach
+            </select>
+          </div>
         </div>
       </div>
 
