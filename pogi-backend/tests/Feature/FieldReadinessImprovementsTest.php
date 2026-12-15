@@ -179,4 +179,21 @@ class FieldReadinessImprovementsTest extends TestCase
             'storage_bucket' => 'whatsapp-intake',
         ]);
     }
+
+    public function test_doctor_portal_sip_and_upgraded_documents_ui_render_cleanly(): void
+    {
+        $superAdmin = User::where('role', 'SUPER_ADMIN')->firstOrFail();
+
+        $this->actingAs($superAdmin)->get('/portal/sip')
+            ->assertStatus(200)
+            ->assertSee('Status &amp; Pengajuan SIP Saya', false)
+            ->assertSee('STR Seumur Hidup (UU 17/2023)', false)
+            ->assertSee('js/pages/doctor-portal/sip.min.js', false);
+
+        $this->actingAs($superAdmin)->get('/portal/documents')
+            ->assertStatus(200)
+            ->assertSee('id="portalDocFile"', false)
+            ->assertSee('id="portalDocCertNumber"', false)
+            ->assertSee('id="portalServicePeriodWrap"', false);
+    }
 }

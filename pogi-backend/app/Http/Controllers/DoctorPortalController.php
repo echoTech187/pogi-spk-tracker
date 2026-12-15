@@ -422,6 +422,19 @@ class DoctorPortalController extends Controller
     }
 
     /**
+     * Halaman B2C Dokter: Status & Pengajuan SIP Saya (/portal/sip)
+     */
+    public function sip(Request $request): View|RedirectResponse
+    {
+        $ctx = $this->resolvePortalContext($request);
+        if (!$ctx) {
+            return redirect()->route('profile')->with('error', 'Profil dokter tidak ditemukan.');
+        }
+
+        return view('doctor-portal.sip', $ctx);
+    }
+
+    /**
      * Pengajuan mandiri permohonan SIP (Baru / Perpanjangan / Mutasi Tempat) oleh Dokter di Portal.
      */
     public function storeSipApplication(Request $request): JsonResponse

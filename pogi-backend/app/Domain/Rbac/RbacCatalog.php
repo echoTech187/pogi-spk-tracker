@@ -1064,6 +1064,17 @@ class RbacCatalog
                 'sort_order' => $nextOrder(),
             ],
             [
+                'key' => 'menu.portal_sip',
+                'module' => 'Portal Dokter (B2C)',
+                'type' => self::TYPE_MENU,
+                'label' => 'Menu Portal: Status & Pengajuan SIP Saya',
+                'description' => 'Menampilkan menu Status & Pengajuan SIP di portal dokter & mengizinkan GET /portal/sip.',
+                'ui_selectors' => ['[data-rbac="menu.portal_sip"]'],
+                'route_pattern' => 'GET /portal/sip',
+                'default_roles' => ['SUPER_ADMIN', 'DOKTER'],
+                'sort_order' => $nextOrder(),
+            ],
+            [
                 'key' => 'menu.portal_consent',
                 'module' => 'Portal Dokter (B2C)',
                 'type' => self::TYPE_MENU,

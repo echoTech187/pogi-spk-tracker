@@ -110,9 +110,12 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/portal/skp', [DoctorPortalController::class, 'overview'])
         ->name('doctor.portal.overview')
         ->middleware('perm:menu.portal_skp');
+    Route::get('/portal/sip', [DoctorPortalController::class, 'sip'])
+        ->name('doctor.portal.sip')
+        ->middleware('perm:menu.portal_sip|menu.portal_skp');
     Route::post('/portal/sip-applications', [DoctorPortalController::class, 'storeSipApplication'])
         ->name('doctor.portal.sip.store')
-        ->middleware('perm:menu.portal_skp');
+        ->middleware('perm:menu.portal_sip|menu.portal_skp');
     Route::get('/portal/documents', [DoctorPortalController::class, 'documents'])
         ->name('doctor.portal.documents')
         ->middleware('perm:menu.portal_documents');

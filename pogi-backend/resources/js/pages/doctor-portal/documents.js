@@ -78,15 +78,69 @@
       document.getElementById('portalUploadModal')?.classList.add('hidden');
     }
 
+    let portalUploadMode = 'file';
+
+    function setPortalUploadMode(mode) {
+      portalUploadMode = mode === 'drive' ? 'drive' : 'file';
+      const fileWrap = document.getElementById('portalUploadFileWrap');
+      const driveWrap = document.getElementById('portalUploadDriveWrap');
+      const fileBtn = document.getElementById('portalUploadModeFileBtn');
+      const driveBtn = document.getElementById('portalUploadModeDriveBtn');
+      if (fileWrap) fileWrap.classList.toggle('hidden', portalUploadMode !== 'file');
+      if (driveWrap) driveWrap.classList.toggle('hidden', portalUploadMode !== 'drive');
+      if (fileBtn) {
+        fileBtn.className = portalUploadMode === 'file'
+          ? 'py-2 px-2.5 rounded-lg bg-white text-[#0f766e] shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer'
+          : 'py-2 px-2.5 rounded-lg text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 cursor-pointer';
+      }
+      if (driveBtn) {
+        driveBtn.className = portalUploadMode === 'drive'
+          ? 'py-2 px-2.5 rounded-lg bg-white text-[#0f766e] shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer'
+          : 'py-2 px-2.5 rounded-lg text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 cursor-pointer';
+      }
+    }
+
+    function onPortalDocCategoryChange() {
+      const cat = document.getElementById('portalDocCategory')?.value || '';
+      const wrap = document.getElementById('portalServicePeriodWrap');
+      if (wrap) wrap.classList.toggle('hidden', cat !== 'Pelayanan');
+    }
+
+    function onPortalDocFileChange(input) {
+      const f = input?.files?.[0];
+      const nameEl = document.getElementById('portalDocName');
+      if (f && nameEl && !nameEl.value.trim()) {
+        nameEl.value = f.name;
+      }
+    }
+
     async function submitPortalDocument() {
       const filename = (document.getElementById('portalDocName')?.value || '').trim();
       const driveUrl = (document.getElementById('portalDocDriveUrl')?.value || '').trim();
+      const fileInput = document.getElementById('portalDocFile');
+      const selectedFile = fileInput?.files?.[0] || null;
+      const certNumber = (document.getElementById('portalDocCertNumber')?.value || '').trim();
+      const serviceStart = (document.getElementById('portalDocServiceStart')?.value || '').trim();
+      const serviceEnd = (document.getElementById('portalDocServiceEnd')?.value || '').trim();
       const skpEntryId = (document.getElementById('portalDocEntryId')?.value || '').trim() || null;
       const catLabel = document.getElementById('portalDocCategory')?.value || 'Pembelajaran';
       const credits = parseFloat(document.getElementById('portalDocCredits')?.value || '0') || 0;
       const submitNow = Boolean(document.getElementById('portalDocSubmitNow')?.checked);
-      if (!filename || !driveUrl) { if (typeof showToast === 'function') showToast('Nama dokumen & tautan Drive wajib diisi.', 'warning'); return; }
 
+      if (!filename) {
+        if (typeof showToast === 'function') showToast('Nama dokumen / sertifikat wajib diisi.', 'warning');
+        return;
+      }
+      if (!editingPortalDocId && portalUploadMode === 'file' && !selectedFile) {
+        if (typeof showToast === 'function') showToast('Pilih file PDF atau foto sertifikat terlebih dahulu, atau beralih ke tab Link Google Drive.', 'warning');
+        return;
+      }
+      if ((editingPortalDocId || portalUploadMode === 'drive') && !driveUrl) {
+        if (typeof showToast === 'function') showToast('Tautan Google Drive wajib diisi.', 'warning');
+        return;
+      }
+
+      const csrfToken = window.__POGI_PORTAL_DOCS_CONFIG__?.csrfToken || document.querySelector("meta[name=csrf-token]")?.content || "";
       const submitBtn = document.getElementById('portalDocSubmitBtn');
       if (submitBtn && submitBtn.disabled) return;
       if (submitBtn) submitBtn.disabled = true;
@@ -95,7 +149,7 @@
           const domUpper = catLabel.toUpperCase() === 'ADMINISTRASI' ? 'PEMBELAJARAN' : catLabel.toUpperCase();
           const res = await fetch(`/doctors/${encodeURIComponent(window.__POGI_PORTAL_DOCS_CONFIG__?.doctorId || "")}/documents/${encodeURIComponent(editingPortalDocId)}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': (window.__POGI_PORTAL_DOCS_CONFIG__?.csrfToken || document.querySelector("meta[name=csrf-token]")?.content || "") },
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
             body: JSON.stringify({
               file_name: filename.toLowerCase().endsWith('.pdf') ? filename : (filename + '.pdf'),
               domain: domUpper,
@@ -110,18 +164,40 @@
           return;
         }
 
-        const res = await fetch((window.__POGI_PORTAL_DOCS_CONFIG__?.uploadDocUrl || ""), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': (window.__POGI_PORTAL_DOCS_CONFIG__?.csrfToken || document.querySelector("meta[name=csrf-token]")?.content || "") },
-          body: JSON.stringify({
-            filename: filename.toLowerCase().endsWith('.pdf') ? filename : (filename + '.pdf'),
-            category: catLabel,
-            skp_value: credits,
-            google_drive_url: driveUrl,
-            skp_entry_id: skpEntryId,
-            submit_now: submitNow
-          })
-        });
+        let res;
+        if (portalUploadMode === 'file' && selectedFile) {
+          const fd = new FormData();
+          fd.append('filename', filename);
+          fd.append('category', catLabel);
+          fd.append('skp_value', String(credits));
+          fd.append('document_file', selectedFile);
+          if (certNumber) fd.append('certificate_number', certNumber);
+          if (serviceStart) fd.append('service_period_start', serviceStart);
+          if (serviceEnd) fd.append('service_period_end', serviceEnd);
+          if (skpEntryId) fd.append('skp_entry_id', skpEntryId);
+          fd.append('submit_now', submitNow ? '1' : '0');
+          res = await fetch((window.__POGI_PORTAL_DOCS_CONFIG__?.uploadDocUrl || ""), {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: fd
+          });
+        } else {
+          res = await fetch((window.__POGI_PORTAL_DOCS_CONFIG__?.uploadDocUrl || ""), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify({
+              filename: filename.toLowerCase().endsWith('.pdf') ? filename : (filename + '.pdf'),
+              category: catLabel,
+              skp_value: credits,
+              google_drive_url: driveUrl,
+              certificate_number: certNumber || null,
+              service_period_start: serviceStart || null,
+              service_period_end: serviceEnd || null,
+              skp_entry_id: skpEntryId,
+              submit_now: submitNow
+            })
+          });
+        }
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) window.location.href = (window.__POGI_PORTAL_DOCS_CONFIG__?.documentsUrl || "/portal/documents");
         else if (typeof showToast === 'function') showToast(data.message || 'Gagal mengunggah.', 'error');

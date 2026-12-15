@@ -325,7 +325,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="portalDocCategory" class="block font-bold text-slate-700 mb-1">Ranah SKP <span class="text-rose-500">*</span></label>
-            <select id="portalDocCategory" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+            <select id="portalDocCategory" onchange="onPortalDocCategoryChange()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
               <option value="Pembelajaran">Pembelajaran</option>
               <option value="Pelayanan">Pelayanan</option>
               <option value="Pengabdian">Pengabdian</option>
@@ -338,8 +338,45 @@
           </div>
         </div>
         <div>
-          <label for="portalDocDriveUrl" class="block font-bold text-slate-700 mb-1">URL Google Drive <span class="text-rose-500">*</span></label>
-          <input type="url" id="portalDocDriveUrl" required placeholder="https://drive.google.com/file/d/..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono" />
+          <label for="portalDocCertNumber" class="block font-bold text-slate-700 mb-1">Nomor Sertifikat / Kode Plataran Sehat <span class="text-slate-400 font-normal">(Opsional &bull; Anti-Duplikasi)</span></label>
+          <input type="text" id="portalDocCertNumber" placeholder="Contoh: PS-2026-88412 atau No. Sertifikat Seminar" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono" />
+        </div>
+        <div id="portalServicePeriodWrap" class="hidden p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2">
+          <div class="text-[11px] font-extrabold text-sky-900 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm text-sky-600">calendar_month</span>
+            <span>Periode Rekap Pelayanan RS (Semesteran / Tahunan)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="portalDocServiceStart" class="block text-[10px] font-bold text-slate-600 mb-1">Mulai Periode</label>
+              <input type="date" id="portalDocServiceStart" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="portalDocServiceEnd" class="block text-[10px] font-bold text-slate-600 mb-1">Akhir Periode</label>
+              <input type="date" id="portalDocServiceEnd" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold" />
+            </div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-[11px] font-extrabold">
+            <button type="button" id="portalUploadModeFileBtn" onclick="setPortalUploadMode('file')" class="py-2 px-2.5 rounded-lg bg-white text-[#0f766e] shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-sm">upload_file</span>
+              <span>Upload PDF / Foto</span>
+            </button>
+            <button type="button" id="portalUploadModeDriveBtn" onclick="setPortalUploadMode('drive')" class="py-2 px-2.5 rounded-lg text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-sm">add_to_drive</span>
+              <span>Link Google Drive</span>
+            </button>
+          </div>
+          <div id="portalUploadFileWrap">
+            <label for="portalDocFile" class="block font-bold text-slate-700 mb-1">Pilih File Sertifikat / Foto dari HP atau Laptop <span class="text-rose-500">*</span></label>
+            <input type="file" id="portalDocFile" accept=".pdf,image/jpeg,image/png,image/webp" onchange="onPortalDocFileChange(this)" class="w-full px-3 py-2 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-xs font-semibold file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#16b3ac] file:text-white file:text-xs file:font-bold hover:file:bg-[#129993]" />
+            <p class="text-[10px] text-slate-500 mt-1">Format PDF, JPG, PNG, atau WEBP (maks. 10 MB). Aman tersimpan di penyimpanan terenkripsi POGI.</p>
+          </div>
+          <div id="portalUploadDriveWrap" class="hidden">
+            <label for="portalDocDriveUrl" class="block font-bold text-slate-700 mb-1">URL Google Drive <span class="text-rose-500">*</span></label>
+            <input type="url" id="portalDocDriveUrl" placeholder="https://drive.google.com/file/d/..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono" />
+          </div>
         </div>
         <label class="p-3 rounded-xl bg-teal-50/70 border border-teal-200 flex items-center gap-2.5 cursor-pointer">
           <input type="checkbox" id="portalDocSubmitNow" checked class="rounded text-[#16b3ac]" />

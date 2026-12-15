@@ -17,7 +17,7 @@ class WhatsAppWebhookController extends Controller
      */
     public function intake(Request $request): JsonResponse
     {
-        $configuredSecret = trim((string) config('services.whatsapp.webhook_secret', env('WHATSAPP_WEBHOOK_SECRET', '')));
+        $configuredSecret = trim((string) config('services.whatsapp.webhook_secret', ''));
         $providedSecret = trim((string) $request->header('X-Webhook-Secret', $request->input('webhook_secret', '')));
 
         if ($configuredSecret === '' || !hash_equals($configuredSecret, $providedSecret)) {

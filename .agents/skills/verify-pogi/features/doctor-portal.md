@@ -5,7 +5,7 @@ Preconditions: signed in as `DOKTER` or guest with valid OTP consent token
 
 ## Reach
 
-- Sidebar Portal Dokter (`/portal/skp`, `/portal/documents`, `/portal/deficits`, `/portal/consent`)
+- Sidebar Portal Dokter (`/portal/skp`, `/portal/documents`, `/portal/deficits`, `/portal/sip`, `/portal/consent`)
 - Public invite URL (`/consent-akses/{token}`)
 
 ## Paths

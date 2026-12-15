@@ -53,6 +53,12 @@
           <span>Detektor Kekurangan</span>
         </a>
         @endrbac
+        @rbac('menu.portal_sip')
+        <a href="{{ route('doctor.portal.sip') }}" data-rbac="menu.portal_sip" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/sip*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
+          <span class="material-symbols-outlined text-[19px]">verified_user</span>
+          <span>Status &amp; Pengajuan SIP</span>
+        </a>
+        @endrbac
         @rbac('menu.portal_consent')
         <a href="{{ route('doctor.portal.consent') }}" data-rbac="menu.portal_consent" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition {{ Request::is('portal/consent*') ? 'bg-[#16b3ac] text-white font-bold shadow-xs' : 'text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100' }}">
           <span class="material-symbols-outlined text-[19px]">draw</span>
