@@ -33,44 +33,58 @@
     </div>
   </div>
 
-  <!-- Split Inbox Layout -->
+  <!-- WhatsApp-style Responsive Split Inbox Layout -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-    <!-- Thread List -->
-    <div class="lg:col-span-4 neu-surface p-4 flex flex-col max-h-[680px]">
-      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80">
+    <!-- Contact / Thread List (Mobile: Fullscreen first; Desktop: Left column) -->
+    <div id="picChatListPanel" class="lg:col-span-4 neu-surface p-4 flex flex-col min-h-[480px] max-h-[72vh] lg:max-h-[680px]">
+      <div class="flex items-center justify-between pb-3 mb-2.5 border-b border-slate-200/80">
         <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider">Daftar Percakapan</h2>
         <span id="picChatUnreadBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">0 baru</span>
+      </div>
+      <div class="relative mb-3">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none" aria-hidden="true">search</span>
+        <input id="picChatSearchInput" type="text" oninput="filterPicChatThreads()" placeholder="Cari dokter, tiket, atau topik..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
       </div>
       <div id="picChatThreadList" class="space-y-2 overflow-y-auto flex-1 pr-1">
         <div class="p-6 text-center text-xs text-slate-400">Memuat daftar konsultasi...</div>
       </div>
     </div>
 
-    <!-- Conversation Detail -->
-    <div class="lg:col-span-8 neu-surface p-4 sm:p-5 flex flex-col min-h-[520px] max-h-[680px]">
+    <!-- Conversation Detail (Mobile: Hidden until a contact is clicked; Desktop: Right column) -->
+    <div id="picChatDetailPanel" class="hidden lg:flex lg:col-span-8 neu-surface p-4 sm:p-5 flex-col min-h-[520px] max-h-[76vh] lg:max-h-[680px]">
       <div id="picChatEmptyState" class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
         <div class="neu-icon-well w-14 h-14 rounded-2xl flex items-center justify-center text-[#16b3ac]">
           <span class="material-symbols-outlined text-3xl">forum</span>
         </div>
-        <h3 class="text-sm font-black text-slate-900">Pilih Percakapan di Sebelah Kiri</h3>
+        <h3 class="text-sm font-black text-slate-900">Pilih Percakapan untuk Membuka Chat</h3>
         <p class="text-xs text-slate-500 max-w-md">
           {{ $isDoctor
-              ? 'Atau klik "Mulai Konsultasi Baru" untuk memilih topik keperluan Anda sebelum terhubung langsung dengan Admin PIC.'
-              : 'Klik salah satu tiket konsultasi dokter untuk membaca konteks keperluan dan membalas pesan secara langsung.' }}
+              ? 'Pilih percakapan di daftar kontak atau klik "Mulai Konsultasi Baru" untuk memilih topik keperluan Anda.'
+              : 'Klik salah satu kontak dokter untuk membaca konteks keperluan dan membalas pesan secara langsung.' }}
         </p>
       </div>
 
       <div id="picChatActivePane" class="hidden flex-1 flex flex-col min-h-0">
-        <!-- Active Thread Header -->
-        <div class="pb-3 mb-3 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span id="chatHeaderTicket" class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">-</span>
-              <span id="chatHeaderStatus" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">OPEN</span>
-              <span id="chatHeaderTopic" class="text-[10px] font-bold text-[#0f766e]">-</span>
+        <!-- Active Thread Header with Mobile Back Button -->
+        <div class="pb-3 mb-3 border-b border-slate-200/80 flex items-start sm:items-center justify-between gap-2">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <button
+              type="button"
+              onclick="backToPicChatListMobile()"
+              aria-label="Kembali ke daftar percakapan"
+              class="lg:hidden mt-0.5 p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 cursor-pointer transition"
+            >
+              <span class="material-symbols-outlined text-lg leading-none">arrow_back</span>
+            </button>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="chatHeaderTicket" class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">-</span>
+                <span id="chatHeaderStatus" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">OPEN</span>
+                <span id="chatHeaderTopic" class="text-[10px] font-bold text-[#0f766e]">-</span>
+              </div>
+              <h3 id="chatHeaderDoctor" class="text-sm font-black text-slate-900 mt-1 truncate">-</h3>
+              <p id="chatHeaderMeta" class="text-[11px] text-slate-500 truncate">-</p>
             </div>
-            <h3 id="chatHeaderDoctor" class="text-sm font-black text-slate-900 mt-1 truncate">-</h3>
-            <p id="chatHeaderMeta" class="text-[11px] text-slate-500 truncate">-</p>
           </div>
           <div id="chatHeaderActions" class="flex items-center gap-2 shrink-0">
             <button type="button" id="chatResolveBtn" onclick="togglePicChatStatus()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold cursor-pointer transition">

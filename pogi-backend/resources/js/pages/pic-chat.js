@@ -1,8 +1,90 @@
 let picChatActiveThreadId = null;
 let picChatActiveStatus = 'OPEN';
 let picChatPollTimer = null;
+let picChatCachedThreads = [];
 let guidedSelectedTopic = null;
 let guidedSelectedService = null;
+
+function showMobileChatDetailView() {
+  const listPanel = document.getElementById('picChatListPanel');
+  const detailPanel = document.getElementById('picChatDetailPanel');
+  if (listPanel) {
+    listPanel.classList.add('hidden');
+    listPanel.classList.add('lg:flex');
+  }
+  if (detailPanel) {
+    detailPanel.classList.remove('hidden');
+    detailPanel.classList.add('flex');
+  }
+}
+
+function backToPicChatListMobile() {
+  const listPanel = document.getElementById('picChatListPanel');
+  const detailPanel = document.getElementById('picChatDetailPanel');
+  if (listPanel) {
+    listPanel.classList.remove('hidden');
+  }
+  if (detailPanel) {
+    detailPanel.classList.add('hidden');
+    detailPanel.classList.remove('flex');
+  }
+}
+
+function getContactInitials(name) {
+  const parts = String(name || 'DR').replace(/^(dr\.|prof\.|drg\.)\s*/i, '').trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] || 'D') + (parts[1]?.[0] || parts[0]?.[1] || 'R')).toUpperCase();
+}
+
+function renderPicChatThreadItems(threads) {
+  const listEl = document.getElementById('picChatThreadList');
+  if (!listEl) return;
+  if (!threads || threads.length === 0) {
+    listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Belum ada sesi konsultasi.</div>';
+    return;
+  }
+
+  listEl.innerHTML = threads.map((t) => {
+    const isActive = String(t.id) === String(picChatActiveThreadId);
+    const statusBadge = t.status === 'RESOLVED'
+      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      : (t.status === 'IN_PROGRESS' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-amber-50 text-amber-800 border-amber-200');
+    const unreadDot = t.unread_count > 0
+      ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">${t.unread_count}</span>`
+      : '';
+    const initials = getContactInitials(t.doctor_name);
+    return `
+      <button type="button" onclick="openPicChatThread('${escChatHtml(t.id)}')" class="w-full text-left p-3 rounded-2xl border transition cursor-pointer flex items-start gap-3 ${isActive ? 'bg-teal-50/90 border-[#16b3ac] shadow-2xs' : 'bg-white border-slate-200/80 hover:border-teal-300'}">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#16b3ac] to-[#0f766e] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">${escChatHtml(initials)}</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-900 truncate">${escChatHtml(t.doctor_name)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              ${unreadDot}
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border ${statusBadge}">${escChatHtml(t.status)}</span>
+            </div>
+          </div>
+          <div class="text-[11px] font-semibold text-[#0f766e] truncate mt-0.5">${escChatHtml(t.topic_label)} &bull; ${escChatHtml(t.service_label)}</div>
+          <div class="text-[10px] text-slate-400 mt-1 flex items-center justify-between gap-2">
+            <span class="truncate">${escChatHtml(t.branch_name)} &bull; ${escChatHtml(t.ticket_code)}</span>
+            <span class="shrink-0">${escChatHtml(t.last_message_at)}</span>
+          </div>
+        </div>
+      </button>
+    `;
+  }).join('');
+}
+
+function filterPicChatThreads() {
+  const q = (document.getElementById('picChatSearchInput')?.value || '').trim().toLowerCase();
+  if (!q) {
+    renderPicChatThreadItems(picChatCachedThreads);
+    return;
+  }
+  const filtered = picChatCachedThreads.filter((t) =>
+    `${t.doctor_name} ${t.ticket_code} ${t.topic_label} ${t.service_label} ${t.branch_name}`.toLowerCase().includes(q)
+  );
+  renderPicChatThreadItems(filtered);
+}
 
 function escChatHtml(str) {
   return String(str ?? '')
@@ -30,44 +112,14 @@ async function loadPicChatThreads() {
     if (!res.ok || !data.success) throw new Error(data.message || 'Gagal memuat percakapan.');
 
     const threads = data.threads || [];
+    picChatCachedThreads = threads;
     const unreadTotal = Number(data.unread_total || 0);
     if (badgeEl) {
       badgeEl.textContent = `${unreadTotal} baru`;
       badgeEl.classList.toggle('hidden', unreadTotal <= 0);
     }
 
-    if (!listEl) return;
-    if (threads.length === 0) {
-      listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Belum ada sesi konsultasi.</div>';
-      return;
-    }
-
-    listEl.innerHTML = threads.map((t) => {
-      const isActive = String(t.id) === String(picChatActiveThreadId);
-      const statusBadge = t.status === 'RESOLVED'
-        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-        : (t.status === 'IN_PROGRESS' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-amber-50 text-amber-800 border-amber-200');
-      const unreadDot = t.unread_count > 0
-        ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">${t.unread_count}</span>`
-        : '';
-      return `
-        <button type="button" onclick="openPicChatThread('${escChatHtml(t.id)}')" class="w-full text-left p-3 rounded-2xl border transition cursor-pointer ${isActive ? 'bg-teal-50/90 border-[#16b3ac] shadow-2xs' : 'bg-white border-slate-200/80 hover:border-teal-300'}">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-mono font-bold text-slate-500">${escChatHtml(t.ticket_code)}</span>
-            <div class="flex items-center gap-1">
-              ${unreadDot}
-              <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border ${statusBadge}">${escChatHtml(t.status)}</span>
-            </div>
-          </div>
-          <div class="text-xs font-extrabold text-slate-900 mt-1 truncate">${escChatHtml(t.doctor_name)}</div>
-          <div class="text-[11px] font-semibold text-[#0f766e] truncate">${escChatHtml(t.topic_label)} &bull; ${escChatHtml(t.service_label)}</div>
-          <div class="text-[10px] text-slate-400 mt-1 flex items-center justify-between">
-            <span class="truncate">${escChatHtml(t.branch_name)}</span>
-            <span class="shrink-0">${escChatHtml(t.last_message_at)}</span>
-          </div>
-        </button>
-      `;
-    }).join('');
+    filterPicChatThreads();
   } catch (err) {
     if (listEl) listEl.innerHTML = '<div class="p-4 text-center text-xs text-rose-600">Gagal memuat daftar konsultasi.</div>';
   }
@@ -75,6 +127,9 @@ async function loadPicChatThreads() {
 
 async function openPicChatThread(threadId, silent = false) {
   picChatActiveThreadId = threadId;
+  if (!silent) {
+    showMobileChatDetailView();
+  }
   const emptyEl = document.getElementById('picChatEmptyState');
   const activeEl = document.getElementById('picChatActivePane');
   if (emptyEl) emptyEl.classList.add('hidden');
