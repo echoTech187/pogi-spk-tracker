@@ -112,11 +112,12 @@ jobs:
             test -s "dist/$page"
           done
 
-      - name: Build Tailwind CSS production bundle
+      - name: Build Tailwind CSS & minified page JS bundles
         working-directory: pogi-backend
         run: |
           npm ci --no-audit --no-fund
           npm run css:build
+          npm run js:build
 
       - name: Run Playwright E2E smoke test
         working-directory: pogi-backend

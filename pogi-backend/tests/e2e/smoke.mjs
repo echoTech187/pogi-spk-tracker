@@ -59,7 +59,7 @@ async function main() {
     const addDoctorBtn = page.locator('button[data-rbac="btn.manage.doctor.create"]').first();
     if (await addDoctorBtn.count()) {
       await addDoctorBtn.click();
-      const docModal = page.locator('#manageDoctorAddModal, #manageAddModal').first();
+      const docModal = page.locator('#manageDoctorAddModal:not(.hidden), #manageAddModal:not(.hidden)').first();
       await docModal.waitFor({ state: 'visible', timeout: 5000 });
       await page.keyboard.press('Escape');
     }

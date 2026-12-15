@@ -5,6 +5,7 @@
     "scripts": {
         "build": "node scripts/prepare-dist.cjs",
         "css:build": "npx @tailwindcss/cli -i resources/css/app.css -o public/css/tailwind.bundle.css --minify",
+        "js:build": "node scripts/build-js.mjs",
         "dev": "vite"
     },
     "devDependencies": {

@@ -48,8 +48,10 @@ class LiveDatabaseSsrTest extends TestCase
         $provinces = $response->viewData('provinces');
         $this->assertCount(38, $provinces);
 
-        $response->assertSee('/doctors?province=', false)
-            ->assertDontSee('/doctors?search=${encodeURIComponent(p.name)}', false);
+        $response->assertSee('js/pages/provinces.min.js', false);
+        $provincesJs = (string) file_get_contents(resource_path('js/pages/provinces.js'));
+        $this->assertStringContainsString('/doctors?province=', $provincesJs);
+        $this->assertStringNotContainsString('/doctors?search=${encodeURIComponent(p.name)}', $provincesJs);
     }
 
     public function test_events_page_renders_live_events_and_categories(): void
@@ -94,9 +96,11 @@ class LiveDatabaseSsrTest extends TestCase
             }
         }
 
-        $response->assertSee('resolveActivityCategory', false)
-            ->assertDontSee("cat = 'FollowUp'", false)
-            ->assertDontSee("cat = 'Verification'", false);
+        $response->assertSee('js/pages/activity.min.js', false);
+        $activityJs = (string) file_get_contents(resource_path('js/pages/activity.js'));
+        $this->assertStringContainsString('resolveActivityCategory', $activityJs);
+        $this->assertStringNotContainsString("cat = 'FollowUp'", $activityJs);
+        $this->assertStringNotContainsString("cat = 'Verification'", $activityJs);
     }
 
     public function test_activity_cron_simulation_records_audit_log(): void
@@ -173,16 +177,19 @@ class LiveDatabaseSsrTest extends TestCase
             ->assertSee('wsProcessSteps', false)
             ->assertSee('adminWorkAgendaStrip', false)
             ->assertSee('wsInlinePendingBox', false)
-            ->assertSee('handleInlineDocVerify', false)
             ->assertSee('quickUploadSkpModal', false)
             ->assertSee('trackAndOpenKemenkesForSelected', false)
-            ->assertSee('loadMoreWorkspaceDoctors', false)
-            ->assertSee('workspaceLoadMoreSentinel', false)
             ->assertSee('picFilter', false)
             ->assertSee('sipStatusFilter', false)
             ->assertDontSee('quarterFilter', false)
-            ->assertSee("params.get('province')", false)
-            ->assertSee('d.province.trim().toLowerCase() === provNorm', false);
+            ->assertSee('js/pages/doctors.min.js', false);
+
+        $doctorsJs = (string) file_get_contents(resource_path('js/pages/doctors.js'));
+        $this->assertStringContainsString('workspaceLoadMoreSentinel', $doctorsJs);
+        $this->assertStringContainsString('handleInlineDocVerify', $doctorsJs);
+        $this->assertStringContainsString('loadMoreWorkspaceDoctors', $doctorsJs);
+        $this->assertStringContainsString("params.get('province')", $doctorsJs);
+        $this->assertStringContainsString('d.province.trim().toLowerCase() === provNorm', $doctorsJs);
 
         $firstDoc = collect($response->viewData('doctors'))->first();
         if ($firstDoc) {

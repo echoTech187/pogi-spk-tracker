@@ -22,13 +22,16 @@ class Prioritas4UiAndAccessibilityTest extends TestCase
 
         // Semua 5 halaman list mendelegasikan pagination ke window.pogiRenderPagination (zero duplicate HTML builder & w-7 h-7 buttons)
         foreach ([
-            'activity.blade.php',
-            'doctors.blade.php',
-            'events.blade.php',
-            'manage.blade.php',
-            'provinces.blade.php',
-        ] as $viewFile) {
+            'activity.blade.php' => 'activity.js',
+            'doctors.blade.php' => 'doctors.js',
+            'events.blade.php' => null,
+            'manage.blade.php' => 'manage.js',
+            'provinces.blade.php' => 'provinces.js',
+        ] as $viewFile => $pageJs) {
             $viewSrc = (string) file_get_contents(resource_path('views/' . $viewFile));
+            if ($pageJs !== null && file_exists(resource_path('js/pages/' . $pageJs))) {
+                $viewSrc .= "\n" . (string) file_get_contents(resource_path('js/pages/' . $pageJs));
+            }
             $this->assertStringContainsString('window.pogiRenderPagination(', $viewSrc, "{$viewFile} should delegate pagination to window.pogiRenderPagination");
             $this->assertStringNotContainsString('onPageChangeFn}(${p})" class="w-7 h-7', $viewSrc, "{$viewFile} should not keep old 28px pagination buttons");
         }
@@ -37,7 +40,8 @@ class Prioritas4UiAndAccessibilityTest extends TestCase
     public function test_mobile_cards_css_hygiene_and_wcag_fixes_across_views(): void
     {
         // 1. Dashboard Complete KPI Drilldown memiliki kartu mobile sm:hidden
-        $dashSrc = (string) file_get_contents(resource_path('views/dashboard.blade.php'));
+        $dashSrc = (string) file_get_contents(resource_path('views/dashboard.blade.php'))
+            . "\n" . (string) file_get_contents(resource_path('js/pages/dashboard.js'));
         $this->assertStringContainsString('<div class="sm:hidden space-y-2">${completeCardsHtml}</div>', $dashSrc);
 
         // 2. Manage Import Modal memiliki pratinjau mobile cards & tabel tanpa min-w-[950px] paksa

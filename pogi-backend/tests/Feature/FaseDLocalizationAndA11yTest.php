@@ -48,11 +48,13 @@ class FaseDLocalizationAndA11yTest extends TestCase
         $this->assertStringContainsString('<x-drawer-bottom', $dashboard);
         $this->assertStringContainsString('id="provModalDetailPanel"', $dashboard);
 
-        $adminPerf = (string) file_get_contents(resource_path('views/admin-performance.blade.php'));
+        $adminPerf = (string) file_get_contents(resource_path('views/admin-performance.blade.php'))
+            . "\n" . (string) file_get_contents(resource_path('js/pages/admin-performance.js'));
         $this->assertStringNotContainsString('.select2(', $adminPerf);
         $this->assertStringContainsString('window.pogiInitAllSelect2', $adminPerf);
 
-        $docDetail = (string) file_get_contents(resource_path('views/doctor-detail.blade.php'));
+        $docDetail = (string) file_get_contents(resource_path('views/doctor-detail.blade.php'))
+            . "\n" . (string) file_get_contents(resource_path('js/pages/doctor-detail.js'));
         $this->assertStringNotContainsString('.select2(', $docDetail);
         $this->assertStringContainsString('window.pogiInitAllSelect2', $docDetail);
         $this->assertStringContainsString('title-id="previewDocTitle"', $docDetail);
@@ -82,7 +84,8 @@ class FaseDLocalizationAndA11yTest extends TestCase
             ->assertSee('aria-labelledby="manageAddModalTitle"', false)
             ->assertSee('aria-labelledby="manageImportModalTitle"', false);
 
-        $doctors = (string) file_get_contents(resource_path('views/doctors.blade.php'));
+        $doctors = (string) file_get_contents(resource_path('views/doctors.blade.php'))
+            . "\n" . (string) file_get_contents(resource_path('js/pages/doctors.js'));
         $this->assertStringContainsString('for="waBlastTargetSelect"', $doctors);
         $this->assertStringContainsString('h-9 min-h-[36px]', $doctors);
         $this->assertStringContainsString('<x-drawer-bottom', $doctors);

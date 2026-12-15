@@ -205,11 +205,13 @@ class Prioritas2ScalabilityAndPerformanceTest extends TestCase
         $manageUser = $this->actingAs($superAdmin)->getJson('/api/manage/user?role=ADMIN_POGI&per_page=10');
         $manageUser->assertStatus(200)->assertJsonPath('success', true)->assertJsonPath('entity', 'user');
 
-        $doctorsBlade = (string) file_get_contents(resource_path('views/doctors.blade.php'));
-        $manageBlade = (string) file_get_contents(resource_path('views/manage.blade.php'));
-        $this->assertStringContainsString('fetchServerDoctorPage', $doctorsBlade);
-        $this->assertStringContainsString('fetchManageTabFromServer', $manageBlade);
-        $this->assertStringContainsString('MANAGE_SERVER_PAGINATION', $manageBlade);
+        $doctorsSource = (string) file_get_contents(resource_path('views/doctors.blade.php'))
+            . "\n" . (string) file_get_contents(resource_path('js/pages/doctors.js'));
+        $manageSource = (string) file_get_contents(resource_path('views/manage.blade.php'))
+            . "\n" . (string) file_get_contents(resource_path('js/pages/manage.js'));
+        $this->assertStringContainsString('fetchServerDoctorPage', $doctorsSource);
+        $this->assertStringContainsString('fetchManageTabFromServer', $manageSource);
+        $this->assertStringContainsString('MANAGE_SERVER_PAGINATION', $manageSource);
     }
 
     public function test_dynamic_regulation_ceilings_and_cycle_years_are_respected_in_portal_and_doctor_validation(): void

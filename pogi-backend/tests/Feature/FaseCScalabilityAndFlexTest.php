@@ -45,9 +45,10 @@ class FaseCScalabilityAndFlexTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('success', true);
 
-        $doctorsBlade = (string) file_get_contents(resource_path('views/doctors.blade.php'));
-        $this->assertStringNotContainsString('&& !activeWorkAgendaPreset', $doctorsBlade);
-        $this->assertStringContainsString('preset: activeWorkAgendaPreset', $doctorsBlade);
+        $doctorsSource = (string) file_get_contents(resource_path('views/doctors.blade.php'))
+            . "\n" . (string) file_get_contents(resource_path('js/pages/doctors.js'));
+        $this->assertStringNotContainsString('&& !activeWorkAgendaPreset', $doctorsSource);
+        $this->assertStringContainsString('preset: activeWorkAgendaPreset', $doctorsSource);
     }
 
     public function test_event_index_for_doctor_and_doctor_detail_audit_logs_are_sql_dialect_safe(): void
@@ -138,10 +139,11 @@ class FaseCScalabilityAndFlexTest extends TestCase
         $this->assertStringNotContainsString('Min 30', $pdfJs);
         $this->assertStringNotContainsString('Min 50', $pdfJs);
 
-        $manageBlade = (string) file_get_contents(resource_path('views/manage.blade.php'));
-        $this->assertStringNotContainsString('${item.pelayanan?.achieved || 0} / 56', $manageBlade);
-        $this->assertStringNotContainsString('${item.pembelajaran?.achieved || 0} / 72', $manageBlade);
-        $this->assertStringContainsString('pogiSafeExcelRows', $manageBlade);
+        $manageSource = (string) file_get_contents(resource_path('views/manage.blade.php'))
+            . "\n" . (string) file_get_contents(resource_path('js/pages/manage.js'));
+        $this->assertStringNotContainsString('${item.pelayanan?.achieved || 0} / 56', $manageSource);
+        $this->assertStringNotContainsString('${item.pembelajaran?.achieved || 0} / 72', $manageSource);
+        $this->assertStringContainsString('pogiSafeExcelRows', $manageSource);
 
         $navJs = (string) file_get_contents(public_path('js/navigation.js'));
         $this->assertStringContainsString('window.pogiSafeExcelCell', $navJs);

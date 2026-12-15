@@ -172,7 +172,8 @@ class RbacManagementTest extends TestCase
         $this->actingAs($superAdmin)->get('/rbac')
             ->assertStatus(200)
             ->assertSee('id="rbacLoadingOverlay"', false)
-            ->assertSee('setRbacLoading(', false);
+            ->assertSee('js/pages/rbac.min.js', false);
+        $this->assertStringContainsString('setRbacLoading(', (string) file_get_contents(resource_path('js/pages/rbac.js')));
 
         DB::flushQueryLog();
         DB::enableQueryLog();
