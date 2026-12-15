@@ -583,6 +583,7 @@ class SipController extends Controller
             'issued_sip_number' => ['nullable', 'string', 'max:120', Rule::requiredIf(fn () => $request->input('stage') === 'SIP_TERBIT')],
             'issued_sip_expiry_date' => ['nullable', 'date', Rule::requiredIf(fn () => $request->input('stage') === 'SIP_TERBIT')],
             'start_new_cycle' => ['nullable', 'boolean'],
+            'skip_pogi_recommendation' => ['nullable', 'boolean'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -619,7 +620,9 @@ class SipController extends Controller
             $targetStep = (int) (self::STAGES[$targetStage]['step'] ?? 0);
             $isRevisionOrCancel = in_array($targetStage, ['REVISI_DITOLAK', 'DIBATALKAN'], true);
             $isResumingFromRevision = ($lockedStage === 'REVISI_DITOLAK') && in_array($targetStage, ['PENGAJUAN', 'CEK_SKP_BERKAS', 'REKOMENDASI_POGI'], true);
-            if (!$isRevisionOrCancel && !$isResumingFromRevision) {
+            $allowSkipRecommendation = (bool) ($validated['skip_pogi_recommendation'] ?? $lockedApp->skip_pogi_recommendation ?? false);
+            $isDirectToDinkes = $allowSkipRecommendation && $lockedStage === 'CEK_SKP_BERKAS' && $targetStage === 'PROSES_DINKES_PTSP';
+            if (!$isRevisionOrCancel && !$isResumingFromRevision && !$isDirectToDinkes) {
                 if ($targetStep !== $currentStep && $targetStep !== $currentStep + 1) {
                     return ['ok' => false, 'message' => "Transisi tahap SIP tidak valid: {$lockedStage} tidak dapat langsung ke {$targetStage}. Harus berurutan sesuai alur kepatuhan."];
                 }

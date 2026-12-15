@@ -2313,6 +2313,100 @@ class DoctorController extends Controller
         ]);
     }
 
+    public function streamDocumentFile(Request $request, string $id, string $docId)
+    {
+        return app(\App\Domain\Services\DoctorDocumentService::class)->streamDocumentFile($request, $id, $docId);
+    }
+
+    /**
+     * Rekonsiliasi cepat 3 ranah SKP (Pembelajaran, Pelayanan, Pengabdian) dari SKP Platform Kemenkes.
+     */
+    public function reconcileKemenkesSkp(Request $request, string $id): JsonResponse
+    {
+        $user = Auth::user();
+        if (!$user || !\App\Support\Rbac::can(['btn.doctor_detail.verify_credits', 'btn.doctors.approve_pending'], $user)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak: Anda tidak berwenang melakukan rekonsiliasi SKP Kemenkes.'], 403);
+        }
+
+        $doctor = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
+        if (!$doctor || !app(\App\Domain\Services\AccessScopeService::class)->canAccessDoctor($user, $doctor)) {
+            return response()->json(['success' => false, 'message' => 'Dokter tidak ditemukan atau di luar cakupan peran Anda.'], 403);
+        }
+
+        $validated = $request->validate([
+            'pelayanan' => 'required|numeric|min:0|max:500',
+            'pembelajaran' => 'required|numeric|min:0|max:500',
+            'pengabdian' => 'required|numeric|min:0|max:500',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $now = Carbon::now('Asia/Jakarta');
+        $pel = round((float) $validated['pelayanan'], 2);
+        $pemb = round((float) $validated['pembelajaran'], 2);
+        $peng = round((float) $validated['pengabdian'], 2);
+        $reg = SkpRegulationSetting::getActiveSettings($doctor->regulation_tier_code ?? null);
+        $countedTotal = $reg->effectiveTotalCredits($pel, $pemb, $peng);
+        $isComplete = SkpEvaluator::isCompositionComplete($pel, $pemb, $peng, 0.0, $reg);
+        $newStatus = $isComplete ? 'COMPLETE' : 'INCOMPLETE';
+
+        DB::transaction(function () use ($id, $pel, $pemb, $peng, $countedTotal, $isComplete, $newStatus, $now, $user, $validated, $request) {
+            $period = DB::table('doctor_skp_periods')
+                ->where('doctor_id', $id)
+                ->where('is_active', true)
+                ->first();
+
+            if ($period) {
+                DB::table('doctor_skp_periods')->where('id', $period->id)->update([
+                    'achieved_pelayanan_credits' => $pel,
+                    'achieved_pembelajaran_credits' => $pemb,
+                    'achieved_pengabdian_credits' => $peng,
+                    'achieved_total_credits' => $countedTotal,
+                    'is_completed' => $isComplete,
+                    'updated_at' => $now,
+                ]);
+            }
+
+            DB::table('doctors')->where('id', $id)->update([
+                'status' => $newStatus,
+                'kemenkes_updated_at' => $now,
+                'dashboard_updated_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            DB::table('audit_logs')->insert([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user->id,
+                'action' => 'KEMENKES_SKP_RECONCILE',
+                'entity_name' => 'doctors',
+                'entity_id' => $id,
+                'new_values' => json_encode([
+                    'pelayanan' => $pel,
+                    'pembelajaran' => $pemb,
+                    'pengabdian' => $peng,
+                    'counted_total' => $countedTotal,
+                    'status' => $newStatus,
+                    'notes' => $validated['notes'] ?? null,
+                ]),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => $now,
+            ]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Saldo SKP berhasil direkonsiliasi dengan SKP Platform Kemenkes.',
+            'data' => [
+                'pelayanan' => $pel,
+                'pembelajaran' => $pemb,
+                'pengabdian' => $peng,
+                'counted_total' => $countedTotal,
+                'status' => $newStatus,
+                'kemenkes_updated_at' => $now->format('d M Y, H.i') . ' WIB',
+            ],
+        ]);
+    }
+
     private function escapeLike(string $value): string
     {
         return addcslashes($value, '\\%_');

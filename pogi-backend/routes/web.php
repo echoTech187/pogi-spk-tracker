@@ -140,9 +140,14 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/doctors/{id}/verify-credits', [DoctorController::class, 'verifyCredits'])
         ->name('doctors.verify-credits')
         ->middleware('perm:btn.doctor_detail.verify_credits|btn.doctors.approve_pending');
+    Route::post('/doctors/{id}/kemenkes-reconcile', [DoctorController::class, 'reconcileKemenkesSkp'])
+        ->name('doctors.kemenkes-reconcile')
+        ->middleware('perm:btn.doctor_detail.verify_credits|btn.doctors.approve_pending');
     Route::post('/doctors/{id}/documents', [DoctorController::class, 'uploadDocument'])
         ->name('doctors.upload-doc')
         ->middleware('perm:btn.doctor_detail.upload_doc|btn.portal.upload_doc');
+    Route::get('/doctors/{id}/documents/{docId}/file', [DoctorController::class, 'streamDocumentFile'])
+        ->name('doctors.document-file');
     Route::post('/doctors/{id}/documents/{docId}/status', [DoctorController::class, 'updateDocumentStatus'])
         ->name('doctors.update-doc-status')
         ->middleware('perm:btn.doctor_detail.doc_status|btn.portal.upload_doc');
@@ -280,3 +285,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->name('rbac.reset')
         ->middleware(['role:SUPER_ADMIN', 'perm:menu.rbac']);
 });
+
+// Two-way WhatsApp Bot Certificate Intake Webhook (authenticated via X-Webhook-Secret)
+Route::post('/api/webhooks/whatsapp-intake', [\App\Http\Controllers\WhatsAppWebhookController::class, 'intake'])
+    ->name('webhooks.whatsapp.intake')
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);

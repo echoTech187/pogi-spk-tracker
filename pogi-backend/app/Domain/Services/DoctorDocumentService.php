@@ -4,12 +4,15 @@ namespace App\Domain\Services;
 
 use App\Domain\Entities\SystemRole;
 use App\Models\SkpRegulationSetting;
+use App\Support\SchemaColumnCache;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DoctorDocumentService
 {
@@ -59,12 +62,17 @@ class DoctorDocumentService
             return response()->json(['success' => false, 'status' => 'error', 'message' => 'Akses ditolak: Anda hanya berwenang mengunggah berkas dokter dalam cakupan peran Anda.'], 403);
         }
 
+        $hasUploadedFile = $request->hasFile('document_file');
         $maxCreditCap = max(160, (float) (SkpRegulationSetting::getActiveSettings($doctor->regulation_tier_code ?? null)->target_total_credits ?: 160));
         $request->validate([
             'filename' => 'required|string|max:255',
             'category' => 'required|string|in:Pembelajaran,Pelayanan,Pengabdian,Administrasi',
             'skp_value' => 'nullable|numeric|min:0|max:' . $maxCreditCap,
-            'google_drive_url' => $this->googleDriveUrlRules(),
+            'google_drive_url' => $hasUploadedFile ? 'nullable|string|max:1000' : $this->googleDriveUrlRules(),
+            'document_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
+            'certificate_number' => 'nullable|string|max:120',
+            'service_period_start' => 'nullable|date',
+            'service_period_end' => 'nullable|date|after_or_equal:service_period_start',
             'doc_req_code' => 'nullable|string|max:50',
             'doc_req_name' => 'nullable|string|max:255',
             'skp_entry_id' => 'nullable|string|max:36',
@@ -72,11 +80,47 @@ class DoctorDocumentService
         ], [
             'google_drive_url.required' => 'Tautan Google Drive wajib diisi sesuai kebijakan Anti-Storage Bloat (RULES.md Bab 8).',
             'google_drive_url.url' => 'Format tautan Google Drive tidak valid.',
+            'document_file.mimes' => 'Format file harus PDF, JPG, JPEG, PNG, atau WEBP (maks. 10 MB).',
         ]);
 
-        $driveUrl = rtrim(trim((string) $request->input('google_drive_url')), '/');
-        $urlChecksum = hash('sha256', $driveUrl);
-        $rawChecksum = hash('sha256', trim((string) $request->input('google_drive_url')));
+        $certificateNumber = trim((string) $request->input('certificate_number', ''));
+        if ($certificateNumber !== '' && SchemaColumnCache::has('doctor_documents', 'certificate_number')) {
+            $dupCert = DB::table('doctor_documents')
+                ->where('doctor_id', $id)
+                ->whereNull('deleted_at')
+                ->whereRaw('LOWER(TRIM(certificate_number)) = ?', [strtolower($certificateNumber)])
+                ->exists();
+            if ($dupCert) {
+                return response()->json([
+                    'success' => false,
+                    'status' => 'error',
+                    'message' => "Nomor sertifikat \"{$certificateNumber}\" sudah terdaftar untuk dokter ini. Unggahan duplikat ditolak untuk mencegah penghitungan ganda SKP.",
+                ], 422);
+            }
+        }
+
+        $docId = (string) Str::uuid();
+        $storageDisk = null;
+        $storagePath = null;
+        $fileSizeBytes = null;
+        $mimeType = 'application/pdf';
+
+        if ($hasUploadedFile) {
+            $uploadedFile = $request->file('document_file');
+            $storageDisk = 'local';
+            $storagePath = Storage::disk($storageDisk)->putFile("doctor-documents/{$id}", $uploadedFile);
+            $fileSizeBytes = $uploadedFile->getSize() ?: null;
+            $mimeType = $uploadedFile->getMimeType() ?: 'application/pdf';
+            $driveUrl = url("/doctors/{$id}/documents/{$docId}/file");
+            $urlChecksum = hash_file('sha256', $uploadedFile->getRealPath()) ?: hash('sha256', $driveUrl);
+            $rawChecksum = $urlChecksum;
+        } else {
+            $driveUrl = rtrim(trim((string) $request->input('google_drive_url')), '/');
+            $urlChecksum = hash('sha256', $driveUrl);
+            $rawChecksum = hash('sha256', trim((string) $request->input('google_drive_url')));
+        }
+        $servicePeriodStart = $request->input('service_period_start') ?: null;
+        $servicePeriodEnd = $request->input('service_period_end') ?: null;
         $now = Carbon::now();
         $domain = strtoupper($request->input('category', 'PEMBELAJARAN'));
         $skpValue = (float) ($request->input('skp_value') ?: 0);
@@ -170,9 +214,8 @@ class DoctorDocumentService
             }
         }
 
-        // 1 & 2. Transaksi atomik simpan/tautkan SKP Entry & Doctor Document (URL-only)
-        $docId = (string) Str::uuid();
-        $rawDriveUrl = trim((string) $request->input('google_drive_url'));
+        // 1 & 2. Transaksi atomik simpan/tautkan SKP Entry & Doctor Document (Google Drive URL atau Direct File Upload)
+        $rawDriveUrl = $hasUploadedFile ? $driveUrl : trim((string) $request->input('google_drive_url'));
         $docType = $docReqCode ?: ('SERTIFIKAT_' . ($domain === 'ADMINISTRASI' ? 'ADMINISTRASI' : $resolvedDomain));
         $entryId = $existingEntry ? (string) $existingEntry->id : (string) Str::uuid();
 
@@ -194,7 +237,15 @@ class DoctorDocumentService
             $driveUrl,
             $urlChecksum,
             $rawChecksum,
-            $user
+            $user,
+            $hasUploadedFile,
+            $fileSizeBytes,
+            $mimeType,
+            $storageDisk,
+            $storagePath,
+            $certificateNumber,
+            $servicePeriodStart,
+            $servicePeriodEnd
         ) {
             DB::table('doctors')->where('id', $id)->lockForUpdate()->first();
             $duplicateDoc = DB::table('doctor_documents')
@@ -246,17 +297,17 @@ class DoctorDocumentService
                 ]);
             }
 
-            DB::table('doctor_documents')->insert([
+            $docPayload = [
                 'id' => $docId,
                 'doctor_id' => $id,
                 'skp_entry_id' => $entryId,
                 'document_type' => $docType,
                 'file_name' => $request->input('filename'),
-                'google_drive_url' => $rawDriveUrl,
-                'file_size_bytes' => null,
-                'mime_type' => 'application/pdf',
-                'storage_bucket' => 'google-drive',
-                'storage_object_key' => null,
+                'google_drive_url' => $hasUploadedFile ? $driveUrl : $rawDriveUrl,
+                'file_size_bytes' => $fileSizeBytes,
+                'mime_type' => $mimeType,
+                'storage_bucket' => $hasUploadedFile ? 'local-private' : 'google-drive',
+                'storage_object_key' => $storagePath,
                 'sha256_checksum' => $urlChecksum,
                 'is_verified' => false,
                 'verified_by_user_id' => null,
@@ -264,7 +315,24 @@ class DoctorDocumentService
                 'uploaded_by_user_id' => $user->id,
                 'created_at' => $now,
                 'deleted_at' => null,
-            ]);
+            ];
+            if (SchemaColumnCache::has('doctor_documents', 'storage_disk')) {
+                $docPayload['storage_disk'] = $storageDisk;
+            }
+            if (SchemaColumnCache::has('doctor_documents', 'storage_path')) {
+                $docPayload['storage_path'] = $storagePath;
+            }
+            if (SchemaColumnCache::has('doctor_documents', 'certificate_number')) {
+                $docPayload['certificate_number'] = $certificateNumber !== '' ? $certificateNumber : null;
+            }
+            if (SchemaColumnCache::has('doctor_documents', 'service_period_start')) {
+                $docPayload['service_period_start'] = $servicePeriodStart;
+            }
+            if (SchemaColumnCache::has('doctor_documents', 'service_period_end')) {
+                $docPayload['service_period_end'] = $servicePeriodEnd;
+            }
+
+            DB::table('doctor_documents')->insert($docPayload);
 
             DB::table('doctors')->where('id', $id)->update([
                 'dashboard_updated_at' => $now,
@@ -778,6 +846,41 @@ class DoctorDocumentService
             'success' => true,
             'message' => "Berkas {$doc->file_name} berhasil dihapus.",
             'data' => $recalc,
+        ]);
+    }
+
+    /**
+     * Unduh / tampilkan file sertifikat langsung yang tersimpan di private storage dengan kontrol RBAC & scope.
+     */
+    public function streamDocumentFile(Request $request, string $id, string $docId): BinaryFileResponse|JsonResponse
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
+        }
+        $doctor = DB::table('doctors')->where('id', $id)->whereNull('deleted_at')->first();
+        if (!$doctor || !app(\App\Domain\Services\AccessScopeService::class)->canAccessDoctor($user, $doctor)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+
+        $doc = DB::table('doctor_documents')
+            ->where('id', $docId)
+            ->where('doctor_id', $id)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!$doc || empty($doc->storage_path)) {
+            return response()->json(['success' => false, 'message' => 'Berkas fisik tidak ditemukan.'], 404);
+        }
+
+        $disk = $doc->storage_disk ?: 'local';
+        if (!Storage::disk($disk)->exists($doc->storage_path)) {
+            return response()->json(['success' => false, 'message' => 'File tidak tersedia di penyimpanan.'], 404);
+        }
+
+        return response()->file(Storage::disk($disk)->path($doc->storage_path), [
+            'Content-Type' => $doc->mime_type ?: 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . basename((string) ($doc->file_name ?: 'dokumen.pdf')) . '"',
         ]);
     }
 }

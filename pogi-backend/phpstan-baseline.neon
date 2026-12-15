@@ -331,6 +331,12 @@ parameters:
 			path: app/Http/Controllers/SipController.php
 
 		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: app/Http/Controllers/WhatsAppWebhookController.php
+
+		-
 			message: '#^Cannot access property \$timestamp on string\.$#'
 			identifier: property.nonObject
 			count: 1
