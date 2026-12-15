@@ -108,7 +108,7 @@
 
 @section('modals')
 <!-- Sticky Unsaved Changes Action Bar (Fixed Bottom Viewport) -->
-<div id="rbacUnsavedBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[9000] w-[94vw] max-w-2xl bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-slate-700/80 px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+<div id="rbacUnsavedBar" class="hidden fixed bottom-20 lg:bottom-4 left-1/2 -translate-x-1/2 z-[9000] w-[94vw] max-w-2xl bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-slate-700/80 px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
   <div class="flex items-center gap-2.5 min-w-0">
     <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
       <span class="material-symbols-outlined text-lg">pending_actions</span>

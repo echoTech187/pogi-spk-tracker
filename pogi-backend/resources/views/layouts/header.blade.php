@@ -20,29 +20,29 @@
 @endphp
 
 <header class="px-0 py-1 sticky top-0 z-30 shrink-0 w-full print:hidden">
-  <div class="h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
+  <div class="h-14 sm:h-16 px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
     <!-- Left: Mobile menu button -->
-    <div class="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
-      <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition shrink-0 cursor-pointer" aria-label="Buka Menu">
+    <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink-0">
+      <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 -ml-0.5 text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition shrink-0 cursor-pointer min-h-[42px] min-w-[42px] flex items-center justify-center" aria-label="Buka Menu">
         <span class="material-symbols-outlined text-2xl">menu</span>
       </button>
     </div>
 
     <!-- Center: Global Search Input (B2B) atau Identitas Portal B2C Dokter -->
     @if($isDoctorHeader)
-      <div class="flex-1 flex items-center justify-center sm:justify-start min-w-0 mx-2 sm:mx-4">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-teal-50/80 border border-teal-200/80 text-xs font-bold text-[#0f8b85] truncate max-w-full">
+      <div class="flex-1 flex items-center justify-center sm:justify-start min-w-0 mx-1 sm:mx-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-teal-50/80 border border-teal-200/80 text-xs font-bold text-[#0f8b85] truncate max-w-full">
           <span class="w-4 h-4 aspect-square shrink-0 inline-flex items-center justify-center" data-lottie="/assets/lottie/pogi-sync-wave.json" data-lottie-trigger="autoplay" aria-hidden="true">
             <span data-lottie-fallback class="w-2 h-2 rounded-full bg-[#16b3ac] animate-pulse"></span>
           </span>
-          <span class="truncate">Portal Mandiri Dokter Sp.OG &bull; Akun LMS Plataran Sehat</span>
+          <span class="truncate">Portal Dokter Sp.OG</span>
         </div>
       </div>
     @else
-      <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-2 sm:mx-4">
+      <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-1 sm:mx-4">
         <div class="relative flex items-center">
           <span class="material-symbols-outlined absolute left-3 text-slate-500 text-lg pointer-events-none" aria-hidden="true">search</span>
-          <input type="search" id="topGlobalSearchInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="topSearchResultsDropdown" aria-label="Pencarian cepat dokter, rumah sakit, cabang POGI, STR, atau SIP" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari nama dokter, RS/Faskes, cabang POGI, STR, atau SIP..." class="neu-inset w-full pl-9 pr-9 py-2 rounded-2xl text-base sm:text-xs font-semibold text-slate-800 placeholder-slate-500 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition-colors">
+          <input type="search" id="topGlobalSearchInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="topSearchResultsDropdown" aria-label="Pencarian cepat dokter, rumah sakit, cabang POGI, STR, atau SIP" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari dokter / Faskes / STR..." class="neu-inset w-full min-h-[42px] pl-9 pr-8 py-2 rounded-2xl text-sm sm:text-xs font-semibold text-slate-800 placeholder-slate-500 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition-colors">
           <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" aria-label="Hapus pencarian" title="Hapus pencarian" class="hidden absolute right-2.5 text-slate-500 hover:text-slate-700 p-1 cursor-pointer">
             <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
           </button>
@@ -53,20 +53,8 @@
       </div>
     @endif
 
-    <!-- Right: Portal Aksi, Mode Ramah Mata (50+), Notifikasi & Profil User -->
+    <!-- Right: Portal Aksi, Notifikasi & Profil User -->
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-      <button
-        type="button"
-        id="pogiSeniorModeBtn"
-        onclick="window.togglePogiSeniorMode()"
-        aria-pressed="false"
-        title="Aktifkan/Nonaktifkan Mode Teks Besar (Ramah Mata 50+)"
-        class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/90 hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-[#0f766e] text-xs font-extrabold shadow-2xs transition cursor-pointer min-h-[40px]"
-      >
-        <span class="material-symbols-outlined text-base" aria-hidden="true">text_fields</span>
-        <span class="hidden sm:inline" id="pogiSeniorModeLabel">Teks Besar</span>
-        <span class="sm:hidden">Aa+</span>
-      </button>
       @if($isDoctorHeader)
         @rbac('menu.lms_plataran')
         <a href="https://lms.kemkes.go.id/" target="_blank" rel="noopener noreferrer" data-rbac="menu.lms_plataran"

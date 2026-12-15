@@ -243,6 +243,13 @@ button, a, [role="button"] {
   main {
     padding-bottom: 6.25rem !important;
   }
+
+  #sidebar .nav-item {
+    min-height: 46px;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    font-size: 14px;
+  }
 }
 
 @media (max-width: 767px) {

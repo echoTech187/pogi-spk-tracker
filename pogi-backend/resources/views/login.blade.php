@@ -74,36 +74,36 @@
           @endif
 
           <div>
-            <label for="inputEmail" class="block text-xs font-bold text-slate-700 mb-1.5">ID Pengurus / Email Resmi POGI</label>
+            <label for="inputEmail" class="block text-sm lg:text-xs font-bold text-slate-800 lg:text-slate-700 mb-1.5">ID Pengurus / Email Resmi POGI</label>
             <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none" aria-hidden="true">person</span>
-              <input id="inputEmail" name="email" type="text" autocomplete="username" required placeholder="Contoh: nama@pogi.or.id" value="{{ old('email') }}" class="w-full pl-10 pr-4 py-2.5 bg-slate-50/90 lg:bg-white border border-slate-200 rounded-xl text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac] shadow-2xs transition" />
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-lg pointer-events-none" aria-hidden="true">person</span>
+              <input id="inputEmail" name="email" type="text" autocomplete="username" required placeholder="Contoh: nama@pogi.or.id" value="{{ old('email') }}" class="w-full min-h-[48px] pl-11 pr-4 py-3 bg-slate-50/90 lg:bg-white border border-slate-300 lg:border-slate-200 rounded-xl text-base lg:text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac] shadow-2xs transition" />
             </div>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label for="inputPassword" class="text-xs font-bold text-slate-700">Kata Sandi</label>
-              <button type="button" onclick="toggleLoginHelpDisclosure()" aria-expanded="false" aria-controls="loginHelpDisclosure" id="loginHelpBtn" class="text-[11px] text-[#0f766e] hover:underline font-semibold cursor-pointer">Bantuan Akses?</button>
+              <label for="inputPassword" class="text-sm lg:text-xs font-bold text-slate-800 lg:text-slate-700">Kata Sandi</label>
+              <button type="button" onclick="toggleLoginHelpDisclosure()" aria-expanded="false" aria-controls="loginHelpDisclosure" id="loginHelpBtn" class="text-xs lg:text-[11px] text-[#0f766e] hover:underline font-semibold cursor-pointer">Bantuan Akses?</button>
             </div>
             <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none" aria-hidden="true">lock</span>
-              <input id="inputPassword" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi akun" class="w-full pl-10 pr-11 py-2.5 bg-slate-50/90 lg:bg-white border border-slate-200 rounded-xl text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac] shadow-2xs transition" />
-              <button type="button" onclick="togglePassVisibility(this)" aria-label="Tampilkan atau sembunyikan kata sandi" class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-700 text-base cursor-pointer">visibility</button>
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-lg pointer-events-none" aria-hidden="true">lock</span>
+              <input id="inputPassword" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi akun" class="w-full min-h-[48px] pl-11 pr-12 py-3 bg-slate-50/90 lg:bg-white border border-slate-300 lg:border-slate-200 rounded-xl text-base lg:text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac] shadow-2xs transition" />
+              <button type="button" onclick="togglePassVisibility(this)" aria-label="Tampilkan atau sembunyikan kata sandi" class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-600 hover:text-slate-900 text-xl cursor-pointer">visibility</button>
             </div>
-            <div id="loginHelpDisclosure" role="region" aria-live="polite" class="hidden mt-2 p-3 rounded-xl bg-teal-50/80 border border-teal-200 text-[11px] text-slate-700 leading-relaxed shadow-2xs">
+            <div id="loginHelpDisclosure" role="region" aria-live="polite" class="hidden mt-2 p-3 rounded-xl bg-teal-50/80 border border-teal-200 text-xs lg:text-[11px] text-slate-700 leading-relaxed shadow-2xs">
               Silakan hubungi <strong>Sekretariat Pengurus Pusat POGI</strong> atau Super Admin cabang untuk bantuan reset kata sandi akun pengurus Anda.
             </div>
           </div>
 
-          <div class="flex items-center justify-between text-xs pt-1">
-            <label for="rememberLogin" class="flex items-center gap-2 cursor-pointer text-slate-600 font-medium select-none">
-              <input id="rememberLogin" type="checkbox" name="remember" checked class="w-4 h-4 rounded text-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac] border-slate-300" />
+          <div class="flex items-center justify-between text-sm lg:text-xs pt-1">
+            <label for="rememberLogin" class="flex items-center gap-2.5 cursor-pointer text-slate-700 font-semibold select-none">
+              <input id="rememberLogin" type="checkbox" name="remember" checked class="w-5 h-5 rounded text-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac] border-slate-300" />
               <span>Ingat sesi pengurus di perangkat ini</span>
             </label>
           </div>
 
-          <button id="btnLoginSubmit" type="submit" class="w-full py-3 px-4 bg-[#0f766e] hover:bg-[#16b3ac] lg:bg-[#16b3ac] lg:hover:bg-[#129993] disabled:opacity-70 disabled:cursor-not-allowed text-white font-extrabold text-sm rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+          <button id="btnLoginSubmit" type="submit" class="w-full min-h-[50px] py-3.5 px-4 bg-[#0f766e] hover:bg-[#16b3ac] lg:bg-[#16b3ac] lg:hover:bg-[#129993] disabled:opacity-70 disabled:cursor-not-allowed text-white font-extrabold text-base lg:text-sm rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
             <span id="btnLoginSubmitLabel">Masuk ke Konsol SKP POGI</span>
             <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
           </button>
