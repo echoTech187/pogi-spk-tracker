@@ -2024,15 +2024,67 @@ window.pogiOpenFullscreenDocPreview = function pogiOpenFullscreenDocPreview(opts
     overlay.setAttribute('aria-busy', show ? 'true' : 'false');
   };
 
-  function resolveTriggerLabel() {
-    const el = document.activeElement;
+  function extractCleanLabel(el) {
+    if (!el) return '';
+    if (el.dataset && el.dataset.loadingText) {
+      return String(el.dataset.loadingText).replace(/\s+/g, ' ').trim();
+    }
+    if (el.tagName === 'INPUT') {
+      return String(el.value || '').replace(/\s+/g, ' ').trim();
+    }
+    const clone = el.cloneNode(true);
+    if (clone.querySelectorAll) {
+      clone.querySelectorAll('.material-symbols-outlined, .material-icons, svg, [aria-hidden="true"], .sr-only').forEach((n) => n.remove());
+    }
+    return String(clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function formatLoadingTitle(rawLabel, defaultTitle) {
+    const clean = String(rawLabel || '').replace(/\.{2,}$/, '').trim();
+    if (!clean || clean.length > 48) return defaultTitle;
+    if (/^(Memproses|Mengirim|Menyimpan|Memuat|Menghapus|Mengunduh)/i.test(clean)) {
+      return `${clean}...`;
+    }
+    return `Memproses: ${clean}...`;
+  }
+
+  function resolveTriggerLabel(explicitEl) {
+    const el = explicitEl || document.activeElement;
     if (!el || !el.tagName) return '';
-    const btn = el.closest ? el.closest('button, [type="submit"]') : null;
+    const btn = el.closest ? el.closest('button, [type="submit"], a[href]') : null;
     if (!btn) return '';
-    const txt = (btn.dataset?.loadingText || btn.innerText || btn.value || '').replace(/\s+/g, ' ').trim();
+    const txt = extractCleanLabel(btn);
     if (!txt || txt.length > 48) return '';
     return txt;
   }
+
+  function applyCardSkeletonState(active) {
+    const cards = document.querySelectorAll('main .neu-surface, main .neu-card-interactive, main [data-pogi-card], main .rounded-2xl.bg-white');
+    cards.forEach((card) => {
+      if (active) {
+        card.classList.add('pogi-card-loading');
+      } else {
+        card.classList.remove('pogi-card-loading');
+      }
+    });
+  }
+
+  window.pogiRenderSkeletonCards = function pogiRenderSkeletonCards(count = 3) {
+    const total = Math.max(1, Math.min(12, Number(count) || 3));
+    return Array.from({ length: total }).map(() => `
+      <div class="rounded-2xl bg-white border border-slate-200/80 p-4 space-y-3 shadow-2xs" aria-hidden="true">
+        <div class="flex items-center gap-3">
+          <div class="pogi-skeleton w-10 h-10 rounded-xl shrink-0"></div>
+          <div class="flex-1 space-y-2">
+            <div class="pogi-skeleton h-3.5 w-3/5 rounded-md"></div>
+            <div class="pogi-skeleton h-2.5 w-2/5 rounded-md"></div>
+          </div>
+        </div>
+        <div class="pogi-skeleton h-2.5 w-full rounded-md"></div>
+        <div class="pogi-skeleton h-2.5 w-4/5 rounded-md"></div>
+      </div>
+    `).join('');
+  };
 
   if (typeof window.fetch === 'function' && !window.__pogiFetchLoadingWrapped) {
     const origFetch = window.fetch.bind(window);
@@ -2047,7 +2099,7 @@ window.pogiOpenFullscreenDocPreview = function pogiOpenFullscreenDocPreview(opts
       }
 
       const label = resolveTriggerLabel();
-      const title = label ? `Memproses: ${label}...` : 'Memproses Permintaan...';
+      const title = formatLoadingTitle(label, 'Memproses Permintaan...');
       pendingFetchCount += 1;
       window.pogiGlobalLoading(true, title, 'Menyimpan perubahan dan menyinkronkan data. Mohon tunggu sebentar...');
       try {
@@ -2069,17 +2121,42 @@ window.pogiOpenFullscreenDocPreview = function pogiOpenFullscreenDocPreview(opts
     if (method === 'GET') return;
 
     pendingFormSubmit = true;
-    const label = resolveTriggerLabel();
-    const title = label ? `Memproses: ${label}...` : 'Mengirim Data...';
+    const submitter = e.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+    const label = resolveTriggerLabel(submitter);
+    const title = formatLoadingTitle(label, 'Mengirim Data...');
     window.pogiGlobalLoading(true, title, 'Sedang memproses permintaan Anda. Mohon tunggu sebentar...');
     form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {
       btn.disabled = true;
     });
   }, false);
 
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target && e.target.closest ? e.target.closest('aside a[href], nav a[href], #sidebar a[href]') : null;
+    if (!link) return;
+    if (link.target === '_blank' || link.hasAttribute('download') || link.dataset?.skipGlobalLoading === '1') return;
+
+    const rawHref = (link.getAttribute('href') || '').trim();
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+
+    try {
+      const targetUrl = new URL(link.href, window.location.origin);
+      if (targetUrl.origin !== window.location.origin) return;
+      if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) return;
+    } catch (_) {
+      return;
+    }
+
+    const label = extractCleanLabel(link);
+    const title = label ? `Memuat ${label}...` : 'Memuat Halaman...';
+    applyCardSkeletonState(true);
+    window.pogiGlobalLoading(true, title, 'Menyiapkan halaman dan data terbaru. Mohon tunggu sebentar...');
+  }, false);
+
   window.addEventListener('pageshow', function () {
     pendingFetchCount = 0;
     pendingFormSubmit = false;
+    applyCardSkeletonState(false);
     window.pogiGlobalLoading(false);
   });
 })();
