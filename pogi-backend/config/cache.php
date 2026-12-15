@@ -93,10 +93,11 @@ return [
 
         'failover' => [
             'driver' => 'failover',
-            'stores' => [
+            'stores' => array_values(array_filter([
+                (env('REDIS_URL') || env('REDIS_HOST')) ? 'redis' : null,
                 'database',
                 'array',
-            ],
+            ])),
         ],
 
     ],

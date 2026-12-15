@@ -111,3 +111,28 @@ jobs:
           for page in login.html doctor-login.html dashboard.html index.html doctors.html sip.html doctor-detail.html events.html activity.html provinces.html reports.html admin-performance.html manage.html rbac.html profile.html; do
             test -s "dist/$page"
           done
+
+      - name: Run Playwright E2E smoke test
+        working-directory: pogi-backend
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: pogi_skp_tracker_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          ENCRYPTION_MASTER_KEY: base64:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=
+          E2E_BASE_URL: http://127.0.0.1:8089
+        run: |
+          php ../.agents/skills/verify-pogi/seed.php
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          php artisan serve --host=127.0.0.1 --port=8089 >/tmp/laravel-e2e.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8089/login >/dev/null && break
+            sleep 1
+          done
+          node tests/e2e/smoke.mjs

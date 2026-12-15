@@ -125,6 +125,7 @@ CREATE TABLE IF NOT EXISTS institutions (
     hospital_class VARCHAR(10),                  -- Kelas A, B, C, D
     address TEXT,
     city VARCHAR(100),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -190,6 +191,8 @@ CREATE TABLE IF NOT EXISTS doctors (
     plataran_sehat_pass_encrypted BYTEA,
     
     status doctor_compliance_status_enum NOT NULL DEFAULT 'INCOMPLETE',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    regulation_tier_code VARCHAR(50) NOT NULL DEFAULT 'SP_OG',
     
     -- Dual-Timestamp Tracking (Transparansi Sinkronisasi)
     dashboard_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -249,6 +252,7 @@ CREATE TABLE IF NOT EXISTS event_categories (
     domain skp_domain_enum NOT NULL,             -- Pembelajaran, Pelayanan, Pengabdian
     default_credit_value NUMERIC(5,2) NOT NULL DEFAULT 1.00,
     description TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

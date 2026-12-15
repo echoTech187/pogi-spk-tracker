@@ -670,7 +670,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">1 Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
-                  <div class="text-[11px] text-slate-400 mt-1 font-mono">6 hari yang lalu</div>
+                  <div class="text-[11px] text-slate-400 mt-1 font-mono">1 minggu yang lalu</div>
                 </div>
               </a>
                           </div>
@@ -1686,7 +1686,7 @@
       if (!docId || !targetAdminId) return;
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'cvqoKGT4k6myl7PX0mtBqKfkFVpEw78RVH0R5A0L';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh';
         const res = await fetch(`/doctors/${docId}/assign-pic`, {
           method: 'POST',
           headers: {
@@ -1834,7 +1834,7 @@
       if (btnText) btnText.innerText = 'Mengalihkan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'cvqoKGT4k6myl7PX0mtBqKfkFVpEw78RVH0R5A0L';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh';
         const res = await fetch('/doctors/batch-assign-pic', {
           method: 'POST',
           headers: {
@@ -2016,7 +2016,7 @@
       if (btnText) btnText.innerText = 'Menerapkan Penyeimbangan...';
 
       try {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'cvqoKGT4k6myl7PX0mtBqKfkFVpEw78RVH0R5A0L';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'slJ82sD3hangzwW5EJYwfDxhNbvboiIoRgnxAXFh';
         
         for (const plan of autoBalanceRecommendedPlans) {
           const docIds = plan.doctors.map(d => d.id);
