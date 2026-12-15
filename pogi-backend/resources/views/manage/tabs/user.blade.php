@@ -51,10 +51,12 @@
               </div>
               <div class="flex items-center gap-2 w-full sm:w-auto">
                 @if(!empty($canManageTabPerms['user']['create']))
-                <button type="button" data-rbac="btn.manage.user.create" onclick="openActiveAddModal()" class="hidden sm:inline-flex px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
-                  <span class="material-symbols-outlined text-sm">manage_accounts</span>
-                  <span>Tambah Pengguna</span>
-                </button>
+                <span class="hidden sm:contents">
+                  <button type="button" data-rbac="btn.manage.user.create" onclick="openActiveAddModal()" class="inline-flex px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
+                    <span class="material-symbols-outlined text-sm">manage_accounts</span>
+                    <span>Tambah Pengguna</span>
+                  </button>
+                </span>
                 @else
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs font-semibold">
                   <span class="material-symbols-outlined text-sm">visibility</span>

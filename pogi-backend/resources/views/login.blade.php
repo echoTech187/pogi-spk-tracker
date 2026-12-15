@@ -10,8 +10,6 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   <!-- Offline-ready local compiled Tailwind CSS (0ms delay, anti-FOUC) -->
-  <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/login-fallback.css') }}">
-  <!-- Tailwind CSS CDN (Progressive Enhancement) -->
   <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/tailwind.bundle.css') }}">
   <!-- Core Styles -->
   <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/style.css') }}">

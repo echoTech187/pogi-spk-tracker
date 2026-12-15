@@ -64,10 +64,12 @@
                 </button>
                 @endrbac
                 @rbac('btn.manage.institution.create')
-                <button type="button" data-rbac="btn.manage.institution.create" onclick="openActiveAddModal()" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
-                  <span class="material-symbols-outlined text-sm">domain_add</span>
-                  <span>Tambah Institusi</span>
-                </button>
+                <span class="hidden sm:contents">
+                  <button type="button" data-rbac="btn.manage.institution.create" onclick="openActiveAddModal()" class="inline-flex px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
+                    <span class="material-symbols-outlined text-sm">domain_add</span>
+                    <span>Tambah Institusi</span>
+                  </button>
+                </span>
                 @endrbac
               </div>
             </div>

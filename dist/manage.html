@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797329540">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797330285">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -868,10 +868,12 @@
                   <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
                   <span>Export</span>
                 </button>
-                                                <button type="button" data-rbac="btn.manage.doctor.create" onclick="openActiveAddModal()" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
-                  <span class="material-symbols-outlined text-sm">person_add</span>
-                  <span>Tambah Dokter</span>
-                </button>
+                                                <span class="hidden sm:contents">
+                  <button type="button" data-rbac="btn.manage.doctor.create" onclick="openActiveAddModal()" class="inline-flex px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
+                    <span class="material-symbols-outlined text-sm">person_add</span>
+                    <span>Tambah Dokter</span>
+                  </button>
+                </span>
                               </div>
             </div>
           </div>
@@ -1004,10 +1006,12 @@
                   <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
                   <span>Export</span>
                 </button>
-                                                <button type="button" data-rbac="btn.manage.institution.create" onclick="openActiveAddModal()" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
-                  <span class="material-symbols-outlined text-sm">domain_add</span>
-                  <span>Tambah Institusi</span>
-                </button>
+                                                <span class="hidden sm:contents">
+                  <button type="button" data-rbac="btn.manage.institution.create" onclick="openActiveAddModal()" class="inline-flex px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
+                    <span class="material-symbols-outlined text-sm">domain_add</span>
+                    <span>Tambah Institusi</span>
+                  </button>
+                </span>
                               </div>
             </div>
           </div>
@@ -1152,10 +1156,12 @@
                   <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
                   <span>Export</span>
                 </button>
-                                                <button type="button" data-rbac="btn.manage.event.create" onclick="openActiveAddModal()" class="hidden sm:inline-flex px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
-                  <span class="material-symbols-outlined text-sm">add_circle</span>
-                  <span>Tambah Event SKP</span>
-                </button>
+                                                <span class="hidden sm:contents">
+                  <button type="button" data-rbac="btn.manage.event.create" onclick="openActiveAddModal()" class="inline-flex px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
+                    <span class="material-symbols-outlined text-sm">add_circle</span>
+                    <span>Tambah Event SKP</span>
+                  </button>
+                </span>
                               </div>
             </div>
           </div>
@@ -1247,10 +1253,12 @@
                   <span class="material-symbols-outlined text-emerald-700 text-base">file_download</span>
                   <span>Export</span>
                 </button>
-                                                <button type="button" data-rbac="btn.manage.category.create" onclick="openActiveAddModal()" class="hidden sm:inline-flex px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
-                  <span class="material-symbols-outlined text-sm">category</span>
-                  <span>Tambah Kategori</span>
-                </button>
+                                                <span class="hidden sm:contents">
+                  <button type="button" data-rbac="btn.manage.category.create" onclick="openActiveAddModal()" class="inline-flex px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
+                    <span class="material-symbols-outlined text-sm">category</span>
+                    <span>Tambah Kategori</span>
+                  </button>
+                </span>
                               </div>
             </div>
           </div>
@@ -1336,10 +1344,12 @@
                                 <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageUserFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
                               </div>
               <div class="flex items-center gap-2 w-full sm:w-auto">
-                                <button type="button" data-rbac="btn.manage.user.create" onclick="openActiveAddModal()" class="hidden sm:inline-flex px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
-                  <span class="material-symbols-outlined text-sm">manage_accounts</span>
-                  <span>Tambah Pengguna</span>
-                </button>
+                                <span class="hidden sm:contents">
+                  <button type="button" data-rbac="btn.manage.user.create" onclick="openActiveAddModal()" class="inline-flex px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
+                    <span class="material-symbols-outlined text-sm">manage_accounts</span>
+                    <span>Tambah Pengguna</span>
+                  </button>
+                </span>
                               </div>
             </div>
           </div>
@@ -1405,7 +1415,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="nDThdtQBnwHFYEqPJkMZlm8o1YvqyK5QJBhRqEsR" autocomplete="off">
+          <input type="hidden" name="_token" value="tZwAdnu8ISlc6ANmH5nRR8hT9mLIkjUKNmIhlijb" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -2588,7 +2598,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "nDThdtQBnwHFYEqPJkMZlm8o1YvqyK5QJBhRqEsR",
+    csrfToken: "tZwAdnu8ISlc6ANmH5nRR8hT9mLIkjUKNmIhlijb",
     skpTargets: {
       total: 160,
       cycleYears: 5,
