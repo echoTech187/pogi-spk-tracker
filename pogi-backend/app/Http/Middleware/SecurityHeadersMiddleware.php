@@ -21,7 +21,7 @@ class SecurityHeadersMiddleware
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()', false);
         $response->headers->set(
             'Content-Security-Policy',
-            "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.tailwindcss.com https://unpkg.com https://code.jquery.com https://vercel.live; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net https://cdn.jsdelivr.net https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net; img-src 'self' data: blob: https:; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://vercel.live; object-src 'self' blob:; connect-src 'self' https:; base-uri 'self'; frame-ancestors 'self'; form-action 'self'",
+            "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://code.jquery.com https://vercel.live; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net https://cdn.jsdelivr.net https://unpkg.com https://vercel.live; font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net https://vercel.live; img-src 'self' data: blob: https:; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://vercel.live; object-src 'self' blob:; connect-src 'self' https: wss://ws-us3.pusher.com; base-uri 'self'; frame-ancestors 'self'; form-action 'self'",
             false
         );
         if ($request->isSecure()) {
