@@ -403,17 +403,18 @@ class DoctorController extends Controller
         $scopedBase = $this->buildScopedDoctorsQuery($request, $branchId);
         $metricRow = (clone $scopedBase)
             ->reorder()
-            ->select([
-                DB::raw('COUNT(*) as total_count'),
-                DB::raw("SUM(CASE WHEN doctors.status = 'COMPLETE' THEN 1 ELSE 0 END) as complete_count"),
-                DB::raw("SUM(CASE WHEN doctors.status = 'INCOMPLETE' THEN 1 ELSE 0 END) as incomplete_count"),
-                DB::raw("SUM(CASE WHEN doctors.sip_expiry_date IS NULL OR doctors.sip_expiry_date <= '" . $sixMonthsFromNowStr . "' THEN 1 ELSE 0 END) as critical_count"),
-                DB::raw("SUM(CASE WHEN EXISTS (
+            ->select([])
+            ->selectRaw("
+                COUNT(*) as total_count,
+                SUM(CASE WHEN doctors.status = 'COMPLETE' THEN 1 ELSE 0 END) as complete_count,
+                SUM(CASE WHEN doctors.status = 'INCOMPLETE' THEN 1 ELSE 0 END) as incomplete_count,
+                SUM(CASE WHEN doctors.sip_expiry_date IS NULL OR doctors.sip_expiry_date <= ? THEN 1 ELSE 0 END) as critical_count,
+                SUM(CASE WHEN EXISTS (
                     SELECT 1 FROM skp_entries pe
                     INNER JOIN doctor_documents pdd ON pdd.skp_entry_id = pe.id AND pdd.deleted_at IS NULL
                     WHERE pe.doctor_id = doctors.id AND pe.status IN ('PENDING', 'SUBMITTED')
-                ) THEN 1 ELSE 0 END) as pending_review_count"),
-            ])
+                ) THEN 1 ELSE 0 END) as pending_review_count
+            ", [$sixMonthsFromNowStr])
             ->first();
 
         $total = (int) ($metricRow->total_count ?? 0);

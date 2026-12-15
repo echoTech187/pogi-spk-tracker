@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 
 const BASE_URL = (process.env.E2E_BASE_URL || 'http://127.0.0.1:8081').replace(/\/+$/, '');
 const EMAIL = process.env.E2E_EMAIL || 'super@example.com';
-const PASSWORD = process.env.E2E_PASSWORD || 'POGI2026!';
+const PASSWORD = process.env.E2E_PASSWORD || 'Super2026!Master';
 
 async function main() {
   const browser = await chromium.launch({ headless: true });

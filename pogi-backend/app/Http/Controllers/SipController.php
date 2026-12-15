@@ -120,12 +120,13 @@ class SipController extends Controller
         // Hitung total dokter & status SIP langsung di SQL agar tidak terpotong batas SSR 500 baris
         $fullDoctorMetrics = (clone $doctorsQuery)
             ->reorder()
-            ->select([
-                DB::raw('COUNT(*) as total_doctors'),
-                DB::raw("SUM(CASE WHEN doctors.sip_expiry_date IS NULL OR doctors.sip_expiry_date < '{$todayStr}' THEN 1 ELSE 0 END) as primary_expired"),
-                DB::raw("SUM(CASE WHEN doctors.sip_expiry_date >= '{$todayStr}' AND doctors.sip_expiry_date <= '{$threshold6MonthsStr}' THEN 1 ELSE 0 END) as primary_akan_habis"),
-                DB::raw("SUM(CASE WHEN doctors.sip_expiry_date > '{$threshold6MonthsStr}' THEN 1 ELSE 0 END) as primary_aktif"),
-            ])
+            ->select([])
+            ->selectRaw("
+                COUNT(*) as total_doctors,
+                SUM(CASE WHEN doctors.sip_expiry_date IS NULL OR doctors.sip_expiry_date < ? THEN 1 ELSE 0 END) as primary_expired,
+                SUM(CASE WHEN doctors.sip_expiry_date >= ? AND doctors.sip_expiry_date <= ? THEN 1 ELSE 0 END) as primary_akan_habis,
+                SUM(CASE WHEN doctors.sip_expiry_date > ? THEN 1 ELSE 0 END) as primary_aktif
+            ", [$todayStr, $todayStr, $threshold6MonthsStr, $threshold6MonthsStr])
             ->first();
 
         $extraSipMetrics = DB::table('doctor_additional_institutions as dai')
@@ -135,11 +136,11 @@ class SipController extends Controller
         if ($userScope === \App\Domain\Services\AccessScopeService::SCOPE_NATIONAL && $branchId) {
             $extraSipMetrics->where('doctors.branch_id', $branchId);
         }
-        $extraMetricRow = $extraSipMetrics->select([
-            DB::raw("SUM(CASE WHEN dai.sip_expiry_date IS NULL OR dai.sip_expiry_date < '{$todayStr}' THEN 1 ELSE 0 END) as extra_expired"),
-            DB::raw("SUM(CASE WHEN dai.sip_expiry_date >= '{$todayStr}' AND dai.sip_expiry_date <= '{$threshold6MonthsStr}' THEN 1 ELSE 0 END) as extra_akan_habis"),
-            DB::raw("SUM(CASE WHEN dai.sip_expiry_date > '{$threshold6MonthsStr}' THEN 1 ELSE 0 END) as extra_aktif"),
-        ])->first();
+        $extraMetricRow = $extraSipMetrics->selectRaw("
+            SUM(CASE WHEN dai.sip_expiry_date IS NULL OR dai.sip_expiry_date < ? THEN 1 ELSE 0 END) as extra_expired,
+            SUM(CASE WHEN dai.sip_expiry_date >= ? AND dai.sip_expiry_date <= ? THEN 1 ELSE 0 END) as extra_akan_habis,
+            SUM(CASE WHEN dai.sip_expiry_date > ? THEN 1 ELSE 0 END) as extra_aktif
+        ", [$todayStr, $todayStr, $threshold6MonthsStr, $threshold6MonthsStr])->first();
 
         $totalScopedDoctors = (int) ($fullDoctorMetrics->total_doctors ?? 0);
         $fullSipExpired = (int) ($fullDoctorMetrics->primary_expired ?? 0) + (int) ($extraMetricRow->extra_expired ?? 0);
