@@ -1083,8 +1083,9 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
     return;
   }
 
-  const safePageFn = /^[A-Za-z_$][A-Za-z0-9_$.]*$/.test(String(onPageChangeFn || '')) ? String(onPageChangeFn) : '';
-  const safeLimitFn = /^[A-Za-z_$][A-Za-z0-9_$.]*$/.test(String(onLimitChangeFn || '')) ? String(onLimitChangeFn) : '';
+  const safeFnPattern = /^[A-Za-z_$][A-Za-z0-9_$.]*(\.bind\(null,\s*'[A-Za-z0-9_-]+'\))?$/;
+  const safePageFn = safeFnPattern.test(String(onPageChangeFn || '').trim()) ? String(onPageChangeFn).trim() : '';
+  const safeLimitFn = safeFnPattern.test(String(onLimitChangeFn || '').trim()) ? String(onLimitChangeFn).trim() : '';
   const invokePage = (pg) => safePageFn ? `${safePageFn}(${Number(pg)})` : '';
 
   let btnsHtml = '';
