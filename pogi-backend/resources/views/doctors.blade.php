@@ -122,9 +122,9 @@
     </div>
 
     <!-- AGENDA KERJA HARIAN (CLEAN & TANPA TERPOTONG) -->
-    <div id="adminWorkAgendaStrip" class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
+    <div id="adminWorkAgendaStrip" class="flex sm:grid sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
       <button type="button" onclick="applyWorkAgendaPreset('pending')" id="agendaCard-pending"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer min-w-[235px] sm:min-w-0 shrink-0">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-amber-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -139,7 +139,7 @@
       </button>
 
       <button type="button" onclick="applyWorkAgendaPreset('urgent')" id="agendaCard-urgent"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer min-w-[235px] sm:min-w-0 shrink-0">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-rose-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
@@ -154,7 +154,7 @@
       </button>
 
       <button type="button" onclick="applyWorkAgendaPreset('sip_critical')" id="agendaCard-sip"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer min-w-[235px] sm:min-w-0 shrink-0">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-sky-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
@@ -168,7 +168,7 @@
         </div>
       </button>
 
-      <div class="neu-card-interactive p-3.5 rounded-2xl flex items-center justify-between gap-3">
+      <div class="neu-card-interactive p-3.5 rounded-2xl flex items-center justify-between gap-3 min-w-[235px] sm:min-w-0 shrink-0">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-[#0f766e] flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
@@ -282,18 +282,18 @@
 
       <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-2.5 border-t border-slate-200/60 text-slate-500">
         <!-- Quick Pipeline Status Filter Pills -->
-        <div class="neu-inset inline-flex items-center gap-1 p-1 rounded-xl text-[11px] w-full sm:w-auto overflow-x-auto no-scrollbar">
-          <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-3 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer shrink-0 whitespace-nowrap">
+        <div class="neu-inset grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl text-[11px] w-full sm:w-auto">
+          <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer truncate">
             Semua ({{ $metrics['total'] ?? 0 }})
           </button>
-          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer truncate">
             Belum Tuntas ({{ $metrics['incomplete'] ?? 0 }})
           </button>
-          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer truncate">
             Tuntas ({{ $metrics['complete'] ?? 0 }})
           </button>
-          <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer">
-            Menunggu Verifikasi ({{ $metrics['pending_review'] ?? 0 }})
+          <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer truncate">
+            Verifikasi ({{ $metrics['pending_review'] ?? 0 }})
           </button>
         </div>
         <button type="button" onclick="resetDoctorFilters()" class="text-[#0f766e] hover:text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">

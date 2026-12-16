@@ -774,6 +774,7 @@
       if (mobileFab) {
         const canCreateForTab = tab !== 'settings' && Boolean(document.querySelector(`[data-rbac="btn.manage.${tab}.create"]`));
         mobileFab.classList.toggle('hidden', !canCreateForTab);
+        mobileFab.classList.toggle('inline-flex', canCreateForTab);
         if (canCreateForTab && titles[tab]) {
           const fabLabel = document.getElementById('manageMobileFabLabel');
           const fabIcon = document.getElementById('manageMobileFabIcon');

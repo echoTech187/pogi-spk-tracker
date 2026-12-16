@@ -1,14 +1,14 @@
     <!-- ========================================== -->
     <!-- PANE 6: SKP REGULATION & PERCENTAGE SETTINGS -->
     <!-- ========================================== -->
-    <div id="pane-settings" class="hidden space-y-4">
-      <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-5">
+    <div id="pane-settings" class="hidden space-y-4 pb-20 sm:pb-0">
+      <div class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-5">
         
         <!-- Header Info -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 sm:pb-4 border-b border-slate-100 gap-2.5 sm:gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-base font-black text-slate-900">Konfigurasi Standar Regulasi &amp; Persentase SKP</h3>
+              <h3 class="hidden sm:block text-base font-black text-slate-900">Konfigurasi Standar Regulasi &amp; Persentase SKP</h3>
               <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer"
                 title="Buka dokumen resmi KMK 2026 (PDF) di tab baru"
                 class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold uppercase tracking-wider transition">
@@ -17,12 +17,12 @@
                 <span class="material-symbols-outlined text-[12px] text-[#16b3ac]">open_in_new</span>
               </a>
             </div>
-            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+            <p class="hidden sm:block text-xs text-slate-500 mt-1 leading-relaxed">
               Komposisi pemenuhan kecukupan SKP khusus <strong class="text-slate-700">Dokter dan Dokter Spesialis</strong> (3 ranah wajib tanpa komposisi bebas) sesuai Tabel 1 <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#16b3ac] hover:underline">Keputusan Menteri Kesehatan RI Nomor HK.01.07/MENKES/1111/2026</a>.
             </p>
           </div>
           @rbac('btn.manage.settings_reset')
-          <button type="button" data-rbac="btn.manage.settings_reset" onclick="resetSkpSettingsToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer shrink-0">
+          <button type="button" data-rbac="btn.manage.settings_reset" onclick="resetSkpSettingsToDefault()" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer shrink-0">
             <span class="material-symbols-outlined text-sm">restart_alt</span>
             <span>Reset Standar Dokter Spesialis</span>
           </button>
@@ -259,7 +259,7 @@
           <!-- Submit Buttons -->
           <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
             @if($canSaveSettings)
-            <button type="submit" id="btnSaveSkpSettings" data-rbac="btn.manage.settings_save" class="px-5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-black transition flex items-center gap-2 shadow-md hover:shadow-lg cursor-pointer">
+            <button type="submit" id="btnSaveSkpSettings" data-rbac="btn.manage.settings_save" class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-black transition flex items-center gap-2 shadow-md hover:shadow-lg cursor-pointer">
               <span class="material-symbols-outlined text-base">save</span>
               <span>Simpan Perubahan Regulasi</span>
             </button>

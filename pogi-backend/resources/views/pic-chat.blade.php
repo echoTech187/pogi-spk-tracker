@@ -36,7 +36,7 @@
   <!-- WhatsApp-style Responsive Split Inbox Layout -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- Contact / Thread List (Mobile: Fullscreen first; Desktop: Left column) -->
-    <div id="picChatListPanel" class="lg:col-span-4 neu-surface p-4 flex flex-col min-h-[480px] max-h-[72vh] lg:max-h-[680px]">
+    <div id="picChatListPanel" class="lg:col-span-4 neu-surface p-4 flex flex-col min-h-[220px] lg:min-h-[480px] max-h-[72vh] lg:max-h-[680px]">
       <div class="flex items-center justify-between pb-3 mb-2.5 border-b border-slate-200/80">
         <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider">Daftar Percakapan</h2>
         <span id="picChatUnreadBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">0 baru</span>

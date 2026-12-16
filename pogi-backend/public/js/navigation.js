@@ -881,7 +881,13 @@ function applyRbacEnforcement() {
   const ddRole = document.getElementById('headerDropdownRole') ||
                  document.querySelector('#topUserDropdown .text-slate-500');
   if (ddRole) {
-    ddRole.innerText = user.roleLabel || user.shortRole || roleKey;
+    const roleLabelMap = {
+      SUPER_ADMIN: 'Super Admin Sistem',
+      ADMIN_POGI: 'Admin Pengurus Pusat',
+      ADMIN_CABANG: 'Admin Pengurus Cabang',
+      DOKTER: 'Dokter Sp.OG',
+    };
+    ddRole.innerText = user.roleLabel || user.shortRole || roleLabelMap[roleKey] || roleKey;
   }
 
   // 4. Update Header Scope button label

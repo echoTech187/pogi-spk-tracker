@@ -39,7 +39,19 @@ function renderPicChatThreadItems(threads) {
   const listEl = document.getElementById('picChatThreadList');
   if (!listEl) return;
   if (!threads || threads.length === 0) {
-    listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Belum ada sesi konsultasi.</div>';
+    listEl.innerHTML = `
+      <div class="py-8 px-4 text-center flex flex-col items-center justify-center gap-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-200/80 text-[#16b3ac] flex items-center justify-center">
+          <span class="material-symbols-outlined text-2xl" aria-hidden="true">forum</span>
+        </div>
+        <div class="text-xs font-bold text-slate-800">Belum ada sesi konsultasi</div>
+        <p class="text-[11px] text-slate-500 max-w-xs">Mulai percakapan baru dengan memilih topik dan keperluan konsultasi.</p>
+        <button type="button" onclick="openGuidedChatModal()" class="mt-1 px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-2xs cursor-pointer transition">
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">add_comment</span>
+          <span>Mulai Konsultasi</span>
+        </button>
+      </div>
+    `;
     return;
   }
 
