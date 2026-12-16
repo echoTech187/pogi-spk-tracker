@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797409025">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797407079">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -796,7 +796,7 @@
 </header>
 
       <!-- Main Body Scrollable View -->
-      <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 space-y-6 page-fade-in focus:outline-none">
+      <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in focus:outline-none">
         
   <!-- Main Body -->
   <div class="space-y-4 sm:space-y-5">
@@ -2436,7 +2436,7 @@
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1797394769"></script>
-  <script src="/js/navigation.js?v=1797409353"></script>
+  <script src="/js/navigation.js?v=1797407749"></script>
     <script src="/js/vendor/jspdf.umd.min.js?v=1795208746"></script>
   <script src="/js/pdf_exporter.js?v=1797235724"></script>
   <script src="/js/kemenkes_consent_pdf.js?v=1796642236"></script>
@@ -2465,7 +2465,7 @@
     let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
     let workspaceMode = "table";
     window.__POGI_DOCTORS_CONFIG__ = {
-      csrfToken: "GOyideWwQuXCLkBHe0rpxbg5zvINKIaTxG3xNP85",
+      csrfToken: "6siUzT74qo9hddb1Jydz8Tg9oAzk3vgLT5sTr2mm",
       sipApplicationsUrl: "\/sip\/applications"    };
     const IS_OPERATIONAL_ADMIN = true;
     const WA_GATEWAY_CONFIGURED = false;
@@ -2480,7 +2480,7 @@
     const CAN_ADVANCE_SIP = true;
   </script>
       <button type="button" id="doctorsMobileFab" data-rbac="btn.doctors.add" onclick="openAddDoctorModal()" aria-label="Tambah Dokter"
-      class="hidden">
+      class="sm:hidden fixed bottom-5 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
       <span class="material-symbols-outlined text-xl" aria-hidden="true">person_add</span>
       <span class="sr-only">Tambah Dokter</span>
     </button>
@@ -2533,110 +2533,5 @@
   </div>
 
   <script src="/js/pages/doctors.min.js?v=1797406967"></script>
-      <!-- B2B Adaptive Two-Thumb Dock (< lg) -->
-<nav id="b2bThumbDock" aria-label="Akses Cepat Dua Jempol" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] print:hidden">
-  <div class="flex items-center justify-around h-16 px-1.5 gap-1">
-    <!-- Left Thumb 1: Beranda -->
-    <a href="/dashboard" class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-bold transition text-[#0f766e]">
-      <span class="material-symbols-outlined text-[22px] fill" aria-hidden="true">home</span>
-      <span class="truncate max-w-full">Beranda</span>
-    </a>
-
-    <!-- Left Thumb 2: Adaptive Filter / Cari -->
-    <button type="button" id="b2bThumbFilterOrSearchBtn" onclick="triggerTwoThumbFilterOrSearch()" class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-bold text-slate-600 hover:text-slate-900 active:scale-95 transition cursor-pointer">
-      <span id="b2bThumbFilterOrSearchIcon" class="material-symbols-outlined text-[22px]" aria-hidden="true">search</span>
-      <span id="b2bThumbFilterOrSearchLabel" class="truncate max-w-full">Cari</span>
-    </button>
-
-    <!-- Center Thumb: Primary Transaction Action -->
-    <button type="button" id="b2bThumbPrimaryBtn" onclick="triggerTwoThumbPrimaryAction()" class="shrink-0 -mt-3.5 px-3.5 h-12 rounded-2xl bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/30 border-2 border-white inline-flex items-center justify-center gap-1.5 text-xs font-extrabold active:scale-95 transition cursor-pointer">
-      <span id="b2bThumbPrimaryIcon" class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
-      <span id="b2bThumbPrimaryLabel" class="whitespace-nowrap">Dokter</span>
-    </button>
-
-    <!-- Right Thumb 1: Page Actions Bottom Sheet -->
-    <button type="button" id="b2bThumbActionsBtn" onclick="triggerTwoThumbActionsSheet()" class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-bold text-slate-600 hover:text-slate-900 active:scale-95 transition cursor-pointer">
-      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bolt</span>
-      <span class="truncate max-w-full">Aksi</span>
-    </button>
-
-    <!-- Right Thumb 2: Sidebar Menu -->
-    <button type="button" onclick="toggleMobileSidebar(true)" class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-bold text-slate-600 hover:text-slate-900 active:scale-95 transition cursor-pointer">
-      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
-      <span class="truncate max-w-full">Menu</span>
-    </button>
-  </div>
-</nav>
-
-<!-- Universal Two-Thumb Quick Actions Bottom Sheet (Fallback & Global Thumb Access) -->
-<div id="pogiUniversalThumbDrawer" role="dialog" aria-modal="true" aria-labelledby="pogiUniversalThumbDrawerTitle" onclick="if(event.target === this) { document.getElementById(&#039;pogiUniversalThumbDrawer&#039;)?.classList.add(&#039;hidden&#039;) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
-    <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
-      <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div id="pogiUniversalThumbDrawerIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
-              <span id="pogiUniversalThumbDrawerIcon" class="material-symbols-outlined text-xl" aria-hidden="true">bolt</span>
-            </div>
-                    <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="pogiUniversalThumbDrawerTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Aksi Cepat Dua Jempol</h2>
-                          </div>
-            <p id="pogiUniversalThumbDrawerSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Akses cepat pencarian, notifikasi, &amp; navigasi dari bawah layar</p>
-          </div>
-        </div>
-        <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="document.getElementById(&#039;pogiUniversalThumbDrawer&#039;)?.classList.add(&#039;hidden&#039;)" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
-          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
-        </button>
-      </div>
-
-                        <div id="pogiUniversalThumbDrawerBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0 ">
-            <div class="space-y-2.5">
-    <button type="button" onclick="event.stopPropagation(); document.getElementById('pogiUniversalThumbDrawer')?.classList.add('hidden'); openGlobalSearchOverlay()" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-left cursor-pointer">
-      <div class="flex items-center gap-3 min-w-0">
-        <span class="w-9 h-9 rounded-xl bg-teal-50 text-[#0f766e] inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg" aria-hidden="true">search</span></span>
-        <div class="min-w-0">
-          <div class="text-xs font-extrabold text-slate-900">Cari Dokter / Faskes / STR</div>
-          <div class="text-[11px] text-slate-500 truncate">Buka pencarian global dari bawah layar</div>
-        </div>
-      </div>
-      <span class="material-symbols-outlined text-slate-400 text-base shrink-0" aria-hidden="true">chevron_right</span>
-    </button>
-
-    <button type="button" onclick="event.stopPropagation(); document.getElementById('pogiUniversalThumbDrawer')?.classList.add('hidden'); toggleTopNotifDropdown()" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-left cursor-pointer">
-      <div class="flex items-center gap-3 min-w-0">
-        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg" aria-hidden="true">notifications</span></span>
-        <div class="min-w-0">
-          <div class="text-xs font-extrabold text-slate-900">Notifikasi Sistem</div>
-          <div class="text-[11px] text-slate-500 truncate">Lihat pembaruan SIP, SKP, dan berkas</div>
-        </div>
-      </div>
-      <span class="material-symbols-outlined text-slate-400 text-base shrink-0" aria-hidden="true">chevron_right</span>
-    </button>
-
-    <a href="/doctors" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-left cursor-pointer">
-      <div class="flex items-center gap-3 min-w-0">
-        <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg" aria-hidden="true">groups</span></span>
-        <div class="min-w-0">
-          <div class="text-xs font-extrabold text-slate-900">Direktori Anggota Dokter</div>
-          <div class="text-[11px] text-slate-500 truncate">Pantau kecukupan 160 SKP &amp; verifikasi</div>
-        </div>
-      </div>
-      <span class="material-symbols-outlined text-slate-400 text-base shrink-0" aria-hidden="true">chevron_right</span>
-    </a>
-
-    <a href="/sip" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-left cursor-pointer">
-      <div class="flex items-center gap-3 min-w-0">
-        <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg" aria-hidden="true">badge</span></span>
-        <div class="min-w-0">
-          <div class="text-xs font-extrabold text-slate-900">Pengurusan &amp; Rekomendasi SIP</div>
-          <div class="text-[11px] text-slate-500 truncate">Proses pengajuan dan verifikasi berkas SIP</div>
-        </div>
-      </div>
-      <span class="material-symbols-outlined text-slate-400 text-base shrink-0" aria-hidden="true">chevron_right</span>
-    </a>
-  </div>
-          </div>
-                          </div>
-  </div>
-</body>
+      </body>
 </html>

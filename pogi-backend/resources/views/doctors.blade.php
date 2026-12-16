@@ -1176,7 +1176,7 @@
   </script>
   @if($canAddDoctor)
     <button type="button" id="doctorsMobileFab" data-rbac="btn.doctors.add" onclick="openAddDoctorModal()" aria-label="Tambah Dokter"
-      class="hidden">
+      class="sm:hidden fixed bottom-5 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
       <span class="material-symbols-outlined text-xl" aria-hidden="true">person_add</span>
       <span class="sr-only">Tambah Dokter</span>
     </button>

@@ -431,7 +431,7 @@
       @include('layouts.header')
 
       <!-- Main Body Scrollable View -->
-      <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 space-y-6 page-fade-in focus:outline-none">
+      <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in focus:outline-none">
         @yield('content')
       </main>
     </div>
