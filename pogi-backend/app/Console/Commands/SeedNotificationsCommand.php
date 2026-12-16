@@ -64,7 +64,7 @@ class SeedNotificationsCommand extends Command
                     'DOCUMENT',
                     'Verifikasi Bukti SKP (' . ($entry->domain ?: 'SKP') . ')',
                     "{$entry->full_name} mengunggah bukti: " . mb_strimwidth((string) ($entry->title ?: 'Kegiatan SKP'), 0, 90, '...'),
-                    '/doctor-detail?id=' . urlencode((string) $entry->doctor_id),
+                    '/skp-entries/' . urlencode((string) $entry->id),
                     'seed_doc:' . $entry->id
                 );
                 $created++;

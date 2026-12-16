@@ -380,7 +380,7 @@ class DoctorDocumentService
                     'DOCUMENT',
                     'Dokumen Bukti SKP Baru',
                     ($doctor->full_name ?: 'Dokter') . ' mengunggah dokumen bukti SKP dan menunggu verifikasi admin.',
-                    '/doctor-detail?id=' . urlencode((string) $doctor->id),
+                    '/skp-entries/' . urlencode((string) $entryId),
                     "doc_upload:{$entryId}"
                 );
             } catch (\Throwable $e) {

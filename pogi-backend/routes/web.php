@@ -227,6 +227,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/institutions/{id}', [\App\Http\Controllers\DirectoryDetailController::class, 'showInstitution'])
         ->name('institutions.show')
         ->middleware('perm:menu.doctors|menu.manage');
+    Route::get('/skp-entries/{id}', [\App\Http\Controllers\DirectoryDetailController::class, 'showSkpEntry'])
+        ->name('skp-entries.show')
+        ->middleware('perm:menu.doctor_detail|menu.doctors');
 
     Route::get('/events', [EventController::class, 'index'])
         ->name('events')

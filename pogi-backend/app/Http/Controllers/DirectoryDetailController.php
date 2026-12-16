@@ -198,4 +198,51 @@ class DirectoryDetailController extends Controller
             ],
         ]);
     }
+
+    public function showSkpEntry(Request $request, string $id): View
+    {
+        $user = Auth::user();
+        $entry = DB::table('skp_entries as e')
+            ->join('doctors as d', 'e.doctor_id', '=', 'd.id')
+            ->leftJoin('pogi_branches as b', 'd.branch_id', '=', 'b.id')
+            ->leftJoin('institutions as i', 'd.primary_institution_id', '=', 'i.id')
+            ->leftJoin('event_categories as c', 'e.category_id', '=', 'c.id')
+            ->whereNull('d.deleted_at')
+            ->where('e.id', $id)
+            ->select(
+                'e.*',
+                'd.full_name as doctor_name',
+                'd.str_number',
+                'd.branch_id as doc_branch_id',
+                'd.assigned_pic_id as doc_pic_id',
+                'b.branch_name',
+                'i.name as institution_name',
+                'c.name as category_name'
+            )
+            ->first();
+
+        if (!$entry) {
+            abort(404, 'Data bukti SKP tidak ditemukan.');
+        }
+
+        $doctorRef = (object) [
+            'id' => $entry->doctor_id,
+            'branch_id' => $entry->doc_branch_id,
+            'assigned_pic_id' => $entry->doc_pic_id,
+        ];
+        if (!app(AccessScopeService::class)->canAccessDoctor($user, $doctorRef)) {
+            abort(403, 'Akses ditolak: Berkas SKP berada di luar cakupan peran Anda.');
+        }
+
+        $documents = DB::table('doctor_documents')
+            ->where('skp_entry_id', $id)
+            ->whereNull('deleted_at')
+            ->orderByDesc('created_at')
+            ->get();
+
+        return view('skp-entries.show', [
+            'entry' => $entry,
+            'documents' => $documents,
+        ]);
+    }
 }

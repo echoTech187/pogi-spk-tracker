@@ -1,6 +1,6 @@
 # Portofolio Detail Dokter (`/doctor-detail`)
 
-Owns: `pogi-backend/resources/views/doctor-detail.blade.php`
+Owns: `pogi-backend/resources/views/doctor-detail.blade.php`, `pogi-backend/resources/views/skp-entries/show.blade.php`
 Preconditions: signed in as authorized B2B role or owning doctor
 
 ## Reach
