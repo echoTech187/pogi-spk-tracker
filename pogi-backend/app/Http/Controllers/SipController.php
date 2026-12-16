@@ -529,7 +529,7 @@ class SipController extends Controller
                 'SIP',
                 "Pengajuan SIP ({$code})",
                 "Permohonan SIP {$code} ({$validated['application_type']}) untuk {$doctor->full_name} telah dicatat.",
-                '/sip',
+                '/sip?application=' . urlencode($appId),
                 "sip_app:{$appId}"
             );
         } catch (\Throwable $e) {

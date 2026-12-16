@@ -565,4 +565,9 @@ function exportSipPdf() {
 document.addEventListener('DOMContentLoaded', () => {
   renderSipTable();
   renderPriorityTable();
+  const params = new URLSearchParams(window.location.search);
+  const appId = params.get('application');
+  if (appId && typeof openAdvanceSipModal === 'function') {
+    setTimeout(() => openAdvanceSipModal(appId), 80);
+  }
 });

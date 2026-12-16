@@ -400,7 +400,7 @@ class PicChatController extends Controller
                 'CHAT',
                 "Konsultasi Baru ({$ticketCode})",
                 ($doctor->full_name ?: $user->full_name) . " mengirim pertanyaan: {$topicLabel} — {$serviceLabel}.",
-                '/chat',
+                '/chat?thread=' . urlencode($threadId),
                 "pic_chat:{$threadId}"
             );
         } catch (\Throwable $e) {
@@ -541,7 +541,7 @@ class PicChatController extends Controller
                     'CHAT',
                     "Balasan Konsultasi ({$thread->ticket_code})",
                     ($user->full_name ?: 'Dokter') . ': ' . mb_strimwidth(trim($validated['body']), 0, 120, '...'),
-                    '/chat',
+                    '/chat?thread=' . urlencode($id),
                     "pic_chat_msg:{$msgId}"
                 );
             } catch (\Throwable $e) {
