@@ -95,7 +95,7 @@
             class="neu-card-interactive p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Avg Progress</span>
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate"><span class="sm:hidden">Avg Progress</span><span class="hidden sm:inline">Average Progress (5 Thn)</span></span>
                 <span class="hidden sm:inline material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Rata-rata capaian SKP dokter terhadap target 160 SKP">info</span>
               </div>
               <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl text-[#16b3ac] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -420,7 +420,7 @@
                   </div>
                   <p class="text-[11px] text-slate-500 mt-0.5">Klik cabang untuk melihat sebaran faskes.</p>
                 </div>
-                <div id="topProvincesList" class="space-y-1.5 text-xs font-medium max-h-72 overflow-y-auto pr-0.5">
+                <div id="topProvincesList" class="space-y-1.5 text-xs font-medium lg:max-h-72 lg:overflow-y-auto pr-0.5">
                 @forelse($allRankedProvinces as $item)
                   @php
                     $rate = $item['completionRate'] ?? 0;
@@ -434,7 +434,7 @@
                       $badgeColor = 'bg-amber-50 text-amber-800 border-amber-200';
                     }
                   @endphp
-                  <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                  <div role="button" tabindex="0" class="flex items-center justify-between gap-2 py-2 lg:py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
                        data-province-name="{{ $item['name'] }}"
                        onmouseenter="highlightMapProvince(this.dataset.provinceName)"
                        onmouseleave="resetMapProvince(this.dataset.provinceName)"
