@@ -494,17 +494,17 @@
           </button>
           <button type="button" onclick="switchDetailTab('repository')" id="tab-btn-repository"
             class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
-            <span class="relative inline-flex items-center gap-1 sm:contents">
-              <span class="material-symbols-outlined text-base sm:text-sm shrink-0">cloud_done</span>
-              <span id="tabBadgeDocCount" class="sm:order-last px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-[#16b3ac] font-black shrink-0">5</span>
+            <span class="relative inline-flex items-center justify-center sm:contents">
+              <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">cloud_done</span>
+              <span id="tabBadgeDocCount" class="absolute -top-1.5 -right-2.5 sm:static sm:order-last min-w-[16px] h-4 px-1 inline-flex items-center justify-center rounded-full text-[9px] sm:text-[10px] bg-emerald-100 text-[#0f766e] ring-2 ring-white sm:ring-0 font-black shrink-0">5</span>
             </span>
             <span class="whitespace-nowrap"><span class="sm:hidden">Berkas</span><span class="hidden sm:inline">2. Repositori Cloud</span></span>
           </button>
           <button type="button" onclick="switchDetailTab('detector')" id="tab-btn-detector"
             class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
-            <span class="relative inline-flex items-center gap-1 sm:contents">
-              <span class="material-symbols-outlined text-base sm:text-sm shrink-0">rule_folder</span>
-              <span id="tabBadgeMissingCount" class="sm:order-last px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-black shrink-0">0</span>
+            <span class="relative inline-flex items-center justify-center sm:contents">
+              <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">rule_folder</span>
+              <span id="tabBadgeMissingCount" class="absolute -top-1.5 -right-2.5 sm:static sm:order-last min-w-[16px] h-4 px-1 inline-flex items-center justify-center rounded-full text-[9px] sm:text-[10px] bg-amber-100 text-amber-800 ring-2 ring-white sm:ring-0 font-black shrink-0">0</span>
             </span>
             <span class="whitespace-nowrap"><span class="sm:hidden">Missing</span><span class="hidden sm:inline">3. Missing Detector</span></span>
           </button>

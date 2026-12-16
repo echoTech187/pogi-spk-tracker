@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797414710">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797414922">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -1175,17 +1175,17 @@
           </button>
           <button type="button" onclick="switchDetailTab('repository')" id="tab-btn-repository"
             class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
-            <span class="relative inline-flex items-center gap-1 sm:contents">
-              <span class="material-symbols-outlined text-base sm:text-sm shrink-0">cloud_done</span>
-              <span id="tabBadgeDocCount" class="sm:order-last px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-[#16b3ac] font-black shrink-0">5</span>
+            <span class="relative inline-flex items-center justify-center sm:contents">
+              <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">cloud_done</span>
+              <span id="tabBadgeDocCount" class="absolute -top-1.5 -right-2.5 sm:static sm:order-last min-w-[16px] h-4 px-1 inline-flex items-center justify-center rounded-full text-[9px] sm:text-[10px] bg-emerald-100 text-[#0f766e] ring-2 ring-white sm:ring-0 font-black shrink-0">5</span>
             </span>
             <span class="whitespace-nowrap"><span class="sm:hidden">Berkas</span><span class="hidden sm:inline">2. Repositori Cloud</span></span>
           </button>
           <button type="button" onclick="switchDetailTab('detector')" id="tab-btn-detector"
             class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
-            <span class="relative inline-flex items-center gap-1 sm:contents">
-              <span class="material-symbols-outlined text-base sm:text-sm shrink-0">rule_folder</span>
-              <span id="tabBadgeMissingCount" class="sm:order-last px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-black shrink-0">0</span>
+            <span class="relative inline-flex items-center justify-center sm:contents">
+              <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">rule_folder</span>
+              <span id="tabBadgeMissingCount" class="absolute -top-1.5 -right-2.5 sm:static sm:order-last min-w-[16px] h-4 px-1 inline-flex items-center justify-center rounded-full text-[9px] sm:text-[10px] bg-amber-100 text-amber-800 ring-2 ring-white sm:ring-0 font-black shrink-0">0</span>
             </span>
             <span class="whitespace-nowrap"><span class="sm:hidden">Missing</span><span class="hidden sm:inline">3. Missing Detector</span></span>
           </button>
@@ -1682,7 +1682,7 @@
     const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"hasShortfall":true,"missingCount":3,"summary":"Terdeteksi 2 kategori berkas wajib belum memiliki dokumen bukti untuk target Tahun ke-1 (32 SKP).","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan untuk target Tahun ke-1 minimal 19.2 SKP (dari total 96 SKP \/ 5 tahun)."},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","isHardMissing":true,"status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan untuk target Tahun ke-1 minimal 0.6 SKP (5 tahun: 3.2 SKP)."},{"code":"DOC-SKP-02","name":"Tambahan Sertifikat Pembelajaran Ilmiah (Kurang 4.9 SKP)","domain":"Pembelajaran","isHardMissing":false,"shortfall":4.9,"status":"Kurang SKP (1.5\/6.4)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru 1.5 dari target Tahun ke-1 minimal 6.4 SKP (5 tahun: 32\u201364 SKP)."}]};
     const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
     window.__POGI_DETAIL_CONFIG__ = {
-      csrfToken: "CjP2J0o489WQy7d6itBta5jHAD09zAUzaplePZiq",
+      csrfToken: "iU7u8v2z4btQFojAcvbSHepgAg3QM44xqOiz6aeL",
       currentDoctorCycleYear: 1,
       canUploadEventDoc: true,
       canEditDocStatus: true,
