@@ -878,9 +878,9 @@
       if (missingCountBadge) {
         missingCountBadge.innerText = detector.missingCount;
         if (detector.missingCount > 0) {
-          missingCountBadge.className = 'ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-black';
+          missingCountBadge.className = 'absolute -top-1.5 -right-2.5 sm:static sm:order-last min-w-[16px] h-4 px-1 inline-flex items-center justify-center rounded-full text-[9px] sm:text-[10px] bg-amber-100 text-amber-800 ring-2 ring-white sm:ring-0 font-black shrink-0';
         } else {
-          missingCountBadge.className = 'ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-[#16b3ac] font-black';
+          missingCountBadge.className = 'absolute -top-1.5 -right-2.5 sm:static sm:order-last min-w-[16px] h-4 px-1 inline-flex items-center justify-center rounded-full text-[9px] sm:text-[10px] bg-emerald-100 text-[#0f766e] ring-2 ring-white sm:ring-0 font-black shrink-0';
         }
       }
 
