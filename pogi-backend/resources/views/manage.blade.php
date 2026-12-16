@@ -115,7 +115,7 @@
 @section('modals')
   @if($canMutateMaster)
     <button type="button" id="manageMobileFab" onclick="openActiveAddModal()" aria-label="Tambah Data"
-      class="sm:hidden fixed bottom-5 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
+      class="hidden">
       <span class="material-symbols-outlined text-xl" id="manageMobileFabIcon" aria-hidden="true">person_add</span>
       <span id="manageMobileFabLabel" class="sr-only">Tambah Dokter</span>
     </button>

@@ -2414,4 +2414,207 @@ window.pogiCloseFullscreenDocPreview = function pogiCloseFullscreenDocPreview(mo
   } catch (_) {}
 })();
 
+(function initTwoThumbDock() {
+  let activePrimaryAction = null;
+  let activeFilterHandler = null;
+
+  function resolveFilterHandler() {
+    const path = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+    if (path === '/rbac' && typeof window.openRbacMobileFilterDrawer === 'function') {
+      return () => window.openRbacMobileFilterDrawer();
+    }
+    const drawer = document.querySelector('[data-mobile-filter-drawer]');
+    if (drawer && drawer.id && typeof window.openMobileFilterDrawer === 'function') {
+      return () => window.openMobileFilterDrawer(drawer.id);
+    }
+    const toggleBtn = document.querySelector('[data-mobile-filter-toggle]');
+    if (toggleBtn) {
+      return () => toggleBtn.click();
+    }
+    return null;
+  }
+
+  function canAccessRbac(key) {
+    if (!key) return true;
+    const perms = window.AUTH_PERMISSIONS || {};
+    if (!Object.prototype.hasOwnProperty.call(perms, key)) return true;
+    const val = perms[key];
+    return typeof val === 'boolean' ? val : Boolean(val && val.allowed);
+  }
+
+  function resolvePrimaryAction() {
+    const path = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+    const routes = [
+      {
+        match: (p) => p === '/doctors',
+        icon: 'person_add',
+        label: 'Dokter',
+        rbac: 'btn.doctors.add',
+        run: () => typeof window.openAddDoctorModal === 'function' && window.openAddDoctorModal(),
+      },
+      {
+        match: (p) => p === '/sip',
+        icon: 'add_circle',
+        label: 'Ajukan SIP',
+        rbac: 'btn.sip.create',
+        run: () => typeof window.openCreateSipModal === 'function' && window.openCreateSipModal(),
+      },
+      {
+        match: (p) => p === '/manage',
+        icon: 'add',
+        label: 'Tambah',
+        rbac: null,
+        run: () => typeof window.openActiveAddModal === 'function' && window.openActiveAddModal(),
+      },
+      {
+        match: (p) => p === '/rbac',
+        icon: 'add_moderator',
+        label: 'Role',
+        rbac: null,
+        run: () => typeof window.openRbacRoleModal === 'function' && window.openRbacRoleModal(),
+      },
+      {
+        match: (p) => p.startsWith('/doctor-detail'),
+        icon: 'verified',
+        label: 'Verifikasi',
+        rbac: null,
+        run: () => {
+          const btn = document.querySelector('#doctorActionButtonsContainer button');
+          if (btn) btn.click();
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+      },
+      {
+        match: (p) => p === '/admin-performance',
+        icon: 'balance',
+        label: 'Rebalance',
+        rbac: 'btn.performance.rebalance',
+        run: () => typeof window.openWorkloadRebalanceModal === 'function' && window.openWorkloadRebalanceModal(),
+      },
+      {
+        match: (p) => p === '/reports',
+        icon: 'picture_as_pdf',
+        label: 'Unduh PDF',
+        rbac: null,
+        run: () => typeof window.downloadCurrentMonthSkpReport === 'function' && window.downloadCurrentMonthSkpReport(),
+      },
+      {
+        match: (p) => p === '/activity',
+        icon: 'refresh',
+        label: 'Refresh',
+        rbac: null,
+        run: () => typeof window.triggerRefreshActivityLog === 'function' && window.triggerRefreshActivityLog(),
+      },
+      {
+        match: (p) => p === '/events',
+        icon: 'event_note',
+        label: 'Kategori',
+        rbac: null,
+        run: () => {
+          const el = document.getElementById('filter-all');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        },
+      },
+    ];
+
+    const matched = routes.find((r) => r.match(path));
+    if (matched && canAccessRbac(matched.rbac)) {
+      return matched;
+    }
+    if (path === '/doctors') {
+      return {
+        icon: 'search',
+        label: 'Cari',
+        run: () => typeof window.openGlobalSearchOverlay === 'function' && setTimeout(() => window.openGlobalSearchOverlay(), 0),
+      };
+    }
+    return {
+      icon: 'groups',
+      label: 'Dokter',
+      run: () => { window.location.href = '/doctors'; },
+    };
+  }
+
+  function syncDock() {
+    const dock = document.getElementById('b2bThumbDock');
+    if (!dock) return;
+
+    activeFilterHandler = resolveFilterHandler();
+    const fIcon = document.getElementById('b2bThumbFilterOrSearchIcon');
+    const fLabel = document.getElementById('b2bThumbFilterOrSearchLabel');
+    if (fIcon && fLabel) {
+      if (activeFilterHandler) {
+        fIcon.textContent = 'tune';
+        fLabel.textContent = 'Filter';
+      } else {
+        fIcon.textContent = 'search';
+        fLabel.textContent = 'Cari';
+      }
+    }
+
+    activePrimaryAction = resolvePrimaryAction();
+    const pIcon = document.getElementById('b2bThumbPrimaryIcon');
+    const pLabel = document.getElementById('b2bThumbPrimaryLabel');
+    if (pIcon && pLabel && activePrimaryAction) {
+      pIcon.textContent = activePrimaryAction.icon;
+      pLabel.textContent = activePrimaryAction.label;
+    }
+  }
+
+  window.triggerTwoThumbFilterOrSearch = function () {
+    const handler = activeFilterHandler || resolveFilterHandler();
+    if (handler) {
+      handler();
+      return;
+    }
+    if (typeof window.openGlobalSearchOverlay === 'function') {
+      setTimeout(() => window.openGlobalSearchOverlay(), 0);
+    }
+  };
+
+  window.triggerTwoThumbPrimaryAction = function () {
+    if (!activePrimaryAction) activePrimaryAction = resolvePrimaryAction();
+    if (activePrimaryAction && typeof activePrimaryAction.run === 'function') {
+      activePrimaryAction.run();
+    }
+  };
+
+  window.triggerTwoThumbActionsSheet = function () {
+    const path = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+    if (path === '/manage' && typeof window.openManageMobileActionsDrawer === 'function') {
+      window.openManageMobileActionsDrawer();
+      return;
+    }
+    if (path === '/rbac' && typeof window.openRbacMobileActionsDrawer === 'function') {
+      window.openRbacMobileActionsDrawer();
+      return;
+    }
+    const drawerIds = [
+      'doctorsMobileActionsDrawer',
+      'sipMobileActionsDrawer',
+      'manageMobileActionsDrawer',
+      'rbacMobileActionsDrawer',
+      'activityMobileActionsDrawer',
+      'adminPerfMobileActionsDrawer',
+      'reportsMobileActionsDrawer',
+    ];
+    for (const id of drawerIds) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        return;
+      }
+    }
+    const fallback = document.getElementById('pogiUniversalThumbDrawer');
+    if (fallback) fallback.classList.remove('hidden');
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncDock);
+  } else {
+    syncDock();
+  }
+})();
+
+
 

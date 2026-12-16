@@ -419,7 +419,7 @@
 
 @if($canCreateSip ?? false)
   <button type="button" id="sipMobileFab" data-rbac="btn.sip.create" onclick="openCreateSipModal()" aria-label="Ajukan Pengurusan SIP"
-    class="sm:hidden fixed bottom-5 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
+    class="hidden">
     <span class="material-symbols-outlined text-xl" aria-hidden="true">add_circle</span>
     <span class="sr-only">Ajukan Pengurusan SIP</span>
   </button>
