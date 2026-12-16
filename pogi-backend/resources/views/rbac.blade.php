@@ -37,7 +37,7 @@
   </div>
 
   <!-- Mobile Role Chips Strip (< md) -->
-  <div id="rbacMobileRoleChips" class="md:hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+  <div id="rbacMobileRoleChips" class="md:hidden flex flex-wrap items-center gap-1.5">
     <!-- Rendered via JS from LIVE_RBAC_DATA -->
   </div>
 

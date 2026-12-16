@@ -48,7 +48,7 @@
           </button>
         </div>
         <!-- Dropdown Live Search Results -->
-        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:left-0 sm:right-0 top-16 sm:top-full sm:mt-2 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-[70vh] sm:max-h-96 overflow-y-auto">
+        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:left-0 sm:right-0 top-16 sm:top-full sm:mt-2 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-[70vh] sm:max-h-96 overflow-y-auto no-scrollbar">
         </div>
       </div>
     @endif

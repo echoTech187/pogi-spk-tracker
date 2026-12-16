@@ -122,9 +122,9 @@
     </div>
 
     <!-- AGENDA KERJA HARIAN (CLEAN & TANPA TERPOTONG) -->
-    <div id="adminWorkAgendaStrip" class="flex sm:grid sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+    <div id="adminWorkAgendaStrip" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
       <button type="button" onclick="applyWorkAgendaPreset('pending')" id="agendaCard-pending"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer min-w-[235px] sm:min-w-0 shrink-0">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-amber-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -139,7 +139,7 @@
       </button>
 
       <button type="button" onclick="applyWorkAgendaPreset('urgent')" id="agendaCard-urgent"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer min-w-[235px] sm:min-w-0 shrink-0">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-rose-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
@@ -154,7 +154,7 @@
       </button>
 
       <button type="button" onclick="applyWorkAgendaPreset('sip_critical')" id="agendaCard-sip"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer min-w-[235px] sm:min-w-0 shrink-0">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-sky-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
@@ -168,7 +168,7 @@
         </div>
       </button>
 
-      <div class="neu-card-interactive p-3.5 rounded-2xl flex items-center justify-between gap-3 min-w-[235px] sm:min-w-0 shrink-0">
+      <div class="neu-card-interactive p-3.5 rounded-2xl flex items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-[#0f766e] flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
@@ -330,7 +330,7 @@
         </div>
 
         <!-- Scrollable Worklist (Lazy-Loaded on Scroll) -->
-        <div id="workspaceDoctorList" class="p-3 space-y-2.5 overflow-y-auto">
+        <div id="workspaceDoctorList" class="p-3 space-y-2.5 lg:overflow-y-auto">
           <!-- Rendered by JS -->
         </div>
 

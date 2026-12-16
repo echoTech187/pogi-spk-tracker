@@ -36,7 +36,7 @@
   <!-- WhatsApp-style Responsive Split Inbox Layout -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- Contact / Thread List (Mobile: Fullscreen first; Desktop: Left column) -->
-    <div id="picChatListPanel" class="lg:col-span-4 neu-surface p-4 flex flex-col min-h-[220px] lg:min-h-[480px] max-h-[72vh] lg:max-h-[680px]">
+    <div id="picChatListPanel" class="lg:col-span-4 neu-surface p-4 flex flex-col lg:min-h-[480px] lg:max-h-[680px]">
       <div class="flex items-center justify-between pb-3 mb-2.5 border-b border-slate-200/80">
         <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider">Daftar Percakapan</h2>
         <span id="picChatUnreadBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">0 baru</span>
@@ -45,7 +45,7 @@
         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none" aria-hidden="true">search</span>
         <input id="picChatSearchInput" type="text" oninput="filterPicChatThreads()" placeholder="Cari dokter, tiket, atau topik..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
       </div>
-      <div id="picChatThreadList" class="space-y-2 overflow-y-auto flex-1 pr-1">
+      <div id="picChatThreadList" class="space-y-2 lg:overflow-y-auto flex-1 pr-1">
         <div class="p-6 text-center text-xs text-slate-400">Memuat daftar konsultasi...</div>
       </div>
     </div>

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797400163">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797400695">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -677,7 +677,7 @@
           </button>
         </div>
         <!-- Dropdown Live Search Results -->
-        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:left-0 sm:right-0 top-16 sm:top-full sm:mt-2 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-[70vh] sm:max-h-96 overflow-y-auto">
+        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:left-0 sm:right-0 top-16 sm:top-full sm:mt-2 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-[70vh] sm:max-h-96 overflow-y-auto no-scrollbar">
         </div>
       </div>
     
@@ -813,9 +813,9 @@
     </div>
 
     <!-- AGENDA KERJA HARIAN (CLEAN & TANPA TERPOTONG) -->
-    <div id="adminWorkAgendaStrip" class="flex sm:grid sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+    <div id="adminWorkAgendaStrip" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
       <button type="button" onclick="applyWorkAgendaPreset('pending')" id="agendaCard-pending"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer min-w-[235px] sm:min-w-0 shrink-0">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-amber-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -830,7 +830,7 @@
       </button>
 
       <button type="button" onclick="applyWorkAgendaPreset('urgent')" id="agendaCard-urgent"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer min-w-[235px] sm:min-w-0 shrink-0">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-rose-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
@@ -845,7 +845,7 @@
       </button>
 
       <button type="button" onclick="applyWorkAgendaPreset('sip_critical')" id="agendaCard-sip"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer min-w-[235px] sm:min-w-0 shrink-0">
+        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-sky-700 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
@@ -859,7 +859,7 @@
         </div>
       </button>
 
-      <div class="neu-card-interactive p-3.5 rounded-2xl flex items-center justify-between gap-3 min-w-[235px] sm:min-w-0 shrink-0">
+      <div class="neu-card-interactive p-3.5 rounded-2xl flex items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-[#0f766e] flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
@@ -1130,7 +1130,7 @@
         </div>
 
         <!-- Scrollable Worklist (Lazy-Loaded on Scroll) -->
-        <div id="workspaceDoctorList" class="p-3 space-y-2.5 overflow-y-auto">
+        <div id="workspaceDoctorList" class="p-3 space-y-2.5 lg:overflow-y-auto">
           <!-- Rendered by JS -->
         </div>
 
@@ -2403,7 +2403,7 @@
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1797394769"></script>
-  <script src="/js/navigation.js?v=1797400112"></script>
+  <script src="/js/navigation.js?v=1797400214"></script>
     <script src="/js/vendor/jspdf.umd.min.js?v=1795208746"></script>
   <script src="/js/pdf_exporter.js?v=1797235724"></script>
   <script src="/js/kemenkes_consent_pdf.js?v=1796642236"></script>
@@ -2432,7 +2432,7 @@
     let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
     let workspaceMode = "table";
     window.__POGI_DOCTORS_CONFIG__ = {
-      csrfToken: "vFGPwfHTtZv44eZ55slj54USLHrhJrNOzjYuI3UJ",
+      csrfToken: "h2FxzX2y6WPkC3eBNieIj9kc0WHaStFudPBoIyDH",
       sipApplicationsUrl: "\/sip\/applications"    };
     const IS_OPERATIONAL_ADMIN = true;
     const WA_GATEWAY_CONFIGURED = false;
