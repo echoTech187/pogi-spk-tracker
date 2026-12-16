@@ -95,7 +95,7 @@
             class="neu-card-interactive p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate"><span class="sm:hidden">Avg Progress</span><span class="hidden sm:inline">Average Progress (5 Thn)</span></span>
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Avg Progress</span>
                 <span class="hidden sm:inline material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Rata-rata capaian SKP dokter terhadap target 160 SKP">info</span>
               </div>
               <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl text-[#16b3ac] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
