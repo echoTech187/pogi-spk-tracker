@@ -512,48 +512,35 @@
       </div>
 
       <!-- SHARED FILTER CONTROLS FOR LOGBOOK & REPOSITORI -->
-      <div id="sharedDetailFilterBar" class="space-y-3">
+      <div id="sharedDetailFilterBar" class="space-y-2.5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-          <div>
-            <div id="sharedTabSubtitle" class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
-          </div>
-          <!-- Minimalist Year Filter Chips (No outer box) -->
-          <div class="grid grid-cols-3 sm:inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold w-full sm:w-auto">
-            <button type="button" onclick="filterActivitiesByYear(null)" id="btnFilterYear-all"
-              class="px-2.5 py-1.5 rounded-xl bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 transition cursor-pointer font-bold whitespace-nowrap text-center">
-              Semua ({{ count($skpEntries ?? []) }})
-            </button>
-            @for($yrNum = 1; $yrNum <= 5; $yrNum++)
-              @php
-                $yrCount = collect($skpEntries ?? [])->where('cycle_year', $yrNum)->count();
-                $isCurYr = ($yrNum === (int) ($ms['current_year'] ?? 1));
-              @endphp
-              <button type="button" onclick="filterActivitiesByYear({{ $yrNum }})" id="btnFilterYear-{{ $yrNum }}"
-                class="px-2.5 py-1.5 rounded-xl transition cursor-pointer font-bold whitespace-nowrap text-center {{ $isCurYr ? 'bg-[#16b3ac] text-white shadow-2xs' : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900' }}">
-                Thn {{ $yrNum }}@if($yrCount > 0) <span class="text-[10px] opacity-85 font-normal">({{ $yrCount }})</span>@endif
-              </button>
-            @endfor
-          </div>
-        </div>
+          <div id="sharedTabSubtitle" class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
 
-        <!-- Minimalist Filter Strip -->
-        <div id="activityFilterBanner" class="flex items-center justify-between gap-2 bg-teal-50/50 border-l-2 border-[#16b3ac] text-teal-950 px-3 py-1.5 rounded-r-xl text-xs">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="material-symbols-outlined text-sm text-[#16b3ac] shrink-0">filter_alt</span>
-            <span class="hidden sm:inline text-slate-600 font-medium text-[11px] shrink-0">Filter Aktif:</span>
-            <span id="activityFilterBadgeYear" class="px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px] whitespace-nowrap">Tahun ke-{{ $ms['current_year'] ?? 1 }}</span>
-            <span id="activityFilterBadgeDomain" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[10px] whitespace-nowrap"></span>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)" class="hidden px-2 py-1 rounded-lg bg-white/80 hover:bg-white border border-slate-200/80 text-[11px] font-bold text-slate-700 cursor-pointer whitespace-nowrap">
-              <span class="inline-flex items-center gap-0.5">
-                <span class="material-symbols-outlined text-[13px]">close</span>
-                <span>Ranah</span>
+          <!-- Single-row compact Year Dropdown + Active Domain Chip -->
+          <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+            <div class="relative flex-1 sm:flex-initial sm:min-w-[180px]">
+              <span class="material-symbols-outlined text-sm text-[#16b3ac] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">calendar_today</span>
+              <select id="detailYearFilterSelect" aria-label="Filter tahun siklus SKP"
+                onchange="filterActivitiesByYear(this.value === '' ? null : Number(this.value))"
+                class="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-[#16b3ac] cursor-pointer">
+                <option value="">Semua Tahun ({{ count($skpEntries ?? []) }})</option>
+                @for($yrNum = 1; $yrNum <= 5; $yrNum++)
+                  @php
+                    $yrCount = collect($skpEntries ?? [])->where('cycle_year', $yrNum)->count();
+                    $isCurYr = ($yrNum === (int) ($ms['current_year'] ?? 1));
+                  @endphp
+                  <option value="{{ $yrNum }}" {{ $isCurYr ? 'selected' : '' }}>
+                    Tahun ke-{{ $yrNum }}{{ $yrCount > 0 ? ' (' . $yrCount . ')' : '' }}
+                  </option>
+                @endfor
+              </select>
+            </div>
+            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)"
+              class="hidden px-2.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-[#0f766e] cursor-pointer whitespace-nowrap shrink-0">
+              <span class="inline-flex items-center gap-1">
+                <span id="activityFilterBadgeDomain">Ranah</span>
+                <span class="material-symbols-outlined text-[14px]">close</span>
               </span>
-            </button>
-            <button type="button" onclick="resetActivityFilters()" class="px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-teal-200/80 text-[11px] font-bold text-teal-800 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
-              <span class="material-symbols-outlined text-[13px]">restart_alt</span>
-              <span><span class="sm:hidden">Reset</span><span class="hidden sm:inline">Lihat Semua Tahun &amp; Ranah</span></span>
             </button>
           </div>
         </div>

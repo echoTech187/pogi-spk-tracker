@@ -588,34 +588,21 @@
         }
       });
 
-      // Filter Banner in Logbook & Repository
-      const banner = document.getElementById('activityFilterBanner');
-      const badgeYear = document.getElementById('activityFilterBadgeYear');
+      // Sync compact Year Select
+      const yearSelect = document.getElementById('detailYearFilterSelect');
+      if (yearSelect) {
+        yearSelect.value = selectedActivityYear !== null ? String(selectedActivityYear) : '';
+      }
+
+      // Active Domain Chip (only visible when a domain filter is active)
       const badgeDomain = document.getElementById('activityFilterBadgeDomain');
       const btnClearDomain = document.getElementById('btnClearDomainFilter');
-      if (banner && badgeYear && badgeDomain) {
-        if (selectedActivityYear !== null || selectedActivityDomain !== null) {
-          banner.classList.remove('hidden');
-          if (selectedActivityYear !== null) {
-            const isCur = (selectedActivityYear === currentDoctorCycleYear);
-            badgeYear.innerText = domainAggregationMode === 'cumulative'
-              ? `Kumulatif Thn 1–${selectedActivityYear}`
-              : `Tahun ke-${selectedActivityYear}`;
-            badgeYear.classList.remove('hidden');
-          } else {
-            badgeYear.classList.add('hidden');
-          }
-          if (selectedActivityDomain !== null) {
-            badgeDomain.innerText = `Ranah: ${selectedActivityDomain}`;
-            badgeDomain.classList.remove('hidden');
-            if (btnClearDomain) btnClearDomain.classList.remove('hidden');
-          } else {
-            badgeDomain.classList.add('hidden');
-            if (btnClearDomain) btnClearDomain.classList.add('hidden');
-          }
+      if (btnClearDomain) {
+        if (selectedActivityDomain !== null) {
+          if (badgeDomain) badgeDomain.innerText = `Ranah: ${selectedActivityDomain}`;
+          btnClearDomain.classList.remove('hidden');
         } else {
-          banner.classList.add('hidden');
-          if (btnClearDomain) btnClearDomain.classList.add('hidden');
+          btnClearDomain.classList.add('hidden');
         }
       }
     }
