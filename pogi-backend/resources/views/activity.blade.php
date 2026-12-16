@@ -34,76 +34,76 @@
     <!-- 4 Modern Metric Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
       <!-- Pengguna Aktif -->
-      <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
-        <div class="flex items-center justify-between gap-3">
-          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pengguna Aktif</span>
-          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-            <span class="material-symbols-outlined text-[18px]">group</span>
+      <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+        <div class="flex items-center justify-between gap-2 sm:gap-3">
+          <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">Pengguna Aktif</span>
+          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined text-base sm:text-[18px]">group</span>
           </div>
         </div>
-        <div class="mt-3">
-          <div id="metric-unique-users" class="text-2.5xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $metrics['unique_users'] ?? 0 }}</div>
+        <div class="mt-2 sm:mt-3">
+          <div id="metric-unique-users" class="text-xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $metrics['unique_users'] ?? 0 }}</div>
           <div class="mt-1.5">
-            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-[10px] font-bold">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-[10px] font-bold">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>Admin &bull; Terdaftar</span>
+              <span>Admin Terdaftar</span>
             </span>
           </div>
         </div>
       </div>
 
       <!-- Total Catatan Audit -->
-      <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
-        <div class="flex items-center justify-between gap-3">
-          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Catatan Audit</span>
-          <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#16b3ac] border border-teal-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-            <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+      <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+        <div class="flex items-center justify-between gap-2 sm:gap-3">
+          <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">Total Audit</span>
+          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-teal-50 text-[#16b3ac] border border-teal-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined text-base sm:text-[18px]">receipt_long</span>
           </div>
         </div>
-        <div class="mt-3">
-          <div id="metric-total-logs" class="text-2.5xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $metrics['total_logs'] ?? 0 }}</div>
+        <div class="mt-2 sm:mt-3">
+          <div id="metric-total-logs" class="text-xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $metrics['total_logs'] ?? 0 }}</div>
           <div class="mt-1.5">
-            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-600 text-[10px] font-bold">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-600 text-[10px] font-bold">
               <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              <span>Jejak Permanen (Immutable)</span>
+              <span>Jejak Permanen</span>
             </span>
           </div>
         </div>
       </div>
 
       <!-- Aktivitas Hari Ini -->
-      <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
-        <div class="flex items-center justify-between gap-3">
-          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Aktivitas Hari Ini</span>
-          <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-            <span class="material-symbols-outlined text-[18px]">bolt</span>
+      <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+        <div class="flex items-center justify-between gap-2 sm:gap-3">
+          <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Hari Ini</span>
+          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined text-base sm:text-[18px]">bolt</span>
           </div>
         </div>
-        <div class="mt-3">
-          <div id="metric-today-actions" class="text-2.5xl sm:text-3xl font-black text-sky-700 tracking-tight">{{ $metrics['today_actions'] ?? 0 }}</div>
+        <div class="mt-2 sm:mt-3">
+          <div id="metric-today-actions" class="text-xl sm:text-3xl font-black text-sky-700 tracking-tight">{{ $metrics['today_actions'] ?? 0 }}</div>
           <div class="mt-1.5">
-            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200/70 text-sky-700 text-[10px] font-bold">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200/70 text-sky-700 text-[10px] font-bold">
               <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-              <span>Real-Time Sync Terverifikasi</span>
+              <span>Real-Time Sync</span>
             </span>
           </div>
         </div>
       </div>
 
       <!-- Aksi Kredensial & PIC -->
-      <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
-        <div class="flex items-center justify-between gap-3">
-          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Aksi Kredensial &amp; PIC</span>
-          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-            <span class="material-symbols-outlined text-[18px]">shield_person</span>
+      <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+        <div class="flex items-center justify-between gap-2 sm:gap-3">
+          <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Aksi PIC</span>
+          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined text-base sm:text-[18px]">shield_person</span>
           </div>
         </div>
-        <div class="mt-3">
-          <div id="metric-security-actions" class="text-2.5xl sm:text-3xl font-black text-indigo-700 tracking-tight">{{ $metrics['security_actions'] ?? 0 }}</div>
+        <div class="mt-2 sm:mt-3">
+          <div id="metric-security-actions" class="text-xl sm:text-3xl font-black text-indigo-700 tracking-tight">{{ $metrics['security_actions'] ?? 0 }}</div>
           <div class="mt-1.5">
-            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/70 text-indigo-700 text-[10px] font-bold">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/70 text-indigo-700 text-[10px] font-bold">
               <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-              <span>Audit Security &amp; Hak Akses</span>
+              <span>Audit Security</span>
             </span>
           </div>
         </div>
@@ -113,8 +113,8 @@
     <!-- Unified Master Card: Toolbar & Log Table -->
     <div class="rounded-3xl bg-white border border-slate-200/80 shadow-2xs overflow-hidden">
       <!-- Toolbar Header -->
-      <div class="p-4 sm:p-6 border-b border-slate-100 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="p-3.5 sm:p-6 border-b border-slate-100 space-y-3 sm:space-y-4">
+        <div class="hidden sm:flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h2 class="font-black text-base text-slate-900 leading-tight">Riwayat Transaksi &amp; Verifikasi Kredit SKP</h2>
@@ -131,7 +131,7 @@
         </div>
 
         <!-- Filter Category Tabs & Integrated Search -->
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-2 border-t border-slate-100 min-w-0">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:pt-2 sm:border-t sm:border-slate-100 min-w-0">
           <div class="w-full xl:w-auto">
             <div class="flex items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl text-xs font-bold text-slate-600 overflow-x-auto no-scrollbar sm:flex-wrap" id="activityCategoryFilterTabs">
               <button type="button" onclick="filterActivityCategory('ALL')" id="tab-act-all" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-2xs transition font-black flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap">
@@ -198,7 +198,7 @@
       </div>
 
       <!-- Mobile Touch Cards (< md) -->
-      <div id="activityMobileCards" class="md:hidden divide-y divide-slate-100 p-3 sm:p-4 space-y-3">
+      <div id="activityMobileCards" class="md:hidden p-3 sm:p-4 space-y-3">
         <!-- Rendered dynamically for mobile -->
       </div>
 

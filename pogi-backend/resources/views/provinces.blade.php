@@ -51,7 +51,7 @@
       </div>
 
       <!-- Mobile Touch Cards (< md) -->
-      <div id="provincesMobileCards" class="md:hidden divide-y divide-slate-100 p-2 sm:p-3 space-y-3">
+      <div id="provincesMobileCards" class="md:hidden p-3 space-y-3">
         <!-- Rendered dynamically for mobile -->
       </div>
 

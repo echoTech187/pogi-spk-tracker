@@ -33,74 +33,74 @@
     <!-- 4 Executive Summary KPI Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
       <!-- Card 1: SLA Speed -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
-        <div class="flex items-center justify-between text-slate-400 mb-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Rata-Rata SLA Tim</span>
-          <span class="material-symbols-outlined text-sky-600 text-xl">timer</span>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
+        <div class="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2 gap-1.5">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Rata-Rata SLA</span>
+          <span class="material-symbols-outlined text-sky-600 text-lg sm:text-xl shrink-0">timer</span>
         </div>
-        <div class="flex items-baseline gap-2">
-          <span id="kpiTeamSla" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono">{{ $summary['avgTeamSla'] ?? 11.5 }} Jam</span>
-          <span class="text-xs text-slate-400 font-medium">/ 24 Jam</span>
+        <div class="flex items-baseline gap-1.5 flex-wrap">
+          <span id="kpiTeamSla" class="text-xl sm:text-3xl font-black text-slate-900 font-mono">{{ $summary['avgTeamSla'] ?? 11.5 }} Jam</span>
+          <span class="hidden sm:inline text-xs text-slate-400 font-medium">/ 24 Jam</span>
         </div>
-        <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+        <div class="mt-1.5 sm:mt-2 flex items-center gap-1.5 flex-wrap">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-[#16b3ac] border border-emerald-200">
-            &check; Sesuai SLA (-37%)
+            &check; Sesuai SLA
           </span>
-          <span class="text-[11px] text-slate-400">Target &lt; 24 Jam</span>
+          <span class="hidden sm:inline text-[11px] text-slate-400">Target &lt; 24 Jam</span>
         </div>
       </div>
 
       <!-- Card 2: Approval Rate -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
-        <div class="flex items-center justify-between text-slate-400 mb-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Akurasi Lolos Kemenkes</span>
-          <span class="material-symbols-outlined text-emerald-600 text-xl">verified</span>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
+        <div class="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2 gap-1.5">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Akurasi Lolos</span>
+          <span class="material-symbols-outlined text-emerald-600 text-lg sm:text-xl shrink-0">verified</span>
         </div>
-        <div class="flex items-baseline gap-2">
-          <span id="kpiTeamApproval" class="text-2xl sm:text-3xl font-black text-[#16b3ac] font-mono">{{ $summary['avgTeamApproval'] ?? 98.2 }}%</span>
-          <span class="text-xs text-slate-400 font-medium">Persetujuan</span>
+        <div class="flex items-baseline gap-1.5 flex-wrap">
+          <span id="kpiTeamApproval" class="text-xl sm:text-3xl font-black text-[#16b3ac] font-mono">{{ $summary['avgTeamApproval'] ?? 98.2 }}%</span>
+          <span class="hidden sm:inline text-xs text-slate-400 font-medium">Persetujuan</span>
         </div>
-        <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+        <div class="mt-1.5 sm:mt-2 flex items-center gap-1.5 flex-wrap">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-[#16b3ac] border border-emerald-200">
             Sangat Teliti
           </span>
-          <span class="text-[11px] text-slate-400">Tingkat penolakan &lt; 2%</span>
+          <span class="hidden sm:inline text-[11px] text-slate-400">Tingkat penolakan &lt; 2%</span>
         </div>
       </div>
 
       <!-- Card 3: Total Throughput Docs -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
-        <div class="flex items-center justify-between text-slate-400 mb-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Berkas Diverifikasi</span>
-          <span class="material-symbols-outlined text-indigo-600 text-xl">task_alt</span>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
+        <div class="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2 gap-1.5">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Berkas Verif</span>
+          <span class="material-symbols-outlined text-indigo-600 text-lg sm:text-xl shrink-0">task_alt</span>
         </div>
-        <div class="flex items-baseline gap-2">
-          <span id="kpiTeamProcessed" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono">{{ number_format($summary['totalProcessedDocs'] ?? 0, 0, ',', '.') }}</span>
-          <span class="text-xs text-slate-400 font-medium">Dokumen</span>
+        <div class="flex items-baseline gap-1.5 flex-wrap">
+          <span id="kpiTeamProcessed" class="text-xl sm:text-3xl font-black text-slate-900 font-mono">{{ number_format($summary['totalProcessedDocs'] ?? 0, 0, ',', '.') }}</span>
+          <span class="hidden sm:inline text-xs text-slate-400 font-medium">Dokumen</span>
         </div>
-        <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+        <div class="mt-1.5 sm:mt-2 flex items-center gap-1.5 flex-wrap">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
             +18% Bulan Ini
           </span>
-          <span class="text-[11px] text-slate-400">Siklus Q4 2026</span>
+          <span class="hidden sm:inline text-[11px] text-slate-400">Siklus Q4 2026</span>
         </div>
       </div>
 
       <!-- Card 4: Member Compliance -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
-        <div class="flex items-center justify-between text-slate-400 mb-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Dokter Capai Target Q4</span>
-          <span class="material-symbols-outlined text-amber-600 text-xl">medical_services</span>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
+        <div class="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2 gap-1.5">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Target Q4</span>
+          <span class="material-symbols-outlined text-amber-600 text-lg sm:text-xl shrink-0">medical_services</span>
         </div>
-        <div class="flex items-baseline gap-2">
-          <span id="kpiTeamComplete" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono">{{ $summary['totalCompleteDocs'] ?? 0 }} / {{ $summary['totalAssignedDocs'] ?? 200 }}</span>
-          <span id="kpiTeamRate" class="text-xs text-slate-500 font-bold font-mono">({{ $summary['teamComplianceRate'] ?? 0 }}%)</span>
+        <div class="flex items-baseline gap-1.5 flex-wrap">
+          <span id="kpiTeamComplete" class="text-xl sm:text-3xl font-black text-slate-900 font-mono">{{ $summary['totalCompleteDocs'] ?? 0 }}/{{ $summary['totalAssignedDocs'] ?? 200 }}</span>
+          <span id="kpiTeamRate" class="text-[11px] sm:text-xs text-slate-500 font-bold font-mono">({{ $summary['teamComplianceRate'] ?? 0 }}%)</span>
         </div>
-        <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+        <div class="mt-1.5 sm:mt-2 flex items-center gap-1.5 flex-wrap">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
             Proses Verifikasi
           </span>
-          <span class="text-[11px] text-slate-400">Target &ge; 8.0 SKP</span>
+          <span class="hidden sm:inline text-[11px] text-slate-400">Target &ge; 8.0 SKP</span>
         </div>
       </div>
     </div>

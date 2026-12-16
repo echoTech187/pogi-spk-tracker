@@ -63,17 +63,17 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
 
         <!-- Card 1: Target -->
-        <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
-          <div class="flex items-center justify-between gap-3 mb-2">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Target Bulan Ini</span>
-            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <span class="material-symbols-outlined text-[18px]">flag</span>
+        <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+          <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Target Bulan Ini</span>
+            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-base sm:text-[18px]">flag</span>
             </div>
           </div>
           <div>
-            <div id="cardTargetValue" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono tracking-tight">0,00</div>
-            <div class="mt-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold">
+            <div id="cardTargetValue" class="text-xl sm:text-3xl font-black text-slate-900 font-mono tracking-tight">0,00</div>
+            <div class="mt-1.5 sm:mt-2">
+              <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] sm:text-[11px] font-bold">
                 <span id="cardTargetSubtitle">0 dokter &times; 2,67 SKP</span>
               </span>
             </div>
@@ -81,17 +81,17 @@
         </div>
 
         <!-- Card 2: Realisasi -->
-        <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
-          <div class="flex items-center justify-between gap-3 mb-2">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Realisasi</span>
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <span class="material-symbols-outlined text-[18px]">trending_up</span>
+        <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+          <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Realisasi</span>
+            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-base sm:text-[18px]">trending_up</span>
             </div>
           </div>
           <div>
-            <div id="cardRealValue" class="text-2xl sm:text-3xl font-black text-emerald-800 font-mono tracking-tight">0,00</div>
-            <div class="mt-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold">
+            <div id="cardRealValue" class="text-xl sm:text-3xl font-black text-emerald-800 font-mono tracking-tight">0,00</div>
+            <div class="mt-1.5 sm:mt-2">
+              <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] sm:text-[11px] font-bold">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span id="cardRealSubtitle">0% dari target</span>
               </span>
@@ -100,38 +100,38 @@
         </div>
 
         <!-- Card 3: Dokter Capai Target -->
-        <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
-          <div class="flex items-center justify-between gap-3 mb-2">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Dokter Capai Target</span>
-            <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 border border-sky-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <span class="material-symbols-outlined text-[18px]">task_alt</span>
+        <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+          <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Capai Target</span>
+            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-sky-50 text-sky-700 border border-sky-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-base sm:text-[18px]">task_alt</span>
             </div>
           </div>
           <div>
-            <div id="cardCompleteValue" class="text-2xl sm:text-3xl font-black text-sky-900 font-mono tracking-tight">0 Dokter</div>
-            <div class="mt-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 text-sky-700 text-[11px] font-bold">
+            <div id="cardCompleteValue" class="text-xl sm:text-3xl font-black text-sky-900 font-mono tracking-tight">0 Dokter</div>
+            <div class="mt-1.5 sm:mt-2">
+              <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 text-sky-700 text-[10px] sm:text-[11px] font-bold">
                 <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                <span id="cardCompleteSubtitle">0% dari 0 dokter aktif</span>
+                <span id="cardCompleteSubtitle">0% dari 0 dokter</span>
               </span>
             </div>
           </div>
         </div>
 
         <!-- Card 4: Menunggu Validasi -->
-        <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
-          <div class="flex items-center justify-between gap-3 mb-2">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Menunggu Validasi</span>
-            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <span class="material-symbols-outlined text-[18px]">hourglass_top</span>
+        <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+          <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Menunggu Validasi</span>
+            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-base sm:text-[18px]">hourglass_top</span>
             </div>
           </div>
           <div>
-            <div id="cardPendingValue" class="text-2xl sm:text-3xl font-black text-amber-600 font-mono tracking-tight">0 SKP</div>
-            <div class="mt-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-bold">
+            <div id="cardPendingValue" class="text-xl sm:text-3xl font-black text-amber-600 font-mono tracking-tight">0 SKP</div>
+            <div class="mt-1.5 sm:mt-2">
+              <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] sm:text-[11px] font-bold">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                <span id="cardPendingSubtitle">0 dokter pending kurasi Kemenkes</span>
+                <span id="cardPendingSubtitle">0 dokter pending</span>
               </span>
             </div>
           </div>

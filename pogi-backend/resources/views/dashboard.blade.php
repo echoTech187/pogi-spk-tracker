@@ -64,27 +64,27 @@
           <!-- Total Doctors -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('total')" onkeydown="if(event.key==='Enter')openKpiDrilldown('total')"
             title="Klik untuk melihat rincian status akun, sebaran tahun siklus, dan cabang POGI"
-            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
-            <div class="flex items-center justify-between gap-3 mb-2">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Doctors</span>
-                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Total dokter aktif dalam wilayah pemantauan">info</span>
+            class="neu-card-interactive p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
+            <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Doctors</span>
+                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Total dokter aktif dalam wilayah pemantauan">info</span>
               </div>
-              <div class=" w-9 h-9 rounded-xl text-slate-700 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:text-[#16b3ac] transition-[transform,box-shadow,border-color,background-color,color]">
-                <span class="material-symbols-outlined text-[18px]">group</span>
+              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl text-slate-700 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:text-[#16b3ac] transition-[transform,box-shadow,border-color,background-color,color]">
+                <span class="material-symbols-outlined text-base sm:text-[18px]">group</span>
               </div>
             </div>
             <div>
-              <div id="metricTotalDoctors" class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $summary->totalDoctors }}</div>
-              <div class="mt-2 flex items-center justify-between gap-1.5 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                  <span>{{ $summary->activeAccountsCount }}/{{ $summary->totalDoctors }} Aktif &bull; {{ $summary->branchesCount }} Cabang</span>
+              <div id="metricTotalDoctors" class="text-xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $summary->totalDoctors }}</div>
+              <div class="mt-1.5 sm:mt-2 flex items-center justify-between gap-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] sm:text-[11px] font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span class="truncate">{{ $summary->activeAccountsCount }}/{{ $summary->totalDoctors }} Aktif <span class="hidden sm:inline">&bull; {{ $summary->branchesCount }} Cabang</span></span>
                 </span>
               </div>
-              <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400 group-hover:text-[#16b3ac] transition">
-                <span>{{ $summary->institutionsCount }} RS Jejaring Terdata</span>
-                <span class="inline-flex items-center gap-0.5">Rincian <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
+              <div class="mt-2 sm:mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400 group-hover:text-[#16b3ac] transition">
+                <span class="truncate"><span class="hidden sm:inline">{{ $summary->institutionsCount }} RS Jejaring Terdata</span><span class="sm:hidden">{{ $summary->branchesCount }} Cabang</span></span>
+                <span class="inline-flex items-center gap-0.5 shrink-0">Rincian <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
               </div>
             </div>
           </div>
@@ -92,23 +92,23 @@
           <!-- Average Progress (5 Tahun / 160 SKP) -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('progress')" onkeydown="if(event.key==='Enter')openKpiDrilldown('progress')"
             title="Rumus: Rata-rata (achieved_total_credits / target_total_credits x 100%) seluruh periode aktif"
-            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
-            <div class="flex items-center justify-between gap-3 mb-2">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Average Progress (5 Thn)</span>
-                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Rata-rata capaian SKP dokter terhadap target 160 SKP">info</span>
+            class="neu-card-interactive p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
+            <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate"><span class="sm:hidden">Avg Progress</span><span class="hidden sm:inline">Average Progress (5 Thn)</span></span>
+                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Rata-rata capaian SKP dokter terhadap target 160 SKP">info</span>
               </div>
-              <div class=" w-9 h-9 rounded-xl text-[#16b3ac] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                <span class="material-symbols-outlined text-[18px]">trending_up</span>
+              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl text-[#16b3ac] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <span class="material-symbols-outlined text-base sm:text-[18px]">trending_up</span>
               </div>
             </div>
             <div>
-              <div id="metricAvgProgress" class="text-2xl sm:text-3xl font-black text-emerald-800 tracking-tight">{{ $summary->avgProgressPct }}%</div>
+              <div id="metricAvgProgress" class="text-xl sm:text-3xl font-black text-emerald-800 tracking-tight">{{ $summary->avgProgressPct }}%</div>
               <div class="neu-inset w-full rounded-full h-2 mt-2 overflow-hidden p-0.5">
                 <div id="metricAvgProgressBar" class="bg-[#16b3ac] h-1 rounded-full transition-[transform,box-shadow,border-color,background-color,color] duration-500" style="width: {{ min(100, $summary->avgProgressPct) }}%"></div>
               </div>
               <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-500 group-hover:text-[#16b3ac] transition gap-1">
-                <span>Rata-rata {{ number_format($summary->avgTotalSkp, 1, ',', '.') }} / {{ (int) $summary->targetTotal }} SKP</span>
+                <span class="truncate"><span class="hidden sm:inline">Rata-rata </span>{{ number_format($summary->avgTotalSkp, 1, ',', '.') }} / {{ (int) $summary->targetTotal }} SKP</span>
                 <span class="inline-flex items-center gap-0.5 shrink-0">Rumus <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
               </div>
             </div>
@@ -117,27 +117,27 @@
           <!-- Complete -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('complete')" onkeydown="if(event.key==='Enter')openKpiDrilldown('complete')"
             title="Klik untuk melihat daftar dokter yang telah memenuhi 160 SKP dan 3 ranah wajib KMK 1111/2026"
-            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
-            <div class="flex items-center justify-between gap-3 mb-2">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Complete</span>
-                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-emerald-600 transition" title="Memenuhi >=160 SKP, minimal 3 ranah, 0 pending & 0 missing">info</span>
+            class="neu-card-interactive p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
+            <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Complete</span>
+                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-slate-400 group-hover:text-emerald-600 transition" title="Memenuhi >=160 SKP, minimal 3 ranah, 0 pending & 0 missing">info</span>
               </div>
-              <div class=" w-9 h-9 rounded-xl text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                <span class="material-symbols-outlined text-[18px]">check_circle</span>
+              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <span class="material-symbols-outlined text-base sm:text-[18px]">check_circle</span>
               </div>
             </div>
             <div>
-              <div id="metricComplete" class="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight">{{ $summary->completeCount }}</div>
-              <div class="mt-2 flex items-center gap-1.5 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-[11px] font-bold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                  <span>{{ $summary->completePercentage() }}% Penuhi 3 Ranah KMK</span>
+              <div id="metricComplete" class="text-xl sm:text-3xl font-black text-emerald-700 tracking-tight">{{ $summary->completeCount }}</div>
+              <div class="mt-1.5 sm:mt-2 flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-[10px] sm:text-[11px] font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span class="truncate">{{ $summary->completePercentage() }}% <span class="hidden sm:inline">Penuhi 3 Ranah KMK</span><span class="sm:hidden">Tuntas</span></span>
                 </span>
               </div>
-              <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400 group-hover:text-emerald-700 transition">
-                <span>Pemb, Pel, Peng &amp; Total &ge; 160 SKP</span>
-                <span class="inline-flex items-center gap-0.5">Daftar <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
+              <div class="mt-2 sm:mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400 group-hover:text-emerald-700 transition">
+                <span class="truncate"><span class="hidden sm:inline">Pemb, Pel, Peng &amp; Total &ge; 160 SKP</span><span class="sm:hidden">&ge; 160 SKP</span></span>
+                <span class="inline-flex items-center gap-0.5 shrink-0">Daftar <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
               </div>
             </div>
           </div>
@@ -145,27 +145,27 @@
           <!-- Incomplete (Needs Follow-Up) -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('incomplete')" onkeydown="if(event.key==='Enter')openKpiDrilldown('incomplete')"
             title="Klik untuk melihat triase kekurangan ranah, berkas siap verifikasi, dan prioritas follow-up"
-            class="neu-card-interactive p-4 sm:p-5 rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
-            <div class="flex items-center justify-between gap-3 mb-2">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Incomplete</span>
-                <span class="material-symbols-outlined text-[13px] text-slate-400 group-hover:text-amber-600 transition" title="Belum memenuhi minimal 3 ranah / 160 SKP / masih ada pending">info</span>
+            class="neu-card-interactive p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
+            <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Incomplete</span>
+                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-slate-400 group-hover:text-amber-600 transition" title="Belum memenuhi minimal 3 ranah / 160 SKP / masih ada pending">info</span>
               </div>
-              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                <span class="material-symbols-outlined text-[18px]">warning</span>
+              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                <span class="material-symbols-outlined text-base sm:text-[18px]">warning</span>
               </div>
             </div>
             <div>
-              <div id="metricIncomplete" class="text-2xl sm:text-3xl font-black text-amber-600 tracking-tight">{{ $summary->incompleteCount }}</div>
-              <div class="mt-2 flex items-center gap-1.5 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-[11px] font-bold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  <span>{{ $summary->incompletePercentage() }}% Butuh Follow-Up</span>
+              <div id="metricIncomplete" class="text-xl sm:text-3xl font-black text-amber-600 tracking-tight">{{ $summary->incompleteCount }}</div>
+              <div class="mt-1.5 sm:mt-2 flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-[10px] sm:text-[11px] font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                  <span class="truncate">{{ $summary->incompletePercentage() }}% <span class="hidden sm:inline">Butuh </span>Follow-Up</span>
                 </span>
               </div>
-              <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400 group-hover:text-amber-700 transition">
-                <span>{{ $waitingVerifCount > 0 ? $waitingVerifCount . ' dokter siap verifikasi' : ($summary->incompleteTriage['criticalYear45'] ?? 0) . ' dokter di Tahun 4–5' }}</span>
-                <span class="inline-flex items-center gap-0.5">Triase <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
+              <div class="mt-2 sm:mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400 group-hover:text-amber-700 transition">
+                <span class="truncate">{{ $waitingVerifCount > 0 ? $waitingVerifCount . ' verif' : ($summary->incompleteTriage['criticalYear45'] ?? 0) . ' Thn 4–5' }}</span>
+                <span class="inline-flex items-center gap-0.5 shrink-0">Triase <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
               </div>
             </div>
           </div>

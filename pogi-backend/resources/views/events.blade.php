@@ -40,7 +40,7 @@
               </div>
             </div>
 
-            <div class="text-[11px] sm:text-xs text-slate-500 font-medium self-start sm:self-auto">
+            <div class="hidden sm:block text-[11px] sm:text-xs text-slate-500 font-medium self-start sm:self-auto">
               Standar Nilai Kredit Terverifikasi Kemenkes &bull; Plataran Sehat
             </div>
           </div>
@@ -79,7 +79,7 @@
             </div>
 
             <!-- Mobile Cards (< md) -->
-            <div id="eventsMobileCards" class="md:hidden divide-y divide-slate-100 p-2 sm:p-3 space-y-3">
+            <div id="eventsMobileCards" class="md:hidden p-3 space-y-3">
               <!-- Rendered dynamically for mobile -->
             </div>
 
