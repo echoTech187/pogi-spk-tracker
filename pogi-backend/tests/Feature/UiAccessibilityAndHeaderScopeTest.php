@@ -66,10 +66,10 @@ class UiAccessibilityAndHeaderScopeTest extends TestCase
             ->assertSee('rel="preconnect"', false)
             ->assertSee('role="dialog"', false)
             ->assertSee('aria-modal="true"', false)
-            ->assertSee($branchAIncomplete . ' Perlu FU', false);
+            ->assertSee($branchAIncomplete . ' Dokter Obgyn', false);
 
         if ($globalIncomplete !== $branchAIncomplete) {
-            $response->assertDontSee($globalIncomplete . ' Perlu FU', false);
+            $response->assertDontSee($globalIncomplete . ' Dokter Obgyn', false);
         }
     }
 

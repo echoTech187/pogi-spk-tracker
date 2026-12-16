@@ -226,7 +226,7 @@ function renderGlobalSearchDropdown(dropdown, rawQuery, doctors, branches, scope
         <span>Dokter Sp.OG</span>
         <span>${doctors.length} Ditemukan</span>
       </div>
-      <div class="divide-y divide-slate-100 max-h-[300px] overflow-y-auto">
+      <div class="divide-y divide-slate-100 sm:max-h-[300px] sm:overflow-y-auto no-scrollbar">
     `;
     doctors.forEach(d => {
       const initials = escapeGlobalSearchHtml(d.initials || d.avatar || 'DR');
@@ -341,7 +341,7 @@ function openGlobalSearchOverlay() {
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
   const currentVal = topInput ? topInput.value : '';
 
-  if (mobInput && mobInput.value !== currentVal) {
+  if (mobInput && document.activeElement !== mobInput && mobInput.value !== currentVal) {
     mobInput.value = currentVal;
   }
   if (clearMob) {
@@ -349,15 +349,18 @@ function openGlobalSearchOverlay() {
   }
 
   if (isMobile) {
+    const wasHidden = dropdown.classList.contains('hidden');
     dropdown.classList.remove('hidden');
     if (topInput) topInput.setAttribute('aria-expanded', 'true');
-    if ((currentVal || '').trim().length < 2) {
-      renderMobileSearchQuickShortcuts(resultsBody);
-    } else {
-      handleGlobalTopSearch(currentVal);
-    }
-    if (mobInput) {
-      setTimeout(() => mobInput.focus(), 20);
+    if (wasHidden) {
+      if ((currentVal || '').trim().length < 2) {
+        renderMobileSearchQuickShortcuts(resultsBody);
+      } else {
+        handleGlobalTopSearch(currentVal);
+      }
+      if (mobInput && document.activeElement !== mobInput) {
+        mobInput.focus();
+      }
     }
   } else if ((currentVal || '').trim().length >= 2) {
     dropdown.classList.remove('hidden');
@@ -368,8 +371,13 @@ function openGlobalSearchOverlay() {
 function closeGlobalSearchOverlay() {
   const dropdown = document.getElementById('topSearchResultsDropdown');
   const topInput = document.getElementById('topGlobalSearchInput');
+  const mobInput = document.getElementById('mobileGlobalSearchInput');
+  if (mobInput) mobInput.blur();
+  if (topInput) {
+    topInput.blur();
+    topInput.setAttribute('aria-expanded', 'false');
+  }
   if (dropdown) dropdown.classList.add('hidden');
-  if (topInput) topInput.setAttribute('aria-expanded', 'false');
 }
 
 function syncMobileGlobalSearch(val) {
@@ -396,7 +404,7 @@ function handleGlobalTopSearch(query) {
   if (clearMob) {
     clearMob.classList.toggle('hidden', q.length === 0);
   }
-  if (mobInput && mobInput.value !== (query || '')) {
+  if (mobInput && document.activeElement !== mobInput && mobInput.value !== (query || '')) {
     mobInput.value = query || '';
   }
 
