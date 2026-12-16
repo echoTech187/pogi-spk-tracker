@@ -42,13 +42,27 @@
       <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-1 sm:mx-4">
         <div class="relative flex items-center">
           <span class="material-symbols-outlined absolute left-3 text-slate-500 text-lg pointer-events-none" aria-hidden="true">search</span>
-          <input type="text" id="topGlobalSearchInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="topSearchResultsDropdown" aria-label="Pencarian cepat dokter, rumah sakit, cabang POGI, STR, atau SIP" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari dokter / Faskes / STR..." class="neu-inset w-full min-h-[42px] pl-9 pr-8 py-2 rounded-2xl text-sm sm:text-xs font-semibold text-slate-800 placeholder-slate-500 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition-colors">
+          <input type="text" id="topGlobalSearchInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="topSearchResultsDropdown" aria-label="Pencarian cepat dokter, rumah sakit, cabang POGI, STR, atau SIP" onfocus="openGlobalSearchOverlay()" onclick="openGlobalSearchOverlay()" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari dokter / Faskes / STR..." class="neu-inset w-full min-h-[42px] pl-9 pr-8 py-2 rounded-2xl text-sm sm:text-xs font-semibold text-slate-800 placeholder-slate-500 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition-colors">
           <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" aria-label="Hapus pencarian" title="Hapus pencarian" class="hidden absolute right-2.5 text-slate-500 hover:text-slate-700 p-1 cursor-pointer">
             <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
           </button>
         </div>
-        <!-- Dropdown Live Search Results -->
-        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-x-0 top-16 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-0 sm:right-0 sm:top-full sm:mt-2 bg-white sm:bg-white/95 sm:backdrop-blur-xl rounded-none sm:rounded-2xl shadow-2xl border-t border-slate-200/80 sm:border sm:border-slate-200/90 py-2 z-50 sm:max-h-96 overflow-y-auto no-scrollbar">
+        <!-- Dropdown Live Search Results (Full-screen top:0 on mobile, dropdown on sm+) -->
+        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-0 sm:inset-auto sm:left-0 sm:right-0 sm:top-full sm:mt-2 bg-white sm:bg-white/95 sm:backdrop-blur-xl rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 flex flex-col sm:block sm:max-h-96 sm:overflow-y-auto no-scrollbar">
+          <!-- Mobile Top-0 Full-Screen Search Bar -->
+          <div class="sm:hidden px-3 py-2.5 border-b border-slate-200/80 bg-white flex items-center gap-2 shrink-0">
+            <button type="button" onclick="closeGlobalSearchOverlay()" aria-label="Tutup pencarian" class="w-9 h-9 rounded-xl text-slate-600 hover:bg-slate-100 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+            </button>
+            <div class="relative flex-1 min-w-0 flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg pointer-events-none" aria-hidden="true">search</span>
+              <input type="text" id="mobileGlobalSearchInput" aria-label="Ketik pencarian global" oninput="syncMobileGlobalSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari dokter, Faskes, cabang, STR..." class="w-full h-10 pl-9 pr-9 rounded-xl bg-slate-100/90 border border-slate-200/80 text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+              <button type="button" id="clearMobileSearchBtn" onclick="clearGlobalTopSearch(true)" aria-label="Bersihkan teks pencarian" class="hidden absolute right-2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </div>
+          <div id="topSearchResultsBody" class="flex-1 overflow-y-auto no-scrollbar py-2"></div>
         </div>
       </div>
     @endif
@@ -73,23 +87,23 @@
             <span class="material-symbols-outlined text-xl">notifications</span>
             <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
           </button>
-          <!-- Notification Dropdown Menu -->
-          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-x-0 top-16 bottom-0 sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-none sm:rounded-2xl shadow-2xl border-t border-slate-200/80 sm:border sm:border-slate-200/90 py-3 z-50 text-xs overflow-y-auto sm:overflow-visible">
-            <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between gap-2">
-              <div class="font-bold text-slate-900 flex items-center gap-1.5">
-                <span>Pemberitahuan Sistem</span>
-                <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#16b3ac] text-[10px] font-extrabold">{{ $notifPendingCount }} Perlu FU</span>
+          <!-- Notification Dropdown Menu (Full-screen top:0 on mobile, dropdown on sm+) -->
+          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-0 sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 text-xs flex flex-col sm:block">
+            <div class="px-4 py-3 sm:py-2.5 border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0 bg-white">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-extrabold text-slate-900 text-sm sm:text-xs whitespace-nowrap">Notifikasi</span>
+                <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#0f8b85] text-[10px] font-extrabold whitespace-nowrap shrink-0">{{ $notifPendingCount }} Perlu FU</span>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer">
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold whitespace-nowrap cursor-pointer">
                   Tandai Dibaca
                 </button>
-                <button type="button" onclick="document.getElementById('topNotifDropdown')?.classList.add('hidden')" aria-label="Tutup notifikasi" class="sm:hidden p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
-                  <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+                <button type="button" onclick="document.getElementById('topNotifDropdown')?.classList.add('hidden')" aria-label="Tutup notifikasi" class="sm:hidden w-8 h-8 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
                 </button>
               </div>
             </div>
-            <div id="notifListContainer" class="divide-y divide-slate-100 sm:max-h-80 sm:overflow-y-auto">
+            <div id="notifListContainer" class="flex-1 overflow-y-auto no-scrollbar divide-y divide-slate-100 sm:max-h-80">
               @rbac('menu.doctors')
               <a href="{{ url('/doctors?status=INCOMPLETE') }}" class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer">
                 <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -132,40 +146,43 @@
         <button type="button" id="topUserBtn" onclick="toggleTopUserDropdown()" aria-label="Profil Pengguna" class="w-9 h-9 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white font-black text-xs flex items-center justify-center shadow-xs transition cursor-pointer ring-2 ring-emerald-600/20" title="Profil Pengguna">
           <span id="headerUserInitials">{{ $headerInitials }}</span>
         </button>
-        <!-- User Profile Dropdown Menu -->
-        <div id="topUserDropdown" class="hidden fixed sm:absolute inset-x-0 top-16 bottom-0 sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-white rounded-none sm:rounded-2xl shadow-2xl border-t border-slate-200/80 sm:border sm:border-slate-200/90 py-3 z-50 text-xs overflow-y-auto">
-          <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-full bg-[#16b3ac] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs" id="headerDropdownAvatar">
+        <!-- User Profile Dropdown Menu (Full-screen top:0 on mobile, dropdown on sm+) -->
+        <div id="topUserDropdown" class="hidden fixed sm:absolute inset-0 sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-white rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 text-xs flex flex-col sm:block">
+          <div class="sm:hidden px-4 py-3 border-b border-slate-200/80 flex items-center justify-between shrink-0 bg-white">
+            <span class="font-extrabold text-slate-900 text-sm">Akun &amp; Profil</span>
+            <button type="button" onclick="document.getElementById('topUserDropdown')?.classList.add('hidden')" aria-label="Tutup menu profil" class="w-8 h-8 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <div class="flex-1 overflow-y-auto no-scrollbar sm:py-2">
+            <div class="px-4 py-4 sm:py-2.5 border-b border-slate-100 flex items-center gap-3">
+              <div class="w-12 h-12 sm:w-10 sm:h-10 rounded-full bg-[#16b3ac] text-white font-black text-base sm:text-sm flex items-center justify-center shrink-0 shadow-2xs" id="headerDropdownAvatar">
                 {{ $headerInitials }}
               </div>
               <div class="min-w-0">
-                <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">{{ $headerName }}</div>
-                <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">{{ $headerRoleLabel }}</div>
+                <div class="font-bold text-slate-900 text-sm sm:text-xs truncate" id="headerDropdownName">{{ $headerName }}</div>
+                <div class="text-xs sm:text-[10px] text-slate-500 truncate" id="headerDropdownRole">{{ $headerRoleLabel }}</div>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold mt-1">
                   <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
                 </span>
               </div>
             </div>
-            <button type="button" onclick="document.getElementById('topUserDropdown')?.classList.add('hidden')" aria-label="Tutup menu profil" class="sm:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
-            </button>
-          </div>
-          <div class="py-1">
-            <a href="{{ url('/profile') }}" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
-              <span class="material-symbols-outlined text-base text-[#16b3ac]">person</span>
-              <span>Profil Saya</span>
-            </a>
-            <a href="{{ url('/profile?tab=password') }}" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
-              <span class="material-symbols-outlined text-base text-[#16b3ac]">lock_reset</span>
-              <span>Ubah Password</span>
-            </a>
-          </div>
-          <div class="pt-1 border-t border-slate-100 px-2">
-            <button type="button" onclick="performLogout()" class="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 rounded-xl font-bold flex items-center gap-2 transition cursor-pointer">
-              <span class="material-symbols-outlined text-base">logout</span>
-              <span>Keluar Sistem (Logout)</span>
-            </button>
+            <div class="py-2 sm:py-1">
+              <a href="{{ url('/profile') }}" class="w-full text-left px-4 py-3.5 sm:py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-3 sm:gap-2.5 font-semibold text-sm sm:text-xs transition">
+                <span class="material-symbols-outlined text-lg sm:text-base text-[#16b3ac]">person</span>
+                <span>Profil Saya</span>
+              </a>
+              <a href="{{ url('/profile?tab=password') }}" class="w-full text-left px-4 py-3.5 sm:py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-3 sm:gap-2.5 font-semibold text-sm sm:text-xs transition">
+                <span class="material-symbols-outlined text-lg sm:text-base text-[#16b3ac]">lock_reset</span>
+                <span>Ubah Password</span>
+              </a>
+            </div>
+            <div class="pt-2 sm:pt-1 border-t border-slate-100 px-3 sm:px-2 pb-4 sm:pb-1">
+              <button type="button" onclick="performLogout()" class="w-full text-left px-3 py-3 sm:py-2 text-red-600 hover:bg-red-50 rounded-xl font-bold text-sm sm:text-xs flex items-center gap-2.5 sm:gap-2 transition cursor-pointer">
+                <span class="material-symbols-outlined text-lg sm:text-base">logout</span>
+                <span>Keluar Sistem (Logout)</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

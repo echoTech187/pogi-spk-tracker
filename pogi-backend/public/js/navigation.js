@@ -292,16 +292,112 @@ function getLocalGlobalSearchFallback(q) {
   return { doctors: matches, branches: [], institutions: [] };
 }
 
+function renderMobileSearchQuickShortcuts(targetEl) {
+  if (!targetEl) return;
+  targetEl.innerHTML = `
+    <div class="px-4 py-3 space-y-3">
+      <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pintasan Cepat</div>
+      <div class="grid grid-cols-2 gap-2">
+        <a href="/doctors" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center gap-2.5 text-xs font-bold text-slate-800">
+          <span class="w-8 h-8 rounded-xl bg-teal-50 text-[#16b3ac] flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">group</span>
+          </span>
+          <span>Dokter Sp.OG</span>
+        </a>
+        <a href="/provinces" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center gap-2.5 text-xs font-bold text-slate-800">
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">location_city</span>
+          </span>
+          <span>Cabang POGI</span>
+        </a>
+        <a href="/sip" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center gap-2.5 text-xs font-bold text-slate-800">
+          <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">verified_user</span>
+          </span>
+          <span>Pantau SIP</span>
+        </a>
+        <a href="/events" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center gap-2.5 text-xs font-bold text-slate-800">
+          <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">event</span>
+          </span>
+          <span>Event SKP</span>
+        </a>
+      </div>
+      <div class="text-[11px] text-slate-400 text-center pt-1">
+        Ketik minimal 2 karakter untuk mencari dokter, RS/faskes, cabang, atau nomor STR.
+      </div>
+    </div>
+  `;
+}
+
+function openGlobalSearchOverlay() {
+  const dropdown = document.getElementById('topSearchResultsDropdown');
+  const resultsBody = document.getElementById('topSearchResultsBody') || dropdown;
+  const topInput = document.getElementById('topGlobalSearchInput');
+  const mobInput = document.getElementById('mobileGlobalSearchInput');
+  const clearMob = document.getElementById('clearMobileSearchBtn');
+  if (!dropdown) return;
+
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+  const currentVal = topInput ? topInput.value : '';
+
+  if (mobInput && mobInput.value !== currentVal) {
+    mobInput.value = currentVal;
+  }
+  if (clearMob) {
+    clearMob.classList.toggle('hidden', !(currentVal && currentVal.trim().length > 0));
+  }
+
+  if (isMobile) {
+    dropdown.classList.remove('hidden');
+    if (topInput) topInput.setAttribute('aria-expanded', 'true');
+    if ((currentVal || '').trim().length < 2) {
+      renderMobileSearchQuickShortcuts(resultsBody);
+    } else {
+      handleGlobalTopSearch(currentVal);
+    }
+    if (mobInput) {
+      setTimeout(() => mobInput.focus(), 20);
+    }
+  } else if ((currentVal || '').trim().length >= 2) {
+    dropdown.classList.remove('hidden');
+    if (topInput) topInput.setAttribute('aria-expanded', 'true');
+  }
+}
+
+function closeGlobalSearchOverlay() {
+  const dropdown = document.getElementById('topSearchResultsDropdown');
+  const topInput = document.getElementById('topGlobalSearchInput');
+  if (dropdown) dropdown.classList.add('hidden');
+  if (topInput) topInput.setAttribute('aria-expanded', 'false');
+}
+
+function syncMobileGlobalSearch(val) {
+  const topInput = document.getElementById('topGlobalSearchInput');
+  const clearMob = document.getElementById('clearMobileSearchBtn');
+  if (topInput) topInput.value = val;
+  if (clearMob) clearMob.classList.toggle('hidden', !((val || '').trim().length > 0));
+  handleGlobalTopSearch(val);
+}
+
 function handleGlobalTopSearch(query) {
   const dropdown = document.getElementById('topSearchResultsDropdown');
+  const resultsBody = document.getElementById('topSearchResultsBody') || dropdown;
   const clearBtn = document.getElementById('clearTopSearchBtn');
-  if (!dropdown) return;
+  const clearMob = document.getElementById('clearMobileSearchBtn');
+  const mobInput = document.getElementById('mobileGlobalSearchInput');
+  if (!dropdown || !resultsBody) return;
 
   const rawQuery = (query || '').trim();
   const q = rawQuery.toLowerCase();
   if (clearBtn) {
-    if (q.length > 0) clearBtn.classList.remove('hidden');
-    else clearBtn.classList.add('hidden');
+    clearBtn.classList.toggle('hidden', q.length === 0);
+  }
+  if (clearMob) {
+    clearMob.classList.toggle('hidden', q.length === 0);
+  }
+  if (mobInput && mobInput.value !== (query || '')) {
+    mobInput.value = query || '';
   }
 
   // If currently on /doctors, also sync with doctors table search live
@@ -320,13 +416,18 @@ function handleGlobalTopSearch(query) {
     __globalSearchAbort = null;
   }
 
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
   if (q.length < 2) {
-    dropdown.innerHTML = '';
-    dropdown.classList.add('hidden');
+    if (isMobile && !dropdown.classList.contains('hidden')) {
+      renderMobileSearchQuickShortcuts(resultsBody);
+    } else {
+      resultsBody.innerHTML = '';
+      dropdown.classList.add('hidden');
+    }
     return;
   }
 
-  dropdown.innerHTML = `
+  resultsBody.innerHTML = `
     <div class="px-4 py-3 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
       <span class="material-symbols-outlined text-base animate-spin text-[#16b3ac]">progress_activity</span>
       <span>Mencari dokter &amp; cabang POGI...</span>
@@ -358,7 +459,7 @@ function handleGlobalTopSearch(query) {
 
       const data = await res.json();
       renderGlobalSearchDropdown(
-        dropdown,
+        resultsBody,
         rawQuery,
         Array.isArray(data.doctors) ? data.doctors : [],
         Array.isArray(data.branches) ? data.branches : [],
@@ -368,7 +469,7 @@ function handleGlobalTopSearch(query) {
     } catch (err) {
       if (err && err.name === 'AbortError') return;
       const fallback = getLocalGlobalSearchFallback(q);
-      renderGlobalSearchDropdown(dropdown, rawQuery, fallback.doctors, fallback.branches, '', fallback.institutions || []);
+      renderGlobalSearchDropdown(resultsBody, rawQuery, fallback.doctors, fallback.branches, '', fallback.institutions || []);
     }
   }, 160);
 }
@@ -384,16 +485,26 @@ function handleGlobalSearchKeydown(e) {
   }
 }
 
-function clearGlobalTopSearch() {
+function clearGlobalTopSearch(keepMobileOpen = false) {
   const input = document.getElementById('topGlobalSearchInput');
+  const mobInput = document.getElementById('mobileGlobalSearchInput');
   const dropdown = document.getElementById('topSearchResultsDropdown');
+  const resultsBody = document.getElementById('topSearchResultsBody') || dropdown;
   const clearBtn = document.getElementById('clearTopSearchBtn');
+  const clearMob = document.getElementById('clearMobileSearchBtn');
   if (input) input.value = '';
-  if (dropdown) {
-    dropdown.innerHTML = '';
-    dropdown.classList.add('hidden');
-  }
+  if (mobInput) mobInput.value = '';
   if (clearBtn) clearBtn.classList.add('hidden');
+  if (clearMob) clearMob.classList.add('hidden');
+
+  if (keepMobileOpen && typeof window !== 'undefined' && window.innerWidth < 640 && dropdown && resultsBody) {
+    dropdown.classList.remove('hidden');
+    renderMobileSearchQuickShortcuts(resultsBody);
+    if (mobInput) mobInput.focus();
+  } else {
+    if (resultsBody) resultsBody.innerHTML = '';
+    if (dropdown) dropdown.classList.add('hidden');
+  }
 
   if (typeof applyDoctorFilters === 'function') {
     const docSearchInput = document.getElementById('searchDoctorInput');
