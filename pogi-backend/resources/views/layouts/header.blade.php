@@ -87,7 +87,7 @@
         <div class="relative" data-rbac="header.notifications">
           <button type="button" id="topNotifBtn" onclick="toggleTopNotifDropdown()" class="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" aria-label="Notifikasi">
             <span class="material-symbols-outlined text-xl">notifications</span>
-            <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
+            <span id="notifBadgeDot" class="{{ ($notifUnreadCount ?? 0) > 0 ? '' : 'hidden ' }}absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
           </button>
           <!-- Notification Dropdown Menu (Full-screen top:0 on mobile, dropdown on sm+) -->
           <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-0 sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 text-xs">
@@ -104,29 +104,43 @@
                 </div>
               </div>
               <div id="notifListContainer" class="flex-1 overflow-y-auto no-scrollbar divide-y divide-slate-100 sm:max-h-80">
-                @rbac('menu.doctors')
-                <a href="{{ url('/doctors?status=INCOMPLETE') }}" class="p-4 sm:p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer">
-                  <div class="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <span class="material-symbols-outlined text-base">pending_actions</span>
+                @forelse(($headerNotifications ?? []) as $notifItem)
+                  @php
+                    $nType = strtoupper((string) ($notifItem['type'] ?? 'SYSTEM'));
+                    $nIcon = match ($nType) {
+                        'CHAT' => 'forum',
+                        'DOCUMENT' => 'upload_file',
+                        'FOLLOW_UP' => 'pending_actions',
+                        default => 'notifications',
+                    };
+                    $nIconCls = match ($nType) {
+                        'CHAT' => 'bg-teal-50 text-[#0f766e]',
+                        'DOCUMENT' => 'bg-sky-50 text-sky-600',
+                        'FOLLOW_UP' => 'bg-amber-50 text-amber-600',
+                        default => 'bg-slate-100 text-slate-600',
+                    };
+                    $nHref = !empty($notifItem['action_url']) ? url($notifItem['action_url']) : '#';
+                  @endphp
+                  <a href="{{ $nHref }}" onclick="markOneNotificationAsRead({{ (int) $notifItem['id'] }}, this)" class="p-4 sm:p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer {{ !empty($notifItem['is_unread']) ? 'bg-teal-50/25' : '' }}">
+                    <div class="w-8 h-8 sm:w-7 sm:h-7 rounded-lg {{ $nIconCls }} flex items-center justify-center shrink-0 mt-0.5">
+                      <span class="material-symbols-outlined text-base">{{ $nIcon }}</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="font-bold text-slate-900 text-xs truncate">{{ $notifItem['title'] }}</div>
+                        @if(!empty($notifItem['is_unread']))
+                          <span data-notif-item-dot class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
+                        @endif
+                      </div>
+                      <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">{{ $notifItem['message'] }}</div>
+                      <div class="text-[11px] text-slate-400 mt-1 font-mono">{{ $notifItem['time_label'] ?? 'Baru saja' }}</div>
+                    </div>
+                  </a>
+                @empty
+                  <div class="p-6 text-center text-xs text-slate-400">
+                    Belum ada pemberitahuan terbaru.
                   </div>
-                  <div class="min-w-0 flex-1">
-                    <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">{{ $notifPendingCount }} Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
-                    <div class="text-[11px] text-slate-400 mt-1 font-mono">{{ $notifTime }}</div>
-                  </div>
-                </a>
-                @else
-                <div class="p-4 sm:p-3.5 flex items-start gap-3">
-                  <div class="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <span class="material-symbols-outlined text-base">pending_actions</span>
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">{{ $notifPendingCount }} Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
-                    <div class="text-[11px] text-slate-400 mt-1 font-mono">{{ $notifTime }}</div>
-                  </div>
-                </div>
-                @endrbac
+                @endforelse
                 @rbac('header.activity_link')
                 <div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs" data-rbac="header.activity_link">
                   <a href="{{ url('/activity') }}" class="text-[#0f766e] hover:text-[#16b3ac] font-bold inline-flex items-center gap-1.5 transition">

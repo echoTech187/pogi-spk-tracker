@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797402122">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797402638">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -669,7 +669,7 @@
                 <div class="relative" data-rbac="header.notifications">
           <button type="button" id="topNotifBtn" onclick="toggleTopNotifDropdown()" class="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" aria-label="Notifikasi">
             <span class="material-symbols-outlined text-xl">notifications</span>
-            <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
+            <span id="notifBadgeDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
           </button>
           <!-- Notification Dropdown Menu (Full-screen top:0 on mobile, dropdown on sm+) -->
           <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-0 sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 text-xs">
@@ -686,16 +686,9 @@
                 </div>
               </div>
               <div id="notifListContainer" class="flex-1 overflow-y-auto no-scrollbar divide-y divide-slate-100 sm:max-h-80">
-                                <a href="/doctors?status=INCOMPLETE" class="p-4 sm:p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer">
-                  <div class="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <span class="material-symbols-outlined text-base">pending_actions</span>
+                                  <div class="p-6 text-center text-xs text-slate-400">
+                    Belum ada pemberitahuan terbaru.
                   </div>
-                  <div class="min-w-0 flex-1">
-                    <div class="font-bold text-slate-900 text-xs">Dokter Perlu Follow-Up SKP</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">1 Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.</div>
-                    <div class="text-[11px] text-slate-400 mt-1 font-mono">1 minggu yang lalu</div>
-                  </div>
-                </a>
                                                 <div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs" data-rbac="header.activity_link">
                   <a href="/activity" class="text-[#0f766e] hover:text-[#16b3ac] font-bold inline-flex items-center gap-1.5 transition">
                     <span>Buka Log Aktivitas Lengkap</span>
@@ -1407,7 +1400,7 @@ const DOCTOR_OPTIONS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr.
 const STAGE_META = {"PENGAJUAN":{"step":1,"label":"1. Pengajuan SIP","short":"Pengajuan","desc":"Permohonan baru \/ perpanjangan \/ mutasi diterima portal.","badge":"bg-slate-100 text-slate-700 border-slate-200"},"CEK_SKP_BERKAS":{"step":2,"label":"2. Cek Kecukupan SKP \u0026 Berkas","short":"Cek SKP \u0026 Berkas","desc":"Verifikasi 160 SKP (KMK 1111\/2026), STR aktif, \u0026 bukti fisik.","badge":"bg-amber-50 text-amber-800 border-amber-200"},"REKOMENDASI_POGI":{"step":3,"label":"3. Surat Rekomendasi POGI","short":"Rekomendasi POGI","desc":"Penerbitan surat rekomendasi resmi oleh POGI Cabang \/ Pusat.","badge":"bg-sky-50 text-sky-700 border-sky-200"},"PROSES_DINKES_PTSP":{"step":4,"label":"4. Proses Dinkes \/ PTSP","short":"Dinkes \/ PTSP","desc":"Pengajuan aktif di Dinas Kesehatan \/ Mal Pelayanan Publik.","badge":"bg-indigo-50 text-indigo-700 border-indigo-200"},"SIP_TERBIT":{"step":5,"label":"5. SIP Resmi Terbit","short":"SIP Terbit","desc":"Nomor \u0026 masa berlaku SIP baru tersinkron ke profil dokter.","badge":"bg-emerald-50 text-[#16b3ac] border-emerald-200"},"REVISI_DITOLAK":{"step":0,"label":"Perlu Revisi \/ Ditolak Dinkes","short":"Perlu Revisi","desc":"Berkas dikembalikan oleh POGI atau Dinkes\/PTSP untuk perbaikan.","badge":"bg-rose-50 text-rose-700 border-rose-200"},"DIBATALKAN":{"step":0,"label":"Permohonan Dibatalkan","short":"Dibatalkan","desc":"Permohonan pengurusan SIP dibatalkan dan ditutup.","badge":"bg-slate-100 text-slate-500 border-slate-200"}};
 const CAN_MANAGE_SIP = true;
 const CAN_CREATE_SIP = true;
-  window.__POGI_SIP_CONFIG__ = { csrfToken: "uExgl0J90Yn2B3YA9zf0U9agnhcrUdcJCSPUfNZo" };
+  window.__POGI_SIP_CONFIG__ = { csrfToken: "UDU4o15pBUKsVi8bWzRzGPcRiwF5yxaaVi7D9FIQ" };
 </script>
 <script src="/js/pages/sip.min.js?v=1797400160"></script>
       </main>
@@ -1427,6 +1420,6 @@ const CAN_CREATE_SIP = true;
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1797394769"></script>
-  <script src="/js/navigation.js?v=1797402109"></script>
+  <script src="/js/navigation.js?v=1797402622"></script>
         </body>
 </html>

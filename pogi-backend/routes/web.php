@@ -88,6 +88,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/global-search', [DoctorController::class, 'globalSearch'])
         ->name('global-search')
         ->middleware('perm:menu.doctors');
+    Route::post('/notifications/mark-read', [\App\Http\Controllers\NotificationController::class, 'markAllRead'])
+        ->name('notifications.mark-read');
+    Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markOneRead'])
+        ->whereNumber('id')
+        ->name('notifications.mark-one-read');
     Route::get('/api/doctors', [DoctorController::class, 'paginatedList'])
         ->name('api.doctors.index')
         ->middleware(['perm:menu.doctors', 'branch.scope']);

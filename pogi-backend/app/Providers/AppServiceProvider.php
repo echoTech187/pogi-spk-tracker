@@ -62,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
             if (!$headerUser || $scope === \App\Domain\Services\AccessScopeService::SCOPE_SELF) {
                 $view->with([
                     'notifPendingCount' => 0,
+                    'notifUnreadCount' => 0,
+                    'headerNotifications' => [],
                     'notifTime' => 'Baru saja',
                 ]);
                 return;
@@ -95,13 +97,19 @@ class AppServiceProvider extends ServiceProvider
                 );
                 $count = (int) ($notifStats['count'] ?? 0);
                 $notifTime = (string) ($notifStats['notifTime'] ?? 'Baru saja');
+                $userIdStr = (string) ($headerUser->id ?? '');
+                \App\Domain\Services\NotificationService::syncFollowUpSummary($userIdStr, $count);
+                $notifData = \App\Domain\Services\NotificationService::getHeaderNotifications($userIdStr);
             } catch (\Throwable) {
                 $count = 0;
                 $notifTime = 'Baru saja';
+                $notifData = ['items' => [], 'unreadCount' => 0];
             }
 
             $view->with([
                 'notifPendingCount' => $count,
+                'notifUnreadCount' => (int) ($notifData['unreadCount'] ?? 0),
+                'headerNotifications' => $notifData['items'] ?? [],
                 'notifTime' => $notifTime,
             ]);
         });

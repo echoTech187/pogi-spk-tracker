@@ -394,6 +394,19 @@ class PicChatController extends Controller
             ]);
         });
 
+        try {
+            \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
+                (string) $doctor->id,
+                'CHAT',
+                "Konsultasi Baru ({$ticketCode})",
+                ($doctor->full_name ?: $user->full_name) . " mengirim pertanyaan: {$topicLabel} — {$serviceLabel}.",
+                '/chat',
+                "pic_chat:{$threadId}"
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking notification insert
+        }
+
         return response()->json([
             'success' => true,
             'message' => "Terima kasih, Dok. Pesan Anda ({$ticketCode}) telah diteruskan ke {$picName}.",
@@ -520,6 +533,19 @@ class PicChatController extends Controller
             }
             DB::table('pic_chat_threads')->where('id', $id)->update($update);
         });
+
+        try {
+            \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
+                (string) $doctor->id,
+                'CHAT',
+                "Konsultasi Baru ({$ticketCode})",
+                ($doctor->full_name ?: $user->full_name) . " mengirim pertanyaan: {$topicLabel} — {$serviceLabel}.",
+                '/chat',
+                "pic_chat:{$threadId}"
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking notification insert
+        }
 
         return response()->json([
             'success' => true,

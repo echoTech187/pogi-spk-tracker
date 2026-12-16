@@ -97,7 +97,7 @@ function toggleTopNotifDropdown() {
   }
 }
 
-function markAllNotificationsAsRead() {
+async function markAllNotificationsAsRead() {
   const badgeDot = document.getElementById('notifBadgeDot');
   const unreadBadge = document.getElementById('notifUnreadBadge');
   if (badgeDot) badgeDot.classList.add('hidden');
@@ -105,7 +105,46 @@ function markAllNotificationsAsRead() {
     unreadBadge.innerText = '0 Baru';
     unreadBadge.className = 'px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold';
   }
+  document.querySelectorAll('#notifListContainer [data-notif-item-dot]').forEach((dot) => dot.remove());
+  document.querySelectorAll('#notifListContainer a.bg-teal-50\\/25').forEach((row) => row.classList.remove('bg-teal-50/25'));
+  try {
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    await fetch('/notifications/mark-read', {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': csrf,
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+    });
+  } catch (e) {}
   showToast('Semua notifikasi telah ditandai sebagai dibaca', 'info');
+}
+
+function markOneNotificationAsRead(notifId, el) {
+  if (!notifId) return;
+  if (el) {
+    el.classList.remove('bg-teal-50/25');
+    const dot = el.querySelector('[data-notif-item-dot]');
+    if (dot) dot.remove();
+  }
+  const remainingDots = document.querySelectorAll('#notifListContainer [data-notif-item-dot]').length;
+  const badgeDot = document.getElementById('notifBadgeDot');
+  if (badgeDot && remainingDots === 0) {
+    badgeDot.classList.add('hidden');
+  }
+  try {
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    fetch('/notifications/' + encodeURIComponent(notifId) + '/read', {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': csrf,
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+    });
+  } catch (e) {}
 }
 
 // User Profile Dropdown Toggle
