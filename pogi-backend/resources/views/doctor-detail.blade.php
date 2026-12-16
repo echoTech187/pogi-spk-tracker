@@ -538,19 +538,21 @@
 
         <!-- Filter Aktif Banner (Compact single-line on mobile & desktop) -->
         <div id="activityFilterBanner" class="flex items-center justify-between gap-2 bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3 py-2 rounded-xl text-xs shadow-2xs">
-          <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+          <div class="flex items-center gap-1.5 min-w-0">
             <span class="material-symbols-outlined text-sm text-[#16b3ac] shrink-0">filter_alt</span>
-            <span class="hidden sm:inline text-slate-600 font-medium text-[11px]">Filter Aktif:</span>
+            <span class="hidden sm:inline text-slate-600 font-medium text-[11px] shrink-0">Filter Aktif:</span>
             <span id="activityFilterBadgeYear" class="px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px] whitespace-nowrap">Tahun ke-{{ $ms['current_year'] ?? 1 }}</span>
             <span id="activityFilterBadgeDomain" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[10px] whitespace-nowrap"></span>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)" class="hidden px-2 py-1 rounded-lg bg-white/80 hover:bg-white text-[11px] font-bold text-slate-700 cursor-pointer inline-flex items-center gap-0.5 whitespace-nowrap">
-              <span class="material-symbols-outlined text-[13px]">close</span>
-              <span class="hidden sm:inline">Hapus Ranah</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)" class="hidden px-2 py-1 rounded-lg bg-white/80 hover:bg-white border border-slate-200/80 text-[11px] font-bold text-slate-700 cursor-pointer whitespace-nowrap">
+              <span class="inline-flex items-center gap-0.5">
+                <span class="material-symbols-outlined text-[13px]">close</span>
+                <span>Ranah</span>
+              </span>
             </button>
             <button type="button" onclick="resetActivityFilters()" class="px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-teal-200/80 text-[11px] font-bold text-teal-800 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
-              <span class="material-symbols-outlined text-[13px]">visibility</span>
+              <span class="material-symbols-outlined text-[13px]">restart_alt</span>
               <span><span class="sm:hidden">Reset</span><span class="hidden sm:inline">Lihat Semua Tahun &amp; Ranah</span></span>
             </button>
           </div>

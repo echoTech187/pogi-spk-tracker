@@ -599,8 +599,8 @@
           if (selectedActivityYear !== null) {
             const isCur = (selectedActivityYear === currentDoctorCycleYear);
             badgeYear.innerText = domainAggregationMode === 'cumulative'
-              ? `Kumulatif Tahun 1 s/d ${selectedActivityYear}`
-              : `Tahun ke-${selectedActivityYear}${isCur ? ' (Tahun Berjalan)' : ''}`;
+              ? `Kumulatif Thn 1–${selectedActivityYear}`
+              : `Tahun ke-${selectedActivityYear}`;
             badgeYear.classList.remove('hidden');
           } else {
             badgeYear.classList.add('hidden');
