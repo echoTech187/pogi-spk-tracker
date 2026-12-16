@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797409936">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797410719">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -1161,27 +1161,29 @@
 
     <!-- LOGBOOK AKTIVITAS DETAIL & DOKUMEN REPOSITORI TABS -->
     <div class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4">
-      <!-- Segmented Tab Header (Wrap cleanly on mobile, no horizontal cutoff) -->
+      <!-- Segmented Tab Header (Clean full labels on mobile, no truncation) -->
       <div class="border-b border-slate-200/70 pb-3">
         <div class="neu-inset grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-2xl text-[11px] sm:text-xs font-bold text-slate-600 w-full sm:w-auto">
           <button type="button" onclick="switchDetailTab('logbook')" id="tab-btn-logbook"
-            class="px-2 sm:px-3.5 py-2 rounded-xl bg-white text-slate-900 shadow-2xs transition inline-flex items-center justify-center gap-1 cursor-pointer font-bold">
-            <span class="material-symbols-outlined text-sm shrink-0">history_edu</span>
-            <span class="truncate"><span class="sm:hidden">Logbook</span><span class="hidden sm:inline">1. Logbook Kegiatan SKP</span></span>
+            class="px-2 sm:px-3.5 py-2 rounded-xl bg-white text-slate-900 shadow-2xs transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-bold">
+            <span class="material-symbols-outlined text-base sm:text-sm shrink-0">history_edu</span>
+            <span class="whitespace-nowrap"><span class="sm:hidden">Logbook</span><span class="hidden sm:inline">1. Logbook Kegiatan SKP</span></span>
           </button>
           <button type="button" onclick="switchDetailTab('repository')" id="tab-btn-repository"
-            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1 cursor-pointer font-medium">
-            <span class="material-symbols-outlined text-sm shrink-0">cloud_done</span>
-            <span class="truncate"><span class="sm:hidden">Berkas</span><span class="hidden sm:inline">2. Repositori Cloud</span></span>
-            <span id="tabBadgeDocCount"
-              class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-[#16b3ac] font-black shrink-0">5</span>
+            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-medium">
+            <span class="relative inline-flex items-center gap-1 sm:contents">
+              <span class="material-symbols-outlined text-base sm:text-sm shrink-0">cloud_done</span>
+              <span id="tabBadgeDocCount" class="sm:order-last px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-[#16b3ac] font-black shrink-0">5</span>
+            </span>
+            <span class="whitespace-nowrap"><span class="sm:hidden">Berkas</span><span class="hidden sm:inline">2. Repositori Cloud</span></span>
           </button>
           <button type="button" onclick="switchDetailTab('detector')" id="tab-btn-detector"
-            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1 cursor-pointer font-medium">
-            <span class="material-symbols-outlined text-sm shrink-0">rule_folder</span>
-            <span class="truncate"><span class="sm:hidden">Missing</span><span class="hidden sm:inline">3. Missing Detector</span></span>
-            <span id="tabBadgeMissingCount"
-              class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-black shrink-0">0</span>
+            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-medium">
+            <span class="relative inline-flex items-center gap-1 sm:contents">
+              <span class="material-symbols-outlined text-base sm:text-sm shrink-0">rule_folder</span>
+              <span id="tabBadgeMissingCount" class="sm:order-last px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-black shrink-0">0</span>
+            </span>
+            <span class="whitespace-nowrap"><span class="sm:hidden">Missing</span><span class="hidden sm:inline">3. Missing Detector</span></span>
           </button>
         </div>
       </div>
@@ -1192,52 +1194,46 @@
           <div>
             <div id="sharedTabSubtitle" class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
           </div>
-          <!-- Quick Filter Tabs per Tahun (Wrap cleanly on mobile) -->
-          <div class="neu-inset flex flex-wrap sm:inline-flex items-center gap-1 p-1 rounded-xl text-[11px] sm:text-xs font-bold text-slate-600 w-full sm:w-auto">
+          <!-- Quick Filter Tabs per Tahun (Balanced 3x2 grid on mobile) -->
+          <div class="neu-inset grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl text-[11px] sm:text-xs font-bold text-slate-600 w-full sm:w-auto">
             <button type="button" onclick="filterActivitiesByYear(null)" id="btnFilterYear-all"
-              class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900">
+              class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-center text-slate-600 hover:text-slate-900">
               Semua (172)
             </button>
                                         <button type="button" onclick="filterActivitiesByYear(1)" id="btnFilterYear-1"
-                class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap bg-[#16b3ac] text-white shadow-2xs">
-                Thn 1 (Aktif)
-                                  <span class="text-[10px] opacity-80 font-normal">(172)</span>
-                              </button>
+                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-center bg-[#16b3ac] text-white shadow-2xs">
+                Thn 1 <span class="text-[10px] opacity-85 font-normal">(172)</span>              </button>
                                         <button type="button" onclick="filterActivitiesByYear(2)" id="btnFilterYear-2"
-                class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900">
-                Thn 2
-                              </button>
+                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-center text-slate-600 hover:text-slate-900">
+                Thn 2              </button>
                                         <button type="button" onclick="filterActivitiesByYear(3)" id="btnFilterYear-3"
-                class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900">
-                Thn 3
-                              </button>
+                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-center text-slate-600 hover:text-slate-900">
+                Thn 3              </button>
                                         <button type="button" onclick="filterActivitiesByYear(4)" id="btnFilterYear-4"
-                class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900">
-                Thn 4
-                              </button>
+                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-center text-slate-600 hover:text-slate-900">
+                Thn 4              </button>
                                         <button type="button" onclick="filterActivitiesByYear(5)" id="btnFilterYear-5"
-                class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900">
-                Thn 5
-                              </button>
+                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-center text-slate-600 hover:text-slate-900">
+                Thn 5              </button>
                       </div>
         </div>
 
-        <!-- Filter Aktif Banner (Sinkron untuk Logbook & Repositori Cloud) -->
-        <div id="activityFilterBanner" class="flex flex-wrap items-center justify-between gap-2 bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3.5 py-2.5 rounded-xl text-xs shadow-2xs">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="material-symbols-outlined text-sm text-[#16b3ac]">filter_alt</span>
-            <span class="text-slate-600 font-medium text-[11px]">Filter Aktif:</span>
-            <span id="activityFilterBadgeYear" class="px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px]">Tahun ke-1 (Tahun Berjalan)</span>
-            <span id="activityFilterBadgeDomain" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[10px]"></span>
+        <!-- Filter Aktif Banner (Compact single-line on mobile & desktop) -->
+        <div id="activityFilterBanner" class="flex items-center justify-between gap-2 bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3 py-2 rounded-xl text-xs shadow-2xs">
+          <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+            <span class="material-symbols-outlined text-sm text-[#16b3ac] shrink-0">filter_alt</span>
+            <span class="hidden sm:inline text-slate-600 font-medium text-[11px]">Filter Aktif:</span>
+            <span id="activityFilterBadgeYear" class="px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px] whitespace-nowrap">Tahun ke-1</span>
+            <span id="activityFilterBadgeDomain" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[10px] whitespace-nowrap"></span>
           </div>
-          <div class="flex items-center gap-3 flex-wrap">
-            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)" class="hidden text-[11px] font-bold text-slate-700 hover:text-slate-950 hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)" class="hidden px-2 py-1 rounded-lg bg-white/80 hover:bg-white text-[11px] font-bold text-slate-700 cursor-pointer inline-flex items-center gap-0.5 whitespace-nowrap">
               <span class="material-symbols-outlined text-[13px]">close</span>
-              <span>Hapus Filter Ranah</span>
+              <span class="hidden sm:inline">Hapus Ranah</span>
             </button>
-            <button type="button" onclick="resetActivityFilters()" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
+            <button type="button" onclick="resetActivityFilters()" class="px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-teal-200/80 text-[11px] font-bold text-teal-800 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
               <span class="material-symbols-outlined text-[13px]">visibility</span>
-              <span>Lihat Semua Tahun &amp; Ranah</span>
+              <span><span class="sm:hidden">Reset</span><span class="hidden sm:inline">Lihat Semua Tahun &amp; Ranah</span></span>
             </button>
           </div>
         </div>
@@ -1692,7 +1688,7 @@
     const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"hasShortfall":true,"missingCount":3,"summary":"Terdeteksi 2 kategori berkas wajib belum memiliki dokumen bukti untuk target Tahun ke-1 (32 SKP).","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan untuk target Tahun ke-1 minimal 19.2 SKP (dari total 96 SKP \/ 5 tahun)."},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","isHardMissing":true,"status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan untuk target Tahun ke-1 minimal 0.6 SKP (5 tahun: 3.2 SKP)."},{"code":"DOC-SKP-02","name":"Tambahan Sertifikat Pembelajaran Ilmiah (Kurang 4.9 SKP)","domain":"Pembelajaran","isHardMissing":false,"shortfall":4.9,"status":"Kurang SKP (1.5\/6.4)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru 1.5 dari target Tahun ke-1 minimal 6.4 SKP (5 tahun: 32\u201364 SKP)."}]};
     const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
     window.__POGI_DETAIL_CONFIG__ = {
-      csrfToken: "Xf3dAXbMQlS8LjJ0yRkisVgv6JFcEisRUtSOVLo3",
+      csrfToken: "SJU7twIz1zvKuoyP9w4chPT0fOd3Ze8laf6KoXwG",
       currentDoctorCycleYear: 1,
       canUploadEventDoc: true,
       canEditDocStatus: true,
@@ -1700,7 +1696,7 @@
       consentDoctorId: "6b673c7a-ea59-4832-a958-a65e5be7df29",
       kemenkesConsent: {"id":"1fdec331-1033-4c3c-8c99-e583d096dac7","doctor_id":"6b673c7a-ea59-4832-a958-a65e5be7df29","recipient_user_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","letter_number":"001\/POGI-AKSES\/XII\/2026","doctor_name":"Anggota / Pengurus Demo","specialization":"Sp.OG","str_number":"00.00.000.0.00.000000","kemenkes_membership_id":"-","birth_place":"-","birth_date":"-","address":"-","phone_email":"demo@pogi.or.id","recipient_name":"Vivi","recipient_title":"Admin Pendamping \/ POGI Cabang Banten","recipient_contact":"demo@pogi.or.id","purpose":"Pendataan, verifikasi, dan pemantauan kecukupan SKP serta pemenuhan regulasi Kemenkes pada Sistem Plataran Sehat \/ SKP POGI.","signature_data_url":"-","signed_location":"Banten","signed_at":"2026-12-03 13:37:59","valid_from":"2026-12-03","valid_until":"2031-11-30","status":"ACTIVE","admin_verification_status":"VERIFIED","admin_verified_by_user_id":"14eac2f0-bb8c-4771-8c8d-8de6355003af","admin_verified_at":"2026-12-08 09:58:24","admin_verification_notes":"Dokumen PDF Surat Pernyataan dan tanda tangan dokter telah dicek dan dikonfirmasi benar.","revoked_at":null,"created_at":"2026-12-03 13:37:59","updated_at":"2026-12-08 09:58:24","admin_verified_by_name":"Pengurus Demo"}    };
   </script>
-  <script src="/js/pages/doctor-detail.min.js?v=1797406967"></script>
+  <script src="/js/pages/doctor-detail.min.js?v=1797410715"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var s=document.createElement('script');s.src='/js/vendor/jspdf.umd.min.js?v=1795208746';document.head.appendChild(s);"></script>
   <script src="/js/kemenkes_consent_pdf.js?v=1796642236"></script>
       </main>

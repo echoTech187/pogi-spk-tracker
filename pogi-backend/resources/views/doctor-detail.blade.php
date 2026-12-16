@@ -480,27 +480,29 @@
 
     <!-- LOGBOOK AKTIVITAS DETAIL & DOKUMEN REPOSITORI TABS -->
     <div class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4">
-      <!-- Segmented Tab Header (Wrap cleanly on mobile, no horizontal cutoff) -->
+      <!-- Segmented Tab Header (Clean full labels on mobile, no truncation) -->
       <div class="border-b border-slate-200/70 pb-3">
         <div class="neu-inset grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-2xl text-[11px] sm:text-xs font-bold text-slate-600 w-full sm:w-auto">
           <button type="button" onclick="switchDetailTab('logbook')" id="tab-btn-logbook"
-            class="px-2 sm:px-3.5 py-2 rounded-xl bg-white text-slate-900 shadow-2xs transition inline-flex items-center justify-center gap-1 cursor-pointer font-bold">
-            <span class="material-symbols-outlined text-sm shrink-0">history_edu</span>
-            <span class="truncate"><span class="sm:hidden">Logbook</span><span class="hidden sm:inline">1. Logbook Kegiatan SKP</span></span>
+            class="px-2 sm:px-3.5 py-2 rounded-xl bg-white text-slate-900 shadow-2xs transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-bold">
+            <span class="material-symbols-outlined text-base sm:text-sm shrink-0">history_edu</span>
+            <span class="whitespace-nowrap"><span class="sm:hidden">Logbook</span><span class="hidden sm:inline">1. Logbook Kegiatan SKP</span></span>
           </button>
           <button type="button" onclick="switchDetailTab('repository')" id="tab-btn-repository"
-            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1 cursor-pointer font-medium">
-            <span class="material-symbols-outlined text-sm shrink-0">cloud_done</span>
-            <span class="truncate"><span class="sm:hidden">Berkas</span><span class="hidden sm:inline">2. Repositori Cloud</span></span>
-            <span id="tabBadgeDocCount"
-              class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-[#16b3ac] font-black shrink-0">5</span>
+            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-medium">
+            <span class="relative inline-flex items-center gap-1 sm:contents">
+              <span class="material-symbols-outlined text-base sm:text-sm shrink-0">cloud_done</span>
+              <span id="tabBadgeDocCount" class="sm:order-last px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-[#16b3ac] font-black shrink-0">5</span>
+            </span>
+            <span class="whitespace-nowrap"><span class="sm:hidden">Berkas</span><span class="hidden sm:inline">2. Repositori Cloud</span></span>
           </button>
           <button type="button" onclick="switchDetailTab('detector')" id="tab-btn-detector"
-            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1 cursor-pointer font-medium">
-            <span class="material-symbols-outlined text-sm shrink-0">rule_folder</span>
-            <span class="truncate"><span class="sm:hidden">Missing</span><span class="hidden sm:inline">3. Missing Detector</span></span>
-            <span id="tabBadgeMissingCount"
-              class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-black shrink-0">0</span>
+            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-medium">
+            <span class="relative inline-flex items-center gap-1 sm:contents">
+              <span class="material-symbols-outlined text-base sm:text-sm shrink-0">rule_folder</span>
+              <span id="tabBadgeMissingCount" class="sm:order-last px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-black shrink-0">0</span>
+            </span>
+            <span class="whitespace-nowrap"><span class="sm:hidden">Missing</span><span class="hidden sm:inline">3. Missing Detector</span></span>
           </button>
         </div>
       </div>
@@ -511,10 +513,10 @@
           <div>
             <div id="sharedTabSubtitle" class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
           </div>
-          <!-- Quick Filter Tabs per Tahun (Wrap cleanly on mobile) -->
-          <div class="neu-inset flex flex-wrap sm:inline-flex items-center gap-1 p-1 rounded-xl text-[11px] sm:text-xs font-bold text-slate-600 w-full sm:w-auto">
+          <!-- Quick Filter Tabs per Tahun (Balanced 3x2 grid on mobile) -->
+          <div class="neu-inset grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl text-[11px] sm:text-xs font-bold text-slate-600 w-full sm:w-auto">
             <button type="button" onclick="filterActivitiesByYear(null)" id="btnFilterYear-all"
-              class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900">
+              class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-center text-slate-600 hover:text-slate-900">
               Semua ({{ count($skpEntries ?? []) }})
             </button>
             @for($yrNum = 1; $yrNum <= 5; $yrNum++)
@@ -523,32 +525,29 @@
                 $isCurYr = ($yrNum === (int) ($ms['current_year'] ?? 1));
               @endphp
               <button type="button" onclick="filterActivitiesByYear({{ $yrNum }})" id="btnFilterYear-{{ $yrNum }}"
-                class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap {{ $isCurYr ? 'bg-[#16b3ac] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
-                Thn {{ $yrNum }}{{ $isCurYr ? ' (Aktif)' : '' }}
-                @if($yrCount > 0)
-                  <span class="text-[10px] opacity-80 font-normal">({{ $yrCount }})</span>
-                @endif
+                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-center {{ $isCurYr ? 'bg-[#16b3ac] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
+                Thn {{ $yrNum }}@if($yrCount > 0) <span class="text-[10px] opacity-85 font-normal">({{ $yrCount }})</span>@endif
               </button>
             @endfor
           </div>
         </div>
 
-        <!-- Filter Aktif Banner (Sinkron untuk Logbook & Repositori Cloud) -->
-        <div id="activityFilterBanner" class="flex flex-wrap items-center justify-between gap-2 bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3.5 py-2.5 rounded-xl text-xs shadow-2xs">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="material-symbols-outlined text-sm text-[#16b3ac]">filter_alt</span>
-            <span class="text-slate-600 font-medium text-[11px]">Filter Aktif:</span>
-            <span id="activityFilterBadgeYear" class="px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px]">Tahun ke-{{ $ms['current_year'] ?? 1 }} (Tahun Berjalan)</span>
-            <span id="activityFilterBadgeDomain" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[10px]"></span>
+        <!-- Filter Aktif Banner (Compact single-line on mobile & desktop) -->
+        <div id="activityFilterBanner" class="flex items-center justify-between gap-2 bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3 py-2 rounded-xl text-xs shadow-2xs">
+          <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+            <span class="material-symbols-outlined text-sm text-[#16b3ac] shrink-0">filter_alt</span>
+            <span class="hidden sm:inline text-slate-600 font-medium text-[11px]">Filter Aktif:</span>
+            <span id="activityFilterBadgeYear" class="px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px] whitespace-nowrap">Tahun ke-{{ $ms['current_year'] ?? 1 }}</span>
+            <span id="activityFilterBadgeDomain" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[10px] whitespace-nowrap"></span>
           </div>
-          <div class="flex items-center gap-3 flex-wrap">
-            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)" class="hidden text-[11px] font-bold text-slate-700 hover:text-slate-950 hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)" class="hidden px-2 py-1 rounded-lg bg-white/80 hover:bg-white text-[11px] font-bold text-slate-700 cursor-pointer inline-flex items-center gap-0.5 whitespace-nowrap">
               <span class="material-symbols-outlined text-[13px]">close</span>
-              <span>Hapus Filter Ranah</span>
+              <span class="hidden sm:inline">Hapus Ranah</span>
             </button>
-            <button type="button" onclick="resetActivityFilters()" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
+            <button type="button" onclick="resetActivityFilters()" class="px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-teal-200/80 text-[11px] font-bold text-teal-800 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
               <span class="material-symbols-outlined text-[13px]">visibility</span>
-              <span>Lihat Semua Tahun &amp; Ranah</span>
+              <span><span class="sm:hidden">Reset</span><span class="hidden sm:inline">Lihat Semua Tahun &amp; Ranah</span></span>
             </button>
           </div>
         </div>

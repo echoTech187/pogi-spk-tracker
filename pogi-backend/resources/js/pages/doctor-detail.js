@@ -761,7 +761,10 @@
                 <div class="min-w-0 flex-1">
                   <span class="font-mono text-slate-400 text-[10px] block">${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.date) : act.date}</span>
                   <h4 class="font-bold text-slate-900 text-xs mt-0.5 leading-snug break-words">${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.title) : act.title}</h4>
-                  ${act.eventId ? `<div class="text-[10px] text-slate-400 font-mono mt-1 flex items-center gap-1.5"><a href="/events" target="_blank" title="Buka Katalog Master Events" class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-bold border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 transition inline-flex items-center gap-1"><span>ID: ${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.eventId) : act.eventId}</span><span class="material-symbols-outlined text-[10px]">open_in_new</span></a></div>` : ''}
+                  <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                    ${act.eventId ? `<a href="/events" target="_blank" title="Buka Katalog Master Events" class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-mono font-bold text-[10px] border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 transition inline-flex items-center gap-1 shrink-0"><span>ID: ${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.eventId) : act.eventId}</span><span class="material-symbols-outlined text-[10px]">open_in_new</span></a>` : ''}
+                    <span class="break-words">${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.organizer || '-') : (act.organizer || '-')}</span>
+                  </div>
                 </div>
                 <div class="shrink-0 text-right">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-black ${valColor} bg-slate-50 border border-slate-200 font-mono">
@@ -770,9 +773,8 @@
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
-                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <div class="shrink-0">
                   ${catBadge}
-                  <span class="text-slate-500 truncate text-[11px]">${window.pogiEscapeHtml ? window.pogiEscapeHtml(act.organizer || '-') : (act.organizer || '-')}</span>
                 </div>
                 <div class="shrink-0">
                   ${statusBtn}
