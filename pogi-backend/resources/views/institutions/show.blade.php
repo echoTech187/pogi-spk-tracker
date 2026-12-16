@@ -3,24 +3,19 @@
 @section('title', 'Detail Faskes - ' . ($institution->name ?? 'Faskes'))
 @section('content')
 <div class="space-y-4">
-  <div class="flex items-center justify-between gap-2">
-    <a href="{{ url('/doctors') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition">
-      <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
-      <span>Kembali ke Direktori</span>
-    </a>
-    <span class="px-2.5 py-1 rounded-full bg-teal-50 text-[#0f766e] border border-teal-200 text-[11px] font-extrabold">
-      {{ $institution->institution_type ?: 'Faskes Jejaring' }}
-    </span>
-  </div>
-
   <!-- Profil Rumah Sakit / Faskes -->
   <div class="neu-surface p-4 sm:p-6 rounded-2xl space-y-4">
-    <div class="flex items-start gap-3.5">
-      <div class="neu-icon-well w-12 h-12 rounded-2xl flex items-center justify-center text-[#16b3ac] shrink-0">
-        <span class="material-symbols-outlined text-2xl" aria-hidden="true">local_hospital</span>
-      </div>
+    <div class="flex items-start gap-3">
+      <a href="{{ url('/doctors') }}" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
+      </a>
       <div class="min-w-0 flex-1 space-y-1">
-        <h1 class="text-lg sm:text-xl font-black text-slate-900 leading-snug">{{ $institution->name }}</h1>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-black text-slate-900 leading-snug">{{ $institution->name }}</h1>
+          <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0f766e] border border-teal-200 text-[10px] font-extrabold">
+            {{ $institution->institution_type ?: 'Faskes Jejaring' }}
+          </span>
+        </div>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
           @if(!empty($institution->code))
             <span class="font-mono font-bold text-slate-500">Kode: {{ $institution->code }}</span>
