@@ -28,7 +28,7 @@
     </div>
 
     <!-- Tabel Cabang POGI -->
-    <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
+    <div class="space-y-3 md:space-y-0 md:rounded-2xl md:bg-white md:border md:border-slate-200/90 md:shadow-2xs md:overflow-hidden">
       <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
@@ -51,12 +51,12 @@
       </div>
 
       <!-- Mobile Touch Cards (< md) -->
-      <div id="provincesMobileCards" class="md:hidden p-3 space-y-3">
+      <div id="provincesMobileCards" class="md:hidden space-y-3">
         <!-- Rendered dynamically for mobile -->
       </div>
 
       <!-- Interactive MedCred Pagination Footer -->
-      <div id="provincesTablePagination" class="px-4 py-3.5 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
+      <div id="provincesTablePagination" class="px-3.5 py-3 md:px-4 md:py-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs md:rounded-none md:shadow-none md:bg-slate-50/80 md:border-0 md:border-t md:border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
     </div>
 @endsection
 

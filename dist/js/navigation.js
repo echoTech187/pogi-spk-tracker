@@ -1091,7 +1091,7 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
   let btnsHtml = '';
   const isFirst = currentPage <= 1;
   btnsHtml += `
-    <button type="button" aria-label="Halaman sebelumnya" onclick="${invokePage(currentPage - 1)}" ${isFirst ? 'disabled class="w-8 h-8 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center justify-center gap-1 shrink-0"' : 'class="w-8 h-8 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center justify-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
+    <button type="button" aria-label="Halaman sebelumnya" onclick="${invokePage(currentPage - 1)}" ${isFirst ? 'disabled class="w-9 h-9 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 border border-slate-200/70 text-slate-400 text-xs font-bold cursor-not-allowed inline-flex items-center justify-center gap-1 shrink-0"' : 'class="w-9 h-9 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center justify-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
       <span class="material-symbols-outlined text-base sm:text-sm" aria-hidden="true">chevron_left</span>
       <span class="hidden sm:inline">${compact ? 'Prev' : 'Sebelumnya'}</span>
     </button>
@@ -1106,7 +1106,7 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
   }
 
   if (!compact && startP > 1) {
-    btnsHtml += `<button type="button" aria-label="Halaman 1" onclick="${invokePage(1)}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
+    btnsHtml += `<button type="button" aria-label="Halaman 1" onclick="${invokePage(1)}" class="w-9 h-9 rounded-xl text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">1</button>`;
     if (startP > 2) {
       btnsHtml += '<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>';
     }
@@ -1115,7 +1115,7 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
   for (let p = startP; p <= endP; p++) {
     const isActive = (p === currentPage);
     btnsHtml += `
-      <button type="button" aria-label="Halaman ${p}" ${isActive ? 'aria-current="page"' : ''} onclick="${invokePage(p)}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+      <button type="button" aria-label="Halaman ${p}" ${isActive ? 'aria-current="page"' : ''} onclick="${invokePage(p)}" class="w-9 h-9 rounded-xl text-xs font-bold transition inline-flex items-center justify-center shrink-0 cursor-pointer ${isActive ? 'bg-[#16b3ac] text-white shadow-2xs font-black' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
         ${p}
       </button>
     `;
@@ -1125,12 +1125,12 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
     if (endP < totalPages - 1) {
       btnsHtml += '<span class="px-0.5 sm:px-1 text-slate-400 font-bold self-center text-xs shrink-0">...</span>';
     }
-    btnsHtml += `<button type="button" aria-label="Halaman ${totalPages}" onclick="${invokePage(totalPages)}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
+    btnsHtml += `<button type="button" aria-label="Halaman ${totalPages}" onclick="${invokePage(totalPages)}" class="w-9 h-9 rounded-xl text-xs font-bold transition inline-flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 cursor-pointer">${totalPages}</button>`;
   }
 
   const isLast = currentPage >= totalPages;
   btnsHtml += `
-    <button type="button" aria-label="Halaman berikutnya" onclick="${invokePage(currentPage + 1)}" ${isLast ? 'disabled class="w-8 h-8 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 text-slate-300 text-xs font-bold cursor-not-allowed inline-flex items-center justify-center gap-1 shrink-0"' : 'class="w-8 h-8 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center justify-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
+    <button type="button" aria-label="Halaman berikutnya" onclick="${invokePage(currentPage + 1)}" ${isLast ? 'disabled class="w-9 h-9 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 border border-slate-200/70 text-slate-400 text-xs font-bold cursor-not-allowed inline-flex items-center justify-center gap-1 shrink-0"' : 'class="w-9 h-9 sm:w-auto sm:min-h-[36px] sm:px-3 sm:py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center justify-center gap-1 transition shadow-2xs shrink-0 cursor-pointer"'}>
       <span class="hidden sm:inline">${compact ? 'Next' : 'Selanjutnya'}</span>
       <span class="material-symbols-outlined text-base sm:text-sm" aria-hidden="true">chevron_right</span>
     </button>
@@ -1142,7 +1142,7 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
       <div class="flex items-center gap-1.5 shrink-0">
         ${compact ? '' : '<span class="hidden sm:inline text-slate-400 text-[11px]">Tampilkan:</span>'}
         <select aria-label="Jumlah data per halaman" onchange="${safeLimitFn}(this.value)" class="h-8 py-1 px-2 border border-slate-200 rounded-xl bg-white text-slate-700 text-xs font-bold focus:outline-none">
-          ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${compact ? `${l}/hal` : l}</option>`).join('')}
+          ${limits.map(l => `<option value="${l}" ${l === currentLimit ? 'selected' : ''}>${compact || isMobile ? `${l} / hal` : l}</option>`).join('')}
         </select>
       </div>
     `;
