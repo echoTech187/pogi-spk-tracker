@@ -5,8 +5,8 @@
 @section('content')
 <div class="space-y-4">
   <!-- Header -->
-  <div class="neu-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-    <div>
+  <div class="neu-surface p-3 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+    <div class="hidden sm:block">
       <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-[#0f766e] border border-teal-200">Layanan Pendampingan POGI &bull; Terpandu &amp; Ramah</span>
       <h1 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">
         {{ $isDoctor ? 'Konsultasi Langsung dengan Admin PIC POGI' : 'Inbox Konsultasi Dokter Sp.OG' }}
@@ -17,17 +17,17 @@
             : 'Kelola dan balas pertanyaan dokter binaan secara terstruktur berdasarkan kategori keperluan & layanan.' }}
       </p>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <select id="picChatStatusFilter" onchange="loadPicChatThreads()" aria-label="Filter status konsultasi" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">
+    <div class="flex items-center gap-2 w-full sm:w-auto">
+      <select id="picChatStatusFilter" onchange="loadPicChatThreads()" aria-label="Filter status konsultasi" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">
         <option value="">Semua Status</option>
         <option value="OPEN">Baru / Menunggu PIC</option>
         <option value="IN_PROGRESS">Sedang Ditangani</option>
         <option value="RESOLVED">Selesai</option>
       </select>
       @if($isDoctor || $role === 'SUPER_ADMIN')
-        <button type="button" onclick="openGuidedChatModal()" class="px-4 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs inline-flex items-center gap-1.5 cursor-pointer transition">
+        <button type="button" onclick="openGuidedChatModal()" class="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs inline-flex items-center gap-1.5 cursor-pointer transition shrink-0">
           <span class="material-symbols-outlined text-base">add_comment</span>
-          <span>Mulai Konsultasi Baru</span>
+          <span><span class="sm:hidden">Konsultasi</span><span class="hidden sm:inline">Mulai Konsultasi Baru</span></span>
         </button>
       @endif
     </div>

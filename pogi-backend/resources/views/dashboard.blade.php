@@ -4,15 +4,15 @@
 
 @section('content')
         <!-- Welcome Banner -->
-        <div class="neu-hero p-5 sm:p-6 rounded-3xl text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-white/30">
+        <div class="neu-hero p-4 sm:p-6 rounded-2xl sm:rounded-3xl text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 border border-white/30">
           <div class="flex items-start sm:items-center gap-4 min-w-0">
             <div class="hidden sm:flex w-16 h-16 aspect-square rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs items-center justify-center shrink-0 p-1.5"
               data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
               <span data-lottie-fallback class="material-symbols-outlined text-3xl text-white">monitoring</span>
             </div>
             <div class="space-y-1">
-              <h1 class="text-xl sm:text-2xl font-black tracking-tight">Monitoring Pemenuhan SKP Dokter Spesialis Obgyn</h1>
-              <p class="text-xs text-emerald-100/80 max-w-2xl leading-relaxed">
+              <h1 class="text-base sm:text-2xl font-black tracking-tight">Monitoring Pemenuhan SKP Dokter Spesialis Obgyn</h1>
+              <p class="hidden sm:block text-xs text-emerald-100/80 max-w-2xl leading-relaxed">
                 Memantau ketercapaian kredit SKP di 3 Subbidang (Pelayanan, Pengabdian, Pembelajaran) untuk dokter Obgyn se-Indonesia. Lakukan tindak lanjut (FU) kepada Rumah Sakit jejaring dan Pengurus Cabang di daerah.
               </p>
             </div>
@@ -181,18 +181,23 @@
           $dashPengMax = round($dashTotalTgt * (((float) ($dashReg->max_pct_pengabdian ?? 10)) / 100), 1);
         @endphp
         <!-- 3 Subbidang Mandatory Progress Breakdown (KMK 1111/2026: Dokter & Dokter Spesialis) -->
-        <div class="neu-surface p-2 md:p-3 rounded-[28px] space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900">Komposisi Kecukupan SKP Dokter Spesialis (Total {{ (int) $dashTotalTgt }} SKP / {{ $dashCycleYears }} Tahun)</h2>
-              <p class="text-xs text-slate-500">{{ $dashReg->regulation_name ?? 'KMK 1111/2026' }}: Pembelajaran {{ (float) ($dashReg->pct_pembelajaran ?? 20) }}%–{{ (float) ($dashReg->max_pct_pembelajaran ?? 40) }}%, Pelayanan {{ (float) ($dashReg->pct_pelayanan ?? 60) }}%–{{ (float) ($dashReg->max_pct_pelayanan ?? 80) }}%, Pengabdian {{ (float) ($dashReg->pct_pengabdian ?? 2) }}%–{{ (float) ($dashReg->max_pct_pengabdian ?? 10) }}% &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>.</p>
+        <div class="neu-surface p-3.5 sm:p-4 md:p-5 rounded-2xl sm:rounded-[28px] space-y-3 sm:space-y-5">
+          <div class="flex items-center justify-between gap-2 sm:border-b sm:border-slate-100 sm:pb-3">
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Komposisi Kecukupan SKP ({{ (int) $dashTotalTgt }} SKP / {{ $dashCycleYears }} Thn)</h2>
+              <p class="hidden sm:block text-xs text-slate-500 mt-0.5">{{ $dashReg->regulation_name ?? 'KMK 1111/2026' }}: Pembelajaran {{ (float) ($dashReg->pct_pembelajaran ?? 20) }}%–{{ (float) ($dashReg->max_pct_pembelajaran ?? 40) }}%, Pelayanan {{ (float) ($dashReg->pct_pelayanan ?? 60) }}%–{{ (float) ($dashReg->max_pct_pelayanan ?? 80) }}%, Pengabdian {{ (float) ($dashReg->pct_pengabdian ?? 2) }}%–{{ (float) ($dashReg->max_pct_pengabdian ?? 10) }}% &bull; Komposisi bebas: <strong class="text-slate-700">Tidak ada</strong>.</p>
+              <span class="sm:hidden inline-block text-[11px] font-bold text-[#16b3ac] mt-0.5">Rata-rata Akumulasi: {{ number_format($summary->avgAccumulationPct, 1) }}%</span>
             </div>
-            <span class="text-xs font-bold text-[#16b3ac] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            <span class="hidden sm:inline-block text-xs font-bold text-[#16b3ac] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shrink-0">
               Rata-rata Akumulasi: {{ number_format($summary->avgAccumulationPct, 1) }}%
             </span>
+            <button type="button" onclick="const b=document.getElementById('dashSkpCompositionBody'),i=document.getElementById('dashSkpCompositionIcon');const o=b.classList.toggle('hidden');i.textContent=o?'expand_more':'expand_less';this.setAttribute('aria-expanded',String(!o));" aria-expanded="false" aria-controls="dashSkpCompositionBody" aria-label="Buka atau tutup Komposisi SKP"
+              class="sm:hidden w-9 h-9 rounded-xl bg-white/80 border border-slate-200/80 text-slate-600 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <span id="dashSkpCompositionIcon" class="material-symbols-outlined text-lg" aria-hidden="true">expand_more</span>
+            </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div id="dashSkpCompositionBody" class="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
             <!-- Pembelajaran -->
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
               <div class="flex items-center justify-between mb-2 gap-2">
@@ -244,15 +249,15 @@
         </div>
 
         <!-- Completion by province Card -->
-        <div class="neu-surface p-5 sm:p-6 rounded-3xl space-y-5">
+        <div class="neu-surface p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 sm:space-y-5">
           <!-- Card Header & Toggle -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900">Kepatuhan per Cabang</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Pemenuhan periode berjalan 2026</p>
+          <div class="flex items-center justify-between gap-3 sm:border-b sm:border-slate-100 sm:pb-4">
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Kepatuhan per Cabang</h2>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Terendah &amp; Tertinggi &bull; Periode 2026</p>
             </div>
             <!-- Toggle Metric: Percentage vs Number of doctors -->
-            <div class="inline-flex items-center p-1 bg-slate-100 rounded-xl text-xs border border-slate-200/80 self-start sm:self-auto">
+            <div class="hidden sm:inline-flex items-center p-1 bg-slate-100 rounded-xl text-xs border border-slate-200/80 self-start sm:self-auto">
               <button id="toggleMetricPct" type="button" onclick="setCompletionMetric('percentage')" class="px-3.5 py-1.5 rounded-lg bg-white text-slate-900 font-extrabold shadow-2xs transition">
                 Persentase
               </button>
@@ -260,8 +265,13 @@
                 Jumlah Dokter
               </button>
             </div>
+            <button type="button" onclick="const b=document.getElementById('dashBranchComplianceBody'),i=document.getElementById('dashBranchComplianceIcon');const o=b.classList.toggle('hidden');i.textContent=o?'expand_more':'expand_less';this.setAttribute('aria-expanded',String(!o));" aria-expanded="false" aria-controls="dashBranchComplianceBody" aria-label="Buka atau tutup Kepatuhan per Cabang"
+              class="sm:hidden w-9 h-9 rounded-xl bg-white/80 border border-slate-200/80 text-slate-600 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <span id="dashBranchComplianceIcon" class="material-symbols-outlined text-lg" aria-hidden="true">expand_more</span>
+            </button>
           </div>
 
+          <div id="dashBranchComplianceBody" class="hidden sm:block space-y-5">
           <!-- Two Columns: Lowest & Highest -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-6">
             <!-- Left Column: Lowest -->
@@ -326,10 +336,11 @@
               <span class="material-symbols-outlined text-sm">chevron_right</span>
             </a>
           </div>
+          </div>
         </div>
 
         <!-- Doctors by province Map Card -->
-        <div class="neu-surface p-2 md:p-3 rounded-[28px] space-y-5">
+        <div class="neu-surface p-3.5 sm:p-4 md:p-5 rounded-2xl sm:rounded-[28px] space-y-3 sm:space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div>
               <div class="flex items-center gap-2">
@@ -338,12 +349,20 @@
               </div>
               <p id="mapSubTitle" class="text-xs text-slate-500 mt-0.5">{{ $summary->totalDoctors }} dokter di {{ count($summary->topBranchesPreview ?? []) ?: 36 }} cabang POGI.</p>
             </div>
+            <div class="lg:hidden inline-flex items-center p-1 bg-slate-100 rounded-xl text-xs border border-slate-200/80 self-start">
+              <button type="button" id="btnMobDashList" onclick="document.getElementById('dashBranchListPanel').classList.remove('hidden');document.getElementById('dashMapPanel').classList.add('hidden');this.className='px-3 py-1.5 rounded-lg bg-white text-slate-900 font-extrabold shadow-2xs transition cursor-pointer';document.getElementById('btnMobDashMap').className='px-3 py-1.5 rounded-lg text-slate-500 font-bold transition cursor-pointer';" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 font-extrabold shadow-2xs transition cursor-pointer">
+                Daftar Cabang
+              </button>
+              <button type="button" id="btnMobDashMap" onclick="document.getElementById('dashMapPanel').classList.remove('hidden');document.getElementById('dashBranchListPanel').classList.add('hidden');this.className='px-3 py-1.5 rounded-lg bg-white text-slate-900 font-extrabold shadow-2xs transition cursor-pointer';document.getElementById('btnMobDashList').className='px-3 py-1.5 rounded-lg text-slate-500 font-bold transition cursor-pointer';window.dispatchEvent(new Event('resize'));" class="px-3 py-1.5 rounded-lg text-slate-500 font-bold transition cursor-pointer">
+                Peta
+              </button>
+            </div>
           </div>
 
           <!-- Map & Top Provinces Layout -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <!-- Left/Center Interactive Leaflet Vector Map Visualization -->
-            <div class="neu-inset lg:col-span-8 flex flex-col p-2 rounded-2xl relative overflow-hidden">
+            <div id="dashMapPanel" class="hidden lg:flex neu-inset lg:col-span-8 flex-col p-2 rounded-2xl relative overflow-hidden">
               <div id="interactiveIndonesiaMap" class="w-full h-72 sm:h-80 md:h-[22rem] rounded-xl bg-transparent"></div>
 
               <!-- Map Legend (Standar Traffic-Light: Merah <50%, Kuning 50-84%, Hijau >=85%) -->
@@ -393,7 +412,7 @@
                 ->values()
                 ->all();
             @endphp
-            <div class="neu-inset lg:col-span-4 flex flex-col justify-between p-4 rounded-2xl">
+            <div id="dashBranchListPanel" class="neu-inset lg:col-span-4 flex flex-col justify-between p-4 rounded-2xl">
               <div class="space-y-3">
                 <div class="pb-2 border-b border-slate-200/70">
                   <div class="text-xs font-black uppercase tracking-wider text-slate-800">

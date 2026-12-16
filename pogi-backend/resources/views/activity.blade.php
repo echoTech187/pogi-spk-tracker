@@ -16,8 +16,8 @@
         </p>
       </div>
 
-      <!-- Action Toolbar Header -->
-      <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0 w-full sm:w-auto">
+      <!-- Action Toolbar Header (Desktop) -->
+      <div class="hidden sm:flex sm:items-center gap-2 shrink-0 w-full sm:w-auto">
         <button type="button" onclick="triggerRefreshActivityLog()" class="h-10 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer active:scale-95 whitespace-nowrap" title="Muat ulang jejak audit terbaru dari basis data">
           <span class="material-symbols-outlined text-base text-[#16b3ac]" id="refreshIcon">refresh</span>
           <span>Segarkan Log</span>
@@ -161,12 +161,18 @@
             </div>
           </div>
 
-          <!-- Integrated Search Box with Clear Button -->
-          <div class="w-full xl:w-72 shrink-0 relative flex items-center">
-            <span class="material-symbols-outlined text-slate-400 text-lg absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
-            <input type="text" id="searchActivityInput" onkeyup="filterActivities()" placeholder="Cari aksi, aktor, atau rincian..." class="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/20 focus:border-[#16b3ac] transition" />
-            <button type="button" id="clearSearchBtn" onclick="clearActivitySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm" aria-label="Tutup">
-              <span class="material-symbols-outlined text-base">close</span>
+          <!-- Integrated Search Box with Clear Button & Mobile Action Sheet Trigger -->
+          <div class="flex items-center gap-2 w-full xl:w-72 shrink-0">
+            <div class="relative flex-1 min-w-0 flex items-center">
+              <span class="material-symbols-outlined text-slate-400 text-lg absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+              <input type="text" id="searchActivityInput" onkeyup="filterActivities()" placeholder="Cari aksi, aktor, atau rincian..." class="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/20 focus:border-[#16b3ac] transition" />
+              <button type="button" id="clearSearchBtn" onclick="clearActivitySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm" aria-label="Tutup">
+                <span class="material-symbols-outlined text-base">close</span>
+              </button>
+            </div>
+            <button type="button" onclick="document.getElementById('activityMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Riwayat Aktivitas"
+              class="sm:hidden w-[36px] h-[36px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
             </button>
           </div>
         </div>
@@ -264,6 +270,43 @@
         Tutup
       </button>
     </x-slot:footer>
+  </x-drawer-bottom>
+
+  <x-drawer-bottom
+    id="activityMobileActionsDrawer"
+    heading-tag="h3"
+    title="Opsi Jejak Audit"
+    subtitle="Segarkan log &amp; ekspor dokumen resmi"
+    icon="more_vert"
+    max-width="max-w-md"
+    close-action="document.getElementById('activityMobileActionsDrawer')?.classList.add('hidden')"
+    close-aria-label="Tutup Opsi"
+    body-class="p-4 space-y-2.5"
+  >
+    <button type="button" onclick="document.getElementById('activityMobileActionsDrawer')?.classList.add('hidden'); triggerRefreshActivityLog()"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 text-[#0f766e] flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">refresh</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Segarkan Log Terbaru</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Muat ulang jejak audit real-time dari basis data</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
+    @rbac('btn.activity.export')
+    <button type="button" data-rbac="btn.activity.export" onclick="document.getElementById('activityMobileActionsDrawer')?.classList.add('hidden'); triggerExportAuditPdf()"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">picture_as_pdf</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Ekspor Audit Trail (PDF)</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Cetak dokumen resmi jejak audit operasional</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
+    @endrbac
   </x-drawer-bottom>
 
   <script src="{{ \App\Support\AssetUrl::versioned('js/pdf_exporter.js') }}"></script>

@@ -8,9 +8,9 @@
   <!-- Main Content Wrapper -->
   <div class="space-y-6">
 
-    <!-- Clean Executive Page Header (Modern Enterprise Standard matching Activity Log) -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
-      <div class="space-y-1.5 min-w-0">
+    <!-- Clean Executive Page Header (Title hidden on mobile) -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
+      <div class="hidden sm:block space-y-1.5 min-w-0">
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Laporan Bulanan &amp; Kepatuhan SKP</span>
         </h1>
@@ -20,9 +20,9 @@
       </div>
 
       <!-- Action Toolbar Header -->
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap">
+      <div class="flex items-center justify-between gap-2 sm:gap-2.5 shrink-0 w-full sm:w-auto">
         <!-- Month Navigator -->
-        <div class="flex items-center bg-white border border-slate-200/90 rounded-xl shadow-2xs overflow-hidden text-xs">
+        <div class="flex-1 sm:flex-initial flex items-center justify-between bg-white border border-slate-200/90 rounded-xl shadow-2xs overflow-hidden text-xs">
           <button type="button" aria-label="Bulan Sebelumnya" onclick="changeMonthStep(-1)" title="Bulan Sebelumnya" class="p-2 hover:bg-slate-50 text-slate-600 border-r border-slate-100 transition flex items-center justify-center cursor-pointer">
             <span class="material-symbols-outlined text-base" aria-hidden="true">chevron_left</span>
           </button>
@@ -36,24 +36,31 @@
           </button>
         </div>
 
-        <!-- Tombol Arsip Laporan Bulanan -->
-        <button type="button" onclick="openArchiveModal(true)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95">
-          <span class="material-symbols-outlined text-base text-amber-600">folder_zip</span>
-          <span>Arsip Laporan</span>
+        <button type="button" onclick="document.getElementById('reportsMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Laporan SKP"
+          class="sm:hidden w-[38px] h-[38px] rounded-xl bg-white border border-slate-200/90 text-slate-700 inline-flex items-center justify-center shrink-0 shadow-2xs cursor-pointer">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
         </button>
 
-        <!-- Tombol Laporan SKP -->
-        <button type="button" onclick="downloadCurrentMonthSkpReport()" class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95" title="Unduh PDF Resmi Laporan SKP (1 Halaman)">
-          <span class="material-symbols-outlined text-base">assessment</span>
-          <span>Laporan SKP</span>
-        </button>
+        <div class="hidden sm:flex items-center gap-2 sm:gap-2.5">
+          <!-- Tombol Arsip Laporan Bulanan -->
+          <button type="button" onclick="openArchiveModal(true)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer active:scale-95">
+            <span class="material-symbols-outlined text-base text-amber-600">folder_zip</span>
+            <span>Arsip Laporan</span>
+          </button>
+
+          <!-- Tombol Laporan SKP -->
+          <button type="button" onclick="downloadCurrentMonthSkpReport()" class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:scale-95" title="Unduh PDF Resmi Laporan SKP (1 Halaman)">
+            <span class="material-symbols-outlined text-base">assessment</span>
+            <span>Laporan SKP</span>
+          </button>
+        </div>
       </div>
     </div>
 
     <div id="pane-dashboard" class="space-y-6">
 
       <!-- 4 Summary KPI Cards (Modern Enterprise Style matching Activity Log) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
 
         <!-- Card 1: Target -->
         <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
@@ -136,18 +143,18 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
 
             <!-- Chart 1 (Top-Left): Target vs Realisasi -->
-            <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+            <div class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="border-b border-slate-100 pb-2">
                 <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs Realisasi</h2>
                 <p class="text-xs text-slate-400 font-normal mt-0.5">Total kredit SKP per bulan, Jan - {{ $currentMonthShort ?? 'Des' }} {{ $currentYear ?? 2026 }}.</p>
               </div>
-              <div class="h-72 relative">
+              <div class="h-56 sm:h-72 relative">
                 <canvas id="chartMonth"></canvas>
               </div>
             </div>
 
             <!-- Chart 2 (Top-Right): Target vs Realisasi per Ranah SKP -->
-            <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+            <div class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-2">
                 <div class="min-w-0">
                   <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs Realisasi per Ranah SKP</h2>
@@ -165,18 +172,18 @@
                   </span>
                 </div>
               </div>
-              <div class="h-72 relative">
+              <div class="h-56 sm:h-72 relative">
                 <canvas id="chartTypeHorizontal"></canvas>
               </div>
             </div>
 
             <!-- Chart 3 (Bottom-Left): Realisasi per Ranah SKP -->
-            <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+            <div class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="border-b border-slate-100 pb-2">
                 <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Realisasi per Ranah SKP</h2>
                 <p class="text-xs text-slate-400 font-normal mt-0.5">Proporsi kredit SKP Disahkan pada bulan berjalan.</p>
               </div>
-              <div class="h-72 relative flex items-center justify-center">
+              <div class="h-56 sm:h-72 relative flex items-center justify-center">
                 <canvas id="chartDonut"></canvas>
                 <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-4">
                   <span id="donutCenterValue" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono leading-none">0,0</span>
@@ -186,12 +193,12 @@
             </div>
 
             <!-- Chart 4 (Bottom-Right): Ranah SKP berdasarkan Status -->
-            <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+            <div class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
               <div class="border-b border-slate-100 pb-2">
                 <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Ranah SKP Berdasarkan Status</h2>
                 <p class="text-xs text-slate-400 font-normal mt-0.5">Akumulasi kredit kegiatan bulan ini berdasarkan status verifikasi.</p>
               </div>
-              <div class="h-72 relative">
+              <div class="h-56 sm:h-72 relative">
                 <canvas id="chartStatusHorizontal"></canvas>
               </div>
             </div>
@@ -406,6 +413,41 @@
   <script>
     window.AUTH_USER = @json($reportsAuthUserPayload);
   </script>
+  <x-drawer-bottom
+    id="reportsMobileActionsDrawer"
+    heading-tag="h3"
+    title="Opsi Laporan SKP"
+    subtitle="Arsip bulanan &amp; cetak laporan resmi"
+    icon="more_vert"
+    max-width="max-w-md"
+    close-action="document.getElementById('reportsMobileActionsDrawer')?.classList.add('hidden')"
+    close-aria-label="Tutup Opsi"
+    body-class="p-4 space-y-2.5"
+  >
+    <button type="button" onclick="document.getElementById('reportsMobileActionsDrawer')?.classList.add('hidden'); openArchiveModal(true)"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-600 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">folder_zip</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Arsip Laporan Bulanan</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Lihat &amp; unduh riwayat arsip laporan per bulan</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
+    <button type="button" onclick="document.getElementById('reportsMobileActionsDrawer')?.classList.add('hidden'); downloadCurrentMonthSkpReport()"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 text-[#0f766e] flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">assessment</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Unduh Laporan SKP (PDF)</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Ekspor dokumen resmi PDF laporan bulan aktif</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
+  </x-drawer-bottom>
+
   <script src="{{ \App\Support\AssetUrl::versioned('js/pdf_exporter.js') }}"></script>
   <script>
     let chartMonthInstance = null;

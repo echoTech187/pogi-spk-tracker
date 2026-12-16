@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797332659">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797392985">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -732,9 +732,9 @@
       <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in focus:outline-none">
           <!-- PAGE CONTENT BODY -->
   <div class="space-y-5 sm:space-y-6 max-w-7xl w-full mx-auto">
-    <!-- Clean Page Header (Modern Enterprise Standard matching Activity Log) -->
+    <!-- Clean Page Header (Title hidden on mobile to maximize above-the-fold data) -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-1">
-      <div class="space-y-1.5 min-w-0">
+      <div class="hidden sm:block space-y-1.5 min-w-0">
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Admin Performance &amp; SLA Tracker</span>
         </h1>
@@ -743,8 +743,8 @@
         </p>
       </div>
 
-      <!-- Quick Action Buttons -->
-      <div class="grid grid-cols-1 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
+      <!-- Quick Action Buttons (Desktop) -->
+      <div class="hidden sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
                 <button type="button" data-rbac="btn.performance.rebalance" onclick="openWorkloadRebalanceModal()" class="w-full sm:w-auto px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs rbac-operational cursor-pointer active:scale-95">
           <span class="material-symbols-outlined text-sm text-emerald-400">tune</span>
           <span class="truncate">Redistribusi Manual</span>
@@ -757,7 +757,7 @@
     </div>
 
     <!-- 4 Executive Summary KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
       <!-- Card 1: SLA Speed -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
         <div class="flex items-center justify-between text-slate-400 mb-2">
@@ -888,14 +888,27 @@
 
         <!-- Table Filters -->
         <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
-          <input type="text" id="adminSearchInput" onkeyup="filterAdminTable()" placeholder="Cari admin..." class="w-full sm:w-48 px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15 shadow-2xs transition">
-          <div class="w-full sm:w-52">
-            <select id="adminTierFilter" onchange="filterAdminTable()" aria-label="Filter Tier Kinerja Admin" class="w-full">
-              <option value="ALL">Semua Tier Kinerja</option>
-              <option value="Top Performer">Kinerja Unggul 🌟</option>
-              <option value="Good Performer">Kinerja Baik ✅</option>
-              <option value="Needs Attention">Perlu Pendampingan ⚠️</option>
-            </select>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input type="text" id="adminSearchInput" onkeyup="filterAdminTable()" placeholder="Cari admin..." class="flex-1 min-w-0 sm:w-48 px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15 shadow-2xs transition">
+            <button type="button" onclick="openMobileFilterDrawer('adminPerfFilterDrawer')" aria-label="Buka Filter Kinerja"
+              class="sm:hidden h-[36px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
+              <span>Filter</span>
+            </button>
+            <button type="button" onclick="document.getElementById('adminPerfMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Kinerja Pengelola"
+              class="sm:hidden w-[36px] h-[36px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </div>
+          <div id="adminPerfFilterDrawer" data-mobile-filter-drawer="Filter Tier Kinerja" class="hidden sm:contents">
+            <div class="col-span-2 w-full sm:w-52">
+              <select id="adminTierFilter" onchange="filterAdminTable()" aria-label="Filter Tier Kinerja Admin" class="w-full">
+                <option value="ALL">Semua Tier Kinerja</option>
+                <option value="Top Performer">Kinerja Unggul 🌟</option>
+                <option value="Good Performer">Kinerja Baik ✅</option>
+                <option value="Needs Attention">Perlu Pendampingan ⚠️</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
@@ -1191,6 +1204,53 @@
                   </div>
   </div>
 
+  <div id="adminPerfMobileActionsDrawer" role="dialog" aria-modal="true" aria-labelledby="adminPerfMobileActionsDrawerTitle" onclick="if(event.target === this) { document.getElementById(&#039;adminPerfMobileActionsDrawer&#039;)?.classList.add(&#039;hidden&#039;) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
+    <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
+      <!-- Modal Header (Sticky) -->
+      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div id="adminPerfMobileActionsDrawerIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+              <span id="adminPerfMobileActionsDrawerIcon" class="material-symbols-outlined text-xl" aria-hidden="true">more_vert</span>
+            </div>
+                    <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="adminPerfMobileActionsDrawerTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Opsi Kinerja Pengelola</h3>
+                          </div>
+            <p id="adminPerfMobileActionsDrawerSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Redistribusi beban kerja &amp;amp; ekspor rekap KPI</p>
+          </div>
+        </div>
+        <button type="button" aria-label="Tutup Opsi" title="Tutup" onclick="document.getElementById(&#039;adminPerfMobileActionsDrawer&#039;)?.classList.add(&#039;hidden&#039;)" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+                        <div id="adminPerfMobileActionsDrawerBody" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0 p-4 space-y-2.5">
+            <button type="button" data-rbac="btn.performance.rebalance" onclick="document.getElementById('adminPerfMobileActionsDrawer')?.classList.add('hidden'); openWorkloadRebalanceModal()"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">tune</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Redistribusi Manual</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Atur ulang penugasan dokter antar admin PIC</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
+        <button type="button" onclick="document.getElementById('adminPerfMobileActionsDrawer')?.classList.add('hidden'); exportKpiReport()"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 text-[#0f766e] flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">download</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Ekspor Rekap KPI</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Unduh laporan SLA &amp; evaluasi kinerja tim</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
+          </div>
+                          </div>
+  </div>
+
     <script>
     window.AUTH_USER = {"id":"00000000-0000-4000-8000-000000000001","name":"Pengurus Demo POGI","email":"demo@pogi.or.id","role":"SUPER_ADMIN","branch":"Pusat"};
     window.AUTH_PERMISSIONS = {"menu.dashboard":true,"menu.admin_performance":true,"page.admin_performance":true,"menu.doctors":true,"menu.doctor_detail":true,"menu.sip":true,"menu.provinces":true,"page.provinces":true,"menu.events":true,"menu.activity":true,"menu.reports":true,"page.reports":true,"menu.manage":true,"menu.kmk_2026":true,"menu.rbac":true,"menu.lms_plataran":true,"menu.manage.doctor":true,"menu.manage.institution":true,"menu.manage.event":true,"menu.manage.category":true,"menu.manage.branch":true,"menu.manage.user":true,"menu.manage.settings":true,"header.portal_kemenkes":true,"header.notifications":true,"header.activity_link":true,"btn.dashboard.switch_scope":true,"btn.dashboard.follow_up":true,"btn.performance.rebalance":true,"btn.doctors.add":true,"btn.doctors.wa_blast":true,"btn.doctors.send_reminder":true,"btn.doctors.consent_invite":true,"btn.doctors.approve_pending":true,"btn.doctors.pic_assign":true,"btn.doctor_detail.verify_credits":true,"btn.doctor_detail.upload_doc":true,"btn.doctor_detail.doc_status":true,"btn.doctor_detail.verify_consent":true,"btn.sip.create":true,"btn.sip.advance":true,"btn.sip.export":true,"btn.events.register":true,"btn.events.manage_shortcut":true,"btn.events.export":true,"btn.activity.export":true,"btn.activity.cron_sim":true,"btn.manage.create":true,"btn.manage.import":true,"btn.manage.edit":true,"btn.manage.delete":true,"btn.manage.export":true,"btn.manage.settings_save":true,"menu.portal_skp":true,"menu.portal_documents":true,"menu.portal_deficits":true,"btn.manage.settings_reset":true,"menu.portal_consent":true,"btn.manage.reset_filter":true,"btn.portal.upload_doc":true,"btn.manage.doctor.create":true,"btn.portal.consent_sign":true,"btn.manage.doctor.import":true,"btn.manage.doctor.export":true,"btn.manage.doctor.edit":true,"btn.manage.doctor.delete":true,"btn.manage.institution.create":true,"btn.manage.institution.import":true,"btn.manage.institution.export":true,"btn.manage.institution.edit":true,"btn.manage.institution.delete":true,"btn.manage.branch.create":true,"btn.manage.branch.edit":true,"btn.manage.branch.delete":true,"btn.manage.event.create":true,"btn.manage.event.import":true,"btn.manage.event.export":true,"btn.manage.event.edit":true,"btn.manage.event.delete":true,"btn.manage.category.create":true,"btn.manage.category.import":true,"btn.manage.category.export":true,"btn.manage.category.edit":true,"btn.manage.category.delete":true,"btn.manage.user.create":true,"btn.manage.user.edit":true,"btn.manage.user.delete":true,"menu.portal_sip":true,"menu.pic_chat":true};
@@ -1211,9 +1271,9 @@
     const LIVE_SERVER_SUMMARY = {"avgTeamSla":36.4,"avgTeamApproval":100,"totalProcessedDocs":2,"totalAssignedDocs":1,"totalCompleteDocs":0,"teamComplianceRate":0};
     const LIVE_SERVER_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Anggota Demo, Sp.OG, Sp.OG","strNumber":"00.00.000.0.00.000000","hospital":"RS Bethsaida Serpong","status":"INCOMPLETE","assignedPicId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","assignedTo":"Vivi","q4Credits":"1.50"}];
     const LIVE_SERVER_ACTIVITIES = [{"id":"20e2a8df-1483-40d8-b86c-15d4e579debd","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"SIP_APPLICATION_CREATED","details":"Pengajuan SIP SIP-202612-L0JZ (PERPANJANGAN) dibuat untuk dr. Anggota Demo, Sp.OG, Sp.OG.","timestamp":"07 Dec 2026, 16.34","sortTs":1796636056},{"id":"6d98fcd6-4c0d-4d1c-9d07-3a42c7d635ed","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.33","sortTs":1796635995},{"id":"6877c399-bd09-4417-ad1d-760f0ac6876b","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.33","sortTs":1796635986},{"id":"312b6c99-1e80-4e67-b9f6-d91b21a6a441","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.32","sortTs":1796635974},{"id":"dcb3d3d1-42e1-406f-a5fe-a1f2a753a9b0","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"REJECT_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.32","sortTs":1796635938},{"id":"a31978cc-f387-4a4c-a63c-7768127aee0f","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.31","sortTs":1796635909},{"id":"83ab0fe4-41be-439c-8c06-0fc5c935dc39","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.30","sortTs":1796635852},{"id":"d0ef3004-b3ae-4c66-9a8b-ab33f96f9418","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"DELETE_DOCTOR_DOCUMENT","details":"doctor_documents","timestamp":"06 Dec 2026, 14.36","sortTs":1796542618},{"id":"c020b6a5-2bf9-4c69-b6a3-23d71de0c509","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_KEMENKES_CONSENT","details":"doctor_kemenkes_consents","timestamp":"06 Dec 2026, 14.25","sortTs":1796541907},{"id":"perf-3903187c-b859-4531-bbd3-7b7fdf42aa16","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"KEMENKES_CONSENT_VERIFIED","details":"Dokter: dr. Anggota Demo, Sp.OG, Sp.OG (SLA: 4367 mnt)","timestamp":"06 Dec 2026, 14.25","sortTs":1796541907},{"id":"0dc428b1-e1fc-4cd8-9fba-a49cef8f909e","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Kirim Notifikasi Follow-Up","details":"wa_blast_campaigns","timestamp":"06 Dec 2026, 13.22","sortTs":1796538155},{"id":"6f442956-7cdf-48e5-aa03-0b91db5fb2f1","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"GENERATE_KEMENKES_CONSENT_INVITE","details":"doctor_kemenkes_consent_invites","timestamp":"04 Dec 2026, 11.32","sortTs":1796358752},{"id":"ecedb04e-1dec-4ebc-a62b-a6f27752f96c","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"GENERATE_KEMENKES_CONSENT_INVITE","details":"doctor_kemenkes_consent_invites","timestamp":"04 Dec 2026, 11.21","sortTs":1796358111},{"id":"530ff324-b851-4f89-9d15-ff2c8afc7be9","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Akses Portal SATUSEHAT","details":"Akses Portal Kemenkes Plataran Sehat","timestamp":"04 Dec 2026, 10.34","sortTs":1796355244},{"id":"perf-7b5fd798-c7a1-4634-b342-3919d08fe62c","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"KEMENKES_SYNC_SESSION","details":"Dokter: dr. Anggota Demo, Sp.OG, Sp.OG","timestamp":"04 Dec 2026, 10.34","sortTs":1796355244},{"id":"fa15425f-c73f-408f-ba23-6c82d768d81e","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"02 Dec 2026, 15.43","sortTs":1796201037},{"id":"perf-b105f74c-cf8d-48d0-bf77-10a9503852dc","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Verifikasi Dokumen Dokter","details":"Dokter: dr. Anggota Demo, Sp.OG, Sp.OG (SLA: 1 mnt)","timestamp":"02 Dec 2026, 15.43","sortTs":1796201037},{"id":"031ba9d3-a6e5-428e-8716-7349ad5cd68f","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"02 Dec 2026, 15.43","sortTs":1796201006}];
-  window.__POGI_ADMIN_PERF_CONFIG__ = { csrfToken: "KDO12OVhlBoyPTbkHyjNJmMmsCazpDNDGSH1Cy5W" };
+  window.__POGI_ADMIN_PERF_CONFIG__ = { csrfToken: "OOOBoc8xk31xb0OojYuspbnLzieH48SWz2z4HvgC" };
 </script>
-<script src="/js/pages/admin-performance.min.js?v=1797332660"></script>
+<script src="/js/pages/admin-performance.min.js?v=1797392986"></script>
 
       </body>
 </html>

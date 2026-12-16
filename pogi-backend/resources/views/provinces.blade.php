@@ -3,8 +3,8 @@
 @section('title', 'POGI SKP Tracker - Direktori & Kepatuhan Cabang POGI')
 @section('content')
 
-    <!-- Clean Page Header (Modern Enterprise Standard matching Activity Log) -->
-    <div class="space-y-1.5 min-w-0 pb-1">
+    <!-- Clean Page Header (Hidden on mobile to prioritize search & branch list) -->
+    <div class="hidden sm:block space-y-1.5 min-w-0 pb-1">
       <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
         Distribusi &amp; Kepatuhan Cabang POGI
       </h1>

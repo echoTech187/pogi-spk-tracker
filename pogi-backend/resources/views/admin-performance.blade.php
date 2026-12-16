@@ -4,9 +4,9 @@
 @section('content')
   <!-- PAGE CONTENT BODY -->
   <div class="space-y-5 sm:space-y-6 max-w-7xl w-full mx-auto">
-    <!-- Clean Page Header (Modern Enterprise Standard matching Activity Log) -->
+    <!-- Clean Page Header (Title hidden on mobile to maximize above-the-fold data) -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-1">
-      <div class="space-y-1.5 min-w-0">
+      <div class="hidden sm:block space-y-1.5 min-w-0">
         <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
           <span>Admin Performance &amp; SLA Tracker</span>
         </h1>
@@ -15,8 +15,8 @@
         </p>
       </div>
 
-      <!-- Quick Action Buttons -->
-      <div class="grid grid-cols-1 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
+      <!-- Quick Action Buttons (Desktop) -->
+      <div class="hidden sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
         @rbac('btn.performance.rebalance')
         <button type="button" data-rbac="btn.performance.rebalance" onclick="openWorkloadRebalanceModal()" class="w-full sm:w-auto px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs rbac-operational cursor-pointer active:scale-95">
           <span class="material-symbols-outlined text-sm text-emerald-400">tune</span>
@@ -31,7 +31,7 @@
     </div>
 
     <!-- 4 Executive Summary KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
       <!-- Card 1: SLA Speed -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
         <div class="flex items-center justify-between text-slate-400 mb-2">
@@ -164,14 +164,27 @@
 
         <!-- Table Filters -->
         <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
-          <input type="text" id="adminSearchInput" onkeyup="filterAdminTable()" placeholder="Cari admin..." class="w-full sm:w-48 px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15 shadow-2xs transition">
-          <div class="w-full sm:w-52">
-            <select id="adminTierFilter" onchange="filterAdminTable()" aria-label="Filter Tier Kinerja Admin" class="w-full">
-              <option value="ALL">Semua Tier Kinerja</option>
-              <option value="Top Performer">Kinerja Unggul 🌟</option>
-              <option value="Good Performer">Kinerja Baik ✅</option>
-              <option value="Needs Attention">Perlu Pendampingan ⚠️</option>
-            </select>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input type="text" id="adminSearchInput" onkeyup="filterAdminTable()" placeholder="Cari admin..." class="flex-1 min-w-0 sm:w-48 px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15 shadow-2xs transition">
+            <button type="button" onclick="openMobileFilterDrawer('adminPerfFilterDrawer')" aria-label="Buka Filter Kinerja"
+              class="sm:hidden h-[36px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
+              <span>Filter</span>
+            </button>
+            <button type="button" onclick="document.getElementById('adminPerfMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Kinerja Pengelola"
+              class="sm:hidden w-[36px] h-[36px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </div>
+          <div id="adminPerfFilterDrawer" data-mobile-filter-drawer="Filter Tier Kinerja" class="hidden sm:contents">
+            <div class="col-span-2 w-full sm:w-52">
+              <select id="adminTierFilter" onchange="filterAdminTable()" aria-label="Filter Tier Kinerja Admin" class="w-full">
+                <option value="ALL">Semua Tier Kinerja</option>
+                <option value="Top Performer">Kinerja Unggul 🌟</option>
+                <option value="Good Performer">Kinerja Baik ✅</option>
+                <option value="Needs Attention">Perlu Pendampingan ⚠️</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
@@ -412,6 +425,43 @@
         <span id="btnExecuteAutoBalanceText">Terapkan Penyeimbangan Otomatis</span>
       </button>
     </x-slot:footer>
+  </x-drawer-bottom>
+
+  <x-drawer-bottom
+    id="adminPerfMobileActionsDrawer"
+    heading-tag="h3"
+    title="Opsi Kinerja Pengelola"
+    subtitle="Redistribusi beban kerja &amp; ekspor rekap KPI"
+    icon="more_vert"
+    max-width="max-w-md"
+    close-action="document.getElementById('adminPerfMobileActionsDrawer')?.classList.add('hidden')"
+    close-aria-label="Tutup Opsi"
+    body-class="p-4 space-y-2.5"
+  >
+    @rbac('btn.performance.rebalance')
+    <button type="button" data-rbac="btn.performance.rebalance" onclick="document.getElementById('adminPerfMobileActionsDrawer')?.classList.add('hidden'); openWorkloadRebalanceModal()"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">tune</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Redistribusi Manual</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Atur ulang penugasan dokter antar admin PIC</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
+    @endrbac
+    <button type="button" onclick="document.getElementById('adminPerfMobileActionsDrawer')?.classList.add('hidden'); exportKpiReport()"
+      class="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#16b3ac] hover:bg-emerald-50/40 transition flex items-center gap-3.5 text-left cursor-pointer active:scale-[0.99]">
+      <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 text-[#0f766e] flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">download</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-extrabold text-slate-900">Ekspor Rekap KPI</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Unduh laporan SLA &amp; evaluasi kinerja tim</div>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+    </button>
   </x-drawer-bottom>
 @endsection
 
