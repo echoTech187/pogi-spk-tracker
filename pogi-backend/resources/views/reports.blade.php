@@ -155,7 +155,7 @@
 
             <!-- Chart 2 (Top-Right): Target vs Realisasi per Ranah SKP -->
             <div class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-2">
+              <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 border-b border-slate-100 pb-2">
                 <div class="min-w-0">
                   <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs Realisasi per Ranah SKP</h2>
                   <p id="chartTypeSubtitle" class="text-xs text-slate-400 font-normal mt-0.5">Pengabdian 0% &middot; Pelayanan 0% &middot; Pembelajaran 0%</p>

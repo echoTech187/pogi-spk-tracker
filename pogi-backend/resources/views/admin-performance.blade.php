@@ -38,14 +38,21 @@
           <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Rata-Rata SLA</span>
           <span class="material-symbols-outlined text-sky-600 text-lg sm:text-xl shrink-0">timer</span>
         </div>
+        @php $avgSlaVal = (float) ($summary['avgTeamSla'] ?? 11.5); @endphp
         <div class="flex items-baseline gap-1.5 flex-wrap">
-          <span id="kpiTeamSla" class="text-xl sm:text-3xl font-black text-slate-900 font-mono">{{ $summary['avgTeamSla'] ?? 11.5 }} Jam</span>
+          <span id="kpiTeamSla" class="text-xl sm:text-3xl font-black text-slate-900 font-mono">{{ $avgSlaVal }} Jam</span>
           <span class="hidden sm:inline text-xs text-slate-400 font-medium">/ 24 Jam</span>
         </div>
         <div class="mt-1.5 sm:mt-2 flex items-center gap-1.5 flex-wrap">
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-[#16b3ac] border border-emerald-200">
-            &check; Sesuai SLA
-          </span>
+          @if($avgSlaVal <= 24)
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-[#16b3ac] border border-emerald-200 whitespace-nowrap">
+              &check; Sesuai SLA
+            </span>
+          @else
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+              Melebihi SLA 24j
+            </span>
+          @endif
           <span class="hidden sm:inline text-[11px] text-slate-400">Target &lt; 24 Jam</span>
         </div>
       </div>
@@ -130,8 +137,8 @@
           <p class="text-xs text-slate-500">Distribusi {{ $summary['totalAssignedDocs'] ?? 0 }} dokter binaan ke dalam tim admin operasional.</p>
 
           <div class="mt-4 p-3 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-              <span class="font-bold text-slate-700">Rekomendasi Kapasitas:</span>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
+              <span class="font-bold text-slate-700 whitespace-nowrap">Rekomendasi Kapasitas:</span>
               <span class="font-black text-[#16b3ac] font-mono whitespace-nowrap">35 - 40 Dokter / Admin</span>
             </div>
             <div class="text-[11px] text-slate-500 leading-relaxed">

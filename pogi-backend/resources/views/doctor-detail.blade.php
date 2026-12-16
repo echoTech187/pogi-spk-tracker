@@ -104,7 +104,7 @@
         </div>
         <div class="min-w-0 flex-1">
           <h1 id="doctorName" class="text-base sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">{{ $doctor->full_name ?? 'Detail Dokter' }}</h1>
-          <p id="doctorSpecialty" class="text-xs text-slate-500 font-semibold mt-0.5">{{ $doctor->specialization_title ?? 'Dokter Spesialis Obstetri dan Ginekologi' }}</p>
+          <p id="doctorSpecialty" class="text-xs text-slate-500 font-semibold mt-0.5">{{ (empty($doctor->specialization_title) || trim($doctor->specialization_title) === 'Sp.OG') ? 'Dokter Spesialis Obstetri & Ginekologi' : $doctor->specialization_title }}</p>
         </div>
       </div>
 
@@ -155,7 +155,11 @@
       </div>
 
       <!-- Bottom-of-Card Primary Action (Follows reading flow) -->
-      <div class="pt-3 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
+      <div class="pt-3 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500">
+          <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">fact_check</span>
+          <span>Status kelayakan verifikasi kredit &amp; kecukupan 3 ranah SKP (KMK 1111/2026)</span>
+        </div>
         <div id="doctorActionButtonsContainer" class="shrink-0 w-full md:w-auto">
           @php
             $hasMissingDocs = !empty($missingDocs['hasMissing']);

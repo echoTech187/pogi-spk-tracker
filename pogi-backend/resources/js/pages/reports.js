@@ -82,7 +82,7 @@
       const elPendingVal = document.getElementById('cardPendingValue');
       if (elPendingVal) elPendingVal.innerText = `${pendingSkpVal.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} SKP`;
       const elPendingSub = document.getElementById('cardPendingSubtitle');
-      if (elPendingSub) elPendingSub.innerText = `${pendingDocsVal} dokter pending kurasi Kemenkes`;
+      if (elPendingSub) elPendingSub.innerText = `${pendingDocsVal} dokter pending`;
 
       // Update Month Picker Buttons
       for (let i = 0; i < 12; i++) {

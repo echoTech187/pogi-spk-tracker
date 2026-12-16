@@ -13,7 +13,7 @@
       <div class="sidebar-brand-text min-w-0">
         <div class="font-extrabold text-sm tracking-tight text-[#16b3ac] leading-none">POGI SKP TRACKER</div>
         <div class="text-[11px] text-slate-600 font-bold leading-tight mt-1 truncate">
-          {{ $isDoctorRole ? 'Portal Mandiri Dokter Sp.OG' : 'PP POGI • Standar 160 SKP' }}
+          {{ $isDoctorRole ? 'Portal Mandiri Dokter' : 'PP POGI • 160 SKP' }}
         </div>
       </div>
     </a>

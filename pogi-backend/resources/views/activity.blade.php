@@ -133,27 +133,27 @@
         <!-- Filter Category Tabs & Integrated Search -->
         <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:pt-2 sm:border-t sm:border-slate-100 min-w-0">
           <div class="w-full xl:w-auto">
-            <div class="flex items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl text-xs font-bold text-slate-600 overflow-x-auto no-scrollbar sm:flex-wrap" id="activityCategoryFilterTabs">
-              <button type="button" onclick="filterActivityCategory('ALL')" id="tab-act-all" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-2xs transition font-black flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap">
+            <div class="flex items-center gap-1 p-1 bg-slate-100/90 rounded-2xl text-[11px] font-bold text-slate-600 overflow-x-auto no-scrollbar sm:flex-wrap" id="activityCategoryFilterTabs">
+              <button type="button" onclick="filterActivityCategory('ALL')" id="tab-act-all" class="px-2.5 py-1.5 rounded-xl bg-white text-slate-900 shadow-2xs transition font-black flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap">
                 <span>Semua Log</span>
                 <span id="badge-count-all" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 font-bold">0</span>
               </button>
-              <button type="button" onclick="filterActivityCategory('SKP')" id="tab-act-skp" class="px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+              <button type="button" onclick="filterActivityCategory('SKP')" id="tab-act-skp" class="px-2.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 <span>Operasional SKP</span>
                 <span id="badge-count-skp" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
               </button>
-              <button type="button" onclick="filterActivityCategory('MasterData')" id="tab-act-master" class="px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+              <button type="button" onclick="filterActivityCategory('MasterData')" id="tab-act-master" class="px-2.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-sky-500"></span>
                 <span>Master Data</span>
                 <span id="badge-count-master" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
               </button>
-              <button type="button" onclick="filterActivityCategory('Security')" id="tab-act-security" class="px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+              <button type="button" onclick="filterActivityCategory('Security')" id="tab-act-security" class="px-2.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                 <span>Akses &amp; Keamanan</span>
                 <span id="badge-count-security" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
               </button>
-              <button type="button" onclick="filterActivityCategory('Automation')" id="tab-act-auto" class="px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap">
+              <button type="button" onclick="filterActivityCategory('Automation')" id="tab-act-auto" class="px-2.5 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-purple-500"></span>
                 <span>Otomasi</span>
                 <span id="badge-count-auto" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-600 font-bold">0</span>
@@ -180,15 +180,15 @@
 
       <!-- Desktop Table -->
       <div class="hidden md:block overflow-x-auto">
-        <table class="w-full text-left text-xs whitespace-nowrap">
+        <table class="w-full text-left text-xs">
           <thead class="bg-slate-50/80 border-b border-slate-200/80 text-slate-400 font-black uppercase text-[10px] tracking-wider">
             <tr>
-              <th class="py-3.5 px-5" scope="col">Pengguna / Aktor</th>
-              <th class="py-3.5 px-4" scope="col">Aksi Dilakukan</th>
-              <th class="py-3.5 px-4 min-w-[320px]" scope="col">Rincian Perubahan Data</th>
-              <th class="py-3.5 px-4 text-center" scope="col">Kategori</th>
-              <th class="py-3.5 px-4" scope="col">Waktu</th>
-              <th class="py-3.5 px-5 text-right" scope="col">Rincian</th>
+              <th class="py-3.5 px-3.5 whitespace-nowrap" scope="col">Pengguna / Aktor</th>
+              <th class="py-3.5 px-3 whitespace-nowrap" scope="col">Aksi Dilakukan</th>
+              <th class="py-3.5 px-3" scope="col">Rincian Perubahan Data</th>
+              <th class="py-3.5 px-3 text-center whitespace-nowrap" scope="col">Kategori</th>
+              <th class="py-3.5 px-3 whitespace-nowrap" scope="col">Waktu</th>
+              <th class="py-3.5 px-3.5 text-right whitespace-nowrap" scope="col">Rincian</th>
             </tr>
           </thead>
           <tbody id="activityTableBody" class="divide-y divide-slate-100 font-medium">

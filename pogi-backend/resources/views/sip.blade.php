@@ -53,7 +53,7 @@
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
     <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
       <div class="flex items-center justify-between gap-3 mb-2">
-        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Dokter Terpantau</span>
+        <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Total Dokter</span>
         <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-[18px]">badge</span>
         </div>
@@ -61,8 +61,8 @@
       <div>
         <div class="text-2xl sm:text-3xl font-black text-slate-900 font-mono tracking-tight">{{ $metrics['total_doctors'] ?? 0 }}</div>
         <div class="mt-2">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold">
-            {{ $metrics['sip_terbit'] ?? 0 }} SIP Terbit Terekam
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
+            {{ $metrics['sip_terbit'] ?? 0 }} SIP Terbit
           </span>
         </div>
       </div>
@@ -78,9 +78,9 @@
       <div>
         <div class="text-2xl sm:text-3xl font-black text-emerald-800 font-mono tracking-tight">{{ $metrics['sip_aktif'] ?? 0 }}</div>
         <div class="mt-2">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            Aman Masa Berlaku
+            Masa Berlaku Aman
           </span>
         </div>
       </div>
@@ -96,8 +96,8 @@
       <div>
         <div class="text-2xl sm:text-3xl font-black text-amber-700 font-mono tracking-tight">{{ $metrics['sip_akan_habis'] ?? 0 }}</div>
         <div class="mt-2">
-          <button type="button" onclick="switchSipTab('priority')" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-[11px] font-bold hover:bg-amber-100 transition cursor-pointer">
-            Prioritas Perpanjangan &rarr;
+          <button type="button" onclick="switchSipTab('priority')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-[10px] sm:text-[11px] font-bold hover:bg-amber-100 transition cursor-pointer whitespace-nowrap">
+            Perlu Perpanjang &rarr;
           </button>
         </div>
       </div>
@@ -105,7 +105,7 @@
 
     <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
       <div class="flex items-center justify-between gap-3 mb-2">
-        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Expired / Dalam Proses</span>
+        <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Expired / Proses</span>
         <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-[18px]">pending_actions</span>
         </div>
@@ -115,8 +115,8 @@
           {{ $metrics['sip_expired'] ?? 0 }} <span class="text-base font-bold text-slate-400">/ {{ $metrics['in_progress'] ?? 0 }}</span>
         </div>
         <div class="mt-2">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-[11px] font-bold">
-            {{ $metrics['sip_expired'] ?? 0 }} Expired &bull; {{ $metrics['in_progress'] ?? 0 }} Proses Aktif
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
+            {{ $metrics['sip_expired'] ?? 0 }} Exp &bull; {{ $metrics['in_progress'] ?? 0 }} Proses
           </span>
         </div>
       </div>

@@ -95,7 +95,7 @@
             class="neu-card-interactive p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight"><span class="sm:hidden">Avg Progress</span><span class="hidden sm:inline">Average Progress (5 Thn)</span></span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide leading-tight whitespace-nowrap"><span class="sm:hidden">Avg Progress</span><span class="hidden sm:inline">Average Progress (5 Thn)</span></span>
                 <span class="hidden sm:inline material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Rata-rata capaian SKP dokter terhadap target 160 SKP">info</span>
               </div>
               <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl text-[#16b3ac] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -136,7 +136,7 @@
                 </span>
               </div>
               <div class="mt-2 sm:mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400 group-hover:text-emerald-700 transition">
-                <span class="leading-snug"><span class="hidden sm:inline">Pemb, Pel, Peng &amp; Total &ge; 160 SKP</span><span class="sm:hidden">&ge; 160 SKP</span></span>
+                <span class="leading-snug whitespace-nowrap"><span class="hidden sm:inline">3 Ranah &amp; Total &ge; 160 SKP</span><span class="sm:hidden">&ge; 160 SKP</span></span>
                 <span class="inline-flex items-center gap-0.5 shrink-0">Daftar <span class="material-symbols-outlined text-[12px]">arrow_forward</span></span>
               </div>
             </div>
@@ -227,7 +227,7 @@
               <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
                 <div class="progress-bar-pelayanan h-2 rounded-full" style="width: {{ min(100, $summary->avgPelayananPct) }}%"></div>
               </div>
-              <div class="text-[10px] text-slate-500 mt-2">Praktik rawat inap/jalan, bedah sectio caesarea, jaga IGD maternal</div>
+              <div class="text-[10px] text-slate-500 mt-2">Rawat inap/jalan, bedah SC, jaga IGD maternal</div>
             </div>
 
             <!-- Pengabdian -->
