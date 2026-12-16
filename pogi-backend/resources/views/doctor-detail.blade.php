@@ -79,35 +79,27 @@
     @endphp
 
     <!-- DOCTOR PROFILE HERO CARD -->
-    <div class="p-2 md:p-3 rounded-[28px] space-y-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 border-b border-white/80 pb-5">
-        <div class="flex items-start sm:items-center gap-4 min-w-0">
+    <div class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4 sm:space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/70 pb-4 sm:pb-5">
+        <div class="flex items-start gap-3 min-w-0">
+          <a href="{{ url('/doctors') }}" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition mt-0.5">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
+          </a>
           <div id="doctorAvatar"
-            class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#0d9488] via-[#16b3ac] to-[#0284c7] text-white font-extrabold text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-lg ring-4 ring-white/90">
+            class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#0d9488] via-[#16b3ac] to-[#0284c7] text-white font-extrabold text-base sm:text-xl flex items-center justify-center shrink-0 shadow-md ring-2 ring-white/90">
             {{ $initials }}
           </div>
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap mb-1">
               <span id="doctorPogiId"
-                class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-xs font-black">#{{ ltrim((string) ($doctor->npa_pogi ?? ('POGI-' . substr($doctor->id ?? 'DOC', 0, 8))), '#') }}</span>
+                class="px-2 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-[11px] font-black">#{{ ltrim((string) ($doctor->npa_pogi ?? ('POGI-' . substr($doctor->id ?? 'DOC', 0, 8))), '#') }}</span>
               <span id="doctorStatusBadge"
-                class="px-2.5 py-0.5 rounded-full text-xs font-extrabold {{ $isComplete ? 'bg-emerald-50 text-[#16b3ac] border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }} flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full {{ $isComplete ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
+                class="px-2 py-0.5 rounded-full text-[11px] font-extrabold {{ $isComplete ? 'bg-emerald-50 text-[#16b3ac] border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }} inline-flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full {{ $isComplete ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
                 <span>{{ $isComplete ? 'Terpenuhi' : 'Belum Terpenuhi' }}</span>
               </span>
-              <!-- PIC Admin Binaan Badge -->
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-xs font-semibold">
-                <span class="material-symbols-outlined text-[15px] text-sky-600">assignment_ind</span>
-                <span>PIC:</span>
-                <span id="doctorAssignedTo" class="font-bold text-sky-950">{{ $doctor->assigned_pic_name ?? 'Belum Ditentukan' }}</span>
-                @rbac('btn.doctors.pic_assign')
-                <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="ml-1 text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer inline-flex items-center gap-0.5" title="Ubah PIC Admin Pendamping">
-                  <span class="material-symbols-outlined text-[12px]">swap_horiz</span> Ganti PIC
-                </button>
-                @endrbac
-              </div>
             </div>
-            <h1 id="doctorName" class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">{{ $doctor->full_name ?? 'Detail Dokter' }}</h1>
+            <h1 id="doctorName" class="text-base sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">{{ $doctor->full_name ?? 'Detail Dokter' }}</h1>
             <p id="doctorSpecialty" class="text-xs text-slate-500 font-semibold mt-0.5">{{ $doctor->specialization_title ?? 'Dokter Spesialis Obstetri dan Ginekologi' }}</p>
           </div>
         </div>
@@ -165,44 +157,41 @@
       </div>
 
       <!-- Doctor Metadata Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
-        <div class="neu-inset p-3.5 rounded-2xl">
-          <div class="text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-xs">
+        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl">
+          <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
             <span class="material-symbols-outlined text-[14px] text-[#16b3ac]" aria-hidden="true">badge</span>
-            <span>Nomor STR (Kemenkes)</span>
+            <span class="truncate">Nomor STR</span>
           </div>
-          <div id="doctorStr" class="font-extrabold text-slate-900 mt-1.5 font-mono break-all text-xs sm:text-sm">{{ $doctor->str_number ?? '-' }}</div>
-          <div class="text-[11px] text-emerald-700 font-semibold mt-1">&bull; Habis: {{ $doctor?->sip_expiry_date ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->format('d M Y') : '-' }}</div>
+          <div id="doctorStr" class="font-extrabold text-slate-900 mt-1 font-mono break-all text-[11px] sm:text-sm">{{ $doctor->str_number ?? '-' }}</div>
+          <div class="text-[10px] sm:text-[11px] text-emerald-700 font-semibold mt-1">Habis: {{ $doctor?->sip_expiry_date ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->format('d M Y') : '-' }}</div>
         </div>
-        <div class="neu-inset p-3.5 rounded-2xl">
-          <div class="text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
+        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl">
+          <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
             <span class="material-symbols-outlined text-[14px] text-sky-600" aria-hidden="true">location_city</span>
-            <span>Cabang POGI</span>
+            <span class="truncate">Cabang POGI</span>
           </div>
-          <div id="doctorProvince" class="font-extrabold text-slate-900 mt-1.5 text-xs sm:text-sm break-words">{{ $doctor->province_name ?? 'Nasional' }}</div>
-          <div class="text-[11px] text-slate-500 font-semibold mt-1">Cabang Terdaftar</div>
+          <div id="doctorProvince" class="font-extrabold text-slate-900 mt-1 text-[11px] sm:text-sm break-words">{{ $doctor->province_name ?? 'Nasional' }}</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-1">Cabang Terdaftar</div>
         </div>
-        <div class="neu-inset p-3.5 rounded-2xl">
-          <div class="text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
+        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl">
+          <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
             <span class="material-symbols-outlined text-[14px] text-[#16b3ac]" aria-hidden="true">local_hospital</span>
-            <span>RS Jejaring Praktik</span>
+            <span class="truncate">RS Jejaring</span>
           </div>
-          <div id="doctorHospital" class="font-extrabold text-slate-900 mt-1.5 text-xs sm:text-sm break-words leading-tight">{{ $doctor->institution_name ?? 'RS Jejaring POGI' }}</div>
-          <div class="text-[11px] text-[#16b3ac] font-semibold mt-1">SIP Terbit Aktif</div>
+          <div id="doctorHospital" class="font-extrabold text-slate-900 mt-1 text-[11px] sm:text-sm break-words leading-tight">{{ $doctor->institution_name ?? 'RS Jejaring POGI' }}</div>
+          <div class="text-[10px] sm:text-[11px] text-[#16b3ac] font-semibold mt-1">SIP Terbit Aktif</div>
         </div>
-        <div class="neu-inset p-3.5 rounded-2xl flex flex-col justify-between">
+        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl flex flex-col justify-between">
           <div>
-            <div class="text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
               <span class="material-symbols-outlined text-[14px] text-sky-600" aria-hidden="true">assignment_ind</span>
-              <span>PIC Admin Binaan</span>
+              <span class="truncate">PIC Binaan</span>
             </div>
-            <div id="doctorPicCardName" class="font-extrabold text-slate-900 mt-1.5 text-xs sm:text-sm break-words">{{ $doctor->assigned_pic_name ?? 'Belum Ditentukan' }}</div>
-            <div class="text-[11px] text-sky-700 font-semibold mt-1 flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>Admin POGI
-            </div>
+            <div id="doctorPicCardName" class="font-extrabold text-slate-900 mt-1 text-[11px] sm:text-sm break-words">{{ $doctor->assigned_pic_name ?? 'Belum Ditentukan' }}</div>
           </div>
           @rbac('btn.doctors.pic_assign')
-          <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="mt-2 text-left text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
+          <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="mt-1.5 text-left text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
             <span class="material-symbols-outlined text-[13px]" aria-hidden="true">swap_horiz</span> Alihkan PIC
           </button>
           @endrbac
@@ -249,17 +238,17 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full lg:w-auto">
             @if($consentItem && !empty($consentItem->signature_data_url))
               <button type="button" onclick="openDoctorConsentPreviewModal()"
-                class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
+                class="w-full sm:w-auto justify-center px-3.5 py-2.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
                 <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
                 <span>{{ $canVerifyConsent ? 'Pratinjau & Verifikasi PDF' : 'Pratinjau PDF Surat' }}</span>
               </button>
             @endif
             @if($showConsentInviteBtn)
               <button type="button" data-rbac="btn.doctors.consent_invite" id="btnSendConsentInviteWa" onclick="generateAndSendConsentInvite('{{ $doctor->id }}')"
-                class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
+                class="w-full sm:w-auto justify-center px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
                 <span class="material-symbols-outlined text-sm">chat</span>
                 <span>{{ $consentIsActive ? 'Kirim Ulang Tautan TTD WA' : 'Kirim Tautan TTD via WA' }}</span>
               </button>
