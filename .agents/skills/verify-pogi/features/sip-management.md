@@ -1,6 +1,6 @@
 # Pengurusan & Rekomendasi SIP (`/sip`)
 
-Owns: `pogi-backend/resources/views/sip.blade.php`, `pogi-backend/app/Http/Controllers/SipController.php`
+Owns: `pogi-backend/resources/views/sip.blade.php`, `pogi-backend/resources/views/sip/show.blade.php`, `pogi-backend/app/Http/Controllers/SipController.php`
 Preconditions: signed in as B2B role with `menu.sip` permission
 
 ## Reach

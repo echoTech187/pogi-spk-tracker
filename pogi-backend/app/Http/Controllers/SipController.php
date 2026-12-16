@@ -529,7 +529,7 @@ class SipController extends Controller
                 'SIP',
                 "Pengajuan SIP ({$code})",
                 "Permohonan SIP {$code} ({$validated['application_type']}) untuk {$doctor->full_name} telah dicatat.",
-                '/sip?application=' . urlencode($appId),
+                '/sip/' . urlencode($appId),
                 "sip_app:{$appId}"
             );
         } catch (\Throwable $e) {
@@ -559,6 +559,49 @@ class SipController extends Controller
             'application_id' => $appId,
             'application_code' => $code,
         ], 201);
+    }
+
+    public function show(Request $request, string $id): View
+    {
+        $user = $request->user();
+        $app = DB::table('sip_applications as s')
+            ->join('doctors as d', 's.doctor_id', '=', 'd.id')
+            ->leftJoin('pogi_branches as b', 'd.branch_id', '=', 'b.id')
+            ->leftJoin('doctor_skp_periods as sp', function ($join) {
+                $join->on('sp.doctor_id', '=', 'd.id')->where('sp.is_active', '=', true);
+            })
+            ->whereNull('d.deleted_at')
+            ->where('s.id', $id)
+            ->select(
+                's.*',
+                'd.full_name as doctor_name',
+                'd.str_number',
+                'd.sip_number as current_sip_number',
+                'd.branch_id as doc_branch_id',
+                'd.assigned_pic_id as doc_pic_id',
+                'b.branch_name',
+                'sp.achieved_total_credits',
+                'sp.target_total_credits'
+            )
+            ->first();
+
+        if (!$app) {
+            abort(404, 'Permohonan SIP tidak ditemukan.');
+        }
+
+        $doctorRef = (object) [
+            'id' => $app->doctor_id,
+            'branch_id' => $app->doc_branch_id,
+            'assigned_pic_id' => $app->doc_pic_id,
+        ];
+        if (!app(\App\Domain\Services\AccessScopeService::class)->canAccessDoctor($user, $doctorRef)) {
+            abort(403, 'Akses ditolak: Permohonan SIP berada di luar cakupan peran Anda.');
+        }
+
+        return view('sip.show', [
+            'application' => $app,
+            'stages' => self::allStages(),
+        ]);
     }
 
     public function advanceStage(Request $request, string $id): JsonResponse

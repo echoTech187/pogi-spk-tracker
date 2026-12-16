@@ -40,7 +40,7 @@ class SeedNotificationsCommand extends Command
                     'SIP',
                     "Pengajuan SIP ({$sip->application_code})",
                     "Dokter {$sip->full_name} mengajukan SIP {$sip->application_type} di " . ($sip->facility_name ?: 'Faskes Jejaring') . '.',
-                    '/sip?application=' . urlencode((string) $sip->id),
+                    '/sip/' . urlencode((string) $sip->id),
                     'seed_sip:' . $sip->id
                 );
                 $created++;

@@ -202,6 +202,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/sip', [SipController::class, 'index'])
         ->name('sip.index')
         ->middleware('perm:menu.sip');
+    Route::get('/sip/{id}', [SipController::class, 'show'])
+        ->name('sip.show')
+        ->middleware('perm:menu.sip');
     Route::post('/sip/applications', [SipController::class, 'store'])
         ->name('sip.store')
         ->middleware('perm:btn.sip.create');

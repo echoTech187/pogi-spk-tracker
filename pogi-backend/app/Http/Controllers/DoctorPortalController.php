@@ -532,7 +532,7 @@ class DoctorPortalController extends Controller
                 'SIP',
                 "Pengajuan SIP Baru ({$code})",
                 "Dokter {$doctor->full_name} mengajukan permohonan SIP ({$validated['application_type']}) di {$facility}.",
-                '/sip?application=' . urlencode($appId),
+                '/sip/' . urlencode($appId),
                 "sip_app:{$appId}"
             );
         } catch (\Throwable $e) {
