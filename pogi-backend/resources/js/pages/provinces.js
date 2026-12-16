@@ -165,16 +165,14 @@
 
             return `
               <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3 transition hover:border-[#16b3ac]">
-                <div class="space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span class="w-6 h-6 rounded-lg bg-slate-100 border border-slate-200/70 text-slate-600 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
-                        ${start + idx + 1}
-                      </span>
-                      <div class="font-extrabold text-slate-900 text-[13px] sm:text-sm leading-snug min-w-0">${window.pogiEscapeHtml(p.name)}</div>
-                    </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-200/70 text-slate-600 font-mono text-[10px] font-bold inline-flex items-center justify-center shrink-0">
+                      #${start + idx + 1}
+                    </span>
                     ${statusBadge}
                   </div>
+                  <div class="font-extrabold text-slate-900 text-sm leading-snug">${window.pogiEscapeHtml(p.name)}</div>
                   <div class="space-y-1 pt-0.5">
                     <div class="text-xs font-semibold text-emerald-700 leading-snug">${window.pogiEscapeHtml(p.chairName || '-')}</div>
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">

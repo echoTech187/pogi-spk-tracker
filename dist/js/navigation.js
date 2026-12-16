@@ -1088,6 +1088,39 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
   const safeLimitFn = safeFnPattern.test(String(onLimitChangeFn || '').trim()) ? String(onLimitChangeFn).trim() : '';
   const invokePage = (pg) => safePageFn ? `${safePageFn}(${Number(pg)})` : '';
 
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+
+  if (isMobile && safeLimitFn) {
+    const shownCount = Math.min(Number(endIdx) || 0, Number(totalItems) || 0);
+    const remaining = Math.max(0, (Number(totalItems) || 0) - shownCount);
+    const nextStep = Math.min(10, remaining);
+    const nextLimit = shownCount + nextStep;
+    const progressPct = totalItems > 0 ? Math.min(100, Math.round((shownCount / totalItems) * 100)) : 100;
+
+    el.innerHTML = `
+      <div class="w-full space-y-2.5">
+        <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium">
+          <span>Menampilkan <strong class="text-slate-900">${shownCount}</strong> dari <strong class="text-slate-900">${totalItems}</strong> data</span>
+          <span class="font-mono text-[10px] text-slate-400">${progressPct}%</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-200/75 overflow-hidden">
+          <div class="h-1.5 rounded-full bg-[#16b3ac] transition-[width] duration-300" style="width: ${progressPct}%"></div>
+        </div>
+        ${remaining > 0 ? `
+          <button type="button" onclick="${safeLimitFn}(${nextLimit})" class="w-full min-h-[42px] py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200/90 text-slate-800 font-bold text-xs shadow-2xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">expand_more</span>
+            <span>Muat ${nextStep} Lagi (${remaining} tersisa)</span>
+          </button>
+        ` : `
+          <div class="text-center text-[11px] font-semibold text-emerald-700 py-1">
+            Semua ${totalItems} data sudah ditampilkan
+          </div>
+        `}
+      </div>
+    `;
+    return;
+  }
+
   let btnsHtml = '';
   const isFirst = currentPage <= 1;
   btnsHtml += `
@@ -1097,7 +1130,6 @@ window.pogiRenderPagination = window.pogiRenderPagination || function ({
     </button>
   `;
 
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
   const maxButtons = isMobile ? 3 : (compact ? 4 : 5);
   let startP = Math.max(1, currentPage - Math.floor(maxButtons / 2));
   let endP = Math.min(totalPages, startP + maxButtons - 1);
