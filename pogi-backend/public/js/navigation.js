@@ -1427,7 +1427,15 @@ function hoistAllModalsToBody() {
 
   const modals = document.querySelectorAll('div[id$="Modal"], div[id$="modal"], .fixed.inset-0:not(#sidebarOverlay)');
   modals.forEach(modal => {
-    if (modal.id === 'sidebarOverlay' || modal.id === 'doctorQuickActionModal' || modal.getAttribute('role') === 'menu') return;
+    if (
+      modal.id === 'sidebarOverlay' ||
+      modal.id === 'doctorQuickActionModal' ||
+      modal.id === 'topSearchResultsDropdown' ||
+      modal.id === 'topNotifDropdown' ||
+      modal.id === 'topUserDropdown' ||
+      modal.getAttribute('role') === 'menu' ||
+      modal.closest('header')
+    ) return;
 
     // Pindahkan ke root body jika masih terperangkap di dalam container / main
     if (modal.parentElement !== document.body) {
