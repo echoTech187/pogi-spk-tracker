@@ -3,9 +3,9 @@
 @section('title', 'Manajemen RBAC & Visibilitas UI - POGI SKP Tracker')
 
 @section('content')
-<div class="space-y-6 pb-20">
-  <!-- Executive Header -->
-  <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
+<div class="space-y-3.5 sm:space-y-5 pb-20">
+  <!-- Executive Header (Hidden on mobile to prioritize search, role chips & matrix) -->
+  <div class="hidden sm:flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
     <div class="space-y-1.5 min-w-0">
       <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
         Manajemen Matriks RBAC
@@ -15,7 +15,7 @@
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 shrink-0">
+    <div class="hidden md:flex flex-wrap items-center gap-2 shrink-0">
       <button type="button" onclick="openRbacRoleModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
         <span class="material-symbols-outlined text-base text-purple-600">group_add</span>
         <span>Peran Kustom</span>
@@ -36,27 +36,42 @@
     </div>
   </div>
 
-  <!-- Role Summary & Quick Preset Cards -->
-  <div id="rbacRoleCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-3">
+  <!-- Mobile Role Chips Strip (< md) -->
+  <div id="rbacMobileRoleChips" class="md:hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+    <!-- Rendered via JS from LIVE_RBAC_DATA -->
+  </div>
+
+  <!-- Desktop Role Summary & Quick Preset Cards (md+) -->
+  <div id="rbacRoleCardsGrid" class="hidden md:grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-3">
     <!-- Rendered via JS from LIVE_RBAC_DATA -->
   </div>
 
   <!-- Filter & Search Controls -->
-  <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-      <div class="md:col-span-5 relative">
-        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
-        <input type="text" id="rbacSearchInput" oninput="renderRbacMatrix()" placeholder="Cari label izin, key (btn.doctors...), route, atau selector CSS..." class="w-full pl-9 pr-3 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#16b3ac]" />
+  <div class="p-2.5 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3 items-center">
+      <div class="md:col-span-5 flex items-center gap-2">
+        <div class="relative flex-1 min-w-0">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+          <input type="text" id="rbacSearchInput" oninput="renderRbacMatrix(true)" placeholder="Cari label izin, key, atau route..." class="w-full pl-9 pr-3 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#16b3ac]" />
+        </div>
+        <button type="button" onclick="openRbacMobileFilterDrawer()" aria-label="Filter matriks RBAC" class="md:hidden h-9 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
+          <span>Filter</span>
+          <span id="rbacMobileFilterBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-[#16b3ac] text-white text-[10px] font-black items-center justify-center">0</span>
+        </button>
+        <button type="button" onclick="openRbacMobileActionsDrawer()" aria-label="Opsi lainnya" class="md:hidden w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+        </button>
       </div>
 
-      <div class="md:col-span-3">
-        <select id="rbacModuleFilter" onchange="renderRbacMatrix()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+      <div class="hidden md:block md:col-span-3">
+        <select id="rbacModuleFilter" onchange="renderRbacMatrix(true)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
           <option value="">Semua Modul</option>
         </select>
       </div>
 
-      <div class="md:col-span-2">
-        <select id="rbacTypeFilter" onchange="renderRbacMatrix()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+      <div class="hidden md:block md:col-span-2">
+        <select id="rbacTypeFilter" onchange="renderRbacMatrix(true)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
           <option value="">Semua Tipe</option>
           <option value="MENU">Menu Sidebar</option>
           <option value="PAGE">Akses Halaman</option>
@@ -66,14 +81,14 @@
         </select>
       </div>
 
-      <div class="md:col-span-2">
-        <select id="rbacFocusRoleFilter" onchange="renderRbacMatrix()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+      <div class="hidden md:block md:col-span-2">
+        <select id="rbacFocusRoleFilter" onchange="renderRbacMatrix(true)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
           <option value="">Tampilkan Semua Peran</option>
         </select>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+    <div class="hidden md:flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
       <div class="flex flex-wrap items-center gap-2">
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 text-[#0f8b85] border border-teal-200 font-bold">MENU = Sidebar + Rute</span>
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold">BUTTON = Show/Hide Tombol</span>
@@ -287,6 +302,104 @@
       <button type="button" onclick="closeRbacCopyPresetModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
       <button type="button" onclick="confirmCopyRolePreset()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold cursor-pointer">Salin &amp; Terapkan</button>
     </x-slot:footer>
+  </x-drawer-bottom>
+
+  <!-- Mobile Filter Drawer -->
+  <x-drawer-bottom
+    id="rbacMobileFilterDrawer"
+    heading-tag="h3"
+    title="Filter Matriks RBAC"
+    subtitle="Saring aturan izin berdasarkan modul, tipe, atau peran"
+    icon="tune"
+    max-width="max-w-md"
+    close-action="closeRbacMobileFilterDrawer()"
+    close-aria-label="Tutup filter"
+    body-class="text-xs space-y-3"
+  >
+    <div>
+      <label for="rbacMobileModuleFilter" class="block font-bold text-slate-700 mb-1">Modul</label>
+      <select id="rbacMobileModuleFilter" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+        <option value="">Semua Modul</option>
+      </select>
+    </div>
+    <div>
+      <label for="rbacMobileTypeFilter" class="block font-bold text-slate-700 mb-1">Tipe Aturan</label>
+      <select id="rbacMobileTypeFilter" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+        <option value="">Semua Tipe</option>
+        <option value="MENU">Menu Sidebar</option>
+        <option value="PAGE">Akses Halaman</option>
+        <option value="BUTTON">Tombol &amp; Aksi UI</option>
+        <option value="FEATURE">Fitur &amp; API</option>
+        <option value="CUSTOM_UI">Aturan UI Kustom</option>
+      </select>
+    </div>
+    <div>
+      <label for="rbacMobileFocusRoleFilter" class="block font-bold text-slate-700 mb-1">Fokus Peran</label>
+      <select id="rbacMobileFocusRoleFilter" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+        <option value="">Tampilkan Semua Peran</option>
+      </select>
+    </div>
+    <div class="pt-1">
+      <button type="button" onclick="resetRbacMobileFilters()" class="text-xs font-bold text-[#16b3ac] hover:underline cursor-pointer">
+        Reset Filter
+      </button>
+    </div>
+    <x-slot:footer>
+      <button type="button" onclick="closeRbacMobileFilterDrawer()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Tutup</button>
+      <button type="button" onclick="applyRbacMobileFilters()" class="px-4 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold cursor-pointer">Terapkan Filter</button>
+    </x-slot:footer>
+  </x-drawer-bottom>
+
+  <!-- Mobile Actions Drawer (3-dot menu) -->
+  <x-drawer-bottom
+    id="rbacMobileActionsDrawer"
+    heading-tag="h3"
+    title="Opsi Matriks RBAC"
+    subtitle="Kelola peran kustom, aturan UI & reset default"
+    icon="more_vert"
+    max-width="max-w-md"
+    close-action="closeRbacMobileActionsDrawer()"
+    close-aria-label="Tutup opsi"
+    body-class="space-y-2.5 text-xs"
+  >
+    <div data-drawer-body class="space-y-2.5">
+      <button type="button" onclick="closeRbacMobileActionsDrawer(); openRbacRoleModal()" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-left cursor-pointer">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 border border-purple-200/70 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">group_add</span>
+          </span>
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 text-xs">Tambah Peran Kustom</div>
+            <div class="text-[11px] text-slate-500">Buat peran baru dengan cakupan wilayah</div>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+      </button>
+      <button type="button" onclick="closeRbacMobileActionsDrawer(); openRbacPermissionModal()" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-left cursor-pointer">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#16b3ac] border border-teal-200/70 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">add_box</span>
+          </span>
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 text-xs">Tambah Aturan UI / Tombol</div>
+            <div class="text-[11px] text-slate-500">Atur visibilitas tombol atau selector CSS</div>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-slate-400 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+      </button>
+      <button type="button" onclick="closeRbacMobileActionsDrawer(); confirmResetAllRbac()" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200/80 text-left cursor-pointer">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">restart_alt</span>
+          </span>
+          <div class="min-w-0">
+            <div class="font-extrabold text-amber-900 text-xs">Reset ke Pengaturan Default</div>
+            <div class="text-[11px] text-amber-700">Kembalikan matriks izin ke standar sistem</div>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-amber-600 text-lg shrink-0" aria-hidden="true">chevron_right</span>
+      </button>
+    </div>
   </x-drawer-bottom>
 
   <!-- Global Loading Overlay saat Mutasi Matriks RBAC berlangsung -->

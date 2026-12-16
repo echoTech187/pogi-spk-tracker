@@ -99,24 +99,53 @@
     if (bar) bar.classList.toggle('hidden', count === 0);
   }
 
+  let RBAC_MOBILE_LIMIT = 10;
+
+  function syncRbacMobileFilterBadge() {
+    const mod = document.getElementById('rbacModuleFilter')?.value || '';
+    const typ = document.getElementById('rbacTypeFilter')?.value || '';
+    const foc = document.getElementById('rbacFocusRoleFilter')?.value || '';
+    const activeCount = [mod, typ, foc].filter(Boolean).length;
+    const badge = document.getElementById('rbacMobileFilterBadge');
+    if (badge) {
+      badge.textContent = String(activeCount);
+      badge.classList.toggle('hidden', activeCount === 0);
+      badge.classList.toggle('inline-flex', activeCount > 0);
+    }
+  }
+
   function populateRbacFilterOptions() {
     const modSelect = document.getElementById('rbacModuleFilter');
+    const mobModSelect = document.getElementById('rbacMobileModuleFilter');
     const roleSelect = document.getElementById('rbacFocusRoleFilter');
+    const mobRoleSelect = document.getElementById('rbacMobileFocusRoleFilter');
     const copySelect = document.getElementById('rbacRoleCopyFrom');
+
+    const modules = [...new Set(RBAC_STATE.permissions.map(p => p.module))];
+    const modHtml = '<option value="">Semua Modul</option>' +
+      modules.map(m => `<option value="${escapeRbacHtml(m)}">${escapeRbacHtml(m)}</option>`).join('');
 
     if (modSelect) {
       const current = modSelect.value;
-      const modules = [...new Set(RBAC_STATE.permissions.map(p => p.module))];
-      modSelect.innerHTML = '<option value="">Semua Modul</option>' +
-        modules.map(m => `<option value="${escapeRbacHtml(m)}">${escapeRbacHtml(m)}</option>`).join('');
+      modSelect.innerHTML = modHtml;
       modSelect.value = modules.includes(current) ? current : '';
     }
+    if (mobModSelect && modSelect) {
+      mobModSelect.innerHTML = modHtml;
+      mobModSelect.value = modSelect.value;
+    }
+
+    const roleHtml = '<option value="">Tampilkan Semua Peran</option>' +
+      RBAC_STATE.roles.map(r => `<option value="${escapeRbacHtml(r.code)}">${escapeRbacHtml(r.name)} (${escapeRbacHtml(r.code)})</option>`).join('');
 
     if (roleSelect) {
       const current = roleSelect.value;
-      roleSelect.innerHTML = '<option value="">Tampilkan Semua Peran</option>' +
-        RBAC_STATE.roles.map(r => `<option value="${escapeRbacHtml(r.code)}">${escapeRbacHtml(r.name)} (${escapeRbacHtml(r.code)})</option>`).join('');
+      roleSelect.innerHTML = roleHtml;
       if (RBAC_STATE.roles.some(r => r.code === current)) roleSelect.value = current;
+    }
+    if (mobRoleSelect && roleSelect) {
+      mobRoleSelect.innerHTML = roleHtml;
+      mobRoleSelect.value = roleSelect.value;
     }
 
     if (copySelect) {
@@ -125,11 +154,98 @@
     }
   }
 
+  function openRbacMobileFilterDrawer() {
+    const mod = document.getElementById('rbacModuleFilter')?.value || '';
+    const typ = document.getElementById('rbacTypeFilter')?.value || '';
+    const foc = document.getElementById('rbacFocusRoleFilter')?.value || '';
+    const mobMod = document.getElementById('rbacMobileModuleFilter');
+    const mobTyp = document.getElementById('rbacMobileTypeFilter');
+    const mobFoc = document.getElementById('rbacMobileFocusRoleFilter');
+    if (mobMod) mobMod.value = mod;
+    if (mobTyp) mobTyp.value = typ;
+    if (mobFoc) mobFoc.value = foc;
+    document.getElementById('rbacMobileFilterDrawer')?.classList.remove('hidden');
+  }
+
+  function closeRbacMobileFilterDrawer() {
+    document.getElementById('rbacMobileFilterDrawer')?.classList.add('hidden');
+  }
+
+  function applyRbacMobileFilters() {
+    const mobMod = document.getElementById('rbacMobileModuleFilter')?.value || '';
+    const mobTyp = document.getElementById('rbacMobileTypeFilter')?.value || '';
+    const mobFoc = document.getElementById('rbacMobileFocusRoleFilter')?.value || '';
+    const modSelect = document.getElementById('rbacModuleFilter');
+    const typSelect = document.getElementById('rbacTypeFilter');
+    const focSelect = document.getElementById('rbacFocusRoleFilter');
+    if (modSelect) modSelect.value = mobMod;
+    if (typSelect) typSelect.value = mobTyp;
+    if (focSelect) focSelect.value = mobFoc;
+    closeRbacMobileFilterDrawer();
+    renderRbacMatrix(true);
+  }
+
+  function resetRbacMobileFilters() {
+    ['rbacModuleFilter', 'rbacTypeFilter', 'rbacFocusRoleFilter', 'rbacMobileModuleFilter', 'rbacMobileTypeFilter', 'rbacMobileFocusRoleFilter'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const searchEl = document.getElementById('rbacSearchInput');
+    if (searchEl) searchEl.value = '';
+    closeRbacMobileFilterDrawer();
+    renderRbacMatrix(true);
+  }
+
+  function openRbacMobileActionsDrawer() {
+    document.getElementById('rbacMobileActionsDrawer')?.classList.remove('hidden');
+  }
+
+  function closeRbacMobileActionsDrawer() {
+    document.getElementById('rbacMobileActionsDrawer')?.classList.add('hidden');
+  }
+
+  function selectRbacMobileRoleChip(roleCode) {
+    const focSelect = document.getElementById('rbacFocusRoleFilter');
+    const mobFoc = document.getElementById('rbacMobileFocusRoleFilter');
+    const nextVal = String(roleCode || '');
+    if (focSelect) focSelect.value = nextVal;
+    if (mobFoc) mobFoc.value = nextVal;
+    renderRbacMatrix(true);
+  }
+
+  function loadMoreRbacMobile() {
+    RBAC_MOBILE_LIMIT += 10;
+    renderRbacMatrix(false);
+  }
+
   function renderRbacRoleCards() {
     const grid = document.getElementById('rbacRoleCardsGrid');
     const badge = document.getElementById('rbacTotalBadge');
     if (badge) {
       badge.textContent = `${RBAC_STATE.roles.length} Peran • ${RBAC_STATE.permissions.length} Aturan`;
+    }
+    const mobileChips = document.getElementById('rbacMobileRoleChips');
+    if (mobileChips) {
+      const activeFocus = document.getElementById('rbacFocusRoleFilter')?.value || '';
+      const allChip = `
+        <button type="button" onclick="selectRbacMobileRoleChip('')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border transition cursor-pointer ${!activeFocus ? 'bg-[#16b3ac] text-white border-[#16b3ac] shadow-2xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+          Semua Peran (${RBAC_STATE.roles.length})
+        </button>
+      `;
+      const roleChipsHtml = RBAC_STATE.roles.map(role => {
+        let enabledCount = 0;
+        RBAC_STATE.permissions.forEach(p => {
+          if (role.is_locked_full || getEffectiveAllowed(role.code, p.key)) enabledCount++;
+        });
+        const isSelected = activeFocus === role.code;
+        return `
+          <button type="button" onclick="selectRbacMobileRoleChip('${escapeRbacHtml(role.code)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border inline-flex items-center gap-1.5 transition cursor-pointer ${isSelected ? 'bg-[#16b3ac] text-white border-[#16b3ac] shadow-2xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+            <span>${escapeRbacHtml(role.name)}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${enabledCount}/${totalPerms}</span>
+          </button>
+        `;
+      }).join('');
+      mobileChips.innerHTML = allChip + roleChipsHtml;
     }
     if (!grid) return;
 
@@ -241,7 +357,11 @@
     });
   }
 
-  function renderRbacMatrix() {
+  function renderRbacMatrix(resetMobileLimit = false) {
+    if (resetMobileLimit === true) {
+      RBAC_MOBILE_LIMIT = 10;
+    }
+    syncRbacMobileFilterBadge();
     const focusRole = document.getElementById('rbacFocusRoleFilter')?.value || '';
     const visibleRoles = focusRole
       ? RBAC_STATE.roles.filter(r => r.code === focusRole)
@@ -354,43 +474,70 @@
     }
 
     if (mobile) {
-      if (modules.length === 0) {
+      if (perms.length === 0) {
         mobile.innerHTML = `<div class="p-8 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-400 font-semibold">Tidak ada aturan yang sesuai filter.</div>`;
       } else {
-        mobile.innerHTML = modules.map(modName => {
-          const modPerms = grouped[modName];
+        const totalItems = perms.length;
+        const visibleItems = perms.slice(0, RBAC_MOBILE_LIMIT);
+        const shownCount = visibleItems.length;
+        const remaining = Math.max(0, totalItems - shownCount);
+        const nextStep = Math.min(10, remaining);
+        const progressPct = totalItems > 0 ? Math.min(100, Math.round((shownCount / totalItems) * 100)) : 100;
+
+        const mobileGrouped = {};
+        visibleItems.forEach(p => {
+          if (!mobileGrouped[p.module]) mobileGrouped[p.module] = [];
+          mobileGrouped[p.module].push(p);
+        });
+
+        const cardsHtml = Object.keys(mobileGrouped).map(modName => {
+          const modPerms = mobileGrouped[modName];
+          const totalInMod = (grouped[modName] || []).length;
           return `
             <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
-              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 font-black text-xs text-slate-800 flex items-center justify-between">
+              <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 font-black text-xs text-slate-800 flex items-center justify-between">
                 <span>${escapeRbacHtml(modName)}</span>
-                <span class="text-[10px] font-mono text-slate-400">${modPerms.length} aturan</span>
+                <span class="text-[10px] font-mono text-slate-500">${modPerms.length}/${totalInMod} aturan</span>
               </div>
               <div class="divide-y divide-slate-100">
                 ${modPerms.map(p => {
                   const typeClass = TYPE_BADGES[p.type] || TYPE_BADGES.BUTTON;
-                  return `
-                    <div class="p-3.5 space-y-2.5">
-                      <div class="flex items-start justify-between gap-2">
-                        <div>
-                          <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="px-1.5 py-0.5 rounded border text-[11px] font-black ${typeClass}">${escapeRbacHtml(p.type)}</span>
-                            <span class="font-bold text-slate-900 text-xs">${escapeRbacHtml(p.label)}</span>
+                  const rolesMarkup = visibleRoles.length === 1
+                    ? (() => {
+                        const r = visibleRoles[0];
+                        return `
+                          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50/90 border border-slate-200/70">
+                            <span class="text-xs font-bold text-slate-800">${escapeRbacHtml(r.name)}</span>
+                            ${renderToggleSwitch(r, p)}
                           </div>
-                          <div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeRbacHtml(p.key)}</div>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                          <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="p-1 text-slate-500 hover:text-[#16b3ac]" aria-label="Ubah"><span class="material-symbols-outlined text-base" aria-hidden="true">edit</span></button>
-                          ${!p.is_system ? `<button type="button" aria-label="Hapus izin ${escapeRbacHtml(p.label)}" data-perm-id="${escapeRbacHtml(p.id)}" data-perm-label="${escapeRbacHtml(p.label)}" onclick="deleteCustomRbacPermission(this.dataset.permId, this.dataset.permLabel)" class="p-1 text-slate-500 hover:text-rose-600" title="Hapus aturan kustom"><span class="material-symbols-outlined text-base" aria-hidden="true">delete</span></button>` : ''}
-                        </div>
-                      </div>
-                      <div class="grid grid-cols-2 gap-2 pt-1">
+                        `;
+                      })()
+                    : `
+                      <div class="space-y-1.5 pt-1">
                         ${visibleRoles.map(r => `
-                          <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
-                            <span class="text-[10px] font-extrabold text-slate-700 truncate pr-2">${escapeRbacHtml(r.code)}</span>
+                          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50/90 border border-slate-200/70">
+                            <span class="text-xs font-bold text-slate-700 truncate pr-3">${escapeRbacHtml(r.name)}</span>
                             ${renderToggleSwitch(r, p)}
                           </div>
                         `).join('')}
                       </div>
+                    `;
+                  return `
+                    <div class="p-3.5 space-y-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-1.5 py-0.5 rounded border text-[10px] font-black ${typeClass}">${escapeRbacHtml(p.type)}</span>
+                            <span class="font-bold text-slate-900 text-xs">${escapeRbacHtml(p.label)}</span>
+                          </div>
+                          <div class="text-[10px] font-mono text-slate-400 mt-0.5 break-all">${escapeRbacHtml(p.key)}</div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-500 hover:text-[#16b3ac] hover:bg-teal-50 cursor-pointer" aria-label="Ubah izin ${escapeRbacHtml(p.label)}"><span class="material-symbols-outlined text-base" aria-hidden="true">edit</span></button>
+                          ${!p.is_system ? `<button type="button" aria-label="Hapus izin ${escapeRbacHtml(p.label)}" data-perm-id="${escapeRbacHtml(p.id)}" data-perm-label="${escapeRbacHtml(p.label)}" onclick="deleteCustomRbacPermission(this.dataset.permId, this.dataset.permLabel)" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Hapus aturan kustom"><span class="material-symbols-outlined text-base" aria-hidden="true">delete</span></button>` : ''}
+                        </div>
+                      </div>
+                      ${rolesMarkup}
                     </div>
                   `;
                 }).join('')}
@@ -398,6 +545,30 @@
             </div>
           `;
         }).join('');
+
+        const loadMoreHtml = `
+          <div class="px-3.5 py-3 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium">
+              <span>Menampilkan <strong class="text-slate-900">${shownCount}</strong> dari <strong class="text-slate-900">${totalItems}</strong> aturan</span>
+              <span class="font-mono text-[10px] text-slate-400">${progressPct}%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-200/75 overflow-hidden">
+              <div class="h-1.5 rounded-full bg-[#16b3ac] transition-[width] duration-300" style="width: ${progressPct}%"></div>
+            </div>
+            ${remaining > 0 ? `
+              <button type="button" onclick="loadMoreRbacMobile()" class="w-full min-h-[42px] py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200/90 text-slate-800 font-bold text-xs shadow-2xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">expand_more</span>
+                <span>Muat ${nextStep} Lagi (${remaining} tersisa)</span>
+              </button>
+            ` : `
+              <div class="text-center text-[11px] font-semibold text-emerald-700 py-1">
+                Semua ${totalItems} aturan sudah ditampilkan
+              </div>
+            `}
+          </div>
+        `;
+
+        mobile.innerHTML = cardsHtml + loadMoreHtml;
       }
     }
 
