@@ -96,20 +96,66 @@
         </span>
       </div>
 
-      <!-- Identity + Primary Action -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 pt-1 border-t border-slate-200/70">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div id="doctorAvatar"
-            class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#0d9488] via-[#16b3ac] to-[#0284c7] text-white font-extrabold text-base sm:text-xl flex items-center justify-center shrink-0 shadow-md ring-2 ring-white/90">
-            {{ $initials }}
+      <!-- Identity -->
+      <div class="flex items-center gap-3.5 pt-1 border-t border-slate-200/70 min-w-0">
+        <div id="doctorAvatar"
+          class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#0d9488] via-[#16b3ac] to-[#0284c7] text-white font-extrabold text-base sm:text-xl flex items-center justify-center shrink-0 shadow-md ring-2 ring-white/90">
+          {{ $initials }}
+        </div>
+        <div class="min-w-0 flex-1">
+          <h1 id="doctorName" class="text-base sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">{{ $doctor->full_name ?? 'Detail Dokter' }}</h1>
+          <p id="doctorSpecialty" class="text-xs text-slate-500 font-semibold mt-0.5">{{ $doctor->specialization_title ?? 'Dokter Spesialis Obstetri dan Ginekologi' }}</p>
+        </div>
+      </div>
+
+      <!-- Doctor Metadata (Clean 1-card Key-Value on mobile, 4-col on lg+) -->
+      <div class="rounded-2xl bg-slate-50/90 border border-slate-200/75 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/75 grid grid-cols-1 lg:grid-cols-4 text-xs">
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-[#16b3ac]" aria-hidden="true">badge</span>
+            <span>Nomor STR</span>
           </div>
-          <div class="min-w-0 flex-1">
-            <h1 id="doctorName" class="text-base sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">{{ $doctor->full_name ?? 'Detail Dokter' }}</h1>
-            <p id="doctorSpecialty" class="text-xs text-slate-500 font-semibold mt-0.5">{{ $doctor->specialization_title ?? 'Dokter Spesialis Obstetri dan Ginekologi' }}</p>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorStr" class="font-extrabold text-slate-900 font-mono text-xs">{{ $doctor->str_number ?? '-' }}</div>
+            <div class="text-[10px] text-emerald-700 font-semibold">Habis: {{ $doctor?->sip_expiry_date ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->format('d M Y') : '-' }}</div>
           </div>
         </div>
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-sky-600" aria-hidden="true">location_city</span>
+            <span>Cabang POGI</span>
+          </div>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorProvince" class="font-extrabold text-slate-900 text-xs">{{ $doctor->province_name ?? 'Nasional' }}</div>
+          </div>
+        </div>
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-[#16b3ac]" aria-hidden="true">local_hospital</span>
+            <span>RS Jejaring</span>
+          </div>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorHospital" class="font-extrabold text-slate-900 text-xs break-words">{{ $doctor->institution_name ?? 'RS Jejaring POGI' }}</div>
+          </div>
+        </div>
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-sky-600" aria-hidden="true">assignment_ind</span>
+            <span>PIC Binaan</span>
+          </div>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorPicCardName" class="font-extrabold text-slate-900 text-xs">{{ $doctor->assigned_pic_name ?? 'Belum Ditentukan' }}</div>
+            @rbac('btn.doctors.pic_assign')
+            <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="mt-0.5 text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">swap_horiz</span> Alihkan PIC
+            </button>
+            @endrbac
+          </div>
+        </div>
+      </div>
 
-        <!-- Action Buttons -->
+      <!-- Bottom-of-Card Primary Action (Follows reading flow) -->
+      <div class="pt-3 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
         <div id="doctorActionButtonsContainer" class="shrink-0 w-full md:w-auto">
           @php
             $hasMissingDocs = !empty($missingDocs['hasMissing']);
@@ -158,52 +204,6 @@
               <span>Tidak Ada Kredit Pending</span>
             </div>
           @endif
-        </div>
-      </div>
-
-      <!-- Doctor Metadata (Clean 1-card Key-Value on mobile, 4-col on lg+) -->
-      <div class="rounded-2xl bg-slate-50/90 border border-slate-200/75 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/75 grid grid-cols-1 lg:grid-cols-4 text-xs">
-        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
-          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
-            <span class="material-symbols-outlined text-[15px] text-[#16b3ac]" aria-hidden="true">badge</span>
-            <span>Nomor STR</span>
-          </div>
-          <div class="text-right lg:text-left lg:mt-1 min-w-0">
-            <div id="doctorStr" class="font-extrabold text-slate-900 font-mono text-xs">{{ $doctor->str_number ?? '-' }}</div>
-            <div class="text-[10px] text-emerald-700 font-semibold">Habis: {{ $doctor?->sip_expiry_date ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->format('d M Y') : '-' }}</div>
-          </div>
-        </div>
-        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
-          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
-            <span class="material-symbols-outlined text-[15px] text-sky-600" aria-hidden="true">location_city</span>
-            <span>Cabang POGI</span>
-          </div>
-          <div class="text-right lg:text-left lg:mt-1 min-w-0">
-            <div id="doctorProvince" class="font-extrabold text-slate-900 text-xs">{{ $doctor->province_name ?? 'Nasional' }}</div>
-          </div>
-        </div>
-        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
-          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
-            <span class="material-symbols-outlined text-[15px] text-[#16b3ac]" aria-hidden="true">local_hospital</span>
-            <span>RS Jejaring</span>
-          </div>
-          <div class="text-right lg:text-left lg:mt-1 min-w-0">
-            <div id="doctorHospital" class="font-extrabold text-slate-900 text-xs break-words">{{ $doctor->institution_name ?? 'RS Jejaring POGI' }}</div>
-          </div>
-        </div>
-        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
-          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
-            <span class="material-symbols-outlined text-[15px] text-sky-600" aria-hidden="true">assignment_ind</span>
-            <span>PIC Binaan</span>
-          </div>
-          <div class="text-right lg:text-left lg:mt-1 min-w-0">
-            <div id="doctorPicCardName" class="font-extrabold text-slate-900 text-xs">{{ $doctor->assigned_pic_name ?? 'Belum Ditentukan' }}</div>
-            @rbac('btn.doctors.pic_assign')
-            <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="mt-0.5 text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
-              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">swap_horiz</span> Alihkan PIC
-            </button>
-            @endrbac
-          </div>
         </div>
       </div>
     </div>

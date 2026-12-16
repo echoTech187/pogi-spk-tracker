@@ -14,26 +14,6 @@
         Atur tampil/sembunyinya menu sidebar, halaman, tombol aksi, maupun elemen UI kustom untuk setiap peran secara fleksibel dan real-time. Setiap perubahan otomatis menyinkronkan antarmuka (UI) dan keamanan endpoint backend.
       </p>
     </div>
-
-    <div class="hidden md:flex flex-wrap items-center gap-2 shrink-0">
-      <button type="button" onclick="openRbacRoleModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
-        <span class="material-symbols-outlined text-base text-purple-600">group_add</span>
-        <span>Peran Kustom</span>
-      </button>
-      <button type="button" onclick="openRbacPermissionModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
-        <span class="material-symbols-outlined text-base text-[#16b3ac]">add_box</span>
-        <span>Aturan UI / Tombol</span>
-      </button>
-      <button type="button" onclick="confirmResetAllRbac()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
-        <span class="material-symbols-outlined text-base">restart_alt</span>
-        <span>Reset Default</span>
-      </button>
-      <button type="button" id="topSaveRbacBtn" onclick="saveRbacMatrixChanges()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
-        <span class="material-symbols-outlined text-base">save</span>
-        <span>Simpan Perubahan</span>
-        <span id="topUnsavedBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-white text-[#0f8b85] text-[10px] font-black">0</span>
-      </button>
-    </div>
   </div>
 
   <!-- Mobile Role Chips Strip (< md) -->
@@ -111,6 +91,30 @@
           <!-- Rendered by JS -->
         </tbody>
       </table>
+    </div>
+    <!-- Bottom-of-Card Action Footer (Follows matrix review flow) -->
+    <div class="px-4 py-3.5 bg-slate-50/80 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openRbacRoleModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-base text-purple-600">group_add</span>
+          <span>Peran Kustom</span>
+        </button>
+        <button type="button" onclick="openRbacPermissionModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-base text-[#16b3ac]">add_box</span>
+          <span>Aturan UI / Tombol</span>
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="confirmResetAllRbac()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-base">restart_alt</span>
+          <span>Reset Default</span>
+        </button>
+        <button type="button" id="topSaveRbacBtn" onclick="saveRbacMatrixChanges()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-base">save</span>
+          <span>Simpan Perubahan</span>
+          <span id="topUnsavedBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-white text-[#0f8b85] text-[10px] font-black">0</span>
+        </button>
+      </div>
     </div>
   </div>
 
