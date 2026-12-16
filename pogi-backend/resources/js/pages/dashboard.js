@@ -35,7 +35,7 @@
               </div>
               <div class="min-w-0">
                 <div class="font-bold text-slate-900">${esc(a.action)} &bull; <span class="text-slate-500 font-normal">${esc(a.actor)}</span></div>
-                <div class="text-[11px] text-slate-600 truncate mt-0.5">${esc(a.details)}</div>
+                <div class="text-[11px] text-slate-600 break-words leading-snug mt-0.5">${esc(a.details)}</div>
               </div>
             </div>
             <div class="text-[10px] text-slate-400 font-medium shrink-0">${esc(a.timestamp)}</div>
@@ -73,7 +73,7 @@
                onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0 shadow-2xs"></span>
-              <span class="font-bold text-slate-800 truncate text-xs">${window.pogiEscapeHtml(item.name)}</span>
+              <span class="font-bold text-slate-800 break-words leading-snug text-xs">${window.pogiEscapeHtml(item.name)}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-[10px] text-slate-400 font-semibold">${item.doctors} Dokter</span>

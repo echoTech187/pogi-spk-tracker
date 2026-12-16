@@ -409,7 +409,7 @@
               style="width: {{ $pctPemb }}%"></div>
           </div>
           <div class="text-[11px] text-slate-500 pt-1.5 border-t border-white/80 flex items-center justify-between">
-            <span class="truncate">Simposium PIT POGI, Workshop USG.</span>
+            <span class="break-words leading-snug">Simposium PIT POGI, Workshop USG.</span>
             <span class="text-[11px] font-bold text-emerald-700 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
@@ -440,7 +440,7 @@
               style="width: {{ $pctPel }}%"></div>
           </div>
           <div class="text-[11px] text-slate-500 pt-1.5 border-t border-white/80 flex items-center justify-between">
-            <span class="truncate">IGD PONEK, Bedah SC, Rawat Jalan Poli.</span>
+            <span class="break-words leading-snug">IGD PONEK, Bedah SC, Rawat Jalan Poli.</span>
             <span class="text-[11px] font-bold text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>
@@ -471,7 +471,7 @@
               style="width: {{ $pctPeng }}%"></div>
           </div>
           <div class="text-[11px] text-slate-500 pt-1.5 border-t border-white/80 flex items-center justify-between">
-            <span class="truncate">Baksos Kanker Serviks, KIA, Edukasi KB.</span>
+            <span class="break-words leading-snug">Baksos Kanker Serviks, KIA, Edukasi KB.</span>
             <span class="text-[11px] font-bold text-amber-700 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-1">Filter &darr;</span>
           </div>
         </div>

@@ -62,7 +62,7 @@
             <div class="flex items-center justify-between text-xs gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-6 h-6 rounded-lg ${esc(a.avatarBg)} flex items-center justify-center font-bold text-[10px] shrink-0 shadow-2xs">${esc(a.avatar)}</span>
-                <span class="font-bold text-slate-800 truncate text-xs">${esc(a.displayName)}</span>
+                <span class="font-bold text-slate-800 break-words leading-snug text-xs">${esc(a.displayName)}</span>
                 <span class="text-[10px] text-slate-400 font-medium whitespace-nowrap shrink-0">(${Number(a.doctorCount || 0)} dok)</span>
               </div>
               <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -174,7 +174,7 @@
                     ${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.avatar) : a.avatar}
                   </div>
                   <div class="min-w-0">
-                    <div class="font-extrabold text-slate-900 text-sm truncate">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.name) : a.name}</div>
+                    <div class="font-extrabold text-slate-900 text-sm break-words leading-snug">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.name) : a.name}</div>
                     <div class="text-[11px] text-slate-400 font-medium">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.role) : a.role}</div>
                   </div>
                 </div>

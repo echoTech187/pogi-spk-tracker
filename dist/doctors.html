@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797410719">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797411753">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -1116,16 +1116,16 @@
       <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-2.5 border-t border-slate-200/60 text-slate-500">
         <!-- Quick Pipeline Status Filter Pills -->
         <div class="neu-inset grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl text-[11px] w-full sm:w-auto">
-          <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer truncate">
+          <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer leading-tight text-center">
             Semua (1)
           </button>
-          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer truncate">
+          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer leading-tight text-center">
             Belum Tuntas (1)
           </button>
-          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer truncate">
+          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer leading-tight text-center">
             Tuntas (0)
           </button>
-          <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer truncate">
+          <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer leading-tight text-center">
             Verifikasi (0)
           </button>
         </div>
@@ -2465,7 +2465,7 @@
     let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
     let workspaceMode = "table";
     window.__POGI_DOCTORS_CONFIG__ = {
-      csrfToken: "SJU7twIz1zvKuoyP9w4chPT0fOd3Ze8laf6KoXwG",
+      csrfToken: "Nm91olnqnufZRzR3RfQ9B8nwI40ab38hlfylV6g6",
       sipApplicationsUrl: "\/sip\/applications"    };
     const IS_OPERATIONAL_ADMIN = true;
     const WA_GATEWAY_CONFIGURED = false;
@@ -2532,6 +2532,6 @@
                           </div>
   </div>
 
-  <script src="/js/pages/doctors.min.js?v=1797410715"></script>
+  <script src="/js/pages/doctors.min.js?v=1797411749"></script>
       </body>
 </html>

@@ -57,7 +57,7 @@
         </span>
         <div class="min-w-0">
           <div class="text-xs font-black text-slate-900">Langkah 1: Formulir &amp; Tanda Tangan</div>
-          <div class="text-[11px] text-slate-500 truncate">Lengkapi identitas, ID Kepesertaan, &amp; TTD di Signature Pad</div>
+          <div class="text-[11px] text-slate-500 break-words leading-snug">Lengkapi identitas, ID Kepesertaan, &amp; TTD di Signature Pad</div>
         </div>
       </button>
       <button type="button" onclick="goToConsentStep(2)" id="stepTab2"
@@ -67,7 +67,7 @@
         </span>
         <div class="min-w-0">
           <div class="text-xs font-black text-slate-900">Langkah 2: Kata Sandi Akses Kemenkes</div>
-          <div class="text-[11px] text-slate-500 truncate">Diinput setelah surat disetujui (terenkripsi, tidak dicetak di PDF)</div>
+          <div class="text-[11px] text-slate-500 break-words leading-snug">Diinput setelah surat disetujui (terenkripsi, tidak dicetak di PDF)</div>
         </div>
       </button>
     </div>

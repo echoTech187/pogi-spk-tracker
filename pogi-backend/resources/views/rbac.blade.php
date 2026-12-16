@@ -63,7 +63,7 @@
 
       <div class="hidden md:block md:col-span-2">
         <select id="rbacFocusRoleFilter" onchange="renderRbacMatrix(true)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
-          <option value="">Tampilkan Semua Peran</option>
+          <option value="">Semua Peran</option>
         </select>
       </div>
     </div>

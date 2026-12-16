@@ -227,6 +227,7 @@
     const mobileChips = document.getElementById('rbacMobileRoleChips');
     if (mobileChips) {
       const activeFocus = document.getElementById('rbacFocusRoleFilter')?.value || '';
+      const totalPerms = RBAC_STATE.permissions.length || 1;
       const allChip = `
         <button type="button" onclick="selectRbacMobileRoleChip('')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border transition cursor-pointer ${!activeFocus ? 'bg-[#16b3ac] text-white border-[#16b3ac] shadow-2xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
           Semua Peran (${RBAC_STATE.roles.length})
@@ -248,8 +249,6 @@
       mobileChips.innerHTML = allChip + roleChipsHtml;
     }
     if (!grid) return;
-
-    const totalPerms = RBAC_STATE.permissions.length || 1;
 
     grid.innerHTML = RBAC_STATE.roles.map(role => {
       const palette = ROLE_COLOR_CLASSES[role.color] || ROLE_COLOR_CLASSES.teal;

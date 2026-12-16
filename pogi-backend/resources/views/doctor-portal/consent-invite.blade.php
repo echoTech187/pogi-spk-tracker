@@ -54,7 +54,7 @@
         </div>
         <div class="min-w-0">
           <div class="font-black text-xs sm:text-sm text-[#0f766e] tracking-tight leading-none">POGI SKP TRACKER</div>
-          <div class="text-[11px] text-slate-500 font-semibold truncate mt-0.5">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
+          <div class="text-[11px] text-slate-500 font-semibold break-words leading-snug mt-0.5">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
         </div>
       </div>
     </div>

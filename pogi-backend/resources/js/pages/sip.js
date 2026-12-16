@@ -119,7 +119,7 @@ function renderSipTable() {
           <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${meta.badge}">
             ${meta.step > 0 ? `Tahap ${meta.step}/5: ` : ''}${escapeHtml(meta.short)}
           </span>
-          <div class="text-[10px] text-slate-400 mt-1 max-w-[220px] truncate" title="${escapeHtml(a.notes || '')}">${escapeHtml(a.notes || '-')}</div>
+          <div class="text-[10px] text-slate-400 mt-1 max-w-[260px] line-clamp-2 leading-snug" title="${escapeHtml(a.notes || '')}">${escapeHtml(a.notes || '-')}</div>
         </td>
         <td class="py-3.5 px-4 font-mono text-[11px] text-slate-700">${docNums}</td>
         <td class="py-3.5 px-4 text-right whitespace-nowrap">${actionBtn}</td>
@@ -144,7 +144,7 @@ function renderSipTable() {
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="font-mono font-extrabold text-slate-900">${escapeHtml(a.application_code)}</div>
-              <a href="/doctor-detail?id=${encodeURIComponent(a.doctor_id)}" class="font-bold text-slate-800 hover:text-[#16b3ac] block truncate">${escapeHtml(a.doctor_name)}</a>
+              <a href="/doctor-detail?id=${encodeURIComponent(a.doctor_id)}" class="font-bold text-slate-800 hover:text-[#16b3ac] block break-words leading-snug">${escapeHtml(a.doctor_name)}</a>
               <div class="text-[11px] text-slate-500">${escapeHtml(a.branch)} &bull; ${escapeHtml(a.facility_name)}</div>
             </div>
             <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${meta.badge}">
@@ -157,7 +157,7 @@ function renderSipTable() {
               ${skpOk ? 'SKP Memenuhi' : 'Perlu Cek SKP'} (${Number(a.total_skp).toFixed(1)})
             </span>
           </div>
-          <div class="text-[11px] text-slate-500 truncate">${escapeHtml(a.notes || '-')}</div>
+          <div class="text-[11px] text-slate-500 break-words leading-relaxed">${escapeHtml(a.notes || '-')}</div>
           ${actionBtn}
         </div>
       `;
@@ -240,7 +240,7 @@ function renderPriorityTable() {
         <div class="p-4 rounded-2xl border border-slate-200/90 bg-white space-y-2.5 text-xs">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <a href="/doctor-detail?id=${encodeURIComponent(d.id)}" class="font-bold text-slate-900 hover:text-[#16b3ac] block truncate">${escapeHtml(d.name)}</a>
+              <a href="/doctor-detail?id=${encodeURIComponent(d.id)}" class="font-bold text-slate-900 hover:text-[#16b3ac] block break-words leading-snug">${escapeHtml(d.name)}</a>
               <div class="text-[11px] text-slate-500">${escapeHtml(d.slot_label || 'SIP Utama')} &bull; ${escapeHtml(d.branch)} &bull; ${escapeHtml(d.institution)}</div>
             </div>
             ${badge}

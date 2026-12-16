@@ -69,15 +69,15 @@ function renderPicChatThreadItems(threads) {
         <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#16b3ac] to-[#0f766e] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">${escChatHtml(initials)}</div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-slate-900 truncate">${escChatHtml(t.doctor_name)}</span>
+            <span class="text-xs font-extrabold text-slate-900 break-words leading-snug">${escChatHtml(t.doctor_name)}</span>
             <div class="flex items-center gap-1 shrink-0">
               ${unreadDot}
               <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border ${statusBadge}">${escChatHtml(t.status)}</span>
             </div>
           </div>
-          <div class="text-[11px] font-semibold text-[#0f766e] truncate mt-0.5">${escChatHtml(t.topic_label)} &bull; ${escChatHtml(t.service_label)}</div>
+          <div class="text-[11px] font-semibold text-[#0f766e] break-words leading-snug mt-0.5">${escChatHtml(t.topic_label)} &bull; ${escChatHtml(t.service_label)}</div>
           <div class="text-[10px] text-slate-400 mt-1 flex items-center justify-between gap-2">
-            <span class="truncate">${escChatHtml(t.branch_name)} &bull; ${escChatHtml(t.ticket_code)}</span>
+            <span class="break-words">${escChatHtml(t.branch_name)} &bull; ${escChatHtml(t.ticket_code)}</span>
             <span class="shrink-0">${escChatHtml(t.last_message_at)}</span>
           </div>
         </div>

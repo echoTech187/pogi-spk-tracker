@@ -75,8 +75,8 @@
       </div>
       <div>
         <div class="text-[11px] font-bold text-slate-500 uppercase">PIC Pendamping POGI</div>
-        <div class="text-sm font-black text-slate-900 truncate">{{ $recipientInfo['name'] ?? 'Sekretariat Pusat PP POGI' }}</div>
-        <div class="text-[11px] text-slate-500 truncate">{{ $recipientInfo['contact'] ?? 'sekretariat@pogi.or.id' }}</div>
+        <div class="text-sm font-black text-slate-900 break-words leading-snug">{{ $recipientInfo['name'] ?? 'Sekretariat Pusat PP POGI' }}</div>
+        <div class="text-[11px] text-slate-500 break-all leading-snug">{{ $recipientInfo['contact'] ?? 'sekretariat@pogi.or.id' }}</div>
       </div>
     </div>
   </div>

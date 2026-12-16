@@ -80,14 +80,14 @@
       </div>
       <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">RS / Faskes Utama &amp; Cabang</span>
-        <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block truncate">{{ $doctor->institution_name ?: '-' }}</span>
+        <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block break-words leading-snug">{{ $doctor->institution_name ?: '-' }}</span>
         <span class="text-[11px] text-slate-500 mt-0.5 block">{{ $doctor->branch_name ?: ('POGI Cabang ' . ($doctor->province_name ?? '-')) }}</span>
       </div>
       <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Admin PIC Pendamping</span>
-          <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block truncate">{{ $doctor->assigned_pic_name ?: 'Sekretariat POGI' }}</span>
-          <span class="text-[11px] text-slate-500 mt-0.5 block truncate">{{ $sipStageLabel }}</span>
+          <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block break-words leading-snug">{{ $doctor->assigned_pic_name ?: 'Sekretariat POGI' }}</span>
+          <span class="text-[11px] text-slate-500 mt-0.5 block break-words leading-snug">{{ $sipStageLabel }}</span>
         </div>
         @if($picWaDigits)
           <a href="https://wa.me/{{ $picWaDigits }}" target="_blank" rel="noopener noreferrer"
@@ -108,7 +108,7 @@
         <div class="space-y-1.5">
           <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="font-bold text-slate-900 truncate">SIP-1 (Utama): {{ $doctor->institution_name ?: 'RS Jejaring Obgyn' }}</div>
+              <div class="font-bold text-slate-900 break-words leading-snug">SIP-1 (Utama): {{ $doctor->institution_name ?: 'RS Jejaring Obgyn' }}</div>
               <div class="text-[11px] font-mono text-slate-500">{{ $doctor->sip_number ?: 'Belum terdata' }}</div>
             </div>
             <span class="shrink-0 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-bold">{{ $sipExpiryText }}</span>
@@ -119,7 +119,7 @@
             @endphp
             <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="font-bold text-slate-900 truncate">SIP-{{ $idx + 2 }} (Tambahan): {{ $exSip->facility_name ?: ($exSip->resolved_institution_name ?: '-') }}</div>
+                <div class="font-bold text-slate-900 break-words leading-snug">SIP-{{ $idx + 2 }} (Tambahan): {{ $exSip->facility_name ?: ($exSip->resolved_institution_name ?: '-') }}</div>
                 <div class="text-[11px] font-mono text-slate-500">{{ $exSip->sip_number ?: 'Belum terdata' }}</div>
               </div>
               <span class="shrink-0 px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-bold">{{ $exExp }}</span>
@@ -144,8 +144,8 @@
               @endphp
               <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="font-bold text-slate-900 truncate">{{ $sa->application_code }} &bull; {{ $sa->application_type }}</div>
-                  <div class="text-[11px] text-slate-500 truncate">{{ $sa->facility_name ?: ($sa->resolved_institution_name ?: '-') }}</div>
+                  <div class="font-bold text-slate-900 break-words leading-snug">{{ $sa->application_code }} &bull; {{ $sa->application_type }}</div>
+                  <div class="text-[11px] text-slate-500 break-words leading-snug">{{ $sa->facility_name ?: ($sa->resolved_institution_name ?: '-') }}</div>
                 </div>
                 <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold border {{ $saMeta['badge'] ?? '' }}">{{ $saMeta['short'] ?? $saStageKey }}</span>
               </div>

@@ -1261,8 +1261,8 @@
                       ${initials}
                     </div>
                     <div class="min-w-0">
-                      <div class="font-bold text-slate-900 text-sm leading-snug truncate">${escM(d.name)}</div>
-                      <div class="text-[11px] text-slate-500 font-medium truncate mt-0.5">${hospital}</div>
+                      <div class="font-bold text-slate-900 text-sm leading-snug break-words">${escM(d.name)}</div>
+                      <div class="text-[11px] text-slate-500 font-medium break-words leading-snug mt-0.5">${hospital}</div>
                     </div>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isDocActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'} border shrink-0">
@@ -1475,8 +1475,8 @@
                       <span class="material-symbols-outlined text-lg">local_hospital</span>
                     </div>
                     <div class="min-w-0">
-                      <div class="font-bold text-slate-900 text-sm leading-snug truncate">${escM(inst.name)}</div>
-                      <div class="text-[11px] text-slate-500 font-medium truncate mt-0.5">${escM(inst.type || 'RS Jejaring')} ${inst.hospital_class ? '&bull; Kelas ' + escM(inst.hospital_class) : ''}</div>
+                      <div class="font-bold text-slate-900 text-sm leading-snug break-words">${escM(inst.name)}</div>
+                      <div class="text-[11px] text-slate-500 font-medium break-words leading-snug mt-0.5">${escM(inst.type || 'RS Jejaring')} ${inst.hospital_class ? '&bull; Kelas ' + escM(inst.hospital_class) : ''}</div>
                     </div>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isAct ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'} border shrink-0">
@@ -2096,8 +2096,8 @@
                     ${escM((usr.name || 'US').substring(0, 2).toUpperCase())}
                   </div>
                   <div class="min-w-0 flex-1">
-                    <div class="font-bold text-slate-900 text-sm leading-snug truncate">${escM(usr.name)}</div>
-                    <div class="text-[11px] text-slate-400 font-mono truncate mt-0.5">${escM(usr.email)}</div>
+                    <div class="font-bold text-slate-900 text-sm leading-snug break-words">${escM(usr.name)}</div>
+                    <div class="text-[11px] text-slate-400 font-mono break-all leading-snug mt-0.5">${escM(usr.email)}</div>
                     <div class="mt-2 flex items-center">
                       ${getRoleBadge(usr.role)}
                     </div>

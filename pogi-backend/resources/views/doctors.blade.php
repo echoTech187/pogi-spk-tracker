@@ -283,16 +283,16 @@
       <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-2.5 border-t border-slate-200/60 text-slate-500">
         <!-- Quick Pipeline Status Filter Pills -->
         <div class="neu-inset grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl text-[11px] w-full sm:w-auto">
-          <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer truncate">
+          <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer leading-tight text-center">
             Semua ({{ $metrics['total'] ?? 0 }})
           </button>
-          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer truncate">
+          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer leading-tight text-center">
             Belum Tuntas ({{ $metrics['incomplete'] ?? 0 }})
           </button>
-          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer truncate">
+          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer leading-tight text-center">
             Tuntas ({{ $metrics['complete'] ?? 0 }})
           </button>
-          <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer truncate">
+          <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer leading-tight text-center">
             Verifikasi ({{ $metrics['pending_review'] ?? 0 }})
           </button>
         </div>

@@ -59,13 +59,13 @@
         </div>
         <div class="min-w-0 space-y-1">
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-base sm:text-lg font-black text-slate-900 truncate">{{ $displayName }}</h2>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 break-words leading-snug">{{ $displayName }}</h2>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[10px] font-extrabold">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
             </span>
           </div>
-          <div class="text-xs text-slate-500 font-medium truncate">{{ $roleLabel ?? ($authUser?->role ?? 'Pengurus') }}</div>
-          <div class="text-[11px] text-slate-400 font-mono truncate">{{ $authUser?->email ?? '-' }} &bull; {{ $branchName ?? 'Nasional' }}</div>
+          <div class="text-xs text-slate-500 font-medium break-words">{{ $roleLabel ?? ($authUser?->role ?? 'Pengurus') }}</div>
+          <div class="text-[11px] text-slate-400 font-mono break-all leading-snug">{{ $authUser?->email ?? '-' }} &bull; {{ $branchName ?? 'Nasional' }}</div>
         </div>
       </div>
 
