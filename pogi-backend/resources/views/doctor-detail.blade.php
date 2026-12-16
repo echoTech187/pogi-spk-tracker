@@ -627,7 +627,7 @@
         <!-- Missing Items Section -->
         <div class="space-y-2.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold text-slate-800">
-            <span>Daftar Kewajiban Dokumen &amp; Status Pelacakan Sistem:</span>
+            <span>Kewajiban Dokumen &amp; Pelacakan:</span>
           </div>
 
           <!-- Mobile Card View (sm:hidden) -->

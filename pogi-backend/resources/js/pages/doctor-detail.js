@@ -973,14 +973,15 @@
               skpBadge = `<span class="text-[10px] text-slate-400 font-mono">0 SKP</span>`;
             }
 
+            const shortDocId = String(f.id || '').split('-')[0] || String(f.id || '');
             return `
               <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
-                  <div class="flex items-start gap-2 min-w-0 flex-1">
+                  <div class="flex items-start gap-2.5 min-w-0 flex-1">
                     <span class="material-symbols-outlined text-rose-600 text-xl shrink-0 mt-0.5">picture_as_pdf</span>
                     <div class="min-w-0 flex-1">
-                      <div class="font-bold text-slate-900 text-xs break-words leading-snug">${esc(f.filename)}</div>
-                      <div class="text-[10px] text-slate-400 font-mono mt-0.5">ID: ${esc(f.id)} &bull; ${esc(f.size)}</div>
+                      <div class="font-bold text-slate-900 text-xs break-all line-clamp-2 leading-snug" title="${esc(f.filename)}">${esc(f.filename)}</div>
+                      <div class="text-[10px] text-slate-400 font-mono mt-1 whitespace-nowrap" title="ID: ${esc(f.id)}">ID: ${esc(shortDocId)} &bull; ${esc(f.size)}</div>
                     </div>
                   </div>
                   <div class="shrink-0">
@@ -991,34 +992,29 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
                   <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                     ${catBadge}
-                    <span class="text-slate-400 text-[10px] font-mono">Cloud: ${esc(f.uploadedInternal)}</span>
+                    <span class="text-slate-400 text-[10px] font-mono whitespace-nowrap">${esc(f.uploadedInternal)}</span>
                   </div>
-                  <div class="min-w-0 max-w-full flex items-center gap-1">
-                    <span class="text-[11px] text-slate-400 font-bold uppercase">Status:</span>
+                  <div class="min-w-0 max-w-full flex items-center gap-1.5">
+                    <span class="text-[10px] text-slate-400 font-bold uppercase">Status:</span>
                     ${mobileStatusSelector}
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                  <div>
-                    ${safeDriveUrl ? `
-                      <a href="${esc(safeDriveUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 hover:text-sky-900 transition">
-                        <span class="material-symbols-outlined text-xs text-sky-600">cloud</span>
-                        <span>Google Drive</span>
-                        <span class="material-symbols-outlined text-[10px]">open_in_new</span>
-                      </a>
-                    ` : `
-                      <span class="text-[10px] text-slate-400 italic">Penyimpanan Internal</span>
-                    `}
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" data-file-name="${esc(f.filename)}" data-category="${esc(f.category)}" data-drive-url="${esc(safeDriveUrl || '')}" data-skp="${Number(f.skpValue || 0)}" onclick="previewDocFile(this.dataset.fileName, this.dataset.category, this.dataset.driveUrl, Number(this.dataset.skp || 0))" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
-                      <span class="material-symbols-outlined text-xs">visibility</span> Pratinjau
-                    </button>
-                    <button type="button" data-file-name="${esc(f.filename)}" onclick="showToast('Mengunduh salinan berkas resmi ' + (this.dataset.fileName || '') + '...', 'success')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
-                      <span class="material-symbols-outlined text-xs">download</span> Unduh
-                    </button>
-                  </div>
+                <div class="grid ${safeDriveUrl ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 pt-2 border-t border-slate-100">
+                  ${safeDriveUrl ? `
+                    <a href="${esc(safeDriveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-[11px] transition inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                      <span class="material-symbols-outlined text-xs text-sky-600 shrink-0">cloud</span>
+                      <span>Drive</span>
+                    </a>
+                  ` : ''}
+                  <button type="button" data-file-name="${esc(f.filename)}" data-category="${esc(f.category)}" data-drive-url="${esc(safeDriveUrl || '')}" data-skp="${Number(f.skpValue || 0)}" onclick="previewDocFile(this.dataset.fileName, this.dataset.category, this.dataset.driveUrl, Number(this.dataset.skp || 0))" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer">
+                    <span class="material-symbols-outlined text-xs shrink-0">visibility</span>
+                    <span>Pratinjau</span>
+                  </button>
+                  <button type="button" data-file-name="${esc(f.filename)}" onclick="showToast('Mengunduh salinan berkas resmi ' + (this.dataset.fileName || '') + '...', 'success')" class="px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[11px] transition inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer">
+                    <span class="material-symbols-outlined text-xs shrink-0">download</span>
+                    <span>Unduh</span>
+                  </button>
                 </div>
               </div>
             `;
@@ -1189,18 +1185,18 @@
       if (alertBox) {
         if (hasAnyIssue) {
           const alertTitle = hasMissing
-            ? `Peringatan: Missing Document Detector Aktif (Standar Resmi ${activeRegName})`
-            : `Perhatian: Kekurangan Kredit SKP Terdeteksi — Perlu Tambahan Berkas (${activeRegName})`;
+            ? 'Berkas Wajib Belum Lengkap'
+            : 'Kekurangan Kredit SKP Terdeteksi';
           const firstItem = detectorItems[0];
-          alertBox.className = 'p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs space-y-2';
+          alertBox.className = 'p-3.5 sm:p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs space-y-2.5';
           alertBox.innerHTML = `
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-start gap-2.5">
                 <span class="material-symbols-outlined text-amber-700 text-xl shrink-0 mt-0.5">warning</span>
-                <div>
-                  <h4 class="font-extrabold text-amber-900 text-sm">${window.pogiEscapeHtml(alertTitle)}</h4>
-                  <p class="text-amber-800 text-xs mt-1 leading-relaxed">
-                    ${window.pogiEscapeHtml(summaryText)} Unggah berkas bukti baru agar seluruh ranah SKP terpenuhi sesuai target ${window.pogiEscapeHtml(activeRegName)}.
+                <div class="min-w-0">
+                  <h4 class="font-extrabold text-amber-900 text-xs sm:text-sm leading-snug">${window.pogiEscapeHtml(alertTitle)}</h4>
+                  <p class="text-amber-800 text-[11px] sm:text-xs mt-0.5 leading-relaxed">
+                    ${window.pogiEscapeHtml(summaryText)}
                   </p>
                 </div>
               </div>
