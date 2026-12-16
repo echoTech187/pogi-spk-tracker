@@ -431,7 +431,7 @@
     id="adminPerfMobileActionsDrawer"
     heading-tag="h3"
     title="Opsi Kinerja Pengelola"
-    subtitle="Redistribusi beban kerja &amp; ekspor rekap KPI"
+    subtitle="Redistribusi beban kerja & ekspor rekap KPI"
     icon="more_vert"
     max-width="max-w-md"
     close-action="document.getElementById('adminPerfMobileActionsDrawer')?.classList.add('hidden')"

@@ -276,7 +276,7 @@
     id="activityMobileActionsDrawer"
     heading-tag="h3"
     title="Opsi Jejak Audit"
-    subtitle="Segarkan log &amp; ekspor dokumen resmi"
+    subtitle="Segarkan log & ekspor dokumen resmi"
     icon="more_vert"
     max-width="max-w-md"
     close-action="document.getElementById('activityMobileActionsDrawer')?.classList.add('hidden')"

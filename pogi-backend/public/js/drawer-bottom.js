@@ -48,10 +48,10 @@
       card.querySelector('[data-drawer-actions]')
     ].filter(Boolean);
 
-    // Tangani footer dinamis seperti window.pogiConfirm & window.pogiPrompt
+    // Tangani footer dinamis seperti window.pogiConfirm & window.pogiPrompt (jangan sentuh body .overflow-y-auto)
     if (candidates.length === 0) {
       const lastChild = card.lastElementChild;
-      if (lastChild && lastChild.tagName === 'DIV' && lastChild.children.length > 0) {
+      if (lastChild && lastChild.tagName === 'DIV' && !lastChild.classList.contains('overflow-y-auto') && !lastChild.hasAttribute('data-drawer-body') && lastChild.children.length > 0) {
         const allActionEls = Array.from(lastChild.children).every((ch) => ch.tagName === 'BUTTON' || ch.tagName === 'A');
         if (allActionEls) candidates.push(lastChild);
       }

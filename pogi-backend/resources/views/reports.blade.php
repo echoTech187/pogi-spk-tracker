@@ -417,7 +417,7 @@
     id="reportsMobileActionsDrawer"
     heading-tag="h3"
     title="Opsi Laporan SKP"
-    subtitle="Arsip bulanan &amp; cetak laporan resmi"
+    subtitle="Arsip bulanan & cetak laporan resmi"
     icon="more_vert"
     max-width="max-w-md"
     close-action="document.getElementById('reportsMobileActionsDrawer')?.classList.add('hidden')"

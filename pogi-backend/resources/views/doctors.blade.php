@@ -1186,7 +1186,7 @@
     id="doctorsMobileActionsDrawer"
     heading-tag="h3"
     title="Opsi Anggota POGI"
-    subtitle="Ekspor laporan &amp; pengiriman pesan massal"
+    subtitle="Ekspor laporan & pengiriman pesan massal"
     icon="more_vert"
     max-width="max-w-md"
     close-action="document.getElementById('doctorsMobileActionsDrawer')?.classList.add('hidden')"
