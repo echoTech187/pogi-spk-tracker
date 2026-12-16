@@ -318,11 +318,11 @@
       const btnCum = document.getElementById('btnScopeCumulative');
       if (btnAnnual && btnCum) {
         if (mode === 'annual') {
-          btnAnnual.className = 'px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-2xs transition cursor-pointer font-bold';
-          btnCum.className = 'px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer font-medium';
+          btnAnnual.className = 'py-2 border-b-2 border-[#16b3ac] text-[#0f766e] transition-colors cursor-pointer font-extrabold whitespace-nowrap text-center -mb-px';
+          btnCum.className = 'py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors cursor-pointer font-semibold whitespace-nowrap text-center -mb-px';
         } else {
-          btnCum.className = 'px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-2xs transition cursor-pointer font-bold';
-          btnAnnual.className = 'px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer font-medium';
+          btnCum.className = 'py-2 border-b-2 border-[#16b3ac] text-[#0f766e] transition-colors cursor-pointer font-extrabold whitespace-nowrap text-center -mb-px';
+          btnAnnual.className = 'py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors cursor-pointer font-semibold whitespace-nowrap text-center -mb-px';
         }
       }
     }
@@ -374,10 +374,10 @@
         maxPemb = baseMaxPemb;
 
         if (titleEl) {
-          titleEl.innerHTML = `Komposisi Kecukupan 3 Ranah SKP Dokter Spesialis (${Math.round(baseTargetTotal)} SKP)`;
+          titleEl.innerHTML = `Komposisi 3 Ranah SKP (${Math.round(baseTargetTotal)} SKP)`;
         }
         if (subtitleEl) {
-          subtitleEl.innerHTML = `Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP)`;
+          subtitleEl.innerHTML = `Standar proporsional KMK 1111/2026 (klik kartu untuk filter)`;
         }
 
         if (activeDoctor) {
@@ -392,7 +392,9 @@
 
         if (badgeEl) {
           badgeEl.classList.remove('hidden');
-          badgeEl.innerText = `Tahun ke-${selectedActivityYear}${isCur ? ' (Tahun Berjalan)' : ''}`;
+          badgeEl.innerText = domainAggregationMode === 'cumulative'
+            ? `Kumulatif Thn 1–${selectedActivityYear}`
+            : `Tahun ke-${selectedActivityYear}`;
         }
 
         if (domainAggregationMode === 'cumulative') {
@@ -406,10 +408,10 @@
           maxPemb = Math.round((baseMaxPemb / 5) * mult * 10) / 10;
 
           if (titleEl) {
-            titleEl.innerHTML = `Komposisi 3 Ranah SKP &mdash; Kumulatif s/d Tahun ke-${selectedActivityYear} (${targetTotal} SKP)`;
+            titleEl.innerHTML = `Komposisi 3 Ranah SKP`;
           }
           if (subtitleEl) {
-            subtitleEl.innerHTML = `Target kumulatif tahun 1 s/d ${selectedActivityYear}: Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP)`;
+            subtitleEl.innerHTML = `Target kumulatif s/d Tahun ke-${selectedActivityYear} (klik kartu untuk filter)`;
           }
 
           // Hitung kumulatif entri s/d selectedActivityYear
@@ -436,10 +438,10 @@
           maxPemb = Math.round((baseMaxPemb / 5) * 10) / 10;
 
           if (titleEl) {
-            titleEl.innerHTML = `Komposisi 3 Ranah SKP &mdash; Tahun ke-${selectedActivityYear} (${targetTotal} SKP)`;
+            titleEl.innerHTML = `Komposisi 3 Ranah SKP`;
           }
           if (subtitleEl) {
-            subtitleEl.innerHTML = `Proporsional Tahun ke-${selectedActivityYear}: Pembelajaran ${minPctPemb}%–${maxPctPemb}% (${targetPemb}–${maxPemb} SKP), Pelayanan ${minPctPel}%–${maxPctPel}% (${targetPel}–${maxPel} SKP), Pengabdian ${minPctPeng}%–${maxPctPeng}% (${targetPeng}–${maxPeng} SKP)`;
+            subtitleEl.innerHTML = `Standar proporsional KMK 1111/2026 (klik kartu untuk filter)`;
           }
 
           // Hitung entri khusus tahun ini saja

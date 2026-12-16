@@ -362,20 +362,20 @@
     <div id="sectionKomposisiRanah" class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-white/80 pb-3.5">
         <div class="space-y-1 min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h2 id="domainSectionTitle" class="text-base font-extrabold text-slate-900">Komposisi Kecukupan 3 Ranah SKP Dokter Spesialis ({{ (int) $targetTotal }} SKP)</h2>
-            <span id="domainSectionYearBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#16b3ac] text-white"></span>
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="domainSectionTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Komposisi 3 Ranah SKP</h2>
+            <span id="domainSectionYearBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#16b3ac] text-white whitespace-nowrap shrink-0"></span>
           </div>
-          <p id="domainSectionSubtitle" class="text-xs text-slate-500 leading-relaxed">Pembelajaran {{ $pctPembSetting }}%–{{ $maxPctPembSetting }}% ({{ $fmtSkp($targetPemb) }}–{{ $fmtSkp($maxPemb) }} SKP), Pelayanan {{ $pctPelSetting }}%–{{ $maxPctPelSetting }}% ({{ $fmtSkp($targetPel) }}–{{ $fmtSkp($maxPel) }} SKP), Pengabdian {{ $pctPengSetting }}%–{{ $maxPctPengSetting }}% ({{ $fmtSkp($targetPeng) }}–{{ $fmtSkp($maxPeng) }} SKP)</p>
+          <p id="domainSectionSubtitle" class="text-xs text-slate-500 leading-snug">Standar proporsional KMK 1111/2026 (klik kartu untuk filter)</p>
         </div>
-        <div class="flex flex-col lg:items-end gap-2 shrink-0">
-          <!-- Toggle Mode (Tahunan vs Kumulatif jika filter tahun aktif) -->
-          <div id="domainScopeToggle" class="hidden neu-inset inline-flex items-center gap-1 p-1 rounded-xl text-[11px] font-bold self-start lg:self-auto">
-            <button type="button" onclick="setDomainAggregationMode('annual')" id="btnScopeAnnual" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition-colors cursor-pointer font-bold">
+        <div class="flex flex-col lg:items-end gap-2.5 shrink-0">
+          <!-- Minimalist Underline Mode Tabs (Tahunan vs Kumulatif) -->
+          <div id="domainScopeToggle" class="hidden border-b border-slate-200/80 grid grid-cols-2 sm:inline-flex items-center gap-2 sm:gap-4 text-xs w-full sm:w-auto">
+            <button type="button" onclick="setDomainAggregationMode('annual')" id="btnScopeAnnual" class="py-2 border-b-2 border-[#16b3ac] text-[#0f766e] transition-colors cursor-pointer font-extrabold whitespace-nowrap text-center -mb-px">
               Tahun Terpilih
             </button>
-            <button type="button" onclick="setDomainAggregationMode('cumulative')" id="btnScopeCumulative" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-colors cursor-pointer font-medium">
-              Kumulatif s/d Tahun Ini
+            <button type="button" onclick="setDomainAggregationMode('cumulative')" id="btnScopeCumulative" class="py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors cursor-pointer font-semibold whitespace-nowrap text-center -mb-px">
+              Kumulatif s/d Ini
             </button>
           </div>
           <div class="text-left lg:text-right">
