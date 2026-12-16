@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797400695">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797400930">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -677,7 +677,7 @@
           </button>
         </div>
         <!-- Dropdown Live Search Results -->
-        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:left-0 sm:right-0 top-16 sm:top-full sm:mt-2 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-[70vh] sm:max-h-96 overflow-y-auto no-scrollbar">
+        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-x-0 top-16 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-0 sm:right-0 sm:top-full sm:mt-2 bg-white sm:bg-white/95 sm:backdrop-blur-xl rounded-none sm:rounded-2xl shadow-2xl border-t border-slate-200/80 sm:border sm:border-slate-200/90 py-2 z-50 sm:max-h-96 overflow-y-auto no-scrollbar">
         </div>
       </div>
     
@@ -690,17 +690,22 @@
             <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
           </button>
           <!-- Notification Dropdown Menu -->
-          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-16 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
-            <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
+          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-x-0 top-16 bottom-0 sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-none sm:rounded-2xl shadow-2xl border-t border-slate-200/80 sm:border sm:border-slate-200/90 py-3 z-50 text-xs overflow-y-auto sm:overflow-visible">
+            <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between gap-2">
               <div class="font-bold text-slate-900 flex items-center gap-1.5">
                 <span>Pemberitahuan Sistem</span>
                 <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#16b3ac] text-[10px] font-extrabold">1 Perlu FU</span>
               </div>
-              <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer">
-                Tandai Dibaca
-              </button>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer">
+                  Tandai Dibaca
+                </button>
+                <button type="button" onclick="document.getElementById('topNotifDropdown')?.classList.add('hidden')" aria-label="Tutup notifikasi" class="sm:hidden p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+                </button>
+              </div>
             </div>
-            <div id="notifListContainer" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+            <div id="notifListContainer" class="divide-y divide-slate-100 sm:max-h-80 sm:overflow-y-auto">
                             <a href="/doctors?status=INCOMPLETE" class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer">
                 <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
                   <span class="material-symbols-outlined text-base">pending_actions</span>
@@ -727,18 +732,23 @@
           <span id="headerUserInitials">PD</span>
         </button>
         <!-- User Profile Dropdown Menu -->
-        <div id="topUserDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
-          <div class="px-4 py-2 border-b border-slate-100 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-[#16b3ac] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs" id="headerDropdownAvatar">
-              PD
+        <div id="topUserDropdown" class="hidden fixed sm:absolute inset-x-0 top-16 bottom-0 sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-white rounded-none sm:rounded-2xl shadow-2xl border-t border-slate-200/80 sm:border sm:border-slate-200/90 py-3 z-50 text-xs overflow-y-auto">
+          <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-[#16b3ac] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs" id="headerDropdownAvatar">
+                PD
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Pengurus Demo POGI</div>
+                <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">Super Admin Sistem</div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold mt-1">
+                  <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
+                </span>
+              </div>
             </div>
-            <div class="min-w-0">
-              <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Pengurus Demo POGI</div>
-              <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">Super Admin Sistem</div>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold mt-1">
-                <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
-              </span>
-            </div>
+            <button type="button" onclick="document.getElementById('topUserDropdown')?.classList.add('hidden')" aria-label="Tutup menu profil" class="sm:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+            </button>
           </div>
           <div class="py-1">
             <a href="/profile" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
@@ -2432,7 +2442,7 @@
     let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
     let workspaceMode = "table";
     window.__POGI_DOCTORS_CONFIG__ = {
-      csrfToken: "h2FxzX2y6WPkC3eBNieIj9kc0WHaStFudPBoIyDH",
+      csrfToken: "sfBM12E2U4XuqJZjr4XV8RqcMS8CDp2CCktvcbb3",
       sipApplicationsUrl: "\/sip\/applications"    };
     const IS_OPERATIONAL_ADMIN = true;
     const WA_GATEWAY_CONFIGURED = false;

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797400695">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797400930">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -643,7 +643,7 @@
           </button>
         </div>
         <!-- Dropdown Live Search Results -->
-        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:left-0 sm:right-0 top-16 sm:top-full sm:mt-2 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 max-h-[70vh] sm:max-h-96 overflow-y-auto no-scrollbar">
+        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-x-0 top-16 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-0 sm:right-0 sm:top-full sm:mt-2 bg-white sm:bg-white/95 sm:backdrop-blur-xl rounded-none sm:rounded-2xl shadow-2xl border-t border-slate-200/80 sm:border sm:border-slate-200/90 py-2 z-50 sm:max-h-96 overflow-y-auto no-scrollbar">
         </div>
       </div>
     
@@ -656,17 +656,22 @@
             <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
           </button>
           <!-- Notification Dropdown Menu -->
-          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-16 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
-            <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
+          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-x-0 top-16 bottom-0 sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-none sm:rounded-2xl shadow-2xl border-t border-slate-200/80 sm:border sm:border-slate-200/90 py-3 z-50 text-xs overflow-y-auto sm:overflow-visible">
+            <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between gap-2">
               <div class="font-bold text-slate-900 flex items-center gap-1.5">
                 <span>Pemberitahuan Sistem</span>
                 <span id="notifUnreadBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#16b3ac] text-[10px] font-extrabold">1 Perlu FU</span>
               </div>
-              <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer">
-                Tandai Dibaca
-              </button>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] text-[#16b3ac] hover:underline font-bold cursor-pointer">
+                  Tandai Dibaca
+                </button>
+                <button type="button" onclick="document.getElementById('topNotifDropdown')?.classList.add('hidden')" aria-label="Tutup notifikasi" class="sm:hidden p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+                </button>
+              </div>
             </div>
-            <div id="notifListContainer" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+            <div id="notifListContainer" class="divide-y divide-slate-100 sm:max-h-80 sm:overflow-y-auto">
                             <a href="/doctors?status=INCOMPLETE" class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer">
                 <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
                   <span class="material-symbols-outlined text-base">pending_actions</span>
@@ -693,18 +698,23 @@
           <span id="headerUserInitials">PD</span>
         </button>
         <!-- User Profile Dropdown Menu -->
-        <div id="topUserDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-3 z-50 text-xs">
-          <div class="px-4 py-2 border-b border-slate-100 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-[#16b3ac] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs" id="headerDropdownAvatar">
-              PD
+        <div id="topUserDropdown" class="hidden fixed sm:absolute inset-x-0 top-16 bottom-0 sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-white rounded-none sm:rounded-2xl shadow-2xl border-t border-slate-200/80 sm:border sm:border-slate-200/90 py-3 z-50 text-xs overflow-y-auto">
+          <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-[#16b3ac] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs" id="headerDropdownAvatar">
+                PD
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Pengurus Demo POGI</div>
+                <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">Super Admin Sistem</div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold mt-1">
+                  <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
+                </span>
+              </div>
             </div>
-            <div class="min-w-0">
-              <div class="font-bold text-slate-900 text-xs truncate" id="headerDropdownName">Pengurus Demo POGI</div>
-              <div class="text-[10px] text-slate-500 truncate" id="headerDropdownRole">Super Admin Sistem</div>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#16b3ac] border border-emerald-200 text-[11px] font-bold mt-1">
-                <span class="w-1 h-1 rounded-full bg-emerald-600"></span> Online
-              </span>
-            </div>
+            <button type="button" onclick="document.getElementById('topUserDropdown')?.classList.add('hidden')" aria-label="Tutup menu profil" class="sm:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+            </button>
           </div>
           <div class="py-1">
             <a href="/profile" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 font-semibold transition">
@@ -1271,7 +1281,7 @@
     const LIVE_SERVER_SUMMARY = {"avgTeamSla":36.4,"avgTeamApproval":100,"totalProcessedDocs":2,"totalAssignedDocs":1,"totalCompleteDocs":0,"teamComplianceRate":0};
     const LIVE_SERVER_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Anggota Demo, Sp.OG, Sp.OG","strNumber":"00.00.000.0.00.000000","hospital":"RS Bethsaida Serpong","status":"INCOMPLETE","assignedPicId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","assignedTo":"Vivi","q4Credits":"1.50"}];
     const LIVE_SERVER_ACTIVITIES = [{"id":"20e2a8df-1483-40d8-b86c-15d4e579debd","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"SIP_APPLICATION_CREATED","details":"Pengajuan SIP SIP-202612-L0JZ (PERPANJANGAN) dibuat untuk dr. Anggota Demo, Sp.OG, Sp.OG.","timestamp":"07 Dec 2026, 16.34","sortTs":1796636056},{"id":"6d98fcd6-4c0d-4d1c-9d07-3a42c7d635ed","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.33","sortTs":1796635995},{"id":"6877c399-bd09-4417-ad1d-760f0ac6876b","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.33","sortTs":1796635986},{"id":"312b6c99-1e80-4e67-b9f6-d91b21a6a441","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.32","sortTs":1796635974},{"id":"dcb3d3d1-42e1-406f-a5fe-a1f2a753a9b0","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"REJECT_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.32","sortTs":1796635938},{"id":"a31978cc-f387-4a4c-a63c-7768127aee0f","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.31","sortTs":1796635909},{"id":"83ab0fe4-41be-439c-8c06-0fc5c935dc39","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.30","sortTs":1796635852},{"id":"d0ef3004-b3ae-4c66-9a8b-ab33f96f9418","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"DELETE_DOCTOR_DOCUMENT","details":"doctor_documents","timestamp":"06 Dec 2026, 14.36","sortTs":1796542618},{"id":"c020b6a5-2bf9-4c69-b6a3-23d71de0c509","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_KEMENKES_CONSENT","details":"doctor_kemenkes_consents","timestamp":"06 Dec 2026, 14.25","sortTs":1796541907},{"id":"perf-3903187c-b859-4531-bbd3-7b7fdf42aa16","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"KEMENKES_CONSENT_VERIFIED","details":"Dokter: dr. Anggota Demo, Sp.OG, Sp.OG (SLA: 4367 mnt)","timestamp":"06 Dec 2026, 14.25","sortTs":1796541907},{"id":"0dc428b1-e1fc-4cd8-9fba-a49cef8f909e","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Kirim Notifikasi Follow-Up","details":"wa_blast_campaigns","timestamp":"06 Dec 2026, 13.22","sortTs":1796538155},{"id":"6f442956-7cdf-48e5-aa03-0b91db5fb2f1","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"GENERATE_KEMENKES_CONSENT_INVITE","details":"doctor_kemenkes_consent_invites","timestamp":"04 Dec 2026, 11.32","sortTs":1796358752},{"id":"ecedb04e-1dec-4ebc-a62b-a6f27752f96c","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"GENERATE_KEMENKES_CONSENT_INVITE","details":"doctor_kemenkes_consent_invites","timestamp":"04 Dec 2026, 11.21","sortTs":1796358111},{"id":"530ff324-b851-4f89-9d15-ff2c8afc7be9","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Akses Portal SATUSEHAT","details":"Akses Portal Kemenkes Plataran Sehat","timestamp":"04 Dec 2026, 10.34","sortTs":1796355244},{"id":"perf-7b5fd798-c7a1-4634-b342-3919d08fe62c","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"KEMENKES_SYNC_SESSION","details":"Dokter: dr. Anggota Demo, Sp.OG, Sp.OG","timestamp":"04 Dec 2026, 10.34","sortTs":1796355244},{"id":"fa15425f-c73f-408f-ba23-6c82d768d81e","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"02 Dec 2026, 15.43","sortTs":1796201037},{"id":"perf-b105f74c-cf8d-48d0-bf77-10a9503852dc","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Verifikasi Dokumen Dokter","details":"Dokter: dr. Anggota Demo, Sp.OG, Sp.OG (SLA: 1 mnt)","timestamp":"02 Dec 2026, 15.43","sortTs":1796201037},{"id":"031ba9d3-a6e5-428e-8716-7349ad5cd68f","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"02 Dec 2026, 15.43","sortTs":1796201006}];
-  window.__POGI_ADMIN_PERF_CONFIG__ = { csrfToken: "h2FxzX2y6WPkC3eBNieIj9kc0WHaStFudPBoIyDH" };
+  window.__POGI_ADMIN_PERF_CONFIG__ = { csrfToken: "sfBM12E2U4XuqJZjr4XV8RqcMS8CDp2CCktvcbb3" };
 </script>
 <script src="/js/pages/admin-performance.min.js?v=1797400160"></script>
 
