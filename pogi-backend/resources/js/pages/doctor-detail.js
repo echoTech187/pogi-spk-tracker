@@ -78,9 +78,9 @@
         const pane = document.getElementById('pane-' + t);
         if (btn) {
           if (t === tab) {
-            btn.className = 'px-3.5 py-2 rounded-xl bg-white text-slate-900 shadow-2xs transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer font-bold';
+            btn.className = 'px-2 sm:px-3.5 py-2 rounded-xl bg-white text-slate-900 shadow-2xs transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-bold';
           } else {
-            btn.className = 'px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer font-medium';
+            btn.className = 'px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-medium';
           }
         }
         if (pane) {

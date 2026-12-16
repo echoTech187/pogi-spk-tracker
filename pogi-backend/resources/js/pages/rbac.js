@@ -135,7 +135,7 @@
       mobModSelect.value = modSelect.value;
     }
 
-    const roleHtml = '<option value="">Tampilkan Semua Peran</option>' +
+    const roleHtml = '<option value="">Semua Peran</option>' +
       RBAC_STATE.roles.map(r => `<option value="${escapeRbacHtml(r.code)}">${escapeRbacHtml(r.name)} (${escapeRbacHtml(r.code)})</option>`).join('');
 
     if (roleSelect) {
@@ -224,10 +224,10 @@
     if (badge) {
       badge.textContent = `${RBAC_STATE.roles.length} Peran • ${RBAC_STATE.permissions.length} Aturan`;
     }
+    const totalPerms = RBAC_STATE.permissions.length || 1;
     const mobileChips = document.getElementById('rbacMobileRoleChips');
     if (mobileChips) {
       const activeFocus = document.getElementById('rbacFocusRoleFilter')?.value || '';
-      const totalPerms = RBAC_STATE.permissions.length || 1;
       const allChip = `
         <button type="button" onclick="selectRbacMobileRoleChip('')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border transition cursor-pointer ${!activeFocus ? 'bg-[#16b3ac] text-white border-[#16b3ac] shadow-2xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
           Semua Peran (${RBAC_STATE.roles.length})
