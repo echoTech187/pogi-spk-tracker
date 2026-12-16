@@ -98,8 +98,26 @@ class AppServiceProvider extends ServiceProvider
                 $count = (int) ($notifStats['count'] ?? 0);
                 $notifTime = (string) ($notifStats['notifTime'] ?? 'Baru saja');
                 $userIdStr = (string) ($headerUser->id ?? '');
-                \App\Domain\Services\NotificationService::syncFollowUpSummary($userIdStr, $count);
-                $notifData = \App\Domain\Services\NotificationService::getHeaderNotifications($userIdStr);
+                try {
+                    \App\Domain\Services\NotificationService::syncFollowUpSummary($userIdStr, $count);
+                    $notifData = \App\Domain\Services\NotificationService::getHeaderNotifications($userIdStr);
+                } catch (\Throwable) {
+                    $notifData = ['items' => [], 'unreadCount' => 0];
+                }
+                if ($count > 0 && empty($notifData['items'])) {
+                    $notifData = [
+                        'items' => [[
+                            'id' => 0,
+                            'type' => 'FOLLOW_UP',
+                            'title' => 'Dokter Perlu Follow-Up SKP',
+                            'message' => "{$count} Dokter Obgyn berstatus belum tuntas (Incomplete) butuh follow-up pemenuhan kredit SKP.",
+                            'action_url' => '/doctors?status=INCOMPLETE',
+                            'is_unread' => true,
+                            'time_label' => $notifTime,
+                        ]],
+                        'unreadCount' => 1,
+                    ];
+                }
             } catch (\Throwable) {
                 $count = 0;
                 $notifTime = 'Baru saja';

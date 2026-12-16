@@ -526,6 +526,19 @@ class DoctorPortalController extends Controller
         }
         DB::table('sip_applications')->insert($insertData);
 
+        try {
+            \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
+                (string) $doctor->id,
+                'SIP',
+                "Pengajuan SIP Baru ({$code})",
+                "Dokter {$doctor->full_name} mengajukan permohonan SIP ({$validated['application_type']}) di {$facility}.",
+                '/sip',
+                "sip_app:{$appId}"
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking notification insert
+        }
+
         DB::table('audit_logs')->insert([
             'id' => (string) Str::uuid(),
             'user_id' => $user->id,
@@ -784,6 +797,19 @@ class DoctorPortalController extends Controller
             ]);
         });
 
+        try {
+            \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
+                (string) $doctor->id,
+                'CONSENT',
+                'Persetujuan Kemenkes Ditandatangani',
+                "Dokter {$doctor->full_name} telah menandatangani surat persetujuan akses Kemenkes ({$letterNumber}) dan menunggu verifikasi.",
+                '/doctor-detail?id=' . urlencode((string) $doctor->id),
+                "consent:{$consentId}"
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking notification insert
+        }
+
         return ['consent' => DB::table('doctor_kemenkes_consents')->where('id', $consentId)->first()];
     }
 
@@ -988,6 +1014,19 @@ class DoctorPortalController extends Controller
                 'created_at' => $now,
             ]);
         });
+
+        try {
+            \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
+                (string) $doctor->id,
+                'CONSENT',
+                'Persetujuan Kemenkes Ditandatangani',
+                "Dokter {$doctor->full_name} telah menandatangani surat persetujuan akses Kemenkes ({$letterNumber}) dan menunggu verifikasi.",
+                '/doctor-detail?id=' . urlencode((string) $doctor->id),
+                "consent:{$consentId}"
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking notification insert
+        }
 
         return response()->json([
             'success' => true,

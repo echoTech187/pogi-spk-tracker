@@ -534,17 +534,19 @@ class PicChatController extends Controller
             DB::table('pic_chat_threads')->where('id', $id)->update($update);
         });
 
-        try {
-            \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
-                (string) $doctor->id,
-                'CHAT',
-                "Konsultasi Baru ({$ticketCode})",
-                ($doctor->full_name ?: $user->full_name) . " mengirim pertanyaan: {$topicLabel} — {$serviceLabel}.",
-                '/chat',
-                "pic_chat:{$threadId}"
-            );
-        } catch (\Throwable $e) {
-            // Non-blocking notification insert
+        if ($isDoctor) {
+            try {
+                \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
+                    (string) $thread->doctor_id,
+                    'CHAT',
+                    "Balasan Konsultasi ({$thread->ticket_code})",
+                    ($user->full_name ?: 'Dokter') . ': ' . mb_strimwidth(trim($validated['body']), 0, 120, '...'),
+                    '/chat',
+                    "pic_chat_msg:{$msgId}"
+                );
+            } catch (\Throwable $e) {
+                // Non-blocking notification insert
+            }
         }
 
         return response()->json([

@@ -110,12 +110,16 @@
                     $nIcon = match ($nType) {
                         'CHAT' => 'forum',
                         'DOCUMENT' => 'upload_file',
+                        'CONSENT' => 'verified_user',
+                        'SIP' => 'badge',
                         'FOLLOW_UP' => 'pending_actions',
                         default => 'notifications',
                     };
                     $nIconCls = match ($nType) {
                         'CHAT' => 'bg-teal-50 text-[#0f766e]',
                         'DOCUMENT' => 'bg-sky-50 text-sky-600',
+                        'CONSENT' => 'bg-emerald-50 text-emerald-700',
+                        'SIP' => 'bg-indigo-50 text-indigo-600',
                         'FOLLOW_UP' => 'bg-amber-50 text-amber-600',
                         default => 'bg-slate-100 text-slate-600',
                     };

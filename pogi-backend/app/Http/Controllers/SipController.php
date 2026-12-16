@@ -523,6 +523,19 @@ class SipController extends Controller
         }
         DB::table('sip_applications')->insert($insertData);
 
+        try {
+            \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
+                (string) $doctor->id,
+                'SIP',
+                "Pengajuan SIP ({$code})",
+                "Permohonan SIP {$code} ({$validated['application_type']}) untuk {$doctor->full_name} telah dicatat.",
+                '/sip',
+                "sip_app:{$appId}"
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking notification insert
+        }
+
         DB::table('audit_logs')->insert([
             'id' => (string) Str::uuid(),
             'user_id' => $user->id,

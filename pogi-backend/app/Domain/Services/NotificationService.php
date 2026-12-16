@@ -100,20 +100,28 @@ class NotificationService
         }
 
         $now = Carbon::now();
+        $hasDoctorCol = Schema::hasColumn('user_notifications', 'doctor_id');
+
+        $existingKeys = [];
+        if ($notifKeyPrefix !== null) {
+            $existingKeys = DB::table('user_notifications')
+                ->whereIn('user_id', $recipientIds->map(fn ($id) => (string) $id)->all())
+                ->where('notif_key', 'like', $notifKeyPrefix . ':%')
+                ->pluck('notif_key')
+                ->all();
+        }
+        $existingKeyLookup = array_flip($existingKeys);
+
+        $rows = [];
         foreach ($recipientIds as $uid) {
-            $key = $notifKeyPrefix ? ($notifKeyPrefix . ':' . substr((string) $uid, 0, 8)) : null;
-            if ($key !== null) {
-                $already = DB::table('user_notifications')
-                    ->where('user_id', (string) $uid)
-                    ->where('notif_key', $key)
-                    ->exists();
-                if ($already) {
-                    continue;
-                }
+            $uidStr = (string) $uid;
+            $key = $notifKeyPrefix ? ($notifKeyPrefix . ':' . substr($uidStr, 0, 8)) : null;
+            if ($key !== null && isset($existingKeyLookup[$key])) {
+                continue;
             }
 
-            DB::table('user_notifications')->insert([
-                'user_id' => (string) $uid,
+            $row = [
+                'user_id' => $uidStr,
                 'notif_key' => $key,
                 'type' => strtoupper($type),
                 'title' => mb_substr($title, 0, 180),
@@ -122,7 +130,15 @@ class NotificationService
                 'read_at' => null,
                 'created_at' => $now,
                 'updated_at' => $now,
-            ]);
+            ];
+            if ($hasDoctorCol) {
+                $row['doctor_id'] = $doctorId;
+            }
+            $rows[] = $row;
+        }
+
+        if (!empty($rows)) {
+            DB::table('user_notifications')->insert($rows);
         }
     }
 

@@ -373,6 +373,21 @@ class DoctorDocumentService
             }
         }
 
+        if ($roleVal === 'DOKTER' && $entryStatus === 'SUBMITTED') {
+            try {
+                \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
+                    (string) $doctor->id,
+                    'DOCUMENT',
+                    'Dokumen Bukti SKP Baru',
+                    ($doctor->full_name ?: 'Dokter') . ' mengunggah dokumen bukti SKP dan menunggu verifikasi admin.',
+                    '/doctor-detail?id=' . urlencode((string) $doctor->id),
+                    "doc_upload:{$entryId}"
+                );
+            } catch (\Throwable $e) {
+                // Non-blocking notification insert
+            }
+        }
+
         return response()->json([
             'success' => true,
             'status' => 'success',
