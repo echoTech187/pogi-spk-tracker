@@ -484,16 +484,16 @@
 
     <!-- LOGBOOK AKTIVITAS DETAIL & DOKUMEN REPOSITORI TABS -->
     <div class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4">
-      <!-- Segmented Tab Header (Clean full labels on mobile, no truncation) -->
-      <div class="border-b border-slate-200/70 pb-3">
-        <div class="neu-inset grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-2xl text-[11px] sm:text-xs font-bold text-slate-600 w-full sm:w-auto">
+      <!-- Minimalist Underline Tab Header (Clean, zero nested box clutter) -->
+      <div class="border-b border-slate-200/80">
+        <div class="grid grid-cols-3 sm:inline-flex items-center gap-1 sm:gap-4 text-[11px] sm:text-xs font-bold w-full sm:w-auto -mb-px">
           <button type="button" onclick="switchDetailTab('logbook')" id="tab-btn-logbook"
-            class="px-2 sm:px-3.5 py-2 rounded-xl bg-white text-slate-900 shadow-2xs transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-bold">
+            class="px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-extrabold">
             <span class="material-symbols-outlined text-base sm:text-sm shrink-0">history_edu</span>
             <span class="whitespace-nowrap"><span class="sm:hidden">Logbook</span><span class="hidden sm:inline">1. Logbook Kegiatan SKP</span></span>
           </button>
           <button type="button" onclick="switchDetailTab('repository')" id="tab-btn-repository"
-            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-medium">
+            class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
             <span class="relative inline-flex items-center gap-1 sm:contents">
               <span class="material-symbols-outlined text-base sm:text-sm shrink-0">cloud_done</span>
               <span id="tabBadgeDocCount" class="sm:order-last px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-[#16b3ac] font-black shrink-0">5</span>
@@ -501,7 +501,7 @@
             <span class="whitespace-nowrap"><span class="sm:hidden">Berkas</span><span class="hidden sm:inline">2. Repositori Cloud</span></span>
           </button>
           <button type="button" onclick="switchDetailTab('detector')" id="tab-btn-detector"
-            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-medium">
+            class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
             <span class="relative inline-flex items-center gap-1 sm:contents">
               <span class="material-symbols-outlined text-base sm:text-sm shrink-0">rule_folder</span>
               <span id="tabBadgeMissingCount" class="sm:order-last px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-black shrink-0">0</span>
@@ -517,10 +517,10 @@
           <div>
             <div id="sharedTabSubtitle" class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
           </div>
-          <!-- Quick Filter Tabs per Tahun (Balanced 3x2 grid on mobile) -->
-          <div class="neu-inset grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl text-[11px] sm:text-xs font-bold text-slate-600 w-full sm:w-auto">
+          <!-- Minimalist Year Filter Chips (No outer box) -->
+          <div class="grid grid-cols-3 sm:inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold w-full sm:w-auto">
             <button type="button" onclick="filterActivitiesByYear(null)" id="btnFilterYear-all"
-              class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-center text-slate-600 hover:text-slate-900">
+              class="px-2.5 py-1.5 rounded-xl bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 transition cursor-pointer font-bold whitespace-nowrap text-center">
               Semua ({{ count($skpEntries ?? []) }})
             </button>
             @for($yrNum = 1; $yrNum <= 5; $yrNum++)
@@ -529,15 +529,15 @@
                 $isCurYr = ($yrNum === (int) ($ms['current_year'] ?? 1));
               @endphp
               <button type="button" onclick="filterActivitiesByYear({{ $yrNum }})" id="btnFilterYear-{{ $yrNum }}"
-                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-center {{ $isCurYr ? 'bg-[#16b3ac] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
+                class="px-2.5 py-1.5 rounded-xl transition cursor-pointer font-bold whitespace-nowrap text-center {{ $isCurYr ? 'bg-[#16b3ac] text-white shadow-2xs' : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900' }}">
                 Thn {{ $yrNum }}@if($yrCount > 0) <span class="text-[10px] opacity-85 font-normal">({{ $yrCount }})</span>@endif
               </button>
             @endfor
           </div>
         </div>
 
-        <!-- Filter Aktif Banner (Compact single-line on mobile & desktop) -->
-        <div id="activityFilterBanner" class="flex items-center justify-between gap-2 bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3 py-2 rounded-xl text-xs shadow-2xs">
+        <!-- Minimalist Filter Strip -->
+        <div id="activityFilterBanner" class="flex items-center justify-between gap-2 bg-teal-50/50 border-l-2 border-[#16b3ac] text-teal-950 px-3 py-1.5 rounded-r-xl text-xs">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="material-symbols-outlined text-sm text-[#16b3ac] shrink-0">filter_alt</span>
             <span class="hidden sm:inline text-slate-600 font-medium text-[11px] shrink-0">Filter Aktif:</span>

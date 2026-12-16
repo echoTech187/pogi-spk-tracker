@@ -78,9 +78,9 @@
         const pane = document.getElementById('pane-' + t);
         if (btn) {
           if (t === tab) {
-            btn.className = 'px-2 sm:px-3.5 py-2 rounded-xl bg-white text-slate-900 shadow-2xs transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-bold';
+            btn.className = 'px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-extrabold';
           } else {
-            btn.className = 'px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-medium';
+            btn.className = 'px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold';
           }
         }
         if (pane) {
@@ -554,9 +554,9 @@
         const btn = document.getElementById(`btnFilterYear-${y}`);
         if (btn) {
           if (selectedActivityYear === y) {
-            btn.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap bg-[#16b3ac] text-white shadow-2xs';
+            btn.className = 'px-2.5 py-1.5 rounded-xl transition cursor-pointer font-bold whitespace-nowrap text-center bg-[#16b3ac] text-white shadow-2xs';
           } else {
-            btn.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900';
+            btn.className = 'px-2.5 py-1.5 rounded-xl transition cursor-pointer font-bold whitespace-nowrap text-center bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900';
           }
         }
       }
@@ -565,9 +565,9 @@
       const btnAll = document.getElementById('btnFilterYear-all');
       if (btnAll) {
         if (selectedActivityYear === null) {
-          btnAll.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap bg-white text-slate-900 shadow-2xs';
+          btnAll.className = 'px-2.5 py-1.5 rounded-xl transition cursor-pointer font-bold whitespace-nowrap text-center bg-[#16b3ac] text-white shadow-2xs';
         } else {
-          btnAll.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900';
+          btnAll.className = 'px-2.5 py-1.5 rounded-xl transition cursor-pointer font-bold whitespace-nowrap text-center bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900';
         }
       }
 
