@@ -209,11 +209,11 @@
       const statusBadge = document.getElementById('doctorStatusBadge');
       if (statusBadge) {
         if (isComplete) {
-          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-50 text-[#16b3ac] border border-emerald-200 flex items-center gap-1';
-          statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Terpenuhi</span>';
+          statusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-[#16b3ac] border border-emerald-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0';
+          statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Terpenuhi</span>';
         } else {
-          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1';
-          statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Belum Terpenuhi</span>';
+          statusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0';
+          statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span>Belum Terpenuhi</span>';
         }
       }
 
@@ -228,7 +228,7 @@
         if (isComplete) {
           // Status Complete: Seluruh berkas dan 160 SKP sudah terverifikasi
           actionContainer.innerHTML = `
-            <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16b3ac] font-extrabold text-xs flex items-center gap-1.5 shadow-2xs">
+            <div class="w-full md:w-auto px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16b3ac] font-extrabold text-xs flex items-center justify-center gap-1.5">
               <span class="material-symbols-outlined text-base text-emerald-600">check_circle</span>
               <span>Seluruh Kredit Terverifikasi</span>
             </div>
@@ -236,21 +236,21 @@
         } else if (canVerifyCredits) {
           if (docPending > 0 && !hasMissing) {
             actionContainer.innerHTML = `
-              <button type="button" data-rbac="btn.doctor_detail.verify_credits" onclick="approveDoctorCredits()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer rbac-operational" title="Validasi kesesuaian dokumen & verifikasi kredit SKP dokter">
+              <button type="button" data-rbac="btn.doctor_detail.verify_credits" onclick="approveDoctorCredits()" class="w-full md:w-auto px-4 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer rbac-operational" title="Validasi kesesuaian dokumen & verifikasi kredit SKP dokter">
                 <span class="material-symbols-outlined text-base">verified</span>
                 <span>Verifikasi Kredit (+${docPending.toFixed(1)} SKP)</span>
               </button>
             `;
           } else if (docPending > 0 && hasMissing) {
             actionContainer.innerHTML = `
-              <button type="button" data-rbac="btn.doctor_detail.verify_credits" onclick="showMissingDocsAlert()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer" title="Dokumen wajib KMK belum lengkap (${missingCount} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.">
+              <button type="button" data-rbac="btn.doctor_detail.verify_credits" onclick="showMissingDocsAlert()" class="w-full md:w-auto px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer" title="Dokumen wajib KMK belum lengkap (${missingCount} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.">
                 <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
-                <span>Berkas Wajib Belum Lengkap (+${docPending.toFixed(1)} SKP)</span>
+                <span>Berkas Belum Lengkap (+${docPending.toFixed(1)} SKP)</span>
               </button>
             `;
           } else {
             actionContainer.innerHTML = `
-              <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center gap-1.5 shadow-2xs">
+              <div class="w-full md:w-auto px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5">
                 <span class="material-symbols-outlined text-base text-slate-400">task_alt</span>
                 <span>Tidak Ada Kredit Pending</span>
               </div>

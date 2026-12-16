@@ -310,45 +310,44 @@
           ]
       ];
     @endphp
-    <div class="p-2 md:p-3 rounded-[28px] space-y-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/80 pb-3.5">
+    <div class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200/70 pb-3.5">
         <div class="space-y-1">
-          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Ritme &amp; Proyeksi Pemenuhan 5 Tahun (Target {{ (int) $targetTotal }} SKP)</h2>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Ritme &amp; Proyeksi Pemenuhan 5 Tahun ({{ (int) $targetTotal }} SKP)</h2>
           <p class="text-xs text-slate-500">
-            Siklus Periode: <strong class="text-slate-700">{{ $ms['start_date'] }} s/d {{ $ms['end_date'] }}</strong> &bull; Posisi Saat Ini: <strong class="text-[#16b3ac]">Tahun ke-{{ $ms['current_year'] }}</strong> (Sisa {{ $ms['remaining_months_label'] ?? ('< ' . (int) ceil($ms['remaining_months'] ?? 1) . ' Bulan') }}).
+            Siklus: <strong class="text-slate-700">{{ $ms['start_date'] }} – {{ $ms['end_date'] }}</strong> &bull; Posisi: <strong class="text-[#16b3ac]">Tahun ke-{{ $ms['current_year'] }}</strong> ({{ $ms['remaining_months_label'] ?? ('< ' . (int) ceil($ms['remaining_months'] ?? 1) . ' Bln') }}).
           </p>
         </div>
-        <div class="neu-inset flex items-center gap-2.5 self-start md:self-auto px-4 py-2 rounded-2xl text-xs">
-          <span class="text-slate-500 font-medium">Target Prorata Saat Ini:</span>
-          <strong class="text-slate-900 font-extrabold">{{ $ms['prorated_target'] }} SKP</strong>
-          <span class="text-slate-300">&bull;</span>
-          <span class="text-slate-500 font-medium">Realisasi:</span>
-          <strong class="{{ $totalAchieved >= $ms['prorated_target'] ? 'text-emerald-700' : 'text-rose-600' }} font-extrabold">{{ $totalAchieved }} SKP</strong>
+        <div class="neu-inset flex flex-wrap items-center justify-between sm:justify-start gap-x-3 gap-y-1 w-full md:w-auto px-3.5 py-2 rounded-xl text-xs">
+          <span><span class="text-slate-500">Prorata:</span> <strong class="text-slate-900 font-extrabold">{{ $ms['prorated_target'] }} SKP</strong></span>
+          <span><span class="text-slate-500">Realisasi:</span> <strong class="{{ $totalAchieved >= $ms['prorated_target'] ? 'text-emerald-700' : 'text-rose-600' }} font-extrabold">{{ $totalAchieved }} SKP</strong></span>
         </div>
       </div>
 
-      <!-- 5-Year Milestone Step Cards (Tahun 1 s/d Tahun 5) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
+      <!-- 5-Year Milestone Step Cards (Compact 1-card list on mobile, 5-col grid on lg+) -->
+      <div class="rounded-2xl border border-slate-200/75 bg-slate-50/70 divide-y lg:divide-y-0 lg:bg-transparent lg:border-0 grid grid-cols-1 lg:grid-cols-5 lg:gap-3">
         @foreach($ms['years'] as $yr)
-          <div id="milestoneYearCard-{{ $yr['year_num'] }}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterActivitiesByYear({{ $yr['year_num'] }});}" onclick="filterActivitiesByYear({{ $yr['year_num'] }})" class="neu-card-interactive p-3.5 sm:p-4 rounded-2xl border cursor-pointer group {{ $yr['year_num'] == 5 ? 'sm:col-span-2 lg:col-span-1 ' : '' }}{{ $yr['is_current'] ? 'ring-2 ring-[#16b3ac]/45 border-[#16b3ac]/40 bg-teal-50/40' : ($yr['is_complete'] ? 'border-emerald-200/80 bg-emerald-50/30' : 'border-white/90') }} space-y-2.5" title="Klik untuk memfilter logbook kegiatan Tahun {{ $yr['year_num'] }}">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-extrabold whitespace-nowrap {{ $yr['is_current'] ? 'text-[#0d9488]' : 'text-slate-800' }}">Tahun {{ $yr['year_num'] }}</span>
-              <span class="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold whitespace-nowrap {{ $yr['is_complete'] ? 'bg-emerald-100 text-emerald-800' : ($yr['is_current'] ? 'bg-gradient-to-r from-[#16b3ac] to-[#0d9488] text-white shadow-2xs' : 'bg-white/80 text-slate-600 border border-slate-200/80') }}">
+          <div id="milestoneYearCard-{{ $yr['year_num'] }}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterActivitiesByYear({{ $yr['year_num'] }});}" onclick="filterActivitiesByYear({{ $yr['year_num'] }})" class="p-3 sm:p-3.5 lg:rounded-2xl lg:border cursor-pointer group transition {{ $yr['is_current'] ? 'bg-teal-50/60 lg:ring-2 lg:ring-[#16b3ac]/45 lg:border-[#16b3ac]/40' : ($yr['is_complete'] ? 'bg-emerald-50/40 lg:border-emerald-200/80' : 'lg:bg-white lg:border-slate-200/80') }} space-y-1.5" title="Klik untuk memfilter logbook kegiatan Tahun {{ $yr['year_num'] }}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs font-extrabold whitespace-nowrap {{ $yr['is_current'] ? 'text-[#0d9488]' : 'text-slate-800' }}">Tahun {{ $yr['year_num'] }}</span>
+                <span class="text-[11px] font-mono font-bold text-slate-500 lg:hidden">&bull; {{ (int) $yr['target_cumulative'] }} SKP</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap {{ $yr['is_complete'] ? 'bg-emerald-100 text-emerald-800' : ($yr['is_current'] ? 'bg-[#16b3ac] text-white' : 'bg-white text-slate-600 border border-slate-200/80') }}">
                 {{ $yr['status_label'] }}
               </span>
             </div>
-            <div>
+            <div class="hidden lg:block">
               <div class="text-[11px] text-slate-500 font-medium">Target Kumulatif</div>
               <div class="text-lg font-extrabold text-slate-900 mt-0.5">
                 {{ (int) $yr['target_cumulative'] }} <span class="text-xs font-semibold text-slate-500">SKP</span>
               </div>
             </div>
-            <div class="neu-inset w-full rounded-full h-2 p-0.5 overflow-hidden">
-              <div class="h-1 rounded-full {{ $yr['is_complete'] ? 'bg-emerald-500' : ($yr['is_current'] ? 'bg-gradient-to-r from-[#16b3ac] to-[#0284c7]' : 'bg-slate-400') }}" style="width: {{ $yr['progress_pct'] }}%"></div>
-            </div>
-            <div class="text-[11px] text-slate-500 flex items-center justify-between pt-0.5 font-medium">
-              <span>Progres: {{ $yr['progress_pct'] }}%</span>
-              <span class="text-[11px] font-bold text-[#16b3ac] opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-0.5">Filter &darr;</span>
+            <div class="flex items-center gap-2.5">
+              <div class="flex-1 bg-slate-200/75 rounded-full h-1.5 overflow-hidden">
+                <div class="h-1.5 rounded-full {{ $yr['is_complete'] ? 'bg-emerald-500' : ($yr['is_current'] ? 'bg-[#16b3ac]' : 'bg-slate-400') }}" style="width: {{ $yr['progress_pct'] }}%"></div>
+              </div>
+              <span class="text-[11px] font-mono font-bold text-slate-600 shrink-0">{{ $yr['progress_pct'] }}%</span>
             </div>
           </div>
         @endforeach
@@ -356,7 +355,7 @@
     </div>
 
     <!-- 3 KARTU PEMENUHAN KOMPOSISI SKP DOKTER & DOKTER SPESIALIS (KMK 1111/2026) -->
-    <div id="sectionKomposisiRanah" class="p-2 md:p-3 rounded-[28px] space-y-5">
+    <div id="sectionKomposisiRanah" class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-white/80 pb-3.5">
         <div class="space-y-1 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -480,31 +479,29 @@
     </div>
 
     <!-- LOGBOOK AKTIVITAS DETAIL & DOKUMEN REPOSITORI TABS -->
-    <div class="p-2 md:p-3 rounded-[28px] space-y-5">
-      <!-- Segmented Tab Header (Responsive horizontal scroll with smooth pill tabs) -->
-      <div class="border-b border-white/80 pb-3.5">
-        <div class="w-full overflow-x-auto no-scrollbar scroll-smooth py-0.5">
-          <div class="neu-inset inline-flex items-center gap-1.5 p-1.5 rounded-2xl text-xs font-bold text-slate-600 min-w-max">
-            <button type="button" onclick="switchDetailTab('logbook')" id="tab-btn-logbook"
-              class="px-3.5 py-2 rounded-xl bg-white text-slate-900 shadow-2xs transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer font-bold">
-              <span class="material-symbols-outlined text-sm">history_edu</span>
-              <span>1. Logbook Kegiatan SKP</span>
-            </button>
-            <button type="button" onclick="switchDetailTab('repository')" id="tab-btn-repository"
-              class="px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer font-medium">
-              <span class="material-symbols-outlined text-sm">cloud_done</span>
-              <span>2. Repositori Cloud (Object Storage)</span>
-              <span id="tabBadgeDocCount"
-                class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-[#16b3ac] font-black">5</span>
-            </button>
-            <button type="button" onclick="switchDetailTab('detector')" id="tab-btn-detector"
-              class="px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer font-medium">
-              <span class="material-symbols-outlined text-sm">rule_folder</span>
-              <span>3. Missing Document Detector</span>
-              <span id="tabBadgeMissingCount"
-                class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-black">0</span>
-            </button>
-          </div>
+    <div class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4">
+      <!-- Segmented Tab Header (Wrap cleanly on mobile, no horizontal cutoff) -->
+      <div class="border-b border-slate-200/70 pb-3">
+        <div class="neu-inset grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-2xl text-[11px] sm:text-xs font-bold text-slate-600 w-full sm:w-auto">
+          <button type="button" onclick="switchDetailTab('logbook')" id="tab-btn-logbook"
+            class="px-2 sm:px-3.5 py-2 rounded-xl bg-white text-slate-900 shadow-2xs transition inline-flex items-center justify-center gap-1 cursor-pointer font-bold">
+            <span class="material-symbols-outlined text-sm shrink-0">history_edu</span>
+            <span class="truncate"><span class="sm:hidden">Logbook</span><span class="hidden sm:inline">1. Logbook Kegiatan SKP</span></span>
+          </button>
+          <button type="button" onclick="switchDetailTab('repository')" id="tab-btn-repository"
+            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1 cursor-pointer font-medium">
+            <span class="material-symbols-outlined text-sm shrink-0">cloud_done</span>
+            <span class="truncate"><span class="sm:hidden">Berkas</span><span class="hidden sm:inline">2. Repositori Cloud</span></span>
+            <span id="tabBadgeDocCount"
+              class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-[#16b3ac] font-black shrink-0">5</span>
+          </button>
+          <button type="button" onclick="switchDetailTab('detector')" id="tab-btn-detector"
+            class="px-2 sm:px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1 cursor-pointer font-medium">
+            <span class="material-symbols-outlined text-sm shrink-0">rule_folder</span>
+            <span class="truncate"><span class="sm:hidden">Missing</span><span class="hidden sm:inline">3. Missing Detector</span></span>
+            <span id="tabBadgeMissingCount"
+              class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-black shrink-0">0</span>
+          </button>
         </div>
       </div>
 
@@ -514,8 +511,8 @@
           <div>
             <div id="sharedTabSubtitle" class="text-xs text-slate-500 font-medium">Riwayat pengajuan kredit SKP yang tervalidasi buku log Kemenkes / Plataran Sehat.</div>
           </div>
-          <!-- Quick Filter Tabs per Tahun -->
-          <div class="neu-inset inline-flex items-center gap-1 p-1 rounded-xl text-xs font-bold text-slate-600 shrink-0 overflow-x-auto no-scrollbar">
+          <!-- Quick Filter Tabs per Tahun (Wrap cleanly on mobile) -->
+          <div class="neu-inset flex flex-wrap sm:inline-flex items-center gap-1 p-1 rounded-xl text-[11px] sm:text-xs font-bold text-slate-600 w-full sm:w-auto">
             <button type="button" onclick="filterActivitiesByYear(null)" id="btnFilterYear-all"
               class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap text-slate-600 hover:text-slate-900">
               Semua ({{ count($skpEntries ?? []) }})
@@ -527,7 +524,7 @@
               @endphp
               <button type="button" onclick="filterActivitiesByYear({{ $yrNum }})" id="btnFilterYear-{{ $yrNum }}"
                 class="px-2.5 py-1 rounded-lg transition cursor-pointer font-bold whitespace-nowrap {{ $isCurYr ? 'bg-[#16b3ac] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
-                Tahun {{ $yrNum }}{{ $isCurYr ? ' (Berjalan)' : '' }}
+                Thn {{ $yrNum }}{{ $isCurYr ? ' (Aktif)' : '' }}
                 @if($yrCount > 0)
                   <span class="text-[10px] opacity-80 font-normal">({{ $yrCount }})</span>
                 @endif
@@ -537,19 +534,19 @@
         </div>
 
         <!-- Filter Aktif Banner (Sinkron untuk Logbook & Repositori Cloud) -->
-        <div id="activityFilterBanner" class="flex flex-wrap items-center justify-between gap-2 bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3.5 py-2 rounded-xl text-xs shadow-2xs">
+        <div id="activityFilterBanner" class="flex flex-wrap items-center justify-between gap-2 bg-teal-50/90 border border-teal-200/90 text-teal-950 px-3.5 py-2.5 rounded-xl text-xs shadow-2xs">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="material-symbols-outlined text-sm text-[#16b3ac]">filter_alt</span>
             <span class="text-slate-600 font-medium text-[11px]">Filter Aktif:</span>
             <span id="activityFilterBadgeYear" class="px-2 py-0.5 rounded-lg bg-[#16b3ac] text-white font-black text-[10px]">Tahun ke-{{ $ms['current_year'] ?? 1 }} (Tahun Berjalan)</span>
             <span id="activityFilterBadgeDomain" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-white font-black text-[10px]"></span>
           </div>
-          <div class="flex items-center gap-3">
-            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)" class="hidden text-[11px] font-bold text-slate-700 hover:text-slate-950 hover:underline cursor-pointer inline-flex items-center gap-1">
+          <div class="flex items-center gap-3 flex-wrap">
+            <button type="button" id="btnClearDomainFilter" onclick="filterActivitiesByDomain(selectedActivityDomain)" class="hidden text-[11px] font-bold text-slate-700 hover:text-slate-950 hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
               <span class="material-symbols-outlined text-[13px]">close</span>
               <span>Hapus Filter Ranah</span>
             </button>
-            <button type="button" onclick="resetActivityFilters()" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline cursor-pointer inline-flex items-center gap-1">
+            <button type="button" onclick="resetActivityFilters()" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
               <span class="material-symbols-outlined text-[13px]">visibility</span>
               <span>Lihat Semua Tahun &amp; Ranah</span>
             </button>
