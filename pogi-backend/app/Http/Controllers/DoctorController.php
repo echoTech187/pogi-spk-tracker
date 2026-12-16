@@ -2139,7 +2139,7 @@ class DoctorController extends Controller
                 'branchCode' => $b->branch_code ?: '-',
                 'province' => $b->province_name ?: '-',
                 'doctorsCount' => (int) ($b->doctors_count ?? 0),
-                'url' => '/doctors?search=' . urlencode((string) $b->branch_name),
+                'url' => '/branches/' . urlencode((string) $b->id),
             ];
         })->values();
 
@@ -2199,7 +2199,7 @@ class DoctorController extends Controller
                 'city' => $inst->city ?: ($inst->province_name ?: '-'),
                 'branch' => $inst->branch_name ?: '-',
                 'doctorsCount' => (int) ($inst->doctors_count ?? 0),
-                'url' => ((int) ($inst->doctors_count ?? 0) > 0 ? '/doctors?institution=' : '/doctors?search=') . urlencode((string) $inst->name),
+                'url' => '/institutions/' . urlencode((string) $inst->id),
             ];
         })->values();
 

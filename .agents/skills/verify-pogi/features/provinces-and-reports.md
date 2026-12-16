@@ -1,6 +1,6 @@
 # Cabang & Provinsi dan Laporan Bulanan (`/provinces`, `/reports`)
 
-Owns: `pogi-backend/resources/views/provinces.blade.php`, `pogi-backend/resources/views/reports.blade.php`, `pogi-backend/app/Http/Controllers/ProvinceController.php`, `pogi-backend/app/Http/Controllers/ReportController.php`
+Owns: `pogi-backend/resources/views/provinces.blade.php`, `pogi-backend/resources/views/reports.blade.php`, `pogi-backend/resources/views/branches/show.blade.php`, `pogi-backend/resources/views/institutions/show.blade.php`, `pogi-backend/app/Http/Controllers/ProvinceController.php`, `pogi-backend/app/Http/Controllers/ReportController.php`, `pogi-backend/app/Http/Controllers/DirectoryDetailController.php`
 Preconditions: signed in as B2B role with permission
 
 ## Reach

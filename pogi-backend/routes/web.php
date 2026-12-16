@@ -218,6 +218,12 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/provinces', [ProvinceController::class, 'index'])
         ->name('provinces')
         ->middleware('perm:menu.provinces|page.provinces');
+    Route::get('/branches/{id}', [\App\Http\Controllers\DirectoryDetailController::class, 'showBranch'])
+        ->name('branches.show')
+        ->middleware('perm:menu.provinces|menu.doctors');
+    Route::get('/institutions/{id}', [\App\Http\Controllers\DirectoryDetailController::class, 'showInstitution'])
+        ->name('institutions.show')
+        ->middleware('perm:menu.doctors|menu.manage');
 
     Route::get('/events', [EventController::class, 'index'])
         ->name('events')
