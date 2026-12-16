@@ -53,7 +53,7 @@ class DirectoryDetailController extends Controller
         $doctorsQuery = DB::table('doctors as d')
             ->leftJoin('pogi_branches as b', 'd.branch_id', '=', 'b.id')
             ->leftJoin('users as pic', 'd.assigned_pic_id', '=', 'pic.id')
-            ->leftJoin('skp_periods as sp', function ($join) {
+            ->leftJoin('doctor_skp_periods as sp', function ($join) {
                 $join->on('sp.doctor_id', '=', 'd.id')->where('sp.is_active', '=', true);
             })
             ->whereNull('d.deleted_at')
@@ -127,9 +127,9 @@ class DirectoryDetailController extends Controller
                 'b.branch_code',
                 'b.chair_name',
                 'b.chair_title',
-                'b.phone',
-                'b.email',
-                'b.address',
+                'b.contact_phone as phone',
+                'b.contact_email as email',
+                'b.secretariat_address as address',
                 'pr.name as province_name'
             )
             ->where('b.id', $id)
@@ -149,7 +149,7 @@ class DirectoryDetailController extends Controller
         $doctorsQuery = DB::table('doctors as d')
             ->leftJoin('institutions as i', 'd.primary_institution_id', '=', 'i.id')
             ->leftJoin('users as pic', 'd.assigned_pic_id', '=', 'pic.id')
-            ->leftJoin('skp_periods as sp', function ($join) {
+            ->leftJoin('doctor_skp_periods as sp', function ($join) {
                 $join->on('sp.doctor_id', '=', 'd.id')->where('sp.is_active', '=', true);
             })
             ->whereNull('d.deleted_at')
