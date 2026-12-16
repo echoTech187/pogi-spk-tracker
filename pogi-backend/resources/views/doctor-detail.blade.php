@@ -79,33 +79,38 @@
     @endphp
 
     <!-- DOCTOR PROFILE HERO CARD -->
-    <div class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4 sm:space-y-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/70 pb-4 sm:pb-5">
-        <div class="flex items-start gap-3 min-w-0">
-          <a href="{{ url('/doctors') }}" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition mt-0.5">
+    <div class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4">
+      <!-- Top Row: Back button + POGI ID + Status -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <a href="{{ url('/doctors') }}" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
           </a>
+          <span id="doctorPogiId"
+            class="px-2.5 py-1 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-[11px] font-black whitespace-nowrap">#{{ ltrim((string) ($doctor->npa_pogi ?? ('POGI-' . substr($doctor->id ?? 'DOC', 0, 8))), '#') }}</span>
+        </div>
+        <span id="doctorStatusBadge"
+          class="px-2.5 py-1 rounded-full text-[11px] font-extrabold {{ $isComplete ? 'bg-emerald-50 text-[#16b3ac] border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }} inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full {{ $isComplete ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
+          <span>{{ $isComplete ? 'Terpenuhi' : 'Belum Terpenuhi' }}</span>
+        </span>
+      </div>
+
+      <!-- Identity + Primary Action -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 pt-1 border-t border-slate-200/70">
+        <div class="flex items-center gap-3.5 min-w-0">
           <div id="doctorAvatar"
             class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#0d9488] via-[#16b3ac] to-[#0284c7] text-white font-extrabold text-base sm:text-xl flex items-center justify-center shrink-0 shadow-md ring-2 ring-white/90">
             {{ $initials }}
           </div>
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 flex-wrap mb-1">
-              <span id="doctorPogiId"
-                class="px-2 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-[11px] font-black">#{{ ltrim((string) ($doctor->npa_pogi ?? ('POGI-' . substr($doctor->id ?? 'DOC', 0, 8))), '#') }}</span>
-              <span id="doctorStatusBadge"
-                class="px-2 py-0.5 rounded-full text-[11px] font-extrabold {{ $isComplete ? 'bg-emerald-50 text-[#16b3ac] border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }} inline-flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full {{ $isComplete ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
-                <span>{{ $isComplete ? 'Terpenuhi' : 'Belum Terpenuhi' }}</span>
-              </span>
-            </div>
             <h1 id="doctorName" class="text-base sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">{{ $doctor->full_name ?? 'Detail Dokter' }}</h1>
             <p id="doctorSpecialty" class="text-xs text-slate-500 font-semibold mt-0.5">{{ $doctor->specialization_title ?? 'Dokter Spesialis Obstetri dan Ginekologi' }}</p>
           </div>
         </div>
 
         <!-- Action Buttons -->
-        <div id="doctorActionButtonsContainer" class="flex items-center gap-2.5 flex-wrap shrink-0 w-full md:w-auto">
+        <div id="doctorActionButtonsContainer" class="shrink-0 w-full md:w-auto">
           @php
             $hasMissingDocs = !empty($missingDocs['hasMissing']);
             $pendingCredits = floatval($doctor->pending_credits ?? 0);
@@ -124,31 +129,31 @@
             $canOperateDocDetail = \App\Support\Rbac::can('btn.doctor_detail.verify_credits');
           @endphp
           @if(!$canOperateDocDetail)
-            <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
+            <div class="w-full md:w-auto px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5">
               <span class="material-symbols-outlined text-base text-slate-500">visibility</span>
               <span>Mode Monitoring (Hanya-Lihat)</span>
             </div>
           @elseif($isComplete)
-            <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16b3ac] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
+            <div class="w-full md:w-auto px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16b3ac] font-extrabold text-xs flex items-center justify-center gap-1.5">
               <span class="material-symbols-outlined text-base text-emerald-600">check_circle</span>
               <span>Seluruh Kredit Terverifikasi</span>
             </div>
           @elseif($pendingCredits > 0 && !$hasMissingDocs)
             <button type="button" data-rbac="btn.doctor_detail.verify_credits" onclick="approveDoctorCredits()"
-              class="w-full md:w-auto px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational cursor-pointer"
+              class="w-full md:w-auto px-4 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 rbac-operational cursor-pointer"
               title="Validasi kesesuaian dokumen & verifikasi kredit SKP dokter">
               <span class="material-symbols-outlined text-base">verified</span>
               <span>Verifikasi Kredit (+{{ number_format($pendingCredits, 1) }} SKP)</span>
             </button>
           @elseif($pendingCredits > 0 && $hasMissingDocs)
             <button type="button" onclick="showMissingDocsAlert()"
-              class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
+              class="w-full md:w-auto px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 font-extrabold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
               title="Dokumen wajib KMK belum lengkap ({{ $missingDocs['missingCount'] ?? 1 }} berkas missing). Harap lengkapi berkas bukti sebelum verifikasi kredit.">
               <span class="material-symbols-outlined text-base text-amber-600">lock_clock</span>
               <span>Berkas Belum Lengkap (+{{ number_format($pendingCredits, 1) }} SKP)</span>
             </button>
           @else
-            <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
+            <div class="w-full md:w-auto px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5">
               <span class="material-symbols-outlined text-base text-slate-400">task_alt</span>
               <span>Tidak Ada Kredit Pending</span>
             </div>
@@ -156,124 +161,128 @@
         </div>
       </div>
 
-      <!-- Doctor Metadata Grid -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-xs">
-        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl">
-          <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
-            <span class="material-symbols-outlined text-[14px] text-[#16b3ac]" aria-hidden="true">badge</span>
-            <span class="truncate">Nomor STR</span>
+      <!-- Doctor Metadata (Clean 1-card Key-Value on mobile, 4-col on lg+) -->
+      <div class="rounded-2xl bg-slate-50/90 border border-slate-200/75 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/75 grid grid-cols-1 lg:grid-cols-4 text-xs">
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-[#16b3ac]" aria-hidden="true">badge</span>
+            <span>Nomor STR</span>
           </div>
-          <div id="doctorStr" class="font-extrabold text-slate-900 mt-1 font-mono break-all text-[11px] sm:text-sm">{{ $doctor->str_number ?? '-' }}</div>
-          <div class="text-[10px] sm:text-[11px] text-emerald-700 font-semibold mt-1">Habis: {{ $doctor?->sip_expiry_date ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->format('d M Y') : '-' }}</div>
-        </div>
-        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl">
-          <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
-            <span class="material-symbols-outlined text-[14px] text-sky-600" aria-hidden="true">location_city</span>
-            <span class="truncate">Cabang POGI</span>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorStr" class="font-extrabold text-slate-900 font-mono text-xs">{{ $doctor->str_number ?? '-' }}</div>
+            <div class="text-[10px] text-emerald-700 font-semibold">Habis: {{ $doctor?->sip_expiry_date ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->format('d M Y') : '-' }}</div>
           </div>
-          <div id="doctorProvince" class="font-extrabold text-slate-900 mt-1 text-[11px] sm:text-sm break-words">{{ $doctor->province_name ?? 'Nasional' }}</div>
-          <div class="text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-1">Cabang Terdaftar</div>
         </div>
-        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl">
-          <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
-            <span class="material-symbols-outlined text-[14px] text-[#16b3ac]" aria-hidden="true">local_hospital</span>
-            <span class="truncate">RS Jejaring</span>
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-sky-600" aria-hidden="true">location_city</span>
+            <span>Cabang POGI</span>
           </div>
-          <div id="doctorHospital" class="font-extrabold text-slate-900 mt-1 text-[11px] sm:text-sm break-words leading-tight">{{ $doctor->institution_name ?? 'RS Jejaring POGI' }}</div>
-          <div class="text-[10px] sm:text-[11px] text-[#16b3ac] font-semibold mt-1">SIP Terbit Aktif</div>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorProvince" class="font-extrabold text-slate-900 text-xs">{{ $doctor->province_name ?? 'Nasional' }}</div>
+          </div>
         </div>
-        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl flex flex-col justify-between">
-          <div>
-            <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
-              <span class="material-symbols-outlined text-[14px] text-sky-600" aria-hidden="true">assignment_ind</span>
-              <span class="truncate">PIC Binaan</span>
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-[#16b3ac]" aria-hidden="true">local_hospital</span>
+            <span>RS Jejaring</span>
+          </div>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorHospital" class="font-extrabold text-slate-900 text-xs break-words">{{ $doctor->institution_name ?? 'RS Jejaring POGI' }}</div>
+          </div>
+        </div>
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-sky-600" aria-hidden="true">assignment_ind</span>
+            <span>PIC Binaan</span>
+          </div>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorPicCardName" class="font-extrabold text-slate-900 text-xs">{{ $doctor->assigned_pic_name ?? 'Belum Ditentukan' }}</div>
+            @rbac('btn.doctors.pic_assign')
+            <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="mt-0.5 text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">swap_horiz</span> Alihkan PIC
+            </button>
+            @endrbac
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Surat Pernyataan Pemberian Akses Kemenkes & Kredensial Terotorisasi -->
+    @php
+      $consentItem = $kemenkesConsent ?? null;
+      $consentIsActive = !empty($hasActiveConsent);
+      $canSendConsentInvite = \App\Support\Rbac::can('btn.doctors.consent_invite');
+      $canVerifyConsent = \App\Support\Rbac::can('btn.doctor_detail.verify_consent');
+      $adminVerifStatus = strtoupper((string) ($consentItem->admin_verification_status ?? 'PENDING_REVIEW'));
+      $isConsentVerified = $consentIsActive && $adminVerifStatus === 'VERIFIED';
+      $sipExpStr = !empty($doctor->sip_expiry_date) ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->toDateString() : null;
+      $isSipExpired = !$sipExpStr || $sipExpStr < \Carbon\Carbon::now()->toDateString();
+      $showConsentInviteBtn = $canSendConsentInvite && (!$isConsentVerified || $isSipExpired);
+    @endphp
+    <div class="p-4 sm:p-5 rounded-2xl border shadow-2xs {{ $consentIsActive ? 'bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-white border-emerald-200/80' : 'bg-gradient-to-r from-amber-50/80 to-white border-amber-200/80' }} space-y-3 text-xs">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl {{ $consentIsActive ? 'bg-emerald-100/80 text-emerald-700' : 'bg-amber-100/80 text-amber-700' }} flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">{{ $consentIsActive ? 'verified_user' : 'draw' }}</span>
+            </span>
+            <div class="font-black text-slate-900 text-xs sm:text-sm">Surat Pernyataan Akses ID Kemenkes</div>
+          </div>
+          @if($consentIsActive)
+            <div id="detailConsentAdminVerifMeta" class="text-[11px] text-slate-600 {{ ($adminVerifStatus !== 'PENDING_REVIEW' || !empty($consentItem->admin_verification_notes)) ? '' : 'hidden' }}">
+              @if(!empty($consentItem->admin_verified_by_name))
+                Diperiksa oleh: <strong class="text-slate-800">{{ $consentItem->admin_verified_by_name }}</strong>
+                @if(!empty($consentItem->admin_verified_at))
+                  ({{ \Carbon\Carbon::parse($consentItem->admin_verified_at)->format('d M Y H:i') }})
+                @endif
+              @endif
+              @if(!empty($consentItem->admin_verification_notes))
+                <span class="ml-1 text-slate-700">&bull; Catatan: <em>{{ $consentItem->admin_verification_notes }}</em></span>
+              @endif
             </div>
-            <div id="doctorPicCardName" class="font-extrabold text-slate-900 mt-1 text-[11px] sm:text-sm break-words">{{ $doctor->assigned_pic_name ?? 'Belum Ditentukan' }}</div>
-          </div>
-          @rbac('btn.doctors.pic_assign')
-          <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="mt-1.5 text-left text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
-            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">swap_horiz</span> Alihkan PIC
-          </button>
-          @endrbac
+          @else
+            <div class="text-[11px] text-slate-600 leading-relaxed">
+              Dokter belum menandatangani surat persetujuan akses Kemenkes. Kirimkan tautan undangan khusus via WhatsApp agar dokter dapat langsung TTD &amp; mengisi kredensial.
+            </div>
+          @endif
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full lg:w-auto">
+          @if($consentItem && !empty($consentItem->signature_data_url))
+            <button type="button" onclick="openDoctorConsentPreviewModal()"
+              class="w-full sm:w-auto justify-center px-3.5 py-2.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
+              <span>{{ $canVerifyConsent ? 'Pratinjau & Verifikasi PDF' : 'Pratinjau PDF Surat' }}</span>
+            </button>
+          @endif
+          @if($showConsentInviteBtn)
+            <button type="button" data-rbac="btn.doctors.consent_invite" id="btnSendConsentInviteWa" onclick="generateAndSendConsentInvite('{{ $doctor->id }}')"
+              class="w-full sm:w-auto justify-center px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-sm">chat</span>
+              <span>{{ $consentIsActive ? 'Kirim Ulang Tautan TTD WA' : 'Kirim Tautan TTD via WA' }}</span>
+            </button>
+          @endif
         </div>
       </div>
 
-      <!-- Status Surat Pernyataan Pemberian Akses Kemenkes & Kredensial Terotorisasi -->
-      @php
-        $consentItem = $kemenkesConsent ?? null;
-        $consentIsActive = !empty($hasActiveConsent);
-        $canSendConsentInvite = \App\Support\Rbac::can('btn.doctors.consent_invite');
-        $canVerifyConsent = \App\Support\Rbac::can('btn.doctor_detail.verify_consent');
-        $adminVerifStatus = strtoupper((string) ($consentItem->admin_verification_status ?? 'PENDING_REVIEW'));
-        $isConsentVerified = $consentIsActive && $adminVerifStatus === 'VERIFIED';
-        $sipExpStr = !empty($doctor->sip_expiry_date) ? \Carbon\Carbon::parse($doctor->sip_expiry_date)->toDateString() : null;
-        $isSipExpired = !$sipExpStr || $sipExpStr < \Carbon\Carbon::now()->toDateString();
-        $showConsentInviteBtn = $canSendConsentInvite && (!$isConsentVerified || $isSipExpired);
-      @endphp
-      <div class="p-4 rounded-2xl border backdrop-blur-sm shadow-xs {{ $consentIsActive ? 'bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-white/80 border-emerald-200/80' : 'bg-gradient-to-r from-amber-50/80 to-white/80 border-amber-200/80' }} space-y-3 text-xs">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <div class=" w-10 h-10 rounded-xl {{ $consentIsActive ? 'text-emerald-700' : 'text-amber-700' }} flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ $consentIsActive ? 'verified_user' : 'draw' }}</span>
-            </div>
-            <div class="space-y-0.5">
-              <div class="font-black text-slate-900">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
-              @if($consentIsActive)
-                <div id="detailConsentAdminVerifMeta" class="text-[11px] text-slate-600 {{ ($adminVerifStatus !== 'PENDING_REVIEW' || !empty($consentItem->admin_verification_notes)) ? '' : 'hidden' }}">
-                  @if(!empty($consentItem->admin_verified_by_name))
-                    Diperiksa oleh: <strong class="text-slate-800">{{ $consentItem->admin_verified_by_name }}</strong>
-                    @if(!empty($consentItem->admin_verified_at))
-                      ({{ \Carbon\Carbon::parse($consentItem->admin_verified_at)->format('d M Y H:i') }})
-                    @endif
-                  @endif
-                  @if(!empty($consentItem->admin_verification_notes))
-                    <span class="ml-1 text-slate-700">&bull; Catatan: <em>{{ $consentItem->admin_verification_notes }}</em></span>
-                  @endif
-                </div>
-              @else
-                <div class="text-[11px] text-slate-600">
-                  Dokter belum menandatangani surat persetujuan akses Kemenkes. Kirimkan tautan undangan khusus via WhatsApp agar dokter dapat langsung TTD &amp; mengisi kredensial tanpa login terlebih dahulu.
-                </div>
-              @endif
-            </div>
+      <div id="detailConsentInviteBox" class="hidden pt-2.5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/90 p-3 rounded-xl">
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] font-bold uppercase text-emerald-700">Tautan Undangan Khusus Dokter (<span id="detailInviteExpiry">-</span>)</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[10px] font-extrabold text-teal-800">
+              Kode OTP: <code id="detailInviteOtpCode" class="font-mono tracking-wider text-slate-900">------</code>
+              <span class="text-slate-400 font-normal">&bull; <span id="detailInviteOtpExpiry">24 jam</span></span>
+            </span>
           </div>
-
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full lg:w-auto">
-            @if($consentItem && !empty($consentItem->signature_data_url))
-              <button type="button" onclick="openDoctorConsentPreviewModal()"
-                class="w-full sm:w-auto justify-center px-3.5 py-2.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
-                <span>{{ $canVerifyConsent ? 'Pratinjau & Verifikasi PDF' : 'Pratinjau PDF Surat' }}</span>
-              </button>
-            @endif
-            @if($showConsentInviteBtn)
-              <button type="button" data-rbac="btn.doctors.consent_invite" id="btnSendConsentInviteWa" onclick="generateAndSendConsentInvite('{{ $doctor->id }}')"
-                class="w-full sm:w-auto justify-center px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm">chat</span>
-                <span>{{ $consentIsActive ? 'Kirim Ulang Tautan TTD WA' : 'Kirim Tautan TTD via WA' }}</span>
-              </button>
-            @endif
-          </div>
+          <input id="detailInviteUrlInput" type="text" readonly class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800" />
         </div>
-
-        <div id="detailConsentInviteBox" class="hidden pt-2.5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/90 p-3 rounded-xl">
-          <div class="min-w-0 flex-1 space-y-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[10px] font-bold uppercase text-emerald-700">Tautan Undangan Khusus Dokter (<span id="detailInviteExpiry">-</span>)</span>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[10px] font-extrabold text-teal-800">
-                Kode OTP: <code id="detailInviteOtpCode" class="font-mono tracking-wider text-slate-900">------</code>
-                <span class="text-slate-400 font-normal">&bull; <span id="detailInviteOtpExpiry">24 jam</span></span>
-              </span>
-            </div>
-            <input id="detailInviteUrlInput" type="text" readonly class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800" />
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="copyDetailInviteUrl()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer">Salin Link</button>
-            <a id="detailInviteWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold inline-flex items-center gap-1">
-              <span class="material-symbols-outlined text-xs">open_in_new</span>
-              <span>Buka WhatsApp</span>
-            </a>
-          </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="copyDetailInviteUrl()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer">Salin Link</button>
+          <a id="detailInviteWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-xs">open_in_new</span>
+            <span>Buka WhatsApp</span>
+          </a>
         </div>
       </div>
     </div>

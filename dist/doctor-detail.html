@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797406307">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797406583">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -769,124 +769,133 @@
 
         
     <!-- DOCTOR PROFILE HERO CARD -->
-    <div class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4 sm:space-y-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/70 pb-4 sm:pb-5">
-        <div class="flex items-start gap-3 min-w-0">
-          <a href="/doctors" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition mt-0.5">
+    <div class="neu-surface p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4">
+      <!-- Top Row: Back button + POGI ID + Status -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <a href="/doctors" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
           </a>
+          <span id="doctorPogiId"
+            class="px-2.5 py-1 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-[11px] font-black whitespace-nowrap">#POGI-2026-3975</span>
+        </div>
+        <span id="doctorStatusBadge"
+          class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+          <span>Belum Terpenuhi</span>
+        </span>
+      </div>
+
+      <!-- Identity + Primary Action -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 pt-1 border-t border-slate-200/70">
+        <div class="flex items-center gap-3.5 min-w-0">
           <div id="doctorAvatar"
             class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#0d9488] via-[#16b3ac] to-[#0284c7] text-white font-extrabold text-base sm:text-xl flex items-center justify-center shrink-0 shadow-md ring-2 ring-white/90">
             BS
           </div>
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 flex-wrap mb-1">
-              <span id="doctorPogiId"
-                class="px-2 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-[11px] font-black">#POGI-2026-3975</span>
-              <span id="doctorStatusBadge"
-                class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 inline-flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                <span>Belum Terpenuhi</span>
-              </span>
-            </div>
             <h1 id="doctorName" class="text-base sm:text-2xl font-black text-slate-900 tracking-tight leading-snug break-words">dr. Anggota Demo, Sp.OG, Sp.OG</h1>
             <p id="doctorSpecialty" class="text-xs text-slate-500 font-semibold mt-0.5">Sp.OG</p>
           </div>
         </div>
 
         <!-- Action Buttons -->
-        <div id="doctorActionButtonsContainer" class="flex items-center gap-2.5 flex-wrap shrink-0 w-full md:w-auto">
-                                <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
+        <div id="doctorActionButtonsContainer" class="shrink-0 w-full md:w-auto">
+                                <div class="w-full md:w-auto px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5">
               <span class="material-symbols-outlined text-base text-slate-400">task_alt</span>
               <span>Tidak Ada Kredit Pending</span>
             </div>
                   </div>
       </div>
 
-      <!-- Doctor Metadata Grid -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-xs">
-        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl">
-          <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
-            <span class="material-symbols-outlined text-[14px] text-[#16b3ac]" aria-hidden="true">badge</span>
-            <span class="truncate">Nomor STR</span>
+      <!-- Doctor Metadata (Clean 1-card Key-Value on mobile, 4-col on lg+) -->
+      <div class="rounded-2xl bg-slate-50/90 border border-slate-200/75 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/75 grid grid-cols-1 lg:grid-cols-4 text-xs">
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-[#16b3ac]" aria-hidden="true">badge</span>
+            <span>Nomor STR</span>
           </div>
-          <div id="doctorStr" class="font-extrabold text-slate-900 mt-1 font-mono break-all text-[11px] sm:text-sm">32.73.100.2.21.0883</div>
-          <div class="text-[10px] sm:text-[11px] text-emerald-700 font-semibold mt-1">Habis: 02 Dec 2031</div>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorStr" class="font-extrabold text-slate-900 font-mono text-xs">32.73.100.2.21.0883</div>
+            <div class="text-[10px] text-emerald-700 font-semibold">Habis: 02 Dec 2031</div>
+          </div>
         </div>
-        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl">
-          <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
-            <span class="material-symbols-outlined text-[14px] text-sky-600" aria-hidden="true">location_city</span>
-            <span class="truncate">Cabang POGI</span>
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-sky-600" aria-hidden="true">location_city</span>
+            <span>Cabang POGI</span>
           </div>
-          <div id="doctorProvince" class="font-extrabold text-slate-900 mt-1 text-[11px] sm:text-sm break-words">Banten</div>
-          <div class="text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-1">Cabang Terdaftar</div>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorProvince" class="font-extrabold text-slate-900 text-xs">Banten</div>
+          </div>
         </div>
-        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl">
-          <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
-            <span class="material-symbols-outlined text-[14px] text-[#16b3ac]" aria-hidden="true">local_hospital</span>
-            <span class="truncate">RS Jejaring</span>
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-[#16b3ac]" aria-hidden="true">local_hospital</span>
+            <span>RS Jejaring</span>
           </div>
-          <div id="doctorHospital" class="font-extrabold text-slate-900 mt-1 text-[11px] sm:text-sm break-words leading-tight">RS Bethsaida Serpong</div>
-          <div class="text-[10px] sm:text-[11px] text-[#16b3ac] font-semibold mt-1">SIP Terbit Aktif</div>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorHospital" class="font-extrabold text-slate-900 text-xs break-words">RS Bethsaida Serpong</div>
+          </div>
         </div>
-        <div class="neu-inset p-3 sm:p-3.5 rounded-2xl flex flex-col justify-between">
-          <div>
-            <div class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1">
-              <span class="material-symbols-outlined text-[14px] text-sky-600" aria-hidden="true">assignment_ind</span>
-              <span class="truncate">PIC Binaan</span>
-            </div>
-            <div id="doctorPicCardName" class="font-extrabold text-slate-900 mt-1 text-[11px] sm:text-sm break-words">Vivi</div>
+        <div class="p-3 sm:p-3.5 flex items-center justify-between lg:block gap-3">
+          <div class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px] text-sky-600" aria-hidden="true">assignment_ind</span>
+            <span>PIC Binaan</span>
           </div>
-                    <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="mt-1.5 text-left text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
-            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">swap_horiz</span> Alihkan PIC
-          </button>
+          <div class="text-right lg:text-left lg:mt-1 min-w-0">
+            <div id="doctorPicCardName" class="font-extrabold text-slate-900 text-xs">Vivi</div>
+                        <button type="button" data-rbac="btn.doctors.pic_assign" onclick="openChangePicModal()" class="mt-0.5 text-[11px] text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">swap_horiz</span> Alihkan PIC
+            </button>
+                      </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Surat Pernyataan Pemberian Akses Kemenkes & Kredensial Terotorisasi -->
+        <div class="p-4 sm:p-5 rounded-2xl border shadow-2xs bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-white border-emerald-200/80 space-y-3 text-xs">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-emerald-100/80 text-emerald-700 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">verified_user</span>
+            </span>
+            <div class="font-black text-slate-900 text-xs sm:text-sm">Surat Pernyataan Akses ID Kemenkes</div>
+          </div>
+                      <div id="detailConsentAdminVerifMeta" class="text-[11px] text-slate-600 ">
+                              Diperiksa oleh: <strong class="text-slate-800">Pengurus Demo</strong>
+                                  (08 Dec 2026 09:58)
+                                                            <span class="ml-1 text-slate-700">&bull; Catatan: <em>Dokumen PDF Surat Pernyataan dan tanda tangan dokter telah dicek dan dikonfirmasi benar.</em></span>
+                          </div>
                   </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full lg:w-auto">
+                      <button type="button" onclick="openDoctorConsentPreviewModal()"
+              class="w-full sm:w-auto justify-center px-3.5 py-2.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
+              <span>Pratinjau &amp; Verifikasi PDF</span>
+            </button>
+                            </div>
       </div>
 
-      <!-- Status Surat Pernyataan Pemberian Akses Kemenkes & Kredensial Terotorisasi -->
-            <div class="p-4 rounded-2xl border backdrop-blur-sm shadow-xs bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-white/80 border-emerald-200/80 space-y-3 text-xs">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <div class=" w-10 h-10 rounded-xl text-emerald-700 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">verified_user</span>
-            </div>
-            <div class="space-y-0.5">
-              <div class="font-black text-slate-900">Surat Pernyataan Pemberian Akses ID Kemenkes</div>
-                              <div id="detailConsentAdminVerifMeta" class="text-[11px] text-slate-600 ">
-                                      Diperiksa oleh: <strong class="text-slate-800">Pengurus Demo</strong>
-                                          (08 Dec 2026 09:58)
-                                                                            <span class="ml-1 text-slate-700">&bull; Catatan: <em>Dokumen PDF Surat Pernyataan dan tanda tangan dokter telah dicek dan dikonfirmasi benar.</em></span>
-                                  </div>
-                          </div>
+      <div id="detailConsentInviteBox" class="hidden pt-2.5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/90 p-3 rounded-xl">
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] font-bold uppercase text-emerald-700">Tautan Undangan Khusus Dokter (<span id="detailInviteExpiry">-</span>)</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[10px] font-extrabold text-teal-800">
+              Kode OTP: <code id="detailInviteOtpCode" class="font-mono tracking-wider text-slate-900">------</code>
+              <span class="text-slate-400 font-normal">&bull; <span id="detailInviteOtpExpiry">24 jam</span></span>
+            </span>
           </div>
-
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full lg:w-auto">
-                          <button type="button" onclick="openDoctorConsentPreviewModal()"
-                class="w-full sm:w-auto justify-center px-3.5 py-2.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
-                <span>Pratinjau &amp; Verifikasi PDF</span>
-              </button>
-                                  </div>
+          <input id="detailInviteUrlInput" type="text" readonly class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800" />
         </div>
-
-        <div id="detailConsentInviteBox" class="hidden pt-2.5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/90 p-3 rounded-xl">
-          <div class="min-w-0 flex-1 space-y-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[10px] font-bold uppercase text-emerald-700">Tautan Undangan Khusus Dokter (<span id="detailInviteExpiry">-</span>)</span>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[10px] font-extrabold text-teal-800">
-                Kode OTP: <code id="detailInviteOtpCode" class="font-mono tracking-wider text-slate-900">------</code>
-                <span class="text-slate-400 font-normal">&bull; <span id="detailInviteOtpExpiry">24 jam</span></span>
-              </span>
-            </div>
-            <input id="detailInviteUrlInput" type="text" readonly class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800" />
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="copyDetailInviteUrl()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer">Salin Link</button>
-            <a id="detailInviteWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold inline-flex items-center gap-1">
-              <span class="material-symbols-outlined text-xs">open_in_new</span>
-              <span>Buka WhatsApp</span>
-            </a>
-          </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="copyDetailInviteUrl()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer">Salin Link</button>
+          <a id="detailInviteWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-xs">open_in_new</span>
+            <span>Buka WhatsApp</span>
+          </a>
         </div>
       </div>
     </div>
@@ -1678,7 +1687,7 @@
     const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"hasShortfall":true,"missingCount":3,"summary":"Terdeteksi 2 kategori berkas wajib belum memiliki dokumen bukti untuk target Tahun ke-1 (32 SKP).","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan untuk target Tahun ke-1 minimal 19.2 SKP (dari total 96 SKP \/ 5 tahun)."},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","isHardMissing":true,"status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan untuk target Tahun ke-1 minimal 0.6 SKP (5 tahun: 3.2 SKP)."},{"code":"DOC-SKP-02","name":"Tambahan Sertifikat Pembelajaran Ilmiah (Kurang 4.9 SKP)","domain":"Pembelajaran","isHardMissing":false,"shortfall":4.9,"status":"Kurang SKP (1.5\/6.4)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru 1.5 dari target Tahun ke-1 minimal 6.4 SKP (5 tahun: 32\u201364 SKP)."}]};
     const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
     window.__POGI_DETAIL_CONFIG__ = {
-      csrfToken: "FvoIqPke3i5DeBFdlfZZTlUfBFfdDhwSEzoyvUMz",
+      csrfToken: "kY3KRcqPEgtNmND3DKte89tf4xZpwusbPmdoIYIx",
       currentDoctorCycleYear: 1,
       canUploadEventDoc: true,
       canEditDocStatus: true,
