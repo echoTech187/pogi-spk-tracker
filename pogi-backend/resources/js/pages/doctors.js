@@ -1,4 +1,5 @@
     let mobileWorkspaceDetailOpen = false;
+    let returnToTableAfterMobileDrawer = false;
     const workspaceCache = {};
 
     function syncMobileWorkspaceColumns() {
@@ -40,6 +41,11 @@
     function closeMobileWorkspaceDetail() {
       mobileWorkspaceDetailOpen = false;
       syncMobileWorkspaceColumns();
+      if (returnToTableAfterMobileDrawer) {
+        returnToTableAfterMobileDrawer = false;
+        setDoctorsViewMode('table');
+        return;
+      }
       renderWorkspaceListOnly();
     }
 
@@ -2316,6 +2322,9 @@
       const targetId = quickActionDocId;
       closeDoctorQuickActionModal();
       if (!targetId) return;
+      if (window.innerWidth < 1024 && workspaceMode !== 'workspace') {
+        returnToTableAfterMobileDrawer = true;
+      }
       setDoctorsViewMode('workspace');
       selectWorkspaceDoctor(targetId);
       openSelectedDoctorVerifyDocs();
@@ -3371,6 +3380,9 @@
 
     function openDoctorDetail(docId) {
       if (!docId) return;
+      if (window.innerWidth < 1024 && workspaceMode !== 'workspace') {
+        returnToTableAfterMobileDrawer = true;
+      }
       setDoctorsViewMode('workspace');
       selectWorkspaceDoctor(docId);
       const detailPane = document.getElementById('workspaceDetailPane');
@@ -3380,6 +3392,9 @@
     function openDoctorDetailModal(docId) {
       if (!docId) return;
       activeDoctorId = docId;
+      if (window.innerWidth < 1024 && workspaceMode !== 'workspace') {
+        returnToTableAfterMobileDrawer = true;
+      }
       setDoctorsViewMode('workspace');
       selectWorkspaceDoctor(docId);
       setWorkspaceFocusStep(2, true);
