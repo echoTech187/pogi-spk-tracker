@@ -19,7 +19,7 @@
   $notifTime = $notifTime ?? 'Baru saja';
 @endphp
 
-<header class="px-0 py-1 sticky top-0 z-30 shrink-0 w-full print:hidden">
+<header class="px-0 py-1 sticky top-0 z-30 shrink-0 w-full bg-[#ebf1f6]/95 backdrop-blur-md print:hidden">
   <div class="h-14 sm:h-16 px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
     <!-- Left: Mobile menu button -->
     <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink-0">
