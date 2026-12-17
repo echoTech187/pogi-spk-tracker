@@ -199,12 +199,10 @@ class DoctorLiveSyncTest extends TestCase
         $this->assertEquals('1984-03-21', $dbDoctor->birth_date);
         $this->assertEquals('Jl. Pemuda No. 55, Semarang', $dbDoctor->address);
 
-        // Modal tambah & edit di /doctors dan /manage harus menampilkan field baru
+        // Halaman /doctors tidak lagi menampilkan modal tambah dokter; modal tambah & edit ada di /manage
         $this->actingAs($admin)->get('/doctors')
             ->assertStatus(200)
-            ->assertSee('newDocBirthPlace', false)
-            ->assertSee('newDocBirthDate', false)
-            ->assertSee('newDocAddress', false);
+            ->assertDontSee('addDoctorModal', false);
         $this->actingAs($admin)->get('/manage')
             ->assertStatus(200)
             ->assertSee('addDocBirthPlace', false)

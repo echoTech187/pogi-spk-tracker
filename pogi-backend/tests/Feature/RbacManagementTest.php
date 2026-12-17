@@ -58,20 +58,22 @@ class RbacManagementTest extends TestCase
             ->assertDontSee('data-rbac="btn.doctors.add"', false);
         $this->actingAs($adminCabang)->postJson('/doctors', ['name' => 'Blocked', 'str' => '123'])->assertStatus(403);
 
-        // Super Admin dynamically grants btn.doctors.add & revokes menu.sip for ADMIN_CABANG
+        // Super Admin dynamically grants btn.doctors.add & btn.doctors.wa_blast & revokes menu.sip for ADMIN_CABANG
         $this->actingAs($superAdmin)->postJson('/rbac/matrix', [
             'changes' => [
                 'ADMIN_CABANG' => [
                     'btn.doctors.add' => true,
+                    'btn.doctors.wa_blast' => true,
                     'menu.sip' => false,
                 ],
             ],
         ])->assertStatus(200)->assertJsonPath('success', true);
 
-        // Immediately reflected in BOTH SSR UI & Route Middleware without restart
+        // Immediately reflected in BOTH SSR UI (WA Blast) & Route Middleware without restart
         $this->actingAs($adminCabang)->get('/doctors')
             ->assertStatus(200)
-            ->assertSee('data-rbac="btn.doctors.add"', false);
+            ->assertSee('data-rbac="btn.doctors.wa_blast"', false)
+            ->assertDontSee('data-rbac="btn.doctors.add"', false);
 
         // Wait until validation triggers instead of 403 -> proves RBAC middleware passed
         $this->actingAs($adminCabang)->postJson('/doctors', [])->assertStatus(422);

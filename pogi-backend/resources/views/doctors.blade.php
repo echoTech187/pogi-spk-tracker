@@ -90,13 +90,6 @@
           <span>PDF</span>
         </button>
 
-        @if($canAddDoctor)
-          <button type="button" data-rbac="btn.doctors.add" onclick="openAddDoctorModal()" class="h-9 px-3.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1.5 shadow-xs rbac-write rbac-operational cursor-pointer active:scale-95">
-            <span class="material-symbols-outlined text-base">person_add</span>
-            <span>Tambah Dokter</span>
-          </button>
-        @endif
-
         @if($canWaBlast)
           <button type="button" data-rbac="btn.doctors.wa_blast" onclick="openWaBlastModal()" id="btnWaBlastMassal" class="h-9 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold transition inline-flex items-center gap-1.5 shadow-xs rbac-write rbac-operational cursor-pointer active:scale-95">
             <span class="material-symbols-outlined text-base">campaign</span>
@@ -716,34 +709,7 @@
 
 @section('modals')
 
-  @if($canAddDoctor)
-  <!-- Modal Tambah Dokter Baru (Standardized Component) -->
-  <x-modal 
-    id="addDoctorModal" 
-    title="Daftarkan Dokter Baru" 
-    subtitle="Lengkapi profil dokter spesialis & kredensial LMS Plataran" 
-    icon="person_add" 
-    closeAction="closeAddDoctorModal()"
-    formId="addDoctorForm"
-    formOnsubmit="event.preventDefault(); submitNewDoctorForm();"
-  >
-    @include('partials.doctor-form-fields', [
-      'prefix' => 'newDoc',
-      'isEdit' => false,
-      'provinces' => $provinces ?? [],
-      'institutions' => $institutions ?? [],
-      'adminPogiList' => $adminPogiList ?? []
-    ])
 
-    <x-slot:footer>
-      <button type="button" onclick="closeAddDoctorModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Batal</button>
-      <button type="button" data-rbac="btn.doctors.add" onclick="submitNewDoctorForm()" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs transition shadow-xs flex items-center gap-1.5 cursor-pointer">
-        <span class="material-symbols-outlined text-sm">person_add</span>
-        <span>Simpan Dokter</span>
-      </button>
-    </x-slot:footer>
-  </x-modal>
-  @endif
 
   <!-- Modal Pengingat WhatsApp Massal -->
   <x-modal 
@@ -1180,13 +1146,6 @@
     const CAN_CREATE_SIP = @json($canCreateSip);
     const CAN_ADVANCE_SIP = @json($canAdvanceSip);
   </script>
-  @if($canAddDoctor)
-    <button type="button" id="doctorsMobileFab" data-rbac="btn.doctors.add" onclick="openAddDoctorModal()" aria-label="Tambah Dokter"
-      class="sm:hidden fixed bottom-5 right-4 z-40 w-12 h-12 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white shadow-lg shadow-[#16b3ac]/35 inline-flex items-center justify-center transition active:scale-95 cursor-pointer print:hidden">
-      <span class="material-symbols-outlined text-xl" aria-hidden="true">person_add</span>
-      <span class="sr-only">Tambah Dokter</span>
-    </button>
-  @endif
 
   <x-drawer-bottom
     id="doctorsMobileActionsDrawer"
