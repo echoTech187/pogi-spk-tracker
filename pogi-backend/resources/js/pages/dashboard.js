@@ -67,10 +67,11 @@
 
         return `
           <div role="button" tabindex="0" class="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+               data-branch-id="${window.pogiEscapeHtml(item.id || '')}"
                data-province-name="${window.pogiEscapeHtml(item.name)}"
                onmouseenter="highlightMapProvince(this.dataset.provinceName)"
                onmouseleave="resetMapProvince(this.dataset.provinceName)"
-               onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
+               onclick="openProvinceHospitalsModal(this.dataset.provinceName, this.dataset.branchId)">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0 shadow-2xs"></span>
               <span class="font-bold text-slate-800 break-words leading-snug text-xs">${window.pogiEscapeHtml(item.name)}</span>
@@ -286,7 +287,7 @@
             m.setRadius(baseRadius);
           },
           click: function() {
-            openProvinceHospitalsModal(b.name);
+            openProvinceHospitalsModal(b.name, b.id);
           }
         });
       });
@@ -916,7 +917,7 @@
       return String(name || 'RS').substring(0, 2).toUpperCase();
     }
 
-    async function openProvinceHospitalsModal(provinceName) {
+    async function openProvinceHospitalsModal(provinceName, targetId = '') {
       const modal = document.getElementById('provinceHospitalsModal');
       const loadingEl = document.getElementById('provModalLoading');
       const bodyEl = document.getElementById('provModalBody');
@@ -941,7 +942,12 @@
       modal.classList.remove('hidden');
 
       try {
-        const res = await fetch(`/dashboard/province-hospitals?province=${encodeURIComponent(provinceName || '')}`, {
+        const cleanId = String(targetId || '').trim();
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanId);
+        const queryParam = isUuid
+          ? `branch_id=${encodeURIComponent(cleanId)}`
+          : `province_id=${encodeURIComponent(cleanId)}`;
+        const res = await fetch(`/dashboard/province-hospitals?${queryParam}`, {
           headers: { 'Accept': 'application/json' }
         });
         const data = await res.json();

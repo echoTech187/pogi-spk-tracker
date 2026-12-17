@@ -435,10 +435,11 @@
                     }
                   @endphp
                   <div role="button" tabindex="0" class="flex items-center justify-between gap-2 py-2 lg:py-1.5 px-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer border border-transparent hover:border-slate-200"
+                       data-branch-id="{{ $item['id'] ?? '' }}"
                        data-province-name="{{ $item['name'] }}"
                        onmouseenter="highlightMapProvince(this.dataset.provinceName)"
                        onmouseleave="resetMapProvince(this.dataset.provinceName)"
-                       onclick="openProvinceHospitalsModal(this.dataset.provinceName)">
+                       onclick="openProvinceHospitalsModal(this.dataset.provinceName, this.dataset.branchId)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full {{ $dotColor }} shrink-0 shadow-2xs"></span>
                       <span class="font-bold text-slate-800 break-words leading-snug text-xs">{{ $item['name'] }}</span>

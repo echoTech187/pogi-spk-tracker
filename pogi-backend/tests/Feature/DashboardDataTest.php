@@ -153,7 +153,8 @@ class DashboardDataTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($user)->getJson('/dashboard/province-hospitals?province=DKI%20Jakarta');
+        $dkiId = (string) \Illuminate\Support\Facades\DB::table('provinces')->where('name', 'DKI Jakarta')->value('id');
+        $response = $this->actingAs($user)->getJson('/dashboard/province-hospitals?province_id=' . urlencode($dkiId));
         $response->assertStatus(200)
             ->assertJsonPath('success', true)
             ->assertJsonPath('province.name', 'DKI Jakarta');
@@ -164,8 +165,9 @@ class DashboardDataTest extends TestCase
         $this->assertArrayHasKey('total_doctors', $hospitals[0]);
         $this->assertArrayHasKey('doctors', $hospitals[0]);
 
-        // GeoJSON alias matching check (Daerah Istimewa Yogyakarta -> DI Yogyakarta)
-        $aliasRes = $this->actingAs($user)->getJson('/dashboard/province-hospitals?province=Daerah%20Istimewa%20Yogyakarta');
+        // Branch ID lookup check (POGI Cabang Yogyakarta -> DI Yogyakarta)
+        $diyBranchId = (string) \Illuminate\Support\Facades\DB::table('pogi_branches')->where('branch_name', 'like', '%Yogyakarta%')->value('id');
+        $aliasRes = $this->actingAs($user)->getJson('/dashboard/province-hospitals?branch_id=' . urlencode($diyBranchId));
         $aliasRes->assertStatus(200)
             ->assertJsonPath('success', true)
             ->assertJsonPath('province.name', 'DI Yogyakarta');

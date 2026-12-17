@@ -123,8 +123,9 @@ class Fase1SecurityHardeningTest extends TestCase
             ->get('/doctor-detail?id=' . $anyDoctor->id)
             ->assertStatus(403);
 
+        $dkiId = (string) DB::table('provinces')->where('name', 'DKI Jakarta')->value('id');
         $this->actingAs($unassignedBranchAdmin)
-            ->getJson('/dashboard/province-hospitals?province=DKI Jakarta')
+            ->getJson('/dashboard/province-hospitals?province_id=' . urlencode($dkiId))
             ->assertStatus(403);
     }
 
