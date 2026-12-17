@@ -500,11 +500,11 @@
     main a[class*="bg-white/"]:not(.border-b-2),
     .pogi-modal-card button.bg-white:not(.border-b-2),
     .pogi-modal-card button.bg-slate-100:not(.border-b-2) {
-      background: rgba(255, 255, 255, 0.46) !important;
-      backdrop-filter: blur(14px) saturate(160%);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
-      border-color: rgba(255, 255, 255, 0.88) !important;
-      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(241, 248, 252, 0.28) 100%) !important;
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      border: 1px solid rgba(148, 163, 184, 0.26) !important;
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
     }
     main button.bg-white:not(.border-b-2):hover,
     main a.bg-white:not(.border-b-2):hover,
@@ -516,8 +516,9 @@
     main a[class*="bg-white/"]:not(.border-b-2):hover,
     .pogi-modal-card button.bg-white:not(.border-b-2):hover,
     .pogi-modal-card button.bg-slate-100:not(.border-b-2):hover {
-      background: rgba(255, 255, 255, 0.74) !important;
-      border-color: rgba(22, 179, 172, 0.48) !important;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(240, 253, 250, 0.58) 100%) !important;
+      border-color: rgba(22, 179, 172, 0.46) !important;
+      box-shadow: 0 8px 18px -6px rgba(22, 179, 172, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
     }
     main button[class*="bg-[#16b3ac]"],
     main a[class*="bg-[#16b3ac]"],
@@ -534,9 +535,16 @@
     main button:not(.border-b-2):is([class*="bg-teal-50"], [class*="bg-emerald-50"], [class*="bg-sky-50"], [class*="bg-amber-50"], [class*="bg-rose-50"], [class*="bg-indigo-50"]):not([class*="-500"]),
     main a:not(.border-b-2):is([class*="bg-teal-50"], [class*="bg-emerald-50"], [class*="bg-sky-50"], [class*="bg-amber-50"], [class*="bg-rose-50"], [class*="bg-indigo-50"]):not([class*="-500"]),
     .pogi-modal-card button:not(.border-b-2):is([class*="bg-teal-50"], [class*="bg-emerald-50"], [class*="bg-sky-50"], [class*="bg-amber-50"], [class*="bg-rose-50"], [class*="bg-indigo-50"]):not([class*="-500"]) {
-      backdrop-filter: blur(12px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
-      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px) saturate(165%);
+      -webkit-backdrop-filter: blur(12px) saturate(165%);
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    }
+    /* Glassmorphism untuk seluruh pill badge (tab count, status SKP, verifikasi, persentase) */
+    main span.rounded-full:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]),
+    main span.rounded-lg:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]) {
+      backdrop-filter: blur(8px) saturate(160%);
+      -webkit-backdrop-filter: blur(8px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px -2px rgba(15, 23, 42, 0.07);
     }
     #doctorQuickActionModal,
     #rowActionMenu {
@@ -1855,7 +1863,7 @@
     const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"hasShortfall":true,"missingCount":3,"summary":"Terdeteksi 2 kategori berkas wajib belum memiliki dokumen bukti untuk target Tahun ke-1 (32 SKP).","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan untuk target Tahun ke-1 minimal 19.2 SKP (dari total 96 SKP \/ 5 tahun)."},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","isHardMissing":true,"status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan untuk target Tahun ke-1 minimal 0.6 SKP (5 tahun: 3.2 SKP)."},{"code":"DOC-SKP-02","name":"Tambahan Sertifikat Pembelajaran Ilmiah (Kurang 4.9 SKP)","domain":"Pembelajaran","isHardMissing":false,"shortfall":4.9,"status":"Kurang SKP (1.5\/6.4)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru 1.5 dari target Tahun ke-1 minimal 6.4 SKP (5 tahun: 32\u201364 SKP)."}]};
     const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
     window.__POGI_DETAIL_CONFIG__ = {
-      csrfToken: "wODFsBVfy1LXe0y1Z92ULiq6bVW4e5Ggr9YeaaR4",
+      csrfToken: "vnFr2RPeBsEx3YYBbUkMF3iIuwO7gSgeBdYu8YZi",
       currentDoctorCycleYear: 1,
       canUploadEventDoc: true,
       canEditDocStatus: true,

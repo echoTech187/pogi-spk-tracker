@@ -500,11 +500,11 @@
     main a[class*="bg-white/"]:not(.border-b-2),
     .pogi-modal-card button.bg-white:not(.border-b-2),
     .pogi-modal-card button.bg-slate-100:not(.border-b-2) {
-      background: rgba(255, 255, 255, 0.46) !important;
-      backdrop-filter: blur(14px) saturate(160%);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
-      border-color: rgba(255, 255, 255, 0.88) !important;
-      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(241, 248, 252, 0.28) 100%) !important;
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      border: 1px solid rgba(148, 163, 184, 0.26) !important;
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
     }
     main button.bg-white:not(.border-b-2):hover,
     main a.bg-white:not(.border-b-2):hover,
@@ -516,8 +516,9 @@
     main a[class*="bg-white/"]:not(.border-b-2):hover,
     .pogi-modal-card button.bg-white:not(.border-b-2):hover,
     .pogi-modal-card button.bg-slate-100:not(.border-b-2):hover {
-      background: rgba(255, 255, 255, 0.74) !important;
-      border-color: rgba(22, 179, 172, 0.48) !important;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(240, 253, 250, 0.58) 100%) !important;
+      border-color: rgba(22, 179, 172, 0.46) !important;
+      box-shadow: 0 8px 18px -6px rgba(22, 179, 172, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
     }
     main button[class*="bg-[#16b3ac]"],
     main a[class*="bg-[#16b3ac]"],
@@ -534,9 +535,16 @@
     main button:not(.border-b-2):is([class*="bg-teal-50"], [class*="bg-emerald-50"], [class*="bg-sky-50"], [class*="bg-amber-50"], [class*="bg-rose-50"], [class*="bg-indigo-50"]):not([class*="-500"]),
     main a:not(.border-b-2):is([class*="bg-teal-50"], [class*="bg-emerald-50"], [class*="bg-sky-50"], [class*="bg-amber-50"], [class*="bg-rose-50"], [class*="bg-indigo-50"]):not([class*="-500"]),
     .pogi-modal-card button:not(.border-b-2):is([class*="bg-teal-50"], [class*="bg-emerald-50"], [class*="bg-sky-50"], [class*="bg-amber-50"], [class*="bg-rose-50"], [class*="bg-indigo-50"]):not([class*="-500"]) {
-      backdrop-filter: blur(12px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
-      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px) saturate(165%);
+      -webkit-backdrop-filter: blur(12px) saturate(165%);
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    }
+    /* Glassmorphism untuk seluruh pill badge (tab count, status SKP, verifikasi, persentase) */
+    main span.rounded-full:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]),
+    main span.rounded-lg:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]) {
+      backdrop-filter: blur(8px) saturate(160%);
+      -webkit-backdrop-filter: blur(8px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px -2px rgba(15, 23, 42, 0.07);
     }
     #doctorQuickActionModal,
     #rowActionMenu {
@@ -1639,7 +1647,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="wODFsBVfy1LXe0y1Z92ULiq6bVW4e5Ggr9YeaaR4" autocomplete="off">
+          <input type="hidden" name="_token" value="vnFr2RPeBsEx3YYBbUkMF3iIuwO7gSgeBdYu8YZi" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -2857,7 +2865,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "wODFsBVfy1LXe0y1Z92ULiq6bVW4e5Ggr9YeaaR4",
+    csrfToken: "vnFr2RPeBsEx3YYBbUkMF3iIuwO7gSgeBdYu8YZi",
     skpTargets: {
       total: 160,
       cycleYears: 5,

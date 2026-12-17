@@ -278,22 +278,22 @@
             <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-1 sm:px-3 py-2 border-b-2 border-[#16b3ac] text-[#0f766e] transition inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer font-extrabold whitespace-nowrap shrink-0">
               <span class="hidden sm:inline-flex items-center shrink-0"><span class="material-symbols-outlined text-sm">groups</span></span>
               <span>Semua</span>
-              <span id="pipe-count-all" class="px-1 sm:px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-emerald-100 text-[#0f766e] font-black leading-none">{{ $metrics['total'] ?? 0 }}</span>
+              <span id="pipe-count-all" class="min-w-[1.25rem] px-1.5 py-0.5 rounded-full inline-flex items-center justify-center tabular-nums text-[9.5px] sm:text-[10px] bg-emerald-100/80 border border-emerald-200/70 text-[#0f766e] font-black leading-none">{{ $metrics['total'] ?? 0 }}</span>
             </button>
             <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-1 sm:px-3 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer font-semibold whitespace-nowrap shrink-0">
               <span class="hidden sm:inline-flex items-center shrink-0"><span class="material-symbols-outlined text-sm">pending_actions</span></span>
               <span><span class="sm:hidden">Kurang</span><span class="hidden sm:inline">Belum Tuntas</span></span>
-              <span id="pipe-count-incomplete" class="px-1 sm:px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-amber-100 text-amber-800 font-black leading-none">{{ $metrics['incomplete'] ?? 0 }}</span>
+              <span id="pipe-count-incomplete" class="min-w-[1.25rem] px-1.5 py-0.5 rounded-full inline-flex items-center justify-center tabular-nums text-[9.5px] sm:text-[10px] bg-amber-100/80 border border-amber-200/70 text-amber-800 font-black leading-none">{{ $metrics['incomplete'] ?? 0 }}</span>
             </button>
             <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-1 sm:px-3 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer font-semibold whitespace-nowrap shrink-0">
               <span class="hidden sm:inline-flex items-center shrink-0"><span class="material-symbols-outlined text-sm">verified</span></span>
               <span>Tuntas</span>
-              <span id="pipe-count-complete" class="px-1 sm:px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-emerald-100 text-emerald-800 font-black leading-none">{{ $metrics['complete'] ?? 0 }}</span>
+              <span id="pipe-count-complete" class="min-w-[1.25rem] px-1.5 py-0.5 rounded-full inline-flex items-center justify-center tabular-nums text-[9.5px] sm:text-[10px] bg-emerald-100/80 border border-emerald-200/70 text-emerald-800 font-black leading-none">{{ $metrics['complete'] ?? 0 }}</span>
             </button>
             <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-1 sm:px-3 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer font-semibold whitespace-nowrap shrink-0">
               <span class="hidden sm:inline-flex items-center shrink-0"><span class="material-symbols-outlined text-sm">fact_check</span></span>
               <span><span class="sm:hidden">Verif</span><span class="hidden sm:inline">Verifikasi</span></span>
-              <span id="pipe-count-pending" class="px-1 sm:px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-sky-100 text-sky-800 font-black leading-none">{{ $metrics['pending_review'] ?? 0 }}</span>
+              <span id="pipe-count-pending" class="min-w-[1.25rem] px-1.5 py-0.5 rounded-full inline-flex items-center justify-center tabular-nums text-[9.5px] sm:text-[10px] bg-sky-100/80 border border-sky-200/70 text-sky-800 font-black leading-none">{{ $metrics['pending_review'] ?? 0 }}</span>
             </button>
           </div>
         </div>
@@ -315,7 +315,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <h2 class="text-sm font-extrabold text-slate-900 tracking-tight">Daftar Anggota</h2>
-              <button type="button" id="workspaceSortBtn" onclick="toggleWorkspaceSort()" class="px-2 py-0.5 rounded-full bg-teal-50/90 hover:bg-teal-100/80 text-[#0f766e] border border-teal-200/70 text-[10px] font-bold transition cursor-pointer" title="Ubah urutan berdasarkan Prioritas atau Abjad Nama">
+              <button type="button" id="workspaceSortBtn" onclick="toggleWorkspaceSort()" class="px-2.5 py-1 rounded-full bg-teal-50/75 hover:bg-teal-100/80 text-[#0f766e] border border-teal-300/60 text-[10.5px] font-bold transition cursor-pointer" title="Ubah urutan berdasarkan Prioritas atau Abjad Nama">
                 Urut: Prioritas
               </button>
             </div>
@@ -324,7 +324,7 @@
             </p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="applyDoctorFilters()" aria-label="Muat ulang daftar anggota" title="Muat Ulang Daftar" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-600 flex items-center justify-center transition cursor-pointer">
+            <button type="button" onclick="applyDoctorFilters()" aria-label="Muat ulang daftar anggota" title="Muat Ulang Daftar" class="w-9 h-9 rounded-xl bg-white/60 hover:bg-white border border-slate-200/80 text-slate-600 hover:text-[#0f766e] flex items-center justify-center transition cursor-pointer">
               <span class="material-symbols-outlined text-base">refresh</span>
             </button>
           </div>
