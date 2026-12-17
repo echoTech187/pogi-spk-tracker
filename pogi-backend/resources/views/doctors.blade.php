@@ -177,7 +177,7 @@
     <!-- Filter & Search Toolbar (Ringkas & Terstruktur) -->
     <div class="neu-surface p-3 sm:p-4 rounded-2xl space-y-2.5">
       <div class="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 text-xs items-end">
-        <!-- Search + Filter Lanjutan Toggle -->
+        <!-- Search + Filter Toggle -->
         <div class="col-span-2 {{ $defaultDoctorsView === 'workspace' ? 'lg:col-span-12' : 'lg:col-span-6' }}">
           <label for="searchDoctorInput" class="block text-[11px] font-bold text-slate-700 mb-1.5">Cari Nama Dokter / Cabang / No POGI</label>
           <div class="flex items-center gap-2">
@@ -188,7 +188,7 @@
             @if($defaultDoctorsView === 'workspace')
               <button type="button" id="btnToggleDesktopFilters" onclick="toggleDesktopAdvancedFilters()" class="hidden sm:inline-flex h-[38px] px-3 rounded-xl bg-white border border-slate-200/90 hover:border-[#16b3ac] text-slate-700 font-bold items-center gap-1.5 shrink-0 cursor-pointer transition">
                 <span class="material-symbols-outlined text-base text-[#0f766e]">tune</span>
-                <span>Filter Lanjutan</span>
+                <span>Filter</span>
               </button>
             @endif
             <button type="button" onclick="openMobileFilterDrawer('doctorsFilterDrawer')" aria-label="Buka Filter"
