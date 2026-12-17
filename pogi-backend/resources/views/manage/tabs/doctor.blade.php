@@ -7,22 +7,23 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           <div>
             <label for="searchManageDoctorInput" class="block font-bold text-slate-700 mb-1 text-xs">Cari Nama Dokter / Nomor STR</label>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
               <div class="relative flex-1 min-w-0 flex items-center">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[15px] pointer-events-none" aria-hidden="true">search</span>
                 <input id="searchManageDoctorInput" onkeyup="filterManageDoctorTable()" type="text" placeholder="Ketik nama spesialis atau STR..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-700" />
               </div>
-              <button type="button" onclick="openMobileFilterDrawer('manageDoctorFilterDrawer')" aria-label="Buka Filter Dokter"
-                class="sm:hidden h-[38px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
-                <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
-                <span>Filter</span>
-              </button>
-              @if(!empty($canManageTabPerms['doctor']['import']) || !empty($canManageTabPerms['doctor']['export']))
-              <button type="button" onclick="openManageMobileActionsDrawer('doctor')" aria-label="Opsi Import &amp; Export Dokter"
-                class="sm:hidden w-[38px] h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
-              </button>
-              @endif
+              <div class="sm:hidden flex items-center gap-0.5 shrink-0">
+                <button type="button" onclick="openMobileFilterDrawer('manageDoctorFilterDrawer')" aria-label="Buka Filter Dokter" title="Filter"
+                  class="pogi-ghost-btn w-9 h-[38px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                  <span class="material-symbols-outlined text-[19px] text-[#16b3ac]" aria-hidden="true">tune</span>
+                </button>
+                @if(!empty($canManageTabPerms['doctor']['import']) || !empty($canManageTabPerms['doctor']['export']))
+                <button type="button" onclick="openManageMobileActionsDrawer('doctor')" aria-label="Opsi Import &amp; Export Dokter" title="Opsi Lainnya"
+                  class="pogi-ghost-btn w-9 h-[38px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">more_vert</span>
+                </button>
+                @endif
+              </div>
             </div>
           </div>
 
