@@ -63,6 +63,7 @@
   $isCabangUser = $authUser?->isAdminCabang() ?? false;
   $hidePicDropdown = ($authRole === 'ADMIN_POGI');
   $defaultDoctorsView = ($authRole === 'ADMIN_POGI') ? 'workspace' : 'table';
+  $canQuickAction = !in_array($authRole, ['ADMIN_PUSAT', 'ADMIN_CABANG', 'DOKTER'], true);
   $waGatewayConfigured = trim((string) config('services.whatsapp.gateway_url', '')) !== '';
   $reg = $regulationSettings ?? \App\Models\SkpRegulationSetting::getActiveSettings();
 @endphp
@@ -687,7 +688,9 @@
               <th class="py-3 px-2" scope="col">Pemb</th>
               <th class="py-3 px-2 text-center" scope="col">Status</th>
               <th class="py-3 px-2.5" scope="col">Aktivitas</th>
+              @if($canQuickAction)
               <th class="py-3 px-2 text-center" scope="col">Aksi</th>
+              @endif
             </tr>
           </thead>
           <tbody id="doctorsTableBody" class="divide-y divide-slate-100 font-medium">
@@ -1161,6 +1164,7 @@
     const CAN_VERIFY_CONSENT = @json($canVerifyConsent);
     const CAN_CREATE_SIP = @json($canCreateSip);
     const CAN_ADVANCE_SIP = @json($canAdvanceSip);
+    const CAN_QUICK_ACTION = @json($canQuickAction);
   </script>
 
   <x-drawer-bottom

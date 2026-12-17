@@ -441,6 +441,7 @@
           </div>
         `;
       } else {
+        const canQuickAction = (typeof CAN_QUICK_ACTION === 'undefined') ? true : Boolean(CAN_QUICK_ACTION);
         const cardsHtml = visibleDoctors.map(d => {
           const stats = calculateDoctorStats(d);
           const prio = getDoctorWorkPriority(d);
@@ -464,6 +465,11 @@
                     <div class="text-[11px] text-slate-500 truncate">${escapeHtml(d.branch || '-')} &bull; ${escapeHtml(d.hospital || '-')}</div>
                   </div>
                 </div>
+                ${canQuickAction ? `
+                  <button type="button" onclick="event.stopPropagation(); openDoctorQuickActionModal('${escapeHtml(d.id)}', this)" aria-label="Aksi cepat ${escapeHtml(d.name)}" title="Aksi Cepat" class="w-8 h-8 -mr-1 -mt-1 rounded-xl text-slate-400 hover:text-[#0f766e] hover:bg-teal-50 inline-flex items-center justify-center cursor-pointer transition shrink-0">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">more_horiz</span>
+                  </button>
+                ` : ''}
               </div>
               <div class="mt-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 flex-wrap min-w-0 flex-1">
@@ -2247,6 +2253,7 @@
     }
 
     function openDoctorQuickActionModal(docId, triggerEl = null) {
+      if (typeof CAN_QUICK_ACTION !== 'undefined' && !CAN_QUICK_ACTION) return;
       const pop = document.getElementById('doctorQuickActionModal');
       if (!pop) return;
 
@@ -2972,9 +2979,11 @@
                   </span>
                 </td>
                 <td class="py-2.5 px-2.5 text-slate-600 text-[11px] max-w-[115px] break-words">${escapeHtml(lastAct)}</td>
+                ${(typeof CAN_QUICK_ACTION === 'undefined' || CAN_QUICK_ACTION) ? `
                 <td class="py-2.5 px-2 text-center whitespace-nowrap">
                   <button type="button" onclick="event.stopPropagation(); openDoctorQuickActionModal('${d.id}', this)" aria-label="Aksi cepat ${escapeHtml(d.name)}" title="Aksi Cepat" class="text-slate-500 hover:text-[#0f766e] font-extrabold text-base tracking-widest px-2 py-1 rounded-lg hover:bg-teal-50 transition cursor-pointer">&hellip;</button>
                 </td>
+                ` : ''}
               </tr>
             `;
           }).join('');
@@ -3002,9 +3011,11 @@
 
                 <div class="flex items-center justify-between gap-2 pt-1 text-xs">
                   <span class="font-bold text-slate-800 tabular-nums">${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP <span class="text-slate-400 font-semibold">(${pct}%)</span></span>
+                  ${(typeof CAN_QUICK_ACTION === 'undefined' || CAN_QUICK_ACTION) ? `
                   <button type="button" onclick="event.stopPropagation(); openDoctorQuickActionModal('${d.id}', this)" aria-label="Aksi cepat ${escapeHtml(d.name)}" class="w-9 h-9 -mr-1 rounded-xl text-slate-500 hover:text-[#0f766e] hover:bg-teal-50 inline-flex items-center justify-center cursor-pointer transition shrink-0">
                     <span class="material-symbols-outlined text-xl">more_horiz</span>
                   </button>
+                  ` : ''}
                 </div>
               </div>
             `;

@@ -1535,8 +1535,8 @@
               <th class="py-3 px-2" scope="col">Pemb</th>
               <th class="py-3 px-2 text-center" scope="col">Status</th>
               <th class="py-3 px-2.5" scope="col">Aktivitas</th>
-              <th class="py-3 px-2 text-center" scope="col">Aksi</th>
-            </tr>
+                            <th class="py-3 px-2 text-center" scope="col">Aksi</th>
+                          </tr>
           </thead>
           <tbody id="doctorsTableBody" class="divide-y divide-slate-100 font-medium">
             <!-- Rendered dynamically by JavaScript -->
@@ -2092,7 +2092,7 @@
     const DEFAULT_DOCTORS_VIEW = "table";
     let workspaceMode = DEFAULT_DOCTORS_VIEW;
     window.__POGI_DOCTORS_CONFIG__ = {
-      csrfToken: "CyiumDjDvPzMjau0IuxG5rRtEENF5ZjBCJgPd0o9",
+      csrfToken: "jxCYZFxa5PzYtTQeKX6Vi21rlxiarUKh5wb92BRO",
       sipApplicationsUrl: "\/sip\/applications"    };
     const IS_OPERATIONAL_ADMIN = true;
     const WA_GATEWAY_CONFIGURED = false;
@@ -2105,6 +2105,7 @@
     const CAN_VERIFY_CONSENT = true;
     const CAN_CREATE_SIP = true;
     const CAN_ADVANCE_SIP = true;
+    const CAN_QUICK_ACTION = true;
   </script>
 
   <div id="doctorsMobileActionsDrawer" role="dialog" aria-modal="true" aria-labelledby="doctorsMobileActionsDrawerTitle" onclick="if(event.target === this) { document.getElementById(&#039;doctorsMobileActionsDrawer&#039;)?.classList.add(&#039;hidden&#039;) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
@@ -2154,6 +2155,6 @@
                           </div>
   </div>
 
-  <script src="/js/pages/doctors.min.js?v=1797481697"></script>
+  <script src="/js/pages/doctors.min.js?v=1797482157"></script>
       </body>
 </html>
