@@ -28,17 +28,18 @@
       if (acts.length > 0) {
         const esc = typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml : (v) => String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
         container.innerHTML = acts.map(a => `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3 text-xs">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-[#16b3ac] flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-base">task_alt</span>
-              </div>
-              <div class="min-w-0">
-                <div class="font-bold text-slate-900">${esc(a.action)} &bull; <span class="text-slate-500 font-normal">${esc(a.actor)}</span></div>
-                <div class="text-[11px] text-slate-600 break-words leading-snug mt-0.5">${esc(a.details)}</div>
-              </div>
+          <div class="p-3.5 rounded-2xl bg-white/85 border border-white/95 shadow-2xs flex items-start gap-3 text-xs">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#16b3ac] to-[#0d9488] text-white flex items-center justify-center shrink-0 shadow-xs ring-2 ring-white mt-0.5">
+              <span class="material-symbols-outlined text-base">task_alt</span>
             </div>
-            <div class="text-[10px] text-slate-400 font-medium shrink-0">${esc(a.timestamp)}</div>
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                <span class="font-extrabold text-slate-900 leading-snug">${esc(a.action)}</span>
+                <span class="text-[10px] text-slate-400 font-semibold whitespace-nowrap shrink-0">${esc(a.timestamp)}</span>
+              </div>
+              <div class="text-[11px] font-semibold text-[#0f766e] truncate">${esc(a.actor)}</div>
+              <div class="text-[11px] text-slate-600 break-words leading-relaxed">${esc(a.details)}</div>
+            </div>
           </div>
         `).join('');
       }

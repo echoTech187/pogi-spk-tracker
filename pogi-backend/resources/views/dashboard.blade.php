@@ -464,18 +464,20 @@
         </div>
 
         <!-- Quick Activity Log Teaser -->
-        <div class="neu-surface p-5 rounded-3xl space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
-                <span class="material-symbols-outlined text-[#16b3ac] text-lg shrink-0">update</span>
-                <span>Aktivitas Verifikasi &amp; Pengelolaan Data Terbaru</span>
-              </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">Pencatatan real-time verifikasi kredit oleh tim data pusat &amp; cabang</p>
+        <div class="neu-surface p-4 sm:p-5 rounded-2xl sm:rounded-3xl space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-200/70 pb-3.5">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200/70 text-[#0f766e] flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">update</span>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-extrabold text-sm text-slate-900 leading-snug">Aktivitas Verifikasi &amp; Pengelolaan Data Terbaru</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Pencatatan real-time verifikasi kredit oleh tim data pusat &amp; cabang</p>
+              </div>
             </div>
-            <a href="/activity" class="text-xs font-bold text-[#16b3ac] hover:underline inline-flex items-center gap-1 self-start sm:self-auto shrink-0">
+            <a href="/activity" class="text-xs font-bold text-[#0f766e] hover:text-[#16b3ac] hover:underline inline-flex items-center gap-1 self-start sm:self-auto shrink-0">
               <span>Semua Log Aktivitas</span>
-              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
             </a>
           </div>
 
@@ -488,20 +490,21 @@
                   ? strtoupper(mb_substr($actorParts[0], 0, 1) . mb_substr($actorParts[1], 0, 1))
                   : strtoupper(mb_substr($actorName !== '' ? $actorName : 'P', 0, 2));
               @endphp
-              <div class="p-3 rounded-2xl bg-white/70 border border-white/90 shadow-2xs flex items-center justify-between gap-3 text-xs">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#16b3ac] to-[#0d9488] text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 shadow-xs ring-2 ring-white" title="{{ $actorName }}">
-                    {{ $actorInitials }}
-                  </div>
-                  <div class="min-w-0">
-                    <div class="font-bold text-slate-900">{{ $act['action'] }} &bull; <span class="text-slate-500 font-normal">{{ $act['actor'] }}</span></div>
-                    <div class="text-[11px] text-slate-600 break-words leading-snug mt-0.5">{{ $act['details'] }}</div>
-                  </div>
+              <div class="p-3.5 rounded-2xl bg-white/85 border border-white/95 shadow-2xs flex items-start gap-3 text-xs">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#16b3ac] to-[#0d9488] text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 shadow-xs ring-2 ring-white mt-0.5" title="{{ $actorName }}">
+                  {{ $actorInitials }}
                 </div>
-                <div class="text-[10px] text-slate-400 font-medium shrink-0">{{ $act['timestamp'] }}</div>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                    <span class="font-extrabold text-slate-900 leading-snug">{{ $act['action'] }}</span>
+                    <span class="text-[10px] text-slate-400 font-semibold whitespace-nowrap shrink-0">{{ $act['timestamp'] }}</span>
+                  </div>
+                  <div class="text-[11px] font-semibold text-[#0f766e] truncate">{{ $act['actor'] }}</div>
+                  <div class="text-[11px] text-slate-600 break-words leading-relaxed">{{ $act['details'] }}</div>
+                </div>
               </div>
             @empty
-              <div class="p-3 text-center text-xs text-slate-400">Belum ada aktivitas verifikasi tercatat.</div>
+              <div class="p-4 text-center text-xs text-slate-400">Belum ada aktivitas verifikasi tercatat.</div>
             @endforelse
           </div>
         </div>
@@ -527,8 +530,8 @@
               <option value="lowest_5" selected>5 Cabang Kepatuhan Terendah ({{ collect($summary->lowestProvinces)->pluck('name')->implode(', ') }})</option>
             @endif
             <option value="all_incomplete">Semua {{ $summary->incompleteCount }} Dokter Incomplete ({{ $summary->activeScopeLabel }})</option>
-            @foreach(collect($summary->topProvinces)->take(4) as $tp)
-              <option value="{{ \Illuminate\Support\Str::slug($tp['name']) }}">Khusus Cabang {{ $tp['name'] }} ({{ $tp['doctors'] }} Dokter Terdata)</option>
+            @foreach(collect($summary->topBranchesPreview ?? [])->filter(fn($tb) => !empty($tb['id']) && (int)($tb['total'] ?? $tb['doctors'] ?? 0) > 0)->take(4) as $tb)
+              <option value="{{ $tb['id'] }}">Khusus Cabang {{ $tb['name'] }} ({{ (int)($tb['total'] ?? $tb['doctors'] ?? 0) }} Dokter Terdata)</option>
             @endforeach
           </select>
         </div>

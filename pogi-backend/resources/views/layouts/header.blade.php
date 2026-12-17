@@ -19,7 +19,7 @@
   $notifTime = $notifTime ?? 'Baru saja';
 @endphp
 
-<header class="px-0 py-1 sticky top-0 z-30 shrink-0 w-full bg-[#ebf1f6]/95 backdrop-blur-md print:hidden">
+<header class="px-0 py-1 sticky top-0 z-30 shrink-0 w-full bg-[#ebf1f6] print:hidden">
   <div class="h-14 sm:h-16 px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
     <!-- Left: Mobile menu button -->
     <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink-0">
@@ -48,7 +48,7 @@
           </button>
         </div>
         <!-- Dropdown Live Search Results (Full-screen top:0 on mobile, dropdown on sm+) -->
-        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-0 sm:inset-auto sm:left-0 sm:right-0 sm:top-full sm:mt-2 bg-white sm:bg-white/95 sm:backdrop-blur-xl rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 sm:max-h-96 sm:overflow-y-auto no-scrollbar">
+        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-0 h-dvh sm:h-auto sm:inset-auto sm:left-0 sm:right-0 sm:top-full sm:mt-2 bg-white sm:bg-white/95 sm:backdrop-blur-xl rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 sm:max-h-96 sm:overflow-y-auto no-scrollbar">
           <div class="flex flex-col h-full sm:block">
             <!-- Mobile Top-0 Full-Screen Search Bar -->
             <div class="sm:hidden px-3 py-2.5 border-b border-slate-200/80 bg-white flex items-center gap-2 shrink-0">
@@ -90,7 +90,7 @@
             <span id="notifBadgeDot" class="{{ ($notifUnreadCount ?? 0) > 0 ? '' : 'hidden ' }}absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
           </button>
           <!-- Notification Dropdown Menu (Full-screen top:0 on mobile, dropdown on sm+) -->
-          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-0 sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 text-xs">
+          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-0 h-dvh sm:h-auto sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 text-xs">
             <div class="flex flex-col h-full sm:block">
               <div class="px-4 py-3 sm:py-2.5 border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0 bg-white">
                 <span class="font-extrabold text-slate-900 text-sm sm:text-xs whitespace-nowrap">Notifikasi</span>
@@ -166,7 +166,7 @@
           <span id="headerUserInitials">{{ $headerInitials }}</span>
         </button>
         <!-- User Profile Dropdown Menu (Full-screen top:0 on mobile, dropdown on sm+) -->
-        <div id="topUserDropdown" class="hidden fixed sm:absolute inset-0 sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-white rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 text-xs">
+        <div id="topUserDropdown" class="hidden fixed sm:absolute inset-0 h-dvh sm:h-auto sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-white rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 text-xs">
           <div class="flex flex-col h-full sm:block">
             <div class="sm:hidden px-4 py-3 border-b border-slate-200/80 flex items-center justify-between shrink-0 bg-white">
               <span class="font-extrabold text-slate-900 text-sm">Akun &amp; Profil</span>

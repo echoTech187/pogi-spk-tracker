@@ -90,10 +90,14 @@ function toggleMobileSidebar(forceOpen) {
 function toggleTopNotifDropdown() {
   const dd = document.getElementById('topNotifDropdown');
   if (dd) {
+    const willOpen = dd.classList.contains('hidden');
     dd.classList.toggle('hidden');
-    // Close user dropdown if open
+    // Close user dropdown & search overlay if open
     const userDd = document.getElementById('topUserDropdown');
     if (userDd) userDd.classList.add('hidden');
+    if (willOpen && typeof closeGlobalSearchOverlay === 'function') {
+      closeGlobalSearchOverlay();
+    }
   }
 }
 
@@ -152,10 +156,14 @@ function toggleTopUserDropdown() {
   const dd = document.getElementById('topUserDropdown');
   if (dd) {
     applyRbacEnforcement();
+    const willOpen = dd.classList.contains('hidden');
     dd.classList.toggle('hidden');
-    // Close notif dropdown if open
+    // Close notif dropdown & search overlay if open
     const notifDd = document.getElementById('topNotifDropdown');
     if (notifDd) notifDd.classList.add('hidden');
+    if (willOpen && typeof closeGlobalSearchOverlay === 'function') {
+      closeGlobalSearchOverlay();
+    }
   }
 }
 
