@@ -57,14 +57,15 @@ class DashboardController extends Controller
     {
         $rawProvince = trim((string) $request->query('province', ''));
         $rawProvinceId = trim((string) $request->query('province_id', ''));
+        $rawBranchId = trim((string) $request->query('branch_id', ''));
 
-        if ($rawProvince === '' && $rawProvinceId === '') {
+        if ($rawProvince === '' && $rawProvinceId === '' && $rawBranchId === '') {
             return response()->json(['success' => false, 'message' => 'Parameter provinsi wajib diisi.'], 422);
         }
 
         $normalizeProv = static function (string $name): string {
             $n = strtolower(trim($name));
-            $n = preg_replace('/^(provinsi|propinsi|daerah khusus ibukota|daerah istimewa)\s+/i', '', $n) ?? $n;
+            $n = preg_replace('/^(pogi\s+cabang|provinsi|propinsi|daerah khusus ibukota|daerah istimewa)\s+/i', '', $n) ?? $n;
             $n = str_replace(['d.i. ', 'd.i.', 'di '], '', $n);
             $n = preg_replace('/\s+/', ' ', trim($n)) ?? $n;
             return match ($n) {
@@ -80,6 +81,21 @@ class DashboardController extends Controller
         $matchedProvince = null;
         if ($rawProvinceId !== '') {
             $matchedProvince = $provinces->firstWhere('id', $rawProvinceId);
+        }
+        if (!$matchedProvince && $rawBranchId !== '') {
+            $branchProvId = DB::table('pogi_branches')->where('id', $rawBranchId)->value('province_id');
+            if ($branchProvId) {
+                $matchedProvince = $provinces->firstWhere('id', $branchProvId);
+            }
+        }
+        if (!$matchedProvince && $rawProvince !== '') {
+            $branchMatch = DB::table('pogi_branches')
+                ->where('id', $rawProvince)
+                ->orWhereRaw('LOWER(branch_name) = ?', [strtolower($rawProvince)])
+                ->first(['province_id']);
+            if ($branchMatch && !empty($branchMatch->province_id)) {
+                $matchedProvince = $provinces->firstWhere('id', $branchMatch->province_id);
+            }
         }
         if (!$matchedProvince && $rawProvince !== '') {
             $lowerRaw = strtolower($rawProvince);
