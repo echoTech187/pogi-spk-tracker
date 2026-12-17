@@ -37,6 +37,10 @@
       width: 100%;
       display: block;
     }
+    .select2-container:has(> .select2-dropdown) {
+      width: auto !important;
+      max-width: calc(100vw - 16px) !important;
+    }
     .select2-container.select2-container--inline-auto {
       width: auto !important;
       min-width: 155px !important;
@@ -325,6 +329,7 @@
       --glass-shadow-hover: 0 16px 36px -12px rgba(22, 179, 172, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
     body, main {
+      overflow-x: hidden;
       background-color: #ebf1f6 !important;
       background-image:
         radial-gradient(at 10% 8%, rgba(22, 179, 172, 0.17) 0px, transparent 48%),
@@ -1526,7 +1531,7 @@ const STAGE_META = {"PENGAJUAN":{"step":1,"label":"1. Pengajuan SIP","short":"Pe
 const CAN_MANAGE_SIP = true;
 const CAN_CREATE_SIP = true;
   window.__POGI_SIP_CONFIG__ = {
-    csrfToken: "TbrNSykSGEgg2Ej27US6UU4HvdFy95hTpae1GKY9",
+    csrfToken: "I1ER63NRnkah1z33thtM7GMYgUPm2yCCNxmdkyuV",
     storeUrl: "\/sip\/applications",
     metrics: {"total_doctors":1,"sip_aktif":1,"sip_akan_habis":0,"sip_expired":0,"total_applications":0,"in_progress":0,"sip_terbit":0}  };
 </script>

@@ -37,6 +37,10 @@
       width: 100%;
       display: block;
     }
+    .select2-container:has(> .select2-dropdown) {
+      width: auto !important;
+      max-width: calc(100vw - 16px) !important;
+    }
     .select2-container.select2-container--inline-auto {
       width: auto !important;
       min-width: 155px !important;
@@ -325,6 +329,7 @@
       --glass-shadow-hover: 0 16px 36px -12px rgba(22, 179, 172, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
     body, main {
+      overflow-x: hidden;
       background-color: #ebf1f6 !important;
       background-image:
         radial-gradient(at 10% 8%, rgba(22, 179, 172, 0.17) 0px, transparent 48%),
