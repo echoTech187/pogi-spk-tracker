@@ -2340,10 +2340,11 @@ window.pogiOpenFullscreenDocPreview = function pogiOpenFullscreenDocPreview(opts
     if (link.target === '_blank' || link.hasAttribute('download') || link.dataset?.skipGlobalLoading === '1') return;
 
     const rawHref = (link.getAttribute('href') || '').trim();
-    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+    if (!rawHref || rawHref.startsWith('#')) return;
 
     try {
       const targetUrl = new URL(link.href, window.location.origin);
+      if (!['http:', 'https:'].includes(targetUrl.protocol)) return;
       if (targetUrl.origin !== window.location.origin) return;
       if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) return;
     } catch (_) {

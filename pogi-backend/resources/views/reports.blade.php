@@ -3,7 +3,7 @@
 @section('title', 'POGI SKP Tracker - Laporan & Analisis Realisasi SKP')
 
 @section('content')
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
 
   <!-- Main Content Wrapper -->
   <div class="space-y-6">
@@ -398,8 +398,8 @@
 
 
   <!-- jsPDF & AutoTable for Client-Side Dynamic PDF Generation -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var s=document.createElement('script');s.src='{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.umd.min.js') }}';document.head.appendChild(s);"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" onerror="var s=document.createElement('script');s.src='{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.plugin.autotable.min.js') }}';document.head.appendChild(s);"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" onerror="var s=document.createElement('script');s.src='{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.umd.min.js') }}';document.head.appendChild(s);"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" integrity="sha384-fCAW/rDWORTbQXSiB7mOg0QtQ5c+r0f544y6XoKjuVva0nMBlCpNUjiFeG5iMdS3" crossorigin="anonymous" onerror="var s=document.createElement('script');s.src='{{ \App\Support\AssetUrl::versioned('js/vendor/jspdf.plugin.autotable.min.js') }}';document.head.appendChild(s);"></script>
 
   @php
     $reportsAuthUserPayload = [
