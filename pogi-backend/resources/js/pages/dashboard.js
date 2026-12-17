@@ -941,7 +941,7 @@
       modal.classList.remove('hidden');
 
       try {
-        const res = await fetch(`{{ route('dashboard.province_hospitals') }}?province=${encodeURIComponent(provinceName || '')}`, {
+        const res = await fetch(`/dashboard/province-hospitals?province=${encodeURIComponent(provinceName || '')}`, {
           headers: { 'Accept': 'application/json' }
         });
         const data = await res.json();

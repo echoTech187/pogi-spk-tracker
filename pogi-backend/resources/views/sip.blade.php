@@ -464,7 +464,11 @@ const DOCTOR_OPTIONS = @json($doctorOptionsJson);
 const STAGE_META = @json($stageMetaJson);
 const CAN_MANAGE_SIP = @json($canManageSip ?? false);
 const CAN_CREATE_SIP = @json($canCreateSip ?? false);
-  window.__POGI_SIP_CONFIG__ = { csrfToken: @json(csrf_token()) };
+  window.__POGI_SIP_CONFIG__ = {
+    csrfToken: @json(csrf_token()),
+    storeUrl: @json(route('sip.store')),
+    metrics: @json($metrics ?? [])
+  };
 </script>
 <script src="{{ \App\Support\AssetUrl::versioned('js/pages/sip.min.js') }}"></script>
 @endsection

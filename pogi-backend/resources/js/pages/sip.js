@@ -346,7 +346,7 @@ async function submitCreateSip(e) {
   btn.disabled = true;
   const targetSipVal = document.getElementById('createSipTargetSip')?.value || 'PRIMARY';
   try {
-    const res = await fetch(`{{ route('sip.store') }}`, {
+    const res = await fetch(window.__POGI_SIP_CONFIG__?.storeUrl || '/sip/applications', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -546,15 +546,16 @@ function exportSipPdf() {
     a.recommendation_letter_number || '-',
     a.issued_sip_number || a.dinkes_submission_number || '-',
   ]);
+  const sipMetrics = window.__POGI_SIP_CONFIG__?.metrics || {};
   PogiPdfExporter.printDocument({
     title: 'Rekapitulasi Pengurusan & Pemantauan SIP Dokter Sp.OG',
     subtitle: 'Alur Resmi Rekomendasi POGI & Dinkes / PTSP',
     orientation: 'landscape',
     summaryStats: [
-      { label: 'Total Dokter', value: '{{ $metrics["total_doctors"] ?? 0 }}' },
-      { label: 'SIP Aktif', value: '{{ $metrics["sip_aktif"] ?? 0 }}', type: 'success' },
-      { label: 'Akan Habis (<=6 Bln)', value: '{{ $metrics["sip_akan_habis"] ?? 0 }}', type: 'warning' },
-      { label: 'Expired', value: '{{ $metrics["sip_expired"] ?? 0 }}', type: 'danger' },
+      { label: 'Total Dokter', value: String(sipMetrics.total_doctors ?? 0) },
+      { label: 'SIP Aktif', value: String(sipMetrics.sip_aktif ?? 0), type: 'success' },
+      { label: 'Akan Habis (<=6 Bln)', value: String(sipMetrics.sip_akan_habis ?? 0), type: 'warning' },
+      { label: 'Expired', value: String(sipMetrics.sip_expired ?? 0), type: 'danger' },
     ],
     columns: ['Kode', 'Nama Dokter Sp.OG', 'Cabang POGI', 'Jenis', 'Tahap Alur', 'No. Rekomendasi POGI', 'No. PTSP / SIP Terbit'],
     rows,
