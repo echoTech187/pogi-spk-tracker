@@ -403,33 +403,33 @@
     close-aria-label="Tutup"
   >
         <!-- Highlight Status Beban Tim -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-          <div class="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-center shadow-2xs">
-            <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Total Dokter Binaan</div>
-            <div id="autoBalanceTotalDocs" class="text-lg font-black text-slate-900 mt-0.5 font-mono">0 Dokter</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+          <div class="glass-kpi-sky p-3 rounded-2xl text-center">
+            <div class="text-[10px] text-sky-800 font-bold uppercase tracking-wider">Total Dokter</div>
+            <div id="autoBalanceTotalDocs" class="text-base sm:text-lg font-black text-sky-950 mt-0.5 font-mono">0 Dokter</div>
           </div>
-          <div class="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-center shadow-2xs">
-            <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Jumlah Admin Aktif</div>
-            <div id="autoBalanceAdminCount" class="text-lg font-black text-slate-900 mt-0.5 font-mono">0 Admin</div>
+          <div class="glass-kpi-indigo p-3 rounded-2xl text-center">
+            <div class="text-[10px] text-indigo-800 font-bold uppercase tracking-wider">Admin Aktif</div>
+            <div id="autoBalanceAdminCount" class="text-base sm:text-lg font-black text-indigo-950 mt-0.5 font-mono">0 Admin</div>
           </div>
-          <div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100/90 text-center shadow-2xs">
-            <div class="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Target Ideal Kuota</div>
-            <div class="text-lg font-black text-[#16b3ac] mt-0.5 font-mono">35 - 40 / Admin</div>
+          <div class="col-span-2 sm:col-span-1 glass-kpi-teal p-3 rounded-2xl text-center">
+            <div class="text-[10px] text-teal-800 font-bold uppercase tracking-wider">Target Ideal Kuota</div>
+            <div class="text-base sm:text-lg font-black text-[#0f766e] mt-0.5 font-mono">35 – 40 / Admin</div>
           </div>
         </div>
 
         <!-- Analysis Result Card -->
-        <div id="autoBalanceAnalysisCard" class="p-3.5 sm:p-4 rounded-2xl border transition">
+        <div id="autoBalanceAnalysisCard" class="p-3.5 rounded-2xl transition">
           <!-- Populated dynamically via JS: status seimbang vs overload -->
         </div>
 
         <!-- Proposed Rebalancing Actions List -->
-        <div class="space-y-2">
+        <div class="space-y-2.5">
           <h4 class="font-extrabold text-slate-800 text-xs flex flex-wrap items-center justify-between gap-2">
             <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] shrink-0"></span>Rencana Penyeimbangan</span>
-            <span id="autoBalancePlanCount" class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">0 Aksi</span>
+            <span id="autoBalancePlanCount" class="text-[10px] bg-teal-50/80 text-[#0f766e] border border-teal-200/70 px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">0 Aksi</span>
           </h4>
-          <div id="autoBalancePlanContainer" class="border border-slate-200/80 rounded-2xl bg-white shadow-2xs divide-y divide-slate-100 p-1">
+          <div id="autoBalancePlanContainer" class="space-y-2.5">
             <!-- Populated dynamically via JS -->
           </div>
         </div>

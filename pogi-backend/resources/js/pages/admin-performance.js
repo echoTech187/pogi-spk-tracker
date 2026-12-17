@@ -677,13 +677,11 @@
 
       if (admins.length <= 1 || allDocs.length === 0) {
         // Not enough data to balance
-        cardCont.className = 'p-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 text-xs';
+        cardCont.className = 'glass-kpi-emerald p-3.5 rounded-2xl text-xs';
         cardCont.innerHTML = `
-          <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-              <span class="material-symbols-outlined text-lg">check_circle</span>
-            </div>
-            <div>
+          <div class="flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-lg text-[#0f766e] shrink-0 mt-0.5">check_circle</span>
+            <div class="min-w-0">
               <div class="font-extrabold text-slate-900 text-xs">Beban Tim Operasional Normal &amp; Terpusat</div>
               <p class="text-slate-600 text-[11px] mt-0.5 leading-relaxed">
                 Jumlah admin aktif atau dokter binaan saat ini masih terpusat secara merata. Tidak ada disparitas beban kerja yang melebihi batas toleransi.
@@ -725,13 +723,11 @@
           }
 
           const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-          cardCont.className = 'p-4 rounded-2xl border border-amber-200 bg-amber-50/70 text-xs';
+          cardCont.className = 'glass-kpi-amber p-3.5 rounded-2xl text-xs';
           cardCont.innerHTML = `
-            <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">
-                <span class="material-symbols-outlined text-lg">warning</span>
-              </div>
-              <div>
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-lg text-amber-700 shrink-0 mt-0.5">warning</span>
+              <div class="min-w-0">
                 <div class="font-extrabold text-amber-950 text-xs">Peringatan Disparitas Beban Terdeteksi</div>
                 <p class="text-amber-800 text-[11px] mt-0.5 leading-relaxed">
                   Terdapat selisih kuota <strong>${diff} dokter</strong> antara <strong>${esc(maxAdmin.name)}</strong> (${maxCount} dokter) dan <strong>${esc(minAdmin.name)}</strong> (${minCount} dokter). Direkomendasikan memindahkan <strong>${doctorsToMove.length} dokter</strong> untuk menjaga SLA &lt; 24 jam.
@@ -742,38 +738,42 @@
 
           planCountEl.innerText = `${autoBalanceRecommendedPlans.length} Rekomendasi Alokasi`;
           planCont.innerHTML = autoBalanceRecommendedPlans.map(plan => `
-            <div class="p-3 bg-white hover:bg-slate-50 transition rounded-xl flex items-center justify-between text-xs">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-xl bg-emerald-50 text-[#16b3ac] flex items-center justify-center font-bold">
-                  <span class="material-symbols-outlined text-base">alt_route</span>
-                </div>
-                <div>
-                  <div class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5">
-                    <span class="text-slate-600">${esc(plan.fromAdmin.name)}</span>
+            <div class="neu-surface p-3.5 rounded-2xl space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-base text-[#0f766e] shrink-0">alt_route</span>
+                  <div class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5 flex-wrap">
+                    <span class="text-slate-700">${esc(plan.fromAdmin.name)}</span>
                     <span class="material-symbols-outlined text-xs text-slate-400">arrow_forward</span>
-                    <span class="text-[#16b3ac]">${esc(plan.toAdmin.name)}</span>
-                  </div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">
-                    Pindahkan <strong>${plan.doctors.length} Dokter</strong>: ${plan.doctors.map(d => esc(d.name)).join(', ')}
+                    <span class="text-[#0f766e]">${esc(plan.toAdmin.name)}</span>
                   </div>
                 </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50/90 text-[#0f766e] border border-emerald-200/80 shrink-0">
+                  Saran Optimal
+                </span>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-[#16b3ac] shrink-0">
-                Saran Optimal
-              </span>
+              <div class="text-[11px] font-bold text-slate-600">
+                Pindahkan ${plan.doctors.length} Dokter:
+              </div>
+              <div class="neu-inset p-2.5 rounded-xl flex flex-wrap gap-1.5 max-h-44 overflow-y-auto">
+                ${plan.doctors.map((d, idx) => `
+                  <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/70 border border-white/85 text-[11px] font-semibold text-slate-700">
+                    <span class="text-[10px] font-black text-[#0f766e]">${idx + 1}.</span>
+                    <span>${esc(d.name)}</span>
+                  </span>
+                `).join('')}
+              </div>
             </div>
           `).join('');
 
           execBtn.disabled = false;
         } else {
           // Everything is well balanced
-          cardCont.className = 'p-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 text-xs';
+          cardCont.className = 'glass-kpi-emerald p-3.5 rounded-2xl text-xs';
           cardCont.innerHTML = `
-            <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-                <span class="material-symbols-outlined text-lg">verified</span>
-              </div>
-              <div>
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-lg text-[#0f766e] shrink-0 mt-0.5">verified</span>
+              <div class="min-w-0">
                 <div class="font-extrabold text-slate-900 text-xs">Kapasitas dan Distribusi Tim Ideal</div>
                 <p class="text-slate-600 text-[11px] mt-0.5 leading-relaxed">
                   Semua personil admin berada dalam ambang batas aman kuota (&le; 40 dokter/admin). Tidak ada risiko kelebihan beban menjelang akhir bulan ("cutoff" bulanan).
