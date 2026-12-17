@@ -1632,10 +1632,11 @@ window.addEventListener('load', hoistAllModalsToBody);
 
     if (!el.querySelector('.pogi-filter-drawer-body')) {
       const bodyGrid = document.createElement('div');
-      bodyGrid.className = 'pogi-filter-drawer-body grid grid-cols-2 gap-3 p-4 overflow-y-auto flex-1 min-h-0';
+      bodyGrid.className = 'pogi-filter-drawer-body flex flex-col gap-3.5 p-4 overflow-y-auto flex-1 min-h-0';
       while (el.firstChild) {
         const ch = el.firstChild;
         if (ch.nodeType === 1) {
+          ch.style.width = '100%';
           ch.style.minWidth = '0';
           ch.style.maxWidth = '100%';
         }
@@ -1650,7 +1651,7 @@ window.addEventListener('load', hoistAllModalsToBody);
       head.className = 'pogi-drawer-header px-4 pb-3 pt-1 flex items-center justify-between gap-2.5 shrink-0 sticky top-0 z-20';
       head.innerHTML = `
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
+          <div class="pogi-icon-plain w-8 h-8 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
             <span class="material-symbols-outlined text-lg" aria-hidden="true">tune</span>
           </div>
           <div class="min-w-0 flex-1">
