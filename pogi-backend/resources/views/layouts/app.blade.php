@@ -421,17 +421,17 @@
   <!-- Mobile Backdrop Overlay -->
   <div id="sidebarOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-40 hidden pointer-events-none transition-opacity lg:hidden"></div>
 
-  <div class="flex h-screen overflow-hidden">
+  <div class="flex min-h-dvh lg:h-screen lg:overflow-hidden">
     <!-- APP SIDEBAR -->
     @include('layouts.sidebar')
 
     <!-- MAIN CONTENT AREA -->
-    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    <div class="flex-1 flex flex-col min-w-0 lg:overflow-hidden">
       <!-- Top Sticky Header -->
       @include('layouts.header')
 
       <!-- Main Body Scrollable View -->
-      <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in focus:outline-none">
+      <main id="main-content" tabindex="-1" class="flex-1 lg:overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 page-fade-in focus:outline-none">
         @yield('content')
       </main>
     </div>
