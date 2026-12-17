@@ -320,6 +320,16 @@
         min-width: 0 !important;
         max-width: 100% !important;
       }
+      .pogi-filter-drawer-body {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.875rem !important;
+      }
+      .pogi-filter-drawer-body > * {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
     }
     /* =====================================================================
      * Global Unified Glassmorphism Design System — POGI SKP Tracker

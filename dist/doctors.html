@@ -320,6 +320,16 @@
         min-width: 0 !important;
         max-width: 100% !important;
       }
+      .pogi-filter-drawer-body {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.875rem !important;
+      }
+      .pogi-filter-drawer-body > * {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
     }
     /* =====================================================================
      * Global Unified Glassmorphism Design System — POGI SKP Tracker
@@ -2289,7 +2299,7 @@
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1797394769"></script>
-  <script src="/js/navigation.js?v=1797495756"></script>
+  <script src="/js/navigation.js?v=1797495909"></script>
     <script src="/js/vendor/jspdf.umd.min.js?v=1795208746"></script>
   <script src="/js/pdf_exporter.js?v=1797235724"></script>
   <script src="/js/kemenkes_consent_pdf.js?v=1796642236"></script>
@@ -2319,7 +2329,7 @@
     const DEFAULT_DOCTORS_VIEW = "table";
     let workspaceMode = DEFAULT_DOCTORS_VIEW;
     window.__POGI_DOCTORS_CONFIG__ = {
-      csrfToken: "QcXC8UMPJWvDdqRfDVlL29nItkjbMrErxSNAFH3f",
+      csrfToken: "X1v1xzewMPuDtYgjqmhSJVg1MyEe5MRLYt8yhxy4",
       sipApplicationsUrl: "\/sip\/applications"    };
     const IS_OPERATIONAL_ADMIN = true;
     const WA_GATEWAY_CONFIGURED = false;
