@@ -2875,10 +2875,10 @@
           const elT = document.getElementById('stripTotalDocsCount'); if (elT) elT.innerText = String(totalLoaded);
           const elC = document.getElementById('stripCompleteCount'); if (elC) elC.innerText = String(completeLoaded);
           const elI = document.getElementById('stripIncompleteCount'); if (elI) elI.innerText = String(incompleteLoaded);
-          const tAll = document.getElementById('pipe-tab-all'); if (tAll) tAll.innerText = `Semua (${totalLoaded})`;
-          const tInc = document.getElementById('pipe-tab-incomplete'); if (tInc) tInc.innerText = `Belum Tuntas (${incompleteLoaded})`;
-          const tCom = document.getElementById('pipe-tab-complete'); if (tCom) tCom.innerText = `Tuntas (${completeLoaded})`;
-          const tPen = document.getElementById('pipe-tab-pending'); if (tPen) tPen.innerText = `Menunggu Verifikasi (${pendingLoaded})`;
+          const cAll = document.getElementById('pipe-count-all'); if (cAll) cAll.innerText = String(totalLoaded);
+          const cInc = document.getElementById('pipe-count-incomplete'); if (cInc) cInc.innerText = String(incompleteLoaded);
+          const cCom = document.getElementById('pipe-count-complete'); if (cCom) cCom.innerText = String(completeLoaded);
+          const cPen = document.getElementById('pipe-count-pending'); if (cPen) cPen.innerText = String(pendingLoaded);
         }
       }
 

@@ -121,8 +121,8 @@
       </div>
     </div>
 
-    <!-- AGENDA KERJA HARIAN (Compact 2x2 on mobile, 4-col on desktop) -->
-    <div id="adminWorkAgendaStrip" class="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3">
+    <!-- AGENDA KERJA HARIAN (Hidden on mobile, 2x2/4-col on desktop) -->
+    <div id="adminWorkAgendaStrip" class="hidden sm:grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
       <button type="button" onclick="applyWorkAgendaPreset('pending')" id="agendaCard-pending"
         class="agenda-preset-card neu-card-interactive text-left p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl flex items-center justify-between gap-2 sm:gap-3 cursor-pointer">
         <div class="min-w-0">
@@ -286,19 +286,19 @@
           <div class="grid grid-cols-4 sm:inline-flex items-center gap-1 sm:gap-4 text-[11px] sm:text-xs font-bold w-full sm:w-auto -mb-px">
             <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-extrabold">
               <span class="whitespace-nowrap">Semua</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-emerald-100 text-[#0f766e] font-black">{{ $metrics['total'] ?? 0 }}</span>
+              <span id="pipe-count-all" class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-emerald-100 text-[#0f766e] font-black">{{ $metrics['total'] ?? 0 }}</span>
             </button>
             <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
               <span class="whitespace-nowrap"><span class="sm:hidden">Kurang</span><span class="hidden sm:inline">Belum Tuntas</span></span>
-              <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-amber-100 text-amber-800 font-black">{{ $metrics['incomplete'] ?? 0 }}</span>
+              <span id="pipe-count-incomplete" class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-amber-100 text-amber-800 font-black">{{ $metrics['incomplete'] ?? 0 }}</span>
             </button>
             <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
               <span class="whitespace-nowrap">Tuntas</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-emerald-50 text-emerald-700 font-black">{{ $metrics['complete'] ?? 0 }}</span>
+              <span id="pipe-count-complete" class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-emerald-50 text-emerald-700 font-black">{{ $metrics['complete'] ?? 0 }}</span>
             </button>
             <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
               <span class="whitespace-nowrap">Verifikasi</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-sky-100 text-sky-800 font-black">{{ $metrics['pending_review'] ?? 0 }}</span>
+              <span id="pipe-count-pending" class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-sky-100 text-sky-800 font-black">{{ $metrics['pending_review'] ?? 0 }}</span>
             </button>
           </div>
         </div>
