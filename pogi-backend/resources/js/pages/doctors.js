@@ -233,8 +233,8 @@
         const btn = document.getElementById('pipe-tab-' + tab);
         if (btn) {
           btn.className = tab === status
-            ? 'px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-extrabold'
-            : 'px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold';
+            ? 'px-1.5 sm:px-3 py-2 border-b-2 border-[#16b3ac] text-[#0f766e] transition inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer font-extrabold whitespace-nowrap shrink-0'
+            : 'px-1.5 sm:px-3 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer font-semibold whitespace-nowrap shrink-0';
         }
       });
       applyDoctorFilters();
