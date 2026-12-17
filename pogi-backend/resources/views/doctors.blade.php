@@ -522,7 +522,6 @@
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 flex-wrap">
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
                   <button type="button" onclick="setWorkspaceFocusStep(1)" class="min-h-[38px] py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap">
                     <span class="material-symbols-outlined text-sm shrink-0">arrow_back</span>
@@ -587,7 +586,6 @@
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 flex-wrap">
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
                   <button type="button" onclick="setWorkspaceFocusStep(2)" class="min-h-[38px] py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap">
                     <span class="material-symbols-outlined text-sm shrink-0">arrow_back</span>
