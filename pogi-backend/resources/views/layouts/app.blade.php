@@ -329,8 +329,8 @@
     :root {
       --glass-surface: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%);
       --glass-surface-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(244, 250, 253, 0.72) 100%);
-      --glass-subtle: rgba(255, 255, 255, 0.48);
-      --glass-input: rgba(255, 255, 255, 0.62);
+      --glass-subtle: rgba(255, 255, 255, 0.40);
+      --glass-input: rgba(255, 255, 255, 0.44);
       --glass-border: rgba(255, 255, 255, 0.78);
       --glass-border-hover: rgba(22, 179, 172, 0.52);
       --glass-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
@@ -489,33 +489,35 @@
       background-color: rgba(255, 255, 255, 0.84) !important;
       border-color: rgba(22, 179, 172, 0.72) !important;
     }
-    /* Glassmorphism untuk seluruh tombol Filter, Aksi, Pagination, Tab & CTA */
-    main button.bg-white,
-    main a.bg-white,
-    main button.bg-slate-50,
-    main a.bg-slate-50,
-    main button.bg-slate-100,
-    main a.bg-slate-100,
-    main button[class*="bg-white/"],
-    main a[class*="bg-white/"],
-    .pogi-modal-card button.bg-white,
-    .pogi-modal-card button.bg-slate-100 {
-      background: rgba(255, 255, 255, 0.56) !important;
-      backdrop-filter: blur(12px) saturate(155%);
-      -webkit-backdrop-filter: blur(12px) saturate(155%);
-      border-color: rgba(255, 255, 255, 0.86) !important;
-      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    /* Glassmorphism untuk seluruh tombol Filter, Aksi, Pagination & CTA (kecuali underline tabs .border-b-2) */
+    main button.bg-white:not(.border-b-2),
+    main a.bg-white:not(.border-b-2),
+    main button.bg-slate-50:not(.border-b-2),
+    main a.bg-slate-50:not(.border-b-2),
+    main button.bg-slate-100:not(.border-b-2),
+    main a.bg-slate-100:not(.border-b-2),
+    main button[class*="bg-white/"]:not(.border-b-2),
+    main a[class*="bg-white/"]:not(.border-b-2),
+    .pogi-modal-card button.bg-white:not(.border-b-2),
+    .pogi-modal-card button.bg-slate-100:not(.border-b-2) {
+      background: rgba(255, 255, 255, 0.46) !important;
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border-color: rgba(255, 255, 255, 0.88) !important;
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
     }
-    main button.bg-white:hover,
-    main a.bg-white:hover,
-    main button.bg-slate-50:hover,
-    main a.bg-slate-50:hover,
-    main button.bg-slate-100:hover,
-    main a.bg-slate-100:hover,
-    .pogi-modal-card button.bg-white:hover,
-    .pogi-modal-card button.bg-slate-100:hover {
-      background: rgba(255, 255, 255, 0.82) !important;
-      border-color: rgba(22, 179, 172, 0.45) !important;
+    main button.bg-white:not(.border-b-2):hover,
+    main a.bg-white:not(.border-b-2):hover,
+    main button.bg-slate-50:not(.border-b-2):hover,
+    main a.bg-slate-50:not(.border-b-2):hover,
+    main button.bg-slate-100:not(.border-b-2):hover,
+    main a.bg-slate-100:not(.border-b-2):hover,
+    main button[class*="bg-white/"]:not(.border-b-2):hover,
+    main a[class*="bg-white/"]:not(.border-b-2):hover,
+    .pogi-modal-card button.bg-white:not(.border-b-2):hover,
+    .pogi-modal-card button.bg-slate-100:not(.border-b-2):hover {
+      background: rgba(255, 255, 255, 0.74) !important;
+      border-color: rgba(22, 179, 172, 0.48) !important;
     }
     main button[class*="bg-[#16b3ac]"],
     main a[class*="bg-[#16b3ac]"],
@@ -523,18 +525,18 @@
     main a[class*="bg-[#0f766e]"],
     .pogi-modal-card button[class*="bg-[#16b3ac]"],
     .pogi-modal-card button[class*="bg-[#0f766e]"] {
-      background: linear-gradient(135deg, rgba(22, 179, 172, 0.90) 0%, rgba(15, 118, 110, 0.94) 100%) !important;
-      backdrop-filter: blur(12px) saturate(155%);
-      -webkit-backdrop-filter: blur(12px) saturate(155%);
-      border: 1px solid rgba(255, 255, 255, 0.34) !important;
-      box-shadow: 0 8px 20px -6px rgba(15, 118, 110, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      background: linear-gradient(135deg, rgba(22, 179, 172, 0.88) 0%, rgba(15, 118, 110, 0.92) 100%) !important;
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.36) !important;
+      box-shadow: 0 8px 20px -6px rgba(15, 118, 110, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
     }
-    main button[class*="-50"]:not([class*="bg-[#"]),
-    main a[class*="-50"]:not([class*="bg-[#"]),
-    .pogi-modal-card button[class*="-50"]:not([class*="bg-[#"]) {
-      backdrop-filter: blur(10px) saturate(150%);
-      -webkit-backdrop-filter: blur(10px) saturate(150%);
-      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    main button:not(.border-b-2):is([class*="bg-teal-50"], [class*="bg-emerald-50"], [class*="bg-sky-50"], [class*="bg-amber-50"], [class*="bg-rose-50"], [class*="bg-indigo-50"]):not([class*="-500"]),
+    main a:not(.border-b-2):is([class*="bg-teal-50"], [class*="bg-emerald-50"], [class*="bg-sky-50"], [class*="bg-amber-50"], [class*="bg-rose-50"], [class*="bg-indigo-50"]):not([class*="-500"]),
+    .pogi-modal-card button:not(.border-b-2):is([class*="bg-teal-50"], [class*="bg-emerald-50"], [class*="bg-sky-50"], [class*="bg-amber-50"], [class*="bg-rose-50"], [class*="bg-indigo-50"]):not([class*="-500"]) {
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.88);
     }
     #doctorQuickActionModal,
     #rowActionMenu {
