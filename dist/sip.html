@@ -58,10 +58,9 @@
       height: 30px !important;
       border-radius: 0.625rem !important;
       padding: 0 2px !important;
-      background: rgba(255, 255, 255, 0.58) !important;
-      backdrop-filter: blur(12px) saturate(150%);
-      -webkit-backdrop-filter: blur(12px) saturate(150%);
-      border-color: rgba(255, 255, 255, 0.84) !important;
+      background: var(--neu-input-bg) !important;
+      border: 1px solid var(--neu-input-border) !important;
+      box-shadow: inset 2px 2px 4px rgba(148, 163, 184, 0.30), inset -2px -2px 4px rgba(255, 255, 255, 0.92) !important;
     }
     .select2-container.select2-container--compact .select2-selection--single .select2-selection__rendered {
       font-size: 11px !important;
@@ -87,11 +86,9 @@
     }
     .select2-container .select2-selection--single {
       height: 38px !important;
-      background: rgba(255, 255, 255, 0.56) !important;
-      backdrop-filter: blur(12px) saturate(155%);
-      -webkit-backdrop-filter: blur(12px) saturate(155%);
-      border: 1px solid rgba(255, 255, 255, 0.84) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -4px rgba(15, 23, 42, 0.06) !important;
+      background: var(--neu-input-bg) !important;
+      border: 1px solid var(--neu-input-border) !important;
+      box-shadow: var(--neu-input-shadow) !important;
       border-radius: 0.75rem !important; /* rounded-xl (12px) */
       display: flex !important;
       align-items: center !important;
@@ -130,9 +127,9 @@
     }
     .select2-container--default.select2-container--focus .select2-selection--single,
     .select2-container--default.select2-container--open .select2-selection--single {
-      background: rgba(255, 255, 255, 0.82) !important;
-      border-color: rgba(22, 179, 172, 0.7) !important;
-      box-shadow: 0 0 0 3px rgba(22, 179, 172, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+      background: var(--neu-input-bg-focus) !important;
+      border-color: rgba(22, 179, 172, 0.65) !important;
+      box-shadow: var(--neu-input-shadow-focus) !important;
     }
     .select2-dropdown {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 248, 253, 0.82) 100%) !important;
@@ -151,8 +148,10 @@
       padding: 6px 8px !important;
     }
     .select2-container--default .select2-search--dropdown .select2-search__field {
-      border: 1px solid #cbd5e1 !important;
-      border-radius: 0.5rem !important;
+      background: var(--neu-input-bg) !important;
+      border: 1px solid var(--neu-input-border) !important;
+      box-shadow: var(--neu-input-shadow) !important;
+      border-radius: 0.625rem !important;
       padding: 6px 10px !important;
       font-size: 0.75rem !important;
       outline: none !important;
@@ -161,8 +160,9 @@
       width: 100% !important;
     }
     .select2-container--default .select2-search--dropdown .select2-search__field:focus {
-      border-color: #16b3ac !important;
-      box-shadow: 0 0 0 2px rgba(22, 179, 172, 0.15) !important;
+      background: var(--neu-input-bg-focus) !important;
+      border-color: rgba(22, 179, 172, 0.65) !important;
+      box-shadow: var(--neu-input-shadow-focus) !important;
     }
     .select2-results__option {
       padding: 7px 12px !important;
@@ -335,6 +335,11 @@
       --glass-border-hover: rgba(22, 179, 172, 0.52);
       --glass-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
       --glass-shadow-hover: 0 16px 36px -12px rgba(22, 179, 172, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --neu-input-bg: #eef3f8;
+      --neu-input-bg-focus: #f4f8fc;
+      --neu-input-border: rgba(255, 255, 255, 0.78);
+      --neu-input-shadow: inset 3px 3px 7px rgba(148, 163, 184, 0.34), inset -3px -3px 7px rgba(255, 255, 255, 0.94);
+      --neu-input-shadow-focus: inset 2px 2px 5px rgba(22, 179, 172, 0.16), inset -2px -2px 5px rgba(255, 255, 255, 0.96), 0 0 0 3px rgba(22, 179, 172, 0.15);
     }
     body, main {
       overflow-x: hidden;
@@ -466,28 +471,26 @@
     main table tbody tr:hover {
       background: rgba(255, 255, 255, 0.56) !important;
     }
-    main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
-    main select,
-    main textarea,
-    header input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
-    .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
-    .pogi-modal-card select,
-    .pogi-modal-card textarea {
-      background-color: var(--glass-input) !important;
-      backdrop-filter: blur(12px) saturate(155%);
-      -webkit-backdrop-filter: blur(12px) saturate(155%);
-      border-color: rgba(255, 255, 255, 0.85) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -4px rgba(15, 23, 42, 0.06) !important;
+    /* Neumorphism (soft-pressed inset well) untuk seluruh input, select, dan textarea di semua halaman, modal & drawer */
+    body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    body select,
+    body textarea {
+      background-color: var(--neu-input-bg) !important;
+      border: 1px solid var(--neu-input-border) !important;
+      box-shadow: var(--neu-input-shadow) !important;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
     }
-    main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
-    main select:focus,
-    main textarea:focus,
-    header input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
-    .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
-    .pogi-modal-card select:focus,
-    .pogi-modal-card textarea:focus {
-      background-color: rgba(255, 255, 255, 0.84) !important;
-      border-color: rgba(22, 179, 172, 0.72) !important;
+    body input[type="date"] {
+      min-height: 38px !important;
+      line-height: 1.4 !important;
+    }
+    body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
+    body select:focus,
+    body textarea:focus {
+      background-color: var(--neu-input-bg-focus) !important;
+      border-color: rgba(22, 179, 172, 0.65) !important;
+      box-shadow: var(--neu-input-shadow-focus) !important;
+      outline: none !important;
     }
     /* Glassmorphism untuk seluruh tombol Filter, Aksi, Pagination & CTA (kecuali underline tabs .border-b-2) */
     main button.bg-white:not(.border-b-2),
@@ -1618,7 +1621,7 @@ const STAGE_META = {"PENGAJUAN":{"step":1,"label":"1. Pengajuan SIP","short":"Pe
 const CAN_MANAGE_SIP = true;
 const CAN_CREATE_SIP = true;
   window.__POGI_SIP_CONFIG__ = {
-    csrfToken: "vmWjvmJmJlEB7WjBD6Mv2UODW1ZPVj7re52NWnsV",
+    csrfToken: "IGwgig1ApwiNIc5gPd1KVpHhHsOePA7UZ0Acrk83",
     storeUrl: "\/sip\/applications",
     metrics: {"total_doctors":1,"sip_aktif":1,"sip_akan_habis":0,"sip_expired":0,"total_applications":0,"in_progress":0,"sip_terbit":0}  };
 </script>
