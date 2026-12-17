@@ -294,7 +294,7 @@
             </button>
             <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-1.5 sm:px-3 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer font-semibold whitespace-nowrap shrink-0">
               <span class="hidden sm:inline-flex items-center shrink-0"><span class="material-symbols-outlined text-sm">fact_check</span></span>
-              <span>Verifikasi</span>
+              <span><span class="sm:hidden">Verif</span><span class="hidden sm:inline">Verifikasi</span></span>
               <span id="pipe-count-pending" class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-sky-100 text-sky-800 font-black leading-none">{{ $metrics['pending_review'] ?? 0 }}</span>
             </button>
           </div>
