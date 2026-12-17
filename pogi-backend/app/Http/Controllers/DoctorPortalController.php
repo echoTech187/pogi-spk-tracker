@@ -1019,10 +1019,10 @@ class DoctorPortalController extends Controller
             \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
                 (string) $doctor->id,
                 'CONSENT',
-                'Persetujuan Kemenkes Ditandatangani',
-                "Dokter {$doctor->full_name} telah menandatangani surat persetujuan akses Kemenkes ({$letterNumber}) dan menunggu verifikasi.",
+                'Persetujuan Kemenkes Dicabut',
+                "Dokter {$doctor->full_name} mencabut persetujuan akses Kemenkes ({$activeConsent->letter_number}).",
                 '/doctor-detail?id=' . urlencode((string) $doctor->id),
-                "consent:{$consentId}"
+                "consent:{$activeConsent->id}"
             );
         } catch (\Throwable $e) {
             // Non-blocking notification insert

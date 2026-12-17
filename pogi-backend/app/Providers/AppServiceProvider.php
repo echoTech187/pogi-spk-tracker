@@ -126,8 +126,8 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with([
                 'notifPendingCount' => $count,
-                'notifUnreadCount' => (int) ($notifData['unreadCount'] ?? 0),
-                'headerNotifications' => $notifData['items'] ?? [],
+                'notifUnreadCount' => (int) $notifData['unreadCount'],
+                'headerNotifications' => $notifData['items'],
                 'notifTime' => $notifTime,
             ]);
         });
