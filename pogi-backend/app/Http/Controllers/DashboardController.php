@@ -331,6 +331,7 @@ class DashboardController extends Controller
                 'id' => $matchedProvince->id,
                 'name' => $matchedProvince->name,
                 'region_island' => $matchedProvince->region_island ?? '-',
+                'branch_id' => $branchRow?->id,
                 'branch_name' => $branchRow?->branch_name ?? ('POGI Cabang ' . $matchedProvince->name),
                 'total_hospitals' => $institutions->count(),
                 'total_doctors' => $totalProvDocs,
