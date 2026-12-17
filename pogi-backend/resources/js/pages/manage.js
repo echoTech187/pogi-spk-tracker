@@ -2444,12 +2444,12 @@
 
     function uiSection(icon, title, bodyHtml) {
       return `
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-4 shadow-2xs hover:border-slate-300 transition">
-          <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
-            <div class="w-7 h-7 rounded-xl bg-emerald-50 border border-emerald-100/80 text-[#16b3ac] flex items-center justify-center shrink-0 shadow-2xs">
+        <div class="space-y-3.5">
+          <div class="flex items-center gap-2 pb-1.5 border-b border-slate-200/60">
+            <span class="w-6 h-6 text-[#16b3ac] flex items-center justify-center shrink-0">
               <span class="material-symbols-outlined text-[16px]">${icon}</span>
-            </div>
-            <span class="text-xs font-black uppercase tracking-wider text-slate-800">${title}</span>
+            </span>
+            <h4 class="font-extrabold text-slate-800 text-xs tracking-tight">${title}</h4>
           </div>
           <div class="space-y-3.5">
             ${bodyHtml}
