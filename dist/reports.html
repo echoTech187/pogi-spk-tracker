@@ -1224,19 +1224,19 @@
   <div id="monthPickerModal" role="dialog" aria-modal="true" aria-labelledby="monthPickerModalTitle" onclick="if(event.target === this) { toggleMonthPickerModal(false) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+      <div  class="pogi-drawer-header px-4 pb-3 pt-1 sm:p-5 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div id="monthPickerModalIconWrap" class="pogi-icon-plain w-8 h-8 bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-              <span id="monthPickerModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">calendar_month</span>
+              <span id="monthPickerModalIcon" class="material-symbols-outlined text-lg" aria-hidden="true">calendar_month</span>
             </div>
                     <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
               <h3 id="monthPickerModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Pilih Bulan Laporan</h3>
                           </div>
-            <p id="monthPickerModalSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Rekapitulasi berkas SKP bulanan</p>
+            <p id="monthPickerModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug break-words" >Rekapitulasi berkas SKP bulanan</p>
           </div>
         </div>
-        <button type="button" aria-label="Tutup" title="Tutup" onclick="toggleMonthPickerModal(false)" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+        <button type="button" aria-label="Tutup" title="Tutup" onclick="toggleMonthPickerModal(false)" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
           <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
       </div>
@@ -1295,19 +1295,19 @@
   <div id="archiveModal" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle" onclick="if(event.target === this) { openArchiveModal(false) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-5xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+      <div  class="pogi-drawer-header px-4 pb-3 pt-1 sm:p-5 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div id="archiveModalIconWrap" class="pogi-icon-plain w-8 h-8 bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-              <span id="archiveModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">folder_zip</span>
+              <span id="archiveModalIcon" class="material-symbols-outlined text-lg" aria-hidden="true">folder_zip</span>
             </div>
                     <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
               <h3 id="archiveModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Arsip File Laporan Bulanan (PDF Siap Unduh)</h3>
                           </div>
-            <p id="archiveModalSubtitle" class="text-xs text-slate-600 leading-snug break-words" >File tersimpan per bulan untuk kebutuhan flashback &amp; lampiran penagihan invoice</p>
+            <p id="archiveModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug break-words" >File tersimpan per bulan untuk kebutuhan flashback &amp; lampiran penagihan invoice</p>
           </div>
         </div>
-        <button type="button" aria-label="Tutup" title="Tutup" onclick="openArchiveModal(false)" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+        <button type="button" aria-label="Tutup" title="Tutup" onclick="openArchiveModal(false)" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
           <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
       </div>
@@ -1409,19 +1409,19 @@
   <div id="reportsMobileActionsDrawer" role="dialog" aria-modal="true" aria-labelledby="reportsMobileActionsDrawerTitle" onclick="if(event.target === this) { document.getElementById(&#039;reportsMobileActionsDrawer&#039;)?.classList.add(&#039;hidden&#039;) }" class="pogi-modal-overlay fixed inset-0 z-[9999] bg-slate-900/45 backdrop-blur-md hidden flex items-center justify-center p-0 sm:p-4">
     <div class="pogi-modal-card bg-[#ebf1f6]/95 backdrop-blur-xl rounded-none sm:rounded-[28px] max-w-md w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col shadow-2xl border border-white/90 overflow-hidden relative z-10 ">
       <!-- Modal Header (Sticky) -->
-      <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
+      <div  class="pogi-drawer-header px-4 pb-3 pt-1 sm:p-5 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <div id="reportsMobileActionsDrawerIconWrap" class="pogi-icon-plain w-8 h-8 bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
-              <span id="reportsMobileActionsDrawerIcon" class="material-symbols-outlined text-xl" aria-hidden="true">more_vert</span>
+              <span id="reportsMobileActionsDrawerIcon" class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
             </div>
                     <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
               <h3 id="reportsMobileActionsDrawerTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Opsi Laporan SKP</h3>
                           </div>
-            <p id="reportsMobileActionsDrawerSubtitle" class="text-xs text-slate-600 leading-snug break-words" >Arsip bulanan &amp; cetak laporan resmi</p>
+            <p id="reportsMobileActionsDrawerSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug break-words" >Arsip bulanan &amp; cetak laporan resmi</p>
           </div>
         </div>
-        <button type="button" aria-label="Tutup Opsi" title="Tutup" onclick="document.getElementById(&#039;reportsMobileActionsDrawer&#039;)?.classList.add(&#039;hidden&#039;)" class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
+        <button type="button" aria-label="Tutup Opsi" title="Tutup" onclick="document.getElementById(&#039;reportsMobileActionsDrawer&#039;)?.classList.add(&#039;hidden&#039;)" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
           <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
       </div>
