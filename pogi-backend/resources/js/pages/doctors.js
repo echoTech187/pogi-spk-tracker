@@ -2967,24 +2967,45 @@
         if (mobileContainer) {
           mobileContainer.innerHTML = pageDoctors.map(d => {
             const stats = calculateDoctorStats(d);
+            const pct = Math.min(100, Math.max(0, Math.round(stats.pct || 0)));
+            const barColor = stats.isComplete ? 'bg-emerald-500' : (pct >= 50 ? 'bg-[#16b3ac]' : 'bg-amber-500');
+            const initials = escapeHtml(d.initials || d.avatar || 'DR');
+            const subLoc = [d.branch || d.province, d.hospital || d.institution].filter(v => v && v !== '-').join(' • ');
+            const hasPending = Number(d.pendingCredits || 0) > 0;
+            const sipWarn = (d.sipStatus === 'EXPIRED' || d.sipStatus === 'AKAN_HABIS');
             return `
-              <div role="button" tabindex="0" onclick="openDoctorDetail('${d.id}')" class="p-3.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs space-y-2 cursor-pointer">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="font-bold text-slate-900 text-xs">${escapeHtml(d.name)}</div>
-                    <div class="text-[10px] text-slate-400 font-mono">STR: ${escapeHtml(d.strNumber || '-')}</div>
+              <div role="button" tabindex="0" onclick="openDoctorDetail('${d.id}')" class="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-2.5 cursor-pointer active:scale-[0.995] transition">
+                <div class="flex items-start justify-between gap-2.5">
+                  <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                    <div class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200/70 text-[#0f766e] text-xs font-extrabold flex items-center justify-center shrink-0">${initials}</div>
+                    <div class="min-w-0 flex-1">
+                      <div class="font-extrabold text-slate-900 text-[13px] leading-snug truncate">${escapeHtml(d.name)}</div>
+                      ${subLoc ? `<div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(subLoc)}</div>` : ''}
+                      <div class="text-[10px] text-slate-400 font-mono mt-0.5">STR: ${escapeHtml(d.strNumber || '-')}</div>
+                    </div>
                   </div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stats.isComplete ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${stats.isComplete ? 'Complete' : 'Incomplete'}</span>
+                  <div class="flex flex-col items-end gap-1 shrink-0">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stats.isComplete ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${stats.isComplete ? 'Tuntas' : 'Belum Tuntas'}</span>
+                    ${hasPending ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">Perlu Verif</span>` : (sipWarn ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-sky-50 text-sky-800 border border-sky-200/80">${d.sipStatus === 'EXPIRED' ? 'SIP Expired' : 'SIP <=6 Bln'}</span>` : '')}
+                  </div>
                 </div>
-                <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
-                  <span class="font-bold text-slate-800">${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP</span>
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="event.stopPropagation(); openDoctorQuickActionModal('${d.id}', this)" aria-label="Aksi cepat ${escapeHtml(d.name)}" class="px-2.5 py-1 rounded-lg bg-teal-50 text-[#0f766e] border border-teal-200/80 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
-                      <span class="material-symbols-outlined text-xs">bolt</span>
-                      <span>Aksi</span>
-                    </button>
-                    <span class="text-emerald-700 font-bold">Detail &rarr;</span>
+
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold text-slate-700 tabular-nums">${formatNumberID(stats.achieved)} / ${formatNumberID(stats.target)} SKP</span>
+                    <span class="font-extrabold tabular-nums ${stats.isComplete ? 'text-emerald-700' : 'text-slate-600'}">${pct}%</span>
                   </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full ${barColor}" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                  <button type="button" onclick="event.stopPropagation(); openDoctorQuickActionModal('${d.id}', this)" aria-label="Aksi cepat ${escapeHtml(d.name)}" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#0f766e] border border-teal-200/80 text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer">
+                    <span class="material-symbols-outlined text-sm">bolt</span>
+                    <span>Aksi</span>
+                  </button>
+                  <span class="text-xs text-[#0f766e] font-extrabold inline-flex items-center gap-1 px-2 py-1">Detail &rarr;</span>
                 </div>
               </div>
             `;

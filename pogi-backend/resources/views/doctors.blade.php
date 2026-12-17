@@ -849,14 +849,15 @@
   </x-modal>
 
   <!-- Mobile Backdrop for Quick Action Bottom Drawer -->
-  <div id="doctorQuickActionBackdrop" onclick="closeDoctorQuickActionModal()" class="hidden sm:hidden fixed inset-0 z-[10005] bg-slate-900/45 backdrop-blur-xs"></div>
+  <div id="doctorQuickActionBackdrop" onclick="closeDoctorQuickActionModal()" style="z-index: 10005;" class="hidden sm:hidden fixed inset-0 bg-slate-900/45 backdrop-blur-xs"></div>
 
   <!-- Quick Action Menu: Bottom Drawer on Mobile, Anchored Popover on Desktop -->
   <div
     id="doctorQuickActionModal"
     role="menu"
     aria-label="Menu aksi cepat anggota"
-    class="hidden fixed inset-x-0 bottom-0 sm:inset-auto z-[10010] w-full sm:w-[324px] max-w-full sm:max-w-[calc(100vw-24px)] max-h-[85vh] sm:max-h-[min(480px,calc(100vh-24px))] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white/98 backdrop-blur-md border-t sm:border border-slate-200/90 shadow-2xl shadow-slate-900/20 ring-1 ring-slate-900/5 overflow-hidden">
+    style="z-index: 10010;"
+    class="hidden fixed inset-x-0 bottom-0 sm:inset-auto z-[10050] w-full sm:w-[324px] max-w-full sm:max-w-[calc(100vw-24px)] max-h-[85vh] sm:max-h-[min(480px,calc(100vh-24px))] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white/98 backdrop-blur-md border-t sm:border border-slate-200/90 shadow-2xl shadow-slate-900/20 ring-1 ring-slate-900/5 overflow-hidden">
 
     <!-- Mobile Drag Handle -->
     <div class="sm:hidden flex justify-center pt-2.5 pb-1 bg-slate-50/90 shrink-0">
