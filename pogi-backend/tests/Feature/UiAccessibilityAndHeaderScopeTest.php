@@ -37,7 +37,12 @@ class UiAccessibilityAndHeaderScopeTest extends TestCase
     {
         $branches = DB::table('pogi_branches')->limit(2)->get();
         $this->assertGreaterThanOrEqual(2, $branches->count(), 'Seeded test DB must have at least 2 POGI branches.');
-        $branchA = $branches[0];
+        $branchA = DB::table('pogi_branches as b')
+            ->join('doctors as d', 'd.branch_id', '=', 'b.id')
+            ->whereNull('d.deleted_at')
+            ->where('d.status', 'INCOMPLETE')
+            ->select('b.*')
+            ->first() ?? $branches[0];
 
         $branchAIncomplete = DB::table('doctors')
             ->whereNull('deleted_at')
