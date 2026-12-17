@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
   
   <!-- Tailwind CSS CDN dengan fallback bundel lokal -->
-  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797488624">
+  <link rel="stylesheet" href="/css/tailwind.bundle.css?v=1797489460">
   
   <!-- Leaflet.js CDN for Interactive Vector Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -395,6 +395,46 @@
       -webkit-backdrop-filter: blur(18px) saturate(160%);
       border-color: var(--glass-border) !important;
       box-shadow: var(--glass-shadow) !important;
+    }
+    /* Semantic Tinted Glassmorphism KPI Cards (Warna-warni sesuai judul & makna KPI) */
+    main .glass-kpi-sky,
+    main .glass-kpi-teal,
+    main .glass-kpi-emerald,
+    main .glass-kpi-amber,
+    main .glass-kpi-rose,
+    main .glass-kpi-indigo {
+      backdrop-filter: blur(18px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+    }
+    main .glass-kpi-sky {
+      background: linear-gradient(135deg, rgba(224, 242, 254, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(125, 211, 252, 0.65) !important;
+      box-shadow: 0 10px 28px -10px rgba(2, 132, 199, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main .glass-kpi-teal {
+      background: linear-gradient(135deg, rgba(204, 251, 241, 0.80) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(94, 234, 212, 0.65) !important;
+      box-shadow: 0 10px 28px -10px rgba(13, 148, 136, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main .glass-kpi-emerald {
+      background: linear-gradient(135deg, rgba(209, 250, 229, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(110, 231, 183, 0.65) !important;
+      box-shadow: 0 10px 28px -10px rgba(5, 150, 105, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main .glass-kpi-amber {
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.84) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(252, 211, 77, 0.68) !important;
+      box-shadow: 0 10px 28px -10px rgba(217, 119, 6, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main .glass-kpi-rose {
+      background: linear-gradient(135deg, rgba(255, 228, 230, 0.84) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(253, 164, 175, 0.68) !important;
+      box-shadow: 0 10px 28px -10px rgba(225, 29, 72, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main .glass-kpi-indigo {
+      background: linear-gradient(135deg, rgba(224, 231, 255, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(165, 180, 252, 0.65) !important;
+      box-shadow: 0 10px 28px -10px rgba(79, 70, 229, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
     }
     main .bg-slate-50.rounded-xl,
     main .bg-slate-50.rounded-2xl,
@@ -860,10 +900,10 @@
     <!-- 4 Modern Metric Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
       <!-- Pengguna Aktif -->
-      <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+      <div class="glass-kpi-emerald p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs transition flex flex-col justify-between group">
         <div class="flex items-center justify-between gap-2 sm:gap-3">
-          <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider leading-tight">Pengguna Aktif</span>
-          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+          <span class="text-[10px] sm:text-[11px] font-bold text-emerald-900 uppercase tracking-wider leading-tight">Pengguna Aktif</span>
+          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
             <span class="material-symbols-outlined text-base sm:text-[18px]">group</span>
           </div>
         </div>
@@ -879,10 +919,10 @@
       </div>
 
       <!-- Total Catatan Audit -->
-      <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+      <div class="glass-kpi-teal p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs transition flex flex-col justify-between group">
         <div class="flex items-center justify-between gap-2 sm:gap-3">
-          <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider leading-tight">Total Audit</span>
-          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-teal-50 text-[#16b3ac] border border-teal-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+          <span class="text-[10px] sm:text-[11px] font-bold text-teal-900 uppercase tracking-wider leading-tight">Total Audit</span>
+          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-[#0f766e] border border-teal-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
             <span class="material-symbols-outlined text-base sm:text-[18px]">receipt_long</span>
           </div>
         </div>
@@ -898,10 +938,10 @@
       </div>
 
       <!-- Aktivitas Hari Ini -->
-      <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+      <div class="glass-kpi-sky p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs transition flex flex-col justify-between group">
         <div class="flex items-center justify-between gap-2 sm:gap-3">
-          <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Hari Ini</span>
-          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+          <span class="text-[10px] sm:text-[11px] font-bold text-sky-900 uppercase tracking-wider leading-tight">Hari Ini</span>
+          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-sky-700 border border-sky-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
             <span class="material-symbols-outlined text-base sm:text-[18px]">bolt</span>
           </div>
         </div>
@@ -917,10 +957,10 @@
       </div>
 
       <!-- Aksi Kredensial & PIC -->
-      <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+      <div class="glass-kpi-indigo p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs transition flex flex-col justify-between group">
         <div class="flex items-center justify-between gap-2 sm:gap-3">
-          <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Aksi PIC</span>
-          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+          <span class="text-[10px] sm:text-[11px] font-bold text-indigo-900 uppercase tracking-wider leading-tight">Aksi PIC</span>
+          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-indigo-700 border border-indigo-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
             <span class="material-symbols-outlined text-base sm:text-[18px]">shield_person</span>
           </div>
         </div>

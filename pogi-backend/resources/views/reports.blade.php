@@ -63,10 +63,10 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
 
         <!-- Card 1: Target -->
-        <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+        <div class="glass-kpi-indigo p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs transition flex flex-col justify-between group">
           <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Target Bulan Ini</span>
-            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+            <span class="text-[10px] sm:text-[11px] font-bold text-indigo-900 uppercase tracking-wider leading-tight">Target Bulan Ini</span>
+            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-indigo-700 border border-indigo-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
               <span class="material-symbols-outlined text-base sm:text-[18px]">flag</span>
             </div>
           </div>
@@ -81,10 +81,10 @@
         </div>
 
         <!-- Card 2: Realisasi -->
-        <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+        <div class="glass-kpi-emerald p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs transition flex flex-col justify-between group">
           <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Realisasi</span>
-            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+            <span class="text-[10px] sm:text-[11px] font-bold text-emerald-900 uppercase tracking-wider leading-tight">Realisasi</span>
+            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
               <span class="material-symbols-outlined text-base sm:text-[18px]">trending_up</span>
             </div>
           </div>
@@ -100,10 +100,10 @@
         </div>
 
         <!-- Card 3: Dokter Capai Target -->
-        <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+        <div class="glass-kpi-sky p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs transition flex flex-col justify-between group">
           <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Capai Target</span>
-            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-sky-50 text-sky-700 border border-sky-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+            <span class="text-[10px] sm:text-[11px] font-bold text-sky-900 uppercase tracking-wider leading-tight">Capai Target</span>
+            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-sky-700 border border-sky-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
               <span class="material-symbols-outlined text-base sm:text-[18px]">task_alt</span>
             </div>
           </div>
@@ -119,10 +119,10 @@
         </div>
 
         <!-- Card 4: Menunggu Validasi -->
-        <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition flex flex-col justify-between group">
+        <div class="glass-kpi-amber p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs transition flex flex-col justify-between group">
           <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Menunggu Validasi</span>
-            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+            <span class="text-[10px] sm:text-[11px] font-bold text-amber-900 uppercase tracking-wider leading-tight">Menunggu Validasi</span>
+            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-amber-700 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
               <span class="material-symbols-outlined text-base sm:text-[18px]">hourglass_top</span>
             </div>
           </div>

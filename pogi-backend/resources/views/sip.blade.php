@@ -51,10 +51,10 @@
 
   <!-- 4 Summary KPI Cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-    <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+    <div class="glass-kpi-sky p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Total Dokter</span>
-        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+        <span class="text-[10px] sm:text-[11px] font-bold text-sky-900 uppercase tracking-wider leading-tight">Total Dokter</span>
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-sky-700 border border-sky-200/80 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-base sm:text-[18px]">badge</span>
         </div>
       </div>
@@ -68,10 +68,10 @@
       </div>
     </div>
 
-    <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+    <div class="glass-kpi-emerald p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">SIP Aktif (&gt;6 Bln)</span>
-        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0">
+        <span class="text-[10px] sm:text-[11px] font-bold text-emerald-900 uppercase tracking-wider leading-tight">SIP Aktif (&gt;6 Bln)</span>
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-[#0f766e] border border-emerald-200/80 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-base sm:text-[18px]">verified_user</span>
         </div>
       </div>
@@ -86,10 +86,10 @@
       </div>
     </div>
 
-    <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+    <div class="glass-kpi-amber p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Akan Habis (&le;6 Bln)</span>
-        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0">
+        <span class="text-[10px] sm:text-[11px] font-bold text-amber-900 uppercase tracking-wider leading-tight">Akan Habis (&le;6 Bln)</span>
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-amber-700 border border-amber-200/80 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-base sm:text-[18px]">schedule</span>
         </div>
       </div>
@@ -103,10 +103,10 @@
       </div>
     </div>
 
-    <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+    <div class="glass-kpi-rose p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Expired / Proses</span>
-        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 flex items-center justify-center shrink-0">
+        <span class="text-[10px] sm:text-[11px] font-bold text-rose-900 uppercase tracking-wider leading-tight">Expired / Proses</span>
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-rose-700 border border-rose-200/80 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-base sm:text-[18px]">pending_actions</span>
         </div>
       </div>

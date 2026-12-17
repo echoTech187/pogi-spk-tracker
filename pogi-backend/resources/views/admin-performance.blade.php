@@ -33,9 +33,9 @@
     <!-- 4 Executive Summary KPI Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
       <!-- Card 1: SLA Speed -->
-      <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
-        <div class="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2 gap-1.5">
-          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Rata-Rata SLA</span>
+      <div class="glass-kpi-sky bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
+        <div class="flex items-center justify-between text-sky-800 mb-1.5 sm:mb-2 gap-1.5">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-900 truncate">Rata-Rata SLA</span>
           <span class="material-symbols-outlined text-sky-600 text-lg sm:text-xl shrink-0">timer</span>
         </div>
         @php $avgSlaVal = (float) ($summary['avgTeamSla'] ?? 11.5); @endphp
@@ -65,9 +65,9 @@
           ? 'bg-emerald-50 text-[#16b3ac] border-emerald-200'
           : ($avgApprovalVal >= 75 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
       @endphp
-      <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
-        <div class="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2 gap-1.5">
-          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Akurasi Lolos</span>
+      <div class="glass-kpi-emerald bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
+        <div class="flex items-center justify-between text-emerald-800 mb-1.5 sm:mb-2 gap-1.5">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-900 truncate">Akurasi Lolos</span>
           <span class="material-symbols-outlined text-emerald-600 text-lg sm:text-xl shrink-0">verified</span>
         </div>
         <div class="flex items-baseline gap-1.5 flex-wrap">
@@ -83,9 +83,9 @@
       </div>
 
       <!-- Card 3: Total Throughput Docs -->
-      <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
-        <div class="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2 gap-1.5">
-          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Berkas Verif</span>
+      <div class="glass-kpi-indigo bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
+        <div class="flex items-center justify-between text-indigo-800 mb-1.5 sm:mb-2 gap-1.5">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-indigo-900 truncate">Berkas Verif</span>
           <span class="material-symbols-outlined text-indigo-600 text-lg sm:text-xl shrink-0">task_alt</span>
         </div>
         <div class="flex items-baseline gap-1.5 flex-wrap">
@@ -101,9 +101,9 @@
       </div>
 
       <!-- Card 4: Member Compliance -->
-      <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
-        <div class="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2 gap-1.5">
-          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Tuntas SKP</span>
+      <div class="glass-kpi-amber bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
+        <div class="flex items-center justify-between text-amber-800 mb-1.5 sm:mb-2 gap-1.5">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-900 truncate">Tuntas SKP</span>
           <span class="material-symbols-outlined text-amber-600 text-lg sm:text-xl shrink-0">medical_services</span>
         </div>
         <div class="flex items-baseline gap-1.5 flex-wrap">

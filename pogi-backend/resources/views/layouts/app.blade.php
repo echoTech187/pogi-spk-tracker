@@ -396,6 +396,46 @@
       border-color: var(--glass-border) !important;
       box-shadow: var(--glass-shadow) !important;
     }
+    /* Semantic Tinted Glassmorphism KPI Cards (Warna-warni sesuai judul & makna KPI) */
+    main .glass-kpi-sky,
+    main .glass-kpi-teal,
+    main .glass-kpi-emerald,
+    main .glass-kpi-amber,
+    main .glass-kpi-rose,
+    main .glass-kpi-indigo {
+      backdrop-filter: blur(18px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+    }
+    main .glass-kpi-sky {
+      background: linear-gradient(135deg, rgba(224, 242, 254, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(125, 211, 252, 0.65) !important;
+      box-shadow: 0 10px 28px -10px rgba(2, 132, 199, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main .glass-kpi-teal {
+      background: linear-gradient(135deg, rgba(204, 251, 241, 0.80) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(94, 234, 212, 0.65) !important;
+      box-shadow: 0 10px 28px -10px rgba(13, 148, 136, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main .glass-kpi-emerald {
+      background: linear-gradient(135deg, rgba(209, 250, 229, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(110, 231, 183, 0.65) !important;
+      box-shadow: 0 10px 28px -10px rgba(5, 150, 105, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main .glass-kpi-amber {
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.84) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(252, 211, 77, 0.68) !important;
+      box-shadow: 0 10px 28px -10px rgba(217, 119, 6, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main .glass-kpi-rose {
+      background: linear-gradient(135deg, rgba(255, 228, 230, 0.84) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(253, 164, 175, 0.68) !important;
+      box-shadow: 0 10px 28px -10px rgba(225, 29, 72, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main .glass-kpi-indigo {
+      background: linear-gradient(135deg, rgba(224, 231, 255, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-color: rgba(165, 180, 252, 0.65) !important;
+      box-shadow: 0 10px 28px -10px rgba(79, 70, 229, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
     main .bg-slate-50.rounded-xl,
     main .bg-slate-50.rounded-2xl,
     main .bg-slate-50\/80,

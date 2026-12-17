@@ -125,13 +125,13 @@
           <!-- Total Doctors -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('total')" onkeydown="if(event.key==='Enter')openKpiDrilldown('total')"
             title="Klik untuk melihat rincian status akun, sebaran tahun siklus, dan cabang POGI"
-            class="neu-card-interactive p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive glass-kpi-sky p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Doctors</span>
-                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Total dokter aktif dalam wilayah pemantauan">info</span>
+                <span class="text-[10px] sm:text-[11px] font-bold text-sky-800 uppercase tracking-wider truncate">Total Doctors</span>
+                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-sky-600 group-hover:text-sky-800 transition" title="Total dokter aktif dalam wilayah pemantauan">info</span>
               </div>
-              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl text-slate-700 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:text-[#16b3ac] transition-[transform,box-shadow,border-color,background-color,color]">
+              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-sky-700 border border-sky-200/80 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-base sm:text-[18px]">group</span>
               </div>
             </div>
@@ -153,13 +153,13 @@
           <!-- Average Progress (5 Tahun / 160 SKP) -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('progress')" onkeydown="if(event.key==='Enter')openKpiDrilldown('progress')"
             title="Rumus: Rata-rata (achieved_total_credits / target_total_credits x 100%) seluruh periode aktif"
-            class="neu-card-interactive p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive glass-kpi-teal p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide leading-tight whitespace-nowrap"><span class="sm:hidden">Avg Progress</span><span class="hidden sm:inline">Average Progress (5 Thn)</span></span>
-                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-slate-400 group-hover:text-[#16b3ac] transition" title="Rata-rata capaian SKP dokter terhadap target 160 SKP">info</span>
+                <span class="text-[10px] font-bold text-teal-900 uppercase tracking-wide leading-tight whitespace-nowrap"><span class="sm:hidden">Avg Progress</span><span class="hidden sm:inline">Average Progress (5 Thn)</span></span>
+                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-teal-700 group-hover:text-teal-900 transition" title="Rata-rata capaian SKP dokter terhadap target 160 SKP">info</span>
               </div>
-              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl text-[#16b3ac] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-[#0f766e] border border-teal-200/80 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-base sm:text-[18px]">trending_up</span>
               </div>
             </div>
@@ -178,13 +178,13 @@
           <!-- Complete -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('complete')" onkeydown="if(event.key==='Enter')openKpiDrilldown('complete')"
             title="Klik untuk melihat daftar dokter yang telah memenuhi 160 SKP dan 3 ranah wajib KMK 1111/2026"
-            class="neu-card-interactive p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive glass-kpi-emerald p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Complete</span>
-                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-slate-400 group-hover:text-emerald-600 transition" title="Memenuhi >=160 SKP, minimal 3 ranah, 0 pending & 0 missing">info</span>
+                <span class="text-[10px] sm:text-[11px] font-bold text-emerald-900 uppercase tracking-wider truncate">Complete</span>
+                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-emerald-700 group-hover:text-emerald-900 transition" title="Memenuhi >=160 SKP, minimal 3 ranah, 0 pending & 0 missing">info</span>
               </div>
-              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-base sm:text-[18px]">check_circle</span>
               </div>
             </div>
@@ -206,13 +206,13 @@
           <!-- Incomplete (Needs Follow-Up) -->
           <div role="button" tabindex="0" onclick="openKpiDrilldown('incomplete')" onkeydown="if(event.key==='Enter')openKpiDrilldown('incomplete')"
             title="Klik untuk melihat triase kekurangan ranah, berkas siap verifikasi, dan prioritas follow-up"
-            class="neu-card-interactive p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
+            class="neu-card-interactive glass-kpi-amber p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer text-left">
             <div class="flex items-center justify-between gap-2 sm:gap-3 mb-1.5 sm:mb-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Incomplete</span>
-                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-slate-400 group-hover:text-amber-600 transition" title="Belum memenuhi minimal 3 ranah / 160 SKP / masih ada pending">info</span>
+                <span class="text-[10px] sm:text-[11px] font-bold text-amber-900 uppercase tracking-wider truncate">Incomplete</span>
+                <span class="hidden sm:inline material-symbols-outlined text-[13px] text-amber-700 group-hover:text-amber-900 transition" title="Belum memenuhi minimal 3 ranah / 160 SKP / masih ada pending">info</span>
               </div>
-              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/75 text-amber-700 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                 <span class="material-symbols-outlined text-base sm:text-[18px]">warning</span>
               </div>
             </div>

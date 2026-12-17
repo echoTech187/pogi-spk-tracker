@@ -30,20 +30,20 @@
 
   <!-- 4 Kartu Ringkasan Status Berkas -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-    <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-      <span class="text-[11px] font-bold text-slate-500 block">Total Berkas Diunggah</span>
+    <div class="glass-kpi-sky p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+      <span class="text-[11px] font-bold text-sky-900 block">Total Berkas Diunggah</span>
       <span class="text-2xl font-black text-slate-900 mt-1 block">{{ $metrics['total_docs'] }}</span>
     </div>
-    <div class="p-4 rounded-2xl bg-white border border-emerald-200/90 shadow-2xs">
-      <span class="text-[11px] font-bold text-emerald-700 block">Sudah Disahkan</span>
+    <div class="glass-kpi-emerald p-4 rounded-2xl bg-white border border-emerald-200/90 shadow-2xs">
+      <span class="text-[11px] font-bold text-emerald-800 block">Sudah Disahkan</span>
       <span class="text-2xl font-black text-emerald-700 mt-1 block">{{ $metrics['verified_docs'] }}</span>
     </div>
-    <div class="p-4 rounded-2xl bg-white border border-amber-200/90 shadow-2xs">
-      <span class="text-[11px] font-bold text-amber-700 block">Menunggu Verifikasi</span>
+    <div class="glass-kpi-amber p-4 rounded-2xl bg-white border border-amber-200/90 shadow-2xs">
+      <span class="text-[11px] font-bold text-amber-800 block">Menunggu Verifikasi</span>
       <span class="text-2xl font-black text-amber-700 mt-1 block">{{ $metrics['pending_docs'] }}</span>
     </div>
-    <div class="p-4 rounded-2xl bg-white border border-rose-200/90 shadow-2xs">
-      <span class="text-[11px] font-bold text-rose-700 block">Perlu Perbaikan / Ditolak</span>
+    <div class="glass-kpi-rose p-4 rounded-2xl bg-white border border-rose-200/90 shadow-2xs">
+      <span class="text-[11px] font-bold text-rose-800 block">Perlu Perbaikan / Ditolak</span>
       <span class="text-2xl font-black text-rose-700 mt-1 block">{{ $metrics['rejected_docs'] }}</span>
     </div>
   </div>
