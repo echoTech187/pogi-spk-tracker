@@ -1232,7 +1232,7 @@
             <span class="text-[10px] font-bold text-amber-700 block">Berkas Menunggu</span>
             <span class="text-base font-black">${h.pending_docs_count} Berkas</span>
           </div>
-          <a href="${prov.branch_id ? '/doctors?branch_id=' + encodeURIComponent(prov.branch_id) : (prov.id ? '/doctors?province_id=' + encodeURIComponent(prov.id) : '/doctors')}" class="p-3 rounded-2xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 text-slate-700 hover:text-[#16b3ac] transition flex flex-col justify-center col-span-2 sm:col-span-1">
+          <a href="${ACTIVE_PROVINCE_MODAL_STATE.province?.branch_id ? '/doctors?branch_id=' + encodeURIComponent(ACTIVE_PROVINCE_MODAL_STATE.province.branch_id) : (ACTIVE_PROVINCE_MODAL_STATE.province?.id ? '/doctors?province_id=' + encodeURIComponent(ACTIVE_PROVINCE_MODAL_STATE.province.id) : '/doctors')}" class="p-3 rounded-2xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 text-slate-700 hover:text-[#16b3ac] transition flex flex-col justify-center col-span-2 sm:col-span-1">
             <span class="text-[10px] font-bold block">Buka Workstation</span>
             <span class="text-xs font-extrabold inline-flex items-center gap-1 mt-0.5">Anggota POGI &rarr;</span>
           </a>
