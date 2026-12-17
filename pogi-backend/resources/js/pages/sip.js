@@ -21,11 +21,11 @@ function switchSipTab(tab) {
   const btnA = document.getElementById('tabBtnApps');
   const btnP = document.getElementById('tabBtnPriority');
   btnA.className = isApps
-    ? 'px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-[#16b3ac] text-[#16b3ac] bg-emerald-50/40 transition cursor-pointer'
-    : 'px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
+    ? 'px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-extrabold'
+    : 'px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold';
   btnP.className = !isApps
-    ? 'px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-[#16b3ac] text-[#16b3ac] bg-emerald-50/40 transition cursor-pointer'
-    : 'px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
+    ? 'px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-extrabold'
+    : 'px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold';
 }
 
 function filterByStage(stage) {

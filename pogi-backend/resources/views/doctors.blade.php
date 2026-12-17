@@ -280,23 +280,29 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-2.5 border-t border-slate-200/60 text-slate-500">
-        <!-- Quick Pipeline Status Filter Pills -->
-        <div class="neu-inset grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl text-[11px] w-full sm:w-auto">
-          <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition font-bold cursor-pointer leading-tight text-center">
-            Semua ({{ $metrics['total'] ?? 0 }})
-          </button>
-          <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer leading-tight text-center">
-            Belum Tuntas ({{ $metrics['incomplete'] ?? 0 }})
-          </button>
-          <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer leading-tight text-center">
-            Tuntas ({{ $metrics['complete'] ?? 0 }})
-          </button>
-          <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-slate-600 hover:text-slate-900 transition font-semibold cursor-pointer leading-tight text-center">
-            Verifikasi ({{ $metrics['pending_review'] ?? 0 }})
-          </button>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs pt-2 border-t border-slate-200/60 text-slate-500">
+        <!-- Minimalist Underline Pipeline Tabs (matching doctor-detail) -->
+        <div class="border-b border-slate-200/80 w-full sm:w-auto">
+          <div class="grid grid-cols-4 sm:inline-flex items-center gap-1 sm:gap-4 text-[11px] sm:text-xs font-bold w-full sm:w-auto -mb-px">
+            <button type="button" id="pipe-tab-all" onclick="setDoctorStatusPipeline('all')" class="px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-extrabold">
+              <span class="whitespace-nowrap">Semua</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-emerald-100 text-[#0f766e] font-black">{{ $metrics['total'] ?? 0 }}</span>
+            </button>
+            <button type="button" id="pipe-tab-incomplete" onclick="setDoctorStatusPipeline('incomplete')" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
+              <span class="whitespace-nowrap"><span class="sm:hidden">Kurang</span><span class="hidden sm:inline">Belum Tuntas</span></span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-amber-100 text-amber-800 font-black">{{ $metrics['incomplete'] ?? 0 }}</span>
+            </button>
+            <button type="button" id="pipe-tab-complete" onclick="setDoctorStatusPipeline('complete')" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
+              <span class="whitespace-nowrap">Tuntas</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-emerald-50 text-emerald-700 font-black">{{ $metrics['complete'] ?? 0 }}</span>
+            </button>
+            <button type="button" id="pipe-tab-pending" onclick="setDoctorStatusPipeline('pending')" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
+              <span class="whitespace-nowrap">Verifikasi</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] bg-sky-100 text-sky-800 font-black">{{ $metrics['pending_review'] ?? 0 }}</span>
+            </button>
+          </div>
         </div>
-        <button type="button" onclick="resetDoctorFilters()" class="text-[#0f766e] hover:text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
+        <button type="button" onclick="resetDoctorFilters()" class="self-end sm:self-auto text-[#0f766e] hover:text-[#16b3ac] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0">
           <span class="material-symbols-outlined text-sm">restart_alt</span>
           <span>Reset Filter</span>
         </button>

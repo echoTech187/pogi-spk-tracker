@@ -37,50 +37,52 @@
       </div>
     </div>
 
-    <!-- Desktop Top Segmented Tabs -->
-    <div class="hidden sm:flex sm:flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl text-xs font-bold text-slate-600 border border-slate-200/70">
-      @rbac('menu.manage.doctor')
-      <button type="button" data-rbac="menu.manage.doctor" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="py-2 px-3 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center gap-1.5 font-black cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm text-[#16b3ac] shrink-0">person</span>
-        <span>1. Dokter</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.institution')
-      <button type="button" data-rbac="menu.manage.institution" onclick="switchManageTab('institution')" id="tab-btn-institution" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">domain</span>
-        <span>2. Faskes</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.branch')
-      <button type="button" data-rbac="menu.manage.branch" onclick="switchManageTab('branch')" id="tab-btn-branch" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">hub</span>
-        <span>3. Cabang</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.event')
-      <button type="button" data-rbac="menu.manage.event" onclick="switchManageTab('event')" id="tab-btn-event" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">calendar_month</span>
-        <span>4. Event SKP</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.category')
-      <button type="button" data-rbac="menu.manage.category" onclick="switchManageTab('category')" id="tab-btn-category" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">category</span>
-        <span>5. Kategori</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.user')
-      <button type="button" data-rbac="menu.manage.user" onclick="switchManageTab('user')" id="tab-btn-user" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">manage_accounts</span>
-        <span>6. User</span>
-      </button>
-      @endrbac
-      @rbac('menu.manage.settings')
-      <button type="button" data-rbac="menu.manage.settings" onclick="switchManageTab('settings')" id="tab-btn-settings" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">tune</span>
-        <span>7. Regulasi</span>
-      </button>
-      @endrbac
+    <!-- Desktop Minimalist Underline Tabs (matching doctor-detail) -->
+    <div class="hidden sm:block border-b border-slate-200/80">
+      <div class="sm:flex sm:flex-wrap items-center gap-1 sm:gap-3 text-xs font-bold -mb-px">
+        @rbac('menu.manage.doctor')
+        <button type="button" data-rbac="menu.manage.doctor" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex items-center gap-1.5 font-extrabold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">person</span>
+          <span>1. Dokter</span>
+        </button>
+        @endrbac
+        @rbac('menu.manage.institution')
+        <button type="button" data-rbac="menu.manage.institution" onclick="switchManageTab('institution')" id="tab-btn-institution" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">domain</span>
+          <span>2. Faskes</span>
+        </button>
+        @endrbac
+        @rbac('menu.manage.branch')
+        <button type="button" data-rbac="menu.manage.branch" onclick="switchManageTab('branch')" id="tab-btn-branch" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">hub</span>
+          <span>3. Cabang</span>
+        </button>
+        @endrbac
+        @rbac('menu.manage.event')
+        <button type="button" data-rbac="menu.manage.event" onclick="switchManageTab('event')" id="tab-btn-event" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">calendar_month</span>
+          <span>4. Event SKP</span>
+        </button>
+        @endrbac
+        @rbac('menu.manage.category')
+        <button type="button" data-rbac="menu.manage.category" onclick="switchManageTab('category')" id="tab-btn-category" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">category</span>
+          <span>5. Kategori</span>
+        </button>
+        @endrbac
+        @rbac('menu.manage.user')
+        <button type="button" data-rbac="menu.manage.user" onclick="switchManageTab('user')" id="tab-btn-user" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">manage_accounts</span>
+          <span>6. User</span>
+        </button>
+        @endrbac
+        @rbac('menu.manage.settings')
+        <button type="button" data-rbac="menu.manage.settings" onclick="switchManageTab('settings')" id="tab-btn-settings" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">tune</span>
+          <span>7. Regulasi</span>
+        </button>
+        @endrbac
+      </div>
     </div>
 
     @include('manage.tabs.doctor')

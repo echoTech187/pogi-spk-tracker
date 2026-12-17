@@ -735,7 +735,7 @@
         if (t === tab) {
           if (pane) pane.classList.remove('hidden');
           if (topBtn) {
-            topBtn.className = 'py-2 px-3 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center gap-1.5 font-black cursor-pointer shrink-0 whitespace-nowrap';
+            topBtn.className = 'px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex items-center gap-1.5 font-extrabold cursor-pointer shrink-0 whitespace-nowrap';
           }
           if (sideBtn) {
             sideBtn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition bg-[#16b3ac] text-white shadow-xs';
@@ -743,7 +743,7 @@
         } else {
           if (pane) pane.classList.add('hidden');
           if (topBtn) {
-            topBtn.className = 'py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold cursor-pointer shrink-0 whitespace-nowrap';
+            topBtn.className = 'px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap';
           }
           if (sideBtn) {
             sideBtn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100';

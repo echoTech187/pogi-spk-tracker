@@ -779,37 +779,39 @@
       </div>
     </div>
 
-    <!-- Desktop Top Segmented Tabs -->
-    <div class="hidden sm:flex sm:flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl text-xs font-bold text-slate-600 border border-slate-200/70">
-            <button type="button" data-rbac="menu.manage.doctor" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="py-2 px-3 rounded-xl bg-white text-slate-900 shadow-2xs transition flex items-center gap-1.5 font-black cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm text-[#16b3ac] shrink-0">person</span>
-        <span>1. Dokter</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.institution" onclick="switchManageTab('institution')" id="tab-btn-institution" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">domain</span>
-        <span>2. Faskes</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.branch" onclick="switchManageTab('branch')" id="tab-btn-branch" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">hub</span>
-        <span>3. Cabang</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.event" onclick="switchManageTab('event')" id="tab-btn-event" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">calendar_month</span>
-        <span>4. Event SKP</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.category" onclick="switchManageTab('category')" id="tab-btn-category" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">category</span>
-        <span>5. Kategori</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.user" onclick="switchManageTab('user')" id="tab-btn-user" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">manage_accounts</span>
-        <span>6. User</span>
-      </button>
-                  <button type="button" data-rbac="menu.manage.settings" onclick="switchManageTab('settings')" id="tab-btn-settings" class="py-1.5 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1 font-bold cursor-pointer shrink-0 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm shrink-0">tune</span>
-        <span>7. Regulasi</span>
-      </button>
-          </div>
+    <!-- Desktop Minimalist Underline Tabs (matching doctor-detail) -->
+    <div class="hidden sm:block border-b border-slate-200/80">
+      <div class="sm:flex sm:flex-wrap items-center gap-1 sm:gap-3 text-xs font-bold -mb-px">
+                <button type="button" data-rbac="menu.manage.doctor" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex items-center gap-1.5 font-extrabold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">person</span>
+          <span>1. Dokter</span>
+        </button>
+                        <button type="button" data-rbac="menu.manage.institution" onclick="switchManageTab('institution')" id="tab-btn-institution" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">domain</span>
+          <span>2. Faskes</span>
+        </button>
+                        <button type="button" data-rbac="menu.manage.branch" onclick="switchManageTab('branch')" id="tab-btn-branch" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">hub</span>
+          <span>3. Cabang</span>
+        </button>
+                        <button type="button" data-rbac="menu.manage.event" onclick="switchManageTab('event')" id="tab-btn-event" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">calendar_month</span>
+          <span>4. Event SKP</span>
+        </button>
+                        <button type="button" data-rbac="menu.manage.category" onclick="switchManageTab('category')" id="tab-btn-category" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">category</span>
+          <span>5. Kategori</span>
+        </button>
+                        <button type="button" data-rbac="menu.manage.user" onclick="switchManageTab('user')" id="tab-btn-user" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">manage_accounts</span>
+          <span>6. User</span>
+        </button>
+                        <button type="button" data-rbac="menu.manage.settings" onclick="switchManageTab('settings')" id="tab-btn-settings" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm shrink-0">tune</span>
+          <span>7. Regulasi</span>
+        </button>
+              </div>
+    </div>
 
     <!-- ========================================== -->
     <!-- PANE 1: DOCTOR MASTER                      -->
@@ -1464,7 +1466,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="Qlsd39i3537Gbk9yTpbv2FeeLzIFMeUvGIQGDEP6" autocomplete="off">
+          <input type="hidden" name="_token" value="toVkIGKDRVa6erTPZGyHP22J8DEVzttZ7lD5rjwm" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -2682,7 +2684,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "Qlsd39i3537Gbk9yTpbv2FeeLzIFMeUvGIQGDEP6",
+    csrfToken: "toVkIGKDRVa6erTPZGyHP22J8DEVzttZ7lD5rjwm",
     skpTargets: {
       total: 160,
       cycleYears: 5,
@@ -2692,6 +2694,6 @@
     }
   };
 </script>
-<script src="/js/pages/manage.min.js?v=1797476444"></script>
+<script src="/js/pages/manage.min.js?v=1797477020"></script>
       </body>
 </html>

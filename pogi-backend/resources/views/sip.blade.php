@@ -156,14 +156,22 @@
 
   <!-- Main Workspace Card with Tabs -->
   <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-    <!-- Tabs Header -->
-    <div class="px-4 sm:px-6 pt-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <button type="button" id="tabBtnApps" onclick="switchSipTab('applications')" class="px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-[#16b3ac] text-[#16b3ac] bg-emerald-50/40 transition cursor-pointer shrink-0 whitespace-nowrap">
-          Antrean Pengurusan SIP ({{ $metrics['total_applications'] ?? 0 }})
+    <!-- Minimalist Underline Tabs Header (matching doctor-detail) -->
+    <div class="px-4 sm:px-6 pt-3 border-b border-slate-200/80">
+      <div class="grid grid-cols-2 sm:inline-flex items-center gap-1 sm:gap-4 text-[11px] sm:text-xs font-bold w-full sm:w-auto -mb-px">
+        <button type="button" id="tabBtnApps" onclick="switchSipTab('applications')" class="px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-extrabold">
+          <span class="relative inline-flex items-center justify-center sm:contents">
+            <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">assignment</span>
+            <span class="absolute -top-1.5 -right-2.5 sm:static sm:order-last min-w-[16px] h-4 px-1 inline-flex items-center justify-center rounded-full text-[9px] sm:text-[10px] bg-emerald-100 text-[#0f766e] ring-2 ring-white sm:ring-0 font-black shrink-0">{{ $metrics['total_applications'] ?? 0 }}</span>
+          </span>
+          <span class="whitespace-nowrap"><span class="sm:hidden">Antrean</span><span class="hidden sm:inline">Antrean Pengurusan SIP</span></span>
         </button>
-        <button type="button" id="tabBtnPriority" onclick="switchSipTab('priority')" class="px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer shrink-0 whitespace-nowrap">
-          Monitoring SIP &le; 6 Bln / Expired ({{ count($priorityDoctors ?? []) }})
+        <button type="button" id="tabBtnPriority" onclick="switchSipTab('priority')" class="px-2 sm:px-3 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer font-semibold">
+          <span class="relative inline-flex items-center justify-center sm:contents">
+            <span class="material-symbols-outlined text-lg sm:text-sm shrink-0">warning</span>
+            <span class="absolute -top-1.5 -right-2.5 sm:static sm:order-last min-w-[16px] h-4 px-1 inline-flex items-center justify-center rounded-full text-[9px] sm:text-[10px] bg-amber-100 text-amber-800 ring-2 ring-white sm:ring-0 font-black shrink-0">{{ count($priorityDoctors ?? []) }}</span>
+          </span>
+          <span class="whitespace-nowrap"><span class="sm:hidden">Monitoring</span><span class="hidden sm:inline">Monitoring SIP &le; 6 Bln / Expired</span></span>
         </button>
       </div>
     </div>
