@@ -963,8 +963,8 @@
       if (logsEl) logsEl.classList.toggle('hidden', !showLogs);
       if (eventsEl) eventsEl.classList.toggle('hidden', showLogs);
       if (viewAllBtn) viewAllBtn.classList.toggle('hidden', showLogs);
-      if (btnLogs) btnLogs.className = showLogs ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 font-bold shadow-2xs cursor-pointer' : 'px-2.5 py-1 rounded-md text-slate-600 font-semibold cursor-pointer';
-      if (btnEvents) btnEvents.className = !showLogs ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 font-bold shadow-2xs cursor-pointer' : 'px-2.5 py-1 rounded-md text-slate-600 font-semibold cursor-pointer';
+      if (btnLogs) btnLogs.className = showLogs ? 'px-1.5 py-2 border-b-2 border-[#16b3ac] text-[#0f766e] font-extrabold cursor-pointer whitespace-nowrap' : 'px-1.5 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold cursor-pointer whitespace-nowrap';
+      if (btnEvents) btnEvents.className = !showLogs ? 'px-1.5 py-2 border-b-2 border-[#16b3ac] text-[#0f766e] font-extrabold cursor-pointer whitespace-nowrap' : 'px-1.5 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold cursor-pointer whitespace-nowrap';
     }
 
     function selectAutoPriorityStep(doc, data) {

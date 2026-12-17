@@ -1211,14 +1211,14 @@
         </div>
 
         <!-- Active Canvas -->
-        <div id="workspaceActiveContent" class="neu-surface rounded-2xl lg:rounded-3xl lg:overflow-hidden lg:flex-1 flex flex-col">
+        <div id="workspaceActiveContent" class="lg:neu-surface rounded-2xl lg:rounded-3xl lg:overflow-hidden lg:flex-1 flex flex-col">
 
           <!-- COMPACT DOCTOR HEADER + 4-STEP WORKFLOW & NEXT ACTION GUIDE -->
-          <div class="p-4 sm:p-6 space-y-4 flex-1">
+          <div class="p-0 sm:p-6 space-y-4 flex-1">
             <div class="space-y-3.5">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="flex items-start sm:items-center gap-3.5 min-w-[260px] flex-1">
-                  <div id="wsAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-[#0f766e] text-white font-extrabold text-base flex items-center justify-center shadow-xs shrink-0 leading-none select-none">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                  <div id="wsAvatar" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-[#16b3ac] to-[#0f766e] text-white font-extrabold text-sm sm:text-base flex items-center justify-center shadow-xs shrink-0 leading-none select-none">
                     DR
                   </div>
                   <div class="min-w-0 flex-1">
@@ -1237,7 +1237,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap w-full sm:w-auto">
                   <div class="ws-subcard flex items-center gap-2 px-2.5 sm:px-3 py-1.5 shrink-0">
                     <div>
                       <div id="wsGaugeLabel" class="text-[10px] font-semibold text-slate-500 leading-none">Target Thn Berjalan</div>
@@ -1299,10 +1299,10 @@
                   <code id="wsInviteOtpCode" class="font-mono text-sm font-extrabold tracking-widest text-slate-900 bg-white px-2.5 py-0.5 rounded-lg border border-teal-200">------</code>
                 </div>
 
-                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/70 flex-wrap">
-                  <button type="button" onclick="setWorkspaceFocusStep(2)" class="h-8 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer">
-                    <span>Lanjut Langkah 2: Berkas &amp; Kelengkapan</span>
-                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/70">
+                  <button type="button" onclick="setWorkspaceFocusStep(2)" class="w-full sm:w-auto min-h-[38px] py-2 px-4 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                    <span><span class="sm:hidden">Lanjut Langkah 2: Berkas</span><span class="hidden sm:inline">Lanjut Langkah 2: Berkas &amp; Kelengkapan</span></span>
+                    <span class="material-symbols-outlined text-sm shrink-0">arrow_forward</span>
                   </button>
                 </div>
               </div>
@@ -1359,13 +1359,14 @@
                 </div>
 
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 flex-wrap">
-                  <button type="button" onclick="setWorkspaceFocusStep(1)" class="h-8 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
-                    <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                  <button type="button" onclick="setWorkspaceFocusStep(1)" class="min-h-[38px] py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap">
+                    <span class="material-symbols-outlined text-sm shrink-0">arrow_back</span>
                     <span>Langkah 1</span>
                   </button>
-                  <button type="button" onclick="setWorkspaceFocusStep(3)" class="h-8 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer">
-                    <span>Lanjut Langkah 3: Target Tahunan &amp; Pengingat</span>
-                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                  <button type="button" onclick="setWorkspaceFocusStep(3)" class="min-h-[38px] py-2 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                    <span><span class="sm:hidden">Lanjut Langkah 3: Target SKP</span><span class="hidden sm:inline">Lanjut Langkah 3: Target Tahunan &amp; Pengingat</span></span>
+                    <span class="material-symbols-outlined text-sm shrink-0">arrow_forward</span>
                   </button>
                 </div>
               </div>
@@ -1421,13 +1422,14 @@
                 </div>
 
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 flex-wrap">
-                  <button type="button" onclick="setWorkspaceFocusStep(2)" class="h-8 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
-                    <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                  <button type="button" onclick="setWorkspaceFocusStep(2)" class="min-h-[38px] py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap">
+                    <span class="material-symbols-outlined text-sm shrink-0">arrow_back</span>
                     <span>Langkah 2</span>
                   </button>
-                  <button type="button" onclick="setWorkspaceFocusStep(4)" class="h-8 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer">
-                    <span>Lanjut Langkah 4: Rekomendasi SIP</span>
-                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                  <button type="button" onclick="setWorkspaceFocusStep(4)" class="min-h-[38px] py-2 px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                    <span><span class="sm:hidden">Lanjut Langkah 4: SIP</span><span class="hidden sm:inline">Lanjut Langkah 4: Rekomendasi SIP</span></span>
+                    <span class="material-symbols-outlined text-sm shrink-0">arrow_forward</span>
                   </button>
                 </div>
               </div>
@@ -1483,19 +1485,19 @@
                 </div>
               </div>
 
-              <!-- COMPACT RECENT ACTIVITY LOG STRIP (SLIM FOOTER CARD) -->
-              <div class="ws-subcard p-3.5 space-y-2 text-xs">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="inline-flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 text-[11px]">
-                    <button type="button" id="wsFeedTabBtn-logs" onclick="switchWsMiniFeed('logs')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 font-bold shadow-2xs cursor-pointer">Riwayat Aksi Terbaru</button>
-                    <button type="button" id="wsFeedTabBtn-events" onclick="switchWsMiniFeed('events')" class="px-2.5 py-1 rounded-md text-slate-600 font-semibold cursor-pointer">Kegiatan SKP</button>
+              <!-- COMPACT RECENT ACTIVITY LOG STRIP (Minimalist Underline Tabs, no inner scroll) -->
+              <div class="ws-subcard p-3.5 sm:p-4 space-y-3 text-xs">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-200/80">
+                  <div class="inline-flex items-center gap-3 text-[11px] sm:text-xs -mb-px">
+                    <button type="button" id="wsFeedTabBtn-logs" onclick="switchWsMiniFeed('logs')" class="px-1.5 py-2 border-b-2 border-[#16b3ac] text-[#0f766e] font-extrabold cursor-pointer whitespace-nowrap">Riwayat Aksi</button>
+                    <button type="button" id="wsFeedTabBtn-events" onclick="switchWsMiniFeed('events')" class="px-1.5 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold cursor-pointer whitespace-nowrap">Kegiatan SKP</button>
                   </div>
-                  <button type="button" id="wsMiniFeedViewAllBtn" onclick="openSelectedDoctorVerifyDocs()" class="hidden text-[11px] text-[#0f766e] font-bold hover:underline cursor-pointer">Lihat Semua &rarr;</button>
+                  <button type="button" id="wsMiniFeedViewAllBtn" onclick="openSelectedDoctorVerifyDocs()" class="hidden text-[11px] text-[#0f766e] font-bold hover:underline cursor-pointer shrink-0">Lihat Semua &rarr;</button>
                 </div>
-                <div id="wsAdminLogsList" class="space-y-1.5 text-[11px] max-h-36 overflow-y-auto pr-0.5">
+                <div id="wsAdminLogsList" class="space-y-2 text-[11px]">
                   <div class="text-slate-500 py-2 text-center">Memuat riwayat tindakan...</div>
                 </div>
-                <div id="wsMiniTimeline" class="hidden space-y-1.5 text-[11px] max-h-36 overflow-y-auto pr-0.5">
+                <div id="wsMiniTimeline" class="hidden space-y-2 text-[11px]">
                   <div class="text-slate-500 py-2 text-center">Memuat catatan SKP...</div>
                 </div>
               </div>
@@ -2087,7 +2089,7 @@
     const DEFAULT_DOCTORS_VIEW = "table";
     let workspaceMode = DEFAULT_DOCTORS_VIEW;
     window.__POGI_DOCTORS_CONFIG__ = {
-      csrfToken: "lBKlVfYYfXVWhnnoSuLi7r29jtEAYhhEndjz6Tmd",
+      csrfToken: "XXbT6UESxaXF717RkQvLTNc2zu9x1byZ2FmcOSFG",
       sipApplicationsUrl: "\/sip\/applications"    };
     const IS_OPERATIONAL_ADMIN = true;
     const WA_GATEWAY_CONFIGURED = false;
@@ -2149,6 +2151,6 @@
                           </div>
   </div>
 
-  <script src="/js/pages/doctors.min.js?v=1797480717"></script>
+  <script src="/js/pages/doctors.min.js?v=1797481069"></script>
       </body>
 </html>
