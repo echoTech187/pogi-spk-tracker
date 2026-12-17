@@ -1013,7 +1013,9 @@ class ManageController extends Controller
             }
             if ($provinceFilter !== '' && strtoupper($provinceFilter) !== 'ALL') {
                 $query->where(function ($sub) use ($provinceFilter) {
-                    $sub->where('pogi_branches.branch_name', $provinceFilter)
+                    $sub->where('pogi_branches.id', $provinceFilter)
+                        ->orWhere('provinces.id', $provinceFilter)
+                        ->orWhere('pogi_branches.branch_name', $provinceFilter)
                         ->orWhere('provinces.name', $provinceFilter);
                 });
             }
@@ -1057,7 +1059,9 @@ class ManageController extends Controller
             }
             if ($provinceFilter !== '' && strtoupper($provinceFilter) !== 'ALL') {
                 $query->where(function ($sub) use ($provinceFilter) {
-                    $sub->where('pogi_branches.branch_name', $provinceFilter)
+                    $sub->where('pogi_branches.id', $provinceFilter)
+                        ->orWhere('provinces.id', $provinceFilter)
+                        ->orWhere('pogi_branches.branch_name', $provinceFilter)
                         ->orWhere('provinces.name', $provinceFilter);
                 });
             }

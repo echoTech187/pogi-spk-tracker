@@ -1344,7 +1344,7 @@
       const all = getDefaultListForTab('doctor');
       const filtered = all.filter(d => {
         const matchQ = (d.name || '').toLowerCase().includes(q) || (d.nik && d.nik.includes(q)) || (d.pogiId && d.pogiId.toLowerCase().includes(q)) || (d.strNumber && d.strNumber.includes(q));
-        const matchProv = prov === 'ALL' || d.branch === prov || d.branch_name === prov || d.province === prov;
+        const matchProv = prov === 'ALL' || String(d.branch_id || '') === String(prov) || String(d.province_id || '') === String(prov) || d.branch === prov || d.branch_name === prov || d.province === prov;
         const isDocActive = (d.is_active === true || d.status === 'Active' || d.status === 'ACTIVE' || d.status === 'Aktif' || d.raw_status === 'ACTIVE');
         let matchStat = true;
         if (stat === 'ACTIVE') {
@@ -1531,7 +1531,7 @@
       const all = getDefaultListForTab('institution');
       const filtered = all.filter(i => {
         const matchQ = (i.name || '').toLowerCase().includes(q) || (i.address || '').toLowerCase().includes(q) || (i.code || '').toLowerCase().includes(q);
-        const matchProv = prov === 'ALL' || i.branch_name === prov || i.branch === prov || i.province === prov;
+        const matchProv = prov === 'ALL' || String(i.branch_id || '') === String(prov) || String(i.province_id || '') === String(prov) || i.branch_name === prov || i.branch === prov || i.province === prov;
         const iType = (i.institution_type || i.type || '').trim().toLowerCase();
         const matchType = type === 'ALL' || iType === type.trim().toLowerCase();
         return matchQ && matchProv && matchType;

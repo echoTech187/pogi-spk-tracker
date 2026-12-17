@@ -32,7 +32,7 @@
               <select id="manageDoctorProvFilter" onchange="filterManageDoctorTable()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
                 <option value="ALL">Semua Cabang</option>
                 @foreach($filterBranches ?? $branches ?? [] as $b)
-                  <option value="{{ $b->branch_name }}">{{ $b->branch_name }}</option>
+                  <option value="{{ $b->id }}">{{ $b->branch_name }}</option>
                 @endforeach
               </select>
             </div>
