@@ -67,10 +67,6 @@
                   <p class="text-xs text-slate-500 leading-relaxed">
                     Tidak ditemukan cabang POGI yang cocok dengan kriteria pencarian dan filter saat ini.
                   </p>
-                  <button type="button" onclick="const s = document.getElementById('searchProvinceInput'); if (s) { s.value = ''; filterProvinces(); }" class="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
-                    <span class="material-symbols-outlined text-sm">filter_alt_off</span>
-                    <span>Reset Filter Wilayah</span>
-                  </button>
                 </div>
               </td>
             </tr>
@@ -85,10 +81,6 @@
                 </div>
                 <div class="font-bold text-xs text-slate-800">Tidak Ada Wilayah Cabang</div>
                 <p class="text-[11px] text-slate-500">Tidak ditemukan cabang POGI yang cocok dengan filter saat ini.</p>
-                <button type="button" onclick="const s = document.getElementById('searchProvinceInput'); if (s) { s.value = ''; filterProvinces(); }" class="mt-1 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-xs transition inline-flex items-center gap-1 shadow-2xs cursor-pointer">
-                  <span class="material-symbols-outlined text-xs">filter_alt_off</span>
-                  <span>Reset Filter</span>
-                </button>
               </div>
             </div>
           `;

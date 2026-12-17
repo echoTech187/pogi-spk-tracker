@@ -358,8 +358,7 @@
             <span class="material-symbols-outlined text-2xl">person_search</span>
           </div>
           <div class="font-extrabold text-sm text-slate-800">Tidak Ada Anggota yang Sesuai</div>
-          <p class="text-xs text-slate-500 max-w-sm mx-auto">Sesuaikan kriteria pencarian atau atur ulang penyaring untuk menampilkan data anggota.</p>
-          <button type="button" onclick="resetDoctorFilters()" class="px-4 py-2 rounded-xl bg-[#0f766e] hover:bg-[#16b3ac] text-white text-xs font-bold transition cursor-pointer">Atur Ulang</button>
+          <p class="text-xs text-slate-500 max-w-sm mx-auto">Sesuaikan kriteria pencarian atau penyaring untuk menampilkan data anggota.</p>
         </div>
 
         <!-- Active Canvas -->
