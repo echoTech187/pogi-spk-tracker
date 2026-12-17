@@ -566,6 +566,25 @@
     main a.pogi-ghost-btn:hover {
       background: rgba(15, 118, 110, 0.08) !important;
     }
+    /* Ikon badge di header modal/drawer, section heading, & kartu tanpa background, shadow, dan border */
+    main .neu-icon-well,
+    main .glass-icon-well,
+    .pogi-icon-plain,
+    .pogi-modal-card .pogi-drawer-header [id$="IconWrap"],
+    .pogi-drawer-sheet .pogi-drawer-header [id$="IconWrap"],
+    main div[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child),
+    main span[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child),
+    .pogi-modal-card div[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child),
+    .pogi-modal-card span[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child),
+    .pogi-drawer-sheet div[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child),
+    .pogi-drawer-sheet span[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child) {
+      background: transparent !important;
+      background-image: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
     #doctorQuickActionModal,
     #rowActionMenu {
       background: var(--glass-surface-strong) !important;
@@ -1647,7 +1666,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="gw9JFMhBhdjjINZEWy5tEjnXPLYm5UQvMfLVonqW" autocomplete="off">
+          <input type="hidden" name="_token" value="gXmiXjHQxMkpxPJBps8qLe7OYYIouhGPaPYin8eU" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -1912,7 +1931,7 @@
       <!-- Modal Header (Sticky) -->
       <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div id="manageMobileActionsDrawerIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+                      <div id="manageMobileActionsDrawerIconWrap" class="pogi-icon-plain w-8 h-8 bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
               <span id="manageMobileActionsDrawerIcon" class="material-symbols-outlined text-xl" aria-hidden="true">more_vert</span>
             </div>
                     <div class="min-w-0 flex-1">
@@ -1939,7 +1958,7 @@
       <!-- Modal Header (Sticky) -->
       <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div id="manageAddModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+                      <div id="manageAddModalIconWrap" class="pogi-icon-plain w-8 h-8 bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
               <span id="manageAddModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">add_circle</span>
             </div>
                     <div class="min-w-0 flex-1">
@@ -1975,7 +1994,7 @@
       <!-- Modal Header (Sticky) -->
       <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div id="manageDetailModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+                      <div id="manageDetailModalIconWrap" class="pogi-icon-plain w-8 h-8 bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
               <span id="manageDetailModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">visibility</span>
             </div>
                     <div class="min-w-0 flex-1">
@@ -2013,7 +2032,7 @@
       <!-- Modal Header (Sticky) -->
       <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div id="manageEditModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+                      <div id="manageEditModalIconWrap" class="pogi-icon-plain w-8 h-8 bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
               <span id="manageEditModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">edit_square</span>
             </div>
                     <div class="min-w-0 flex-1">
@@ -2050,7 +2069,7 @@
       <!-- Modal Header (Sticky) -->
       <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div id="manageDoctorAddModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+                      <div id="manageDoctorAddModalIconWrap" class="pogi-icon-plain w-8 h-8 bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
               <span id="manageDoctorAddModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">person_add</span>
             </div>
                     <div class="min-w-0 flex-1">
@@ -2457,7 +2476,7 @@
       <!-- Modal Header (Sticky) -->
       <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div id="manageDoctorEditModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+                      <div id="manageDoctorEditModalIconWrap" class="pogi-icon-plain w-8 h-8 bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
               <span id="manageDoctorEditModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">edit_square</span>
             </div>
                     <div class="min-w-0 flex-1">
@@ -2751,7 +2770,7 @@
       <!-- Modal Header (Sticky) -->
       <div  class="pogi-drawer-header p-4 sm:p-5 pb-3 sm:pb-4 flex items-center justify-between gap-2.5 border-b border-white/80 bg-white/70 shrink-0 sticky top-0 z-20">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div id="manageImportModalIconWrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0 shadow-xs">
+                      <div id="manageImportModalIconWrap" class="pogi-icon-plain w-8 h-8 bg-emerald-100 text-[#16b3ac] flex items-center justify-center font-bold shrink-0">
               <span id="manageImportModalIcon" class="material-symbols-outlined text-xl" aria-hidden="true">upload_file</span>
             </div>
                     <div class="min-w-0 flex-1">
@@ -2865,7 +2884,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "gw9JFMhBhdjjINZEWy5tEjnXPLYm5UQvMfLVonqW",
+    csrfToken: "gXmiXjHQxMkpxPJBps8qLe7OYYIouhGPaPYin8eU",
     skpTargets: {
       total: 160,
       cycleYears: 5,

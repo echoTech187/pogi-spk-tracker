@@ -50,7 +50,7 @@
         @if(isset($headerIcon))
           {{ $headerIcon }}
         @else
-          <div id="{{ $resolvedIconWrapId }}" class="w-9 h-9 rounded-xl {{ $iconBg }} flex items-center justify-center font-bold shrink-0 shadow-2xs">
+          <div id="{{ $resolvedIconWrapId }}" class="pogi-icon-plain w-8 h-8 {{ $iconBg }} flex items-center justify-center font-bold shrink-0">
             <span id="{{ $resolvedIconId }}" class="material-symbols-outlined text-lg" aria-hidden="true">{{ $icon }}</span>
           </div>
         @endif
@@ -93,7 +93,7 @@
               {{ $avatarText ?? 'DR' }}
             </div>
           @else
-            <div id="{{ $resolvedIconWrapId }}" class="w-10 h-10 rounded-xl {{ $iconBg }} flex items-center justify-center font-bold shrink-0 shadow-xs">
+            <div id="{{ $resolvedIconWrapId }}" class="pogi-icon-plain w-8 h-8 {{ $iconBg }} flex items-center justify-center font-bold shrink-0">
               <span id="{{ $resolvedIconId }}" class="material-symbols-outlined text-xl" aria-hidden="true">{{ $icon }}</span>
             </div>
           @endif

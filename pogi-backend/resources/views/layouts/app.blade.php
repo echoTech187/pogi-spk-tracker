@@ -566,6 +566,25 @@
     main a.pogi-ghost-btn:hover {
       background: rgba(15, 118, 110, 0.08) !important;
     }
+    /* Ikon badge di header modal/drawer, section heading, & kartu tanpa background, shadow, dan border */
+    main .neu-icon-well,
+    main .glass-icon-well,
+    .pogi-icon-plain,
+    .pogi-modal-card .pogi-drawer-header [id$="IconWrap"],
+    .pogi-drawer-sheet .pogi-drawer-header [id$="IconWrap"],
+    main div[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child),
+    main span[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child),
+    .pogi-modal-card div[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child),
+    .pogi-modal-card span[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child),
+    .pogi-drawer-sheet div[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child),
+    .pogi-drawer-sheet span[class*="w-"][class*="h-"][class*="rounded-"]:has(> .material-symbols-outlined:only-child) {
+      background: transparent !important;
+      background-image: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
     #doctorQuickActionModal,
     #rowActionMenu {
       background: var(--glass-surface-strong) !important;
