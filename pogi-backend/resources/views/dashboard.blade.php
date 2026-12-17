@@ -3,36 +3,97 @@
 @section('title', 'POGI SKP Tracker - Dashboard Pemantauan SKP Nasional')
 
 @section('content')
-        <!-- Welcome Banner -->
-        <div class="neu-hero p-4 sm:p-6 rounded-2xl sm:rounded-3xl text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 border border-white/30">
-          <div class="flex items-start sm:items-center gap-4 min-w-0">
-            <div class="hidden sm:flex w-16 h-16 aspect-square rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs items-center justify-center shrink-0 p-1.5"
-              data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
-              <span data-lottie-fallback class="material-symbols-outlined text-3xl text-white">monitoring</span>
-            </div>
-            <div class="space-y-1">
-              <h1 class="text-base sm:text-2xl font-black tracking-tight">Monitoring Pemenuhan SKP Dokter Spesialis Obgyn</h1>
-              <p class="hidden sm:block text-xs text-emerald-100/80 max-w-2xl leading-relaxed">
-                Memantau ketercapaian kredit SKP di 3 Subbidang (Pelayanan, Pengabdian, Pembelajaran) untuk dokter Obgyn se-Indonesia. Lakukan tindak lanjut (FU) kepada Rumah Sakit jejaring dan Pengurus Cabang di daerah.
-              </p>
-            </div>
-          </div>
-          @rbac('header.portal_kemenkes')
-          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto relative z-10" data-rbac="header.portal_kemenkes">
-            <button type="button" onclick="launchKemenkesPortal()" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5 border border-white/30 cursor-pointer" title="Otomatis catat jam kerja/sesi Kemenkes ke log kinerja admin">
-              <span class="material-symbols-outlined text-base">open_in_new</span>
-              <span>Akses Portal Kemenkes</span>
-            </button>
-          </div>
-          @endrbac
-        </div>
-
         @php
-          $dashRoleRaw = $user?->role ?? Auth::user()?->role ?? '';
+          $dashUser = $user ?? Auth::user();
+          $dashUserName = $dashUser?->full_name ?? ($dashUser?->name ?? 'Pengurus POGI');
+          $dashRoleRaw = $dashUser?->role ?? '';
           $dashRoleStr = $dashRoleRaw instanceof \App\Domain\Entities\SystemRole ? $dashRoleRaw->value : strtoupper((string) $dashRoleRaw);
+          $dashRoleLabel = match ($dashRoleStr) {
+            'SUPER_ADMIN' => 'Super Admin',
+            'ADMIN_PUSAT' => 'Admin Pusat',
+            'ADMIN_POGI' => 'Admin POGI',
+            'ADMIN_CABANG' => 'Admin Cabang',
+            default => 'Pengurus POGI',
+          };
           $canSwitchScope = \App\Support\Rbac::can('btn.dashboard.switch_scope');
           $waitingVerifCount = (int) ($summary->incompleteTriage['waitingVerification'] ?? 0);
+          $dashCompletePct = $summary->totalDoctors > 0 ? (int) round(($summary->completeCount / $summary->totalDoctors) * 100) : 0;
         @endphp
+
+        <!-- Executive Editorial Hero Banner -->
+        <section aria-label="Ringkasan Eksekutif POGI"
+          class="relative overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 text-white border border-emerald-400/20 shadow-[0_20px_45px_-16px_rgba(6,51,47,0.45)]"
+          style="background: radial-gradient(circle at 82% 20%, rgba(22, 179, 172, 0.22), transparent 48%), radial-gradient(circle at 12% 90%, rgba(217, 162, 54, 0.14), transparent 45%), linear-gradient(135deg, #063832 0%, #094a43 52%, #052623 100%);">
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-8">
+            <!-- Left: Editorial Narrative & Live DB Pill -->
+            <div class="min-w-0 flex-1 space-y-3 sm:space-y-4">
+              <div class="text-xs sm:text-[13px] font-bold tracking-wide text-[#ecc674]">
+                Selamat datang, {{ $dashUserName }}
+              </div>
+              <h1 class="text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold text-white tracking-tight leading-[1.14] max-w-xl">
+                Satu data SKP,<br class="hidden sm:inline"> semuanya mengalir.
+              </h1>
+              <p class="text-xs sm:text-[13px] text-emerald-100/80 leading-relaxed max-w-xl">
+                Verifikasi 3 ranah KMK 1111/2026 mengalir otomatis ke kesiapan rekomendasi POGI, antrean pengurusan SIP, hingga pengingat WhatsApp anggota di seluruh cabang.
+              </p>
+              <div class="pt-0.5">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-[11px] font-semibold text-emerald-50 max-w-full">
+                  <span class="w-4 h-4 aspect-square shrink-0 inline-flex items-center justify-center" data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
+                    <span data-lottie-fallback class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></span>
+                  </span>
+                  <span class="truncate">Terhubung sebagai {{ $dashRoleLabel }} &middot; angka di bawah data asli dari database</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Right: Frosted Scope & Quick Navigation Panel -->
+            <div class="w-full lg:w-[340px] xl:w-[376px] shrink-0 rounded-2xl bg-black/20 border border-white/15 p-4 sm:p-5 space-y-3.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-emerald-200/75">
+                Cakupan &amp; Akses Cepat
+              </div>
+
+              <!-- Dark Segmented Pill Tray -->
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/30 border border-white/10 text-xs">
+                <a href="{{ url('/dashboard') }}"
+                  class="py-2 px-2 rounded-lg text-center font-extrabold text-slate-950 shadow-sm transition truncate"
+                  style="background: linear-gradient(180deg, #e2af47 0%, #c18b22 100%);">
+                  Ringkasan
+                </a>
+                <a href="{{ url('/doctors') }}"
+                  class="py-2 px-2 rounded-lg text-center font-bold text-emerald-100/85 hover:text-white hover:bg-white/10 transition truncate">
+                  Dokter
+                </a>
+                <a href="{{ url('/sip') }}"
+                  class="py-2 px-2 rounded-lg text-center font-bold text-emerald-100/85 hover:text-white hover:bg-white/10 transition truncate">
+                  SIP
+                </a>
+              </div>
+
+              <div class="space-y-1">
+                <div class="text-sm font-extrabold text-white truncate">
+                  {{ $summary->activeScopeLabel }}
+                </div>
+                <p class="text-[11px] text-emerald-100/75 leading-relaxed">
+                  {{ $summary->totalDoctors }} Dokter &middot; {{ $summary->completeCount }} Tuntas ({{ $dashCompletePct }}%) &middot; {{ $waitingVerifCount }} menunggu verifikasi
+                </p>
+              </div>
+
+              @rbac('header.portal_kemenkes')
+              <div class="pt-1 border-t border-white/10" data-rbac="header.portal_kemenkes">
+                <button type="button" onclick="launchKemenkesPortal()"
+                  class="w-full py-2 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-emerald-50 font-bold text-[11px] transition flex items-center justify-between gap-2 cursor-pointer"
+                  title="Otomatis catat jam kerja/sesi Kemenkes ke log kinerja admin">
+                  <span class="inline-flex items-center gap-1.5 truncate">
+                    <span class="material-symbols-outlined text-sm text-[#ecc674]" aria-hidden="true">verified_user</span>
+                    <span class="truncate">Akses Portal Kemenkes</span>
+                  </span>
+                  <span class="material-symbols-outlined text-sm text-emerald-200 shrink-0" aria-hidden="true">open_in_new</span>
+                </button>
+              </div>
+              @endrbac
+            </div>
+          </div>
+        </section>
 
         <!-- Filter Wilayah Cabang POGI (Hidden) -->
         <div class="hidden items-center justify-end gap-2.5 px-1">
