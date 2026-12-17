@@ -41,14 +41,14 @@
     @else
       <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-1 sm:mx-4">
         <div class="relative flex items-center">
-          <span class="material-symbols-outlined absolute left-3 text-slate-500 text-lg pointer-events-none" aria-hidden="true">search</span>
+          <span class="material-symbols-outlined absolute left-3 z-10 text-slate-500 text-lg pointer-events-none" aria-hidden="true">search</span>
           <input type="text" id="topGlobalSearchInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="topSearchResultsDropdown" aria-label="Pencarian cepat dokter, rumah sakit, cabang POGI, STR, atau SIP" onclick="openGlobalSearchOverlay()" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari dokter / Faskes / STR..." class="neu-inset w-full min-h-[42px] pl-9 pr-8 py-2 rounded-2xl text-sm sm:text-xs font-semibold text-slate-800 placeholder-slate-500 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition-colors">
-          <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" aria-label="Hapus pencarian" title="Hapus pencarian" class="hidden absolute right-2.5 text-slate-500 hover:text-slate-700 p-1 cursor-pointer">
+          <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" aria-label="Hapus pencarian" title="Hapus pencarian" class="hidden absolute right-2.5 z-10 text-slate-500 hover:text-slate-700 p-1 cursor-pointer">
             <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
           </button>
         </div>
-        <!-- Dropdown Live Search Results (Full-screen top:0 on mobile, dropdown on sm+) -->
-        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-0 h-dvh sm:h-auto sm:inset-auto sm:left-0 sm:right-0 sm:top-full sm:mt-2 bg-white sm:bg-white/95 sm:backdrop-blur-xl rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 sm:max-h-96 sm:overflow-y-auto no-scrollbar">
+        <!-- Dropdown Live Search Results (Full-screen top:0 on mobile, frosted glass dropdown on sm+) -->
+        <div id="topSearchResultsDropdown" role="listbox" aria-live="polite" class="hidden fixed sm:absolute inset-0 h-dvh sm:h-auto sm:inset-auto sm:left-0 sm:right-0 sm:top-full sm:mt-2 bg-white/95 sm:bg-white/80 backdrop-blur-2xl rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-white/85 z-[60] sm:z-50 sm:max-h-96 sm:overflow-y-auto no-scrollbar">
           <div class="flex flex-col h-full sm:block">
             <!-- Mobile Top-0 Full-Screen Search Bar -->
             <div class="sm:hidden px-3 py-2.5 border-b border-slate-200/80 bg-white flex items-center gap-2 shrink-0">
@@ -89,8 +89,8 @@
             <span class="material-symbols-outlined text-xl">notifications</span>
             <span id="notifBadgeDot" class="{{ ($notifUnreadCount ?? 0) > 0 ? '' : 'hidden ' }}absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
           </button>
-          <!-- Notification Dropdown Menu (Full-screen top:0 on mobile, dropdown on sm+) -->
-          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-0 h-dvh sm:h-auto sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 text-xs">
+          <!-- Notification Dropdown Menu (Full-screen top:0 on mobile, frosted glass dropdown on sm+) -->
+          <div id="topNotifDropdown" class="hidden fixed sm:absolute inset-0 h-dvh sm:h-auto sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white/95 sm:bg-white/80 backdrop-blur-2xl rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-white/85 z-[60] sm:z-50 text-xs">
             <div class="flex flex-col h-full sm:block">
               <div class="px-4 py-3 sm:py-2.5 border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0 bg-white">
                 <span class="font-extrabold text-slate-900 text-sm sm:text-xs whitespace-nowrap">Notifikasi</span>
@@ -165,8 +165,8 @@
         <button type="button" id="topUserBtn" onclick="toggleTopUserDropdown()" aria-label="Profil Pengguna" class="w-9 h-9 rounded-full bg-[#16b3ac] hover:bg-[#129993] text-white font-black text-xs flex items-center justify-center shadow-xs transition cursor-pointer ring-2 ring-emerald-600/20" title="Profil Pengguna">
           <span id="headerUserInitials">{{ $headerInitials }}</span>
         </button>
-        <!-- User Profile Dropdown Menu (Full-screen top:0 on mobile, dropdown on sm+) -->
-        <div id="topUserDropdown" class="hidden fixed sm:absolute inset-0 h-dvh sm:h-auto sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-white rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-slate-200/90 z-[60] sm:z-50 text-xs">
+        <!-- User Profile Dropdown Menu (Full-screen top:0 on mobile, frosted glass dropdown on sm+) -->
+        <div id="topUserDropdown" class="hidden fixed sm:absolute inset-0 h-dvh sm:h-auto sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-white/95 sm:bg-white/80 backdrop-blur-2xl rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border sm:border-white/85 z-[60] sm:z-50 text-xs">
           <div class="flex flex-col h-full sm:block">
             <div class="sm:hidden px-4 py-3 border-b border-slate-200/80 flex items-center justify-between shrink-0 bg-white">
               <span class="font-extrabold text-slate-900 text-sm">Akun &amp; Profil</span>

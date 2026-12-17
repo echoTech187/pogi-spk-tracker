@@ -6,40 +6,40 @@
 
 .pogi-modal-overlay,
 .pogi-drawer-backdrop {
-  background-color: rgba(15, 23, 42, 0.45) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
+  background-color: rgba(15, 23, 42, 0.38) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
 }
 
 .pogi-modal-card {
-  background: linear-gradient(145deg, rgba(248, 250, 252, 0.96), rgba(235, 241, 246, 0.98)) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.92) !important;
-  box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(240, 248, 253, 0.72) 100%) !important;
+  backdrop-filter: blur(24px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  box-shadow: 0 24px 56px -16px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
 }
 
 .pogi-modal-card > .border-b,
 .pogi-modal-card > .pogi-drawer-header {
-  background: rgba(255, 255, 255, 0.78) !important;
-  border-bottom-color: rgba(226, 232, 240, 0.85) !important;
+  background: rgba(255, 255, 255, 0.62) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.78) !important;
 }
 
 .pogi-modal-card > .pogi-drawer-handle-wrap {
-  background: rgba(255, 255, 255, 0.78) !important;
+  background: rgba(255, 255, 255, 0.62) !important;
 }
 
 .pogi-modal-card > .border-t,
 .pogi-modal-card > form > .border-t {
-  background: rgba(255, 255, 255, 0.78) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top-color: rgba(226, 232, 240, 0.85) !important;
+  background: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top-color: rgba(255, 255, 255, 0.78) !important;
 }
 
 .pogi-modal-card > .overflow-y-auto,
 .pogi-modal-card > form > .overflow-y-auto {
-  background: rgba(255, 255, 255, 0.58) !important;
+  background: rgba(255, 255, 255, 0.38) !important;
 }
 
 .pogi-modal-card select,
@@ -89,12 +89,12 @@
     padding: 0 !important;
     gap: 0 !important;
     border-radius: 1.5rem 1.5rem 0 0 !important;
-    background: linear-gradient(145deg, rgba(248, 250, 252, 0.96), rgba(235, 241, 246, 0.98)) !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(240, 248, 253, 0.76) 100%) !important;
+    backdrop-filter: blur(24px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.86) !important;
     border-bottom: none !important;
-    box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.25), -8px -8px 24px rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 24px 56px -16px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.24s ease;
     will-change: transform;
   }

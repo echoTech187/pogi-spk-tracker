@@ -20,10 +20,10 @@
           $dashCompletePct = $summary->totalDoctors > 0 ? (int) round(($summary->completeCount / $summary->totalDoctors) * 100) : 0;
         @endphp
 
-        <!-- Executive Editorial Hero Banner -->
+        <!-- Executive Editorial Hero Banner (Dark Frosted Glassmorphism) -->
         <section aria-label="Ringkasan Eksekutif POGI"
-          class="relative overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 text-white border border-emerald-400/20 shadow-[0_20px_45px_-16px_rgba(6,51,47,0.45)]"
-          style="background: radial-gradient(circle at 82% 20%, rgba(22, 179, 172, 0.22), transparent 48%), radial-gradient(circle at 12% 90%, rgba(217, 162, 54, 0.14), transparent 45%), linear-gradient(135deg, #063832 0%, #094a43 52%, #052623 100%);">
+          class="relative overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 text-white border border-white/25 backdrop-blur-2xl shadow-[0_20px_48px_-16px_rgba(6,51,47,0.42),inset_0_1px_0_rgba(255,255,255,0.22)]"
+          style="background: radial-gradient(circle at 82% 20%, rgba(22, 179, 172, 0.28), transparent 50%), radial-gradient(circle at 12% 90%, rgba(217, 162, 54, 0.18), transparent 46%), linear-gradient(135deg, rgba(6, 56, 50, 0.90) 0%, rgba(9, 74, 67, 0.85) 52%, rgba(5, 38, 35, 0.92) 100%);">
           <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-8">
             <!-- Left: Editorial Narrative & Live DB Pill -->
             <div class="min-w-0 flex-1 space-y-3 sm:space-y-4">
@@ -47,7 +47,7 @@
             </div>
 
             <!-- Right: Frosted Scope & Quick Navigation Panel -->
-            <div class="w-full lg:w-[340px] xl:w-[376px] shrink-0 rounded-2xl bg-black/20 border border-white/15 p-4 sm:p-5 space-y-3.5">
+            <div class="w-full lg:w-[340px] xl:w-[376px] shrink-0 rounded-2xl bg-white/[0.08] backdrop-blur-xl border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] p-4 sm:p-5 space-y-3.5">
               <div class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-emerald-200/75">
                 Cakupan &amp; Akses Cepat
               </div>

@@ -309,77 +309,136 @@
         max-width: 100% !important;
       }
     }
-    /* Global Glassmorphic-Neumorphic Soft UI Theme */
+    /* =====================================================================
+     * Global Unified Glassmorphism Design System — POGI SKP Tracker
+     * Satu bahasa visual frosted-glass yang konsisten di seluruh komponen,
+     * halaman, tabel, form, modal, drawer, dan sidebar.
+     * ===================================================================== */
+    :root {
+      --glass-surface: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%);
+      --glass-surface-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(244, 250, 253, 0.72) 100%);
+      --glass-subtle: rgba(255, 255, 255, 0.48);
+      --glass-input: rgba(255, 255, 255, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-border-hover: rgba(22, 179, 172, 0.52);
+      --glass-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      --glass-shadow-hover: 0 16px 36px -12px rgba(22, 179, 172, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
     body, main {
       background-color: #ebf1f6 !important;
       background-image:
-        radial-gradient(at 12% 8%, rgba(22, 179, 172, 0.09) 0px, transparent 48%),
-        radial-gradient(at 88% 12%, rgba(56, 189, 248, 0.09) 0px, transparent 42%),
-        radial-gradient(at 50% 90%, rgba(16, 185, 129, 0.06) 0px, transparent 50%) !important;
+        radial-gradient(at 10% 8%, rgba(22, 179, 172, 0.17) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(56, 189, 248, 0.16) 0px, transparent 44%),
+        radial-gradient(at 52% 92%, rgba(16, 185, 129, 0.11) 0px, transparent 52%),
+        radial-gradient(at 85% 78%, rgba(99, 102, 241, 0.06) 0px, transparent 40%) !important;
       background-attachment: fixed !important;
     }
-    .neu-surface {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(236, 242, 248, 0.85));
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow:
-        0 14px 34px -10px rgba(15, 23, 42, 0.06),
-        9px 9px 22px rgba(148, 163, 184, 0.18),
-        -9px -9px 22px rgba(255, 255, 255, 0.92);
+    .neu-surface,
+    .glass-surface {
+      background: var(--glass-surface) !important;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--glass-border) !important;
+      box-shadow: var(--glass-shadow) !important;
     }
-    .neu-card-interactive {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(235, 241, 248, 0.88));
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow:
-        0 10px 26px -8px rgba(15, 23, 42, 0.06),
-        8px 8px 18px rgba(148, 163, 184, 0.18),
-        -8px -8px 18px rgba(255, 255, 255, 0.95);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    .neu-card-interactive,
+    .glass-card-interactive {
+      background: var(--glass-surface) !important;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--glass-border) !important;
+      box-shadow: var(--glass-shadow) !important;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
     }
-    .neu-card-interactive:hover {
-      transform: translateY(-4px);
-      border-color: rgba(22, 179, 172, 0.45);
-      box-shadow:
-        0 18px 36px -10px rgba(22, 179, 172, 0.16),
-        12px 12px 26px rgba(148, 163, 184, 0.22),
-        -10px -10px 24px rgba(255, 255, 255, 1);
+    .neu-card-interactive:hover,
+    .glass-card-interactive:hover {
+      transform: translateY(-2px);
+      background: var(--glass-surface-strong) !important;
+      border-color: var(--glass-border-hover) !important;
+      box-shadow: var(--glass-shadow-hover) !important;
     }
-    .neu-card-interactive:active {
-      transform: translateY(-1px) scale(0.99);
-      box-shadow: inset 5px 5px 12px rgba(148, 163, 184, 0.22), inset -5px -5px 12px rgba(255, 255, 255, 0.9);
+    .neu-card-interactive:active,
+    .glass-card-interactive:active {
+      transform: translateY(0) scale(0.992);
     }
-    .neu-inset {
-      background: rgba(232, 239, 246, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      box-shadow: inset 5px 5px 11px rgba(148, 163, 184, 0.2), inset -5px -5px 11px rgba(255, 255, 255, 0.88);
+    .neu-inset,
+    .glass-inset {
+      background: var(--glass-subtle) !important;
+      backdrop-filter: blur(12px) saturate(145%);
+      -webkit-backdrop-filter: blur(12px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.72) !important;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 0 rgba(255, 255, 255, 0.7) !important;
     }
-    .neu-icon-well {
-      background: linear-gradient(145deg, #ffffff, #e6edf5);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 5px 5px 12px rgba(148, 163, 184, 0.2), -4px -4px 10px rgba(255, 255, 255, 0.95);
+    .neu-icon-well,
+    .glass-icon-well {
+      background: rgba(255, 255, 255, 0.68) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
     }
     .neu-hero {
-      background: linear-gradient(135deg, #0d9488 0%, #16b3ac 48%, #0284c7 100%);
-      box-shadow:
-        0 20px 40px -12px rgba(13, 148, 136, 0.35),
-        -8px -8px 22px rgba(255, 255, 255, 0.85);
+      background: linear-gradient(135deg, rgba(6, 56, 50, 0.9) 0%, rgba(9, 74, 67, 0.86) 52%, rgba(5, 38, 35, 0.92) 100%);
+      backdrop-filter: blur(20px) saturate(155%);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 20px 44px -16px rgba(6, 51, 47, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
       position: relative;
       overflow: hidden;
     }
-    /* Unifikasi Glassmorphic-Neumorphic ke seluruh kartu utama di semua halaman */
+    /* Unifikasi Glassmorphism murni ke seluruh kartu, sub-kartu, tabel, input, dan kontainer di seluruh halaman */
     main .bg-white.rounded-2xl,
-    main .bg-white.rounded-3xl {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(238, 244, 250, 0.88)) !important;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-color: rgba(255, 255, 255, 0.88) !important;
-      box-shadow:
-        0 10px 26px -10px rgba(15, 23, 42, 0.06),
-        7px 7px 18px rgba(148, 163, 184, 0.16),
-        -7px -7px 18px rgba(255, 255, 255, 0.92);
+    main .bg-white.rounded-3xl,
+    main .bg-white.rounded-xl {
+      background: var(--glass-surface) !important;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-color: var(--glass-border) !important;
+      box-shadow: var(--glass-shadow) !important;
+    }
+    main .bg-slate-50.rounded-xl,
+    main .bg-slate-50.rounded-2xl,
+    main .bg-slate-50\/80,
+    main .bg-slate-50\/90,
+    main .bg-slate-100.rounded-xl,
+    main .bg-slate-100.rounded-2xl,
+    main .bg-slate-100\/90 {
+      background: var(--glass-subtle) !important;
+      border-color: rgba(255, 255, 255, 0.68) !important;
+    }
+    main table thead {
+      background: rgba(255, 255, 255, 0.46) !important;
+      border-color: rgba(255, 255, 255, 0.72) !important;
+    }
+    main table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.56) !important;
+    }
+    main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    main select,
+    main textarea,
+    .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    .pogi-modal-card select,
+    .pogi-modal-card textarea {
+      background-color: var(--glass-input) !important;
+      border-color: rgba(255, 255, 255, 0.82) !important;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    }
+    main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
+    main select:focus,
+    main textarea:focus,
+    .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
+    .pogi-modal-card select:focus,
+    .pogi-modal-card textarea:focus {
+      background-color: rgba(255, 255, 255, 0.88) !important;
+      border-color: rgba(22, 179, 172, 0.7) !important;
+    }
+    #doctorQuickActionModal,
+    #rowActionMenu {
+      background: var(--glass-surface-strong) !important;
+      backdrop-filter: blur(24px) saturate(170%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+      border-color: rgba(255, 255, 255, 0.86) !important;
+      box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
     }
     /* Peningkatan rasio kontras WCAG AA untuk teks sekunder di atas kanvas #ebf1f6 */
     main .text-slate-400 {

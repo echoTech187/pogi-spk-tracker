@@ -3,7 +3,7 @@
   $currentRole = $currentUser?->role ?? 'SUPER_ADMIN';
   $isDoctorRole = $currentUser?->isDoctor() ?? in_array(strtoupper((string) $currentRole), ['DOKTER', 'USER_DOKTER'], true);
 @endphp
-<aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white/75 backdrop-blur-xl border-r border-white/85 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl lg:shadow-[6px_0_24px_rgba(148,163,184,0.12)]">
+<aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-white/65 backdrop-blur-2xl border-r border-white/80 flex flex-col shrink-0 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-[0_12px_40px_rgba(15,23,42,0.12)] lg:shadow-[4px_0_28px_rgba(15,23,42,0.05)]">
   <!-- Top Brand Header -->
   <div id="sidebarHeaderRow" class="px-4 py-4 border-b border-white/80 flex items-center justify-between gap-2">
     <a href="{{ $isDoctorRole ? route('doctor.portal.overview') : url('/dashboard') }}" class="flex items-center gap-2.5 min-w-0">
