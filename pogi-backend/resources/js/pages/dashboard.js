@@ -649,7 +649,7 @@
               </div>
               <input type="text" aria-label="Cari nama provinsi atau cabang POGI" oninput="filterKpiDrilldownRows(this.value)" placeholder="Cari nama provinsi atau cabang POGI..."
                 class="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${branches.map(b => `
                   <div role="button" tabindex="0" data-search="${escKpiHtml(b.name)}" data-branch-id="${escKpiHtml(b.id || '')}" onclick="this.dataset.branchId ? selectOrgScope(this.dataset.branchId) : (window.location.href='/doctors')"
                     class="kpi-drill-row flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">

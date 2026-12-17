@@ -262,7 +262,7 @@
             <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>Daftar Dokter Binaan Terpantau</span>
             <span id="modalDoctorBadgeCount" class="text-[10px] bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-bold shadow-2xs">38 Dokter</span>
           </h4>
-          <div class="max-h-48 overflow-y-auto border border-slate-200/80 rounded-2xl bg-white shadow-2xs divide-y divide-slate-100">
+          <div class="border border-slate-200/80 rounded-2xl bg-white shadow-2xs divide-y divide-slate-100">
             <div id="modalDoctorListContainer" class="p-2 space-y-1">
               <!-- Rendered via JS -->
             </div>
@@ -275,7 +275,7 @@
             <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>Riwayat Aktivitas Admin POGI</span>
             <span id="modalActivityBadgeCount" class="text-[10px] bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-bold shadow-2xs">0 Aktivitas</span>
           </h4>
-          <div id="modalActivityLogContainer" class="max-h-52 overflow-y-auto space-y-2 border border-slate-200/80 rounded-2xl p-3.5 bg-white shadow-2xs">
+          <div id="modalActivityLogContainer" class="space-y-2 border border-slate-200/80 rounded-2xl p-3.5 bg-white shadow-2xs">
             <!-- Rendered via JS -->
           </div>
         </div>
@@ -367,7 +367,7 @@
               <span>Pilih Semua</span>
             </label>
           </div>
-          <div id="transferDocChecklistContainer" class="max-h-56 overflow-y-auto border border-slate-200/80 rounded-2xl bg-white shadow-2xs divide-y divide-slate-100 p-1">
+          <div id="transferDocChecklistContainer" class="border border-slate-200/80 rounded-2xl bg-white shadow-2xs divide-y divide-slate-100 p-1">
             <!-- Populated via JS -->
           </div>
         </div>
@@ -421,7 +421,7 @@
             <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>Rencana Alokasi Penyeimbangan Disarankan</span>
             <span id="autoBalancePlanCount" class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold">0 Aksi Disarankan</span>
           </h4>
-          <div id="autoBalancePlanContainer" class="border border-slate-200/80 rounded-2xl bg-white shadow-2xs divide-y divide-slate-100 max-h-56 overflow-y-auto p-1">
+          <div id="autoBalancePlanContainer" class="border border-slate-200/80 rounded-2xl bg-white shadow-2xs divide-y divide-slate-100 p-1">
             <!-- Populated dynamically via JS -->
           </div>
         </div>

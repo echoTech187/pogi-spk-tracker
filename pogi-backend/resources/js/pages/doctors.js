@@ -1155,7 +1155,7 @@
       boxEl.className = 'p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2 text-[11px]';
       boxEl.innerHTML = `
         <div class="font-bold text-amber-900">${escapeHtml(det.summary || `${items.length} dokumen atau target ranah belum lengkap.`)}</div>
-        <div class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
+        <div class="space-y-1.5">
           ${items.map(it => `
             <div class="flex items-start sm:items-center justify-between gap-2 bg-white/90 px-2.5 py-2 rounded-lg border border-amber-200/70">
               <div class="min-w-0">
@@ -2837,11 +2837,11 @@
       bodyEl.innerHTML = `
         <div class="space-y-2">
           <div class="font-black text-slate-700 uppercase text-[10px]">Logbook Kegiatan SKP (${entries.length})</div>
-          <div class="space-y-2 max-h-[52vh] overflow-y-auto pr-0.5">${entriesHtml}</div>
+          <div class="space-y-2">${entriesHtml}</div>
         </div>
         <div class="space-y-2">
           <div class="font-black text-slate-700 uppercase text-[10px]">Repositori Berkas Cloud (${docs.length})</div>
-          <div class="space-y-2 max-h-[52vh] overflow-y-auto pr-0.5">${docsHtml}</div>
+          <div class="space-y-2">${docsHtml}</div>
         </div>
       `;
     }

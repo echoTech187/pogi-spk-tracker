@@ -338,7 +338,7 @@
             </span>
             <span class="text-[11px] text-slate-500">Menampilkan hingga 5 baris pertama</span>
           </div>
-          <div id="importPreviewMobileCards" class="md:hidden space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+          <div id="importPreviewMobileCards" class="md:hidden space-y-2"></div>
           <div class="hidden md:block rounded-xl border border-slate-200 bg-white overflow-hidden overflow-x-auto max-h-48">
             <table class="w-full text-left text-[11px] whitespace-nowrap">
               <thead id="importPreviewThead" class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[11px]"></thead>

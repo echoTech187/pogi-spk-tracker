@@ -515,7 +515,7 @@
                     Tidak ada berkas baru yang menunggu pengesahan saat ini.
                   </div>
                   <div id="wsInlinePendingBox" class="hidden space-y-2">
-                    <div id="wsInlinePendingList" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
+                    <div id="wsInlinePendingList" class="space-y-2"></div>
                   </div>
                 </div>
 
@@ -747,7 +747,7 @@
             <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
             <input id="waBlastDoctorSearch" type="text" oninput="renderWaBlastDoctorChecklist()" placeholder="Cari nama dokter / cabang di daftar ini..." aria-label="Cari nama dokter di daftar WA Massal" class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200/90 rounded-xl text-[11px] text-slate-800 focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15" />
           </div>
-          <div id="waBlastDoctorChecklist" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+          <div id="waBlastDoctorChecklist" class="space-y-1.5"></div>
         </div>
       </div>
 

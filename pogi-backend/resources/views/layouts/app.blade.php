@@ -213,7 +213,15 @@
       z-index: 20 !important;
     }
 
-    /* Utility: Hide scrollbar across all browsers */
+    /* Utility: Hide scrollbar across all browsers globally so UI stays clean */
+    html, body, main, * {
+      -ms-overflow-style: none !important;
+      scrollbar-width: none !important;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    main::-webkit-scrollbar,
+    *::-webkit-scrollbar,
     .no-scrollbar::-webkit-scrollbar,
     .scrollbar-none::-webkit-scrollbar {
       display: none !important;

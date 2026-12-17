@@ -255,7 +255,7 @@
             <span class="material-symbols-outlined text-[#16b3ac]">description</span>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-[11px] text-slate-700 leading-relaxed max-h-64 overflow-y-auto">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-[11px] text-slate-700 leading-relaxed">
             <div class="text-center font-black text-slate-900 text-[11px]">
               SURAT PERNYATAAN DAN PERSETUJUAN<br>
               <span class="font-bold text-[10px]">PEMBERIAN AKSES ID KEPESERTAAN KEMENTERIAN KESEHATAN (OBGYN)</span>

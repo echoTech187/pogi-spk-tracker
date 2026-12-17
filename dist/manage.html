@@ -213,7 +213,15 @@
       z-index: 20 !important;
     }
 
-    /* Utility: Hide scrollbar across all browsers */
+    /* Utility: Hide scrollbar across all browsers globally so UI stays clean */
+    html, body, main, * {
+      -ms-overflow-style: none !important;
+      scrollbar-width: none !important;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    main::-webkit-scrollbar,
+    *::-webkit-scrollbar,
     .no-scrollbar::-webkit-scrollbar,
     .scrollbar-none::-webkit-scrollbar {
       display: none !important;
@@ -1466,7 +1474,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="UdrDihBf0J35gfRquWQ5RwaeTGCXcpmCIjFw08M0" autocomplete="off">
+          <input type="hidden" name="_token" value="CyiumDjDvPzMjau0IuxG5rRtEENF5ZjBCJgPd0o9" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -2625,7 +2633,7 @@
             </span>
             <span class="text-[11px] text-slate-500">Menampilkan hingga 5 baris pertama</span>
           </div>
-          <div id="importPreviewMobileCards" class="md:hidden space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+          <div id="importPreviewMobileCards" class="md:hidden space-y-2"></div>
           <div class="hidden md:block rounded-xl border border-slate-200 bg-white overflow-hidden overflow-x-auto max-h-48">
             <table class="w-full text-left text-[11px] whitespace-nowrap">
               <thead id="importPreviewThead" class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[11px]"></thead>
@@ -2684,7 +2692,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "UdrDihBf0J35gfRquWQ5RwaeTGCXcpmCIjFw08M0",
+    csrfToken: "CyiumDjDvPzMjau0IuxG5rRtEENF5ZjBCJgPd0o9",
     skpTargets: {
       total: 160,
       cycleYears: 5,
@@ -2694,6 +2702,6 @@
     }
   };
 </script>
-<script src="/js/pages/manage.min.js?v=1797481069"></script>
+<script src="/js/pages/manage.min.js?v=1797481697"></script>
       </body>
 </html>
