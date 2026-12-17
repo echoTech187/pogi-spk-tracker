@@ -106,8 +106,8 @@
       </div>
     </div>
 
-    <!-- QUIET CONTEXT STRIP (Calm Frosted Scope & Workload Summary) -->
-    <div class="neu-surface px-4 py-2.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+    <!-- QUIET CONTEXT STRIP (Hidden on mobile to keep search & list above the fold) -->
+    <div class="hidden sm:flex neu-surface px-4 py-2.5 rounded-2xl sm:flex-row sm:items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2.5 flex-wrap text-slate-700">
         <span class="px-2.5 py-0.5 rounded-lg bg-teal-50 text-[#0f766e] border border-teal-200/80 font-extrabold text-[11px]">{{ $authRoleLabel }}</span>
         <span class="font-bold text-slate-900">{{ $authUser?->full_name ?? 'Admin POGI' }}</span>
@@ -121,63 +121,63 @@
       </div>
     </div>
 
-    <!-- AGENDA KERJA HARIAN (CLEAN & TANPA TERPOTONG) -->
-    <div id="adminWorkAgendaStrip" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
+    <!-- AGENDA KERJA HARIAN (Compact 2x2 on mobile, 4-col on desktop) -->
+    <div id="adminWorkAgendaStrip" class="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3">
       <button type="button" onclick="applyWorkAgendaPreset('pending')" id="agendaCard-pending"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
+        class="agenda-preset-card neu-card-interactive text-left p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl flex items-center justify-between gap-2 sm:gap-3 cursor-pointer">
         <div class="min-w-0">
-          <div class="text-[11px] font-bold text-amber-700 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            <span>Verifikasi Berkas</span>
+          <div class="text-[10px] sm:text-[11px] font-bold text-amber-700 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+            <span class="truncate">Verifikasi Berkas</span>
           </div>
-          <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaPendingCount">0</span> Menunggu</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Periksa &amp; sahkan bukti SKP</div>
+          <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaPendingCount">0</span> Menunggu</div>
+          <div class="hidden sm:block text-[11px] text-slate-500 mt-0.5">Periksa &amp; sahkan bukti SKP</div>
         </div>
-        <div class="w-9 h-9 rounded-xl text-amber-600 flex items-center justify-center shrink-0">
+        <div class="hidden sm:flex w-9 h-9 rounded-xl text-amber-600 items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-lg">fact_check</span>
         </div>
       </button>
 
       <button type="button" onclick="applyWorkAgendaPreset('urgent')" id="agendaCard-urgent"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
+        class="agenda-preset-card neu-card-interactive text-left p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl flex items-center justify-between gap-2 sm:gap-3 cursor-pointer">
         <div class="min-w-0">
-          <div class="text-[11px] font-bold text-rose-700 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-            <span>Prioritas Pendampingan</span>
+          <div class="text-[10px] sm:text-[11px] font-bold text-rose-700 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+            <span class="truncate">Prioritas Pendampingan</span>
           </div>
-          <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaUrgentCount">0</span> Tindak Lanjut</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Capaian &lt; 60% / tahun 4–5</div>
+          <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaUrgentCount">0</span> Tindak Lanjut</div>
+          <div class="hidden sm:block text-[11px] text-slate-500 mt-0.5">Capaian &lt; 60% / tahun 4–5</div>
         </div>
-        <div class="w-9 h-9 rounded-xl text-rose-600 flex items-center justify-center shrink-0">
+        <div class="hidden sm:flex w-9 h-9 rounded-xl text-rose-600 items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-lg">notification_important</span>
         </div>
       </button>
 
       <button type="button" onclick="applyWorkAgendaPreset('sip_critical')" id="agendaCard-sip"
-        class="agenda-preset-card neu-card-interactive text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer">
+        class="agenda-preset-card neu-card-interactive text-left p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl flex items-center justify-between gap-2 sm:gap-3 cursor-pointer">
         <div class="min-w-0">
-          <div class="text-[11px] font-bold text-sky-700 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-            <span>Masa Berlaku SIP</span>
+          <div class="text-[10px] sm:text-[11px] font-bold text-sky-700 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0"></span>
+            <span class="truncate">Masa Berlaku SIP</span>
           </div>
-          <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaSipCount">0</span> Segera Habis</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Sisa masa berlaku &le; 6 bulan</div>
+          <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums"><span id="agendaSipCount">0</span> Segera Habis</div>
+          <div class="hidden sm:block text-[11px] text-slate-500 mt-0.5">Sisa masa berlaku &le; 6 bulan</div>
         </div>
-        <div class="w-9 h-9 rounded-xl text-sky-600 flex items-center justify-center shrink-0">
+        <div class="hidden sm:flex w-9 h-9 rounded-xl text-sky-600 items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-lg">verified_user</span>
         </div>
       </button>
 
-      <div class="neu-card-interactive p-3.5 rounded-2xl flex items-center justify-between gap-3">
+      <div class="neu-card-interactive p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl flex items-center justify-between gap-2 sm:gap-3">
         <div class="min-w-0">
-          <div class="text-[11px] font-bold text-[#0f766e] flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
-            <span>Batas Akhir Bulan</span>
+          <div class="text-[10px] sm:text-[11px] font-bold text-[#0f766e] flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] shrink-0"></span>
+            <span class="truncate">Batas Akhir Bulan</span>
           </div>
-          <div id="agendaCutoffDaysTitle" class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums">Tutup Bulan</div>
-          <div id="agendaCutoffScheduleSub" class="text-[11px] text-slate-500 mt-0.5">Pengingat H-7 &amp; H-2</div>
+          <div id="agendaCutoffDaysTitle" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums">Tutup Bulan</div>
+          <div id="agendaCutoffScheduleSub" class="hidden sm:block text-[11px] text-slate-500 mt-0.5">Pengingat H-7 &amp; H-2</div>
         </div>
-        <a href="{{ url('/sip') }}" aria-label="Buka Menu Pengurusan SIP" title="Buka Menu Pengurusan SIP" class="w-9 h-9 rounded-xl text-[#0f766e] hover:text-[#16b3ac] flex items-center justify-center shrink-0 transition">
+        <a href="{{ url('/sip') }}" aria-label="Buka Menu Pengurusan SIP" title="Buka Menu Pengurusan SIP" class="hidden sm:flex w-9 h-9 rounded-xl text-[#0f766e] hover:text-[#16b3ac] items-center justify-center shrink-0 transition">
           <span class="material-symbols-outlined text-lg">event_upcoming</span>
         </a>
       </div>
