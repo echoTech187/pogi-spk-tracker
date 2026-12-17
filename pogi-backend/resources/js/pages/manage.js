@@ -736,6 +736,9 @@
           if (pane) pane.classList.remove('hidden');
           if (topBtn) {
             topBtn.className = 'px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex items-center gap-1.5 font-extrabold cursor-pointer shrink-0 whitespace-nowrap';
+            if (typeof topBtn.scrollIntoView === 'function') {
+              try { topBtn.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (_) {}
+            }
           }
           if (sideBtn) {
             sideBtn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition bg-[#16b3ac] text-white shadow-xs';
@@ -2120,8 +2123,8 @@
                       ${escM((usr.name || 'US').substring(0, 2).toUpperCase())}
                     </div>
                     <div class="min-w-0 flex-1">
-                      <div class="font-extrabold text-slate-900 text-sm leading-snug truncate">${escM(usr.name)}</div>
-                      <div class="text-[11px] text-slate-500 font-mono truncate mt-0.5">${escM(usr.email)}</div>
+                      <div class="font-extrabold text-slate-900 text-sm leading-snug break-words">${escM(usr.name)}</div>
+                      <div class="text-[11px] text-slate-500 font-mono break-all leading-snug mt-0.5">${escM(usr.email)}</div>
                     </div>
                   </div>
                   ${stBadge}

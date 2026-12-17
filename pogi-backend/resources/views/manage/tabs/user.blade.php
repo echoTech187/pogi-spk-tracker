@@ -62,7 +62,7 @@
       </div>
 
       <!-- Table -->
-      <div class="neu-surface rounded-3xl overflow-hidden">
+      <div class="md:neu-surface md:rounded-3xl md:overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left text-xs whitespace-nowrap min-w-full">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
@@ -82,11 +82,11 @@
         </div>
 
         <!-- Mobile Touch Cards (< md) -->
-        <div id="manageUserMobileCards" class="md:hidden space-y-3 p-4">
+        <div id="manageUserMobileCards" class="md:hidden space-y-3">
           <!-- Rendered dynamically for mobile -->
         </div>
 
         <!-- MedCred Pagination Footer -->
-        <div id="manageUserPagination" class="px-4 py-3.5 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
+        <div id="manageUserPagination" class="mt-3 md:mt-0 px-4 py-3.5 rounded-2xl md:rounded-none neu-surface md:shadow-none md:border-0 md:border-t md:border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
       </div>
     </div>
