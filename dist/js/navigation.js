@@ -2423,4 +2423,372 @@ window.pogiCloseFullscreenDocPreview = function pogiCloseFullscreenDocPreview(mo
   } catch (_) {}
 })();
 
+/**
+ * Global Zero-Exception Neumorphism Date Picker
+ * Mengganti popup kalender native OS/browser dengan kalender Neumorphism POGI Teal.
+ */
+(function initGlobalNeumorphicDatePicker() {
+  if (typeof window === 'undefined' || window.__pogiNeuDatePickerBound) return;
+  window.__pogiNeuDatePickerBound = true;
+
+  const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const MONTHS_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const DAYS_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+  let activeInput = null;
+  let viewYear = new Date().getFullYear();
+  let viewMonth = new Date().getMonth();
+  let pickerMode = 'day'; // 'day' | 'month' | 'year'
+
+  function parseYmd(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || '').trim());
+    if (!m) return null;
+    const y = Number(m[1]);
+    const mo = Number(m[2]) - 1;
+    const d = Number(m[3]);
+    const dt = new Date(y, mo, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) return null;
+    return { y, mo, d, dt };
+  }
+
+  function toYmd(y, mo, d) {
+    return `${String(y).padStart(4, '0')}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+
+  function formatDisplay(ymd) {
+    const p = parseYmd(ymd);
+    if (!p) return '';
+    return `${p.d} ${MONTHS_SHORT[p.mo]} ${p.y}`;
+  }
+
+  function syncTrigger(input) {
+    if (!input || !input._pogiDateTrigger) return;
+    const btn = input._pogiDateTrigger;
+    const txt = btn.querySelector('.pogi-neu-date-text');
+    const formatted = formatDisplay(input.value);
+    if (txt) {
+      txt.textContent = formatted || 'Pilih tanggal...';
+      txt.classList.toggle('is-placeholder', !formatted);
+    }
+    btn.disabled = Boolean(input.disabled);
+  }
+
+  function patchInputValueSetter() {
+    const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    if (!desc || !desc.set || HTMLInputElement.prototype.__pogiDateValPatched) return;
+    Object.defineProperty(HTMLInputElement.prototype, 'value', {
+      configurable: true,
+      enumerable: true,
+      get() {
+        return desc.get.call(this);
+      },
+      set(val) {
+        desc.set.call(this, val);
+        if (this.type === 'date' && this._pogiDateTrigger) {
+          syncTrigger(this);
+        }
+      },
+    });
+    HTMLInputElement.prototype.__pogiDateValPatched = true;
+  }
+
+  function ensureOverlay() {
+    let overlay = document.getElementById('pogiDatePickerOverlay');
+    if (overlay) return overlay;
+    overlay = document.createElement('div');
+    overlay.id = 'pogiDatePickerOverlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Pilih Tanggal');
+    overlay.innerHTML = `
+      <div class="pogi-dp-card" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pilih Tanggal</div>
+            <div id="pogiDpSelectedLabel" class="text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+          </div>
+          <button type="button" id="pogiDpCloseBtn" class="pogi-dp-nav-btn" aria-label="Tutup kalender">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <button type="button" id="pogiDpPrevBtn" class="pogi-dp-nav-btn" aria-label="Sebelumnya">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">chevron_left</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="pogiDpMonthBtn" class="pogi-dp-ym-btn"></button>
+            <button type="button" id="pogiDpYearBtn" class="pogi-dp-ym-btn"></button>
+          </div>
+          <button type="button" id="pogiDpNextBtn" class="pogi-dp-nav-btn" aria-label="Berikutnya">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+        <div id="pogiDpBody"></div>
+        <div class="flex items-center justify-between gap-2 mt-3.5 pt-3 border-t border-slate-300/45">
+          <button type="button" id="pogiDpClearBtn" class="pogi-dp-btn">Hapus</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="pogiDpTodayBtn" class="pogi-dp-btn">Hari Ini</button>
+            <button type="button" id="pogiDpCancelBtn" class="pogi-dp-btn">Batal</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', closePicker);
+    overlay.querySelector('#pogiDpCloseBtn').addEventListener('click', closePicker);
+    overlay.querySelector('#pogiDpCancelBtn').addEventListener('click', closePicker);
+    overlay.querySelector('#pogiDpClearBtn').addEventListener('click', () => {
+      if (!activeInput) return;
+      commitValue('');
+      closePicker();
+    });
+    overlay.querySelector('#pogiDpTodayBtn').addEventListener('click', () => {
+      const now = new Date();
+      const ymd = toYmd(now.getFullYear(), now.getMonth(), now.getDate());
+      if (isOutOfRange(ymd)) return;
+      commitValue(ymd);
+      closePicker();
+    });
+    overlay.querySelector('#pogiDpMonthBtn').addEventListener('click', () => {
+      pickerMode = pickerMode === 'month' ? 'day' : 'month';
+      renderPicker();
+    });
+    overlay.querySelector('#pogiDpYearBtn').addEventListener('click', () => {
+      pickerMode = pickerMode === 'year' ? 'day' : 'year';
+      renderPicker();
+    });
+    overlay.querySelector('#pogiDpPrevBtn').addEventListener('click', () => {
+      if (pickerMode === 'day') {
+        viewMonth -= 1;
+        if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+      } else if (pickerMode === 'month') {
+        viewYear -= 1;
+      } else {
+        viewYear -= 12;
+      }
+      renderPicker();
+    });
+    overlay.querySelector('#pogiDpNextBtn').addEventListener('click', () => {
+      if (pickerMode === 'day') {
+        viewMonth += 1;
+        if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+      } else if (pickerMode === 'month') {
+        viewYear += 1;
+      } else {
+        viewYear += 12;
+      }
+      renderPicker();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('is-open')) {
+        closePicker();
+      }
+    });
+    return overlay;
+  }
+
+  function isOutOfRange(ymd) {
+    if (!activeInput) return false;
+    const min = activeInput.min || '';
+    const max = activeInput.max || '';
+    if (min && ymd < min) return true;
+    if (max && ymd > max) return true;
+    return false;
+  }
+
+  function commitValue(ymd) {
+    if (!activeInput) return;
+    activeInput.value = ymd;
+    syncTrigger(activeInput);
+    activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+    activeInput.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function closePicker() {
+    const overlay = document.getElementById('pogiDatePickerOverlay');
+    if (overlay) overlay.classList.remove('is-open');
+    if (activeInput && activeInput._pogiDateTrigger) {
+      activeInput._pogiDateTrigger.classList.remove('is-open');
+    }
+    activeInput = null;
+  }
+
+  function renderPicker() {
+    const overlay = ensureOverlay();
+    const body = overlay.querySelector('#pogiDpBody');
+    const lbl = overlay.querySelector('#pogiDpSelectedLabel');
+    const mBtn = overlay.querySelector('#pogiDpMonthBtn');
+    const yBtn = overlay.querySelector('#pogiDpYearBtn');
+    const clearBtn = overlay.querySelector('#pogiDpClearBtn');
+    const todayBtn = overlay.querySelector('#pogiDpTodayBtn');
+
+    const sel = activeInput ? parseYmd(activeInput.value) : null;
+    if (lbl) {
+      lbl.textContent = sel ? `${DAYS_SHORT[sel.dt.getDay()]}, ${sel.d} ${MONTHS_SHORT[sel.mo]} ${sel.y}` : 'Belum dipilih';
+    }
+    if (mBtn) mBtn.textContent = MONTHS_FULL[viewMonth];
+    if (yBtn) yBtn.textContent = String(viewYear);
+    if (clearBtn && activeInput) {
+      clearBtn.style.display = activeInput.required ? 'none' : '';
+    }
+    if (todayBtn) {
+      const n = new Date();
+      const tYmd = toYmd(n.getFullYear(), n.getMonth(), n.getDate());
+      todayBtn.disabled = isOutOfRange(tYmd);
+      todayBtn.style.opacity = todayBtn.disabled ? '0.45' : '';
+    }
+
+    if (pickerMode === 'month') {
+      body.innerHTML = `<div class="pogi-dp-ym-grid">${MONTHS_FULL.map((name, idx) =>
+        `<button type="button" class="pogi-dp-ym-cell ${idx === viewMonth ? 'is-selected' : ''}" data-dp-month="${idx}">${name}</button>`
+      ).join('')}</div>`;
+      body.querySelectorAll('[data-dp-month]').forEach((el) => {
+        el.addEventListener('click', () => {
+          viewMonth = Number(el.getAttribute('data-dp-month'));
+          pickerMode = 'day';
+          renderPicker();
+        });
+      });
+      return;
+    }
+
+    if (pickerMode === 'year') {
+      const startYear = viewYear - 5;
+      const years = [];
+      for (let y = startYear; y < startYear + 12; y += 1) years.push(y);
+      body.innerHTML = `<div class="pogi-dp-ym-grid">${years.map((y) =>
+        `<button type="button" class="pogi-dp-ym-cell ${y === viewYear ? 'is-selected' : ''}" data-dp-year="${y}">${y}</button>`
+      ).join('')}</div>`;
+      body.querySelectorAll('[data-dp-year]').forEach((el) => {
+        el.addEventListener('click', () => {
+          viewYear = Number(el.getAttribute('data-dp-year'));
+          pickerMode = 'day';
+          renderPicker();
+        });
+      });
+      return;
+    }
+
+    const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
+    const now = new Date();
+    const todayYmd = toYmd(now.getFullYear(), now.getMonth(), now.getDate());
+    const selYmd = sel ? toYmd(sel.y, sel.mo, sel.d) : '';
+
+    let html = '<div class="pogi-dp-grid">';
+    DAYS_SHORT.forEach((d) => { html += `<div class="pogi-dp-weekday">${d}</div>`; });
+
+    for (let i = firstDay - 1; i >= 0; i -= 1) {
+      const d = daysInPrev - i;
+      html += `<span class="pogi-dp-day is-outside">${d}</span>`;
+    }
+    for (let d = 1; d <= daysInMonth; d += 1) {
+      const ymd = toYmd(viewYear, viewMonth, d);
+      const disabled = isOutOfRange(ymd);
+      const cls = [
+        'pogi-dp-day',
+        ymd === todayYmd ? 'is-today' : '',
+        ymd === selYmd ? 'is-selected' : '',
+        disabled ? 'is-disabled' : '',
+      ].filter(Boolean).join(' ');
+      html += `<button type="button" class="${cls}" data-dp-ymd="${ymd}" ${disabled ? 'disabled' : ''}>${d}</button>`;
+    }
+    const totalCells = firstDay + daysInMonth;
+    const trailing = (7 - (totalCells % 7)) % 7;
+    for (let d = 1; d <= trailing; d += 1) {
+      html += `<span class="pogi-dp-day is-outside">${d}</span>`;
+    }
+    html += '</div>';
+    body.innerHTML = html;
+
+    body.querySelectorAll('[data-dp-ymd]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const ymd = el.getAttribute('data-dp-ymd');
+        if (!ymd || isOutOfRange(ymd)) return;
+        commitValue(ymd);
+        closePicker();
+      });
+    });
+  }
+
+  function openPicker(input) {
+    activeInput = input;
+    const parsed = parseYmd(input.value) || parseYmd(input.min) || null;
+    const ref = parsed ? parsed.dt : new Date();
+    viewYear = ref.getFullYear();
+    viewMonth = ref.getMonth();
+    pickerMode = 'day';
+    if (input._pogiDateTrigger) input._pogiDateTrigger.classList.add('is-open');
+    const overlay = ensureOverlay();
+    renderPicker();
+    overlay.classList.add('is-open');
+  }
+
+  function upgradeDateInput(input) {
+    if (!input || input.tagName !== 'INPUT' || input.type !== 'date') return;
+    if (input.classList.contains('no-neu-date') || input.dataset.pogiDateUpgraded === '1') {
+      syncTrigger(input);
+      return;
+    }
+    input.dataset.pogiDateUpgraded = '1';
+    input.classList.add('pogi-native-date-hidden');
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'pogi-neu-date-trigger';
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.innerHTML = '<span class="pogi-neu-date-text"></span><span class="material-symbols-outlined pogi-neu-date-icon" aria-hidden="true">calendar_today</span>';
+    input.insertAdjacentElement('afterend', trigger);
+    input._pogiDateTrigger = trigger;
+    syncTrigger(input);
+
+    trigger.addEventListener('click', () => {
+      if (input.disabled) return;
+      openPicker(input);
+    });
+    input.addEventListener('change', () => syncTrigger(input));
+    input.addEventListener('input', () => syncTrigger(input));
+  }
+
+  window.pogiInitAllDatePickers = function (root) {
+    const scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll('input[type="date"]').forEach(upgradeDateInput);
+  };
+
+  function boot() {
+    patchInputValueSetter();
+    window.pogiInitAllDatePickers(document);
+    document.addEventListener('reset', (e) => {
+      setTimeout(() => window.pogiInitAllDatePickers(e.target), 0);
+    });
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      let raf = false;
+      const obs = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          if (m.type === 'attributes' && m.target && m.target.type === 'date') {
+            syncTrigger(m.target);
+          }
+          if (m.addedNodes && m.addedNodes.length) {
+            if (!raf) {
+              raf = true;
+              window.requestAnimationFrame(() => {
+                raf = false;
+                window.pogiInitAllDatePickers(document);
+              });
+            }
+          }
+        }
+      });
+      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+
 
