@@ -3,7 +3,7 @@
     <!-- ========================================== -->
     <div id="pane-user" class="hidden space-y-4">
       <!-- Toolbar Filters -->
-      <div class="p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+      <div class="neu-surface p-3.5 sm:p-5 rounded-3xl">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           <div>
             <label for="searchManageUserInput" class="block font-bold text-slate-700 mb-1 text-xs">Cari Pengguna / Email</label>
@@ -42,17 +42,15 @@
               </select>
             </div>
 
-            <div class="col-span-2 sm:col-span-full flex flex-col sm:flex-row sm:items-center justify-end gap-3 text-xs pt-3 mt-1 border-t border-slate-100 text-slate-500">
-              <div class="flex items-center gap-2 w-full sm:w-auto">
+            <div class="hidden sm:flex sm:col-span-full items-center justify-end gap-3 text-xs pt-3 mt-1 border-t border-slate-200/60 text-slate-500">
+              <div class="flex items-center gap-2">
                 @if(!empty($canManageTabPerms['user']['create']))
-                <span class="hidden sm:contents">
-                  <button type="button" data-rbac="btn.manage.user.create" onclick="openActiveAddModal()" class="inline-flex px-3.5 py-1.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition items-center justify-center gap-1.5 rbac-operational">
+                  <button type="button" data-rbac="btn.manage.user.create" onclick="openActiveAddModal()" class="inline-flex px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition items-center justify-center gap-1.5 rbac-operational cursor-pointer">
                     <span class="material-symbols-outlined text-sm">manage_accounts</span>
                     <span>Tambah Pengguna</span>
                   </button>
-                </span>
                 @else
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs font-semibold">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/50 border border-white/80 text-slate-500 text-xs font-semibold">
                   <span class="material-symbols-outlined text-sm">visibility</span>
                   <span>Mode Hanya-Lihat</span>
                 </span>
@@ -64,7 +62,7 @@
       </div>
 
       <!-- Table -->
-      <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div class="neu-surface rounded-3xl overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left text-xs whitespace-nowrap min-w-full">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
@@ -89,6 +87,6 @@
         </div>
 
         <!-- MedCred Pagination Footer -->
-        <div id="manageUserPagination" class="px-4 py-3.5 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
+        <div id="manageUserPagination" class="px-4 py-3.5 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
       </div>
     </div>
