@@ -182,7 +182,7 @@
           <label for="searchDoctorInput" class="block text-[11px] font-bold text-slate-700 mb-1.5">Cari Nama Dokter / Cabang / No POGI</label>
           <div class="flex items-center gap-2">
             <div class="relative flex-1 min-w-0">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[15px] pointer-events-none">search</span>
               <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Cari nama, NPA, STR, SIP, atau RS..." class="w-full h-[38px] pl-9 pr-3 bg-white/90 border border-slate-200/90 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
             </div>
             @if($defaultDoctorsView === 'workspace')

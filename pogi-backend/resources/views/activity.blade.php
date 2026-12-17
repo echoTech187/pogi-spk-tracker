@@ -164,7 +164,7 @@
           <!-- Integrated Search Box with Clear Button & Mobile Action Sheet Trigger -->
           <div class="flex items-center gap-2 w-full xl:w-72 shrink-0">
             <div class="relative flex-1 min-w-0 flex items-center">
-              <span class="material-symbols-outlined text-slate-400 text-lg absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+              <span class="material-symbols-outlined text-slate-400 text-[15px] absolute left-3 top-1/2 -translate-y-1/2 z-10 pointer-events-none">search</span>
               <input type="text" id="searchActivityInput" onkeyup="filterActivities()" placeholder="Cari aksi, aktor, atau rincian..." class="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/20 focus:border-[#16b3ac] transition" />
               <button type="button" id="clearSearchBtn" onclick="clearActivitySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm" aria-label="Tutup">
                 <span class="material-symbols-outlined text-base">close</span>

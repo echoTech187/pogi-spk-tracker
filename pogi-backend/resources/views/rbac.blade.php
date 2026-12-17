@@ -54,7 +54,7 @@
     <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3 items-center">
       <div class="md:col-span-5 flex items-center gap-2">
         <div class="relative flex-1 min-w-0">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[15px] pointer-events-none">search</span>
           <input type="text" id="rbacSearchInput" oninput="renderRbacMatrix(true)" placeholder="Cari label izin, key, atau route..." class="w-full pl-9 pr-3 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#16b3ac]" />
         </div>
         <button type="button" onclick="openRbacMobileFilterDrawer()" aria-label="Filter matriks RBAC" class="md:hidden h-9 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs inline-flex items-center gap-1.5 shrink-0 cursor-pointer">

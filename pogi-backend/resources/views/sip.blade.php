@@ -183,7 +183,7 @@
           <label for="sipSearchInput" class="block font-bold text-slate-700 mb-1">Cari Dokter / Kode / No. Rekomendasi</label>
           <div class="flex items-center gap-2">
             <div class="relative flex-1 min-w-0">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">search</span>
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[15px] pointer-events-none">search</span>
               <input id="sipSearchInput" type="text" oninput="renderSipTable()" placeholder="Nama dokter, kode SIP, cabang..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
             </div>
             <button type="button" onclick="openMobileFilterDrawer('sipFilterDrawer')" aria-label="Buka Filter Pengurusan SIP"

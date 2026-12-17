@@ -41,7 +41,7 @@
         <span id="picChatUnreadBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">0 baru</span>
       </div>
       <div class="relative mb-3">
-        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none" aria-hidden="true">search</span>
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[15px] pointer-events-none" aria-hidden="true">search</span>
         <input id="picChatSearchInput" type="text" oninput="filterPicChatThreads()" placeholder="Cari dokter, tiket, atau topik..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
       </div>
       <div id="picChatThreadList" class="space-y-2 lg:overflow-y-auto flex-1 pr-1">

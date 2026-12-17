@@ -41,7 +41,7 @@
     @else
       <div class="relative flex-1 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-1 sm:mx-4">
         <div class="relative flex items-center">
-          <span class="material-symbols-outlined absolute left-3 z-10 text-slate-500 text-lg pointer-events-none" aria-hidden="true">search</span>
+          <span class="material-symbols-outlined absolute left-3 z-10 text-slate-500 text-[15px] pointer-events-none" aria-hidden="true">search</span>
           <input type="text" id="topGlobalSearchInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="topSearchResultsDropdown" aria-label="Pencarian cepat dokter, rumah sakit, cabang POGI, STR, atau SIP" onclick="openGlobalSearchOverlay()" oninput="handleGlobalTopSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari dokter / Faskes / STR..." class="neu-inset w-full min-h-[42px] pl-9 pr-8 py-2 rounded-2xl text-sm sm:text-xs font-semibold text-slate-800 placeholder-slate-500 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40 transition-colors">
           <button type="button" id="clearTopSearchBtn" onclick="clearGlobalTopSearch()" aria-label="Hapus pencarian" title="Hapus pencarian" class="hidden absolute right-2.5 z-10 text-slate-500 hover:text-slate-700 p-1 cursor-pointer">
             <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
@@ -56,7 +56,7 @@
                 <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
               </button>
               <div class="relative flex-1 min-w-0 flex items-center">
-                <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg pointer-events-none" aria-hidden="true">search</span>
+                <span class="material-symbols-outlined absolute left-3 z-10 text-slate-400 text-[15px] pointer-events-none" aria-hidden="true">search</span>
                 <input type="text" id="mobileGlobalSearchInput" aria-label="Ketik pencarian global" oninput="syncMobileGlobalSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Cari dokter, Faskes, cabang, STR..." class="w-full h-10 pl-9 pr-9 rounded-xl bg-slate-100/90 border border-slate-200/80 text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
                 <button type="button" id="clearMobileSearchBtn" onclick="clearGlobalTopSearch(true)" aria-label="Bersihkan teks pencarian" class="hidden absolute right-2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
                   <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>

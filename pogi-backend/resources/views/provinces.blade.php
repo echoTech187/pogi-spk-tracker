@@ -17,7 +17,7 @@
     <!-- Search & Filter Bar (Unified in Single Card) -->
     <div class="p-2 sm:p-2.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition hover:border-slate-300 focus-within:border-[#16b3ac] focus-within:ring-2 focus-within:ring-[#16b3ac]/15">
       <div class="flex-1 flex items-center gap-2.5 px-2">
-        <span class="material-symbols-outlined text-slate-400 text-lg">search</span>
+        <span class="material-symbols-outlined text-slate-400 text-[15px] shrink-0">search</span>
         <input id="searchProvinceInput" onkeyup="filterProvinces()" type="text" placeholder="Cari nama cabang POGI, ketua pengurus, atau kontak..." class="w-full text-xs font-medium text-slate-800 placeholder:text-slate-400 bg-transparent focus:outline-none" />
       </div>
       <div class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-1 border-t sm:border-t-0 sm:border-l border-slate-100 shrink-0">

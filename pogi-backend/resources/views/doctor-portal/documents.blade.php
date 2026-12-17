@@ -68,7 +68,7 @@
         </select>
       </div>
       <div class="relative w-full md:w-72">
-        <span class="material-symbols-outlined text-slate-400 text-base absolute left-3 top-2.5 pointer-events-none">search</span>
+        <span class="material-symbols-outlined text-slate-400 text-[15px] absolute left-3 top-2.5 z-10 pointer-events-none">search</span>
         <input id="portalDocSearch" type="text" oninput="filterPortalDocuments()" placeholder="Cari nama berkas..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
       </div>
     </div>
