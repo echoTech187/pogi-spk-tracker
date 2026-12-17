@@ -3481,7 +3481,7 @@
       const address = (document.getElementById('newDocAddress')?.value || '').trim();
       const str = (document.getElementById('newDocStr')?.value || '').trim();
       let phone = (document.getElementById('newDocPhone')?.value || '').trim();
-      const prov = document.getElementById('newDocProv')?.value || 'DKI Jakarta';
+      const prov = document.getElementById('newDocProv')?.value || '';
       const instSel = document.getElementById('newDocInstId') || document.getElementById('newDocInst');
       const instVal = instSel ? (instSel.value || '') : '';
       const inst = instSel ? (instSel.options?.[instSel.selectedIndex]?.text || instVal || '') : '';

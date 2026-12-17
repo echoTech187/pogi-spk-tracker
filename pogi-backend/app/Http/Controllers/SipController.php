@@ -307,6 +307,7 @@ class SipController extends Controller
             'd.sip_number as current_sip_number',
             'd.sip_expiry_date as current_sip_expiry_date',
             'd.status as skp_status',
+            'b.id as branch_id',
             'b.branch_name as branch_name',
             'pr.name as province_name',
             'inst.name as institution_name',
@@ -348,6 +349,7 @@ class SipController extends Controller
                 'issued_sip_expiry_date' => $row->issued_sip_expiry_date,
                 'issued_at' => $row->issued_at ? Carbon::parse($row->issued_at)->format('d M Y') : null,
                 'facility_name' => $row->facility_name ?: ($row->institution_name ?: 'RS Jejaring Obgyn'),
+                'branch_id' => $row->branch_id ?: '',
                 'branch' => $row->branch_name ?: 'PP POGI',
                 'province' => $row->province_name ?: '-',
                 'handler_name' => $row->handler_name ?: 'Tim Admin POGI',
@@ -385,7 +387,7 @@ class SipController extends Controller
             'sip_terbit' => $fullStageCounts['SIP_TERBIT'],
         ];
 
-        $branches = DB::table('pogi_branches')->orderBy('branch_name')->pluck('branch_name')->toArray();
+        $branches = DB::table('pogi_branches')->orderBy('branch_name')->get(['id', 'branch_name']);
         $instQuery = DB::table('institutions')->orderBy('name');
         if ($userScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
             $instQuery->where('branch_id', $user?->branch_id ?: '__unassigned_branch__');

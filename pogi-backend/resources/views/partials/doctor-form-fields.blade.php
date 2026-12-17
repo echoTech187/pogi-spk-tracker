@@ -59,9 +59,10 @@
         <option value="">Pilih cabang...</option>
         @foreach($provinces ?? [] as $prov)
           @php
+            $pId = is_object($prov) ? ($prov->id ?? '') : (is_array($prov) ? ($prov['id'] ?? '') : '');
             $pName = is_object($prov) ? $prov->name : (is_array($prov) ? $prov['name'] : $prov);
           @endphp
-          <option value="{{ $pName }}">{{ $pName }}</option>
+          <option value="{{ $pId !== '' ? $pId : $pName }}" data-name="{{ $pName }}">{{ $pName }}</option>
         @endforeach
       </select>
     </div>
@@ -73,9 +74,10 @@
           @php
             $iId = is_object($inst) ? $inst->id : (is_array($inst) ? $inst['id'] : $inst);
             $iName = is_object($inst) ? $inst->name : (is_array($inst) ? $inst['name'] : $inst);
+            $iProvId = is_object($inst) ? ($inst->province_id ?? '') : (is_array($inst) ? ($inst['province_id'] ?? '') : '');
             $iProv = is_object($inst) ? ($inst->province ?? ($inst->province_name ?? '')) : (is_array($inst) ? ($inst['province'] ?? ($inst['province_name'] ?? '')) : '');
           @endphp
-          <option value="{{ $iId }}" data-province="{{ $iProv }}">{{ $iName }}</option>
+          <option value="{{ $iId }}" data-province-id="{{ $iProvId }}" data-province="{{ $iProv }}">{{ $iName }}</option>
         @endforeach
       </select>
     </div>
@@ -169,20 +171,26 @@
         .map(opt => ({
           value: opt.value,
           text: opt.textContent.trim(),
+          provinceId: (opt.dataset.provinceId || '').trim(),
           province: (opt.dataset.province || '').trim()
         }));
     }
 
     const prevVal = preserveValue !== undefined ? String(preserveValue ?? '') : String(instEl.value || '');
-    const selectedProv = (provEl ? provEl.value : '').trim().toLowerCase();
-    const filtered = selectedProv
-      ? instEl._allInstOptions.filter(o => o.province.toLowerCase() === selectedProv)
+    const selectedProvRaw = (provEl ? provEl.value : '').trim();
+    const selectedProvOpt = provEl?.selectedOptions?.[0];
+    const selectedProvName = (selectedProvOpt?.dataset?.name || selectedProvRaw).trim().toLowerCase();
+    const filtered = selectedProvRaw
+      ? instEl._allInstOptions.filter(o =>
+          (o.provinceId && o.provinceId === selectedProvRaw) ||
+          (selectedProvName && o.province.toLowerCase() === selectedProvName)
+        )
       : instEl._allInstOptions;
 
     instEl.innerHTML = '';
     const placeholder = document.createElement('option');
     placeholder.value = '';
-    placeholder.textContent = (selectedProv && filtered.length === 0)
+    placeholder.textContent = (selectedProvRaw && filtered.length === 0)
       ? 'Belum ada RS/Faskes di provinsi ini'
       : 'Pilih RS / Faskes Utama...';
     instEl.appendChild(placeholder);
@@ -191,6 +199,7 @@
       const opt = document.createElement('option');
       opt.value = o.value;
       opt.textContent = o.text;
+      opt.dataset.provinceId = o.provinceId;
       opt.dataset.province = o.province;
       instEl.appendChild(opt);
     });

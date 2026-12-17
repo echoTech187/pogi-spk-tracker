@@ -155,15 +155,22 @@ class DoctorController extends Controller
             }
         }
         if ($request->filled('province') && strtoupper((string) $request->query('province')) !== 'ALL') {
-            $prov = $this->escapeLike(trim((string) $request->query('province')));
-            $query->where(function ($sub) use ($prov) {
-                $sub->where('provinces.name', 'like', "%{$prov}%")
+            $provRaw = trim((string) $request->query('province'));
+            $prov = $this->escapeLike($provRaw);
+            $query->where(function ($sub) use ($provRaw, $prov) {
+                $sub->where('provinces.id', $provRaw)
+                    ->orWhere('pogi_branches.id', $provRaw)
+                    ->orWhere('provinces.name', 'like', "%{$prov}%")
                     ->orWhere('pogi_branches.branch_name', 'like', "%{$prov}%");
             });
         }
         if ($request->filled('institution') && strtoupper((string) $request->query('institution')) !== 'ALL') {
-            $inst = $this->escapeLike(trim((string) $request->query('institution')));
-            $query->where('institutions.name', 'like', "%{$inst}%");
+            $instRaw = trim((string) $request->query('institution'));
+            $inst = $this->escapeLike($instRaw);
+            $query->where(function ($sub) use ($instRaw, $inst) {
+                $sub->where('institutions.id', $instRaw)
+                    ->orWhere('institutions.name', 'like', "%{$inst}%");
+            });
         }
         if ($request->filled('q')) {
             $term = $this->escapeLike(trim((string) $request->query('q')));
@@ -713,8 +720,9 @@ class DoctorController extends Controller
         $doctorId = (string) Str::uuid();
 
         // Resolve branch / province (terisolasi ketat sesuai scope aktor)
-        $province = $request->filled('province')
-            ? DB::table('provinces')->where('name', 'like', '%' . $request->input('province') . '%')->first()
+        $provInput = trim((string) $request->input('province', ''));
+        $province = $provInput !== ''
+            ? DB::table('provinces')->where('id', $provInput)->orWhere('name', 'like', '%' . $provInput . '%')->first()
             : null;
         $branch = null;
         if ($actorScope === \App\Domain\Services\AccessScopeService::SCOPE_BRANCH) {
@@ -738,9 +746,11 @@ class DoctorController extends Controller
         }
 
         // Resolve institution
-        $institution = $request->filled('institution')
-            ? DB::table('institutions')->where('name', 'like', '%' . $request->input('institution') . '%')->first()
-            : null;
+        $institution = $request->filled('institution_id')
+            ? DB::table('institutions')->where('id', $request->input('institution_id'))->first()
+            : ($request->filled('institution')
+                ? DB::table('institutions')->where('name', 'like', '%' . $request->input('institution') . '%')->first()
+                : null);
 
         // Resolve PIC: hanya boleh ADMIN_POGI aktif (terkunci ke actor jika SCOPE_PIC, dan cabang jika SCOPE_BRANCH)
         $pic = null;

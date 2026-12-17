@@ -215,7 +215,11 @@
             <select id="sipBranchFilter" onchange="renderSipTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]">
               <option value="ALL">Semua Cabang</option>
               @foreach($branches ?? [] as $br)
-                <option value="{{ $br }}">{{ $br }}</option>
+                @php
+                  $brId = is_object($br) ? $br->id : (is_array($br) ? ($br['id'] ?? $br) : $br);
+                  $brName = is_object($br) ? $br->branch_name : (is_array($br) ? ($br['branch_name'] ?? $br) : $br);
+                @endphp
+                <option value="{{ $brId }}">{{ $brName }}</option>
               @endforeach
             </select>
           </div>

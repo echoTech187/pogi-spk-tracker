@@ -2663,8 +2663,9 @@
       let html = '<option value="">Belum ada Admin POGI</option>';
       pogiAdmins.forEach(adm => {
         const adminName = adm.name || adm.full_name;
-        const isSel = selectedName && (adminName === selectedName || adm.id === selectedName);
-        html += `<option value="${adminName}" ${isSel ? 'selected' : ''}>${adminName} (Admin POGI)</option>`;
+        const adminVal = adm.id ?? adminName;
+        const isSel = selectedName && (adminName === selectedName || String(adm.id) === String(selectedName));
+        html += `<option value="${adminVal}" data-name="${adminName}" ${isSel ? 'selected' : ''}>${adminName} (Admin POGI)</option>`;
       });
       return html;
     }
@@ -2672,8 +2673,9 @@
     function buildProvinceOptions(selectedVal) {
       return (window.LIVE_MANAGE_PROVINCES || []).map(p => {
         const pName = p.name || p;
-        const isSel = selectedVal && (String(selectedVal) === String(p.id) || String(selectedVal).toLowerCase() === String(pName).toLowerCase());
-        return `<option value="${pName}" ${isSel ? 'selected' : ''}>${pName}</option>`;
+        const pId = p.id ?? pName;
+        const isSel = selectedVal && (String(selectedVal) === String(pId) || String(selectedVal).toLowerCase() === String(pName).toLowerCase());
+        return `<option value="${pId}" data-name="${pName}" ${isSel ? 'selected' : ''}>${pName}</option>`;
       }).join('');
     }
     function buildInstitutionTypeOptions(selectedType) {
@@ -2732,7 +2734,13 @@
         const elPhone = document.getElementById('editDocPhone'); if (elPhone) elPhone.value = item.phone || item.whatsapp_number || '';
         const elProv = document.getElementById('editDocProv');
         if (elProv) {
-          elProv.value = item.province || '';
+          const targetProvId = item.province_id ? String(item.province_id) : '';
+          const targetProvName = (item.province || '').trim().toLowerCase();
+          const matchedProvOpt = Array.from(elProv.options).find(o =>
+            (targetProvId && String(o.value) === targetProvId) ||
+            (targetProvName && ((o.dataset?.name || o.textContent || '').trim().toLowerCase() === targetProvName || String(o.value).toLowerCase() === targetProvName))
+          );
+          elProv.value = matchedProvOpt ? matchedProvOpt.value : '';
           if (typeof window.pogiSyncSelect2 === 'function') window.pogiSyncSelect2(elProv);
         }
         const instId = item.primary_institution_id || item.institution_id || '';
@@ -2809,7 +2817,7 @@
           `) +
           uiSection('location_on', 'Lokasi & Alamat', `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>${uiField('Provinsi', true, `<select id="editInstProv" class="${UI_SELECT}">${buildProvinceOptions(item.province)}</select>`)}</div>
+              <div>${uiField('Provinsi', true, `<select id="editInstProv" class="${UI_SELECT}">${buildProvinceOptions(item.province_id || item.province)}</select>`)}</div>
               <div>${uiField('Kota / Kabupaten', false, `<input type="text" id="editInstCity" value="${escM(item.city || '')}" class="${UI_INPUT}" />`)}</div>
             </div>
             <div>${uiField('Alamat Lengkap', false, `<textarea id="editInstAddr" rows="2" class="${UI_TEXTAREA}">${escM(item.address || '')}</textarea>`)}</div>
@@ -3007,7 +3015,9 @@
           const docIdx = docs.findIndex(d => String(d.id) === String(id));
           if (docIdx === -1) { showToast('Data dokter tidak ditemukan di cache.', 'error'); return; }
           const instSel = document.getElementById('editDocInstId');
-          const provName = document.getElementById('editDocProv')?.value || '';
+          const provEl = document.getElementById('editDocProv');
+          const provVal = provEl?.value || '';
+          const provName = (provEl?.selectedOptions?.[0]?.dataset?.name || provVal).trim();
           let phone = document.getElementById('editDocPhone')?.value || '';
           phone = phone.trim();
           if (phone.startsWith('0')) {
@@ -3032,7 +3042,10 @@
           }
 
           let branchId = '';
-          const matched = (window.LIVE_MANAGE_BRANCHES || []).find(b => b.branch_name && b.branch_name.toLowerCase().includes(provName.toLowerCase()));
+          const matched = (window.LIVE_MANAGE_BRANCHES || []).find(b =>
+            (provVal && String(b.province_id) === String(provVal)) ||
+            (b.branch_name && provName && b.branch_name.toLowerCase().includes(provName.toLowerCase()))
+          );
           if (matched && matched.id) {
             branchId = matched.id;
           } else if (docs[docIdx].branch_id) {
@@ -3058,7 +3071,7 @@
             str_number: document.getElementById('editDocStr')?.value || '',
             phone: phone,
             email: email,
-            province: provName,
+            province: provVal || provName,
             branch_id: validBranchId,
             institution_id: validInstId,
             assigned_pic_id: validPicId,
@@ -3385,7 +3398,11 @@
         const elPhone = document.getElementById('addDocPhone'); if (elPhone) elPhone.value = '';
         const elProv = document.getElementById('addDocProv');
         if (elProv) {
-          elProv.value = 'DKI Jakarta';
+          const defaultProvOpt = Array.from(elProv.options).find(o =>
+            (o.dataset?.name || o.textContent || '').trim().toLowerCase() === 'dki jakarta' ||
+            String(o.value) === '31'
+          );
+          elProv.value = defaultProvOpt ? defaultProvOpt.value : '';
           if (typeof window.pogiSyncSelect2 === 'function') window.pogiSyncSelect2(elProv);
         }
         if (typeof window.filterDoctorFormInstitutions === 'function') {
@@ -3588,7 +3605,9 @@
         const name = (document.getElementById('addDocName')?.value || '').trim();
         const email = (document.getElementById('addDocEmail')?.value || '').trim();
         const status = document.getElementById('addDocStatus')?.value || 'ACTIVE';
-        const provName = document.getElementById('addDocProv')?.value || '';
+        const addProvEl = document.getElementById('addDocProv');
+        const provVal = addProvEl?.value || '';
+        const provName = (addProvEl?.selectedOptions?.[0]?.dataset?.name || provVal).trim();
 
         if (!name) {
           showModalFormError('add', 'Nama Lengkap Dokter wajib diisi!');
@@ -3602,7 +3621,10 @@
         }
 
         let branchId = '';
-        const matched = (window.LIVE_MANAGE_BRANCHES || []).find(b => b.branch_name && b.branch_name.toLowerCase().includes(provName.toLowerCase()));
+        const matched = (window.LIVE_MANAGE_BRANCHES || []).find(b =>
+          (provVal && String(b.province_id) === String(provVal)) ||
+          (b.branch_name && provName && b.branch_name.toLowerCase().includes(provName.toLowerCase()))
+        );
         if (matched) {
           branchId = matched.id;
         }
@@ -3624,7 +3646,7 @@
         payload.address = (document.getElementById('addDocAddress')?.value || '').trim() || null;
         payload.str_number = document.getElementById('addDocStr')?.value || '';
         payload.phone = phone;
-        payload.province = provName;
+        payload.province = provVal;
         payload.branch_id = validAddBranchId;
         payload.institution_id = validAddInstId;
         payload.assigned_pic_id = validAddPicId;

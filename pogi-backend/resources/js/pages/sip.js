@@ -49,7 +49,7 @@ function getFilteredApps() {
   return SIP_APPS.filter(a => {
     if (stage !== 'ALL' && a.stage !== stage) return false;
     if (type !== 'ALL' && a.application_type !== type) return false;
-    if (branch !== 'ALL' && a.branch !== branch) return false;
+    if (branch !== 'ALL' && String(a.branch_id || '') !== String(branch)) return false;
     if (q) {
       const hay = `${a.application_code} ${a.doctor_name} ${a.branch} ${a.facility_name} ${a.recommendation_letter_number || ''} ${a.dinkes_submission_number || ''} ${a.issued_sip_number || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
