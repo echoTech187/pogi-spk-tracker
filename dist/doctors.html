@@ -2084,9 +2084,10 @@
 
     let activeDoctorId = null;
     let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
-    let workspaceMode = "table";
+    const DEFAULT_DOCTORS_VIEW = "table";
+    let workspaceMode = DEFAULT_DOCTORS_VIEW;
     window.__POGI_DOCTORS_CONFIG__ = {
-      csrfToken: "TsXcQckmj5AmCZJi2ibfRfsq8GQ3EyVdo41owFDC",
+      csrfToken: "lBKlVfYYfXVWhnnoSuLi7r29jtEAYhhEndjz6Tmd",
       sipApplicationsUrl: "\/sip\/applications"    };
     const IS_OPERATIONAL_ADMIN = true;
     const WA_GATEWAY_CONFIGURED = false;
@@ -2148,6 +2149,6 @@
                           </div>
   </div>
 
-  <script src="/js/pages/doctors.min.js?v=1797480400"></script>
+  <script src="/js/pages/doctors.min.js?v=1797480717"></script>
       </body>
 </html>

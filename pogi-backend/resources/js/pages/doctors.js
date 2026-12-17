@@ -41,9 +41,15 @@
     function closeMobileWorkspaceDetail() {
       mobileWorkspaceDetailOpen = false;
       syncMobileWorkspaceColumns();
-      if (returnToTableAfterMobileDrawer) {
+      const defaultMode = (typeof DEFAULT_DOCTORS_VIEW !== 'undefined' && DEFAULT_DOCTORS_VIEW === 'workspace') ? 'workspace' : 'table';
+      if (defaultMode === 'table' && (returnToTableAfterMobileDrawer || workspaceMode !== 'table')) {
         returnToTableAfterMobileDrawer = false;
         setDoctorsViewMode('table');
+        return;
+      }
+      returnToTableAfterMobileDrawer = false;
+      if (defaultMode === 'workspace' && workspaceMode !== 'workspace') {
+        setDoctorsViewMode('workspace');
         return;
       }
       renderWorkspaceListOnly();

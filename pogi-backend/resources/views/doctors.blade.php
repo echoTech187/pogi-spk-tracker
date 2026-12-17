@@ -1147,7 +1147,8 @@
 
     let activeDoctorId = null;
     let selectedDoctorId = (LIVE_DATABASE_DOCTORS[0] && LIVE_DATABASE_DOCTORS[0].id) || null;
-    let workspaceMode = @json($defaultDoctorsView);
+    const DEFAULT_DOCTORS_VIEW = @json($defaultDoctorsView);
+    let workspaceMode = DEFAULT_DOCTORS_VIEW;
     window.__POGI_DOCTORS_CONFIG__ = {
       csrfToken: @json(csrf_token()),
       sipApplicationsUrl: @json(url('/sip/applications'))
