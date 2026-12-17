@@ -272,6 +272,7 @@ class DoctorController extends Controller
             'phone' => $d->whatsapp_number ?: '-',
             'hospital' => $d->institution_name ?: '-',
             'institution' => $d->institution_name ?: '-',
+            'institutionId' => $d->institution_id,
             'branch' => $d->branch_name ?: '-',
             'branchId' => $d->branch_id,
             'province' => $d->province_name ?: '-',

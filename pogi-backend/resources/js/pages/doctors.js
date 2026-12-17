@@ -54,26 +54,32 @@
         populateInstitutionFilter(allDoctors);
       }
 
-      // Sinkronkan filter awal dari parameter URL (?province=, ?branch=, ?institution=, ?status=, ?filter=pending)
+      // Sinkronkan filter awal dari parameter URL (?branch_id=, ?province=, ?branch=, ?institution_id=, ?institution=, ?status=, ?filter=pending)
       try {
         const params = new URLSearchParams(window.location.search);
-        const provParam = params.get('province') || params.get('branch');
+        const branchIdParam = params.get('branch_id');
+        const provParam = branchIdParam || params.get('province') || params.get('branch');
         if (provParam) {
           const provSelect = document.getElementById('provinceFilter');
           if (provSelect && !provSelect.disabled) {
+            const rawProv = provParam.trim().toLowerCase();
             const cleanProv = provParam.trim().replace(/^POGI\s+Cabang\s+/i, '').toLowerCase();
-            const matchedOpt = Array.from(provSelect.options).find(
-              opt => opt.value.toLowerCase() === cleanProv || opt.value.toLowerCase() === provParam.trim().toLowerCase()
-            );
+            const matchedOpt = Array.from(provSelect.options).find(opt => {
+              const val = (opt.value || '').trim().toLowerCase();
+              const lbl = (opt.textContent || '').trim().toLowerCase();
+              const cleanLbl = lbl.replace(/^pogi\s+cabang\s+/i, '');
+              return val === rawProv || lbl === rawProv || cleanLbl === cleanProv;
+            });
             if (matchedOpt) provSelect.value = matchedOpt.value;
           }
         }
-        const instParam = params.get('institution');
+        const instParam = params.get('institution_id') || params.get('institution');
         if (instParam) {
           const instSel = document.getElementById('institutionFilter');
           if (instSel) {
+            const rawInst = instParam.trim().toLowerCase();
             const matchedInst = Array.from(instSel.options).find(
-              opt => opt.value.toLowerCase() === instParam.trim().toLowerCase()
+              opt => (opt.value || '').trim().toLowerCase() === rawInst || (opt.textContent || '').trim().toLowerCase() === rawInst
             );
             if (matchedInst) instSel.value = matchedInst.value;
           }
@@ -205,15 +211,17 @@
       const select = document.getElementById('institutionFilter');
       if (!select) return;
       const currentVal = select.value || 'ALL';
-      const instSet = new Set();
+      const instMap = new Map();
       (doctors || LIVE_DATABASE_DOCTORS || []).forEach(d => {
-        if (d.hospital) instSet.add(d.hospital.trim());
-        if (d.institution) instSet.add(d.institution.trim());
+        const name = (d.hospital || d.institution || '').trim();
+        if (!name || name === '-') return;
+        const val = (d.institutionId !== undefined && d.institutionId !== null && String(d.institutionId).trim() !== '') ? String(d.institutionId).trim() : name;
+        if (!instMap.has(val)) instMap.set(val, name);
       });
-      const sorted = Array.from(instSet).filter(Boolean).sort((a, b) => a.localeCompare(b));
-      let html = '<option value="ALL">Semua RS Jejaring</option>';
-      sorted.forEach(name => {
-        html += `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+      const sorted = Array.from(instMap.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+      let html = '<option value="ALL">Semua Faskes</option>';
+      sorted.forEach(([val, name]) => {
+        html += `<option value="${escapeHtml(val)}">${escapeHtml(name)}</option>`;
       });
       select.innerHTML = html;
       if (currentVal && Array.from(select.options).some(o => o.value === currentVal)) {
@@ -3259,13 +3267,20 @@
       if (prov && prov !== 'ALL') {
         const provNorm = prov.trim().toLowerCase();
         list = list.filter(d =>
+          (d.branchId && String(d.branchId).trim().toLowerCase() === provNorm) ||
+          (d.provinceId && String(d.provinceId).trim().toLowerCase() === provNorm) ||
           (d.branch && d.branch.trim().toLowerCase() === provNorm) ||
           (d.province && d.province.trim().toLowerCase() === provNorm)
         );
       }
 
       if (inst && inst !== 'ALL') {
-        list = list.filter(d => (d.hospital && d.hospital === inst) || (d.institution && d.institution === inst));
+        const instNorm = inst.trim().toLowerCase();
+        list = list.filter(d =>
+          (d.institutionId && String(d.institutionId).trim().toLowerCase() === instNorm) ||
+          (d.hospital && d.hospital.trim().toLowerCase() === instNorm) ||
+          (d.institution && d.institution.trim().toLowerCase() === instNorm)
+        );
       }
 
       if (status && status !== 'ALL') {

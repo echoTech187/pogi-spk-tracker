@@ -253,7 +253,7 @@
             <option value="ALL">Semua Faskes</option>
             @if(!empty($institutions))
               @foreach($institutions as $inst)
-                <option value="{{ $inst->name }}">{{ $inst->name }}</option>
+                <option value="{{ $inst->id }}">{{ $inst->name }}</option>
               @endforeach
             @endif
           </select>
@@ -267,11 +267,11 @@
             <option value="ALL">Semua Cabang</option>
             @if(!empty($branches))
               @foreach($branches as $b)
-                <option value="{{ $b->branch_name }}">{{ $b->branch_name }}</option>
+                <option value="{{ $b->id }}">{{ $b->branch_name }}</option>
               @endforeach
             @elseif(!empty($provinces))
               @foreach($provinces as $p)
-                <option value="{{ $p->name }}">{{ $p->name }}</option>
+                <option value="{{ $p->id }}">{{ $p->name }}</option>
               @endforeach
             @endif
           </select>

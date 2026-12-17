@@ -110,6 +110,10 @@
               barColor = 'bg-[#dc2626]';
             }
 
+            const doctorFilterHref = p.id
+              ? `/doctors?branch_id=${encodeURIComponent(p.id)}`
+              : `/doctors?province=${encodeURIComponent(p.provinceName || p.name)}`;
+
             return `
               <tr class="hover:bg-slate-50 transition border-b border-slate-100">
                 <td class="py-3 px-2 text-center text-slate-400 font-mono text-[11px]">${start + idx + 1}</td>
@@ -137,7 +141,7 @@
                 </td>
                 <td class="py-3 px-2 text-center">${statusBadge}</td>
                 <td class="py-3 px-2.5 text-center">
-                  <a href="/doctors?province=${encodeURIComponent(p.provinceName || p.name)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 whitespace-nowrap">
+                  <a href="${doctorFilterHref}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 whitespace-nowrap">
                     <span class="material-symbols-outlined text-xs">group</span>
                     <span>Dokter (${p.doctors})</span>
                   </a>
@@ -162,6 +166,10 @@
               statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-200 shrink-0 whitespace-nowrap self-start">Sangat Kurang (&lt;50%)</span>';
               barColor = 'bg-[#dc2626]';
             }
+
+            const mobileDoctorFilterHref = p.id
+              ? `/doctors?branch_id=${encodeURIComponent(p.id)}`
+              : `/doctors?province=${encodeURIComponent(p.provinceName || p.name)}`;
 
             return `
               <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3 transition hover:border-[#16b3ac]">
@@ -216,7 +224,7 @@
                 </div>
 
                 <!-- Action Link -->
-                <a href="/doctors?province=${encodeURIComponent(p.provinceName || p.name)}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center justify-center gap-1.5 shadow-2xs border border-emerald-200/80 cursor-pointer">
+                <a href="${mobileDoctorFilterHref}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center justify-center gap-1.5 shadow-2xs border border-emerald-200/80 cursor-pointer">
                   <span class="material-symbols-outlined text-sm">group</span>
                   <span>Lihat Dokter (${p.doctors})</span>
                 </a>
