@@ -58,7 +58,10 @@
       height: 30px !important;
       border-radius: 0.625rem !important;
       padding: 0 2px !important;
-      background-color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.58) !important;
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.84) !important;
     }
     .select2-container.select2-container--compact .select2-selection--single .select2-selection__rendered {
       font-size: 11px !important;
@@ -84,8 +87,11 @@
     }
     .select2-container .select2-selection--single {
       height: 38px !important;
-      background-color: #f8fafc !important; /* bg-slate-50 */
-      border: 1px solid #e2e8f0 !important; /* border-slate-200 */
+      background: rgba(255, 255, 255, 0.56) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.84) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -4px rgba(15, 23, 42, 0.06) !important;
       border-radius: 0.75rem !important; /* rounded-xl (12px) */
       display: flex !important;
       align-items: center !important;
@@ -124,15 +130,17 @@
     }
     .select2-container--default.select2-container--focus .select2-selection--single,
     .select2-container--default.select2-container--open .select2-selection--single {
-      background-color: #ffffff !important;
-      border-color: #16b3ac !important;
-      box-shadow: 0 0 0 3px rgba(22, 179, 172, 0.15) !important;
+      background: rgba(255, 255, 255, 0.82) !important;
+      border-color: rgba(22, 179, 172, 0.7) !important;
+      box-shadow: 0 0 0 3px rgba(22, 179, 172, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
     }
     .select2-dropdown {
-      background-color: #ffffff !important;
-      border: 1px solid #e2e8f0 !important;
-      border-radius: 0.75rem !important;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 248, 253, 0.82) 100%) !important;
+      backdrop-filter: blur(22px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.88) !important;
+      border-radius: 0.875rem !important;
+      box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
       overflow: hidden !important;
       z-index: 9999999 !important;
       font-family: inherit !important;
@@ -461,21 +469,72 @@
     main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     main select,
     main textarea,
+    header input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     .pogi-modal-card select,
     .pogi-modal-card textarea {
       background-color: var(--glass-input) !important;
-      border-color: rgba(255, 255, 255, 0.82) !important;
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border-color: rgba(255, 255, 255, 0.85) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -4px rgba(15, 23, 42, 0.06) !important;
     }
     main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
     main select:focus,
     main textarea:focus,
+    header input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
     .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
     .pogi-modal-card select:focus,
     .pogi-modal-card textarea:focus {
-      background-color: rgba(255, 255, 255, 0.88) !important;
-      border-color: rgba(22, 179, 172, 0.7) !important;
+      background-color: rgba(255, 255, 255, 0.84) !important;
+      border-color: rgba(22, 179, 172, 0.72) !important;
+    }
+    /* Glassmorphism untuk seluruh tombol Filter, Aksi, Pagination, Tab & CTA */
+    main button.bg-white,
+    main a.bg-white,
+    main button.bg-slate-50,
+    main a.bg-slate-50,
+    main button.bg-slate-100,
+    main a.bg-slate-100,
+    main button[class*="bg-white/"],
+    main a[class*="bg-white/"],
+    .pogi-modal-card button.bg-white,
+    .pogi-modal-card button.bg-slate-100 {
+      background: rgba(255, 255, 255, 0.56) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border-color: rgba(255, 255, 255, 0.86) !important;
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main button.bg-white:hover,
+    main a.bg-white:hover,
+    main button.bg-slate-50:hover,
+    main a.bg-slate-50:hover,
+    main button.bg-slate-100:hover,
+    main a.bg-slate-100:hover,
+    .pogi-modal-card button.bg-white:hover,
+    .pogi-modal-card button.bg-slate-100:hover {
+      background: rgba(255, 255, 255, 0.82) !important;
+      border-color: rgba(22, 179, 172, 0.45) !important;
+    }
+    main button[class*="bg-[#16b3ac]"],
+    main a[class*="bg-[#16b3ac]"],
+    main button[class*="bg-[#0f766e]"],
+    main a[class*="bg-[#0f766e]"],
+    .pogi-modal-card button[class*="bg-[#16b3ac]"],
+    .pogi-modal-card button[class*="bg-[#0f766e]"] {
+      background: linear-gradient(135deg, rgba(22, 179, 172, 0.90) 0%, rgba(15, 118, 110, 0.94) 100%) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.34) !important;
+      box-shadow: 0 8px 20px -6px rgba(15, 118, 110, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    }
+    main button[class*="-50"]:not([class*="bg-[#"]),
+    main a[class*="-50"]:not([class*="bg-[#"]),
+    .pogi-modal-card button[class*="-50"]:not([class*="bg-[#"]) {
+      backdrop-filter: blur(10px) saturate(150%);
+      -webkit-backdrop-filter: blur(10px) saturate(150%);
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
     #doctorQuickActionModal,
     #rowActionMenu {
@@ -1416,7 +1475,7 @@
     const LIVE_SERVER_SUMMARY = {"avgTeamSla":36.4,"avgTeamApproval":100,"totalProcessedDocs":2,"totalAssignedDocs":1,"totalCompleteDocs":0,"teamComplianceRate":0};
     const LIVE_SERVER_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","name":"dr. Anggota Demo, Sp.OG, Sp.OG","strNumber":"00.00.000.0.00.000000","hospital":"RS Bethsaida Serpong","status":"INCOMPLETE","assignedPicId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","assignedTo":"Vivi","q4Credits":"1.50"}];
     const LIVE_SERVER_ACTIVITIES = [{"id":"20e2a8df-1483-40d8-b86c-15d4e579debd","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"SIP_APPLICATION_CREATED","details":"Pengajuan SIP SIP-202612-L0JZ (PERPANJANGAN) dibuat untuk dr. Anggota Demo, Sp.OG, Sp.OG.","timestamp":"07 Dec 2026, 16.34","sortTs":1796636056},{"id":"6d98fcd6-4c0d-4d1c-9d07-3a42c7d635ed","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.33","sortTs":1796635995},{"id":"6877c399-bd09-4417-ad1d-760f0ac6876b","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.33","sortTs":1796635986},{"id":"312b6c99-1e80-4e67-b9f6-d91b21a6a441","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.32","sortTs":1796635974},{"id":"dcb3d3d1-42e1-406f-a5fe-a1f2a753a9b0","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"REJECT_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"07 Dec 2026, 16.32","sortTs":1796635938},{"id":"a31978cc-f387-4a4c-a63c-7768127aee0f","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.31","sortTs":1796635909},{"id":"83ab0fe4-41be-439c-8c06-0fc5c935dc39","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"07 Dec 2026, 16.30","sortTs":1796635852},{"id":"d0ef3004-b3ae-4c66-9a8b-ab33f96f9418","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"DELETE_DOCTOR_DOCUMENT","details":"doctor_documents","timestamp":"06 Dec 2026, 14.36","sortTs":1796542618},{"id":"c020b6a5-2bf9-4c69-b6a3-23d71de0c509","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_KEMENKES_CONSENT","details":"doctor_kemenkes_consents","timestamp":"06 Dec 2026, 14.25","sortTs":1796541907},{"id":"perf-3903187c-b859-4531-bbd3-7b7fdf42aa16","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"KEMENKES_CONSENT_VERIFIED","details":"Dokter: dr. Anggota Demo, Sp.OG, Sp.OG (SLA: 4367 mnt)","timestamp":"06 Dec 2026, 14.25","sortTs":1796541907},{"id":"0dc428b1-e1fc-4cd8-9fba-a49cef8f909e","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Kirim Notifikasi Follow-Up","details":"wa_blast_campaigns","timestamp":"06 Dec 2026, 13.22","sortTs":1796538155},{"id":"6f442956-7cdf-48e5-aa03-0b91db5fb2f1","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"GENERATE_KEMENKES_CONSENT_INVITE","details":"doctor_kemenkes_consent_invites","timestamp":"04 Dec 2026, 11.32","sortTs":1796358752},{"id":"ecedb04e-1dec-4ebc-a62b-a6f27752f96c","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"GENERATE_KEMENKES_CONSENT_INVITE","details":"doctor_kemenkes_consent_invites","timestamp":"04 Dec 2026, 11.21","sortTs":1796358111},{"id":"530ff324-b851-4f89-9d15-ff2c8afc7be9","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Akses Portal SATUSEHAT","details":"Akses Portal Kemenkes Plataran Sehat","timestamp":"04 Dec 2026, 10.34","sortTs":1796355244},{"id":"perf-7b5fd798-c7a1-4634-b342-3919d08fe62c","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"KEMENKES_SYNC_SESSION","details":"Dokter: dr. Anggota Demo, Sp.OG, Sp.OG","timestamp":"04 Dec 2026, 10.34","sortTs":1796355244},{"id":"fa15425f-c73f-408f-ba23-6c82d768d81e","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"VERIFY_DOCUMENT_INLINE","details":"doctor_documents","timestamp":"02 Dec 2026, 15.43","sortTs":1796201037},{"id":"perf-b105f74c-cf8d-48d0-bf77-10a9503852dc","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Verifikasi Dokumen Dokter","details":"Dokter: dr. Anggota Demo, Sp.OG, Sp.OG (SLA: 1 mnt)","timestamp":"02 Dec 2026, 15.43","sortTs":1796201037},{"id":"031ba9d3-a6e5-428e-8716-7349ad5cd68f","actorId":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","actor":"Anggota / Pengurus Demo","action":"Unggah Dokumen Bukti","details":"doctor_documents","timestamp":"02 Dec 2026, 15.43","sortTs":1796201006}];
-  window.__POGI_ADMIN_PERF_CONFIG__ = { csrfToken: "I1ER63NRnkah1z33thtM7GMYgUPm2yCCNxmdkyuV" };
+  window.__POGI_ADMIN_PERF_CONFIG__ = { csrfToken: "6JgBLVKGAkjtHYataiQlsIn4ebwRjWYzXvVSt4qV" };
 </script>
 <script src="/js/pages/admin-performance.min.js?v=1797487810"></script>
 

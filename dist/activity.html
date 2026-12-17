@@ -58,7 +58,10 @@
       height: 30px !important;
       border-radius: 0.625rem !important;
       padding: 0 2px !important;
-      background-color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.58) !important;
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.84) !important;
     }
     .select2-container.select2-container--compact .select2-selection--single .select2-selection__rendered {
       font-size: 11px !important;
@@ -84,8 +87,11 @@
     }
     .select2-container .select2-selection--single {
       height: 38px !important;
-      background-color: #f8fafc !important; /* bg-slate-50 */
-      border: 1px solid #e2e8f0 !important; /* border-slate-200 */
+      background: rgba(255, 255, 255, 0.56) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.84) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -4px rgba(15, 23, 42, 0.06) !important;
       border-radius: 0.75rem !important; /* rounded-xl (12px) */
       display: flex !important;
       align-items: center !important;
@@ -124,15 +130,17 @@
     }
     .select2-container--default.select2-container--focus .select2-selection--single,
     .select2-container--default.select2-container--open .select2-selection--single {
-      background-color: #ffffff !important;
-      border-color: #16b3ac !important;
-      box-shadow: 0 0 0 3px rgba(22, 179, 172, 0.15) !important;
+      background: rgba(255, 255, 255, 0.82) !important;
+      border-color: rgba(22, 179, 172, 0.7) !important;
+      box-shadow: 0 0 0 3px rgba(22, 179, 172, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
     }
     .select2-dropdown {
-      background-color: #ffffff !important;
-      border: 1px solid #e2e8f0 !important;
-      border-radius: 0.75rem !important;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 248, 253, 0.82) 100%) !important;
+      backdrop-filter: blur(22px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.88) !important;
+      border-radius: 0.875rem !important;
+      box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
       overflow: hidden !important;
       z-index: 9999999 !important;
       font-family: inherit !important;
@@ -461,21 +469,72 @@
     main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     main select,
     main textarea,
+    header input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     .pogi-modal-card select,
     .pogi-modal-card textarea {
       background-color: var(--glass-input) !important;
-      border-color: rgba(255, 255, 255, 0.82) !important;
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border-color: rgba(255, 255, 255, 0.85) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -4px rgba(15, 23, 42, 0.06) !important;
     }
     main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
     main select:focus,
     main textarea:focus,
+    header input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
     .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
     .pogi-modal-card select:focus,
     .pogi-modal-card textarea:focus {
-      background-color: rgba(255, 255, 255, 0.88) !important;
-      border-color: rgba(22, 179, 172, 0.7) !important;
+      background-color: rgba(255, 255, 255, 0.84) !important;
+      border-color: rgba(22, 179, 172, 0.72) !important;
+    }
+    /* Glassmorphism untuk seluruh tombol Filter, Aksi, Pagination, Tab & CTA */
+    main button.bg-white,
+    main a.bg-white,
+    main button.bg-slate-50,
+    main a.bg-slate-50,
+    main button.bg-slate-100,
+    main a.bg-slate-100,
+    main button[class*="bg-white/"],
+    main a[class*="bg-white/"],
+    .pogi-modal-card button.bg-white,
+    .pogi-modal-card button.bg-slate-100 {
+      background: rgba(255, 255, 255, 0.56) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border-color: rgba(255, 255, 255, 0.86) !important;
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main button.bg-white:hover,
+    main a.bg-white:hover,
+    main button.bg-slate-50:hover,
+    main a.bg-slate-50:hover,
+    main button.bg-slate-100:hover,
+    main a.bg-slate-100:hover,
+    .pogi-modal-card button.bg-white:hover,
+    .pogi-modal-card button.bg-slate-100:hover {
+      background: rgba(255, 255, 255, 0.82) !important;
+      border-color: rgba(22, 179, 172, 0.45) !important;
+    }
+    main button[class*="bg-[#16b3ac]"],
+    main a[class*="bg-[#16b3ac]"],
+    main button[class*="bg-[#0f766e]"],
+    main a[class*="bg-[#0f766e]"],
+    .pogi-modal-card button[class*="bg-[#16b3ac]"],
+    .pogi-modal-card button[class*="bg-[#0f766e]"] {
+      background: linear-gradient(135deg, rgba(22, 179, 172, 0.90) 0%, rgba(15, 118, 110, 0.94) 100%) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.34) !important;
+      box-shadow: 0 8px 20px -6px rgba(15, 118, 110, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    }
+    main button[class*="-50"]:not([class*="bg-[#"]),
+    main a[class*="-50"]:not([class*="bg-[#"]),
+    .pogi-modal-card button[class*="-50"]:not([class*="bg-[#"]) {
+      backdrop-filter: blur(10px) saturate(150%);
+      -webkit-backdrop-filter: blur(10px) saturate(150%);
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
     #doctorQuickActionModal,
     #rowActionMenu {

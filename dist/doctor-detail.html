@@ -58,7 +58,10 @@
       height: 30px !important;
       border-radius: 0.625rem !important;
       padding: 0 2px !important;
-      background-color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.58) !important;
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.84) !important;
     }
     .select2-container.select2-container--compact .select2-selection--single .select2-selection__rendered {
       font-size: 11px !important;
@@ -84,8 +87,11 @@
     }
     .select2-container .select2-selection--single {
       height: 38px !important;
-      background-color: #f8fafc !important; /* bg-slate-50 */
-      border: 1px solid #e2e8f0 !important; /* border-slate-200 */
+      background: rgba(255, 255, 255, 0.56) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.84) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -4px rgba(15, 23, 42, 0.06) !important;
       border-radius: 0.75rem !important; /* rounded-xl (12px) */
       display: flex !important;
       align-items: center !important;
@@ -124,15 +130,17 @@
     }
     .select2-container--default.select2-container--focus .select2-selection--single,
     .select2-container--default.select2-container--open .select2-selection--single {
-      background-color: #ffffff !important;
-      border-color: #16b3ac !important;
-      box-shadow: 0 0 0 3px rgba(22, 179, 172, 0.15) !important;
+      background: rgba(255, 255, 255, 0.82) !important;
+      border-color: rgba(22, 179, 172, 0.7) !important;
+      box-shadow: 0 0 0 3px rgba(22, 179, 172, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
     }
     .select2-dropdown {
-      background-color: #ffffff !important;
-      border: 1px solid #e2e8f0 !important;
-      border-radius: 0.75rem !important;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 248, 253, 0.82) 100%) !important;
+      backdrop-filter: blur(22px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.88) !important;
+      border-radius: 0.875rem !important;
+      box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
       overflow: hidden !important;
       z-index: 9999999 !important;
       font-family: inherit !important;
@@ -461,21 +469,72 @@
     main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     main select,
     main textarea,
+    header input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     .pogi-modal-card select,
     .pogi-modal-card textarea {
       background-color: var(--glass-input) !important;
-      border-color: rgba(255, 255, 255, 0.82) !important;
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border-color: rgba(255, 255, 255, 0.85) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -4px rgba(15, 23, 42, 0.06) !important;
     }
     main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
     main select:focus,
     main textarea:focus,
+    header input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
     .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
     .pogi-modal-card select:focus,
     .pogi-modal-card textarea:focus {
-      background-color: rgba(255, 255, 255, 0.88) !important;
-      border-color: rgba(22, 179, 172, 0.7) !important;
+      background-color: rgba(255, 255, 255, 0.84) !important;
+      border-color: rgba(22, 179, 172, 0.72) !important;
+    }
+    /* Glassmorphism untuk seluruh tombol Filter, Aksi, Pagination, Tab & CTA */
+    main button.bg-white,
+    main a.bg-white,
+    main button.bg-slate-50,
+    main a.bg-slate-50,
+    main button.bg-slate-100,
+    main a.bg-slate-100,
+    main button[class*="bg-white/"],
+    main a[class*="bg-white/"],
+    .pogi-modal-card button.bg-white,
+    .pogi-modal-card button.bg-slate-100 {
+      background: rgba(255, 255, 255, 0.56) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border-color: rgba(255, 255, 255, 0.86) !important;
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    }
+    main button.bg-white:hover,
+    main a.bg-white:hover,
+    main button.bg-slate-50:hover,
+    main a.bg-slate-50:hover,
+    main button.bg-slate-100:hover,
+    main a.bg-slate-100:hover,
+    .pogi-modal-card button.bg-white:hover,
+    .pogi-modal-card button.bg-slate-100:hover {
+      background: rgba(255, 255, 255, 0.82) !important;
+      border-color: rgba(22, 179, 172, 0.45) !important;
+    }
+    main button[class*="bg-[#16b3ac]"],
+    main a[class*="bg-[#16b3ac]"],
+    main button[class*="bg-[#0f766e]"],
+    main a[class*="bg-[#0f766e]"],
+    .pogi-modal-card button[class*="bg-[#16b3ac]"],
+    .pogi-modal-card button[class*="bg-[#0f766e]"] {
+      background: linear-gradient(135deg, rgba(22, 179, 172, 0.90) 0%, rgba(15, 118, 110, 0.94) 100%) !important;
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.34) !important;
+      box-shadow: 0 8px 20px -6px rgba(15, 118, 110, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    }
+    main button[class*="-50"]:not([class*="bg-[#"]),
+    main a[class*="-50"]:not([class*="bg-[#"]),
+    .pogi-modal-card button[class*="-50"]:not([class*="bg-[#"]) {
+      backdrop-filter: blur(10px) saturate(150%);
+      -webkit-backdrop-filter: blur(10px) saturate(150%);
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
     #doctorQuickActionModal,
     #rowActionMenu {
@@ -1794,7 +1853,7 @@
     const LIVE_SERVER_MISSING_DOCS = {"hasMissing":true,"hasShortfall":true,"missingCount":3,"summary":"Terdeteksi 2 kategori berkas wajib belum memiliki dokumen bukti untuk target Tahun ke-1 (32 SKP).","items":[{"code":"DOC-REQ-01","name":"Logbook Pelayanan Klinis \/ Bedah Maternal","domain":"Pelayanan","isHardMissing":true,"status":"Wajib Segera (Missing)","statusBadgeClass":"bg-rose-50 text-rose-700 border-rose-200","reason":"Belum ada berkas logbook pelayanan untuk target Tahun ke-1 minimal 19.2 SKP (dari total 96 SKP \/ 5 tahun)."},{"code":"DOC-REQ-03","name":"Surat Tugas \/ Bukti Pengabdian Masyarakat","domain":"Pengabdian","isHardMissing":true,"status":"Peringatan (Warning)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Perlu bukti kegiatan bakti sosial, edukasi KB, atau penyuluhan untuk target Tahun ke-1 minimal 0.6 SKP (5 tahun: 3.2 SKP)."},{"code":"DOC-SKP-02","name":"Tambahan Sertifikat Pembelajaran Ilmiah (Kurang 4.9 SKP)","domain":"Pembelajaran","isHardMissing":false,"shortfall":4.9,"status":"Kurang SKP (1.5\/6.4)","statusBadgeClass":"bg-amber-50 text-amber-800 border-amber-200","reason":"Berkas sudah ada, namun kredit Pembelajaran terverifikasi baru 1.5 dari target Tahun ke-1 minimal 6.4 SKP (5 tahun: 32\u201364 SKP)."}]};
     const LIVE_SERVER_REGULATION_SETTINGS = {"id":1,"tier_code":"SP_OG","regulation_name":"KMK No. HK.01.07\/MENKES\/1111\/2026","target_total_credits":160,"cycle_years":5,"pct_pelayanan":60,"target_pelayanan_credits":96,"max_pct_pelayanan":80,"pct_pembelajaran":20,"target_pembelajaran_credits":32,"max_pct_pembelajaran":40,"pct_pengabdian":2,"target_pengabdian_credits":3.2,"max_pct_pengabdian":10,"max_pct_flexibility":0,"description":"Standar resmi Kemenkes RI KMK No. HK.01.07\/MENKES\/1111\/2026 (Dokter dan Dokter Spesialis: Pembelajaran 20%-40%, Pelayanan 60%-80%, Pengabdian 2%-10%, Tanpa Komposisi Bebas)","updated_by":"SYSTEM","created_at":"2026-11-30T06:18:57.000000Z","updated_at":"2026-11-30T07:34:25.000000Z","pct_flexibility":0,"target_flexibility_credits":0,"max_pelayanan_credits":128,"max_pembelajaran_credits":64,"max_pengabdian_credits":16};
     window.__POGI_DETAIL_CONFIG__ = {
-      csrfToken: "I1ER63NRnkah1z33thtM7GMYgUPm2yCCNxmdkyuV",
+      csrfToken: "6JgBLVKGAkjtHYataiQlsIn4ebwRjWYzXvVSt4qV",
       currentDoctorCycleYear: 1,
       canUploadEventDoc: true,
       canEditDocStatus: true,
