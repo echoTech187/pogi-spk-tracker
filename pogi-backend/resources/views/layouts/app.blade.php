@@ -471,14 +471,33 @@
     main table tbody tr:hover {
       background: rgba(255, 255, 255, 0.56) !important;
     }
-    /* Neumorphism (soft-pressed inset well) untuk seluruh input, select, dan textarea di semua halaman, modal & drawer */
+    /* Standar Form Master Dokter: label, input, select2, dan textarea seragam di seluruh halaman, modal & drawer */
+    main form label:not(:has(input[type="checkbox"])):not(:has(input[type="radio"])),
+    .pogi-modal-card label:not(:has(input[type="checkbox"])):not(:has(input[type="radio"])),
+    .pogi-drawer-sheet label:not(:has(input[type="checkbox"])):not(:has(input[type="radio"])) {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 0.375rem;
+    }
     body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     body select,
     body textarea {
       background-color: var(--neu-input-bg) !important;
       border: 1px solid var(--neu-input-border) !important;
       box-shadow: var(--neu-input-shadow) !important;
+      border-radius: 0.75rem !important;
+      color: #1e293b;
       transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    .pogi-drawer-sheet input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    .pogi-modal-card textarea,
+    .pogi-drawer-sheet textarea {
+      padding-top: 0.625rem;
+      padding-bottom: 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 600;
     }
     body input[type="date"] {
       min-height: 38px !important;

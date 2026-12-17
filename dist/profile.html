@@ -27,7 +27,7 @@
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles & Reusable Drawer-Bottom Component -->
-  <link rel="stylesheet" href="/css/style.css?v=1797493944">
+  <link rel="stylesheet" href="/css/style.css?v=1797494416">
   <link rel="stylesheet" href="/css/drawer-bottom.css?v=1797493990">
   <style>
     /* =========================================================
@@ -471,14 +471,33 @@
     main table tbody tr:hover {
       background: rgba(255, 255, 255, 0.56) !important;
     }
-    /* Neumorphism (soft-pressed inset well) untuk seluruh input, select, dan textarea di semua halaman, modal & drawer */
+    /* Standar Form Master Dokter: label, input, select2, dan textarea seragam di seluruh halaman, modal & drawer */
+    main form label:not(:has(input[type="checkbox"])):not(:has(input[type="radio"])),
+    .pogi-modal-card label:not(:has(input[type="checkbox"])):not(:has(input[type="radio"])),
+    .pogi-drawer-sheet label:not(:has(input[type="checkbox"])):not(:has(input[type="radio"])) {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 0.375rem;
+    }
     body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     body select,
     body textarea {
       background-color: var(--neu-input-bg) !important;
       border: 1px solid var(--neu-input-border) !important;
       box-shadow: var(--neu-input-shadow) !important;
+      border-radius: 0.75rem !important;
+      color: #1e293b;
       transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    .pogi-drawer-sheet input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    .pogi-modal-card textarea,
+    .pogi-drawer-sheet textarea {
+      padding-top: 0.625rem;
+      padding-bottom: 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 600;
     }
     body input[type="date"] {
       min-height: 38px !important;
@@ -1045,7 +1064,7 @@
       </div>
 
       <form id="profileUpdateForm" method="POST" action="/profile" class="p-5 sm:p-6 space-y-4 text-xs">
-        <input type="hidden" name="_token" value="gXmiXjHQxMkpxPJBps8qLe7OYYIouhGPaPYin8eU" autocomplete="off">        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input type="hidden" name="_token" value="22qihqmTLCkaHSF3FcsWbWYqJjW9rG16mbgoYr7O" autocomplete="off">        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="profileFullName" class="block font-bold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
             <input type="text" id="profileFullName" name="full_name" required
@@ -1092,7 +1111,7 @@
       </div>
 
       <form id="profilePasswordForm" method="POST" action="/profile/password" class="p-5 sm:p-6 space-y-4 text-xs">
-        <input type="hidden" name="_token" value="gXmiXjHQxMkpxPJBps8qLe7OYYIouhGPaPYin8eU" autocomplete="off">        <div class="space-y-4 max-w-lg">
+        <input type="hidden" name="_token" value="22qihqmTLCkaHSF3FcsWbWYqJjW9rG16mbgoYr7O" autocomplete="off">        <div class="space-y-4 max-w-lg">
           <div>
             <label for="currentPasswordInput" class="block font-bold text-slate-700 mb-1.5">Password Saat Ini <span class="text-rose-500">*</span></label>
             <div class="relative">

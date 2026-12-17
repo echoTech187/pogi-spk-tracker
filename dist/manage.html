@@ -27,7 +27,7 @@
   <script defer src="/js/vendor/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
   
   <!-- Core Styles & Reusable Drawer-Bottom Component -->
-  <link rel="stylesheet" href="/css/style.css?v=1797493944">
+  <link rel="stylesheet" href="/css/style.css?v=1797494416">
   <link rel="stylesheet" href="/css/drawer-bottom.css?v=1797493990">
   <style>
     /* =========================================================
@@ -471,14 +471,33 @@
     main table tbody tr:hover {
       background: rgba(255, 255, 255, 0.56) !important;
     }
-    /* Neumorphism (soft-pressed inset well) untuk seluruh input, select, dan textarea di semua halaman, modal & drawer */
+    /* Standar Form Master Dokter: label, input, select2, dan textarea seragam di seluruh halaman, modal & drawer */
+    main form label:not(:has(input[type="checkbox"])):not(:has(input[type="radio"])),
+    .pogi-modal-card label:not(:has(input[type="checkbox"])):not(:has(input[type="radio"])),
+    .pogi-drawer-sheet label:not(:has(input[type="checkbox"])):not(:has(input[type="radio"])) {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 0.375rem;
+    }
     body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     body select,
     body textarea {
       background-color: var(--neu-input-bg) !important;
       border: 1px solid var(--neu-input-border) !important;
       box-shadow: var(--neu-input-shadow) !important;
+      border-radius: 0.75rem !important;
+      color: #1e293b;
       transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .pogi-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    .pogi-drawer-sheet input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    .pogi-modal-card textarea,
+    .pogi-drawer-sheet textarea {
+      padding-top: 0.625rem;
+      padding-bottom: 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 600;
     }
     body input[type="date"] {
       min-height: 38px !important;
@@ -1666,7 +1685,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="gXmiXjHQxMkpxPJBps8qLe7OYYIouhGPaPYin8eU" autocomplete="off">
+          <input type="hidden" name="_token" value="22qihqmTLCkaHSF3FcsWbWYqJjW9rG16mbgoYr7O" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026: KHUSUS DOKTER DAN DOKTER SPESIALIS -->
           <div class="space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -2884,7 +2903,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "gXmiXjHQxMkpxPJBps8qLe7OYYIouhGPaPYin8eU",
+    csrfToken: "22qihqmTLCkaHSF3FcsWbWYqJjW9rG16mbgoYr7O",
     skpTargets: {
       total: 160,
       cycleYears: 5,

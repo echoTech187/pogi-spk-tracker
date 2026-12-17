@@ -9,6 +9,30 @@
   --pogi-dark-green: #0a4c49;
   --pogi-light-green: #e8f8f7;
   --pogi-gold: #c29b38;
+  --neu-input-bg: #eef3f8;
+  --neu-input-bg-focus: #f4f8fc;
+  --neu-input-border: rgba(255, 255, 255, 0.78);
+  --neu-input-shadow: inset 3px 3px 7px rgba(148, 163, 184, 0.34), inset -3px -3px 7px rgba(255, 255, 255, 0.94);
+  --neu-input-shadow-focus: inset 2px 2px 5px rgba(22, 179, 172, 0.16), inset -2px -2px 5px rgba(255, 255, 255, 0.96), 0 0 0 3px rgba(22, 179, 172, 0.15);
+}
+
+/* Standar Form Neumorphism di halaman standalone (login, portal, consent) */
+body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+body select,
+body textarea {
+  background-color: var(--neu-input-bg) !important;
+  border: 1px solid var(--neu-input-border) !important;
+  box-shadow: var(--neu-input-shadow) !important;
+  border-radius: 0.75rem !important;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
+body select:focus,
+body textarea:focus {
+  background-color: var(--neu-input-bg-focus) !important;
+  border-color: rgba(22, 179, 172, 0.65) !important;
+  box-shadow: var(--neu-input-shadow-focus) !important;
+  outline: none !important;
 }
 
 .material-symbols-outlined {
