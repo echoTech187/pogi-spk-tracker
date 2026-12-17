@@ -277,6 +277,92 @@ body textarea:focus {
   box-shadow: 0 8px 18px -6px rgba(15, 118, 110, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.38);
   color: #ffffff;
 }
+#pogiTimePickerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 0;
+}
+#pogiTimePickerOverlay.is-open {
+  display: flex;
+}
+@media (min-width: 640px) {
+  #pogiTimePickerOverlay {
+    align-items: center;
+    padding: 1rem;
+  }
+}
+.pogi-tp-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.75rem;
+  background-color: var(--neu-input-bg);
+  border: 1px solid var(--neu-input-border);
+  box-shadow: var(--neu-input-shadow);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f766e;
+}
+.pogi-tp-cols {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0.75rem;
+}
+.pogi-tp-col-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-bottom: 0.4rem;
+  text-align: center;
+}
+.pogi-tp-hour-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 0.2rem;
+}
+.pogi-tp-min-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 0.2rem;
+}
+.pogi-tp-cell {
+  height: 34px;
+  border-radius: 0.65rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #334155;
+  background: linear-gradient(145deg, #f6faff, #e7eef6);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 2px 2px 5px rgba(148, 163, 184, 0.22), -2px -2px 5px rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.pogi-tp-cell.is-selected {
+  background: linear-gradient(135deg, #16b3ac 0%, #0f766e 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 6px 14px -4px rgba(15, 118, 110, 0.44);
+}
 
 body {
   font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

@@ -2486,6 +2486,8 @@ window.pogiCloseFullscreenDocPreview = function pogiCloseFullscreenDocPreview(mo
         desc.set.call(this, val);
         if (this.type === 'date' && this._pogiDateTrigger) {
           syncTrigger(this);
+        } else if (this.type === 'time' && typeof window.__pogiSyncTimeTrigger === 'function' && this._pogiTimeTrigger) {
+          window.__pogiSyncTimeTrigger(this);
         }
       },
     });
@@ -2775,6 +2777,251 @@ window.pogiCloseFullscreenDocPreview = function pogiCloseFullscreenDocPreview(mo
               window.requestAnimationFrame(() => {
                 raf = false;
                 window.pogiInitAllDatePickers(document);
+              });
+            }
+          }
+        }
+      });
+      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+
+/**
+ * Global Zero-Exception Neumorphism Time Picker
+ * Mengganti popup jam native OS/browser dengan pemilih Jam & Menit Neumorphism POGI Teal.
+ */
+(function initGlobalNeumorphicTimePicker() {
+  if (typeof window === 'undefined' || window.__pogiNeuTimePickerBound) return;
+  window.__pogiNeuTimePickerBound = true;
+
+  let activeInput = null;
+  let selHour = 8;
+  let selMin = 0;
+
+  function parseHm(str) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(String(str || '').trim());
+    if (!m) return null;
+    const h = Math.min(23, Math.max(0, Number(m[1])));
+    const mi = Math.min(59, Math.max(0, Number(m[2])));
+    return { h, mi };
+  }
+
+  function toHm(h, mi) {
+    return `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
+  }
+
+  function syncTimeTrigger(input) {
+    if (!input || !input._pogiTimeTrigger) return;
+    const btn = input._pogiTimeTrigger;
+    const txt = btn.querySelector('.pogi-neu-date-text');
+    const parsed = parseHm(input.value);
+    if (txt) {
+      txt.textContent = parsed ? toHm(parsed.h, parsed.mi) : 'Pilih jam...';
+      txt.classList.toggle('is-placeholder', !parsed);
+    }
+    btn.disabled = Boolean(input.disabled);
+  }
+  window.__pogiSyncTimeTrigger = syncTimeTrigger;
+
+  function closePicker() {
+    const overlay = document.getElementById('pogiTimePickerOverlay');
+    if (overlay) overlay.classList.remove('is-open');
+    if (activeInput && activeInput._pogiTimeTrigger) {
+      activeInput._pogiTimeTrigger.classList.remove('is-open');
+    }
+    activeInput = null;
+  }
+
+  function commitValue(hm) {
+    if (!activeInput) return;
+    activeInput.value = hm;
+    syncTimeTrigger(activeInput);
+    activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+    activeInput.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function ensureOverlay() {
+    let overlay = document.getElementById('pogiTimePickerOverlay');
+    if (overlay) return overlay;
+    overlay = document.createElement('div');
+    overlay.id = 'pogiTimePickerOverlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Pilih Jam');
+    overlay.innerHTML = `
+      <div class="pogi-dp-card" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pilih Jam</div>
+            <div id="pogiTpDisplay" class="pogi-tp-display mt-1">08 : 00</div>
+          </div>
+          <button type="button" id="pogiTpCloseBtn" class="pogi-dp-nav-btn" aria-label="Tutup pemilih jam">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div id="pogiTpBody"></div>
+        <div class="flex items-center justify-between gap-2 mt-3.5 pt-3 border-t border-slate-300/45">
+          <button type="button" id="pogiTpClearBtn" class="pogi-dp-btn">Hapus</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="pogiTpNowBtn" class="pogi-dp-btn">Sekarang</button>
+            <button type="button" id="pogiTpCancelBtn" class="pogi-dp-btn">Batal</button>
+            <button type="button" id="pogiTpConfirmBtn" class="pogi-dp-btn is-primary">Pilih</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', closePicker);
+    overlay.querySelector('#pogiTpCloseBtn').addEventListener('click', closePicker);
+    overlay.querySelector('#pogiTpCancelBtn').addEventListener('click', closePicker);
+    overlay.querySelector('#pogiTpClearBtn').addEventListener('click', () => {
+      if (!activeInput) return;
+      commitValue('');
+      closePicker();
+    });
+    overlay.querySelector('#pogiTpNowBtn').addEventListener('click', () => {
+      const n = new Date();
+      selHour = n.getHours();
+      selMin = n.getMinutes();
+      commitValue(toHm(selHour, selMin));
+      closePicker();
+    });
+    overlay.querySelector('#pogiTpConfirmBtn').addEventListener('click', () => {
+      commitValue(toHm(selHour, selMin));
+      closePicker();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('is-open')) {
+        closePicker();
+      }
+    });
+    return overlay;
+  }
+
+  function renderPicker() {
+    const overlay = ensureOverlay();
+    const disp = overlay.querySelector('#pogiTpDisplay');
+    const body = overlay.querySelector('#pogiTpBody');
+    const clearBtn = overlay.querySelector('#pogiTpClearBtn');
+
+    if (disp) disp.textContent = `${String(selHour).padStart(2, '0')} : ${String(selMin).padStart(2, '0')}`;
+    if (clearBtn && activeInput) {
+      clearBtn.style.display = activeInput.required ? 'none' : '';
+    }
+
+    const hours = Array.from({ length: 24 }, (_, i) => i);
+    const mins = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+
+    body.innerHTML = `
+      <div class="pogi-tp-cols">
+        <div>
+          <div class="pogi-tp-col-title">Jam</div>
+          <div class="pogi-tp-hour-grid">
+            ${hours.map((h) => `<button type="button" class="pogi-tp-cell ${h === selHour ? 'is-selected' : ''}" data-tp-hour="${h}">${String(h).padStart(2, '0')}</button>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="pogi-tp-col-title">Menit</div>
+          <div class="pogi-tp-min-grid">
+            ${mins.map((mi) => `<button type="button" class="pogi-tp-cell ${mi === selMin ? 'is-selected' : ''}" data-tp-min="${mi}">${String(mi).padStart(2, '0')}</button>`).join('')}
+          </div>
+          <div class="flex items-center justify-center gap-2 mt-2">
+            <button type="button" id="pogiTpMinMinus" class="pogi-dp-nav-btn" aria-label="Kurangi 1 menit">-1</button>
+            <button type="button" id="pogiTpMinPlus" class="pogi-dp-nav-btn" aria-label="Tambah 1 menit">+1</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-tp-hour]').forEach((el) => {
+      el.addEventListener('click', () => {
+        selHour = Number(el.getAttribute('data-tp-hour'));
+        renderPicker();
+      });
+    });
+    body.querySelectorAll('[data-tp-min]').forEach((el) => {
+      el.addEventListener('click', () => {
+        selMin = Number(el.getAttribute('data-tp-min'));
+        renderPicker();
+      });
+    });
+    body.querySelector('#pogiTpMinMinus')?.addEventListener('click', () => {
+      selMin = (selMin + 59) % 60;
+      renderPicker();
+    });
+    body.querySelector('#pogiTpMinPlus')?.addEventListener('click', () => {
+      selMin = (selMin + 1) % 60;
+      renderPicker();
+    });
+  }
+
+  function openPicker(input) {
+    activeInput = input;
+    const parsed = parseHm(input.value);
+    selHour = parsed ? parsed.h : 8;
+    selMin = parsed ? parsed.mi : 0;
+    if (input._pogiTimeTrigger) input._pogiTimeTrigger.classList.add('is-open');
+    const overlay = ensureOverlay();
+    renderPicker();
+    overlay.classList.add('is-open');
+  }
+
+  function upgradeTimeInput(input) {
+    if (!input || input.tagName !== 'INPUT' || input.type !== 'time') return;
+    if (input.classList.contains('no-neu-time') || input.dataset.pogiTimeUpgraded === '1') {
+      syncTimeTrigger(input);
+      return;
+    }
+    input.dataset.pogiTimeUpgraded = '1';
+    input.classList.add('pogi-native-date-hidden');
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'pogi-neu-date-trigger';
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.innerHTML = '<span class="pogi-neu-date-text"></span><span class="material-symbols-outlined pogi-neu-date-icon" aria-hidden="true">schedule</span>';
+    input.insertAdjacentElement('afterend', trigger);
+    input._pogiTimeTrigger = trigger;
+    syncTimeTrigger(input);
+
+    trigger.addEventListener('click', () => {
+      if (input.disabled) return;
+      openPicker(input);
+    });
+    input.addEventListener('change', () => syncTimeTrigger(input));
+    input.addEventListener('input', () => syncTimeTrigger(input));
+  }
+
+  window.pogiInitAllTimePickers = function (root) {
+    const scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll('input[type="time"]').forEach(upgradeTimeInput);
+  };
+
+  function boot() {
+    window.pogiInitAllTimePickers(document);
+    document.addEventListener('reset', (e) => {
+      setTimeout(() => window.pogiInitAllTimePickers(e.target), 0);
+    });
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      let raf = false;
+      const obs = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          if (m.type === 'attributes' && m.target && m.target.type === 'time') {
+            syncTimeTrigger(m.target);
+          }
+          if (m.addedNodes && m.addedNodes.length) {
+            if (!raf) {
+              raf = true;
+              window.requestAnimationFrame(() => {
+                raf = false;
+                window.pogiInitAllTimePickers(document);
               });
             }
           }
