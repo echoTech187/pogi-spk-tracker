@@ -540,11 +540,28 @@
       box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
     }
     /* Glassmorphism untuk seluruh pill badge (tab count, status SKP, verifikasi, persentase) */
-    main span.rounded-full:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]),
-    main span.rounded-lg:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]) {
+    main span.rounded-full:not(.pogi-ghost-badge):is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]),
+    main span.rounded-lg:not(.pogi-ghost-badge):is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]) {
       backdrop-filter: blur(8px) saturate(160%);
       -webkit-backdrop-filter: blur(8px) saturate(160%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px -2px rgba(15, 23, 42, 0.07);
+    }
+    /* Ghost / Borderless style untuk tombol Filter, Refresh, Action & Badge tanpa background/border */
+    main .pogi-ghost-btn,
+    main button.pogi-ghost-btn,
+    main a.pogi-ghost-btn,
+    main .pogi-ghost-badge {
+      background: transparent !important;
+      background-image: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    main .pogi-ghost-btn:hover,
+    main button.pogi-ghost-btn:hover,
+    main a.pogi-ghost-btn:hover {
+      background: rgba(15, 118, 110, 0.08) !important;
     }
     #doctorQuickActionModal,
     #rowActionMenu {

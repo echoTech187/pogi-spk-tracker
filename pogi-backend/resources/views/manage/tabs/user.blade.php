@@ -43,12 +43,7 @@
               </select>
             </div>
 
-            <div class="col-span-2 sm:col-span-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs pt-3 mt-1 border-t border-slate-100 text-slate-500">
-              <div class="flex items-center">
-                @rbac('btn.manage.reset_filter')
-                <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageUserFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
-                @endrbac
-              </div>
+            <div class="col-span-2 sm:col-span-full flex flex-col sm:flex-row sm:items-center justify-end gap-3 text-xs pt-3 mt-1 border-t border-slate-100 text-slate-500">
               <div class="flex items-center gap-2 w-full sm:w-auto">
                 @if(!empty($canManageTabPerms['user']['create']))
                 <span class="hidden sm:contents">

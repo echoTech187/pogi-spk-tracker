@@ -187,13 +187,13 @@
               <input id="sipSearchInput" type="text" oninput="renderSipTable()" placeholder="Nama dokter, kode SIP, cabang..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
             </div>
             <button type="button" onclick="openMobileFilterDrawer('sipFilterDrawer')" aria-label="Buka Filter Pengurusan SIP"
-              class="sm:hidden h-[38px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+              class="pogi-ghost-btn sm:hidden h-[38px] px-2.5 rounded-xl text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
               <span>Filter</span>
             </button>
             @rbac('btn.sip.export')
             <button type="button" data-rbac="btn.sip.export" onclick="document.getElementById('sipMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Pengurusan SIP"
-              class="sm:hidden w-[38px] h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              class="pogi-ghost-btn sm:hidden w-[38px] h-[38px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
             </button>
             @endrbac

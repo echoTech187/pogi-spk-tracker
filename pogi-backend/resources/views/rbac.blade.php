@@ -57,12 +57,12 @@
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[15px] pointer-events-none">search</span>
           <input type="text" id="rbacSearchInput" oninput="renderRbacMatrix(true)" placeholder="Cari label izin, key, atau route..." class="w-full pl-9 pr-3 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#16b3ac]" />
         </div>
-        <button type="button" onclick="openRbacMobileFilterDrawer()" aria-label="Filter matriks RBAC" class="md:hidden h-9 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+        <button type="button" onclick="openRbacMobileFilterDrawer()" aria-label="Filter matriks RBAC" class="pogi-ghost-btn md:hidden h-9 px-2.5 rounded-xl text-slate-700 font-bold text-xs inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
           <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
           <span>Filter</span>
-          <span id="rbacMobileFilterBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-[#16b3ac] text-white text-[10px] font-black items-center justify-center">0</span>
+          <span id="rbacMobileFilterBadge" class="pogi-ghost-badge hidden min-w-[18px] h-[18px] px-1 text-[#0f766e] text-[10px] font-black items-center justify-center">0</span>
         </button>
-        <button type="button" onclick="openRbacMobileActionsDrawer()" aria-label="Opsi lainnya" class="md:hidden w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+        <button type="button" onclick="openRbacMobileActionsDrawer()" aria-label="Opsi lainnya" class="pogi-ghost-btn md:hidden w-9 h-9 rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
           <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
         </button>
       </div>
@@ -341,11 +341,6 @@
       <select id="rbacMobileFocusRoleFilter" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
         <option value="">Tampilkan Semua Peran</option>
       </select>
-    </div>
-    <div class="pt-1">
-      <button type="button" onclick="resetRbacMobileFilters()" class="text-xs font-bold text-[#16b3ac] hover:underline cursor-pointer">
-        Reset Filter
-      </button>
     </div>
     <x-slot:footer>
       <button type="button" onclick="closeRbacMobileFilterDrawer()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Tutup</button>

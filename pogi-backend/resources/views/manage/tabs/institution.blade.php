@@ -50,12 +50,7 @@
               </select>
             </div>
 
-            <div class="col-span-2 sm:col-span-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 mt-1 border-t border-slate-100 text-xs text-slate-500">
-              <div class="flex items-center">
-                @rbac('btn.manage.reset_filter')
-                <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageInstFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
-                @endrbac
-              </div>
+            <div class="col-span-2 sm:col-span-full flex flex-col sm:flex-row sm:items-center justify-end gap-3 pt-3 mt-1 border-t border-slate-100 text-xs text-slate-500">
               <div class="hidden sm:flex sm:items-center gap-2">
                 @rbac('btn.manage.institution.import')
                 <button type="button" data-rbac="btn.manage.institution.import" onclick="openManageImportModal('institution')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data RS / Faskes dari File Excel">

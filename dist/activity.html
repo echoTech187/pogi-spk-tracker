@@ -540,11 +540,28 @@
       box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
     }
     /* Glassmorphism untuk seluruh pill badge (tab count, status SKP, verifikasi, persentase) */
-    main span.rounded-full:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]),
-    main span.rounded-lg:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]) {
+    main span.rounded-full:not(.pogi-ghost-badge):is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]),
+    main span.rounded-lg:not(.pogi-ghost-badge):is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]) {
       backdrop-filter: blur(8px) saturate(160%);
       -webkit-backdrop-filter: blur(8px) saturate(160%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px -2px rgba(15, 23, 42, 0.07);
+    }
+    /* Ghost / Borderless style untuk tombol Filter, Refresh, Action & Badge tanpa background/border */
+    main .pogi-ghost-btn,
+    main button.pogi-ghost-btn,
+    main a.pogi-ghost-btn,
+    main .pogi-ghost-badge {
+      background: transparent !important;
+      background-image: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    main .pogi-ghost-btn:hover,
+    main button.pogi-ghost-btn:hover,
+    main a.pogi-ghost-btn:hover {
+      background: rgba(15, 118, 110, 0.08) !important;
     }
     #doctorQuickActionModal,
     #rowActionMenu {
@@ -960,7 +977,7 @@
 
       <!-- Action Toolbar Header (Desktop) -->
       <div class="hidden sm:flex sm:items-center gap-2 shrink-0 w-full sm:w-auto">
-        <button type="button" onclick="triggerRefreshActivityLog()" class="h-10 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer active:scale-95 whitespace-nowrap" title="Muat ulang jejak audit terbaru dari basis data">
+        <button type="button" onclick="triggerRefreshActivityLog()" class="pogi-ghost-btn h-10 sm:h-9 px-3 sm:px-3.5 rounded-xl text-slate-700 hover:text-[#0f766e] text-xs font-bold transition inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap" title="Muat ulang jejak audit terbaru dari basis data">
           <span class="material-symbols-outlined text-base text-[#16b3ac]" id="refreshIcon">refresh</span>
           <span>Segarkan Log</span>
         </button>
@@ -1111,7 +1128,7 @@
               </button>
             </div>
             <button type="button" onclick="document.getElementById('activityMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Riwayat Aktivitas"
-              class="sm:hidden w-[36px] h-[36px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              class="pogi-ghost-btn sm:hidden w-[36px] h-[36px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
             </button>
           </div>

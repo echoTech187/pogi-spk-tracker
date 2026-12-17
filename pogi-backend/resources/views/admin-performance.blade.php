@@ -181,12 +181,12 @@
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <input type="text" id="adminSearchInput" onkeyup="filterAdminTable()" placeholder="Cari admin..." class="flex-1 min-w-0 sm:w-48 px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15 shadow-2xs transition">
             <button type="button" onclick="openMobileFilterDrawer('adminPerfFilterDrawer')" aria-label="Buka Filter Kinerja"
-              class="sm:hidden h-[36px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+              class="pogi-ghost-btn sm:hidden h-[36px] px-2.5 rounded-xl text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
               <span>Filter</span>
             </button>
             <button type="button" onclick="document.getElementById('adminPerfMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Kinerja Pengelola"
-              class="sm:hidden w-[36px] h-[36px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              class="pogi-ghost-btn sm:hidden w-[36px] h-[36px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
             </button>
           </div>

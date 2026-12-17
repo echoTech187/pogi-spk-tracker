@@ -540,11 +540,28 @@
       box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
     }
     /* Glassmorphism untuk seluruh pill badge (tab count, status SKP, verifikasi, persentase) */
-    main span.rounded-full:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]),
-    main span.rounded-lg:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]) {
+    main span.rounded-full:not(.pogi-ghost-badge):is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]),
+    main span.rounded-lg:not(.pogi-ghost-badge):is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-slate-100"]):not([class*="-500"]) {
       backdrop-filter: blur(8px) saturate(160%);
       -webkit-backdrop-filter: blur(8px) saturate(160%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px -2px rgba(15, 23, 42, 0.07);
+    }
+    /* Ghost / Borderless style untuk tombol Filter, Refresh, Action & Badge tanpa background/border */
+    main .pogi-ghost-btn,
+    main button.pogi-ghost-btn,
+    main a.pogi-ghost-btn,
+    main .pogi-ghost-badge {
+      background: transparent !important;
+      background-image: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    main .pogi-ghost-btn:hover,
+    main button.pogi-ghost-btn:hover,
+    main a.pogi-ghost-btn:hover {
+      background: rgba(15, 118, 110, 0.08) !important;
     }
     #doctorQuickActionModal,
     #rowActionMenu {
@@ -1163,12 +1180,12 @@
               <input id="sipSearchInput" type="text" oninput="renderSipTable()" placeholder="Nama dokter, kode SIP, cabang..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
             </div>
             <button type="button" onclick="openMobileFilterDrawer('sipFilterDrawer')" aria-label="Buka Filter Pengurusan SIP"
-              class="sm:hidden h-[38px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+              class="pogi-ghost-btn sm:hidden h-[38px] px-2.5 rounded-xl text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
               <span>Filter</span>
             </button>
                         <button type="button" data-rbac="btn.sip.export" onclick="document.getElementById('sipMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Pengurusan SIP"
-              class="sm:hidden w-[38px] h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              class="pogi-ghost-btn sm:hidden w-[38px] h-[38px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
             </button>
                       </div>
@@ -1600,7 +1617,7 @@ const STAGE_META = {"PENGAJUAN":{"step":1,"label":"1. Pengajuan SIP","short":"Pe
 const CAN_MANAGE_SIP = true;
 const CAN_CREATE_SIP = true;
   window.__POGI_SIP_CONFIG__ = {
-    csrfToken: "vnFr2RPeBsEx3YYBbUkMF3iIuwO7gSgeBdYu8YZi",
+    csrfToken: "hnruuYWNuSOkmdWTgNABljDmaj4rkoRqFoGAuFc0",
     storeUrl: "\/sip\/applications",
     metrics: {"total_doctors":1,"sip_aktif":1,"sip_akan_habis":0,"sip_expired":0,"total_applications":0,"in_progress":0,"sip_terbit":0}  };
 </script>

@@ -37,7 +37,7 @@
         </div>
 
         <button type="button" onclick="document.getElementById('reportsMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Laporan SKP"
-          class="sm:hidden w-[38px] h-[38px] rounded-xl bg-white border border-slate-200/90 text-slate-700 inline-flex items-center justify-center shrink-0 shadow-2xs cursor-pointer">
+          class="pogi-ghost-btn sm:hidden w-[38px] h-[38px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
           <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
         </button>
 

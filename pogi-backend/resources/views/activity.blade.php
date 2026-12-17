@@ -18,7 +18,7 @@
 
       <!-- Action Toolbar Header (Desktop) -->
       <div class="hidden sm:flex sm:items-center gap-2 shrink-0 w-full sm:w-auto">
-        <button type="button" onclick="triggerRefreshActivityLog()" class="h-10 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer active:scale-95 whitespace-nowrap" title="Muat ulang jejak audit terbaru dari basis data">
+        <button type="button" onclick="triggerRefreshActivityLog()" class="pogi-ghost-btn h-10 sm:h-9 px-3 sm:px-3.5 rounded-xl text-slate-700 hover:text-[#0f766e] text-xs font-bold transition inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap" title="Muat ulang jejak audit terbaru dari basis data">
           <span class="material-symbols-outlined text-base text-[#16b3ac]" id="refreshIcon">refresh</span>
           <span>Segarkan Log</span>
         </button>
@@ -171,7 +171,7 @@
               </button>
             </div>
             <button type="button" onclick="document.getElementById('activityMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Riwayat Aktivitas"
-              class="sm:hidden w-[36px] h-[36px] rounded-xl bg-slate-50 border border-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+              class="pogi-ghost-btn sm:hidden w-[36px] h-[36px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
             </button>
           </div>

@@ -46,12 +46,7 @@
               </select>
             </div>
 
-            <div class="col-span-2 sm:col-span-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs pt-3 mt-1 border-t border-slate-100 text-slate-500">
-              <div class="flex items-center">
-                @rbac('btn.manage.reset_filter')
-                <button type="button" data-rbac="btn.manage.reset_filter" onclick="resetManageCatFilters()" class="text-[#16b3ac] font-bold hover:underline">Reset Filter</button>
-                @endrbac
-              </div>
+            <div class="col-span-2 sm:col-span-full flex flex-col sm:flex-row sm:items-center justify-end gap-3 text-xs pt-3 mt-1 border-t border-slate-100 text-slate-500">
               <div class="hidden sm:flex items-center gap-2 w-full sm:w-auto">
                 @rbac('btn.manage.category.import')
                 <button type="button" data-rbac="btn.manage.category.import" onclick="openManageImportModal('category')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer rbac-operational" title="Import Data Kategori dari File Excel">
