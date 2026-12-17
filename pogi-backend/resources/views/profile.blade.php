@@ -65,7 +65,7 @@
             </span>
           </div>
           <div class="text-xs text-slate-500 font-medium break-words">{{ $roleLabel ?? ($authUser?->role ?? 'Pengurus') }}</div>
-          <div class="text-[11px] text-slate-400 font-mono break-all leading-snug">{{ $authUser?->email ?? '-' }} &bull; {{ $branchName ?? 'Nasional' }}</div>
+          <div class="text-[11px] text-slate-400 font-mono break-words leading-snug"><span class="break-all">{{ $authUser?->email ?? '-' }}</span> &bull; {{ $branchName ?? 'Nasional' }}</div>
         </div>
       </div>
 

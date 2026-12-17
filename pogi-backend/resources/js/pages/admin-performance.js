@@ -242,53 +242,53 @@
 
           return `
             <tr class="hover:bg-slate-50/80 transition">
-              <td class="py-3 px-3.5 text-center">${rankBadge}</td>
-              <td class="py-3 px-3">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-xl ${a.avatarBg} flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+              <td class="py-3 px-2 text-center whitespace-nowrap">${rankBadge}</td>
+              <td class="py-3 px-2.5 max-w-[180px]">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-xl ${a.avatarBg} flex items-center justify-center font-black text-[11px] shrink-0 shadow-2xs">
                     ${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.avatar) : a.avatar}
                   </div>
-                  <div>
-                    <div class="font-bold text-slate-900">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.displayName) : a.displayName}</div>
-                    <div class="text-[10px] text-slate-400">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.role) : a.role}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 truncate">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.displayName) : a.displayName}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.role) : a.role}</div>
                   </div>
                 </div>
               </td>
-              <td class="py-3 px-3 text-center">
-                <div class="font-mono font-black text-slate-900 text-xs">${a.doctorCount} Dokter</div>
-                <div class="text-[10px] text-slate-400 font-medium">Beban ${Math.round((a.doctorCount / 200) * 100)}%</div>
+              <td class="py-3 px-2 text-center whitespace-nowrap">
+                <div class="font-mono font-black text-slate-900 text-xs">${a.doctorCount}</div>
+                <div class="text-[10px] text-slate-400 font-medium">${Math.round((a.doctorCount / 200) * 100)}%</div>
               </td>
-              <td class="py-3 px-3 text-center font-mono font-bold text-slate-800">
-                ${a.processedDocs} <span class="text-[10px] text-slate-400">Berkas</span>
+              <td class="py-3 px-2 text-center font-mono font-bold text-slate-800 whitespace-nowrap">
+                ${a.processedDocs}
               </td>
-              <td class="py-3 px-3 text-center">
-                <span class="font-mono font-black text-[#16b3ac] text-xs">${a.avgSla} Jam</span>
-                <div class="text-[10px] text-emerald-600 font-bold">&check; Target &lt; 24 Jam</div>
+              <td class="py-3 px-2 text-center whitespace-nowrap">
+                <span class="font-mono font-black text-[#16b3ac] text-xs">${a.avgSla}j</span>
+                <div class="text-[10px] text-emerald-600 font-bold">&lt;24j</div>
               </td>
-              <td class="py-3 px-3 text-center">
+              <td class="py-3 px-2 text-center whitespace-nowrap">
                 <span class="font-mono font-black text-slate-900 text-xs">${a.approvalRate}%</span>
-                <div class="text-[10px] text-slate-400">${a.rejections} Reject</div>
+                <div class="text-[10px] text-slate-400">${a.rejections} Rej</div>
               </td>
-              <td class="py-3 px-3 text-center">
-                <span class="font-mono font-black text-slate-900 text-xs">${a.completeCount} / ${a.doctorCount}</span>
-                <div class="text-[10px] text-slate-500 font-bold font-mono">(${a.complianceRate}%)</div>
+              <td class="py-3 px-2 text-center whitespace-nowrap">
+                <span class="font-mono font-black text-slate-900 text-xs">${a.completeCount}/${a.doctorCount}</span>
+                <div class="text-[10px] text-slate-500 font-bold font-mono">${a.complianceRate}%</div>
               </td>
-              <td class="py-3 px-3 text-center">
+              <td class="py-3 px-2 text-center whitespace-nowrap">
                 <div class="inline-flex flex-col items-center">
-                  <span class="px-2.5 py-1 rounded-full text-xs font-black border font-mono ${a.tierBadgeClass}">${a.overallScore} / 100</span>
-                  <span class="text-[11px] text-slate-500 font-bold mt-0.5">${a.tier}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-black border font-mono ${a.tierBadgeClass}">${a.overallScore}</span>
+                  <span class="text-[10px] text-slate-500 font-bold mt-0.5">${a.tier}</span>
                 </div>
               </td>
-              <td class="py-3 px-3 text-center">
-                <div class="inline-flex items-center gap-1.5">
-                  <button type="button" onclick="showAdminDetailModal('${a.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
+              <td class="py-3 px-2 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" onclick="showAdminDetailModal('${a.id}')" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition inline-flex items-center gap-1 cursor-pointer">
                     <span class="material-symbols-outlined text-xs">visibility</span>
                     <span>Rincian</span>
                   </button>
                   ${IS_SUPER_ADMIN ? `
-                  <button type="button" onclick="openAdminDoctorTransferModal('${a.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 border border-emerald-200/80 cursor-pointer shadow-2xs">
+                  <button type="button" onclick="openAdminDoctorTransferModal('${a.id}')" class="px-2 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-[11px] transition inline-flex items-center gap-1 border border-emerald-200/80 cursor-pointer shadow-2xs">
                     <span class="material-symbols-outlined text-xs">swap_horiz</span>
-                    <span>Alihkan Tugas</span>
+                    <span>Alihkan</span>
                   </button>
                   ` : ''}
                 </div>
@@ -555,17 +555,17 @@
         checklistCont.innerHTML = assignedDocs.map(d => {
           const isComplete = (d.status === 'Complete' || d.status === 'COMPLETE');
           return `
-            <label class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition cursor-pointer select-none">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <input type="checkbox" value="${esc(d.id)}" onchange="updateTransferDocCount()" class="transfer-doc-checkbox w-4 h-4 rounded text-[#16b3ac] focus:ring-[#16b3ac] border-slate-300 cursor-pointer">
-                <div class="min-w-0">
+            <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition cursor-pointer select-none">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <input type="checkbox" value="${esc(d.id)}" onchange="updateTransferDocCount()" class="transfer-doc-checkbox w-4 h-4 rounded text-[#16b3ac] focus:ring-[#16b3ac] border-slate-300 cursor-pointer shrink-0">
+                <div class="min-w-0 flex-1">
                   <div class="font-bold text-slate-800 text-xs truncate">${esc(d.name)}</div>
                   <div class="text-[10px] text-slate-400 font-mono truncate">STR: ${esc(d.strNumber || '-')} &bull; ${esc(d.hospital || '-')}</div>
                 </div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="font-mono font-bold text-slate-600 text-[11px]">${Number(d.q4Credits || 0)} SKP</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isComplete ? 'bg-emerald-100 text-[#16b3ac]' : 'bg-rose-50 text-rose-700'}">${esc(d.status || 'Incomplete')}</span>
+              <div class="flex items-center gap-1.5 shrink-0 pl-1">
+                <span class="font-mono font-bold text-slate-600 text-[11px] whitespace-nowrap">${Number(d.q4Credits || 0)} SKP</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${isComplete ? 'bg-emerald-100 text-[#16b3ac]' : 'bg-rose-50 text-rose-700'}">${esc(d.status || 'Incomplete')}</span>
               </div>
             </label>
           `;
@@ -600,7 +600,7 @@
       const count = currentTransferSelectedDocIds.length;
 
       const btnText = document.getElementById('btnSubmitTransferText');
-      if (btnText) btnText.innerText = `Alihkan (${count}) Dokter Terpilih`;
+      if (btnText) btnText.innerText = `Alihkan (${count}) Dokter`;
 
       const btn = document.getElementById('btnSubmitDoctorTransfer');
       if (btn) btn.disabled = (count === 0 || !hasTarget);

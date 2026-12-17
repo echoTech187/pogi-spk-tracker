@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'POGI SKP Tracker - Dashboard Pemantauan SKP Nasional')
+@section('title', 'Katalog Event & Kegiatan SKP - POGI SKP Tracker')
 @section('content')
 
       <!-- Main Body -->
-      <div class="space-y-5">
+      <div class="space-y-4 sm:space-y-5">
 
-    <!-- Clean Page Header (Hidden on mobile) -->
-    <div class="hidden sm:flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
-      <div class="space-y-1.5 min-w-0">
-        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+    <!-- Clean Page Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-4 pb-0.5">
+      <div class="space-y-1 min-w-0">
+        <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
           Katalog Event &amp; Kegiatan SKP
         </h1>
-        <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
+        <p class="hidden sm:block text-xs text-slate-500 max-w-3xl leading-relaxed">
           @if(!empty($isDoctor))
             Menampilkan katalog event &amp; kegiatan SKP terakreditasi Kemenkes melalui Portal Dokter.
           @else
@@ -22,26 +22,26 @@
       </div>
     </div>
 
-        <!-- Filter Subbidang Tabs -->
-        <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 sm:space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 min-w-0">
-            <div class="w-full sm:w-auto">
-              <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl text-xs font-bold text-slate-600 w-full sm:w-auto overflow-x-auto no-scrollbar sm:flex-wrap">
-                <button type="button" onclick="filterEvents('ALL')" id="filter-all" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition font-black shrink-0 whitespace-nowrap cursor-pointer">Semua Event</button>
+        <!-- Filter Subbidang Tabs & Search -->
+        <div class="p-3 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 sm:space-y-3">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 min-w-0">
+            <div class="relative flex-1 lg:max-w-sm">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none" aria-hidden="true">search</span>
+              <input id="searchEventsInput" type="text" oninput="renderEventsGrid(true)" placeholder="Cari judul kegiatan, penyelenggara, atau lokasi..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+            </div>
+            <div class="w-full lg:w-auto">
+              <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold text-slate-600 w-full lg:w-auto overflow-x-auto no-scrollbar sm:flex-wrap">
+                <button type="button" onclick="filterEvents('ALL')" id="filter-all" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition font-black shrink-0 whitespace-nowrap cursor-pointer">Semua</button>
                 <button type="button" onclick="filterEvents('Pembelajaran')" id="filter-pembelajaran" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer">
-                  <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Pembelajaran
+                  <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span> Pembelajaran
                 </button>
                 <button type="button" onclick="filterEvents('Pengabdian')" id="filter-pengabdian" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer">
-                  <span class="w-2 h-2 rounded-full bg-amber-600"></span> Pengabdian
+                  <span class="w-2 h-2 rounded-full bg-amber-600 shrink-0"></span> Pengabdian
                 </button>
                 <button type="button" onclick="filterEvents('Pelayanan')" id="filter-pelayanan" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer">
-                  <span class="w-2 h-2 rounded-full bg-sky-600"></span> Pelayanan
+                  <span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span> Pelayanan
                 </button>
               </div>
-            </div>
-
-            <div class="hidden sm:block text-[11px] sm:text-xs text-slate-500 font-medium self-start sm:self-auto">
-              Standar Nilai Kredit Terverifikasi Kemenkes &bull; Plataran Sehat
             </div>
           </div>
         </div>
@@ -60,16 +60,16 @@
           <!-- Event Table Container (B2B Admin / Pengurus) -->
           <div class="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
             <div class="hidden md:block overflow-x-auto">
-              <table class="w-full text-left text-xs whitespace-nowrap">
+              <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[10px]">
                   <tr>
-                    <th class="py-3.5 px-4" scope="col">Nama Kegiatan &amp; Tanggal</th>
-                    <th class="py-3.5 px-4" scope="col">Subbidang</th>
-                    <th class="py-3.5 px-4" scope="col">Penyelenggara / Lokasi</th>
-                    <th class="py-3.5 px-4 text-center" scope="col">Nilai SKP</th>
-                    <th class="py-3.5 px-4 text-center" scope="col">Peserta / Terdaftar</th>
-                    <th class="py-3.5 px-4 text-center" scope="col">Status</th>
-                    <th class="py-3.5 px-4 text-center" scope="col">Aksi</th>
+                    <th class="py-3 px-3" scope="col">Nama Kegiatan &amp; Tanggal</th>
+                    <th class="py-3 px-2.5 whitespace-nowrap" scope="col">Subbidang</th>
+                    <th class="py-3 px-2.5" scope="col">Penyelenggara</th>
+                    <th class="py-3 px-2 text-center whitespace-nowrap" scope="col">SKP</th>
+                    <th class="py-3 px-2.5 text-center whitespace-nowrap" scope="col">Peserta</th>
+                    <th class="py-3 px-2.5 text-center whitespace-nowrap" scope="col">Status</th>
+                    <th class="py-3 px-3 text-center whitespace-nowrap" scope="col">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="eventsTableBody" class="divide-y divide-slate-100 font-medium">

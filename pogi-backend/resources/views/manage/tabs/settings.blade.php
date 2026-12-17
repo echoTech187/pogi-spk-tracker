@@ -88,7 +88,7 @@
             <div class="sm:col-span-2 space-y-1.5">
               <label for="settingRegulationName" class="block text-xs font-extrabold text-slate-700">Nama Acuan Regulasi Resmi Kemenkes</label>
               <input type="text" id="settingRegulationName" name="regulation_name" required value="{{ $skpSettings->regulation_name ?? 'KMK No. HK.01.07/MENKES/1111/2026' }}" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
-              <p class="text-[10px] text-slate-400">Dicantumkan pada sertifikat, laporan penagihan, dan missing document detector.</p>
+              <p class="text-[10px] text-slate-400">Dicantumkan pada sertifikat, laporan kepatuhan, dan detektor kekurangan berkas SKP.</p>
             </div>
             <div class="space-y-1.5">
               <label for="settingCycleYears" class="block text-xs font-extrabold text-slate-700">Durasi Siklus (Tahun)</label>

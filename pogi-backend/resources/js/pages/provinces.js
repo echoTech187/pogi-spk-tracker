@@ -99,8 +99,11 @@
             let statusBadge = '';
             let barColor = 'bg-[#16b3ac]';
 
-            if (p.completionRate >= 85) {
-              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">Terpenuhi (Aman)</span>';
+            if (!p.doctors || p.doctors <= 0) {
+              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Belum Ada Data</span>';
+              barColor = 'bg-slate-300';
+            } else if (p.completionRate >= 85) {
+              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 whitespace-nowrap">Terpenuhi (Aman)</span>';
               barColor = 'bg-[#16a34a]';
             } else if (p.completionRate >= 50) {
               statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap">Hampir Memenuhi</span>';
@@ -113,12 +116,13 @@
             const doctorFilterHref = p.id
               ? `/doctors?branch_id=${encodeURIComponent(p.id)}`
               : (p.provinceId ? `/doctors?province_id=${encodeURIComponent(p.provinceId)}` : '/doctors');
+            const branchDetailHref = p.id ? `/branches/${encodeURIComponent(p.id)}` : doctorFilterHref;
 
             return `
               <tr class="hover:bg-slate-50 transition border-b border-slate-100">
                 <td class="py-3 px-2 text-center text-slate-400 font-mono text-[11px]">${start + idx + 1}</td>
                 <td class="py-3 px-2.5 min-w-[155px]">
-                  <div class="font-extrabold text-slate-900 leading-snug">${window.pogiEscapeHtml(p.name)}</div>
+                  <a href="${branchDetailHref}" class="font-extrabold text-slate-900 hover:text-[#0f766e] hover:underline leading-snug inline-block transition">${window.pogiEscapeHtml(p.name)}</a>
                   <div class="text-[11px] font-semibold text-emerald-700 mt-0.5 leading-snug">${window.pogiEscapeHtml(p.chairName || '-')}</div>
                   <div class="text-[10px] text-slate-400">${window.pogiEscapeHtml(p.chairTitle || 'Ketua Cabang')}</div>
                 </td>
@@ -156,7 +160,10 @@
             let statusBadge = '';
             let barColor = 'bg-[#16b3ac]';
 
-            if (p.completionRate >= 85) {
+            if (!p.doctors || p.doctors <= 0) {
+              statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 shrink-0 whitespace-nowrap self-start">Belum Ada Data</span>';
+              barColor = 'bg-slate-300';
+            } else if (p.completionRate >= 85) {
               statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0 whitespace-nowrap self-start">Terpenuhi (Aman)</span>';
               barColor = 'bg-[#16a34a]';
             } else if (p.completionRate >= 50) {
@@ -170,6 +177,7 @@
             const mobileDoctorFilterHref = p.id
               ? `/doctors?branch_id=${encodeURIComponent(p.id)}`
               : (p.provinceId ? `/doctors?province_id=${encodeURIComponent(p.provinceId)}` : '/doctors');
+            const mobileBranchDetailHref = p.id ? `/branches/${encodeURIComponent(p.id)}` : mobileDoctorFilterHref;
 
             return `
               <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3 transition hover:border-[#16b3ac]">
@@ -180,7 +188,7 @@
                     </span>
                     ${statusBadge}
                   </div>
-                  <div class="font-extrabold text-slate-900 text-sm leading-snug">${window.pogiEscapeHtml(p.name)}</div>
+                  <a href="${mobileBranchDetailHref}" class="font-extrabold text-slate-900 hover:text-[#0f766e] hover:underline text-sm leading-snug block transition">${window.pogiEscapeHtml(p.name)}</a>
                   <div class="space-y-1 pt-0.5">
                     <div class="text-xs font-semibold text-emerald-700 leading-snug">${window.pogiEscapeHtml(p.chairName || '-')}</div>
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">

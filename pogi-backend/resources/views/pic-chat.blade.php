@@ -3,29 +3,28 @@
 @section('title', $isDoctor ? 'Konsultasi & Chat PIC POGI' : 'Inbox Konsultasi Dokter')
 
 @section('content')
-<div class="space-y-4">
-  <!-- Header -->
-  <div class="neu-surface p-3 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-    <div class="hidden sm:block">
-      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-[#0f766e] border border-teal-200">Layanan Pendampingan POGI &bull; Terpandu &amp; Ramah</span>
-      <h1 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+<div class="space-y-4 sm:space-y-5">
+  <!-- Bare Consistent Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
+    <div class="space-y-1 min-w-0">
+      <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
         {{ $isDoctor ? 'Konsultasi Langsung dengan Admin PIC POGI' : 'Inbox Konsultasi Dokter Sp.OG' }}
       </h1>
-      <p class="text-xs text-slate-600 mt-0.5">
+      <p class="hidden sm:block text-xs text-slate-500 max-w-3xl leading-relaxed">
         {{ $isDoctor
             ? 'Pilih jenis keperluan dan layanan terlebih dahulu agar Admin PIC dapat membantu Anda dengan cepat dan tepat.'
             : 'Kelola dan balas pertanyaan dokter binaan secara terstruktur berdasarkan kategori keperluan & layanan.' }}
       </p>
     </div>
-    <div class="flex items-center gap-2 w-full sm:w-auto">
-      <select id="picChatStatusFilter" onchange="loadPicChatThreads()" aria-label="Filter status konsultasi" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">
+    <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">
+      <select id="picChatStatusFilter" onchange="loadPicChatThreads()" aria-label="Filter status konsultasi" class="flex-1 sm:flex-initial min-w-0 h-10 sm:h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs">
         <option value="">Semua Status</option>
         <option value="OPEN">Baru / Menunggu PIC</option>
         <option value="IN_PROGRESS">Sedang Ditangani</option>
         <option value="RESOLVED">Selesai</option>
       </select>
       @if($isDoctor || $role === 'SUPER_ADMIN')
-        <button type="button" onclick="openGuidedChatModal()" class="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs inline-flex items-center gap-1.5 cursor-pointer transition shrink-0">
+        <button type="button" onclick="openGuidedChatModal()" class="h-10 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs inline-flex items-center gap-1.5 cursor-pointer transition shrink-0 whitespace-nowrap">
           <span class="material-symbols-outlined text-base">add_comment</span>
           <span><span class="sm:hidden">Konsultasi</span><span class="hidden sm:inline">Mulai Konsultasi Baru</span></span>
         </button>
@@ -36,7 +35,7 @@
   <!-- WhatsApp-style Responsive Split Inbox Layout -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- Contact / Thread List (Mobile: Fullscreen first; Desktop: Left column) -->
-    <div id="picChatListPanel" class="lg:col-span-4 neu-surface p-4 flex flex-col lg:min-h-[480px] lg:max-h-[680px]">
+    <div id="picChatListPanel" class="lg:col-span-4 neu-surface rounded-2xl sm:rounded-3xl p-4 flex flex-col lg:min-h-[480px] lg:max-h-[680px]">
       <div class="flex items-center justify-between pb-3 mb-2.5 border-b border-slate-200/80">
         <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider">Daftar Percakapan</h2>
         <span id="picChatUnreadBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">0 baru</span>
@@ -51,7 +50,7 @@
     </div>
 
     <!-- Conversation Detail (Mobile: Hidden until a contact is clicked; Desktop: Right column) -->
-    <div id="picChatDetailPanel" class="hidden lg:flex lg:col-span-8 neu-surface p-4 sm:p-5 flex-col min-h-[520px] max-h-[76vh] lg:max-h-[680px]">
+    <div id="picChatDetailPanel" class="hidden lg:flex lg:col-span-8 neu-surface rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex-col min-h-[460px] lg:max-h-[680px]">
       <div id="picChatEmptyState" class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
         <div class="neu-icon-well w-14 h-14 rounded-2xl flex items-center justify-center text-[#16b3ac]">
           <span class="material-symbols-outlined text-3xl">forum</span>
@@ -66,30 +65,32 @@
 
       <div id="picChatActivePane" class="hidden flex-1 flex flex-col min-h-0">
         <!-- Active Thread Header with Mobile Back Button -->
-        <div class="pb-3 mb-3 border-b border-slate-200/80 flex items-start sm:items-center justify-between gap-2">
+        <div class="pb-3 mb-3 border-b border-slate-200/80 space-y-2.5">
           <div class="flex items-start gap-2.5 min-w-0">
             <button
               type="button"
               onclick="backToPicChatListMobile()"
               aria-label="Kembali ke daftar percakapan"
-              class="lg:hidden mt-0.5 p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 cursor-pointer transition"
+              class="lg:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer transition"
             >
-              <span class="material-symbols-outlined text-lg leading-none">arrow_back</span>
+              <span class="material-symbols-outlined text-lg leading-none">chevron_left</span>
             </button>
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span id="chatHeaderTicket" class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">-</span>
-                <span id="chatHeaderStatus" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">OPEN</span>
-                <span id="chatHeaderTopic" class="text-[10px] font-bold text-[#0f766e]">-</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span id="chatHeaderTicket" class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">-</span>
+                  <span id="chatHeaderStatus" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">OPEN</span>
+                </div>
+                <div id="chatHeaderActions" class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="chatResolveBtn" onclick="togglePicChatStatus()" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold cursor-pointer transition whitespace-nowrap">
+                    Tandai Selesai
+                  </button>
+                </div>
               </div>
-              <h3 id="chatHeaderDoctor" class="text-sm font-black text-slate-900 mt-1 truncate">-</h3>
-              <p id="chatHeaderMeta" class="text-[11px] text-slate-500 truncate">-</p>
+              <h3 id="chatHeaderDoctor" class="text-sm font-black text-slate-900 mt-1.5 break-words leading-snug">-</h3>
+              <p id="chatHeaderMeta" class="text-[11px] text-slate-500 break-words leading-snug mt-0.5">-</p>
+              <span id="chatHeaderTopic" class="text-[10px] font-bold text-[#0f766e] block mt-0.5">-</span>
             </div>
-          </div>
-          <div id="chatHeaderActions" class="flex items-center gap-2 shrink-0">
-            <button type="button" id="chatResolveBtn" onclick="togglePicChatStatus()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold cursor-pointer transition">
-              Tandai Selesai
-            </button>
           </div>
         </div>
 
@@ -101,9 +102,9 @@
           <div class="pt-3 mt-3 border-t border-slate-200/80 space-y-2">
             @if(!$isDoctor)
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="insertPicQuickReply('Selamat pagi/siang, Dok. Terima kasih telah menghubungi POGI. Kami sedang memeriksa berkas Anda dan akan segera mengabari perkembangannya.')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-teal-50 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] cursor-pointer">Salam &amp; Cek Berkas</button>
-                <button type="button" onclick="insertPicQuickReply('Terima kasih, Dok. Berkas SKP Anda sudah kami verifikasi dan saldo SKP telah diperbarui pada sistem.')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-teal-50 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] cursor-pointer">Konfirmasi Terverifikasi</button>
-                <button type="button" onclick="insertPicQuickReply('Mohon izin, Dok. Untuk kelengkapan berkas, mohon dapat melampirkan dokumen pendukung melalui menu Berkas & Bukti SKP. Terima kasih.')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-teal-50 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] cursor-pointer">Minta Kelengkapan</button>
+                <button type="button" onclick="insertPicQuickReply('Selamat pagi/siang, Dok. Terima kasih telah menghubungi POGI. Kami sedang memeriksa berkas Anda dan akan segera mengabari perkembangannya.')" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-200/90 hover:border-teal-300 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] shadow-2xs cursor-pointer transition">Salam &amp; Cek Berkas</button>
+                <button type="button" onclick="insertPicQuickReply('Terima kasih, Dok. Berkas SKP Anda sudah kami verifikasi dan saldo SKP telah diperbarui pada sistem.')" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-200/90 hover:border-teal-300 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] shadow-2xs cursor-pointer transition">Konfirmasi Terverifikasi</button>
+                <button type="button" onclick="insertPicQuickReply('Mohon izin, Dok. Untuk kelengkapan berkas, mohon dapat melampirkan dokumen pendukung melalui menu Berkas & Bukti SKP. Terima kasih.')" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-200/90 hover:border-teal-300 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] shadow-2xs cursor-pointer transition">Minta Kelengkapan</button>
               </div>
             @endif
             <form onsubmit="submitPicChatReply(event)" class="flex items-end gap-2">

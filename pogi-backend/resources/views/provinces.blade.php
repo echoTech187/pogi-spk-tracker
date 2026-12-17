@@ -3,13 +3,14 @@
 @section('title', 'POGI SKP Tracker - Direktori & Kepatuhan Cabang POGI')
 @section('content')
 
-    <!-- Clean Page Header (Hidden on mobile to prioritize search & branch list) -->
-    <div class="hidden sm:block space-y-1.5 min-w-0 pb-1">
-      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+    <!-- Clean Page Header -->
+    @php $totalBranchCount = count($branches ?? $provinces ?? []); @endphp
+    <div class="space-y-1 min-w-0 pb-1">
+      <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
         Distribusi &amp; Kepatuhan Cabang POGI
       </h1>
-      <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
-        Pemetaan persebaran dokter spesialis obstetri &amp; ginekologi dan tingkat kepatuhan pemenuhan standar 160 SKP di 35 cabang POGI seluruh Indonesia.
+      <p class="hidden sm:block text-xs text-slate-500 max-w-3xl leading-relaxed">
+        Pemetaan persebaran dokter spesialis obstetri &amp; ginekologi dan tingkat kepatuhan pemenuhan standar 160 SKP di {{ $totalBranchCount > 0 ? $totalBranchCount : 36 }} cabang POGI seluruh Indonesia.
       </p>
     </div>
 
@@ -37,8 +38,8 @@
               <th class="py-3 px-2.5 xl:px-3.5" scope="col">Cabang POGI &amp; Pengurus</th>
               <th class="py-3 px-2.5 xl:px-3.5" scope="col">Kontak Sekretariat</th>
               <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Dokter</th>
-              <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Complete</th>
-              <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Incomplete</th>
+              <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Tuntas</th>
+              <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Belum</th>
               <th class="py-3 px-2.5 xl:px-3.5 w-36 xl:w-44" scope="col">Progress</th>
               <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Status</th>
               <th class="py-3 px-2.5 xl:px-3.5 text-center" scope="col">Aksi</th>

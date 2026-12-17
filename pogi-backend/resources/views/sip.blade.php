@@ -10,15 +10,15 @@
   $stageMetaJson = $allStageMeta ?? ($stageMeta ?? []);
 @endphp
 
-<div class="space-y-6">
+<div class="space-y-5 sm:space-y-6 pb-20 sm:pb-0">
 
   <!-- Executive Header -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
-    <div class="hidden sm:block space-y-1.5 min-w-0">
-      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
+    <div class="space-y-1 min-w-0">
+      <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
         Dashboard Pengurusan &amp; Pemantauan SIP
       </h1>
-      <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
+      <p class="hidden sm:block text-xs text-slate-500 max-w-3xl leading-relaxed">
         Pemantauan masa berlaku Surat Izin Praktik (SIP) dokter Sp.OG serta alur pengurusan resmi:
         <span class="font-bold text-slate-700">Pengajuan</span> &rarr;
         <span class="font-bold text-slate-700">Cek Kecukupan 160 SKP &amp; Berkas</span> &rarr;
@@ -51,15 +51,15 @@
 
   <!-- 4 Summary KPI Cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-    <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-      <div class="flex items-center justify-between gap-3 mb-2">
+    <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+      <div class="flex items-center justify-between gap-2 mb-2">
         <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Total Dokter</span>
-        <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-[18px]">badge</span>
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base sm:text-[18px]">badge</span>
         </div>
       </div>
       <div>
-        <div class="text-2xl sm:text-3xl font-black text-slate-900 font-mono tracking-tight">{{ $metrics['total_doctors'] ?? 0 }}</div>
+        <div class="text-xl sm:text-3xl font-black text-slate-900 font-mono tracking-tight">{{ $metrics['total_doctors'] ?? 0 }}</div>
         <div class="mt-2">
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
             {{ $metrics['sip_terbit'] ?? 0 }} SIP Terbit
@@ -68,33 +68,33 @@
       </div>
     </div>
 
-    <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-      <div class="flex items-center justify-between gap-3 mb-2">
-        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">SIP Aktif (&gt; 6 Bln)</span>
-        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-[18px]">verified_user</span>
+    <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">SIP Aktif (&gt;6 Bln)</span>
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-[#16b3ac] border border-emerald-100 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base sm:text-[18px]">verified_user</span>
         </div>
       </div>
       <div>
-        <div class="text-2xl sm:text-3xl font-black text-emerald-800 font-mono tracking-tight">{{ $metrics['sip_aktif'] ?? 0 }}</div>
+        <div class="text-xl sm:text-3xl font-black text-emerald-800 font-mono tracking-tight">{{ $metrics['sip_aktif'] ?? 0 }}</div>
         <div class="mt-2">
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
             Masa Berlaku Aman
           </span>
         </div>
       </div>
     </div>
 
-    <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-      <div class="flex items-center justify-between gap-3 mb-2">
-        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Akan Habis (&le; 6 Bln)</span>
-        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-[18px]">schedule</span>
+    <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Akan Habis (&le;6 Bln)</span>
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base sm:text-[18px]">schedule</span>
         </div>
       </div>
       <div>
-        <div class="text-2xl sm:text-3xl font-black text-amber-700 font-mono tracking-tight">{{ $metrics['sip_akan_habis'] ?? 0 }}</div>
+        <div class="text-xl sm:text-3xl font-black text-amber-700 font-mono tracking-tight">{{ $metrics['sip_akan_habis'] ?? 0 }}</div>
         <div class="mt-2">
           <button type="button" onclick="switchSipTab('priority')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-[10px] sm:text-[11px] font-bold hover:bg-amber-100 transition cursor-pointer whitespace-nowrap">
             Perlu Perpanjang &rarr;
@@ -103,16 +103,16 @@
       </div>
     </div>
 
-    <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-      <div class="flex items-center justify-between gap-3 mb-2">
+    <div class="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+      <div class="flex items-center justify-between gap-2 mb-2">
         <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">Expired / Proses</span>
-        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-[18px]">pending_actions</span>
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base sm:text-[18px]">pending_actions</span>
         </div>
       </div>
       <div>
-        <div class="text-2xl sm:text-3xl font-black text-rose-700 font-mono tracking-tight">
-          {{ $metrics['sip_expired'] ?? 0 }} <span class="text-base font-bold text-slate-400">/ {{ $metrics['in_progress'] ?? 0 }}</span>
+        <div class="text-xl sm:text-3xl font-black text-rose-700 font-mono tracking-tight">
+          {{ $metrics['sip_expired'] ?? 0 }} <span class="text-sm sm:text-base font-bold text-slate-400">/ {{ $metrics['in_progress'] ?? 0 }}</span>
         </div>
         <div class="mt-2">
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">

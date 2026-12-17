@@ -247,6 +247,39 @@
         `;
       }).join('');
       mobileChips.innerHTML = allChip + roleChipsHtml;
+      const mobileRoleActions = document.getElementById('rbacMobileSelectedRoleActions');
+      if (mobileRoleActions) {
+        const focusedRole = activeFocus ? RBAC_STATE.roles.find(r => r.code === activeFocus) : null;
+        if (!focusedRole) {
+          mobileRoleActions.classList.add('hidden');
+          mobileRoleActions.innerHTML = '';
+        } else {
+          mobileRoleActions.classList.remove('hidden');
+          if (focusedRole.is_locked_full) {
+            mobileRoleActions.innerHTML = `
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-extrabold text-slate-900 truncate">${escapeRbacHtml(focusedRole.name)}</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-black shrink-0"><span class="material-symbols-outlined text-[12px]">lock</span>Akses Penuh</span>
+              </div>
+            `;
+          } else {
+            mobileRoleActions.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-900 truncate">Preset &amp; Aksi: ${escapeRbacHtml(focusedRole.name)}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" aria-label="Edit peran ${escapeRbacHtml(focusedRole.name)}" data-role-code="${escapeRbacHtml(focusedRole.code)}" onclick="openEditRbacRoleModal(this.dataset.roleCode)" class="h-8 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"><span class="material-symbols-outlined text-sm" aria-hidden="true">edit</span>Edit</button>
+                  ${!focusedRole.is_system ? `<button type="button" aria-label="Hapus peran ${escapeRbacHtml(focusedRole.name)}" data-role-code="${escapeRbacHtml(focusedRole.code)}" data-role-name="${escapeRbacHtml(focusedRole.name)}" onclick="deleteCustomRbacRole(this.dataset.roleCode, this.dataset.roleName)" class="h-8 px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold inline-flex items-center cursor-pointer"><span class="material-symbols-outlined text-sm" aria-hidden="true">delete</span></button>` : ''}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="applyRolePresetAction('${escapeRbacHtml(focusedRole.code)}', 'VIEW_ONLY')" class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer">View-Only</button>
+                <button type="button" onclick="applyRolePresetAction('${escapeRbacHtml(focusedRole.code)}', 'OPERATIONAL')" class="h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/70 text-[11px] font-bold transition cursor-pointer">Operasional</button>
+                <button type="button" data-role-code="${escapeRbacHtml(focusedRole.code)}" data-role-name="${escapeRbacHtml(focusedRole.name)}" onclick="openRbacCopyPresetModal(this.dataset.roleCode, this.dataset.roleName)" class="h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/70 text-[11px] font-bold transition cursor-pointer">Salin Preset</button>
+              </div>
+            `;
+          }
+        }
+      }
     }
     if (!grid) return;
 
@@ -532,8 +565,8 @@
                           <div class="text-[10px] font-mono text-slate-400 mt-0.5 break-all">${escapeRbacHtml(p.key)}</div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                          <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-500 hover:text-[#16b3ac] hover:bg-teal-50 cursor-pointer" aria-label="Ubah izin ${escapeRbacHtml(p.label)}"><span class="material-symbols-outlined text-base" aria-hidden="true">edit</span></button>
-                          ${!p.is_system ? `<button type="button" aria-label="Hapus izin ${escapeRbacHtml(p.label)}" data-perm-id="${escapeRbacHtml(p.id)}" data-perm-label="${escapeRbacHtml(p.label)}" onclick="deleteCustomRbacPermission(this.dataset.permId, this.dataset.permLabel)" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Hapus aturan kustom"><span class="material-symbols-outlined text-base" aria-hidden="true">delete</span></button>` : ''}
+                          <button type="button" onclick="openEditRbacPermissionModal('${escapeRbacHtml(p.id)}')" class="w-9 h-9 rounded-xl inline-flex items-center justify-center text-slate-500 hover:text-[#16b3ac] hover:bg-teal-50 cursor-pointer" aria-label="Ubah izin ${escapeRbacHtml(p.label)}"><span class="material-symbols-outlined text-base" aria-hidden="true">edit</span></button>
+                          ${!p.is_system ? `<button type="button" aria-label="Hapus izin ${escapeRbacHtml(p.label)}" data-perm-id="${escapeRbacHtml(p.id)}" data-perm-label="${escapeRbacHtml(p.label)}" onclick="deleteCustomRbacPermission(this.dataset.permId, this.dataset.permLabel)" class="w-9 h-9 rounded-xl inline-flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Hapus aturan kustom"><span class="material-symbols-outlined text-base" aria-hidden="true">delete</span></button>` : ''}
                         </div>
                       </div>
                       ${rolesMarkup}

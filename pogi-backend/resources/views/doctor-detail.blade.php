@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'POGI SKP Tracker - Dashboard Pemantauan SKP Nasional')
+@section('title', 'Detail Dokter - ' . ($doctor->full_name ?? 'Anggota POGI') . ' | POGI SKP Tracker')
 
 @section('content')
 
@@ -83,7 +83,7 @@
       <!-- Top Row: Back button + POGI ID + Status -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <a href="{{ url('/doctors') }}" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition">
+          <a href="{{ url('/doctors') }}" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
           </a>
           <span id="doctorPogiId"
@@ -556,12 +556,12 @@
 
         <!-- Desktop Table View (hidden sm:block) -->
         <div class="hidden sm:block w-full overflow-x-auto rounded-2xl bg-white/75 border border-white/90 shadow-xs">
-          <table class="w-full text-left text-xs whitespace-nowrap">
+          <table class="w-full text-left text-xs">
             <thead class="bg-slate-50/80 border-b border-slate-200/80 text-slate-500 font-bold uppercase text-[10px]">
               <tr>
-                <th class="py-2.5 px-3" scope="col">Tanggal</th>
-                <th class="py-2.5 px-3" scope="col">Nama Kegiatan / Pelayanan</th>
-                <th class="py-2.5 px-3" scope="col">Subbidang</th>
+                <th class="py-2.5 px-2.5 whitespace-nowrap" scope="col">Tanggal</th>
+                <th class="py-2.5 px-2.5" scope="col">Nama Kegiatan / Pelayanan</th>
+                <th class="py-2.5 px-2.5 whitespace-nowrap" scope="col">Subbidang</th>
                 <th class="py-2.5 px-3 text-center" scope="col">Nilai SKP</th>
                 <th class="py-2.5 px-3" scope="col">Institusi / Faskes Penyelenggara</th>
                 <th class="py-2.5 px-3 text-center" scope="col">Status Verifikasi</th>
@@ -596,12 +596,12 @@
 
         <!-- Desktop Tabel Dokumen Object Storage -->
         <div class="hidden sm:block w-full overflow-x-auto rounded-xl border border-slate-100">
-          <table class="w-full text-left text-xs whitespace-nowrap">
+          <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
               <tr>
-                <th class="py-2.5 px-3" scope="col">Nama Berkas Bukti (PDF)</th>
-                <th class="py-2.5 px-3" scope="col">Ranah / Kategori</th>
-                <th class="py-2.5 px-3 text-center" scope="col">Nilai SKP</th>
+                <th class="py-2.5 px-2.5" scope="col">Nama Berkas Bukti (PDF)</th>
+                <th class="py-2.5 px-2.5 whitespace-nowrap" scope="col">Ranah / Kategori</th>
+                <th class="py-2.5 px-2.5 text-center whitespace-nowrap" scope="col">Nilai SKP</th>
                 <th class="py-2.5 px-3" scope="col">Tautan Google Drive</th>
                 <th class="py-2.5 px-3" scope="col">Ukuran &amp; Keamanan</th>
                 <th class="py-2.5 px-3" scope="col">Diunggah ke Cloud (Internal)</th>
@@ -637,12 +637,12 @@
 
           <!-- Desktop Table View (hidden sm:block) -->
           <div class="hidden sm:block w-full overflow-x-auto rounded-xl border border-slate-100">
-            <table class="w-full text-left text-xs whitespace-nowrap">
+            <table class="w-full text-left text-xs">
               <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
                 <tr>
-                  <th class="py-2.5 px-3" scope="col">Kode Dokumen</th>
-                  <th class="py-2.5 px-3" scope="col">Kebutuhan Berkas</th>
-                  <th class="py-2.5 px-3" scope="col">Ranah Terkait</th>
+                  <th class="py-2.5 px-2.5 whitespace-nowrap" scope="col">Kode Dokumen</th>
+                  <th class="py-2.5 px-2.5" scope="col">Kebutuhan Berkas</th>
+                  <th class="py-2.5 px-2.5 whitespace-nowrap" scope="col">Ranah Terkait</th>
                   <th class="py-2.5 px-3 text-center" scope="col">Status Pelacakan</th>
                   <th class="py-2.5 px-3" scope="col">Keterangan / Kendala</th>
                   <th class="py-2.5 px-3 text-center" scope="col">Tindak Lanjut</th>
@@ -739,9 +739,9 @@
       <button type="button" onclick="closeUploadDoctorDocModal()"
         class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
       <button type="button" onclick="submitNewDoctorDocument()"
-        class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
-        <span class="material-symbols-outlined text-sm">cloud_done</span>
-        <span>Simpan ke Cloud Internal</span>
+        class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer whitespace-nowrap">
+        <span class="material-symbols-outlined text-sm shrink-0">cloud_done</span>
+        <span>Simpan Berkas</span>
       </button>
     </x-slot:footer>
   </x-drawer-bottom>

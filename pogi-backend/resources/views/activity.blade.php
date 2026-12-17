@@ -7,11 +7,11 @@
 
     <!-- Clean Page Header (Modern Enterprise Standard) -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
-      <div class="hidden sm:block space-y-1.5 min-w-0">
-        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
-          <span>Log Aktivitas &amp; Jejak Audit Operasional</span>
+      <div class="space-y-1 min-w-0">
+        <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+          Log Aktivitas &amp; Jejak Audit
         </h1>
-        <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
+        <p class="hidden sm:block text-xs text-slate-500 max-w-3xl leading-relaxed">
           Rekaman jejak audit waktu nyata (real-time) setiap aktivitas input, pembaruan status, verifikasi kredit SKP, dan sinkronisasi SATUSEHAT terenkripsi.
         </p>
       </div>
@@ -255,8 +255,8 @@
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Payload Data Terenkripsi (JSON)</span>
-            <button type="button" onclick="copyAuditJson()" class="text-[11px] font-bold text-[#16b3ac] hover:text-[#129993] flex items-center gap-1 transition cursor-pointer">
-              <span class="material-symbols-outlined text-xs">content_copy</span>
+            <button type="button" onclick="copyAuditJson()" class="h-8 px-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-[#0f766e] inline-flex items-center gap-1 transition cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">content_copy</span>
               <span>Salin JSON</span>
             </button>
           </div>

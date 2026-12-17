@@ -100,29 +100,29 @@ function renderSipTable() {
 
     return `
       <tr class="hover:bg-slate-50/70 transition align-top">
-        <td class="py-3.5 px-4">
-          <div class="font-mono font-bold text-slate-900">${escapeHtml(a.application_code)}</div>
+        <td class="py-3 px-3 whitespace-nowrap">
+          <a href="/sip/${encodeURIComponent(a.id)}" class="font-mono font-extrabold text-[#0f766e] hover:text-[#16b3ac] hover:underline transition">${escapeHtml(a.application_code)}</a>
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-0.5">${escapeHtml(a.application_type)}</div>
           <div class="text-[10px] text-slate-400 mt-0.5">Diajukan ${escapeHtml(a.submitted_at)}</div>
         </td>
-        <td class="py-3.5 px-4">
+        <td class="py-3 px-3">
           <a href="/doctor-detail?id=${encodeURIComponent(a.doctor_id)}" class="font-bold text-slate-900 hover:text-[#16b3ac] transition">${escapeHtml(a.doctor_name)}</a>
           <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(a.branch)} &bull; ${escapeHtml(a.facility_name)}</div>
         </td>
-        <td class="py-3.5 px-4">
-          <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${skpOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+        <td class="py-3 px-3">
+          <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${skpOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
             ${skpOk ? 'SKP Memenuhi' : 'Perlu Cek SKP'} (${Number(a.total_skp).toFixed(1)})
           </div>
           <div class="text-[10px] text-slate-500 mt-1">${a.documents_complete ? 'Berkas Fisik Lengkap' : 'Berkas Sedang Dicek'}</div>
         </td>
-        <td class="py-3.5 px-4">
-          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${meta.badge}">
+        <td class="py-3 px-3">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${meta.badge}">
             ${meta.step > 0 ? `Tahap ${meta.step}/5: ` : ''}${escapeHtml(meta.short)}
           </span>
-          <div class="text-[10px] text-slate-400 mt-1 max-w-[260px] line-clamp-2 leading-snug" title="${escapeHtml(a.notes || '')}">${escapeHtml(a.notes || '-')}</div>
+          <div class="text-[10px] text-slate-400 mt-1 max-w-[240px] line-clamp-2 leading-snug" title="${escapeHtml(a.notes || '')}">${escapeHtml(a.notes || '-')}</div>
         </td>
-        <td class="py-3.5 px-4 font-mono text-[11px] text-slate-700">${docNums}</td>
-        <td class="py-3.5 px-4 text-right whitespace-nowrap">${actionBtn}</td>
+        <td class="py-3 px-3 font-mono text-[11px] text-slate-700">${docNums}</td>
+        <td class="py-3 px-3 text-right whitespace-nowrap">${actionBtn}</td>
       </tr>
     `;
   }).join('');
@@ -141,19 +141,19 @@ function renderSipTable() {
 
       return `
         <div class="p-4 rounded-2xl border border-slate-200/90 bg-white space-y-2.5 text-xs">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-mono font-extrabold text-slate-900">${escapeHtml(a.application_code)}</div>
-              <a href="/doctor-detail?id=${encodeURIComponent(a.doctor_id)}" class="font-bold text-slate-800 hover:text-[#16b3ac] block break-words leading-snug">${escapeHtml(a.doctor_name)}</a>
-              <div class="text-[11px] text-slate-500">${escapeHtml(a.branch)} &bull; ${escapeHtml(a.facility_name)}</div>
-            </div>
-            <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${meta.badge}">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <a href="/sip/${encodeURIComponent(a.id)}" class="font-mono font-extrabold text-[#0f766e] hover:underline text-xs">${escapeHtml(a.application_code)}</a>
+            <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${meta.badge}">
               ${meta.step > 0 ? `T${meta.step}/5: ` : ''}${escapeHtml(meta.short)}
             </span>
           </div>
+          <div class="min-w-0 space-y-0.5">
+            <a href="/doctor-detail?id=${encodeURIComponent(a.doctor_id)}" class="font-bold text-slate-900 hover:text-[#16b3ac] text-sm block break-words leading-snug">${escapeHtml(a.doctor_name)}</a>
+            <div class="text-[11px] text-slate-500 break-words leading-snug">${escapeHtml(a.branch)} &bull; ${escapeHtml(a.facility_name)}</div>
+          </div>
           <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
             <span class="px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-700">${escapeHtml(a.application_type)}</span>
-            <span class="px-2 py-0.5 rounded-full font-bold border ${skpOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+            <span class="px-2 py-0.5 rounded-full font-bold border whitespace-nowrap ${skpOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
               ${skpOk ? 'SKP Memenuhi' : 'Perlu Cek SKP'} (${Number(a.total_skp).toFixed(1)})
             </span>
           </div>

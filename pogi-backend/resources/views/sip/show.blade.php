@@ -10,13 +10,14 @@
   $achieved = (float) ($application->achieved_total_credits ?? 0);
   $target = (float) ($application->target_total_credits ?? 160);
   $pct = $target > 0 ? min(100, round(($achieved / $target) * 100, 1)) : 0;
+  $isSkpReady = !empty($application->skp_verified) || $achieved >= $target;
 @endphp
 
 <div class="space-y-4">
   <!-- Ringkasan Permohonan SIP -->
   <div class="neu-surface p-4 sm:p-6 rounded-2xl space-y-4">
     <div class="flex items-start gap-3">
-      <a href="{{ url('/sip') }}" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition">
+      <a href="{{ url('/sip') }}" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition">
         <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
       </a>
       <div class="min-w-0 flex-1 space-y-1">
@@ -53,9 +54,9 @@
         <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">SIP Saat Ini</div>
         <div class="font-mono font-bold text-slate-900 mt-0.5">{{ $application->current_sip_number ?: '-' }}</div>
       </div>
-      <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/60">
-        <div class="text-[10px] font-bold uppercase tracking-wide text-emerald-800">Capaian SKP</div>
-        <div class="font-mono font-black text-emerald-700 mt-0.5">{{ number_format($achieved, 1) }} / {{ number_format($target, 0) }} ({{ $pct }}%)</div>
+      <div class="p-3 rounded-xl {{ $isSkpReady ? 'bg-emerald-50/60 border border-emerald-200/60' : 'bg-amber-50/70 border border-amber-200/70' }}">
+        <div class="text-[10px] font-bold uppercase tracking-wide {{ $isSkpReady ? 'text-emerald-800' : 'text-amber-800' }}">Capaian SKP</div>
+        <div class="font-mono font-black {{ $isSkpReady ? 'text-emerald-700' : 'text-amber-800' }} mt-0.5">{{ number_format($achieved, 1) }} / {{ number_format($target, 0) }} ({{ $pct }}%)</div>
       </div>
     </div>
   </div>

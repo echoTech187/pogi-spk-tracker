@@ -751,6 +751,24 @@
         }
       });
 
+      // Sinkronkan highlight menu sidebar & query ?tab= agar navigasi selalu konsisten
+      document.querySelectorAll('#appSidebar a[href*="/manage?tab="]').forEach(link => {
+        const href = link.getAttribute('href') || '';
+        const isCurrent = href.includes('tab=' + tab);
+        if (isCurrent) {
+          link.classList.add('bg-[#16b3ac]', 'text-white', 'shadow-xs', 'font-bold');
+          link.classList.remove('text-slate-600', 'hover:text-slate-900', 'hover:bg-slate-100', 'font-semibold');
+        } else {
+          link.classList.remove('bg-[#16b3ac]', 'text-white', 'shadow-xs', 'font-bold');
+          link.classList.add('text-slate-600', 'hover:text-slate-900', 'hover:bg-slate-100', 'font-semibold');
+        }
+      });
+      if (window.history && typeof window.history.replaceState === 'function') {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('tab', tab);
+        window.history.replaceState({}, '', nextUrl.pathname + nextUrl.search);
+      }
+
       const titles = {
         doctor: { bc: 'Master Dokter Spesialis Obgyn', btn: 'Tambah Dokter', icon: 'person_add' },
         institution: { bc: 'Master RS & Institusi Faskes', btn: 'Tambah RS / Faskes', icon: 'add_business' },

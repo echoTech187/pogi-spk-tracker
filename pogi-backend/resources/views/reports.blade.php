@@ -8,14 +8,14 @@
   <!-- Main Content Wrapper -->
   <div class="space-y-6">
 
-    <!-- Clean Executive Page Header (Title hidden on mobile) -->
+    <!-- Clean Executive Page Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-1">
-      <div class="hidden sm:block space-y-1.5 min-w-0">
-        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
-          <span>Laporan Bulanan &amp; Kepatuhan SKP</span>
+      <div class="space-y-1 min-w-0">
+        <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+          Laporan Bulanan &amp; Kepatuhan SKP
         </h1>
-        <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
-          Pengelolaan dan Penginputan Data Satuan Kredit Profesi (SKP) Dokter Spesialis Obstetri &amp; Ginekologi mengacu pada <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#16b3ac] hover:underline">KMK No. HK.01.07/MENKES/1111/2026</a> (Komposisi Dokter Spesialis: Pelayanan 60–80%, Pembelajaran 20–40%, Pengabdian 2–10%). Laporan resmi berkas &amp; lampiran penagihan invoice.
+        <p class="hidden sm:block text-xs text-slate-500 max-w-3xl leading-relaxed">
+          Pengelolaan dan Penginputan Data Satuan Kredit Profesi (SKP) Dokter Spesialis Obstetri &amp; Ginekologi mengacu pada <a href="{{ \App\Models\SkpRegulationSetting::KMK_2026_PDF_URL }}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#16b3ac] hover:underline">KMK No. HK.01.07/MENKES/1111/2026</a> (Komposisi Dokter Spesialis: Pelayanan 60–80%, Pembelajaran 20–40%, Pengabdian 2–10%). Rekapitulasi resmi capaian kredit SKP anggota.
         </p>
       </div>
 
@@ -92,7 +92,7 @@
             <div id="cardRealValue" class="text-xl sm:text-3xl font-black text-emerald-800 font-mono tracking-tight">0,00</div>
             <div class="mt-1.5 sm:mt-2">
               <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] sm:text-[11px] font-bold">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                 <span id="cardRealSubtitle">0% dari target</span>
               </span>
             </div>
@@ -111,7 +111,7 @@
             <div id="cardCompleteValue" class="text-xl sm:text-3xl font-black text-sky-900 font-mono tracking-tight">0 Dokter</div>
             <div class="mt-1.5 sm:mt-2">
               <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 text-sky-700 text-[10px] sm:text-[11px] font-bold">
-                <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0"></span>
                 <span id="cardCompleteSubtitle">0% dari 0 dokter</span>
               </span>
             </div>
@@ -130,7 +130,7 @@
             <div id="cardPendingValue" class="text-xl sm:text-3xl font-black text-amber-600 font-mono tracking-tight">0 SKP</div>
             <div class="mt-1.5 sm:mt-2">
               <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] sm:text-[11px] font-bold">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
                 <span id="cardPendingSubtitle">0 dokter pending</span>
               </span>
             </div>
@@ -155,20 +155,20 @@
 
             <!-- Chart 2 (Top-Right): Target vs Realisasi per Ranah SKP -->
             <div class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
-              <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 border-b border-slate-100 pb-2">
+              <div class="flex flex-col gap-2 border-b border-slate-100 pb-2">
                 <div class="min-w-0">
                   <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Target vs Realisasi per Ranah SKP</h2>
                   <p id="chartTypeSubtitle" class="text-xs text-slate-400 font-normal mt-0.5">Pengabdian 0% &middot; Pelayanan 0% &middot; Pembelajaran 0%</p>
                 </div>
-                <div class="flex items-center gap-1.5 flex-wrap self-start sm:self-auto shrink-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="flex items-center gap-1 text-sky-800 font-bold text-[10px] bg-sky-50 px-2 py-0.5 rounded border border-sky-200 whitespace-nowrap">
-                    <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span> Pelayanan
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-600 shrink-0"></span> Pelayanan
                   </span>
                   <span class="flex items-center gap-1 text-amber-800 font-bold text-[10px] bg-amber-50 px-2 py-0.5 rounded border border-amber-200 whitespace-nowrap">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Pengabdian
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0"></span> Pengabdian
                   </span>
                   <span class="flex items-center gap-1 text-emerald-800 font-bold text-[10px] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 whitespace-nowrap">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Pembelajaran
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span> Pembelajaran
                   </span>
                 </div>
               </div>

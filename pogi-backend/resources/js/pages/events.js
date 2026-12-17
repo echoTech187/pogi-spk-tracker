@@ -115,7 +115,14 @@
       const mobileContainer = document.getElementById('eventsMobileCards');
       if (!doctorCardsGrid && !tbody && !mobileContainer) return;
 
-      const filtered = activeFilter === 'ALL' ? events : events.filter(e => (e.type || '').toUpperCase() === activeFilter.toUpperCase());
+      const q = (document.getElementById('searchEventsInput')?.value || '').trim().toLowerCase();
+      const filtered = events.filter(e => {
+        const domainOk = activeFilter === 'ALL' || (e.type || '').toUpperCase() === activeFilter.toUpperCase();
+        if (!domainOk) return false;
+        if (!q) return true;
+        const hay = `${e.title || e.name || ''} ${e.venue || e.category || ''} ${e.date || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
       currentFilteredEvents = filtered;
       eventPagination.total = filtered.length;
 
@@ -299,42 +306,40 @@
 
             return `
               <tr class="hover:bg-slate-50/80 transition">
-                <td class="py-3.5 px-4">
-                  <div class="font-bold text-slate-900 text-xs leading-snug">${escapeEvHtml(eventTitle)}</div>
-                  <div class="text-[10px] text-slate-500 font-medium mt-0.5 flex items-center gap-1.5 flex-wrap">
+                <td class="py-3 px-3 max-w-[260px]">
+                  <div class="font-bold text-slate-900 text-xs leading-snug break-words">${escapeEvHtml(eventTitle)}</div>
+                  <div class="text-[10px] text-slate-500 font-medium mt-0.5 flex items-center gap-1 flex-wrap">
                     <span class="inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[11px] text-slate-400">calendar_month</span>${escapeEvHtml(e.date || 'Periode Q4 2026')}</span>
-                    <span>&bull;</span>
-                    <span>${escapeEvHtml(eventVenue)}</span>
                   </div>
                 </td>
-                <td class="py-3.5 px-4">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${typeBadge} border">
+                <td class="py-3 px-2.5 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${typeBadge} border">
                     ${typeLabel}
                   </span>
                 </td>
-                <td class="py-3.5 px-4 text-xs font-semibold text-slate-600">
-                  <div class="flex items-center gap-1 text-slate-700">
-                    <span class="material-symbols-outlined text-xs text-slate-400 shrink-0">location_on</span>
-                    <span class="truncate max-w-xs">${escapeEvHtml(eventVenue)}</span>
+                <td class="py-3 px-2.5 text-xs font-semibold text-slate-600 max-w-[180px]">
+                  <div class="flex items-start gap-1 text-slate-700">
+                    <span class="material-symbols-outlined text-xs text-slate-400 shrink-0 mt-0.5">location_on</span>
+                    <span class="line-clamp-2 leading-snug">${escapeEvHtml(eventVenue)}</span>
                   </div>
                 </td>
-                <td class="py-3.5 px-4 text-center">
-                  <span class="px-2.5 py-1 rounded-lg bg-[#16b3ac] text-white font-black text-xs shadow-2xs">
+                <td class="py-3 px-2 text-center whitespace-nowrap">
+                  <span class="px-2 py-1 rounded-lg bg-[#16b3ac] text-white font-black text-[11px] shadow-2xs">
                     ${escapeEvHtml(creditsVal)} SKP
                   </span>
                 </td>
-                <td class="py-3.5 px-4 text-center">
-                  <span class="text-xs font-black text-slate-800">${escapeEvHtml(docCount)}</span>
+                <td class="py-3 px-2.5 text-center whitespace-nowrap">
+                  <span class="text-xs font-bold text-slate-800">${escapeEvHtml(docCount)}</span>
                 </td>
-                <td class="py-3.5 px-4 text-center">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Terakreditasi
+                <td class="py-3 px-2.5 text-center whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>Terakreditasi
                   </span>
                 </td>
-                <td class="py-3.5 px-4 text-center">
-                  <button type="button" data-event-id="${escapeEvHtml(e.id)}" data-event-title="${escapeEvHtml(eventTitle)}" data-event-credits="${escapeEvHtml(creditsVal)}" onclick="openEventParticipants(this.dataset.eventId, this.dataset.eventTitle, this.dataset.eventCredits)" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:border-[#16b3ac] hover:bg-emerald-50 text-slate-700 hover:text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 shadow-2xs cursor-pointer">
+                <td class="py-3 px-3 text-center whitespace-nowrap">
+                  <button type="button" data-event-id="${escapeEvHtml(e.id)}" data-event-title="${escapeEvHtml(eventTitle)}" data-event-credits="${escapeEvHtml(creditsVal)}" onclick="openEventParticipants(this.dataset.eventId, this.dataset.eventTitle, this.dataset.eventCredits)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:border-[#16b3ac] hover:bg-emerald-50 text-slate-700 hover:text-[#16b3ac] font-bold text-[11px] transition inline-flex items-center gap-1 shadow-2xs cursor-pointer whitespace-nowrap">
                     <span class="material-symbols-outlined text-sm">groups</span>
-                    <span>Lihat Peserta</span>
+                    <span>Peserta</span>
                   </button>
                 </td>
               </tr>
@@ -379,9 +384,9 @@
                   <div class="font-bold text-slate-900 text-xs sm:text-sm leading-snug">${escapeEvHtml(eventTitle)}</div>
                   <div class="text-[10px] text-slate-400 font-mono mt-1">${escapeEvHtml(e.date || 'Q4 2026')} &bull; ${escapeEvHtml(eventVenue)}</div>
                 </div>
-                <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 text-xs">
-                  <span class="text-slate-500 font-medium text-[11px]">Peserta: <strong class="text-slate-900 font-bold">${escapeEvHtml(docCount)}</strong></span>
-                  <button type="button" data-event-id="${escapeEvHtml(e.id)}" data-event-title="${escapeEvHtml(eventTitle)}" data-event-credits="${escapeEvHtml(creditsVal)}" onclick="openEventParticipants(this.dataset.eventId, this.dataset.eventTitle, this.dataset.eventCredits)" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:border-[#16b3ac] hover:bg-emerald-50 hover:text-[#16b3ac] transition shadow-2xs cursor-pointer inline-flex items-center gap-1">
+                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs">
+                  <span class="text-slate-500 font-medium text-[11px] min-w-0 truncate">Peserta: <strong class="text-slate-900 font-bold">${escapeEvHtml(docCount)}</strong></span>
+                  <button type="button" data-event-id="${escapeEvHtml(e.id)}" data-event-title="${escapeEvHtml(eventTitle)}" data-event-credits="${escapeEvHtml(creditsVal)}" onclick="openEventParticipants(this.dataset.eventId, this.dataset.eventTitle, this.dataset.eventCredits)" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:border-[#16b3ac] hover:bg-emerald-50 hover:text-[#16b3ac] transition shadow-2xs cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                     <span class="material-symbols-outlined text-sm">groups</span>
                     <span>Lihat Peserta</span>
                   </button>

@@ -5,10 +5,11 @@
 <div class="space-y-4">
   <!-- Profil Cabang POGI -->
   <div class="neu-surface p-4 sm:p-6 rounded-2xl space-y-4">
-    <div class="flex items-start gap-3">
-      <a href="{{ url('/provinces') }}" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition">
-        <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
-      </a>
+    <div class="flex items-start justify-between gap-3 flex-wrap">
+      <div class="flex items-start gap-3 min-w-0 flex-1">
+        <a href="{{ url('/provinces') }}" onclick="if(window.history.length>1){event.preventDefault();window.history.back();}" aria-label="Kembali" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
+        </a>
       <div class="min-w-0 flex-1 space-y-1">
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg sm:text-xl font-black text-slate-900 leading-snug">{{ $branch->branch_name }}</h1>
@@ -45,6 +46,11 @@
           <p class="text-xs text-slate-500 leading-relaxed pt-1">{{ $branch->address }}</p>
         @endif
       </div>
+      </div>
+      <a href="{{ url('/doctors?branch_id=' . urlencode((string) $branch->id)) }}" class="h-10 px-3.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs transition shrink-0">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">group</span>
+        <span>Lihat Dokter ({{ $metrics['total'] }})</span>
+      </a>
     </div>
 
     <!-- Ringkasan Kepatuhan -->

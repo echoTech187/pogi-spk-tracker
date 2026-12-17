@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'POGI SKP Tracker - Dashboard Pemantauan SKP Nasional')
+@section('title', 'Master Data Pangkalan POGI SKP - POGI SKP Tracker')
 @section('content')
 @php
   $canCreateMaster = $canCreateMaster ?? \App\Support\Rbac::can('btn.manage.create');
@@ -25,21 +25,21 @@
   <!-- Main Body -->
   <div class="space-y-4 sm:space-y-5 pb-16 sm:pb-0">
 
-    <!-- Clean Page Header (Hidden on mobile to maximize above-the-fold data) -->
-    <div class="hidden sm:flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-1">
-      <div class="space-y-1.5 min-w-0">
-        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
-          <span>Master Data Pangkalan POGI SKP</span>
+    <!-- Clean Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 pb-0.5">
+      <div class="space-y-1 min-w-0">
+        <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+          Master Data Pangkalan POGI SKP
         </h1>
-        <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
+        <p class="hidden sm:block text-xs text-slate-500 max-w-3xl leading-relaxed">
           Manajemen terpadu database dokter spesialis, rumah sakit &amp; jejaring faskes, katalog kegiatan SKP, kategori kegiatan, serta hak akses pengguna sistem.
         </p>
       </div>
     </div>
 
-    <!-- Desktop Minimalist Underline Tabs (matching doctor-detail) -->
-    <div class="hidden sm:block border-b border-slate-200/80">
-      <div class="sm:flex sm:flex-wrap items-center gap-1 sm:gap-3 text-xs font-bold -mb-px">
+    <!-- Unified Minimalist Underline Tabs (1-line horizontal scroll on mobile, wrap on sm+) -->
+    <div class="border-b border-slate-200/80">
+      <div class="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1 sm:gap-3 text-xs font-bold -mb-px">
         @rbac('menu.manage.doctor')
         <button type="button" data-rbac="menu.manage.doctor" onclick="switchManageTab('doctor')" id="tab-btn-doctor" class="px-2 sm:px-3 py-2.5 border-b-2 border-[#16b3ac] text-[#0f766e] transition flex items-center gap-1.5 font-extrabold cursor-pointer shrink-0 whitespace-nowrap">
           <span class="material-symbols-outlined text-sm shrink-0">person</span>

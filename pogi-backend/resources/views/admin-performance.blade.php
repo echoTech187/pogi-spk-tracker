@@ -1,16 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'POGI SKP Tracker - Dashboard Pemantauan SKP Nasional')
+@section('title', 'Performa Admin & SLA Tracker - POGI SKP Tracker')
 @section('content')
   <!-- PAGE CONTENT BODY -->
-  <div class="space-y-5 sm:space-y-6 max-w-7xl w-full mx-auto">
-    <!-- Clean Page Header (Title hidden on mobile to maximize above-the-fold data) -->
+  <div class="space-y-5 sm:space-y-6 w-full">
+    <!-- Clean Page Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-1">
-      <div class="hidden sm:block space-y-1.5 min-w-0">
-        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
-          <span>Admin Performance &amp; SLA Tracker</span>
+      <div class="space-y-1 min-w-0">
+        <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+          Performa Admin &amp; SLA Tracker
         </h1>
-        <p class="text-xs text-slate-500 max-w-3xl leading-relaxed">
+        <p class="hidden sm:block text-xs text-slate-500 max-w-3xl leading-relaxed">
           Pemantauan terpusat kecepatan SLA verifikasi berkas (&le; 24 jam), rasio akurasi persetujuan Kemenkes, produktivitas tim data, dan penyeimbang beban kerja (<em>workload balancing</em>).
         </p>
       </div>
@@ -58,20 +58,27 @@
       </div>
 
       <!-- Card 2: Approval Rate -->
+      @php
+        $avgApprovalVal = (float) ($summary['avgTeamApproval'] ?? 0);
+        $approvalBadgeText = $avgApprovalVal >= 90 ? 'Sangat Teliti' : ($avgApprovalVal >= 75 ? 'Cukup Baik' : 'Perlu Review');
+        $approvalBadgeCls = $avgApprovalVal >= 90
+          ? 'bg-emerald-50 text-[#16b3ac] border-emerald-200'
+          : ($avgApprovalVal >= 75 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+      @endphp
       <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
         <div class="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2 gap-1.5">
           <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Akurasi Lolos</span>
           <span class="material-symbols-outlined text-emerald-600 text-lg sm:text-xl shrink-0">verified</span>
         </div>
         <div class="flex items-baseline gap-1.5 flex-wrap">
-          <span id="kpiTeamApproval" class="text-xl sm:text-3xl font-black text-[#16b3ac] font-mono">{{ $summary['avgTeamApproval'] ?? 98.2 }}%</span>
+          <span id="kpiTeamApproval" class="text-xl sm:text-3xl font-black text-[#16b3ac] font-mono">{{ $avgApprovalVal }}%</span>
           <span class="hidden sm:inline text-xs text-slate-400 font-medium">Persetujuan</span>
         </div>
         <div class="mt-1.5 sm:mt-2 flex items-center gap-1.5 flex-wrap">
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-[#16b3ac] border border-emerald-200">
-            Sangat Teliti
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border {{ $approvalBadgeCls }}">
+            {{ $approvalBadgeText }}
           </span>
-          <span class="hidden sm:inline text-[11px] text-slate-400">Tingkat penolakan &lt; 2%</span>
+          <span class="hidden sm:inline text-[11px] text-slate-400">Target: Tingkat penolakan &lt; 2%</span>
         </div>
       </div>
 
@@ -87,16 +94,16 @@
         </div>
         <div class="mt-1.5 sm:mt-2 flex items-center gap-1.5 flex-wrap">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
-            +18% Bulan Ini
+            Diproses Tim
           </span>
-          <span class="hidden sm:inline text-[11px] text-slate-400">Siklus Q4 2026</span>
+          <span class="hidden sm:inline text-[11px] text-slate-400">Periode Aktif</span>
         </div>
       </div>
 
       <!-- Card 4: Member Compliance -->
       <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs relative overflow-hidden">
         <div class="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2 gap-1.5">
-          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Target Q4</span>
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Tuntas SKP</span>
           <span class="material-symbols-outlined text-amber-600 text-lg sm:text-xl shrink-0">medical_services</span>
         </div>
         <div class="flex items-baseline gap-1.5 flex-wrap">
@@ -105,15 +112,15 @@
         </div>
         <div class="mt-1.5 sm:mt-2 flex items-center gap-1.5 flex-wrap">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
-            Proses Verifikasi
+            KMK 160 SKP
           </span>
-          <span class="hidden sm:inline text-[11px] text-slate-400">Target &ge; 8.0 SKP</span>
+          <span class="hidden sm:inline text-[11px] text-slate-400">Standar 3 Ranah</span>
         </div>
       </div>
     </div>
 
     <!-- Section 2: Visual Comparison Panels (SLA Benchmarking & Workload Balance) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
       <!-- SLA Benchmarking Bar Chart Panel (2 Cols) -->
       <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-xs space-y-4">
         <div>
@@ -203,18 +210,18 @@
 
       <!-- Desktop Table View (hidden md:block) -->
       <div class="hidden md:block overflow-x-auto">
-        <table class="w-full text-left text-xs whitespace-nowrap">
+        <table class="w-full text-left text-xs">
           <thead class="bg-slate-50 border-y border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
             <tr>
-              <th class="py-3 px-3.5 text-center" scope="col">Peringkat</th>
-              <th class="py-3 px-3" scope="col">Personil Admin</th>
-              <th class="py-3 px-3 text-center" scope="col">Dokter Binaan</th>
-              <th class="py-3 px-3 text-center" scope="col">Berkas Diproses</th>
-              <th class="py-3 px-3 text-center" scope="col">Rata-Rata SLA</th>
-              <th class="py-3 px-3 text-center" scope="col">Akurasi Kemenkes</th>
-              <th class="py-3 px-3 text-center" scope="col">Dokter Complete</th>
-              <th class="py-3 px-3 text-center" scope="col">Skor Kinerja</th>
-              <th class="py-3 px-3 text-center" scope="col">Aksi Manajemen</th>
+              <th class="py-3 px-2 text-center whitespace-nowrap" scope="col">#</th>
+              <th class="py-3 px-2.5" scope="col">Personil Admin</th>
+              <th class="py-3 px-2 text-center whitespace-nowrap" scope="col">Binaan</th>
+              <th class="py-3 px-2 text-center whitespace-nowrap" scope="col">Berkas</th>
+              <th class="py-3 px-2 text-center whitespace-nowrap" scope="col">SLA</th>
+              <th class="py-3 px-2 text-center whitespace-nowrap" scope="col">Akurasi</th>
+              <th class="py-3 px-2 text-center whitespace-nowrap" scope="col">Tuntas</th>
+              <th class="py-3 px-2 text-center whitespace-nowrap" scope="col">Skor</th>
+              <th class="py-3 px-2 text-center whitespace-nowrap" scope="col">Aksi</th>
             </tr>
           </thead>
           <tbody id="adminLeaderboardBody" class="divide-y divide-slate-100 font-medium">
@@ -377,9 +384,9 @@
         </div>
     <x-slot:footer>
       <button type="button" onclick="closeAdminDoctorTransferModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Batal</button>
-      <button type="button" id="btnSubmitDoctorTransfer" onclick="submitDoctorTransfer()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-        <span class="material-symbols-outlined text-sm">swap_horiz</span>
-        <span id="btnSubmitTransferText">Alihkan (0) Dokter Terpilih</span>
+      <button type="button" id="btnSubmitDoctorTransfer" onclick="submitDoctorTransfer()" disabled class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-sm shrink-0">swap_horiz</span>
+        <span id="btnSubmitTransferText">Alihkan (0) Dokter</span>
       </button>
     </x-slot:footer>
   </x-drawer-bottom>
@@ -417,9 +424,9 @@
 
         <!-- Proposed Rebalancing Actions List -->
         <div class="space-y-2">
-          <h4 class="font-extrabold text-slate-800 text-xs flex items-center justify-between">
-            <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>Rencana Alokasi Penyeimbangan Disarankan</span>
-            <span id="autoBalancePlanCount" class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold">0 Aksi Disarankan</span>
+          <h4 class="font-extrabold text-slate-800 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] shrink-0"></span>Rencana Penyeimbangan</span>
+            <span id="autoBalancePlanCount" class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">0 Aksi</span>
           </h4>
           <div id="autoBalancePlanContainer" class="border border-slate-200/80 rounded-2xl bg-white shadow-2xs divide-y divide-slate-100 p-1">
             <!-- Populated dynamically via JS -->
@@ -427,9 +434,9 @@
         </div>
     <x-slot:footer>
       <button type="button" onclick="closeAutoBalanceModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
-      <button type="button" id="btnExecuteAutoBalance" onclick="executeAutoBalance()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-        <span class="material-symbols-outlined text-sm">auto_fix_high</span>
-        <span id="btnExecuteAutoBalanceText">Terapkan Penyeimbangan Otomatis</span>
+      <button type="button" id="btnExecuteAutoBalance" onclick="executeAutoBalance()" disabled class="px-3.5 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-sm shrink-0">auto_fix_high</span>
+        <span id="btnExecuteAutoBalanceText">Terapkan Balance</span>
       </button>
     </x-slot:footer>
   </x-drawer-bottom>
