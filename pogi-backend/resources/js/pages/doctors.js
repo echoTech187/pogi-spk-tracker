@@ -2198,6 +2198,11 @@
       if (!pop || pop.classList.contains('hidden')) return;
       const margin = 12;
       const vw = window.innerWidth;
+      if (vw < 640) {
+        pop.style.left = '';
+        pop.style.top = '';
+        return;
+      }
       const vh = window.innerHeight;
       const popW = pop.offsetWidth || Math.min(324, vw - margin * 2);
       const popH = pop.offsetHeight || 360;
@@ -2280,18 +2285,23 @@
         window.addEventListener('resize', positionDoctorQuickActionPopover);
         window.addEventListener('scroll', (e) => {
           if (pop.classList.contains('hidden')) return;
+          if (window.innerWidth < 640) return;
           if (e && e.target && e.target !== document && pop.contains(e.target)) return;
           closeDoctorQuickActionModal();
         }, true);
       }
 
+      const backdrop = document.getElementById('doctorQuickActionBackdrop');
+      if (backdrop) backdrop.classList.remove('hidden');
       pop.classList.remove('hidden');
       positionDoctorQuickActionPopover();
     }
 
     function closeDoctorQuickActionModal() {
       const pop = document.getElementById('doctorQuickActionModal');
+      const backdrop = document.getElementById('doctorQuickActionBackdrop');
       if (pop) pop.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
       quickActionAnchorEl = null;
     }
 

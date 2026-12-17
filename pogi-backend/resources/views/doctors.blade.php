@@ -848,15 +848,23 @@
     </x-slot:footer>
   </x-modal>
 
-  <!-- Popover (Anchored Floating Popup) Aksi Cepat Anggota POGI -->
+  <!-- Mobile Backdrop for Quick Action Bottom Drawer -->
+  <div id="doctorQuickActionBackdrop" onclick="closeDoctorQuickActionModal()" class="hidden sm:hidden fixed inset-0 z-[9994] bg-slate-900/45 backdrop-blur-xs"></div>
+
+  <!-- Quick Action Menu: Bottom Drawer on Mobile, Anchored Popover on Desktop -->
   <div
     id="doctorQuickActionModal"
     role="menu"
     aria-label="Menu aksi cepat anggota"
-    class="hidden fixed z-[9995] w-[300px] sm:w-[324px] max-w-[calc(100vw-24px)] max-h-[min(480px,calc(100vh-24px))] flex flex-col rounded-2xl bg-white/98 backdrop-blur-md border border-slate-200/90 shadow-2xl shadow-slate-900/15 ring-1 ring-slate-900/5 overflow-hidden">
+    class="hidden fixed inset-x-0 bottom-0 sm:inset-auto z-[9995] w-full sm:w-[324px] max-w-full sm:max-w-[calc(100vw-24px)] max-h-[85vh] sm:max-h-[min(480px,calc(100vh-24px))] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white/98 backdrop-blur-md border-t sm:border border-slate-200/90 shadow-2xl shadow-slate-900/20 ring-1 ring-slate-900/5 overflow-hidden">
 
-    <!-- Compact Popover Header -->
-    <div class="px-3.5 py-2.5 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between gap-2.5 shrink-0">
+    <!-- Mobile Drag Handle -->
+    <div class="sm:hidden flex justify-center pt-2.5 pb-1 bg-slate-50/90 shrink-0">
+      <span class="w-10 h-1 rounded-full bg-slate-300" aria-hidden="true"></span>
+    </div>
+
+    <!-- Compact Header -->
+    <div class="px-4 sm:px-3.5 py-2.5 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between gap-2.5 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="quickActionAvatar" class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#16b3ac] to-[#0f766e] text-white text-xs font-extrabold flex items-center justify-center shrink-0">DR</div>
         <div class="min-w-0">
@@ -868,7 +876,12 @@
           </div>
         </div>
       </div>
-      <span id="quickActionStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0">Incomplete</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="quickActionStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0">Incomplete</span>
+        <button type="button" onclick="closeDoctorQuickActionModal()" aria-label="Tutup menu aksi" class="sm:hidden w-8 h-8 rounded-lg text-slate-500 hover:text-slate-800 inline-flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
     </div>
 
     <!-- OTP Result Strip (Shown inline inside popover after generating invite) -->
