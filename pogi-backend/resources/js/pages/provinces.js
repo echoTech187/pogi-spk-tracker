@@ -112,7 +112,7 @@
 
             const doctorFilterHref = p.id
               ? `/doctors?branch_id=${encodeURIComponent(p.id)}`
-              : `/doctors?province=${encodeURIComponent(p.provinceName || p.name)}`;
+              : (p.provinceId ? `/doctors?province_id=${encodeURIComponent(p.provinceId)}` : '/doctors');
 
             return `
               <tr class="hover:bg-slate-50 transition border-b border-slate-100">
@@ -169,7 +169,7 @@
 
             const mobileDoctorFilterHref = p.id
               ? `/doctors?branch_id=${encodeURIComponent(p.id)}`
-              : `/doctors?province=${encodeURIComponent(p.provinceName || p.name)}`;
+              : (p.provinceId ? `/doctors?province_id=${encodeURIComponent(p.provinceId)}` : '/doctors');
 
             return `
               <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3 transition hover:border-[#16b3ac]">

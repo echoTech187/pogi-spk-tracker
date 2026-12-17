@@ -54,32 +54,27 @@
         populateInstitutionFilter(allDoctors);
       }
 
-      // Sinkronkan filter awal dari parameter URL (?branch_id=, ?province=, ?branch=, ?institution_id=, ?institution=, ?status=, ?filter=pending)
+      // Sinkronkan filter awal dari parameter URL (?branch_id=, ?province_id=, ?institution_id=, ?status=, ?filter=pending)
       try {
         const params = new URLSearchParams(window.location.search);
-        const branchIdParam = params.get('branch_id');
-        const provParam = branchIdParam || params.get('province') || params.get('branch');
-        if (provParam) {
+        const branchOrProvId = params.get('branch_id') || params.get('province_id');
+        if (branchOrProvId) {
           const provSelect = document.getElementById('provinceFilter');
           if (provSelect && !provSelect.disabled) {
-            const rawProv = provParam.trim().toLowerCase();
-            const cleanProv = provParam.trim().replace(/^POGI\s+Cabang\s+/i, '').toLowerCase();
-            const matchedOpt = Array.from(provSelect.options).find(opt => {
-              const val = (opt.value || '').trim().toLowerCase();
-              const lbl = (opt.textContent || '').trim().toLowerCase();
-              const cleanLbl = lbl.replace(/^pogi\s+cabang\s+/i, '');
-              return val === rawProv || lbl === rawProv || cleanLbl === cleanProv;
-            });
+            const rawId = branchOrProvId.trim().toLowerCase();
+            const matchedOpt = Array.from(provSelect.options).find(opt =>
+              (opt.value || '').trim().toLowerCase() === rawId
+            );
             if (matchedOpt) provSelect.value = matchedOpt.value;
           }
         }
-        const instParam = params.get('institution_id') || params.get('institution');
+        const instParam = params.get('institution_id');
         if (instParam) {
           const instSel = document.getElementById('institutionFilter');
           if (instSel) {
             const rawInst = instParam.trim().toLowerCase();
             const matchedInst = Array.from(instSel.options).find(
-              opt => (opt.value || '').trim().toLowerCase() === rawInst || (opt.textContent || '').trim().toLowerCase() === rawInst
+              opt => (opt.value || '').trim().toLowerCase() === rawInst
             );
             if (matchedInst) instSel.value = matchedInst.value;
           }
@@ -3180,8 +3175,8 @@
         q,
         pic: picVal,
         sip_status: sipVal,
-        province: prov,
-        institution: inst,
+        province_id: prov,
+        institution_id: inst,
         status: effStatus,
         pipeline: currentPipelineFilter || 'all',
         preset: activeWorkAgendaPreset || '',

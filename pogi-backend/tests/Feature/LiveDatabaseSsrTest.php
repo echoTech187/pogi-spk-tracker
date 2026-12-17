@@ -50,7 +50,9 @@ class LiveDatabaseSsrTest extends TestCase
 
         $response->assertSee('js/pages/provinces.min.js', false);
         $provincesJs = (string) file_get_contents(resource_path('js/pages/provinces.js'));
-        $this->assertStringContainsString('/doctors?province=', $provincesJs);
+        $this->assertStringContainsString('/doctors?branch_id=', $provincesJs);
+        $this->assertStringContainsString('/doctors?province_id=', $provincesJs);
+        $this->assertStringNotContainsString('/doctors?province=', $provincesJs);
         $this->assertStringNotContainsString('/doctors?search=${encodeURIComponent(p.name)}', $provincesJs);
     }
 
@@ -188,7 +190,8 @@ class LiveDatabaseSsrTest extends TestCase
         $this->assertStringContainsString('workspaceLoadMoreSentinel', $doctorsJs);
         $this->assertStringContainsString('handleInlineDocVerify', $doctorsJs);
         $this->assertStringContainsString('loadMoreWorkspaceDoctors', $doctorsJs);
-        $this->assertStringContainsString("params.get('province')", $doctorsJs);
+        $this->assertStringContainsString("params.get('branch_id')", $doctorsJs);
+        $this->assertStringContainsString("params.get('province_id')", $doctorsJs);
         $this->assertStringContainsString('d.province.trim().toLowerCase() === provNorm', $doctorsJs);
 
         $firstDoc = collect($response->viewData('doctors'))->first();

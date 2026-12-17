@@ -154,23 +154,20 @@ class DoctorController extends Controller
                 $query->where('doctors.assigned_pic_id', $picFilter);
             }
         }
-        if ($request->filled('province') && strtoupper((string) $request->query('province')) !== 'ALL') {
-            $provRaw = trim((string) $request->query('province'));
-            $prov = $this->escapeLike($provRaw);
-            $query->where(function ($sub) use ($provRaw, $prov) {
-                $sub->where('provinces.id', $provRaw)
-                    ->orWhere('pogi_branches.id', $provRaw)
-                    ->orWhere('provinces.name', 'like', "%{$prov}%")
-                    ->orWhere('pogi_branches.branch_name', 'like', "%{$prov}%");
+        if ($request->filled('branch_id') && strtoupper((string) $request->query('branch_id')) !== 'ALL') {
+            $reqBranchId = trim((string) $request->query('branch_id'));
+            $query->where('doctors.branch_id', $reqBranchId);
+        }
+        if ($request->filled('province_id') && strtoupper((string) $request->query('province_id')) !== 'ALL') {
+            $provId = trim((string) $request->query('province_id'));
+            $query->where(function ($sub) use ($provId) {
+                $sub->where('doctors.province_id', $provId)
+                    ->orWhere('doctors.branch_id', $provId);
             });
         }
-        if ($request->filled('institution') && strtoupper((string) $request->query('institution')) !== 'ALL') {
-            $instRaw = trim((string) $request->query('institution'));
-            $inst = $this->escapeLike($instRaw);
-            $query->where(function ($sub) use ($instRaw, $inst) {
-                $sub->where('institutions.id', $instRaw)
-                    ->orWhere('institutions.name', 'like', "%{$inst}%");
-            });
+        if ($request->filled('institution_id') && strtoupper((string) $request->query('institution_id')) !== 'ALL') {
+            $instId = trim((string) $request->query('institution_id'));
+            $query->where('doctors.primary_institution_id', $instId);
         }
         if ($request->filled('q')) {
             $term = $this->escapeLike(trim((string) $request->query('q')));

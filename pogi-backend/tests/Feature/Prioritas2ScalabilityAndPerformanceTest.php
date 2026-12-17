@@ -185,7 +185,7 @@ class Prioritas2ScalabilityAndPerformanceTest extends TestCase
             ->leftJoin('provinces as p', 'd.province_id', '=', 'p.id')
             ->leftJoin('institutions as i', 'd.primary_institution_id', '=', 'i.id')
             ->whereNull('d.deleted_at')
-            ->select('d.id', 'd.full_name', 'p.name as province_name', 'i.name as institution_name')
+            ->select('d.id', 'd.full_name', 'd.province_id', 'p.name as province_name', 'i.name as institution_name')
             ->first();
 
         $this->assertNotNull($sampleDoc);
@@ -194,8 +194,8 @@ class Prioritas2ScalabilityAndPerformanceTest extends TestCase
         $docApi->assertStatus(200)->assertJsonPath('success', true);
         $this->assertNotEmpty($docApi->json('data'));
 
-        if ($sampleDoc->province_name) {
-            $provApi = $this->actingAs($superAdmin)->getJson('/api/doctors?province=' . urlencode((string) $sampleDoc->province_name));
+        if ($sampleDoc->province_id) {
+            $provApi = $this->actingAs($superAdmin)->getJson('/api/doctors?province_id=' . urlencode((string) $sampleDoc->province_id));
             $provApi->assertStatus(200)->assertJsonPath('success', true);
         }
 

@@ -630,7 +630,7 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${insts.map(rs => `
-                  <div role="button" tabindex="0" data-inst-name="${escKpiHtml(rs.name)}" data-branch-suffix="${escKpiHtml(branchSuffix)}" onclick="window.location.href='/doctors?institution=' + encodeURIComponent(this.dataset.instName || '') + (this.dataset.branchSuffix || '')"
+                  <div role="button" tabindex="0" data-inst-id="${escKpiHtml(rs.id || '')}" data-branch-suffix="${escKpiHtml(branchSuffix)}" onclick="window.location.href='/doctors' + (this.dataset.instId ? '?institution_id=' + encodeURIComponent(this.dataset.instId) + (this.dataset.branchSuffix || '') : (this.dataset.branchSuffix ? '?' + this.dataset.branchSuffix.slice(1) : ''))"
                     class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-200 cursor-pointer transition">
                     <span class="font-bold text-slate-800 truncate">${escKpiHtml(rs.name)}</span>
                     <span class="text-[11px] font-bold text-[#16b3ac] shrink-0">${rs.total} Dr (${rs.complete} Tuntas)</span>
@@ -934,7 +934,7 @@
         ratePillEl.innerText = 'Memuat...';
         ratePillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200';
       }
-      if (dirLink) dirLink.href = '/doctors?province=' + encodeURIComponent(provinceName || '');
+      if (dirLink) dirLink.href = '/doctors';
 
       if (loadingEl) loadingEl.classList.remove('hidden');
       if (bodyEl) bodyEl.classList.add('hidden');
@@ -961,7 +961,7 @@
         if (subEl) {
           subEl.innerText = `${prov.branch_name || '-'} • ${prov.total_hospitals || 0} RS/Faskes • ${prov.total_doctors || 0} Dokter (${prov.complete_doctors || 0} Tuntas)`;
         }
-        if (dirLink) dirLink.href = '/doctors?province=' + encodeURIComponent(prov.name || provinceName || '');
+        if (dirLink) dirLink.href = prov.id ? ('/doctors?province_id=' + encodeURIComponent(prov.id)) : '/doctors';
 
         const rate = Number(prov.completion_rate || 0);
         if (ratePillEl) {
@@ -1222,7 +1222,7 @@
             <span class="text-[10px] font-bold text-amber-700 block">Berkas Menunggu</span>
             <span class="text-base font-black">${h.pending_docs_count} Berkas</span>
           </div>
-          <a href="/doctors?province=${encodeURIComponent(provName)}" class="p-3 rounded-2xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 text-slate-700 hover:text-[#16b3ac] transition flex flex-col justify-center col-span-2 sm:col-span-1">
+          <a href="${prov.id ? '/doctors?province_id=' + encodeURIComponent(prov.id) : '/doctors'}" class="p-3 rounded-2xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 text-slate-700 hover:text-[#16b3ac] transition flex flex-col justify-center col-span-2 sm:col-span-1">
             <span class="text-[10px] font-bold block">Buka Workstation</span>
             <span class="text-xs font-extrabold inline-flex items-center gap-1 mt-0.5">Anggota POGI &rarr;</span>
           </a>
