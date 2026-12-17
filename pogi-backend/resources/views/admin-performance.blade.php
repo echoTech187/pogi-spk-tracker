@@ -178,17 +178,18 @@
 
         <!-- Table Filters -->
         <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
-          <div class="flex items-center gap-2 w-full sm:w-auto">
+          <div class="flex items-center gap-1.5 w-full sm:w-auto">
             <input type="text" id="adminSearchInput" onkeyup="filterAdminTable()" placeholder="Cari admin..." class="flex-1 min-w-0 sm:w-48 px-3.5 py-2 bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#16b3ac] focus:ring-2 focus:ring-[#16b3ac]/15 shadow-2xs transition">
-            <button type="button" onclick="openMobileFilterDrawer('adminPerfFilterDrawer')" aria-label="Buka Filter Kinerja"
-              class="pogi-ghost-btn sm:hidden h-[36px] px-2.5 rounded-xl text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
-              <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
-              <span>Filter</span>
-            </button>
-            <button type="button" onclick="document.getElementById('adminPerfMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Kinerja Pengelola"
-              class="pogi-ghost-btn sm:hidden w-[36px] h-[36px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
-            </button>
+            <div class="sm:hidden flex items-center gap-0.5 shrink-0">
+              <button type="button" onclick="openMobileFilterDrawer('adminPerfFilterDrawer')" aria-label="Buka Filter Kinerja" title="Filter"
+                class="pogi-ghost-btn w-9 h-[36px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-[19px] text-[#16b3ac]" aria-hidden="true">tune</span>
+              </button>
+              <button type="button" onclick="document.getElementById('adminPerfMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Kinerja Pengelola" title="Opsi Lainnya"
+                class="pogi-ghost-btn w-9 h-[36px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">more_vert</span>
+              </button>
+            </div>
           </div>
           <div id="adminPerfFilterDrawer" data-mobile-filter-drawer="Filter Tier Kinerja" class="hidden sm:contents">
             <div class="col-span-2 w-full sm:w-52">

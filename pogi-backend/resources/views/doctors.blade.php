@@ -180,26 +180,26 @@
         <!-- Search + Filter Toggle -->
         <div class="col-span-2 {{ $defaultDoctorsView === 'workspace' ? 'lg:col-span-12' : 'lg:col-span-6' }}">
           <label for="searchDoctorInput" class="block text-[11px] font-bold text-slate-700 mb-1.5">Cari Nama Dokter / Cabang / No POGI</label>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5">
             <div class="relative flex-1 min-w-0">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[15px] pointer-events-none">search</span>
               <input id="searchDoctorInput" onkeyup="applyDoctorFilters()" type="text" placeholder="Cari nama, NPA, STR, SIP, atau RS..." class="w-full h-[38px] pl-9 pr-3 bg-white/90 border border-slate-200/90 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
             </div>
-            @if($defaultDoctorsView === 'workspace')
-              <button type="button" id="btnToggleDesktopFilters" onclick="toggleDesktopAdvancedFilters()" class="pogi-ghost-btn hidden sm:inline-flex h-[38px] px-2.5 rounded-xl text-slate-700 hover:text-[#0f766e] font-bold items-center gap-1.5 shrink-0 cursor-pointer transition">
-                <span class="material-symbols-outlined text-base text-[#0f766e]">tune</span>
-                <span>Filter</span>
+            <div class="flex items-center gap-0.5 shrink-0">
+              @if($defaultDoctorsView === 'workspace')
+                <button type="button" id="btnToggleDesktopFilters" onclick="toggleDesktopAdvancedFilters()" aria-label="Filter Dokter" title="Filter" class="pogi-ghost-btn hidden sm:inline-flex w-9 h-[38px] rounded-xl text-slate-700 hover:text-[#0f766e] items-center justify-center shrink-0 cursor-pointer transition">
+                  <span class="material-symbols-outlined text-[19px] text-[#0f766e]" aria-hidden="true">tune</span>
+                </button>
+              @endif
+              <button type="button" onclick="openMobileFilterDrawer('doctorsFilterDrawer')" aria-label="Buka Filter" title="Filter"
+                class="pogi-ghost-btn sm:hidden w-9 h-[38px] rounded-xl text-slate-700 hover:text-[#0f766e] inline-flex items-center justify-center shrink-0 cursor-pointer transition">
+                <span class="material-symbols-outlined text-[19px] text-[#16b3ac]" aria-hidden="true">tune</span>
               </button>
-            @endif
-            <button type="button" onclick="openMobileFilterDrawer('doctorsFilterDrawer')" aria-label="Buka Filter"
-              class="pogi-ghost-btn sm:hidden h-[38px] px-2.5 rounded-xl text-slate-700 hover:text-[#0f766e] font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition">
-              <span class="material-symbols-outlined text-base text-[#16b3ac]">tune</span>
-              <span>Filter</span>
-            </button>
-            <button type="button" onclick="document.getElementById('doctorsMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Anggota POGI"
-              class="pogi-ghost-btn sm:hidden w-[38px] h-[38px] rounded-xl text-slate-600 hover:text-slate-900 inline-flex items-center justify-center shrink-0 cursor-pointer transition">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
-            </button>
+              <button type="button" onclick="document.getElementById('doctorsMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Anggota POGI" title="Opsi Lainnya"
+                class="pogi-ghost-btn sm:hidden w-9 h-[38px] rounded-xl text-slate-600 hover:text-slate-900 inline-flex items-center justify-center shrink-0 cursor-pointer transition">
+                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">more_vert</span>
+              </button>
+            </div>
           </div>
         </div>
 

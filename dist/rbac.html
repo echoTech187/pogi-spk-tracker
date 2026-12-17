@@ -1010,19 +1010,20 @@
   <!-- Filter & Search Controls -->
   <div class="p-2.5 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
     <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3 items-center">
-      <div class="md:col-span-5 flex items-center gap-2">
+      <div class="md:col-span-5 flex items-center gap-1.5">
         <div class="relative flex-1 min-w-0">
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[15px] pointer-events-none">search</span>
           <input type="text" id="rbacSearchInput" oninput="renderRbacMatrix(true)" placeholder="Cari label izin, key, atau route..." class="w-full pl-9 pr-3 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#16b3ac]" />
         </div>
-        <button type="button" onclick="openRbacMobileFilterDrawer()" aria-label="Filter matriks RBAC" class="pogi-ghost-btn md:hidden h-9 px-2.5 rounded-xl text-slate-700 font-bold text-xs inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
-          <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
-          <span>Filter</span>
-          <span id="rbacMobileFilterBadge" class="pogi-ghost-badge hidden min-w-[18px] h-[18px] px-1 text-[#0f766e] text-[10px] font-black items-center justify-center">0</span>
-        </button>
-        <button type="button" onclick="openRbacMobileActionsDrawer()" aria-label="Opsi lainnya" class="pogi-ghost-btn md:hidden w-9 h-9 rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
-          <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
-        </button>
+        <div class="md:hidden flex items-center gap-0.5 shrink-0">
+          <button type="button" onclick="openRbacMobileFilterDrawer()" aria-label="Filter matriks RBAC" title="Filter" class="pogi-ghost-btn relative w-9 h-9 rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+            <span class="material-symbols-outlined text-[19px] text-[#16b3ac]" aria-hidden="true">tune</span>
+            <span id="rbacMobileFilterBadge" class="pogi-ghost-badge hidden absolute -top-0.5 -right-0.5 text-[#0f766e] text-[9px] font-black leading-none">0</span>
+          </button>
+          <button type="button" onclick="openRbacMobileActionsDrawer()" aria-label="Opsi lainnya" title="Opsi Lainnya" class="pogi-ghost-btn w-9 h-9 rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">more_vert</span>
+          </button>
+        </div>
       </div>
 
       <div class="hidden md:block md:col-span-3">

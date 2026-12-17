@@ -181,22 +181,23 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <div>
           <label for="sipSearchInput" class="block font-bold text-slate-700 mb-1">Cari Dokter / Kode / No. Rekomendasi</label>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5">
             <div class="relative flex-1 min-w-0">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[15px] pointer-events-none">search</span>
               <input id="sipSearchInput" type="text" oninput="renderSipTable()" placeholder="Nama dokter, kode SIP, cabang..." class="w-full h-[38px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]" />
             </div>
-            <button type="button" onclick="openMobileFilterDrawer('sipFilterDrawer')" aria-label="Buka Filter Pengurusan SIP"
-              class="pogi-ghost-btn sm:hidden h-[38px] px-2.5 rounded-xl text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
-              <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">tune</span>
-              <span>Filter</span>
-            </button>
-            @rbac('btn.sip.export')
-            <button type="button" data-rbac="btn.sip.export" onclick="document.getElementById('sipMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Pengurusan SIP"
-              class="pogi-ghost-btn sm:hidden w-[38px] h-[38px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
-            </button>
-            @endrbac
+            <div class="sm:hidden flex items-center gap-0.5 shrink-0">
+              <button type="button" onclick="openMobileFilterDrawer('sipFilterDrawer')" aria-label="Buka Filter Pengurusan SIP" title="Filter"
+                class="pogi-ghost-btn w-9 h-[38px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-[19px] text-[#16b3ac]" aria-hidden="true">tune</span>
+              </button>
+              @rbac('btn.sip.export')
+              <button type="button" data-rbac="btn.sip.export" onclick="document.getElementById('sipMobileActionsDrawer')?.classList.remove('hidden')" aria-label="Opsi Pengurusan SIP" title="Opsi Lainnya"
+                class="pogi-ghost-btn w-9 h-[38px] rounded-xl text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">more_vert</span>
+              </button>
+              @endrbac
+            </div>
           </div>
         </div>
         <div id="sipFilterDrawer" data-mobile-filter-drawer="Filter Pengurusan SIP" class="hidden sm:contents">
