@@ -277,7 +277,71 @@
   }
   window.addEventListener('load', scanDrawers);
 
+  function trackTriggerOrigins() {
+    if (window.__pogiOriginTracked) return;
+    window.__pogiOriginTracked = true;
+
+    const reducedMotion = () =>
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const isTriggerEl = (el) => {
+      if (!el) return null;
+      return el.closest('button, a, [role="button"]');
+    };
+
+    document.addEventListener('pointerdown', (e) => {
+      const btn = isTriggerEl(e.target);
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      window.__pogiLastTriggerRect = {
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+        ts: Date.now()
+      };
+
+      if (reducedMotion()) return;
+      const onclickAttr = btn.getAttribute('onclick') || '';
+      const isModalOrDrawerTrigger =
+        btn.hasAttribute('data-fab-trigger') ||
+        /modal|drawer|open|filter|detail|edit|add|tambah|balance|reassign|confirm/i.test(onclickAttr);
+      if (!isModalOrDrawerTrigger) return;
+
+      const computedPos = window.getComputedStyle(btn).position;
+      if (computedPos === 'static') btn.classList.add('pogi-ripple-host');
+      const ripple = document.createElement('span');
+      ripple.className = 'pogi-btn-ripple';
+      ripple.setAttribute('aria-hidden', 'true');
+      ripple.style.left = (e.clientX - rect.left) + 'px';
+      ripple.style.top = (e.clientY - rect.top) + 'px';
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 400);
+    }, { passive: true, capture: true });
+  }
+
+  function applyOriginToModalCard(overlay) {
+    if (!overlay || overlay.classList.contains('hidden')) return;
+    const card = overlay.querySelector('.pogi-modal-card');
+    if (!card) return;
+
+    const last = window.__pogiLastTriggerRect;
+    if (!last || Date.now() - last.ts > 1200) {
+      card.style.setProperty('--pogi-origin-x', '0px');
+      card.style.setProperty('--pogi-origin-y', '14px');
+      return;
+    }
+
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const vcx = window.innerWidth / 2;
+    const vcy = window.innerHeight / 2;
+    const dx = clamp(Math.round((last.cx - vcx) * 0.28), -160, 160);
+    const dy = clamp(Math.round((last.cy - vcy) * 0.28), -120, 120);
+    card.style.setProperty('--pogi-origin-x', dx + 'px');
+    card.style.setProperty('--pogi-origin-y', dy + 'px');
+  }
+
   function startObserver() {
+    trackTriggerOrigins();
     if (typeof MutationObserver === 'undefined' || !document.body) return;
     const mo = new MutationObserver((mutations) => {
       for (const m of mutations) {
@@ -294,6 +358,8 @@
               card.classList.remove('pogi-drawer-expanded', 'pogi-drawer-dragging');
               card.style.transform = '';
             }
+          } else {
+            applyOriginToModalCard(m.target);
           }
         }
       }
