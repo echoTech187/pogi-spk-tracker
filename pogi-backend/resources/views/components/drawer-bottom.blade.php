@@ -55,9 +55,9 @@
           </div>
         @endif
         <div class="min-w-0 flex-1">
-          <div id="{{ $resolvedTitleId }}" class="font-extrabold text-sm text-slate-900 leading-snug break-words">{{ $headerTitle ?? $title }}</div>
+          <div id="{{ $resolvedTitleId }}" class="font-extrabold text-sm text-slate-900 leading-snug line-clamp-1">{{ $headerTitle ?? $title }}</div>
           @if($subtitle)
-            <div id="{{ $resolvedSubtitleId }}" class="text-[11px] text-slate-500 leading-snug break-words">{{ $subtitle }}</div>
+            <div id="{{ $resolvedSubtitleId }}" class="text-[11px] text-slate-500 leading-snug line-clamp-2">{{ $subtitle }}</div>
           @endif
         </div>
       </div>
@@ -98,13 +98,13 @@
             </div>
           @endif
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <{{ $headingTag }} id="{{ $resolvedTitleId }}" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">{{ $headerTitle ?? $title }}</{{ $headingTag }}>
+            <div class="flex items-center gap-2 min-w-0">
+              <{{ $headingTag }} id="{{ $resolvedTitleId }}" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight line-clamp-1 min-w-0">{{ $headerTitle ?? $title }}</{{ $headingTag }}>
               @if(isset($headerBadges))
-                {{ $headerBadges }}
+                <div class="shrink-0 flex items-center gap-1.5">{{ $headerBadges }}</div>
               @endif
             </div>
-            <p id="{{ $resolvedSubtitleId }}" class="text-[11px] sm:text-xs text-slate-500 leading-snug break-words" @if(empty($subtitle) && empty($subtitleId)) style="display:none;" @endif>{{ $subtitle }}</p>
+            <p id="{{ $resolvedSubtitleId }}" class="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2" @if(empty($subtitle) && empty($subtitleId)) style="display:none;" @endif>{{ $subtitle }}</p>
           </div>
         </div>
         <button type="button" aria-label="{{ $closeAriaLabel }}" title="Tutup" onclick="{{ $resolvedClose }}" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">

@@ -28,7 +28,7 @@
   
   <!-- Core Styles & Reusable Drawer-Bottom Component -->
   <link rel="stylesheet" href="/css/style.css?v=1797495515">
-  <link rel="stylesheet" href="/css/drawer-bottom.css?v=1797565109">
+  <link rel="stylesheet" href="/css/drawer-bottom.css?v=1797566309">
   <style>
     /* =========================================================
        Select2 Custom Tailwind Theme (Matching POGI SKP Tracker)
@@ -1728,7 +1728,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="GARXt3bKvFpXBKHHVDKb4PlGPlldD5TKwgSsZ6jk" autocomplete="off">
+          <input type="hidden" name="_token" value="b8Erwmf6tDLD15uHISsgxvAfxr5dNM0j3OOF75CB" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026 -->
           <div id="cardPresetSpesialis" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applySkpPreset('spesialis');}" onclick="applySkpPreset('spesialis')"
             class="neu-inset p-4 rounded-2xl border border-teal-300/60 transition-[transform,box-shadow,border-color,background-color] duration-200 cursor-pointer space-y-3.5">
@@ -1984,10 +1984,10 @@
               <span id="manageMobileActionsDrawerIcon" class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
             </div>
                     <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="manageMobileActionsTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Opsi Data</h3>
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 id="manageMobileActionsTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight line-clamp-1 min-w-0">Opsi Data</h3>
                           </div>
-            <p id="manageMobileActionsSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug break-words" >Import atau export spreadsheet (.xlsx)</p>
+            <p id="manageMobileActionsSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2" >Import atau export spreadsheet (.xlsx)</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup Opsi" title="Tutup" onclick="closeManageMobileActionsDrawer()" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -2011,10 +2011,10 @@
               <span id="manageAddModalIcon" class="material-symbols-outlined text-lg" aria-hidden="true">add_circle</span>
             </div>
                     <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="manageAddModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Tambah Data Master</h3>
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 id="manageAddModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight line-clamp-1 min-w-0">Tambah Data Master</h3>
                           </div>
-            <p id="manageAddModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug break-words" >Lengkapi informasi berikut untuk menyimpan ke basis data POGI</p>
+            <p id="manageAddModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2" >Lengkapi informasi berikut untuk menyimpan ke basis data POGI</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="closeManageAddModal()" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -2047,10 +2047,10 @@
               <span id="manageDetailModalIcon" class="material-symbols-outlined text-lg" aria-hidden="true">visibility</span>
             </div>
                     <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="manageDetailModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Rincian Data Master</h3>
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 id="manageDetailModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight line-clamp-1 min-w-0">Rincian Data Master</h3>
                           </div>
-            <p id="manageDetailModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug break-words" >Ringkasan informasi terverifikasi pada basis data POGI</p>
+            <p id="manageDetailModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2" >Ringkasan informasi terverifikasi pada basis data POGI</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="closeManageDetailModal()" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -2085,10 +2085,10 @@
               <span id="manageEditModalIcon" class="material-symbols-outlined text-lg" aria-hidden="true">edit_square</span>
             </div>
                     <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="manageEditModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Edit Data Master</h3>
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 id="manageEditModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight line-clamp-1 min-w-0">Edit Data Master</h3>
                           </div>
-            <p id="manageEditModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug break-words" >Perbarui detail entitas di bawah ini lalu Simpan</p>
+            <p id="manageEditModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2" >Perbarui detail entitas di bawah ini lalu Simpan</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="closeManageEditModal()" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -2122,10 +2122,10 @@
               <span id="manageDoctorAddModalIcon" class="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
             </div>
                     <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="manageDoctorAddModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Daftarkan Dokter Baru</h2>
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 id="manageDoctorAddModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight line-clamp-1 min-w-0">Daftarkan Dokter Baru</h2>
                           </div>
-            <p id="manageDoctorAddModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug break-words" >Lengkapi profil dokter spesialis &amp; kredensial LMS Plataran</p>
+            <p id="manageDoctorAddModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2" >Lengkapi profil dokter spesialis &amp; kredensial LMS Plataran</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeManageAddModal()" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -2529,10 +2529,10 @@
               <span id="manageDoctorEditModalIcon" class="material-symbols-outlined text-lg" aria-hidden="true">edit_square</span>
             </div>
                     <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="manageDoctorEditModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Edit Data Dokter</h2>
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 id="manageDoctorEditModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight line-clamp-1 min-w-0">Edit Data Dokter</h2>
                           </div>
-            <p id="manageDoctorEditModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug break-words" >Perbarui profil dokter spesialis &amp; kredensial LMS Plataran</p>
+            <p id="manageDoctorEditModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2" >Perbarui profil dokter spesialis &amp; kredensial LMS Plataran</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup dialog" title="Tutup" onclick="closeManageEditModal()" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -2823,10 +2823,10 @@
               <span id="manageImportModalIcon" class="material-symbols-outlined text-lg" aria-hidden="true">upload_file</span>
             </div>
                     <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="manageImportModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight break-words">Import Data Excel</h3>
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 id="manageImportModalTitle" class="font-extrabold text-slate-900 text-sm leading-snug tracking-tight line-clamp-1 min-w-0">Import Data Excel</h3>
                           </div>
-            <p id="manageImportModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug break-words" >Unggah file spreadsheet .xlsx atau .csv untuk menambahkan data secara massal</p>
+            <p id="manageImportModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2" >Unggah file spreadsheet .xlsx atau .csv untuk menambahkan data secara massal</p>
           </div>
         </div>
         <button type="button" aria-label="Tutup" title="Tutup" onclick="closeManageImportModal()" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer shrink-0 transition-colors">
@@ -2904,7 +2904,7 @@
   <script src="/js/vendor/lottie.min.js?v=1796281615"></script>
   <script src="/js/pogi_lottie.js?v=1796281694"></script>
   <script src="/js/drawer-bottom.js?v=1797565109"></script>
-  <script src="/js/navigation.js?v=1797563113"></script>
+  <script src="/js/navigation.js?v=1797565421"></script>
     <script src="/js/pdf_exporter.js?v=1797235724"></script>
   <script>
     window.LIVE_MANAGE_DOCTORS = [{"id":"6b673c7a-ea59-4832-a958-a65e5be7df29","npa_pogi":"#POGI-DEMO-0000","pogiId":"#POGI-2026-3975","name":"dr. Anggota Demo, Sp.OG, Sp.OG","specialization_title":"Sp.OG","birth_place":"-","birth_date":"-","address":"-","nik":"-","str_number":"00.00.000.0.00.000000","sip_number":"SIP-DEMO-000","sip_expiry_date":"2030-12-31","email":"demo@pogi.or.id","phone":"+628000000000","plataran_sehat_username":"demo_lms_user","plataran_sehat_password":"","period_start":"2026-12-01","period_end":"2031-11-30","is_active":true,"status":"Active","raw_status":"ACTIVE","compliance_status":"Incomplete","assigned_pic_id":"eb0904a3-cbdb-4ba5-98dc-1d8bb5fc126f","assigned_to":"Vivi","assigned_pic_name":"Anggota / Pengurus Demo","province_id":"36","province":"Banten","branch_id":"69b38169-01b4-4bbc-831e-e5084389e405","branch":"POGI Cabang Banten","primary_institution_id":"31e2617a-bf1b-484a-a602-bb11b77b7372","institution":"RS Bethsaida Serpong","hospital":"RS Bethsaida Serpong","target_credits":160,"total5YearAchieved":1.5,"qAchieved":1.5,"qTarget":8,"skpDisplay":"1.5 \/ 160","pelayanan":{"achieved":0,"target":96},"pengabdian":{"achieved":0,"target":3.2},"pembelajaran":{"achieved":1.5,"target":32},"fleksibilitas":{"achieved":0,"target":0},"pelayananCredits":0,"pengabdianCredits":0,"pembelajaranCredits":1.5,"pendingCredits":0,"avatar":"DB","initials":"DB","lastActivity":"07 Dec 2026, 16.32 WIB"}];
@@ -2933,7 +2933,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "GARXt3bKvFpXBKHHVDKb4PlGPlldD5TKwgSsZ6jk",
+    csrfToken: "b8Erwmf6tDLD15uHISsgxvAfxr5dNM0j3OOF75CB",
     skpTargets: {
       total: 160,
       cycleYears: 5,
@@ -2943,6 +2943,6 @@
     }
   };
 </script>
-<script src="/js/pages/manage.min.js?v=1797563990"></script>
+<script src="/js/pages/manage.min.js?v=1797566070"></script>
       </body>
 </html>
