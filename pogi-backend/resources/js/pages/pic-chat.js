@@ -1,6 +1,8 @@
 let picChatActiveThreadId = null;
 let picChatActiveStatus = 'OPEN';
 let picChatPollTimer = null;
+let picChatPollInFlight = false;
+let picChatLastRenderKey = '';
 let picChatCachedThreads = [];
 let guidedSelectedTopic = null;
 let guidedSelectedService = null;
@@ -179,7 +181,7 @@ async function loadPicChatThreads() {
   }
 
   try {
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    const res = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.message || 'Gagal memuat percakapan.');
 
@@ -212,6 +214,7 @@ async function openPicChatThread(threadId, silent = false) {
   if (activeEl) activeEl.classList.remove('hidden');
 
   if (!silent) {
+    picChatLastRenderKey = '';
     setPicChatHeaderLoading(true);
     const box = document.getElementById('picChatMessagesBox');
     if (box) box.innerHTML = renderPicChatMessagesSkeleton();
@@ -219,7 +222,8 @@ async function openPicChatThread(threadId, silent = false) {
 
   try {
     const res = await fetch(`/chat/threads/${encodeURIComponent(threadId)}/messages`, {
-      headers: { Accept: 'application/json' }
+      headers: { Accept: 'application/json' },
+      cache: 'no-store'
     });
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.message || 'Gagal memuat pesan.');
@@ -246,8 +250,12 @@ async function openPicChatThread(threadId, silent = false) {
 
     const box = document.getElementById('picChatMessagesBox');
     const isDoctor = Boolean(window.__POGI_PIC_CHAT_CONFIG__?.isDoctor);
-    if (box) {
-      box.innerHTML = (data.messages || []).map((m) => {
+    const messages = data.messages || [];
+    const renderKey = `${threadId}:${messages.length}:${messages[messages.length - 1]?.id || ''}`;
+    if (box && (!silent || renderKey !== picChatLastRenderKey)) {
+      const wasNearBottom = !silent || (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
+      picChatLastRenderKey = renderKey;
+      box.innerHTML = messages.map((m) => {
         if (m.sender_role === 'SYSTEM') {
           return `
             <div class="px-3.5 py-2.5 rounded-2xl bg-slate-50/95 border border-slate-200/80 text-[11px] text-slate-600 space-y-1">
@@ -272,7 +280,7 @@ async function openPicChatThread(threadId, silent = false) {
           </div>
         `;
       }).join('');
-      if (!silent) box.scrollTop = box.scrollHeight;
+      if (wasNearBottom) box.scrollTop = box.scrollHeight;
     }
 
     if (!silent) loadPicChatThreads();
@@ -486,16 +494,29 @@ async function submitGuidedChatThread() {
   }
 }
 
+async function pollPicChatNow() {
+  if (picChatPollInFlight || document.visibilityState !== 'visible') return;
+  picChatPollInFlight = true;
+  try {
+    const tasks = [loadPicChatThreads()];
+    if (picChatActiveThreadId) {
+      tasks.push(openPicChatThread(picChatActiveThreadId, true));
+    }
+    await Promise.all(tasks);
+  } finally {
+    picChatPollInFlight = false;
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   loadPicChatThreads();
   const params = new URLSearchParams(window.location.search);
   const openId = params.get('thread');
   if (openId) openPicChatThread(openId);
 
-  picChatPollTimer = window.setInterval(() => {
-    if (document.visibilityState === 'visible') {
-      loadPicChatThreads();
-      if (picChatActiveThreadId) openPicChatThread(picChatActiveThreadId, true);
-    }
-  }, 10000);
+  picChatPollTimer = window.setInterval(pollPicChatNow, 2500);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') pollPicChatNow();
+  });
+  window.addEventListener('focus', pollPicChatNow);
 });
