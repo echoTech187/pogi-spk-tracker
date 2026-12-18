@@ -627,9 +627,12 @@
       if (batchBtn) {
         if (CAN_VERIFY_CREDITS && stats.pendingCredits > 0) {
           batchBtn.classList.remove('hidden');
+          batchBtn.classList.add('inline-flex');
           if (batchLbl) batchLbl.innerText = `Verifikasi (+${formatNumberID(stats.pendingCredits)} SKP)`;
         } else {
           batchBtn.classList.add('hidden');
+          batchBtn.classList.remove('inline-flex');
+          if (batchLbl) batchLbl.innerText = 'Verifikasi Pending';
         }
       }
 
@@ -834,9 +837,12 @@
         if (batchBtnEl) {
           if (CAN_VERIFY_CREDITS && refreshedStats.pendingCredits > 0) {
             batchBtnEl.classList.remove('hidden');
+            batchBtnEl.classList.add('inline-flex');
             if (batchLblEl) batchLblEl.innerText = `Verifikasi (+${formatNumberID(refreshedStats.pendingCredits)} SKP)`;
           } else {
             batchBtnEl.classList.add('hidden');
+            batchBtnEl.classList.remove('inline-flex');
+            if (batchLblEl) batchLblEl.innerText = 'Verifikasi Pending';
           }
         }
         const gaugeLabelEl = document.getElementById('wsGaugeLabel');
@@ -905,9 +911,12 @@
       if (batchBtn) {
         if (CAN_VERIFY_CREDITS && pendingCreditTotal > 0) {
           batchBtn.classList.remove('hidden');
+          batchBtn.classList.add('inline-flex');
           if (batchLbl) batchLbl.innerText = `Verifikasi (+${formatNumberID(pendingCreditTotal)} SKP)`;
         } else {
           batchBtn.classList.add('hidden');
+          batchBtn.classList.remove('inline-flex');
+          if (batchLbl) batchLbl.innerText = 'Verifikasi Pending';
         }
       }
 

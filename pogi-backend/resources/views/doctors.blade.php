@@ -401,7 +401,7 @@
                     </div>
                   </div>
                   @if($canVerifyCredits)
-                    <button type="button" id="wsHeaderBatchVerifyBtn" data-rbac="btn.doctor_detail.verify_credits" onclick="approveSelectedDoctorCredits()" class="hidden h-9 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0">
+                    <button type="button" id="wsHeaderBatchVerifyBtn" data-rbac="btn.doctor_detail.verify_credits" onclick="approveSelectedDoctorCredits()" class="hidden h-9 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0">
                       <span class="material-symbols-outlined text-sm">verified</span>
                       <span id="wsHeaderBatchVerifyLabel">Verifikasi Pending</span>
                     </button>
