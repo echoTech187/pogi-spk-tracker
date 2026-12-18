@@ -137,10 +137,14 @@
                 </td>
                 <td class="py-3 px-2 text-center">${statusBadge}</td>
                 <td class="py-3 px-2.5 text-center">
-                  <a href="${doctorFilterHref}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 whitespace-nowrap">
-                    <span class="material-symbols-outlined text-xs">group</span>
-                    <span>Dokter (${p.doctors})</span>
-                  </a>
+                  ${Number(p.doctors || 0) > 0 ? `
+                    <a href="${doctorFilterHref}" class="h-[34px] px-3.5 rounded-xl bg-white hover:bg-[#16b3ac] text-slate-700 hover:text-white border border-slate-200/90 hover:border-[#16b3ac] font-bold text-[11px] transition-colors shadow-2xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap group" title="Lihat daftar anggota di ${escapeHtml(p.name)}">
+                      <span>Lihat Anggota</span>
+                      <span class="material-symbols-outlined text-[15px] leading-none text-[#16b3ac] group-hover:text-white transition-transform group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  ` : `
+                    <span class="h-[34px] px-3 rounded-xl bg-slate-50 text-slate-400 border border-slate-200/70 font-semibold text-[11px] inline-flex items-center justify-center whitespace-nowrap">Kosong</span>
+                  `}
                 </td>
               </tr>
             `;
@@ -224,10 +228,14 @@
                 </div>
 
                 <!-- Action Link -->
-                <a href="${mobileDoctorFilterHref}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center justify-center gap-1.5 shadow-2xs border border-emerald-200/80 cursor-pointer">
-                  <span class="material-symbols-outlined text-sm">group</span>
-                  <span>Lihat Dokter (${p.doctors})</span>
-                </a>
+                ${Number(p.doctors || 0) > 0 ? `
+                  <a href="${mobileDoctorFilterHref}" class="w-full min-h-[38px] py-2 px-3 rounded-xl bg-white hover:bg-[#16b3ac] text-slate-700 hover:text-white font-bold text-xs transition-colors inline-flex items-center justify-center gap-1.5 shadow-2xs border border-slate-200/90 hover:border-[#16b3ac] cursor-pointer group">
+                    <span>Lihat Anggota (${p.doctors})</span>
+                    <span class="material-symbols-outlined text-[16px] leading-none text-[#16b3ac] group-hover:text-white" aria-hidden="true">arrow_forward</span>
+                  </a>
+                ` : `
+                  <span class="w-full min-h-[38px] py-2 px-3 rounded-xl bg-slate-50 text-slate-400 font-semibold text-xs inline-flex items-center justify-center border border-slate-200/70">Belum Ada Anggota</span>
+                `}
               </div>
             `;
           }).join('');
