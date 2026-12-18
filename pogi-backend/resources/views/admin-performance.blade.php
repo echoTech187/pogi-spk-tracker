@@ -403,33 +403,36 @@
     close-aria-label="Tutup"
   >
         <!-- Highlight Status Beban Tim -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-          <div class="glass-kpi-sky p-3 rounded-2xl text-center">
-            <div class="text-[10px] text-sky-800 font-bold uppercase tracking-wider">Total Dokter</div>
-            <div id="autoBalanceTotalDocs" class="text-base sm:text-lg font-black text-sky-950 mt-0.5 font-mono">0 Dokter</div>
+        <div class="neu-inset rounded-2xl grid grid-cols-3 divide-x divide-slate-300/40 text-center py-3">
+          <div class="px-1.5">
+            <div class="text-[10px] text-slate-500 font-bold">Total Dokter</div>
+            <div id="autoBalanceTotalDocs" class="text-sm sm:text-base font-black text-slate-900 mt-0.5 font-mono">0</div>
           </div>
-          <div class="glass-kpi-indigo p-3 rounded-2xl text-center">
-            <div class="text-[10px] text-indigo-800 font-bold uppercase tracking-wider">Admin Aktif</div>
-            <div id="autoBalanceAdminCount" class="text-base sm:text-lg font-black text-indigo-950 mt-0.5 font-mono">0 Admin</div>
+          <div class="px-1.5">
+            <div class="text-[10px] text-slate-500 font-bold">Admin Aktif</div>
+            <div id="autoBalanceAdminCount" class="text-sm sm:text-base font-black text-slate-900 mt-0.5 font-mono">0</div>
           </div>
-          <div class="col-span-2 sm:col-span-1 glass-kpi-teal p-3 rounded-2xl text-center">
-            <div class="text-[10px] text-teal-800 font-bold uppercase tracking-wider">Target Ideal Kuota</div>
-            <div class="text-base sm:text-lg font-black text-[#0f766e] mt-0.5 font-mono">35 – 40 / Admin</div>
+          <div class="px-1.5">
+            <div class="text-[10px] text-slate-500 font-bold">Kuota Ideal</div>
+            <div class="text-sm sm:text-base font-black text-[#0f766e] mt-0.5 font-mono">35–40</div>
           </div>
         </div>
 
         <!-- Analysis Result Card -->
-        <div id="autoBalanceAnalysisCard" class="p-3.5 rounded-2xl transition">
+        <div id="autoBalanceAnalysisCard" class="rounded-2xl transition">
           <!-- Populated dynamically via JS: status seimbang vs overload -->
         </div>
 
         <!-- Proposed Rebalancing Actions List -->
         <div class="space-y-2.5">
-          <h4 class="font-extrabold text-slate-800 text-xs flex flex-wrap items-center justify-between gap-2">
-            <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] shrink-0"></span>Rencana Penyeimbangan</span>
-            <span id="autoBalancePlanCount" class="text-[10px] bg-teal-50/80 text-[#0f766e] border border-teal-200/70 px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">0 Aksi</span>
-          </h4>
-          <div id="autoBalancePlanContainer" class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200/60">
+            <h4 class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base text-[#16b3ac]" aria-hidden="true">alt_route</span>
+              Rencana Penyeimbangan
+            </h4>
+            <span id="autoBalancePlanCount" class="text-[10.5px] text-[#0f766e] font-bold whitespace-nowrap">0 Aksi</span>
+          </div>
+          <div id="autoBalancePlanContainer" class="space-y-3">
             <!-- Populated dynamically via JS -->
           </div>
         </div>

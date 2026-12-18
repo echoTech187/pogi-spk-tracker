@@ -665,8 +665,8 @@
       const allDocs = LIVE_SERVER_DOCTORS || [];
       const admins = LIVE_SERVER_ADMINS || [];
 
-      document.getElementById('autoBalanceTotalDocs').innerText = `${allDocs.length} Dokter`;
-      document.getElementById('autoBalanceAdminCount').innerText = `${admins.length} Admin`;
+      document.getElementById('autoBalanceTotalDocs').innerText = `${allDocs.length}`;
+      document.getElementById('autoBalanceAdminCount').innerText = `${admins.length}`;
 
       const cardCont = document.getElementById('autoBalanceAnalysisCard');
       const planCont = document.getElementById('autoBalancePlanContainer');
@@ -677,7 +677,7 @@
 
       if (admins.length <= 1 || allDocs.length === 0) {
         // Not enough data to balance
-        cardCont.className = 'glass-kpi-emerald p-3.5 rounded-2xl text-xs';
+        cardCont.className = 'p-3.5 rounded-2xl text-xs bg-emerald-50/70 border-l-4 border-emerald-500';
         cardCont.innerHTML = `
           <div class="flex items-start gap-2.5">
             <span class="material-symbols-outlined text-lg text-[#0f766e] shrink-0 mt-0.5">check_circle</span>
@@ -723,7 +723,7 @@
           }
 
           const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-          cardCont.className = 'glass-kpi-amber p-3.5 rounded-2xl text-xs';
+          cardCont.className = 'p-3.5 rounded-2xl text-xs bg-amber-50/80 border-l-4 border-amber-500';
           cardCont.innerHTML = `
             <div class="flex items-start gap-2.5">
               <span class="material-symbols-outlined text-lg text-amber-700 shrink-0 mt-0.5">warning</span>
@@ -736,40 +736,47 @@
             </div>
           `;
 
-          planCountEl.innerText = `${autoBalanceRecommendedPlans.length} Rekomendasi Alokasi`;
-          planCont.innerHTML = autoBalanceRecommendedPlans.map(plan => `
-            <div class="neu-surface p-3.5 rounded-2xl space-y-2.5 text-xs">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="material-symbols-outlined text-base text-[#0f766e] shrink-0">alt_route</span>
-                  <div class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5 flex-wrap">
-                    <span class="text-slate-700">${esc(plan.fromAdmin.name)}</span>
-                    <span class="material-symbols-outlined text-xs text-slate-400">arrow_forward</span>
-                    <span class="text-[#0f766e]">${esc(plan.toAdmin.name)}</span>
-                  </div>
+          planCountEl.innerText = `${autoBalanceRecommendedPlans.length} Rekomendasi`;
+          const initials = (n) => esc(String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase());
+          planCont.innerHTML = autoBalanceRecommendedPlans.map(plan => {
+            const qty = plan.doctors.length;
+            const fromBefore = plan.fromAdmin.doctorCount || 0;
+            const toBefore = plan.toAdmin.doctorCount || 0;
+            return `
+            <div class="neu-surface rounded-2xl overflow-hidden text-xs">
+              <div class="p-3.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <div class="flex flex-col items-center text-center min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-700 font-black text-xs flex items-center justify-center">${initials(plan.fromAdmin.name)}</div>
+                  <div class="font-bold text-slate-800 text-[11.5px] mt-1.5 leading-tight break-words">${esc(plan.fromAdmin.name)}</div>
+                  <div class="text-[10.5px] font-mono text-slate-500 mt-0.5">${fromBefore} → <strong class="text-slate-800">${fromBefore - qty}</strong></div>
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50/90 text-[#0f766e] border border-emerald-200/80 shrink-0">
-                  Saran Optimal
-                </span>
+                <div class="flex flex-col items-center gap-0.5 px-1">
+                  <span class="text-[10px] font-black text-[#0f766e] font-mono">${qty} dr</span>
+                  <span class="material-symbols-outlined text-xl text-[#16b3ac]">arrow_forward</span>
+                </div>
+                <div class="flex flex-col items-center text-center min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-teal-50 text-[#0f766e] font-black text-xs flex items-center justify-center">${initials(plan.toAdmin.name)}</div>
+                  <div class="font-bold text-slate-800 text-[11.5px] mt-1.5 leading-tight break-words">${esc(plan.toAdmin.name)}</div>
+                  <div class="text-[10.5px] font-mono text-slate-500 mt-0.5">${toBefore} → <strong class="text-[#0f766e]">${toBefore + qty}</strong></div>
+                </div>
               </div>
-              <div class="text-[11px] font-bold text-slate-600">
-                Pindahkan ${plan.doctors.length} Dokter:
-              </div>
-              <div class="neu-inset p-2.5 rounded-xl flex flex-wrap gap-1.5 max-h-44 overflow-y-auto">
+              <div class="border-t border-slate-200/60 px-3.5 pt-2.5 pb-1 text-[10.5px] font-bold text-slate-500">Dokter yang dipindahkan</div>
+              <ol class="px-3.5 pb-3 max-h-60 overflow-y-auto divide-y divide-slate-200/50">
                 ${plan.doctors.map((d, idx) => `
-                  <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/70 border border-white/85 text-[11px] font-semibold text-slate-700">
-                    <span class="text-[10px] font-black text-[#0f766e]">${idx + 1}.</span>
-                    <span>${esc(d.name)}</span>
-                  </span>
+                  <li class="flex items-start gap-2.5 py-2">
+                    <span class="w-5 h-5 rounded-full bg-teal-50 text-[#0f766e] text-[10px] font-black flex items-center justify-center shrink-0 mt-px">${idx + 1}</span>
+                    <span class="text-[11.5px] font-semibold text-slate-700 leading-snug">${esc(d.name)}</span>
+                  </li>
                 `).join('')}
-              </div>
+              </ol>
             </div>
-          `).join('');
+          `;
+          }).join('');
 
           execBtn.disabled = false;
         } else {
           // Everything is well balanced
-          cardCont.className = 'glass-kpi-emerald p-3.5 rounded-2xl text-xs';
+          cardCont.className = 'p-3.5 rounded-2xl text-xs bg-emerald-50/70 border-l-4 border-emerald-500';
           cardCont.innerHTML = `
             <div class="flex items-start gap-2.5">
               <span class="material-symbols-outlined text-lg text-[#0f766e] shrink-0 mt-0.5">verified</span>
