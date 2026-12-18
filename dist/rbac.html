@@ -521,15 +521,15 @@
       box-shadow: var(--neu-input-shadow-focus) !important;
       outline: none !important;
     }
-    /* Glassmorphism untuk seluruh tombol Filter, Aksi, Pagination & CTA (kecuali underline tabs .border-b-2) */
-    main button.bg-white:not(.border-b-2),
-    main a.bg-white:not(.border-b-2),
-    main button.bg-slate-50:not(.border-b-2),
-    main a.bg-slate-50:not(.border-b-2),
-    main button.bg-slate-100:not(.border-b-2),
-    main a.bg-slate-100:not(.border-b-2),
-    main button[class*="bg-white/"]:not(.border-b-2),
-    main a[class*="bg-white/"]:not(.border-b-2),
+    /* Glassmorphism untuk seluruh tombol Filter, Aksi, Pagination & CTA (kecuali underline tabs .border-b-2 & dark hero) */
+    main button.bg-white:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab),
+    main a.bg-white:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab),
+    main button.bg-slate-50:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab),
+    main a.bg-slate-50:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab),
+    main button.bg-slate-100:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab),
+    main a.bg-slate-100:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab),
+    main button[class*="bg-white/"]:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab),
+    main a[class*="bg-white/"]:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab),
     .pogi-modal-card button.bg-white:not(.border-b-2),
     .pogi-modal-card button.bg-slate-100:not(.border-b-2) {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(241, 248, 252, 0.28) 100%) !important;
@@ -538,14 +538,14 @@
       border: 1px solid rgba(148, 163, 184, 0.26) !important;
       box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
     }
-    main button.bg-white:not(.border-b-2):hover,
-    main a.bg-white:not(.border-b-2):hover,
-    main button.bg-slate-50:not(.border-b-2):hover,
-    main a.bg-slate-50:not(.border-b-2):hover,
-    main button.bg-slate-100:not(.border-b-2):hover,
-    main a.bg-slate-100:not(.border-b-2):hover,
-    main button[class*="bg-white/"]:not(.border-b-2):hover,
-    main a[class*="bg-white/"]:not(.border-b-2):hover,
+    main button.bg-white:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab):hover,
+    main a.bg-white:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab):hover,
+    main button.bg-slate-50:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab):hover,
+    main a.bg-slate-50:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab):hover,
+    main button.bg-slate-100:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab):hover,
+    main a.bg-slate-100:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab):hover,
+    main button[class*="bg-white/"]:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab):hover,
+    main a[class*="bg-white/"]:not(.border-b-2):not(.pogi-hero-btn):not(.pogi-hero-tab):hover,
     .pogi-modal-card button.bg-white:not(.border-b-2):hover,
     .pogi-modal-card button.bg-slate-100:not(.border-b-2):hover {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(240, 253, 250, 0.58) 100%) !important;

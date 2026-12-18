@@ -53,18 +53,18 @@
               </div>
 
               <!-- Dark Segmented Pill Tray -->
-              <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/30 border border-white/10 text-xs">
+              <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-xl bg-black/25 border border-white/15 text-xs">
                 <a href="{{ url('/dashboard') }}"
-                  class="py-2 px-2 rounded-lg text-center font-extrabold text-slate-950 shadow-sm transition truncate"
-                  style="background: linear-gradient(180deg, #e2af47 0%, #c18b22 100%);">
+                  class="pogi-hero-tab py-2 px-2 rounded-lg text-center font-extrabold text-slate-950 transition truncate shadow-[0_6px_16px_-4px_rgba(245,158,11,0.5),inset_0_1px_0_rgba(255,255,255,0.65)]"
+                  style="background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);">
                   Ringkasan
                 </a>
                 <a href="{{ url('/doctors') }}"
-                  class="py-2 px-2 rounded-lg text-center font-bold text-emerald-100/85 hover:text-white hover:bg-white/10 transition truncate">
+                  class="pogi-hero-tab py-2 px-2 rounded-lg text-center font-bold text-white bg-white/15 hover:bg-white/25 border border-white/20 transition truncate">
                   Dokter
                 </a>
                 <a href="{{ url('/sip') }}"
-                  class="py-2 px-2 rounded-lg text-center font-bold text-emerald-100/85 hover:text-white hover:bg-white/10 transition truncate">
+                  class="pogi-hero-tab py-2 px-2 rounded-lg text-center font-bold text-white bg-white/15 hover:bg-white/25 border border-white/20 transition truncate">
                   SIP
                 </a>
               </div>
@@ -79,15 +79,16 @@
               </div>
 
               @rbac('header.portal_kemenkes')
-              <div class="pt-1 border-t border-white/10" data-rbac="header.portal_kemenkes">
+              <div class="pt-1 border-t border-white/15" data-rbac="header.portal_kemenkes">
                 <button type="button" onclick="launchKemenkesPortal()"
-                  class="w-full py-2 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-emerald-50 font-bold text-[11px] transition flex items-center justify-between gap-2 cursor-pointer"
+                  class="pogi-hero-btn w-full py-2.5 px-3.5 rounded-xl text-white font-extrabold text-[11.5px] transition flex items-center justify-between gap-2 cursor-pointer border border-teal-300/45 shadow-[0_8px_20px_-6px_rgba(20,184,166,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-110"
+                  style="background: linear-gradient(135deg, rgba(20, 184, 166, 0.45) 0%, rgba(13, 148, 136, 0.65) 100%);"
                   title="Otomatis catat jam kerja/sesi Kemenkes ke log kinerja admin">
-                  <span class="inline-flex items-center gap-1.5 truncate">
-                    <span class="material-symbols-outlined text-sm text-[#ecc674]" aria-hidden="true">verified_user</span>
+                  <span class="inline-flex items-center gap-2 truncate">
+                    <span class="material-symbols-outlined text-base text-[#fde047]" aria-hidden="true">verified_user</span>
                     <span class="truncate">Akses Portal Kemenkes</span>
                   </span>
-                  <span class="material-symbols-outlined text-sm text-emerald-200 shrink-0" aria-hidden="true">open_in_new</span>
+                  <span class="material-symbols-outlined text-base text-teal-100 shrink-0" aria-hidden="true">open_in_new</span>
                 </button>
               </div>
               @endrbac
