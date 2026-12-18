@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POGI FAB Morph Animation Demo</title>
+  <link rel="stylesheet" href="/css/fab-morph.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ebf1f6;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      gap: 1.5rem;
+    }
+    .demo-panel {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08);
+      text-align: center;
+      max-width: 440px;
+      width: 100%;
+    }
+    .demo-panel h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+    .demo-panel p {
+      margin: 0 0 1.25rem;
+      font-size: 0.82rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+    .theme-pills {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .theme-pill {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 9999px;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease, border-color 150ms ease;
+    }
+    .theme-pill:active { transform: scale(0.95); }
+    .theme-pill.is-active {
+      border-color: #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .demo-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+    }
+    .demo-status {
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      color: #475569;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-panel">
+    <h1>Animasi FAB &rarr; Modal Morph</h1>
+    <p>Klik tombol <strong>+</strong> di bawah untuk melihat transisi <code>+ &rarr; &times; &rarr; &mdash;</code> yang melebar menjadi modal menu, lalu klik <strong>&times;</strong> untuk kembali.</p>
+
+    <div class="theme-pills" role="group" aria-label="Pilih warna tema">
+      <button type="button" class="theme-pill is-active" data-accent="#16b3ac" data-hover="#129b95" data-tint="rgba(22, 179, 172, 0.28)">POGI Teal</button>
+      <button type="button" class="theme-pill" data-accent="#0f172a" data-hover="#1e293b" data-tint="rgba(15, 23, 42, 0.25)">Slate Dark</button>
+      <button type="button" class="theme-pill" data-accent="#ff4081" data-hover="#e91e63" data-tint="rgba(255, 64, 129, 0.28)">Referensi Pink</button>
+    </div>
+
+    <div class="demo-stage">
+      <div id="demoFabMorph" data-fab-morph data-phase="idle" class="pogi-fab-morph-root">
+        <button type="button" data-fab-trigger class="pogi-fab-trigger" aria-label="Buka menu aksi cepat" aria-expanded="false" aria-controls="demoFabMorph-dialog">
+          <span class="pogi-fab-ripple" aria-hidden="true"></span>
+          <span class="pogi-fab-icon" aria-hidden="true">
+            <span class="pogi-fab-bar pogi-fab-bar--h"></span>
+            <span class="pogi-fab-bar pogi-fab-bar--v"></span>
+          </span>
+        </button>
+
+        <div data-fab-overlay class="pogi-fab-overlay" aria-hidden="true">
+          <div data-fab-backdrop class="pogi-fab-backdrop" aria-hidden="true"></div>
+
+          <div id="demoFabMorph-dialog" data-fab-card role="dialog" aria-modal="true" aria-label="Menu Aksi Cepat" class="pogi-fab-card">
+            <button type="button" data-fab-close class="pogi-fab-close" aria-label="Tutup menu">
+              <span class="pogi-fab-close-ripple" aria-hidden="true"></span>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </button>
+
+            <ul class="pogi-fab-menu">
+              <li class="pogi-fab-menu-item"><button type="button" class="pogi-fab-menu-btn" data-action="Tambah Dokter">Tambah Dokter</button></li>
+              <li class="pogi-fab-menu-item"><button type="button" class="pogi-fab-menu-btn" data-action="Catat Kegiatan">Catat Kegiatan</button></li>
+              <li class="pogi-fab-menu-item"><button type="button" class="pogi-fab-menu-btn" data-action="Pengurusan SIP">Pengurusan SIP</button></li>
+              <li class="pogi-fab-menu-item"><button type="button" class="pogi-fab-menu-btn" data-action="Export Laporan">Export Laporan</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="demoStatus" class="demo-status"></div>
+  </div>
+
+  <script src="/js/fab-morph.js"></script>
+  <script>
+    (function () {
+      const root = document.getElementById('demoFabMorph');
+      const status = document.getElementById('demoStatus');
+
+      document.querySelectorAll('.theme-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.theme-pill').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          root.style.setProperty('--fab-accent', btn.dataset.accent);
+          root.style.setProperty('--fab-accent-hover', btn.dataset.hover);
+          root.style.setProperty('--fab-accent-tint', btn.dataset.tint);
+        });
+      });
+
+      root.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          status.textContent = 'Aksi dipilih: ' + btn.dataset.action;
+          if (typeof root._pogiFabClose === 'function') root._pogiFabClose();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

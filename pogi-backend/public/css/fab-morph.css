@@ -1,0 +1,375 @@
+/* ==========================================================================
+   POGI FAB-to-Modal Morph Microinteraction
+   Inspired by Oleg Frolov "Microinteractions I" (Behance Module 311870641)
+   Uses GPU-composited transform & opacity only; honors prefers-reduced-motion.
+   ========================================================================== */
+
+.pogi-fab-morph-root {
+  --fab-accent: #16b3ac;
+  --fab-accent-hover: #129b95;
+  --fab-accent-tint: rgba(22, 179, 172, 0.28);
+  --fab-card-bg: #ffffff;
+  --fab-icon-color: #ffffff;
+  --fab-ease-enter: cubic-bezier(0.19, 1, 0.22, 1);
+  --fab-ease-move: cubic-bezier(0.25, 1, 0.5, 1);
+  --fab-ease-press: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Trigger Button */
+.pogi-fab-trigger {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 9999px;
+  border: none;
+  background-color: var(--fab-accent);
+  color: var(--fab-icon-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    0 12px 28px -6px rgba(15, 23, 42, 0.22),
+    0 4px 12px -2px var(--fab-accent-tint);
+  transition:
+    transform 140ms var(--fab-ease-enter),
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+  z-index: 40;
+  outline: none;
+}
+
+.pogi-fab-trigger:hover {
+  background-color: var(--fab-accent-hover);
+  transform: translateY(-1px) scale(1.03);
+}
+
+.pogi-fab-trigger:active {
+  transform: scale(0.94);
+  transition-duration: 0ms;
+}
+
+.pogi-fab-trigger:focus-visible {
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 6px var(--fab-accent),
+    0 12px 28px -6px rgba(15, 23, 42, 0.22);
+}
+
+/* Click Ripple Ring on FAB */
+.pogi-fab-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--fab-accent);
+  opacity: 0;
+  transform: scale(0.85);
+  pointer-events: none;
+}
+
+.pogi-fab-trigger.is-rippling .pogi-fab-ripple {
+  animation: pogiFabRipple 420ms var(--fab-ease-enter) forwards;
+}
+
+@keyframes pogiFabRipple {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+/* Two-bar "+" -> "×" -> "—" Morphing Icon */
+.pogi-fab-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: block;
+  pointer-events: none;
+}
+
+.pogi-fab-bar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 2.75px;
+  border-radius: 9999px;
+  background-color: var(--fab-icon-color);
+  transform-origin: center center;
+  transition: transform 240ms var(--fab-ease-move), opacity 180ms ease;
+}
+
+/* Idle: "+" */
+.pogi-fab-bar--h {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+.pogi-fab-bar--v {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* Phase 1: "+" rotates 45deg -> "×" */
+.pogi-fab-morph-root[data-phase="cross"] .pogi-fab-bar--h {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.pogi-fab-morph-root[data-phase="cross"] .pogi-fab-bar--v {
+  transform: translate(-50%, -50%) rotate(135deg);
+}
+
+/* Phase 2: "×" scissors into single horizontal bar "—" */
+.pogi-fab-morph-root[data-phase="line"] .pogi-fab-bar--h,
+.pogi-fab-morph-root[data-phase="open"] .pogi-fab-bar--h,
+.pogi-fab-morph-root[data-phase="closing"] .pogi-fab-bar--h {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+.pogi-fab-morph-root[data-phase="line"] .pogi-fab-bar--v,
+.pogi-fab-morph-root[data-phase="open"] .pogi-fab-bar--v,
+.pogi-fab-morph-root[data-phase="closing"] .pogi-fab-bar--v {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+/* Full-Viewport Overlay Container */
+.pogi-fab-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.pogi-fab-overlay.is-active {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+/* Expanding Circular Backdrop originating from trigger coordinates */
+.pogi-fab-backdrop {
+  position: fixed;
+  width: 60px;
+  height: 60px;
+  border-radius: 9999px;
+  background-color: var(--fab-accent);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    transform 380ms var(--fab-ease-enter),
+    opacity 180ms ease;
+}
+
+.pogi-fab-morph-root[data-phase="open"] .pogi-fab-backdrop {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(var(--fab-backdrop-scale, 36));
+}
+
+.pogi-fab-morph-root[data-phase="closing"] .pogi-fab-backdrop {
+  opacity: 0.96;
+  transform: translate(-50%, -50%) scale(0);
+  transition:
+    transform 320ms var(--fab-ease-move),
+    opacity 220ms ease 100ms;
+}
+
+/* Modal Card morphing from horizontal bar -> white card */
+.pogi-fab-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 340px;
+  min-height: 360px;
+  background-color: var(--fab-card-bg);
+  border-radius: 16px;
+  padding: 2.75rem 1.75rem 2rem;
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scaleX(0.16) scaleY(0.03);
+  will-change: transform, opacity;
+  transition:
+    transform 340ms var(--fab-ease-enter),
+    opacity 180ms ease;
+}
+
+.pogi-fab-morph-root[data-phase="open"] .pogi-fab-card {
+  opacity: 1;
+  transform: scaleX(1) scaleY(1);
+  transition-delay: 90ms, 60ms;
+}
+
+.pogi-fab-morph-root[data-phase="closing"] .pogi-fab-card {
+  opacity: 0;
+  transform: scaleX(0.16) scaleY(0.03);
+  transition:
+    transform 240ms var(--fab-ease-move),
+    opacity 160ms ease 60ms;
+}
+
+/* Close "×" Button inside Modal Card */
+.pogi-fab-close {
+  position: absolute;
+  top: 0.875rem;
+  right: 0.875rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--fab-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  opacity: 0;
+  transform: scale(0.65);
+  transition:
+    opacity 200ms ease,
+    transform 240ms var(--fab-ease-enter),
+    background-color 150ms ease;
+}
+
+.pogi-fab-close:hover {
+  background-color: rgba(15, 23, 42, 0.05);
+}
+
+.pogi-fab-close:active {
+  transform: scale(0.9);
+  transition-duration: 0ms;
+}
+
+.pogi-fab-morph-root[data-phase="open"] .pogi-fab-close {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: 250ms, 250ms, 0ms;
+}
+
+.pogi-fab-morph-root[data-phase="closing"] .pogi-fab-close {
+  opacity: 0;
+  transform: scale(0.65);
+  transition-delay: 0ms;
+  transition-duration: 120ms;
+}
+
+.pogi-fab-close-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--fab-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pogi-fab-close.is-rippling .pogi-fab-close-ripple {
+  animation: pogiFabCloseRipple 340ms var(--fab-ease-enter) forwards;
+}
+
+@keyframes pogiFabCloseRipple {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+/* Staggered Menu Items inside Card */
+.pogi-fab-menu {
+  width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pogi-fab-menu-item {
+  width: 100%;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 220ms ease,
+    transform 260ms var(--fab-ease-enter);
+}
+
+.pogi-fab-morph-root[data-phase="open"] .pogi-fab-menu-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.pogi-fab-morph-root[data-phase="open"] .pogi-fab-menu-item:nth-child(1) { transition-delay: 210ms; }
+.pogi-fab-morph-root[data-phase="open"] .pogi-fab-menu-item:nth-child(2) { transition-delay: 255ms; }
+.pogi-fab-morph-root[data-phase="open"] .pogi-fab-menu-item:nth-child(3) { transition-delay: 300ms; }
+.pogi-fab-morph-root[data-phase="open"] .pogi-fab-menu-item:nth-child(4) { transition-delay: 345ms; }
+.pogi-fab-morph-root[data-phase="open"] .pogi-fab-menu-item:nth-child(5) { transition-delay: 390ms; }
+
+.pogi-fab-morph-root[data-phase="closing"] .pogi-fab-menu-item {
+  opacity: 0;
+  transform: translateY(6px);
+  transition-delay: 0ms !important;
+  transition-duration: 110ms;
+}
+
+.pogi-fab-menu-btn {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--fab-accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background-color 150ms ease, transform 120ms var(--fab-ease-press);
+}
+
+.pogi-fab-menu-btn:hover {
+  background-color: rgba(15, 23, 42, 0.045);
+}
+
+.pogi-fab-menu-btn:active {
+  transform: scale(0.97);
+  transition-duration: 0ms;
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .pogi-fab-trigger,
+  .pogi-fab-bar,
+  .pogi-fab-backdrop,
+  .pogi-fab-card,
+  .pogi-fab-close,
+  .pogi-fab-menu-item,
+  .pogi-fab-menu-btn {
+    transition-duration: 120ms !important;
+    transition-delay: 0ms !important;
+    animation: none !important;
+  }
+
+  .pogi-fab-card {
+    transform: none !important;
+  }
+}
