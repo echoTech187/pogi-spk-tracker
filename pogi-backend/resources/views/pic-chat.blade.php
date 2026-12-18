@@ -44,8 +44,20 @@
         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[15px] pointer-events-none" aria-hidden="true">search</span>
         <input id="picChatSearchInput" type="text" oninput="filterPicChatThreads()" placeholder="Cari dokter, tiket, atau topik..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
       </div>
-      <div id="picChatThreadList" class="space-y-2 lg:overflow-y-auto flex-1 pr-1">
-        <div class="p-6 text-center text-xs text-slate-400">Memuat daftar konsultasi...</div>
+      <div id="picChatThreadList" class="space-y-2 lg:overflow-y-auto flex-1 pr-1" aria-busy="true">
+        @for($i = 0; $i < 3; $i++)
+          <div class="p-3 rounded-2xl bg-white/80 border border-slate-200/80 flex items-start gap-3" aria-hidden="true">
+            <div class="pogi-skeleton w-10 h-10 rounded-full shrink-0"></div>
+            <div class="flex-1 space-y-2 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="pogi-skeleton h-3.5 w-3/5 rounded-md"></div>
+                <div class="pogi-skeleton h-4 w-12 rounded-full"></div>
+              </div>
+              <div class="pogi-skeleton h-3 w-4/5 rounded-md"></div>
+              <div class="pogi-skeleton h-2.5 w-2/3 rounded-md"></div>
+            </div>
+          </div>
+        @endfor
       </div>
     </div>
 
