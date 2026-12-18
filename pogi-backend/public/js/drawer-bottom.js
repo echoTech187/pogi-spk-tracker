@@ -194,7 +194,7 @@
 
     if (backdropEl) {
       portalToBody(backdropEl);
-      backdropEl.classList.remove('hidden');
+      backdropEl.classList.remove('hidden', 'pogi-closing');
       backdropEl.classList.add('pogi-drawer-backdrop');
       backdropEl.style.display = 'block';
       backdropEl.style.position = 'fixed';
@@ -202,10 +202,11 @@
       backdropEl.style.width = '100vw';
       backdropEl.style.height = '100dvh';
       backdropEl.style.zIndex = zBackdrop;
+      applyRadialOrigin(backdropEl, true);
     }
 
     portalToBody(panelEl);
-    panelEl.classList.remove('hidden', 'pogi-drawer-expanded', 'pogi-drawer-dragging');
+    panelEl.classList.remove('hidden', 'pogi-closing', 'pogi-drawer-expanded', 'pogi-drawer-dragging');
     panelEl.classList.add('pogi-drawer-sheet', 'pogi-drawer-active');
     panelEl.style.zIndex = zDrawer;
     panelEl.style.transform = '';
@@ -277,13 +278,39 @@
   }
   window.addEventListener('load', scanDrawers);
 
+  function prefersReducedMotion() {
+    return typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function spawnMorphBurst(cx, cy) {
+    if (prefersReducedMotion() || !document.body) return;
+    const burst = document.createElement('span');
+    burst.className = 'pogi-morph-burst';
+    burst.setAttribute('aria-hidden', 'true');
+    burst.style.left = Math.round(cx) + 'px';
+    burst.style.top = Math.round(cy) + 'px';
+    document.body.appendChild(burst);
+    setTimeout(() => burst.remove(), 480);
+  }
+
+  function applyRadialOrigin(el, withBurst) {
+    if (!el) return { cx: window.innerWidth / 2, cy: window.innerHeight / 2 };
+    const last = window.__pogiLastTriggerRect;
+    const hasRecent = Boolean(last && (Date.now() - last.ts) < 1500);
+    const cx = hasRecent ? last.cx : window.innerWidth / 2;
+    const cy = hasRecent ? last.cy : window.innerHeight / 2;
+    el.style.setProperty('--pogi-cx', Math.round(cx) + 'px');
+    el.style.setProperty('--pogi-cy', Math.round(cy) + 'px');
+    if (withBurst && hasRecent) {
+      spawnMorphBurst(cx, cy);
+    }
+    return { cx, cy, hasRecent };
+  }
+
   function trackTriggerOrigins() {
     if (window.__pogiOriginTracked) return;
     window.__pogiOriginTracked = true;
-
-    const reducedMotion = () =>
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const isTriggerEl = (el) => {
       if (!el) return null;
@@ -300,11 +327,11 @@
         ts: Date.now()
       };
 
-      if (reducedMotion()) return;
+      if (prefersReducedMotion()) return;
       const onclickAttr = btn.getAttribute('onclick') || '';
       const isModalOrDrawerTrigger =
         btn.hasAttribute('data-fab-trigger') ||
-        /modal|drawer|open|filter|detail|edit|add|tambah|balance|reassign|confirm/i.test(onclickAttr);
+        /modal|drawer|open|filter|detail|edit|add|tambah|balance|reassign|confirm|proses|alihkan|pindah/i.test(onclickAttr);
       if (!isModalOrDrawerTrigger) return;
 
       const computedPos = window.getComputedStyle(btn).position;
@@ -315,29 +342,59 @@
       ripple.style.left = (e.clientX - rect.left) + 'px';
       ripple.style.top = (e.clientY - rect.top) + 'px';
       btn.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 400);
+      setTimeout(() => ripple.remove(), 420);
     }, { passive: true, capture: true });
   }
 
   function applyOriginToModalCard(overlay) {
     if (!overlay || overlay.classList.contains('hidden')) return;
+    if (overlay._pogiCloseTimer) {
+      clearTimeout(overlay._pogiCloseTimer);
+      overlay._pogiCloseTimer = null;
+    }
+    overlay.classList.remove('pogi-closing');
+    overlay.dataset.pogiWasOpen = '1';
+
+    const { cx, cy, hasRecent } = applyRadialOrigin(overlay, true);
     const card = overlay.querySelector('.pogi-modal-card');
     if (!card) return;
 
-    const last = window.__pogiLastTriggerRect;
-    if (!last || Date.now() - last.ts > 1200) {
+    if (!hasRecent) {
       card.style.setProperty('--pogi-origin-x', '0px');
-      card.style.setProperty('--pogi-origin-y', '14px');
+      card.style.setProperty('--pogi-origin-y', '20px');
       return;
     }
 
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
     const vcx = window.innerWidth / 2;
     const vcy = window.innerHeight / 2;
-    const dx = clamp(Math.round((last.cx - vcx) * 0.28), -160, 160);
-    const dy = clamp(Math.round((last.cy - vcy) * 0.28), -120, 120);
+    const dx = clamp(Math.round((cx - vcx) * 0.65), -360, 360);
+    const dy = clamp(Math.round((cy - vcy) * 0.65), -260, 260);
     card.style.setProperty('--pogi-origin-x', dx + 'px');
     card.style.setProperty('--pogi-origin-y', dy + 'px');
+  }
+
+  function playModalCloseAnimation(overlay) {
+    if (!overlay || overlay.dataset.pogiWasOpen !== '1') return;
+    overlay.dataset.pogiWasOpen = '0';
+
+    const card = overlay.querySelector('.pogi-modal-card');
+    if (card) {
+      card.classList.remove('pogi-drawer-expanded', 'pogi-drawer-dragging');
+      card.style.transform = '';
+    }
+
+    if (prefersReducedMotion()) {
+      overlay.classList.remove('pogi-closing');
+      return;
+    }
+
+    if (overlay._pogiCloseTimer) clearTimeout(overlay._pogiCloseTimer);
+    overlay.classList.add('pogi-closing');
+    overlay._pogiCloseTimer = setTimeout(() => {
+      overlay.classList.remove('pogi-closing');
+      overlay._pogiCloseTimer = null;
+    }, 290);
   }
 
   function startObserver() {
@@ -348,17 +405,16 @@
         if (m.type === 'childList') {
           m.addedNodes.forEach((node) => {
             if (!node || node.nodeType !== 1) return;
+            if (node.matches && node.matches('.pogi-modal-overlay:not(.hidden)')) {
+              applyOriginToModalCard(node);
+            }
             if (node.matches && node.matches('.pogi-modal-card')) attachSwipe(node, { breakpoint: 640 });
             node.querySelectorAll?.('.pogi-modal-card').forEach((card) => attachSwipe(card, { breakpoint: 640 }));
           });
         } else if (m.type === 'attributes' && m.attributeName === 'class' && m.target?.classList?.contains('pogi-modal-overlay')) {
           if (m.target.classList.contains('hidden')) {
-            const card = m.target.querySelector('.pogi-modal-card');
-            if (card) {
-              card.classList.remove('pogi-drawer-expanded', 'pogi-drawer-dragging');
-              card.style.transform = '';
-            }
-          } else {
+            playModalCloseAnimation(m.target);
+          } else if (m.target.dataset.pogiWasOpen !== '1') {
             applyOriginToModalCard(m.target);
           }
         }
