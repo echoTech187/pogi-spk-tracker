@@ -8,6 +8,21 @@
       el.className = 'p-3.5 rounded-2xl text-xs font-bold ' + (type === 'success' ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-rose-50 border border-rose-200 text-rose-700');
       el.innerText = msg;
       el.classList.remove('hidden');
+      if (type === 'error' && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function extractInvErrorMessage(data, fallback) {
+      if (data && typeof data.message === 'string' && data.message.trim() !== '') {
+        if (data.errors && typeof data.errors === 'object') {
+          const firstKey = Object.keys(data.errors)[0];
+          const firstErr = firstKey && Array.isArray(data.errors[firstKey]) ? data.errors[firstKey][0] : null;
+          if (firstErr) return firstErr;
+        }
+        return data.message;
+      }
+      return fallback;
     }
 
     async function submitInviteVerification(e) {
@@ -51,7 +66,6 @@
       }
     }
 
-    if (window.__POGI_CONSENT_INVITE_CONFIG__?.showSignPad) {
     function initInvSigPad() {
       invCanvas = document.getElementById('invSignatureCanvas');
       if (!invCanvas) return;
@@ -59,14 +73,20 @@
         const ratio = Math.max(window.devicePixelRatio || 1, 1);
         const r = invCanvas.getBoundingClientRect();
         if (!r.width) return;
+        const existingData = invHasInk ? invCanvas.toDataURL('image/png') : null;
         invCanvas.width = Math.floor(r.width * ratio);
         invCanvas.height = Math.floor(r.height * ratio);
         invCtx = invCanvas.getContext('2d');
-        invCtx.scale(ratio, ratio);
+        invCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
         invCtx.lineWidth = 2.2;
         invCtx.lineCap = 'round';
         invCtx.lineJoin = 'round';
         invCtx.strokeStyle = '#0f172a';
+        if (existingData) {
+          const img = new Image();
+          img.onload = () => invCtx.drawImage(img, 0, 0, r.width, r.height);
+          img.src = existingData;
+        }
       };
       resize();
       window.addEventListener('resize', resize);
@@ -92,8 +112,15 @@
     }
 
     function clearInvSignaturePad() {
-      if (!invCanvas || !invCtx) return;
-      invCtx.clearRect(0, 0, invCanvas.width, invCanvas.height);
+      if (!invCanvas) invCanvas = document.getElementById('invSignatureCanvas');
+      if (!invCanvas) return;
+      if (!invCtx) invCtx = invCanvas.getContext('2d');
+      if (invCtx) {
+        invCtx.save();
+        invCtx.setTransform(1, 0, 0, 1, 0, 0);
+        invCtx.clearRect(0, 0, invCanvas.width, invCanvas.height);
+        invCtx.restore();
+      }
       invHasInk = false;
       document.getElementById('invSigHint')?.classList.remove('hidden');
     }
@@ -121,26 +148,33 @@
             signature_data_url: invCanvas.toDataURL('image/png'),
           })
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success) {
-          showInvBanner(data.message || 'Gagal menyimpan surat pernyataan.', 'error');
+          showInvBanner(extractInvErrorMessage(data, `Gagal menyimpan surat pernyataan (HTTP ${res.status}).`), 'error');
           return;
         }
         INV_CONSENT_OBJ = data.consent;
-        document.getElementById('invLetterNo').innerText = data.consent?.letter_number || '-';
-        document.getElementById('invStep2Username').value = data.consent?.kemenkes_membership_id || '';
+        const letterEl = document.getElementById('invLetterNo');
+        if (letterEl) letterEl.innerText = data.consent?.letter_number || '-';
+        const userEl = document.getElementById('invStep2Username');
+        if (userEl) userEl.value = data.consent?.kemenkes_membership_id || '';
         document.getElementById('invStep1Panel')?.classList.add('hidden');
         document.getElementById('invStep2Panel')?.classList.remove('hidden');
         if (window.PogiLottie) {
           window.PogiLottie.replay('invStep2VerifiedLottie');
         }
-        document.getElementById('invStepBadge1').className = 'w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-black flex items-center justify-center shrink-0';
-        document.getElementById('invStepBadge1').innerText = '✓';
-        document.getElementById('invStepTab2').className = 'p-3 rounded-xl border bg-teal-50/70 border-[#16b3ac] flex items-center gap-3';
-        document.getElementById('invStepBadge2').className = 'w-7 h-7 rounded-full bg-[#16b3ac] text-white text-xs font-black flex items-center justify-center shrink-0';
+        const badge1 = document.getElementById('invStepBadge1');
+        if (badge1) {
+          badge1.className = 'w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-black flex items-center justify-center shrink-0';
+          badge1.innerText = '✓';
+        }
+        const tab2 = document.getElementById('invStepTab2');
+        if (tab2) tab2.className = 'p-3 rounded-xl border bg-teal-50/70 border-[#16b3ac] flex items-center gap-3';
+        const badge2 = document.getElementById('invStepBadge2');
+        if (badge2) badge2.className = 'w-7 h-7 rounded-full bg-[#16b3ac] text-white text-xs font-black flex items-center justify-center shrink-0';
         showInvBanner('Surat Pernyataan tersimpan! Silakan lanjutkan mengisi kata sandi Kemenkes pada Langkah 2.', 'success');
       } catch (err) {
-        showInvBanner('Terjadi kesalahan jaringan.', 'error');
+        showInvBanner('Terjadi kesalahan jaringan saat menyimpan surat pernyataan.', 'error');
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -159,9 +193,9 @@
             plataran_sehat_password: document.getElementById('invStep2Password')?.value || '',
           })
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success) {
-          showInvBanner(data.message || 'Gagal menyimpan kata sandi.', 'error');
+          showInvBanner(extractInvErrorMessage(data, `Gagal menyimpan kata sandi (HTTP ${res.status}).`), 'error');
           return;
         }
         showInvBanner(data.message || 'Akun aktif! Mengalihkan ke Portal Mandiri Dokter...', 'success');
@@ -189,10 +223,6 @@
       if (modal) modal.classList.remove('hidden');
     }
 
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeInvConsentPreviewModal();
-    });
-
     function closeInvConsentPreviewModal() {
       const modal = document.getElementById('invConsentPdfPreviewModal');
       if (modal) modal.classList.add('hidden');
@@ -206,5 +236,22 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', initInvSigPad);
+    window.submitInviteVerification = submitInviteVerification;
+    window.clearInvSignaturePad = clearInvSignaturePad;
+    window.submitInviteStep1 = submitInviteStep1;
+    window.submitInviteStep2 = submitInviteStep2;
+    window.openInvConsentPreviewModal = openInvConsentPreviewModal;
+    window.closeInvConsentPreviewModal = closeInvConsentPreviewModal;
+    window.downloadInvConsentPdf = downloadInvConsentPdf;
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeInvConsentPreviewModal();
+    });
+
+    if (window.__POGI_CONSENT_INVITE_CONFIG__?.showSignPad) {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initInvSigPad);
+      } else {
+        initInvSigPad();
+      }
     }
