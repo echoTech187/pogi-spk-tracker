@@ -102,13 +102,14 @@ class PicChatTest extends TestCase
             'unread_for_doctor' => 1,
         ]);
 
-        // 6. ADMIN_PUSAT can view nationally, but is strictly view-only (cannot reply -> 403)
+        // 6. Privasi ketat: ADMIN_PUSAT dan SUPER_ADMIN (yang bukan PIC terkait) ditolak (403)
         $this->actingAs($adminPusat)->getJson("/chat/threads/{$threadId}/messages")
-            ->assertStatus(200)
-            ->assertJsonPath('thread.can_reply', false);
+            ->assertStatus(403);
         $this->actingAs($adminPusat)->postJson("/chat/threads/{$threadId}/messages", [
-            'body' => 'Coba balas dari view-only',
+            'body' => 'Coba balas dari user non-PIC',
         ])->assertStatus(403);
+        $this->actingAs($superAdmin)->getJson("/chat/threads/{$threadId}/messages")
+            ->assertStatus(403);
 
         // 7. Another ADMIN_POGI who is NOT the assigned PIC is blocked (403)
         if ($picUsers->count() >= 2) {
@@ -116,8 +117,21 @@ class PicChatTest extends TestCase
             $this->actingAs($otherPic)->getJson("/chat/threads/{$threadId}/messages")->assertStatus(403);
         }
 
-        // 8. Mark thread RESOLVED
-        $this->actingAs($superAdmin)->postJson("/chat/threads/{$threadId}/status", [
+        // 8. Upload lampiran PDF privat oleh dokter -> hanya bisa diakses dokter & PIC terkait
+        $fakePdf = \Illuminate\Http\UploadedFile::fake()->create('sertifikat-skp.pdf', 120, 'application/pdf');
+        $uploadRes = $this->actingAs($docUser)->post("/chat/threads/{$threadId}/messages", [
+            'body' => 'Berikut lampiran sertifikat saya.',
+            'attachment' => $fakePdf,
+        ], ['Accept' => 'application/json']);
+        $uploadRes->assertStatus(201)->assertJsonPath('success', true);
+        $attUrl = (string) $uploadRes->json('data.attachment.url');
+        $this->assertNotEmpty($attUrl);
+
+        $this->actingAs($assignedPic)->get($attUrl)->assertStatus(200);
+        $this->actingAs($superAdmin)->get($attUrl)->assertStatus(403);
+
+        // 9. Mark thread RESOLVED by assigned PIC
+        $this->actingAs($assignedPic)->postJson("/chat/threads/{$threadId}/status", [
             'status' => 'RESOLVED',
         ])->assertStatus(200)->assertJsonPath('status', 'RESOLVED');
     }

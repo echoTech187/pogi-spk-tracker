@@ -11,9 +11,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PicChatController extends Controller
 {
@@ -55,34 +57,24 @@ class PicChatController extends Controller
         return $doc;
     }
 
+    /**
+     * Privasi ketat 1-lawan-1: chat hanya dapat diakses oleh Dokter pemilik thread
+     * dan Admin PIC yang ditugaskan kepada dokter tersebut (tidak boleh bocor ke PIC lain / user lain).
+     */
     private function canAccessThread($user, object $thread): bool
     {
-        $role = $this->roleString($user);
-        if ($role === 'SUPER_ADMIN' || $role === 'ADMIN_PUSAT') {
-            return true;
+        if (!$user) {
+            return false;
         }
         if ($this->isDoctorRole($user)) {
             $doc = $this->resolveDoctorForUser($user);
             return $doc !== null && (string) $doc->id === (string) $thread->doctor_id;
         }
-        if ($role === 'ADMIN_POGI') {
-            if ((string) ($thread->assigned_pic_id ?? '') === (string) $user->id) {
-                return true;
-            }
-            $doc = DB::table('doctors')->where('id', $thread->doctor_id)->whereNull('deleted_at')->first();
-            return $doc !== null && (string) ($doc->assigned_pic_id ?? '') === (string) $user->id;
+        if ((string) ($thread->assigned_pic_id ?? '') === (string) $user->id) {
+            return true;
         }
-        if ($role === 'ADMIN_CABANG') {
-            if (empty($user->branch_id)) {
-                return false;
-            }
-            if ((string) ($thread->branch_id ?? '') === (string) $user->branch_id) {
-                return true;
-            }
-            $doc = DB::table('doctors')->where('id', $thread->doctor_id)->whereNull('deleted_at')->first();
-            return $doc !== null && (string) ($doc->branch_id ?? '') === (string) $user->branch_id;
-        }
-        return false;
+        $doc = DB::table('doctors')->where('id', $thread->doctor_id)->whereNull('deleted_at')->first();
+        return $doc !== null && (string) ($doc->assigned_pic_id ?? '') === (string) $user->id;
     }
 
     private function canReplyToThread($user, object $thread): bool
@@ -90,12 +82,30 @@ class PicChatController extends Controller
         if (!$this->canAccessThread($user, $thread)) {
             return false;
         }
-        $role = $this->roleString($user);
-        // ADMIN_PUSAT adalah monitoring/view-only nasional
-        if ($role === 'ADMIN_PUSAT') {
-            return false;
+        return $this->roleString($user) !== 'ADMIN_PUSAT';
+    }
+
+    private function notifyAssignedPicOnly(?string $picUserId, string $title, string $message, string $link, string $dedupKey): void
+    {
+        if (!$picUserId || !\App\Domain\Services\NotificationService::hasTable()) {
+            return;
         }
-        return true;
+        try {
+            $now = Carbon::now('Asia/Jakarta');
+            DB::table('notifications')->insertOrIgnore([
+                'user_id' => $picUserId,
+                'type' => 'CHAT',
+                'title' => mb_strimwidth($title, 0, 180, '...'),
+                'message' => mb_strimwidth($message, 0, 500, '...'),
+                'link' => $link,
+                'dedup_key' => $dedupKey . ':' . $picUserId,
+                'is_read' => false,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        } catch (\Throwable $e) {
+            // Non-blocking notification insert
+        }
     }
 
     /**
@@ -173,7 +183,18 @@ class PicChatController extends Controller
                 $table->string('sender_role', 20);
                 $table->string('sender_name', 120);
                 $table->text('body');
+                $table->string('attachment_path', 255)->nullable();
+                $table->string('attachment_name', 180)->nullable();
+                $table->string('attachment_mime', 80)->nullable();
+                $table->unsignedInteger('attachment_size')->nullable();
                 $table->timestamp('created_at')->useCurrent()->index();
+            });
+        } elseif (!Schema::hasColumn('pic_chat_messages', 'attachment_path')) {
+            Schema::table('pic_chat_messages', function (Blueprint $table) {
+                $table->string('attachment_path', 255)->nullable()->after('body');
+                $table->string('attachment_name', 180)->nullable()->after('attachment_path');
+                $table->string('attachment_mime', 80)->nullable()->after('attachment_name');
+                $table->unsignedInteger('attachment_size')->nullable()->after('attachment_mime');
             });
         }
     }
@@ -208,21 +229,12 @@ class PicChatController extends Controller
                 return response()->json(['success' => true, 'threads' => [], 'unread_total' => 0]);
             }
             $query->where('t.doctor_id', $doc->id);
-        } elseif ($role === 'ADMIN_POGI') {
+        } else {
+            // Privasi ketat: hanya PIC yang ditugaskan pada dokter tersebut yang melihat thread chat
             $query->where(function ($q) use ($user) {
                 $q->where('t.assigned_pic_id', $user->id)
                     ->orWhere('d.assigned_pic_id', $user->id);
             });
-        } elseif ($role === 'ADMIN_CABANG') {
-            if (empty($user->branch_id)) {
-                return response()->json(['success' => true, 'threads' => [], 'unread_total' => 0]);
-            }
-            $query->where(function ($q) use ($user) {
-                $q->where('t.branch_id', $user->branch_id)
-                    ->orWhere('d.branch_id', $user->branch_id);
-            });
-        } elseif (!in_array($role, ['SUPER_ADMIN', 'ADMIN_PUSAT'], true)) {
-            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
         }
 
         $statusFilter = strtoupper(trim((string) $request->query('status', '')));
@@ -394,18 +406,13 @@ class PicChatController extends Controller
             ]);
         });
 
-        try {
-            \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
-                (string) $doctor->id,
-                'CHAT',
-                "Konsultasi Baru ({$ticketCode})",
-                ($doctor->full_name ?: $user->full_name) . " mengirim pertanyaan: {$topicLabel} — {$serviceLabel}.",
-                '/chat?thread=' . urlencode($threadId),
-                "pic_chat:{$threadId}"
-            );
-        } catch (\Throwable $e) {
-            // Non-blocking notification insert
-        }
+        $this->notifyAssignedPicOnly(
+            !empty($doctor->assigned_pic_id) ? (string) $doctor->assigned_pic_id : null,
+            "Konsultasi Baru ({$ticketCode})",
+            ($doctor->full_name ?: $user->full_name) . " mengirim pertanyaan: {$topicLabel} — {$serviceLabel}.",
+            '/chat?thread=' . urlencode($threadId),
+            "pic_chat:{$threadId}"
+        );
 
         return response()->json([
             'success' => true,
@@ -459,13 +466,27 @@ class PicChatController extends Controller
             ->where('thread_id', $id)
             ->orderBy('created_at')
             ->get()
-            ->map(fn ($m) => [
-                'id' => $m->id,
-                'sender_role' => $m->sender_role,
-                'sender_name' => $m->sender_name,
-                'body' => $m->body,
-                'created_at' => Carbon::parse($m->created_at)->timezone('Asia/Jakarta')->format('d M Y, H.i') . ' WIB',
-            ])->values();
+            ->map(function ($m) use ($id) {
+                $attachment = null;
+                if (!empty($m->attachment_path)) {
+                    $mime = (string) ($m->attachment_mime ?? 'application/octet-stream');
+                    $attachment = [
+                        'url' => "/chat/threads/" . urlencode($id) . "/messages/" . urlencode((string) $m->id) . "/attachment",
+                        'name' => (string) ($m->attachment_name ?: basename((string) $m->attachment_path)),
+                        'mime' => $mime,
+                        'size' => (int) ($m->attachment_size ?? 0),
+                        'is_image' => str_starts_with($mime, 'image/'),
+                    ];
+                }
+                return [
+                    'id' => $m->id,
+                    'sender_role' => $m->sender_role,
+                    'sender_name' => $m->sender_name,
+                    'body' => $m->body,
+                    'attachment' => $attachment,
+                    'created_at' => Carbon::parse($m->created_at)->timezone('Asia/Jakarta')->format('d M Y, H.i') . ' WIB',
+                ];
+            })->values();
 
         return response()->json([
             'success' => true,
@@ -492,6 +513,7 @@ class PicChatController extends Controller
      */
     public function sendMessage(Request $request, string $id): JsonResponse
     {
+        $this->ensureChatTablesExist();
         $user = Auth::user();
         $thread = DB::table('pic_chat_threads')->where('id', $id)->first();
         if (!$thread) {
@@ -502,22 +524,51 @@ class PicChatController extends Controller
         }
 
         $validated = $request->validate([
-            'body' => 'required|string|min:1|max:2000',
+            'body' => 'nullable|string|max:2000',
+            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp|max:5120',
+        ], [
+            'attachment.mimes' => 'Format lampiran hanya mendukung PDF, JPG, PNG, atau WEBP.',
+            'attachment.max' => 'Ukuran file lampiran maksimal 5 MB.',
         ]);
+
+        $bodyText = trim((string) ($validated['body'] ?? ''));
+        $file = $request->file('attachment');
+        if ($bodyText === '' && !$file) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tuliskan pesan atau lampirkan dokumen (PDF/Gambar) terlebih dahulu.',
+            ], 422);
+        }
+
+        $attachmentPath = null;
+        $attachmentName = null;
+        $attachmentMime = null;
+        $attachmentSize = null;
+        if ($file && $file->isValid()) {
+            $attachmentPath = Storage::disk('local')->putFile('chat-attachments/' . $id, $file);
+            $rawName = preg_replace('/[^\w.\-\s()]/u', '_', (string) $file->getClientOriginalName());
+            $attachmentName = mb_strimwidth(trim((string) $rawName) ?: 'lampiran', 0, 180, '');
+            $attachmentMime = (string) ($file->getMimeType() ?: 'application/octet-stream');
+            $attachmentSize = (int) ($file->getSize() ?: 0);
+        }
 
         $now = Carbon::now('Asia/Jakarta');
         $isDoctor = $this->isDoctorRole($user);
         $senderRole = $isDoctor ? 'DOKTER' : 'PIC';
         $msgId = (string) Str::uuid();
 
-        DB::transaction(function () use ($id, $msgId, $user, $senderRole, $validated, $isDoctor, $now, $thread) {
+        DB::transaction(function () use ($id, $msgId, $user, $senderRole, $bodyText, $attachmentPath, $attachmentName, $attachmentMime, $attachmentSize, $isDoctor, $now, $thread) {
             DB::table('pic_chat_messages')->insert([
                 'id' => $msgId,
                 'thread_id' => $id,
                 'sender_user_id' => $user->id,
                 'sender_role' => $senderRole,
                 'sender_name' => (string) ($user->full_name ?: ($isDoctor ? 'Dokter' : 'Admin PIC POGI')),
-                'body' => trim($validated['body']),
+                'body' => $bodyText,
+                'attachment_path' => $attachmentPath,
+                'attachment_name' => $attachmentName,
+                'attachment_mime' => $attachmentMime,
+                'attachment_size' => $attachmentSize,
                 'created_at' => $now,
             ]);
 
@@ -535,19 +586,23 @@ class PicChatController extends Controller
         });
 
         if ($isDoctor) {
-            try {
-                \App\Domain\Services\NotificationService::notifyAdminsForDoctorEvent(
-                    (string) $thread->doctor_id,
-                    'CHAT',
-                    "Balasan Konsultasi ({$thread->ticket_code})",
-                    ($user->full_name ?: 'Dokter') . ': ' . mb_strimwidth(trim($validated['body']), 0, 120, '...'),
-                    '/chat?thread=' . urlencode($id),
-                    "pic_chat_msg:{$msgId}"
-                );
-            } catch (\Throwable $e) {
-                // Non-blocking notification insert
-            }
+            $previewSnippet = $bodyText !== '' ? $bodyText : ('Mengirim lampiran: ' . ($attachmentName ?: 'Dokumen'));
+            $this->notifyAssignedPicOnly(
+                $thread->assigned_pic_id ? (string) $thread->assigned_pic_id : null,
+                "Balasan Konsultasi ({$thread->ticket_code})",
+                ($user->full_name ?: 'Dokter') . ': ' . mb_strimwidth($previewSnippet, 0, 120, '...'),
+                '/chat?thread=' . urlencode($id),
+                "pic_chat_msg:{$msgId}"
+            );
         }
+
+        $attachmentPayload = $attachmentPath ? [
+            'url' => "/chat/threads/" . urlencode($id) . "/messages/" . urlencode($msgId) . "/attachment",
+            'name' => $attachmentName,
+            'mime' => $attachmentMime,
+            'size' => $attachmentSize,
+            'is_image' => str_starts_with((string) $attachmentMime, 'image/'),
+        ] : null;
 
         return response()->json([
             'success' => true,
@@ -556,10 +611,47 @@ class PicChatController extends Controller
                 'id' => $msgId,
                 'sender_role' => $senderRole,
                 'sender_name' => (string) ($user->full_name ?: 'Admin PIC POGI'),
-                'body' => trim($validated['body']),
+                'body' => $bodyText,
+                'attachment' => $attachmentPayload,
                 'created_at' => $now->format('d M Y, H.i') . ' WIB',
             ],
         ], 201);
+    }
+
+    /**
+     * Stream lampiran dokumen chat secara aman (hanya Dokter pemilik thread & PIC terkait).
+     */
+    public function streamAttachment(Request $request, string $id, string $messageId): BinaryFileResponse|JsonResponse
+    {
+        $this->ensureChatTablesExist();
+        $user = Auth::user();
+        $thread = DB::table('pic_chat_threads')->where('id', $id)->first();
+        if (!$thread) {
+            return response()->json(['success' => false, 'message' => 'Percakapan tidak ditemukan.'], 404);
+        }
+        if (!$this->canAccessThread($user, $thread)) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak: Lampiran bersifat privat untuk Dokter & PIC terkait.'], 403);
+        }
+
+        $msg = DB::table('pic_chat_messages')
+            ->where('id', $messageId)
+            ->where('thread_id', $id)
+            ->first();
+
+        if (!$msg || empty($msg->attachment_path) || !Storage::disk('local')->exists((string) $msg->attachment_path)) {
+            return response()->json(['success' => false, 'message' => 'File lampiran tidak ditemukan.'], 404);
+        }
+
+        $fullPath = Storage::disk('local')->path((string) $msg->attachment_path);
+        $mime = (string) ($msg->attachment_mime ?: 'application/octet-stream');
+        $safeName = str_replace(['"', "\r", "\n"], '', (string) ($msg->attachment_name ?: basename($fullPath)));
+
+        return response()->file($fullPath, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . $safeName . '"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, max-age=300',
+        ]);
     }
 
     /**

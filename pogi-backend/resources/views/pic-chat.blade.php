@@ -17,12 +17,16 @@
       </p>
     </div>
     <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">
-      <select id="picChatStatusFilter" onchange="loadPicChatThreads()" aria-label="Filter status konsultasi" class="flex-1 sm:flex-initial min-w-0 h-10 sm:h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs">
-        <option value="">Semua Status</option>
-        <option value="OPEN">Baru / Menunggu PIC</option>
-        <option value="IN_PROGRESS">Sedang Ditangani</option>
-        <option value="RESOLVED">Selesai</option>
-      </select>
+      @if(!$isDoctor)
+        <select id="picChatStatusFilter" onchange="loadPicChatThreads()" aria-label="Filter status konsultasi" class="flex-1 sm:flex-initial min-w-0 h-10 sm:h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs">
+          <option value="">Semua Status</option>
+          <option value="OPEN">Baru / Menunggu PIC</option>
+          <option value="IN_PROGRESS">Sedang Ditangani</option>
+          <option value="RESOLVED">Selesai</option>
+        </select>
+      @else
+        <select id="doctorThreadSwitcher" onchange="if(this.value) openPicChatThread(this.value)" aria-label="Pilih riwayat topik konsultasi" class="hidden flex-1 sm:flex-initial min-w-0 h-10 sm:h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs"></select>
+      @endif
       @if($isDoctor || $role === 'SUPER_ADMIN')
         <button type="button" onclick="openGuidedChatModal()" class="h-10 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs inline-flex items-center gap-1.5 cursor-pointer transition shrink-0 whitespace-nowrap">
           <span class="material-symbols-outlined text-base">add_comment</span>
@@ -32,10 +36,10 @@
     </div>
   </div>
 
-  <!-- WhatsApp-style Responsive Split Inbox Layout (Sticky on Tablet & Desktop) -->
+  <!-- WhatsApp-style Responsive Split Inbox Layout (Dokter: Direct 1-on-1 ke PIC; Admin/PIC: Split Inbox Sticky) -->
   <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:items-start">
-    <!-- Contact / Thread List (Mobile: Fullscreen first; Tablet/Desktop: Sticky Left column) -->
-    <div id="picChatListPanel" class="md:col-span-4 neu-surface rounded-2xl sm:rounded-3xl p-4 flex flex-col md:sticky md:top-20 md:h-[calc(100dvh-10.5rem)] md:min-h-[460px] md:max-h-[760px]">
+    <!-- Contact / Thread List (Hidden for Dokter karena chat langsung 1 arah ke PIC terkait) -->
+    <div id="picChatListPanel" class="{{ $isDoctor ? 'hidden' : 'md:col-span-4 neu-surface rounded-2xl sm:rounded-3xl p-4 flex flex-col md:sticky md:top-20 md:h-[calc(100dvh-10.5rem)] md:min-h-[460px] md:max-h-[760px]' }}">
       <div class="flex items-center justify-between pb-3 mb-2.5 border-b border-slate-200/80 shrink-0">
         <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider">Daftar Percakapan</h2>
         <span id="picChatUnreadBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">0 baru</span>
@@ -61,18 +65,26 @@
       </div>
     </div>
 
-    <!-- Conversation Detail (Mobile: Hidden until a contact is clicked; Tablet/Desktop: Sticky Right column) -->
-    <div id="picChatDetailPanel" class="hidden md:flex md:col-span-8 neu-surface rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex-col min-h-[460px] md:sticky md:top-20 md:h-[calc(100dvh-10.5rem)] md:max-h-[760px]">
+    <!-- Conversation Detail (Dokter: Langsung tampil penuh ke PIC terkait; Admin/PIC: Kolom kanan sticky) -->
+    <div id="picChatDetailPanel" class="{{ $isDoctor ? 'flex md:col-span-12' : 'hidden md:flex md:col-span-8' }} neu-surface rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex-col min-h-[460px] md:sticky md:top-20 md:h-[calc(100dvh-10.5rem)] md:max-h-[760px]">
       <div id="picChatEmptyState" class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
         <div class="neu-icon-well w-14 h-14 rounded-2xl flex items-center justify-center text-[#16b3ac]">
           <span class="material-symbols-outlined text-3xl">forum</span>
         </div>
-        <h3 class="text-sm font-black text-slate-900">Pilih Percakapan untuk Membuka Chat</h3>
+        <h3 class="text-sm font-black text-slate-900">
+          {{ $isDoctor ? ('Konsultasi Langsung dengan ' . ($doctor->assigned_pic_name ?? 'Admin PIC POGI')) : 'Pilih Percakapan untuk Membuka Chat' }}
+        </h3>
         <p class="text-xs text-slate-500 max-w-md">
           {{ $isDoctor
-              ? 'Pilih percakapan di daftar kontak atau klik "Mulai Konsultasi Baru" untuk memilih topik keperluan Anda.'
+              ? 'Belum ada percakapan aktif. Klik tombol di bawah untuk mulai berkonsultasi langsung dengan Admin PIC pendamping Anda.'
               : 'Klik salah satu kontak dokter untuk membaca konteks keperluan dan membalas pesan secara langsung.' }}
         </p>
+        @if($isDoctor)
+          <button type="button" onclick="openGuidedChatModal()" class="mt-1 h-10 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs cursor-pointer transition">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">add_comment</span>
+            <span>Mulai Konsultasi dengan PIC</span>
+          </button>
+        @endif
       </div>
 
       <div id="picChatActivePane" class="hidden flex-1 flex flex-col min-h-0">
@@ -93,6 +105,7 @@
           </div>
 
           <div id="picChatHeaderContent" class="flex items-start gap-2.5 min-w-0">
+            @if(!$isDoctor)
             <button
               type="button"
               onclick="backToPicChatListMobile()"
@@ -101,6 +114,7 @@
             >
               <span class="material-symbols-outlined text-lg leading-none">chevron_left</span>
             </button>
+            @endif
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -133,9 +147,23 @@
                 <button type="button" onclick="insertPicQuickReply('Mohon izin, Dok. Untuk kelengkapan berkas, mohon dapat melampirkan dokumen pendukung melalui menu Berkas & Bukti SKP. Terima kasih.')" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-200/90 hover:border-teal-300 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] shadow-2xs cursor-pointer transition">Minta Kelengkapan</button>
               </div>
             @endif
+            <div id="picChatAttachmentPreview" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-teal-50/80 border border-teal-200/80 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="picChatAttachmentIcon" class="material-symbols-outlined text-base text-[#0f766e] shrink-0" aria-hidden="true">description</span>
+                <span id="picChatAttachmentName" class="font-bold text-slate-800 truncate"></span>
+                <span id="picChatAttachmentSize" class="text-[10px] text-slate-500 font-mono shrink-0"></span>
+              </div>
+              <button type="button" onclick="clearPicChatAttachment()" aria-label="Hapus lampiran" class="w-6 h-6 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-white inline-flex items-center justify-center shrink-0 cursor-pointer transition">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+              </button>
+            </div>
             <form onsubmit="submitPicChatReply(event)" data-skip-global-loading="1" class="flex items-end gap-2">
+              <input type="file" id="picChatFileInput" accept=".pdf,.jpg,.jpeg,.png,.webp" onchange="onPicChatFileSelected(this)" class="hidden" />
+              <button type="button" onclick="document.getElementById('picChatFileInput')?.click()" aria-label="Lampirkan dokumen PDF atau gambar (maks 5 MB)" title="Lampirkan PDF / Gambar (maks. 5 MB)" class="h-10 w-10 rounded-xl bg-white hover:bg-teal-50 border border-slate-200 hover:border-[#16b3ac] text-slate-600 hover:text-[#0f766e] inline-flex items-center justify-center shrink-0 cursor-pointer transition">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">attach_file</span>
+              </button>
               <label for="picChatReplyInput" class="sr-only">Tulis pesan balasan</label>
-              <textarea id="picChatReplyInput" rows="2" placeholder="Tulis pesan dengan bahasa yang sopan dan jelas..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#16b3ac] resize-none"></textarea>
+              <textarea id="picChatReplyInput" rows="2" placeholder="Tulis pesan atau lampirkan PDF/Gambar (maks. 5 MB)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#16b3ac] resize-none"></textarea>
               <button type="submit" id="picChatSendBtn" data-pogi-manual-loading="1" class="h-10 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition">
                 <span class="material-symbols-outlined text-base" aria-hidden="true">send</span>
                 <span>Kirim</span>

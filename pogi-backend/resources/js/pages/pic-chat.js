@@ -3,11 +3,87 @@ let picChatActiveStatus = 'OPEN';
 let picChatPollTimer = null;
 let picChatPollInFlight = false;
 let picChatLastRenderKey = '';
+let picChatPendingFile = null;
 let picChatCachedThreads = [];
 let guidedSelectedTopic = null;
 let guidedSelectedService = null;
 
+function formatChatFileSize(bytes) {
+  const b = Number(bytes || 0);
+  if (b < 1024) return `${b} B`;
+  if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+  return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function onPicChatFileSelected(input) {
+  const file = input && input.files && input.files[0] ? input.files[0] : null;
+  if (!file) {
+    clearPicChatAttachment();
+    return;
+  }
+  const maxBytes = 5 * 1024 * 1024;
+  const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+  if (file.size > maxBytes) {
+    if (typeof showToast === 'function') showToast('Ukuran lampiran maksimal 5 MB.', 'warning');
+    clearPicChatAttachment();
+    return;
+  }
+  if (file.type && !allowed.includes(file.type)) {
+    if (typeof showToast === 'function') showToast('Format lampiran hanya mendukung PDF, JPG, PNG, atau WEBP.', 'warning');
+    clearPicChatAttachment();
+    return;
+  }
+  picChatPendingFile = file;
+  const wrap = document.getElementById('picChatAttachmentPreview');
+  const nameEl = document.getElementById('picChatAttachmentName');
+  const sizeEl = document.getElementById('picChatAttachmentSize');
+  const iconEl = document.getElementById('picChatAttachmentIcon');
+  if (nameEl) nameEl.textContent = file.name;
+  if (sizeEl) sizeEl.textContent = formatChatFileSize(file.size);
+  if (iconEl) iconEl.textContent = file.type && file.type.startsWith('image/') ? 'image' : 'picture_as_pdf';
+  if (wrap) {
+    wrap.classList.remove('hidden');
+    wrap.classList.add('flex');
+  }
+}
+
+function clearPicChatAttachment() {
+  picChatPendingFile = null;
+  const input = document.getElementById('picChatFileInput');
+  if (input) input.value = '';
+  const wrap = document.getElementById('picChatAttachmentPreview');
+  if (wrap) {
+    wrap.classList.add('hidden');
+    wrap.classList.remove('flex');
+  }
+}
+
+function renderChatAttachmentHtml(att, isMine) {
+  if (!att || !att.url) return '';
+  const safeUrl = escChatHtml(att.url);
+  const safeName = escChatHtml(att.name || 'Lampiran');
+  const sizeLabel = att.size ? formatChatFileSize(att.size) : '';
+  if (att.is_image) {
+    return `
+      <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="block mt-1.5 rounded-xl overflow-hidden border ${isMine ? 'border-white/30' : 'border-slate-200'} bg-black/5">
+        <img src="${safeUrl}" alt="${safeName}" loading="lazy" class="max-h-48 w-auto max-w-full object-cover block" />
+      </a>
+    `;
+  }
+  return `
+    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="mt-1.5 px-2.5 py-2 rounded-xl flex items-center gap-2 border transition ${isMine ? 'bg-white/15 hover:bg-white/25 border-white/30 text-white' : 'bg-slate-50 hover:bg-teal-50/70 border-slate-200 text-slate-800'}">
+      <span class="material-symbols-outlined text-lg shrink-0 ${isMine ? 'text-white' : 'text-rose-600'}" aria-hidden="true">picture_as_pdf</span>
+      <div class="min-w-0 flex-1">
+        <div class="text-[11px] font-bold truncate">${safeName}</div>
+        ${sizeLabel ? `<div class="text-[9px] font-mono ${isMine ? 'text-teal-50/90' : 'text-slate-400'}">${sizeLabel}</div>` : ''}
+      </div>
+      <span class="material-symbols-outlined text-sm shrink-0 opacity-80" aria-hidden="true">open_in_new</span>
+    </a>
+  `;
+}
+
 function showMobileChatDetailView() {
+  if (window.__POGI_PIC_CHAT_CONFIG__?.isDoctor) return;
   const listPanel = document.getElementById('picChatListPanel');
   const detailPanel = document.getElementById('picChatDetailPanel');
   if (listPanel) {
@@ -21,6 +97,7 @@ function showMobileChatDetailView() {
 }
 
 function backToPicChatListMobile() {
+  if (window.__POGI_PIC_CHAT_CONFIG__?.isDoctor) return;
   const listPanel = document.getElementById('picChatListPanel');
   const detailPanel = document.getElementById('picChatDetailPanel');
   if (listPanel) {
@@ -195,6 +272,25 @@ async function loadPicChatThreads() {
 
     if (listEl) listEl.setAttribute('aria-busy', 'false');
     filterPicChatThreads();
+
+    // Untuk Dokter: chat langsung 1 arah ke PIC terkait — otomatis buka thread terbaru
+    const isDoctorView = Boolean(window.__POGI_PIC_CHAT_CONFIG__?.isDoctor);
+    if (isDoctorView) {
+      const switcher = document.getElementById('doctorThreadSwitcher');
+      if (switcher) {
+        if (threads.length > 1) {
+          switcher.innerHTML = threads.map((t) =>
+            `<option value="${escChatHtml(t.id)}" ${String(t.id) === String(picChatActiveThreadId) ? 'selected' : ''}>${escChatHtml(t.ticket_code)} — ${escChatHtml(t.topic_label)}</option>`
+          ).join('');
+          switcher.classList.remove('hidden');
+        } else {
+          switcher.classList.add('hidden');
+        }
+      }
+      if (!picChatActiveThreadId && threads.length > 0) {
+        openPicChatThread(threads[0].id);
+      }
+    }
   } catch (err) {
     if (listEl) {
       listEl.setAttribute('aria-busy', 'false');
@@ -237,19 +333,29 @@ async function openPicChatThread(threadId, silent = false) {
     const elMeta = document.getElementById('chatHeaderMeta');
     const elResolve = document.getElementById('chatResolveBtn');
 
+    const isDoctor = Boolean(window.__POGI_PIC_CHAT_CONFIG__?.isDoctor);
     if (elTicket) elTicket.textContent = t.ticket_code;
     if (elStatus) elStatus.textContent = t.status;
     if (elTopic) elTopic.textContent = `${t.topic_label} • ${t.service_label}`;
-    if (elDoctor) elDoctor.textContent = `${t.doctor_name} (STR: ${t.doctor_str || '-'})`;
-    if (elMeta) elMeta.textContent = `${t.branch_name} • PIC: ${t.pic_name} • Status SKP: ${t.doctor_skp_status || '-'}`;
+    if (elDoctor) {
+      elDoctor.textContent = isDoctor
+        ? `${t.pic_name || 'Admin PIC POGI'} (Admin PIC Pendamping)`
+        : `${t.doctor_name} (STR: ${t.doctor_str || '-'})`;
+    }
+    if (elMeta) {
+      elMeta.textContent = isDoctor
+        ? `${t.branch_name} • Dokter: ${t.doctor_name}`
+        : `${t.branch_name} • PIC: ${t.pic_name} • Status SKP: ${t.doctor_skp_status || '-'}`;
+    }
     if (elResolve) {
-      elResolve.classList.toggle('hidden', !t.can_reply);
+      elResolve.classList.toggle('hidden', isDoctor || !t.can_reply);
       elResolve.textContent = t.status === 'RESOLVED' ? 'Buka Kembali' : 'Tandai Selesai';
     }
+    const switcher = document.getElementById('doctorThreadSwitcher');
+    if (switcher && isDoctor) switcher.value = String(threadId);
     setPicChatHeaderLoading(false);
 
     const box = document.getElementById('picChatMessagesBox');
-    const isDoctor = Boolean(window.__POGI_PIC_CHAT_CONFIG__?.isDoctor);
     const messages = data.messages || [];
     const renderKey = `${threadId}:${messages.length}:${messages[messages.length - 1]?.id || ''}`;
     if (box && (!silent || renderKey !== picChatLastRenderKey)) {
@@ -268,13 +374,16 @@ async function openPicChatThread(threadId, silent = false) {
           `;
         }
         const isMine = (isDoctor && m.sender_role === 'DOKTER') || (!isDoctor && m.sender_role === 'PIC');
+        const bodyClean = String(m.body || '').trim();
+        const attHtml = renderChatAttachmentHtml(m.attachment, isMine);
         return `
           <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
             <div class="max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs shadow-2xs space-y-1 ${isMine ? 'bg-[#16b3ac] text-white rounded-tr-sm' : 'bg-white border border-slate-200/90 text-slate-800 rounded-tl-sm'}">
               <div class="flex items-center justify-between gap-3">
                 <span class="text-[10px] font-extrabold ${isMine ? 'text-teal-50' : 'text-[#0f766e]'}">${escChatHtml(m.sender_name)}</span>
               </div>
-              <div class="whitespace-pre-line break-words leading-relaxed">${escChatHtml(String(m.body || '').trim())}</div>
+              ${bodyClean ? `<div class="whitespace-pre-line break-words leading-relaxed">${escChatHtml(bodyClean)}</div>` : ''}
+              ${attHtml}
               <div class="text-[10px] text-right pt-0.5 ${isMine ? 'text-teal-50/90' : 'text-slate-400'}">${escChatHtml(m.created_at)}</div>
             </div>
           </div>
@@ -305,7 +414,8 @@ async function submitPicChatReply(e) {
   if (!picChatActiveThreadId) return;
   const input = document.getElementById('picChatReplyInput');
   const body = (input?.value || '').trim();
-  if (!body) return;
+  const file = picChatPendingFile;
+  if (!body && !file) return;
 
   const btn = document.getElementById('picChatSendBtn');
   const origBtnHtml = btn ? btn.innerHTML : '';
@@ -315,19 +425,38 @@ async function submitPicChatReply(e) {
     btn.innerHTML = '<span class="material-symbols-outlined text-base animate-spin" aria-hidden="true">progress_activity</span><span>Mengirim...</span>';
   }
   try {
-    const res = await fetch(`/chat/threads/${encodeURIComponent(picChatActiveThreadId)}/messages`, {
-      method: 'POST',
-      skipGlobalLoading: true,
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        'X-CSRF-TOKEN': getPicChatCsrf()
-      },
-      body: JSON.stringify({ body })
-    });
+    let fetchOpts;
+    if (file) {
+      const fd = new FormData();
+      fd.append('body', body);
+      fd.append('attachment', file);
+      fetchOpts = {
+        method: 'POST',
+        skipGlobalLoading: true,
+        headers: {
+          Accept: 'application/json',
+          'X-CSRF-TOKEN': getPicChatCsrf()
+        },
+        body: fd
+      };
+    } else {
+      fetchOpts = {
+        method: 'POST',
+        skipGlobalLoading: true,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'X-CSRF-TOKEN': getPicChatCsrf()
+        },
+        body: JSON.stringify({ body })
+      };
+    }
+
+    const res = await fetch(`/chat/threads/${encodeURIComponent(picChatActiveThreadId)}/messages`, fetchOpts);
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.success) {
       if (input) input.value = '';
+      clearPicChatAttachment();
       await openPicChatThread(picChatActiveThreadId, true);
       const box = document.getElementById('picChatMessagesBox');
       if (box) box.scrollTop = box.scrollHeight;

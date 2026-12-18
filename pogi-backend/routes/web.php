@@ -155,6 +155,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->name('pic-chat.messages');
     Route::post('/chat/threads/{id}/messages', [\App\Http\Controllers\PicChatController::class, 'sendMessage'])
         ->name('pic-chat.messages.store');
+    Route::get('/chat/threads/{id}/messages/{messageId}/attachment', [\App\Http\Controllers\PicChatController::class, 'streamAttachment'])
+        ->name('pic-chat.attachment');
     Route::post('/chat/threads/{id}/status', [\App\Http\Controllers\PicChatController::class, 'updateStatus'])
         ->name('pic-chat.status');
     Route::post('/doctors/{id}/consent-invite', [DoctorPortalController::class, 'generateInvite'])
