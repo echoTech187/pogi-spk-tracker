@@ -781,18 +781,91 @@
       const consent = data.kemenkes_consent || null;
       const hasActiveConsent = !!data.has_active_consent;
 
-      if (doc && data.doctor_meta) {
-        if (data.doctor_meta.assigned_pic_name) doc.assignedTo = data.doctor_meta.assigned_pic_name;
-        if (data.doctor_meta.assigned_pic_id !== undefined) doc.assignedPicId = data.doctor_meta.assigned_pic_id;
-        if (data.doctor_meta.pending_credits !== undefined) doc.pendingCredits = Number(data.doctor_meta.pending_credits || 0);
-        if (data.doctor_meta.str_number) doc.strNumber = data.doctor_meta.str_number;
-        if (data.doctor_meta.sip_number) doc.sipNumber = data.doctor_meta.sip_number;
+      if (doc && (data.doctor_meta || data.period)) {
+        const targets = [doc];
+        const filteredMatch = (currentFilteredDoctors || []).find(d => d.id === docId);
+        if (filteredMatch && filteredMatch !== doc) targets.push(filteredMatch);
+
+        targets.forEach((t) => {
+          if (data.doctor_meta) {
+            if (data.doctor_meta.assigned_pic_name) t.assignedTo = data.doctor_meta.assigned_pic_name;
+            if (data.doctor_meta.assigned_pic_id !== undefined) t.assignedPicId = data.doctor_meta.assigned_pic_id;
+            if (data.doctor_meta.pending_credits !== undefined) t.pendingCredits = Number(data.doctor_meta.pending_credits || 0);
+            if (data.doctor_meta.str_number) t.strNumber = data.doctor_meta.str_number;
+            if (data.doctor_meta.sip_number) t.sipNumber = data.doctor_meta.sip_number;
+            if (data.doctor_meta.status) {
+              t.rawStatus = data.doctor_meta.status;
+              t.status = String(data.doctor_meta.status).toUpperCase() === 'COMPLETE' ? 'Complete' : 'Incomplete';
+            }
+          }
+          if (data.period) {
+            if (data.period.achieved_total_credits !== undefined) {
+              t.achievedCredits = Number(data.period.achieved_total_credits || 0);
+              t.q4Credits = t.achievedCredits;
+            }
+            if (data.period.achieved_pelayanan_credits !== undefined) {
+              t.pelayananCredits = Number(data.period.achieved_pelayanan_credits || 0);
+            }
+            if (data.period.achieved_pengabdian_credits !== undefined) {
+              t.pengabdianCredits = Number(data.period.achieved_pengabdian_credits || 0);
+            }
+            if (data.period.achieved_pembelajaran_credits !== undefined) {
+              t.pembelajaranCredits = Number(data.period.achieved_pembelajaran_credits || 0);
+            }
+          }
+        });
+
         const picEl = document.getElementById('wsMetaPic');
         if (picEl && doc.assignedTo) picEl.innerText = doc.assignedTo;
         const cardPicEl = document.getElementById('wsCardPicName');
         if (cardPicEl && doc.assignedTo) cardPicEl.innerText = doc.assignedTo;
         const strEl = document.getElementById('wsStep1StrNumber');
         if (strEl && doc.strNumber) strEl.innerText = doc.strNumber;
+
+        // Segarkan angka kredit, persentase, status & tombol Verifikasi di header workspace
+        const refreshedStats = calculateDoctorStats(doc);
+        const statusBadgeEl = document.getElementById('wsStatusBadge');
+        if (statusBadgeEl) {
+          statusBadgeEl.innerText = refreshedStats.isComplete ? 'Memenuhi Syarat (160 SKP)' : 'Belum Terpenuhi';
+          statusBadgeEl.className = `px-2.5 py-0.5 rounded-full text-[10px] font-black border whitespace-nowrap shrink-0 ${refreshedStats.isComplete ? 'bg-emerald-50 text-[#16b3ac] border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`;
+        }
+        const batchBtnEl = document.getElementById('wsHeaderBatchVerifyBtn');
+        const batchLblEl = document.getElementById('wsHeaderBatchVerifyLabel');
+        if (batchBtnEl) {
+          if (CAN_VERIFY_CREDITS && refreshedStats.pendingCredits > 0) {
+            batchBtnEl.classList.remove('hidden');
+            if (batchLblEl) batchLblEl.innerText = `Verifikasi (+${formatNumberID(refreshedStats.pendingCredits)} SKP)`;
+          } else {
+            batchBtnEl.classList.add('hidden');
+          }
+        }
+        const gaugeLabelEl = document.getElementById('wsGaugeLabel');
+        if (gaugeLabelEl) gaugeLabelEl.innerText = refreshedStats.isComplete ? 'Capaian 160 SKP' : `Target Thn ke-${refreshedStats.currentYear}`;
+        const gaugeCredEl = document.getElementById('wsGaugeCredits');
+        if (gaugeCredEl) {
+          gaugeCredEl.innerText = `${formatNumberID(refreshedStats.achieved)} / ${formatNumberID(refreshedStats.isComplete ? refreshedStats.target : refreshedStats.yearTarget)} SKP`;
+          gaugeCredEl.title = `Total siklus 5 tahun: ${formatNumberID(refreshedStats.achieved)} / ${formatNumberID(refreshedStats.target)} SKP (${refreshedStats.pct}%)`;
+        }
+        const pctBadgeEl = document.getElementById('wsGaugePctBadge');
+        if (pctBadgeEl) {
+          pctBadgeEl.innerText = `${refreshedStats.yearPct}%`;
+          pctBadgeEl.title = `${refreshedStats.yearPct}% dari target Tahun ke-${refreshedStats.currentYear} (${formatNumberID(refreshedStats.yearTarget)} SKP)`;
+          pctBadgeEl.className = `px-2.5 py-1 rounded-lg font-mono font-extrabold text-xs tabular-nums border shrink-0 ${refreshedStats.isYearComplete ? 'bg-teal-50 text-[#0f766e] border-teal-200' : (refreshedStats.yearPct >= 75 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (refreshedStats.yearPct >= 45 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200'))}`;
+        }
+        const pendingBadgeEl = document.getElementById('wsInlinePendingBadge');
+        if (pendingBadgeEl) pendingBadgeEl.innerText = refreshedStats.pendingCredits > 0 ? `+${formatNumberID(refreshedStats.pendingCredits)} SKP` : '0 Berkas';
+        const domPillsEl = document.getElementById('wsStep2DomainPills');
+        if (domPillsEl) {
+          const dChips = [
+            { label: 'Pembelajaran', ach: refreshedStats.pembelajaran.achieved, tgt: refreshedStats.pembelajaran.yearTarget, fullTgt: refreshedStats.pembelajaran.target },
+            { label: 'Pelayanan', ach: refreshedStats.pelayanan.achieved, tgt: refreshedStats.pelayanan.yearTarget, fullTgt: refreshedStats.pelayanan.target },
+            { label: 'Pengabdian', ach: refreshedStats.pengabdian.achieved, tgt: refreshedStats.pengabdian.yearTarget, fullTgt: refreshedStats.pengabdian.target },
+          ];
+          domPillsEl.innerHTML = dChips.map(c => {
+            const ok = c.ach >= c.tgt;
+            return `<div class="px-2.5 py-2 rounded-lg border ${ok ? 'bg-emerald-50/75 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200/80 text-slate-700'}"><div class="flex items-center justify-between gap-1"><span class="font-bold truncate">${c.label}</span><span class="text-[9px] text-slate-400 font-mono">5th: ${formatNumberID(c.fullTgt)}</span></div><div class="font-mono font-extrabold text-[11px] mt-0.5 ${ok ? 'text-emerald-700' : 'text-rose-600'}">${formatNumberID(c.ach)} / ${formatNumberID(c.tgt)}</div></div>`;
+          }).join('');
+        }
       }
 
       wsPriorityStep = selectAutoPriorityStep(doc, data);
@@ -1649,15 +1722,24 @@
 
     function syncLocalDoctorStatsFromResponse(doctorId, statsPayload) {
       if (!doctorId || !statsPayload) return;
-      const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === doctorId);
-      if (!doc) return;
-      doc.achievedCredits = Number(statsPayload.totalCredits ?? doc.achievedCredits);
-      doc.pelayananCredits = Number(statsPayload.pelayanan ?? doc.pelayananCredits);
-      doc.pengabdianCredits = Number(statsPayload.pengabdian ?? doc.pengabdianCredits);
-      doc.pembelajaranCredits = Number(statsPayload.pembelajaran ?? doc.pembelajaranCredits);
-      doc.pendingCredits = Number(statsPayload.pendingCredits ?? 0);
-      doc.status = statsPayload.doctorStatus || doc.status;
-      doc.rawStatus = statsPayload.rawStatus || doc.rawStatus;
+      const targets = [];
+      const liveDoc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === doctorId);
+      const filtDoc = (currentFilteredDoctors || []).find(d => d.id === doctorId);
+      if (liveDoc) targets.push(liveDoc);
+      if (filtDoc && filtDoc !== liveDoc) targets.push(filtDoc);
+
+      targets.forEach((doc) => {
+        if (statsPayload.totalCredits !== undefined) {
+          doc.achievedCredits = Number(statsPayload.totalCredits);
+          doc.q4Credits = doc.achievedCredits;
+        }
+        if (statsPayload.pelayanan !== undefined) doc.pelayananCredits = Number(statsPayload.pelayanan);
+        if (statsPayload.pengabdian !== undefined) doc.pengabdianCredits = Number(statsPayload.pengabdian);
+        if (statsPayload.pembelajaran !== undefined) doc.pembelajaranCredits = Number(statsPayload.pembelajaran);
+        doc.pendingCredits = Number(statsPayload.pendingCredits ?? 0);
+        if (statsPayload.doctorStatus) doc.status = statsPayload.doctorStatus;
+        if (statsPayload.rawStatus) doc.rawStatus = statsPayload.rawStatus;
+      });
     }
 
     async function handleWsDocStatusChange(doctorId, docId, newStatus) {
@@ -1696,7 +1778,14 @@
         invalidateWorkspaceCache();
         bumpMyActionCounters();
         renderAdminWorkAgenda();
-        applyDoctorFilters();
+        if (selectedDoctorId === doctorId) {
+          renderSelectedDoctorCanvas();
+        }
+        if (POGI_SERVER_PAGINATION && POGI_SERVER_PAGINATION.enabled) {
+          fetchServerDoctorPage(doctorPagination.page || 1);
+        } else {
+          applyDoctorFilters();
+        }
         loadWorkspaceLazyData(doctorId, true);
         if (typeof showToast === 'function') showToast(data.message || `Status berkas diubah menjadi ${newStatus}`, 'success');
       } catch (err) {
@@ -1735,18 +1824,20 @@
           return;
         }
         if (data.data) {
-          doc.achievedCredits = Number(data.data.totalCredits ?? doc.achievedCredits);
-          doc.pelayananCredits = Number(data.data.pelayanan ?? doc.pelayananCredits);
-          doc.pengabdianCredits = Number(data.data.pengabdian ?? doc.pengabdianCredits);
-          doc.pembelajaranCredits = Number(data.data.pembelajaran ?? doc.pembelajaranCredits);
-          doc.pendingCredits = 0;
-          doc.status = data.data.doctorStatus || doc.status;
-          doc.rawStatus = data.data.rawStatus || doc.rawStatus;
+          syncLocalDoctorStatsFromResponse(doc.id, {
+            ...data.data,
+            pendingCredits: data.data.pendingCredits ?? 0,
+          });
         }
         invalidateWorkspaceCache();
         bumpMyActionCounters();
         renderAdminWorkAgenda();
-        applyDoctorFilters();
+        renderSelectedDoctorCanvas();
+        if (POGI_SERVER_PAGINATION && POGI_SERVER_PAGINATION.enabled) {
+          fetchServerDoctorPage(doctorPagination.page || 1);
+        } else {
+          applyDoctorFilters();
+        }
         loadWorkspaceLazyData(doc.id, true);
         if (typeof showToast === 'function') showToast(`Kredit pending untuk ${doc.name} telah disahkan!`, 'success');
       } catch (err) {
@@ -3169,21 +3260,22 @@
           return;
         }
 
-        const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === doctorId);
-        if (doc && data.data) {
-          doc.achievedCredits = Number(data.data.totalCredits ?? doc.achievedCredits);
-          doc.pelayananCredits = Number(data.data.pelayanan ?? doc.pelayananCredits);
-          doc.pengabdianCredits = Number(data.data.pengabdian ?? doc.pengabdianCredits);
-          doc.pembelajaranCredits = Number(data.data.pembelajaran ?? doc.pembelajaranCredits);
-          doc.pendingCredits = Number(data.data.pendingCredits ?? 0);
-          doc.status = data.data.doctorStatus || doc.status;
-          doc.rawStatus = data.data.rawStatus || doc.rawStatus;
-          doc.lastActivity = 'Baru saja diverifikasi';
+        if (data.data) {
+          syncLocalDoctorStatsFromResponse(doctorId, data.data);
         }
+        const doc = (LIVE_DATABASE_DOCTORS || []).find(d => d.id === doctorId);
+        if (doc) doc.lastActivity = 'Baru saja diverifikasi';
         invalidateWorkspaceCache();
         bumpMyActionCounters();
         renderAdminWorkAgenda();
-        applyDoctorFilters();
+        if (selectedDoctorId === doctorId) {
+          renderSelectedDoctorCanvas();
+        }
+        if (POGI_SERVER_PAGINATION && POGI_SERVER_PAGINATION.enabled) {
+          fetchServerDoctorPage(doctorPagination.page || 1);
+        } else {
+          applyDoctorFilters();
+        }
         if (typeof showToast === 'function') showToast(data.message || 'Status berkas diperbarui!', 'success');
       } catch (err) {
         if (typeof showToast === 'function') showToast('Gagal menghubungi server verifikasi.', 'error');
@@ -3231,9 +3323,13 @@
         const payload = await res.json();
         if (res.ok && payload.success && Array.isArray(payload.data)) {
           serverDoctorMeta = payload.meta || { total: payload.data.length, page: pageNum, per_page: doctorPagination.limit, last_page: 1 };
-          const existingIds = new Set((LIVE_DATABASE_DOCTORS || []).map(x => x.id));
+          const liveIndex = new Map((LIVE_DATABASE_DOCTORS || []).map((x, idx) => [x.id, idx]));
           payload.data.forEach(item => {
-            if (!existingIds.has(item.id)) LIVE_DATABASE_DOCTORS.push(item);
+            if (liveIndex.has(item.id)) {
+              Object.assign(LIVE_DATABASE_DOCTORS[liveIndex.get(item.id)], item);
+            } else {
+              LIVE_DATABASE_DOCTORS.push(item);
+            }
           });
           renderDoctorTable(payload.data, false, true);
           renderAdminWorkAgenda();

@@ -2576,16 +2576,22 @@
         return data;
       })
       .then(data => {
-        const newPemb = (data.data && data.data.pembelajaran !== undefined) ? data.data.pembelajaran : (prevPemb + addedCredit);
+        const newPemb = (data.data && data.data.pembelajaran !== undefined) ? Number(data.data.pembelajaran) : (prevPemb + addedCredit);
         const newStatus = (data.data && data.data.doctorStatus) ? data.data.doctorStatus : 'Complete';
 
-        activeDoctor.pendingCredits = 0;
+        activeDoctor.pendingCredits = Number(data.data?.pendingCredits ?? 0);
         activeDoctor.pembelajaranCredits = newPemb;
+        if (data.data && data.data.pelayanan !== undefined) {
+          activeDoctor.pelayananCredits = Number(data.data.pelayanan);
+        }
+        if (data.data && data.data.pengabdian !== undefined) {
+          activeDoctor.pengabdianCredits = Number(data.data.pengabdian);
+        }
         activeDoctor.status = newStatus;
         activeDoctor.rawStatus = (data.data && data.data.rawStatus) ? data.data.rawStatus : 'COMPLETE';
         if (data.data && data.data.totalCredits !== undefined) {
-          activeDoctor.achievedCredits = data.data.totalCredits;
-          activeDoctor.q4Credits = data.data.totalCredits;
+          activeDoctor.achievedCredits = Number(data.data.totalCredits);
+          activeDoctor.q4Credits = Number(data.data.totalCredits);
         }
 
         // Tandai LIVE_SERVER_ENTRIES ke status DONE sambil catat ranah yang disahkan
