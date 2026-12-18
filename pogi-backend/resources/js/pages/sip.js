@@ -92,11 +92,11 @@ function renderSipTable() {
     ].filter(Boolean).join('<br>') || '<span class="text-slate-400">Menunggu Verifikasi</span>';
 
     const recBtn = (a.recommendation_letter_number && a.stage !== 'REVISI_DITOLAK' && a.stage !== 'DIBATALKAN')
-      ? `<button type="button" onclick="exportSuratRekomendasiPdf('${escapeHtml(a.id)}')" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[11px] transition cursor-pointer inline-flex items-center gap-1" title="Cetak Surat Rekomendasi POGI (PDF)"><span class="material-symbols-outlined text-sm">description</span><span>Surat Rek.</span></button>`
+      ? `<button type="button" onclick="exportSuratRekomendasiPdf('${escapeHtml(a.id)}')" class="h-[34px] px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[11px] transition cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap" title="Cetak Surat Rekomendasi POGI (PDF)"><span class="material-symbols-outlined text-[15px] leading-none" aria-hidden="true">description</span><span>Surat Rek.</span></button>`
       : '';
     const actionBtn = CAN_MANAGE_SIP
-      ? `<div class="inline-flex items-center justify-end gap-1.5">${recBtn}<button type="button" onclick="openAdvanceSipModal('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-[11px] transition cursor-pointer">Proses Tahap</button></div>`
-      : `<div class="inline-flex items-center justify-end gap-1.5">${recBtn}<a href="/doctor-detail?id=${encodeURIComponent(a.doctor_id)}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition inline-block">Detail SKP</a></div>`;
+      ? `<div class="inline-flex items-center justify-end gap-1.5">${recBtn}<button type="button" onclick="openAdvanceSipModal('${escapeHtml(a.id)}')" class="h-[34px] px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] border border-emerald-200 font-bold text-[11px] transition cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap">Proses Tahap</button></div>`
+      : `<div class="inline-flex items-center justify-end gap-1.5">${recBtn}<a href="/doctor-detail?id=${encodeURIComponent(a.doctor_id)}" class="h-[34px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap">Detail SKP</a></div>`;
 
     return `
       <tr class="hover:bg-slate-50/70 transition align-top">
