@@ -1532,7 +1532,7 @@ if (document.readyState === 'loading') {
 window.addEventListener('load', hoistAllModalsToBody);
 
 // =========================================================================
-// GLOBAL AUTO-LOADING & DISABLE UNTUK SEMUA TOMBOL POST / MUTASI DATA
+// GLOBAL AUTO-LOADING, PAGE LOADER & DISABLE SEMUA TOMBOL SAAT PROSES BERJALAN
 // =========================================================================
 (function initGlobalMutationButtonLoader() {
   if (typeof window === 'undefined' || typeof window.fetch !== 'function' || window.__pogiFetchWrapped) return;
@@ -1540,6 +1540,126 @@ window.addEventListener('load', hoistAllModalsToBody);
 
   let lastActionBtn = null;
   let lastActionTs = 0;
+  let activePageLocks = 0;
+  let loaderDelayTimer = null;
+  let safetyUnlockTimer = null;
+
+  function ensureGlobalPageLoader() {
+    let el = document.getElementById('pogiGlobalPageLoader');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'pogiGlobalPageLoader';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-busy', 'false');
+    el.className = 'fixed inset-0 hidden items-center justify-center bg-slate-900/25 p-4 transition-opacity duration-150';
+    el.style.zIndex = '10050';
+    el.style.backdropFilter = 'blur(4px)';
+    el.style.webkitBackdropFilter = 'blur(4px)';
+    el.innerHTML = `
+      <div class="px-5 py-4 rounded-2xl bg-white/90 backdrop-blur-xl border border-white shadow-xl flex items-center gap-3 max-w-xs w-auto">
+        <span class="w-9 h-9 rounded-xl bg-[#16b3ac]/10 text-[#16b3ac] flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-xl animate-spin" aria-hidden="true">progress_activity</span>
+        </span>
+        <div class="min-w-0">
+          <div id="pogiGlobalPageLoaderText" class="text-xs font-extrabold text-slate-800 leading-snug">Memproses permintaan...</div>
+          <div class="text-[11px] text-slate-500 leading-snug">Mohon tunggu sebentar</div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function lockAllPageButtons(lock) {
+    const controls = document.querySelectorAll('button, input[type="submit"], input[type="button"]');
+    controls.forEach((ctrl) => {
+      if (ctrl.closest('#pogiGlobalPageLoader')) return;
+      if (lock) {
+        if (ctrl.dataset.pogiPageLocked === '1') return;
+        ctrl.dataset.pogiPageLocked = '1';
+        ctrl.dataset.pogiPrevDisabled = ctrl.disabled ? '1' : '0';
+        if (!ctrl.disabled) {
+          ctrl.disabled = true;
+        }
+        ctrl.classList.add('pointer-events-none');
+        if (ctrl.dataset.pogiLoading !== '1') {
+          ctrl.classList.add('opacity-60');
+        }
+      } else {
+        if (ctrl.dataset.pogiPageLocked !== '1') return;
+        const wasDisabled = ctrl.dataset.pogiPrevDisabled === '1';
+        delete ctrl.dataset.pogiPageLocked;
+        delete ctrl.dataset.pogiPrevDisabled;
+        if (ctrl.dataset.pogiLoading !== '1') {
+          ctrl.disabled = wasDisabled;
+        }
+        ctrl.classList.remove('pointer-events-none', 'opacity-60');
+      }
+    });
+  }
+
+  window.pogiSetPageLoading = function(isLoading, message = 'Memproses permintaan...', immediate = true) {
+    if (!document.body) return;
+    if (isLoading) {
+      activePageLocks += 1;
+      lockAllPageButtons(true);
+
+      const loader = ensureGlobalPageLoader();
+      const textEl = document.getElementById('pogiGlobalPageLoaderText');
+      if (textEl && message) textEl.textContent = message;
+
+      clearTimeout(loaderDelayTimer);
+      clearTimeout(safetyUnlockTimer);
+      const showNow = () => {
+        if (activePageLocks <= 0) return;
+        loader.classList.remove('hidden');
+        loader.classList.add('flex');
+        loader.setAttribute('aria-busy', 'true');
+      };
+
+      if (immediate) {
+        showNow();
+      } else {
+        loaderDelayTimer = setTimeout(showNow, 120);
+      }
+
+      // Safety auto-unlock after 20s so UI is never permanently locked
+      safetyUnlockTimer = setTimeout(() => {
+        activePageLocks = 0;
+        clearTimeout(loaderDelayTimer);
+        lockAllPageButtons(false);
+        loader.classList.add('hidden');
+        loader.classList.remove('flex');
+        loader.setAttribute('aria-busy', 'false');
+      }, 20000);
+    } else {
+      activePageLocks = Math.max(0, activePageLocks - 1);
+      if (activePageLocks > 0) return;
+      clearTimeout(loaderDelayTimer);
+      clearTimeout(safetyUnlockTimer);
+      lockAllPageButtons(false);
+      const loader = document.getElementById('pogiGlobalPageLoader');
+      if (loader) {
+        loader.classList.add('hidden');
+        loader.classList.remove('flex');
+        loader.setAttribute('aria-busy', 'false');
+      }
+    }
+  };
+
+  window.addEventListener('pageshow', () => {
+    activePageLocks = 0;
+    clearTimeout(loaderDelayTimer);
+    clearTimeout(safetyUnlockTimer);
+    lockAllPageButtons(false);
+    const loader = document.getElementById('pogiGlobalPageLoader');
+    if (loader) {
+      loader.classList.add('hidden');
+      loader.classList.remove('flex');
+      loader.setAttribute('aria-busy', 'false');
+    }
+  });
 
   document.addEventListener('click', (e) => {
     const btn = e.target && e.target.closest ? e.target.closest('button, [type="submit"]') : null;
@@ -1559,13 +1679,33 @@ window.addEventListener('load', hoistAllModalsToBody);
     }
   }, true);
 
+  // Page-navigation loader when clicking internal navigation links
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!link) return;
+    if (link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    const href = link.getAttribute('href') || '';
+    if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+    try {
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
+    } catch (_) {
+      return;
+    }
+    window.pogiSetPageLoading(true, 'Memuat halaman...', false);
+  });
+
   window.pogiSetButtonLoading = function(btn, isLoading, loadingLabel = 'Memproses...') {
     if (!btn) return;
     if (isLoading) {
       if (btn.dataset.pogiLoading === '1') return;
       btn.dataset.pogiLoading = '1';
       btn.dataset.pogiOrigHtml = btn.innerHTML;
-      btn.dataset.pogiWasDisabled = btn.disabled ? '1' : '0';
+      btn.dataset.pogiWasDisabled = btn.dataset.pogiPrevDisabled !== undefined
+        ? btn.dataset.pogiPrevDisabled
+        : (btn.disabled ? '1' : '0');
       btn.disabled = true;
       btn.classList.add('opacity-75', 'cursor-wait');
       const hasText = (btn.textContent || '').trim().length > 0 && !btn.querySelector('.material-symbols-outlined:only-child');
@@ -1574,16 +1714,21 @@ window.addEventListener('load', hoistAllModalsToBody);
       btn.innerHTML = hasText
         ? `<span class="inline-flex items-center justify-center gap-1.5">${spinner}<span>${safeLabel}</span></span>`
         : spinner;
+      window.pogiSetPageLoading(true, loadingLabel, false);
     } else {
       if (btn.dataset.pogiLoading !== '1') return;
       if (typeof btn.dataset.pogiOrigHtml === 'string') {
         btn.innerHTML = btn.dataset.pogiOrigHtml;
       }
-      btn.disabled = btn.dataset.pogiWasDisabled === '1';
+      const origDisabled = btn.dataset.pogiWasDisabled === '1';
       delete btn.dataset.pogiLoading;
       delete btn.dataset.pogiOrigHtml;
       delete btn.dataset.pogiWasDisabled;
       btn.classList.remove('opacity-75', 'cursor-wait');
+      window.pogiSetPageLoading(false);
+      if (activePageLocks === 0) {
+        btn.disabled = origDisabled;
+      }
     }
   };
 
@@ -1597,11 +1742,15 @@ window.addEventListener('load', hoistAllModalsToBody);
 
     if (targetBtn) {
       window.pogiSetButtonLoading(targetBtn, true);
+    } else if (isMutation) {
+      window.pogiSetPageLoading(true, 'Memproses permintaan...', false);
     }
 
     return nativeFetch(input, init).finally(() => {
       if (targetBtn && document.body.contains(targetBtn)) {
         window.pogiSetButtonLoading(targetBtn, false);
+      } else if (isMutation) {
+        window.pogiSetPageLoading(false);
       }
     });
   };
