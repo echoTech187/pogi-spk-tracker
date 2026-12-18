@@ -114,7 +114,7 @@
 
       @if($formId || $formOnsubmit)
         <form @if($formId) id="{{ $formId }}" @endif @if($formOnsubmit) onsubmit="{{ $formOnsubmit }}" @endif autocomplete="off" class="flex flex-col flex-1 min-h-0 overflow-hidden">
-          <div id="{{ $resolvedBodyId }}" class="p-4 sm:p-6 space-y-4 text-sm sm:text-xs leading-relaxed flex-1 overflow-y-auto bg-white/60 min-h-0 {{ $bodyClass }}">
+          <div id="{{ $resolvedBodyId }}" class="p-4 sm:p-6 space-y-4 text-sm sm:text-xs leading-relaxed flex-1 overflow-y-auto  min-h-0 {{ $bodyClass }}">
             {{ $slot }}
           </div>
           @if(isset($footer))
@@ -127,7 +127,7 @@
         @if($customBody)
           {{ $slot }}
         @else
-          <div id="{{ $resolvedBodyId }}" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto bg-white/60 min-h-0 {{ $bodyClass }}">
+          <div id="{{ $resolvedBodyId }}" class="p-4 sm:p-6 space-y-4 text-xs flex-1 overflow-y-auto  min-h-0 {{ $bodyClass }}">
             {{ $slot }}
           </div>
         @endif

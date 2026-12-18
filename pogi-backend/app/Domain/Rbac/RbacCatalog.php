@@ -708,7 +708,7 @@ class RbacCatalog
                 'module' => 'Master Data & Regulasi',
                 'type' => self::TYPE_BUTTON,
                 'label' => 'Tombol Simpan Regulasi SKP KMK',
-                'description' => 'Menampilkan tombol Simpan Perubahan Regulasi serta mengizinkan POST /manage/settings.',
+                'description' => 'Menampilkan tombol Simpan Regulasi serta mengizinkan POST /manage/settings.',
                 'ui_selectors' => ['[data-rbac="btn.manage.settings_save"]'],
                 'route_pattern' => 'POST /manage/settings, POST /api/settings/skp-regulation',
                 'default_roles' => ['SUPER_ADMIN'],

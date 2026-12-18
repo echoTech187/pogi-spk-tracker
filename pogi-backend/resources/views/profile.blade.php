@@ -131,7 +131,7 @@
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer active:scale-95">
             <span class="material-symbols-outlined text-sm">save</span>
-            <span>Simpan Perubahan Profil</span>
+            <span>Simpan Profil</span>
           </button>
         </div>
       </form>

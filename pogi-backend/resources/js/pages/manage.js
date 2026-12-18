@@ -994,7 +994,7 @@
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.innerHTML = '<span class="material-symbols-outlined text-base">save</span><span>Simpan Perubahan Regulasi</span>';
+          btn.innerHTML = '<span class="material-symbols-outlined text-base">save</span><span>Simpan Regulasi</span>';
         }
       }
     }
@@ -3027,7 +3027,7 @@
         docEditBtn.disabled = isLoading;
         docEditBtn.innerHTML = isLoading
           ? '<span class="material-symbols-outlined text-[16px] animate-spin">progress_activity</span><span>Menyimpan...</span>'
-          : '<span class="material-symbols-outlined text-sm">save</span><span>Simpan Perubahan</span>';
+          : '<span class="material-symbols-outlined text-sm">save</span><span>Simpan</span>';
       }
     }
 
@@ -3035,7 +3035,7 @@
       const { type, id } = activeActionContext;
       if (!type || !id) return;
       const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-      const defaultBtnHtml = '<span class="material-symbols-outlined text-[16px]">save</span><span>Simpan Perubahan</span>';
+      const defaultBtnHtml = '<span class="material-symbols-outlined text-[16px]">save</span><span>Simpan</span>';
       showModalFormError('edit', null);
       setSubmitLoading('manageEditSubmitBtn', true, defaultBtnHtml);
 

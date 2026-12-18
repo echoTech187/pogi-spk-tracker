@@ -248,7 +248,7 @@
             @if($canSaveSettings)
             <button type="submit" id="btnSaveSkpSettings" data-rbac="btn.manage.settings_save" class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition flex items-center gap-2 cursor-pointer">
               <span class="material-symbols-outlined text-base">save</span>
-              <span>Simpan Perubahan Regulasi</span>
+              <span>Simpan Regulasi</span>
             </button>
             @else
             <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/50 border border-white/80 text-slate-500 text-xs font-semibold">

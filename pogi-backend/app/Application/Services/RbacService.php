@@ -545,7 +545,7 @@ class RbacService
     }
 
     /**
-     * Simpan perubahan batch matriks permission [role_code => [perm_key => bool]].
+     * Simpan batch matriks permission [role_code => [perm_key => bool]].
      */
     public function updateMatrix(array $changes, ?string $actorId = null, ?Request $request = null): array
     {

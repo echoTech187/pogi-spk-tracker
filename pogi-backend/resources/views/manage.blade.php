@@ -207,7 +207,7 @@
     icon-id="manageEditModalIcon"
     body-id="manageEditFormFields"
     title="Edit Data Master"
-    subtitle="Perbarui detail entitas di bawah ini lalu simpan perubahan"
+    subtitle="Perbarui detail entitas di bawah ini lalu Simpan"
     icon="edit_square"
     close-action="closeManageEditModal()"
     close-aria-label="Tutup"
@@ -219,7 +219,7 @@
       <button type="button" onclick="closeManageEditModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Batal</button>
       <button id="manageEditSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
         <span class="material-symbols-outlined text-sm">save</span>
-        <span>Simpan Perubahan</span>
+        <span>Simpan</span>
       </button>
     </x-slot:footer>
   </x-drawer-bottom>
@@ -282,7 +282,7 @@
       <button type="button" onclick="closeManageEditModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">Batal</button>
       <button id="manageDoctorEditSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
         <span class="material-symbols-outlined text-sm">save</span>
-        <span>Simpan Perubahan</span>
+        <span>Simpan</span>
       </button>
     </x-slot:footer>
   </x-modal>

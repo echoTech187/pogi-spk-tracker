@@ -29,7 +29,7 @@
       </button>
       <button type="button" id="topSaveRbacBtn" onclick="saveRbacMatrixChanges()" disabled class="px-4 py-2 rounded-xl bg-[#16b3ac] hover:bg-[#129993] disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
         <span class="material-symbols-outlined text-base">save</span>
-        <span>Simpan Perubahan</span>
+        <span>Simpan</span>
         <span id="topUnsavedBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-white text-[#0f8b85] text-[10px] font-black">0</span>
       </button>
     </div>

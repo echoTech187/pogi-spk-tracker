@@ -663,7 +663,7 @@ window.pogiConfirm = function (options) {
             <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
           </button>
         </div>
-        <div class="p-4 sm:p-6 text-xs leading-relaxed flex-1 overflow-y-auto bg-white/60 min-h-0">
+        <div class="p-4 sm:p-6 text-xs leading-relaxed flex-1 overflow-y-auto  min-h-0">
           <p data-pogi-message class="text-slate-600 leading-relaxed"></p>
         </div>
         <div class="p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-end gap-2 border-t border-white/80 bg-white/75 backdrop-blur-md shrink-0 sticky bottom-0 z-20 pogi-drawer-action-bar-parent">
@@ -730,7 +730,7 @@ window.pogiPrompt = function (options) {
             <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
           </button>
         </div>
-        <div class="p-4 sm:p-6 space-y-3 text-xs leading-relaxed flex-1 overflow-y-auto bg-white/60 min-h-0">
+        <div class="p-4 sm:p-6 space-y-3 text-xs leading-relaxed flex-1 overflow-y-auto  min-h-0">
           <p data-pogi-message class="text-slate-600 leading-relaxed"></p>
           <input type="text" data-pogi-input class="neu-inset w-full px-3.5 py-2.5 rounded-2xl text-base sm:text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16b3ac]/40" />
         </div>
@@ -1876,7 +1876,7 @@ window.addEventListener('load', hoistAllModalsToBody);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.disabled = !!opt.disabled;
-          btn.className = `w-full text-left px-3.5 py-3 rounded-xl border-none text-xs flex items-center justify-between gap-2 cursor-pointer transition ${isSel ? 'bg-emerald-50 text-[#0d9488] font-bold' : 'bg-white/60 hover:bg-white text-slate-700 font-medium'}`;
+          btn.className = `w-full text-left px-3.5 py-3 rounded-xl border-none text-xs flex items-center justify-between gap-2 cursor-pointer transition ${isSel ? 'bg-emerald-50 text-[#0d9488] font-bold' : ' hover:bg-white text-slate-700 font-medium'}`;
           const lblSpan = document.createElement('span');
           lblSpan.className = 'truncate';
           lblSpan.textContent = opt.text;

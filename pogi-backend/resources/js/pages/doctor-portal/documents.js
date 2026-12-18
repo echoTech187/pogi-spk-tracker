@@ -60,7 +60,7 @@
       const submitBtn = document.getElementById('portalDocSubmitBtn');
       const entryWrap = document.getElementById('portalDocEntryId')?.closest('div');
       if (titleEl) titleEl.innerText = 'Perbarui Bukti SKP Mandiri';
-      if (submitBtn) submitBtn.innerText = 'Simpan Perubahan';
+      if (submitBtn) submitBtn.innerText = 'Simpan';
       if (entryWrap) entryWrap.classList.add('hidden');
 
       const domMap = { PELAYANAN: 'Pelayanan', PENGABDIAN: 'Pengabdian', ADMINISTRASI: 'Administrasi', PEMBELAJARAN: 'Pembelajaran' };
