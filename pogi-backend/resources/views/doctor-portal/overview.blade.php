@@ -21,47 +21,52 @@
 <div class="max-w-7xl mx-auto space-y-5 sm:space-y-6">
   <!-- Header Sambutan & Identitas Dokter -->
   <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-5">
-    <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-      <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#16b3ac] text-white font-black text-xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-emerald-50">
-          {{ $initials }}
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 flex-wrap mb-1">
-            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-xs font-black whitespace-nowrap">{{ $pogiId }}</span>
+    <div class="space-y-4 border-b border-slate-100 pb-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+        <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#16b3ac] text-white font-black text-xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-emerald-50">
+            {{ $initials }}
           </div>
-          <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight break-words leading-tight">{{ $doctor->full_name }}</h1>
-          <p class="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
-            {{ $doctor->specialization_title ?? 'Dokter Spesialis Obstetri & Ginekologi' }} &bull; Siklus {{ $metrics['cycle_start'] }} s/d {{ $metrics['cycle_end'] }}
-          </p>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-xs font-black whitespace-nowrap">{{ $pogiId }}</span>
+              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap {{ !empty($metrics['has_active_consent']) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">
+                {{ !empty($metrics['has_active_consent']) ? 'Akses Kemenkes Aktif' : 'Belum TTD Akses Kemenkes' }}
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight break-words leading-snug">{{ $doctor->full_name }}</h1>
+            <p class="text-xs text-slate-500 font-medium mt-0.5 leading-relaxed">
+              {{ $doctor->specialization_title ?? 'Dokter Spesialis Obstetri & Ginekologi' }} &bull; Siklus {{ $metrics['cycle_start'] }} s/d {{ $metrics['cycle_end'] }}
+            </p>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:items-center gap-2.5 xl:flex-wrap">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
         <a href="{{ route('doctor.portal.sip') }}"
-          class="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition shadow-xs inline-flex items-center justify-center gap-1.5">
-          <span class="material-symbols-outlined text-base">assignment_add</span>
-          <span>Status &amp; Pengajuan SIP</span>
+          class="h-10 px-3.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition shadow-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">assignment_add</span>
+          <span class="truncate">Status &amp; Pengajuan SIP</span>
         </a>
         <a href="{{ route('doctor.portal.documents') }}"
-          class="min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
-          <span class="material-symbols-outlined text-base text-[#16b3ac]">upload_file</span>
-          <span>Unggah Sertifikat SKP</span>
+          class="h-10 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] leading-none text-[#16b3ac]" aria-hidden="true">upload_file</span>
+          <span class="truncate">Unggah Sertifikat SKP</span>
         </a>
         <a href="{{ route('doctor.portal.deficits') }}"
-          class="min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
-          <span class="material-symbols-outlined text-base text-[#16b3ac]">fact_check</span>
-          <span>Cek Kekurangan</span>
+          class="h-10 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] leading-none text-[#16b3ac]" aria-hidden="true">fact_check</span>
+          <span class="truncate">Cek Kekurangan</span>
         </a>
         <a href="{{ route('pic-chat.index') }}"
-          class="min-h-[46px] px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5">
-          <span class="material-symbols-outlined text-base text-sky-700">support_agent</span>
-          <span>Tanya Admin PIC</span>
+          class="h-10 px-3.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] leading-none text-sky-700" aria-hidden="true">support_agent</span>
+          <span class="truncate">Tanya Admin PIC</span>
         </a>
         <a href="{{ route('doctor.portal.consent') }}"
-          class="min-h-[46px] px-4 py-2.5 rounded-xl {{ !empty($metrics['has_active_consent']) ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100' }} text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 sm:col-span-2 xl:col-span-1">
-          <span class="material-symbols-outlined text-base">draw</span>
-          <span>{{ !empty($metrics['has_active_consent']) ? 'Surat Akses Kemenkes Aktif' : 'TTD Surat Akses Kemenkes' }}</span>
+          class="h-10 px-3.5 rounded-xl {{ !empty($metrics['has_active_consent']) ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100' }} text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap sm:col-span-2 lg:col-span-1">
+          <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">draw</span>
+          <span class="truncate">{{ !empty($metrics['has_active_consent']) ? 'Surat Akses Kemenkes' : 'TTD Akses Kemenkes' }}</span>
         </a>
       </div>
     </div>
