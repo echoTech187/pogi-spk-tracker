@@ -22,7 +22,7 @@
   <!-- Header Sambutan & Identitas Dokter -->
   <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-5">
     <div class="space-y-4 border-b border-slate-100 pb-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#16b3ac] text-white font-black text-xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-emerald-50">
             {{ $initials }}
@@ -40,33 +40,63 @@
             </p>
           </div>
         </div>
+
+        <!-- Primary CTA -->
+        <a href="{{ route('doctor.portal.sip') }}"
+          class="h-11 px-5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition shadow-xs inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">assignment_add</span>
+          <span>Status &amp; Pengajuan SIP</span>
+        </a>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-        <a href="{{ route('doctor.portal.sip') }}"
-          class="h-10 px-3.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition shadow-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">assignment_add</span>
-          <span class="truncate">Status &amp; Pengajuan SIP</span>
-        </a>
+      <!-- 4 Aksi Cepat Simetris (Sejajar dengan 4 Kartu Identitas di bawahnya) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <a href="{{ route('doctor.portal.documents') }}"
-          class="h-10 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <span class="material-symbols-outlined text-[16px] leading-none text-[#16b3ac]" aria-hidden="true">upload_file</span>
-          <span class="truncate">Unggah Sertifikat SKP</span>
+          class="group p-3 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-[#16b3ac]/50 transition flex items-center gap-3 shadow-2xs">
+          <span class="w-9 h-9 rounded-xl bg-teal-50 text-[#16b3ac] border border-teal-200/70 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">upload_file</span>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold text-slate-800 group-hover:text-[#0f766e] truncate">Unggah Sertifikat SKP</div>
+            <div class="text-[11px] text-slate-500 truncate">Kirim bukti kegiatan baru</div>
+          </div>
+          <span class="material-symbols-outlined text-base text-slate-300 group-hover:text-[#16b3ac] transition shrink-0" aria-hidden="true">chevron_right</span>
         </a>
+
         <a href="{{ route('doctor.portal.deficits') }}"
-          class="h-10 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <span class="material-symbols-outlined text-[16px] leading-none text-[#16b3ac]" aria-hidden="true">fact_check</span>
-          <span class="truncate">Cek Kekurangan</span>
+          class="group p-3 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-[#16b3ac]/50 transition flex items-center gap-3 shadow-2xs">
+          <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/70 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">fact_check</span>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold text-slate-800 group-hover:text-indigo-700 truncate">Cek Kekurangan</div>
+            <div class="text-[11px] text-slate-500 truncate">Pantau 3 ranah KMK 160</div>
+          </div>
+          <span class="material-symbols-outlined text-base text-slate-300 group-hover:text-indigo-600 transition shrink-0" aria-hidden="true">chevron_right</span>
         </a>
+
         <a href="{{ route('pic-chat.index') }}"
-          class="h-10 px-3.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <span class="material-symbols-outlined text-[16px] leading-none text-sky-700" aria-hidden="true">support_agent</span>
-          <span class="truncate">Tanya Admin PIC</span>
+          class="group p-3 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-300 transition flex items-center gap-3 shadow-2xs">
+          <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 border border-sky-200/70 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">support_agent</span>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold text-slate-800 group-hover:text-sky-700 truncate">Tanya Admin PIC</div>
+            <div class="text-[11px] text-slate-500 truncate">Konsultasi langsung tim</div>
+          </div>
+          <span class="material-symbols-outlined text-base text-slate-300 group-hover:text-sky-600 transition shrink-0" aria-hidden="true">chevron_right</span>
         </a>
+
         <a href="{{ route('doctor.portal.consent') }}"
-          class="h-10 px-3.5 rounded-xl {{ !empty($metrics['has_active_consent']) ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100' }} text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap sm:col-span-2 lg:col-span-1">
-          <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">draw</span>
-          <span class="truncate">{{ !empty($metrics['has_active_consent']) ? 'Surat Akses Kemenkes' : 'TTD Akses Kemenkes' }}</span>
+          class="group p-3 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 {{ !empty($metrics['has_active_consent']) ? 'hover:border-emerald-300' : 'hover:border-amber-300' }} transition flex items-center gap-3 shadow-2xs">
+          <span class="w-9 h-9 rounded-xl {{ !empty($metrics['has_active_consent']) ? 'bg-emerald-50 text-emerald-600 border-emerald-200/70' : 'bg-amber-50 text-amber-600 border-amber-200/70' }} border flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">draw</span>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold text-slate-800 {{ !empty($metrics['has_active_consent']) ? 'group-hover:text-emerald-700' : 'group-hover:text-amber-700' }} truncate">{{ !empty($metrics['has_active_consent']) ? 'Surat Akses Kemenkes' : 'TTD Akses Kemenkes' }}</div>
+            <div class="text-[11px] text-slate-500 truncate">{{ !empty($metrics['has_active_consent']) ? 'Aktif • Lihat atau unduh PDF' : 'Lengkapi surat izin akses' }}</div>
+          </div>
+          <span class="material-symbols-outlined text-base text-slate-300 {{ !empty($metrics['has_active_consent']) ? 'group-hover:text-emerald-600' : 'group-hover:text-amber-600' }} transition shrink-0" aria-hidden="true">chevron_right</span>
         </a>
       </div>
     </div>
