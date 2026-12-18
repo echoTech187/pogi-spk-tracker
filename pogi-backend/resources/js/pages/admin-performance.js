@@ -31,6 +31,7 @@
 
     function renderSlaBars(admins) {
       const container = document.getElementById('slaBarContainer');
+      const footer = document.getElementById('slaSummaryFooter');
       if (!container) return;
 
       if (!admins || admins.length === 0) {
@@ -40,42 +41,72 @@
             <span class="text-xs font-semibold text-slate-400">Belum ada data perbandingan SLA admin.</span>
           </div>
         `;
+        if (footer) footer.innerHTML = '';
         return;
       }
 
       const esc = (v) => typeof window.pogiEscapeHtml === 'function' ? window.pogiEscapeHtml(v) : String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
       container.innerHTML = admins.map(a => {
+        const avgSla = Number(a.avgSla || 0);
         // Percentage of 24 hours SLA limit
-        const pct = Math.min(100, Math.round((a.avgSla / 24) * 100));
+        const pct = Math.min(100, Math.round((avgSla / 24) * 100));
+        const barWidthPct = avgSla > 0 ? Math.max(3, pct) : 0;
         let barColor = 'bg-emerald-500';
-        let badgeColor = 'bg-emerald-50 text-emerald-800';
-        if (a.avgSla > 20) {
+        let badgeColor = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        if (avgSla > 20) {
           barColor = 'bg-amber-500';
-          badgeColor = 'bg-amber-50 text-amber-800';
-        } else if (a.avgSla > 15) {
+          badgeColor = 'bg-amber-50 text-amber-800 border-amber-200';
+        } else if (avgSla > 15) {
           barColor = 'bg-sky-500';
-          badgeColor = 'bg-sky-50 text-sky-800';
+          badgeColor = 'bg-sky-50 text-sky-800 border-sky-200';
         }
 
         return `
-          <div class="space-y-1">
+          <div class="p-3 rounded-2xl bg-slate-50/70 hover:bg-slate-50 border border-slate-200/80 transition space-y-2">
             <div class="flex items-center justify-between text-xs gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="w-6 h-6 rounded-lg ${esc(a.avatarBg)} flex items-center justify-center font-bold text-[10px] shrink-0 shadow-2xs">${esc(a.avatar)}</span>
-                <span class="font-bold text-slate-800 break-words leading-snug text-xs">${esc(a.displayName)}</span>
-                <span class="text-[10px] text-slate-400 font-medium whitespace-nowrap shrink-0">(${Number(a.doctorCount || 0)} dok)</span>
+                <span class="w-7 h-7 rounded-xl ${esc(a.avatarBg)} flex items-center justify-center font-black text-[11px] shrink-0 shadow-2xs">${esc(a.avatar)}</span>
+                <span class="font-bold text-slate-800 truncate text-xs">${esc(a.displayName)}</span>
+                <span class="text-[11px] text-slate-400 font-medium whitespace-nowrap shrink-0">(${Number(a.doctorCount || 0)} dok)</span>
               </div>
-              <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <span class="font-mono font-black text-slate-900 text-xs whitespace-nowrap">${Number(a.avgSla || 0)} Jam</span>
-                <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${badgeColor}">SLA ${pct}%</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono font-black text-slate-900 text-xs whitespace-nowrap">${avgSla} Jam</span>
+                <span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold whitespace-nowrap ${badgeColor}">SLA ${pct}%</span>
               </div>
             </div>
-            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-              <div class="${barColor} h-2 rounded-full transition-[transform,box-shadow,border-color,background-color,color] duration-500" style="width: ${pct}%"></div>
+            <div class="w-full bg-slate-200/75 rounded-full h-2 overflow-hidden">
+              <div class="${barColor} h-2 rounded-full transition-[width,background-color] duration-500" style="width: ${barWidthPct}%"></div>
             </div>
           </div>
         `;
       }).join('');
+
+      if (footer) {
+        const activeSla = admins.filter(a => Number(a.avgSla || 0) > 0);
+        const fastest = activeSla.length > 0
+          ? activeSla.reduce((best, cur) => (Number(cur.avgSla) < Number(best.avgSla) ? cur : best), activeSla[0])
+          : null;
+        const teamAvg = Number(performanceData?.summary?.avgTeamSla || 0);
+        const overLimitCount = admins.filter(a => Number(a.avgSla || 0) > 24).length;
+
+        footer.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Respon Tercepat</div>
+            <div class="font-mono font-black text-sm text-emerald-600 mt-0.5">${fastest ? `${Number(fastest.avgSla)} Jam` : '—'}</div>
+            <div class="text-[11px] text-slate-500 truncate mt-0.5">${fastest ? esc(fastest.displayName) : 'Belum ada aktivitas'}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rata-rata SLA Tim</div>
+            <div class="font-mono font-black text-sm text-slate-900 mt-0.5">${teamAvg} Jam</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Batas maksimal 24 jam</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Melebihi Batas (&gt;24j)</div>
+            <div class="font-mono font-black text-sm ${overLimitCount > 0 ? 'text-amber-600' : 'text-emerald-600'} mt-0.5">${overLimitCount} Admin</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${overLimitCount > 0 ? 'Perlu evaluasi antrean' : 'Semua dalam batas SLA'}</div>
+          </div>
+        `;
+      }
     }
 
     function renderWorkloadMiniList(admins) {
@@ -99,7 +130,7 @@
         const safeName = window.pogiEscapeHtml ? window.pogiEscapeHtml(a.name) : a.name;
         const safeAvatar = window.pogiEscapeHtml ? window.pogiEscapeHtml(a.avatar) : a.avatar;
         return `
-          <div class="p-3 rounded-2xl bg-white/45 hover:bg-white/65 border border-white/75 transition text-xs space-y-2">
+          <div class="p-3 rounded-2xl bg-slate-50/70 hover:bg-slate-50 border border-slate-200/80 transition text-xs space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0 flex-1">
                 <span class="w-7 h-7 rounded-xl ${a.avatarBg} flex items-center justify-center text-[11px] font-black shrink-0">${safeAvatar}</span>

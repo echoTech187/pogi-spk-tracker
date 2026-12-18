@@ -120,22 +120,34 @@
     </div>
 
     <!-- Section 2: Visual Comparison Panels (SLA Benchmarking & Workload Balance) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
       <!-- SLA Benchmarking Bar Chart Panel (2 Cols) -->
-      <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-xs space-y-4">
-        <div>
-          <h2 class="font-extrabold text-sm sm:text-base text-slate-900">Perbandingan Kecepatan SLA Pemrosesan per Admin</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Batas waktu maksimal SLA adalah 24 jam. Semakin rendah bar, semakin cepat admin merespons berkas.</p>
+      <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-4 h-full">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-sm sm:text-base text-slate-900">Perbandingan Kecepatan SLA Pemrosesan per Admin</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Batas waktu maksimal SLA adalah 24 jam. Semakin rendah bar, semakin cepat admin merespons berkas.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+              Target &lt; 24 Jam
+            </span>
+          </div>
+
+          <!-- Dynamic SLA Horizontal Bar List -->
+          <div id="slaBarContainer" class="space-y-2.5">
+            <!-- Rendered via JS -->
+          </div>
         </div>
 
-        <!-- Dynamic SLA Horizontal Bar List -->
-        <div id="slaBarContainer" class="space-y-3 pt-2">
+        <!-- SLA Team Summary Footer -->
+        <div id="slaSummaryFooter" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-slate-100">
           <!-- Rendered via JS -->
         </div>
       </div>
 
       <!-- Workload Balance & Capacity Health (1 Col) -->
-      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-xs space-y-4 flex flex-col justify-between">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-xs space-y-4 flex flex-col justify-between h-full">
         <div>
           <div class="flex items-center justify-between mb-1">
             <h2 class="font-extrabold text-sm sm:text-base text-slate-900">Kapasitas &amp; Beban Kerja</h2>
