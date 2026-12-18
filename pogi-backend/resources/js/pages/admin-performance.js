@@ -93,17 +93,25 @@
       }
 
       container.innerHTML = admins.map(a => {
-        const shortStatus = a.workloadStatus.replace('Kapasitas ', '');
+        const count = Number(a.doctorCount || 0);
+        const pct = Math.min(100, Math.max(4, Math.round((count / 40) * 100)));
+        const barCls = count > 40 ? 'bg-rose-500' : (count < 35 ? 'bg-sky-500' : 'bg-emerald-500');
+        const safeName = window.pogiEscapeHtml ? window.pogiEscapeHtml(a.name) : a.name;
+        const safeAvatar = window.pogiEscapeHtml ? window.pogiEscapeHtml(a.avatar) : a.avatar;
         return `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
+          <div class="p-3 rounded-2xl bg-white/45 hover:bg-white/65 border border-white/75 transition text-xs space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0 flex-1">
-                <span class="w-6 h-6 rounded-lg ${a.avatarBg} flex items-center justify-center text-[11px] font-bold shrink-0 shadow-2xs">${a.avatar}</span>
-                <span class="font-bold text-slate-800 break-words leading-snug text-xs">${window.pogiEscapeHtml ? window.pogiEscapeHtml(a.name) : a.name}</span>
+                <span class="w-7 h-7 rounded-xl ${a.avatarBg} flex items-center justify-center text-[11px] font-black shrink-0">${safeAvatar}</span>
+                <span class="font-bold text-slate-800 truncate text-xs">${safeName}</span>
               </div>
-              <span class="font-mono font-black text-slate-900 whitespace-nowrap text-xs shrink-0">${a.doctorCount} Dok</span>
+              <span class="font-mono font-black text-slate-900 whitespace-nowrap text-xs shrink-0">${count} <span class="text-[10px] font-semibold text-slate-400">/ 40</span></span>
             </div>
-            <div class="flex items-center justify-end">
+            <div class="w-full h-1.5 rounded-full bg-slate-200/75 overflow-hidden">
+              <div class="h-full rounded-full ${barCls} transition-[width] duration-300" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-semibold text-slate-500">Kapasitas ${Math.round((count / 40) * 100)}%</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${a.workloadClass}">
                 ${a.workloadStatus}
               </span>
@@ -219,9 +227,9 @@
                     <span>Rincian</span>
                   </button>
                   ${IS_SUPER_ADMIN ? `
-                  <button type="button" onclick="openAdminDoctorTransferModal('${a.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-xs transition inline-flex items-center gap-1 border border-emerald-200/80 cursor-pointer shadow-2xs">
+                  <button type="button" onclick="openAdminDoctorTransferModal('${a.id}')" title="Pindahkan dokter binaan ke admin lain" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#0f766e] font-bold text-xs transition inline-flex items-center gap-1 border border-emerald-200/80 cursor-pointer shadow-2xs">
                     <span class="material-symbols-outlined text-xs">swap_horiz</span>
-                    <span>Alihkan</span>
+                    <span>Pindah Dokter</span>
                   </button>
                   ` : ''}
                 </div>
@@ -286,9 +294,9 @@
                     <span>Rincian</span>
                   </button>
                   ${IS_SUPER_ADMIN ? `
-                  <button type="button" onclick="openAdminDoctorTransferModal('${a.id}')" class="px-2 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#16b3ac] font-bold text-[11px] transition inline-flex items-center gap-1 border border-emerald-200/80 cursor-pointer shadow-2xs">
+                  <button type="button" onclick="openAdminDoctorTransferModal('${a.id}')" title="Pindahkan dokter binaan ke admin lain" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#0f766e] font-bold text-[11px] transition inline-flex items-center gap-1 border border-emerald-200/80 cursor-pointer shadow-2xs">
                     <span class="material-symbols-outlined text-xs">swap_horiz</span>
-                    <span>Alihkan</span>
+                    <span>Pindah Dokter</span>
                   </button>
                   ` : ''}
                 </div>
@@ -744,28 +752,32 @@
             const toBefore = plan.toAdmin.doctorCount || 0;
             return `
             <div class="neu-surface rounded-2xl overflow-hidden text-xs">
-              <div class="p-3.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                <div class="flex flex-col items-center text-center min-w-0">
-                  <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-700 font-black text-xs flex items-center justify-center">${initials(plan.fromAdmin.name)}</div>
-                  <div class="font-bold text-slate-800 text-[11.5px] mt-1.5 leading-tight break-words">${esc(plan.fromAdmin.name)}</div>
-                  <div class="text-[10.5px] font-mono text-slate-500 mt-0.5">${fromBefore} → <strong class="text-slate-800">${fromBefore - qty}</strong></div>
+              <div class="p-3.5 sm:p-4 flex items-center justify-between gap-2 sm:gap-4">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-rose-50 text-rose-700 font-black text-xs flex items-center justify-center shrink-0">${initials(plan.fromAdmin.name)}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 text-xs leading-tight truncate">${esc(plan.fromAdmin.name)}</div>
+                    <div class="text-[10.5px] font-mono text-slate-500 mt-0.5">${fromBefore} &rarr; <strong class="text-slate-800">${fromBefore - qty}</strong></div>
+                  </div>
                 </div>
-                <div class="flex flex-col items-center gap-0.5 px-1">
-                  <span class="text-[10px] font-black text-[#0f766e] font-mono">${qty} dr</span>
-                  <span class="material-symbols-outlined text-xl text-[#16b3ac]">arrow_forward</span>
+                <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-50/90 border border-teal-200/70 text-[#0f766e] shrink-0">
+                  <span class="text-[10.5px] font-black font-mono">${qty} dr</span>
+                  <span class="material-symbols-outlined text-sm">arrow_forward</span>
                 </div>
-                <div class="flex flex-col items-center text-center min-w-0">
-                  <div class="w-10 h-10 rounded-full bg-teal-50 text-[#0f766e] font-black text-xs flex items-center justify-center">${initials(plan.toAdmin.name)}</div>
-                  <div class="font-bold text-slate-800 text-[11.5px] mt-1.5 leading-tight break-words">${esc(plan.toAdmin.name)}</div>
-                  <div class="text-[10.5px] font-mono text-slate-500 mt-0.5">${toBefore} → <strong class="text-[#0f766e]">${toBefore + qty}</strong></div>
+                <div class="flex items-center justify-end gap-2.5 min-w-0 flex-1 text-right">
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 text-xs leading-tight truncate">${esc(plan.toAdmin.name)}</div>
+                    <div class="text-[10.5px] font-mono text-slate-500 mt-0.5">${toBefore} &rarr; <strong class="text-[#0f766e]">${toBefore + qty}</strong></div>
+                  </div>
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-teal-50 text-[#0f766e] font-black text-xs flex items-center justify-center shrink-0">${initials(plan.toAdmin.name)}</div>
                 </div>
               </div>
-              <div class="border-t border-slate-200/60 px-3.5 pt-2.5 pb-1 text-[10.5px] font-bold text-slate-500">Dokter yang dipindahkan</div>
-              <ol class="px-3.5 pb-3 max-h-60 overflow-y-auto divide-y divide-slate-200/50">
+              <div class="px-3.5 sm:px-4 pb-1.5 text-[10.5px] font-bold text-slate-500">Dokter yang dipindahkan (${qty})</div>
+              <ol class="neu-inset mx-3 sm:mx-4 mb-3 sm:mb-4 px-3.5 py-2.5 rounded-xl max-h-56 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
                 ${plan.doctors.map((d, idx) => `
-                  <li class="flex items-start gap-2.5 py-2">
+                  <li class="flex items-start gap-2 py-1">
                     <span class="w-5 h-5 rounded-full bg-teal-50 text-[#0f766e] text-[10px] font-black flex items-center justify-center shrink-0 mt-px">${idx + 1}</span>
-                    <span class="text-[11.5px] font-semibold text-slate-700 leading-snug">${esc(d.name)}</span>
+                    <span class="text-[11px] font-semibold text-slate-700 leading-snug">${esc(d.name)}</span>
                   </li>
                 `).join('')}
               </ol>
