@@ -119,11 +119,11 @@
                 <button type="button" onclick="insertPicQuickReply('Mohon izin, Dok. Untuk kelengkapan berkas, mohon dapat melampirkan dokumen pendukung melalui menu Berkas & Bukti SKP. Terima kasih.')" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-200/90 hover:border-teal-300 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] shadow-2xs cursor-pointer transition">Minta Kelengkapan</button>
               </div>
             @endif
-            <form onsubmit="submitPicChatReply(event)" class="flex items-end gap-2">
+            <form onsubmit="submitPicChatReply(event)" data-skip-global-loading="1" class="flex items-end gap-2">
               <label for="picChatReplyInput" class="sr-only">Tulis pesan balasan</label>
               <textarea id="picChatReplyInput" rows="2" placeholder="Tulis pesan dengan bahasa yang sopan dan jelas..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#16b3ac] resize-none"></textarea>
-              <button type="submit" id="picChatSendBtn" class="px-4 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0">
-                <span class="material-symbols-outlined text-base">send</span>
+              <button type="submit" id="picChatSendBtn" data-pogi-manual-loading="1" class="h-10 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">send</span>
                 <span>Kirim</span>
               </button>
             </form>

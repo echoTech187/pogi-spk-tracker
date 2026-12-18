@@ -83,11 +83,17 @@ async function wChatSendToPic() {
     return;
   }
   const btn = document.getElementById('wChatSubmitBtn');
-  if (btn) btn.disabled = true;
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.classList.add('opacity-80', 'cursor-wait');
+    btn.innerHTML = '<span class="material-symbols-outlined text-base animate-spin" aria-hidden="true">progress_activity</span><span>Mengirim...</span>';
+  }
   try {
     const cfg = window.__POGI_CHAT_WIDGET_CONFIG__ || {};
     const res = await fetch(cfg.storeThreadUrl || '/chat/threads', {
       method: 'POST',
+      skipGlobalLoading: true,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
@@ -108,7 +114,11 @@ async function wChatSendToPic() {
       showToast(data.message || 'Gagal mengirim pesan.', 'error');
     }
   } finally {
-    if (btn) btn.disabled = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove('opacity-80', 'cursor-wait');
+      if (origHtml) btn.innerHTML = origHtml;
+    }
   }
 }
 

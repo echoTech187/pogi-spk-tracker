@@ -1635,7 +1635,8 @@ window.addEventListener('load', hoistAllModalsToBody);
   const nativeFetch = window.fetch.bind(window);
   window.fetch = function(input, init) {
     const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-    const isMutation = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
+    const skip = Boolean(init && init.skipGlobalLoading);
+    const isMutation = !skip && (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE');
     const targetBtn = (isMutation && lastActionBtn && !lastActionBtn.disabled && lastActionBtn.dataset.pogiManualLoading !== '1' && (Date.now() - lastActionTs) < 1200 && document.body.contains(lastActionBtn))
       ? lastActionBtn
       : null;

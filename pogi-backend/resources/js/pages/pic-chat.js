@@ -238,19 +238,24 @@ async function openPicChatThread(threadId, silent = false) {
       box.innerHTML = (data.messages || []).map((m) => {
         if (m.sender_role === 'SYSTEM') {
           return `
-            <div class="p-3 rounded-2xl bg-slate-100/90 border border-slate-200 text-[11px] text-slate-700 whitespace-pre-line">
-              <div class="font-extrabold text-slate-800 mb-1">${escChatHtml(m.sender_name)}</div>
-              ${escChatHtml(m.body)}
+            <div class="px-3.5 py-2.5 rounded-2xl bg-slate-50/95 border border-slate-200/80 text-[11px] text-slate-600 space-y-1">
+              <div class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm text-[#16b3ac]" aria-hidden="true">info</span>
+                <span>${escChatHtml(m.sender_name)}</span>
+              </div>
+              <div class="whitespace-pre-line break-words leading-relaxed">${escChatHtml(String(m.body || '').trim())}</div>
             </div>
           `;
         }
         const isMine = (isDoctor && m.sender_role === 'DOKTER') || (!isDoctor && m.sender_role === 'PIC');
         return `
           <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[82%] p-3 rounded-2xl text-xs whitespace-pre-line shadow-2xs ${isMine ? 'bg-[#16b3ac] text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">
-              <div class="text-[10px] font-extrabold ${isMine ? 'text-teal-50' : 'text-[#0f766e]'} mb-1">${escChatHtml(m.sender_name)}</div>
-              <div>${escChatHtml(m.body)}</div>
-              <div class="text-[9px] mt-1.5 ${isMine ? 'text-teal-100 text-right' : 'text-slate-400'}">${escChatHtml(m.created_at)}</div>
+            <div class="max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs shadow-2xs space-y-1 ${isMine ? 'bg-[#16b3ac] text-white rounded-tr-sm' : 'bg-white border border-slate-200/90 text-slate-800 rounded-tl-sm'}">
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-[10px] font-extrabold ${isMine ? 'text-teal-50' : 'text-[#0f766e]'}">${escChatHtml(m.sender_name)}</span>
+              </div>
+              <div class="whitespace-pre-line break-words leading-relaxed">${escChatHtml(String(m.body || '').trim())}</div>
+              <div class="text-[10px] text-right pt-0.5 ${isMine ? 'text-teal-50/90' : 'text-slate-400'}">${escChatHtml(m.created_at)}</div>
             </div>
           </div>
         `;
@@ -282,10 +287,16 @@ async function submitPicChatReply(e) {
   if (!body) return;
 
   const btn = document.getElementById('picChatSendBtn');
-  if (btn) btn.disabled = true;
+  const origBtnHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.classList.add('opacity-80', 'cursor-wait');
+    btn.innerHTML = '<span class="material-symbols-outlined text-base animate-spin" aria-hidden="true">progress_activity</span><span>Mengirim...</span>';
+  }
   try {
     const res = await fetch(`/chat/threads/${encodeURIComponent(picChatActiveThreadId)}/messages`, {
       method: 'POST',
+      skipGlobalLoading: true,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
@@ -296,12 +307,19 @@ async function submitPicChatReply(e) {
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.success) {
       if (input) input.value = '';
-      await openPicChatThread(picChatActiveThreadId);
+      await openPicChatThread(picChatActiveThreadId, true);
+      const box = document.getElementById('picChatMessagesBox');
+      if (box) box.scrollTop = box.scrollHeight;
+      loadPicChatThreads();
     } else if (typeof showToast === 'function') {
       showToast(data.message || 'Gagal mengirim pesan.', 'error');
     }
   } finally {
-    if (btn) btn.disabled = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove('opacity-80', 'cursor-wait');
+      if (origBtnHtml) btn.innerHTML = origBtnHtml;
+    }
   }
 }
 
