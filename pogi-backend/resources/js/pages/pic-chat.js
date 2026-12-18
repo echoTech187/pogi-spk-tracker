@@ -10,7 +10,7 @@ function showMobileChatDetailView() {
   const detailPanel = document.getElementById('picChatDetailPanel');
   if (listPanel) {
     listPanel.classList.add('hidden');
-    listPanel.classList.add('lg:flex');
+    listPanel.classList.add('md:flex');
   }
   if (detailPanel) {
     detailPanel.classList.remove('hidden');
@@ -133,27 +133,37 @@ function renderPicChatMessagesSkeleton() {
   return `
     <div class="space-y-3 py-2" aria-hidden="true">
       <div class="flex justify-start">
-        <div class="w-3/4 max-w-sm p-3.5 rounded-2xl rounded-bl-sm bg-white border border-slate-200/80 space-y-2">
-          <div class="pogi-skeleton h-2.5 w-1/3 rounded-md"></div>
+        <div class="w-full max-w-sm p-3.5 rounded-2xl rounded-tl-sm bg-white border border-slate-200/80 space-y-2">
+          <div class="pogi-skeleton h-2.5 w-28 rounded-md"></div>
           <div class="pogi-skeleton h-3 w-full rounded-md"></div>
           <div class="pogi-skeleton h-3 w-4/5 rounded-md"></div>
         </div>
       </div>
       <div class="flex justify-end">
-        <div class="w-2/3 max-w-xs p-3.5 rounded-2xl rounded-br-sm bg-teal-50/70 border border-teal-200/60 space-y-2">
-          <div class="pogi-skeleton h-2.5 w-1/4 rounded-md"></div>
+        <div class="w-full max-w-xs p-3.5 rounded-2xl rounded-tr-sm bg-teal-50/70 border border-teal-200/60 space-y-2">
+          <div class="pogi-skeleton h-2.5 w-24 rounded-md"></div>
           <div class="pogi-skeleton h-3 w-full rounded-md"></div>
           <div class="pogi-skeleton h-3 w-2/3 rounded-md"></div>
         </div>
       </div>
       <div class="flex justify-start">
-        <div class="w-3/5 max-w-xs p-3.5 rounded-2xl rounded-bl-sm bg-white border border-slate-200/80 space-y-2">
-          <div class="pogi-skeleton h-2.5 w-1/3 rounded-md"></div>
+        <div class="w-full max-w-xs p-3.5 rounded-2xl rounded-tl-sm bg-white border border-slate-200/80 space-y-2">
+          <div class="pogi-skeleton h-2.5 w-32 rounded-md"></div>
           <div class="pogi-skeleton h-3 w-5/6 rounded-md"></div>
         </div>
       </div>
     </div>
   `;
+}
+
+function setPicChatHeaderLoading(isLoading) {
+  const skel = document.getElementById('picChatHeaderSkeleton');
+  const content = document.getElementById('picChatHeaderContent');
+  if (skel) skel.classList.toggle('hidden', !isLoading);
+  if (content) {
+    content.classList.toggle('hidden', isLoading);
+    content.classList.toggle('flex', !isLoading);
+  }
 }
 
 async function loadPicChatThreads() {
@@ -202,6 +212,7 @@ async function openPicChatThread(threadId, silent = false) {
   if (activeEl) activeEl.classList.remove('hidden');
 
   if (!silent) {
+    setPicChatHeaderLoading(true);
     const box = document.getElementById('picChatMessagesBox');
     if (box) box.innerHTML = renderPicChatMessagesSkeleton();
   }
@@ -231,6 +242,7 @@ async function openPicChatThread(threadId, silent = false) {
       elResolve.classList.toggle('hidden', !t.can_reply);
       elResolve.textContent = t.status === 'RESOLVED' ? 'Buka Kembali' : 'Tandai Selesai';
     }
+    setPicChatHeaderLoading(false);
 
     const box = document.getElementById('picChatMessagesBox');
     const isDoctor = Boolean(window.__POGI_PIC_CHAT_CONFIG__?.isDoctor);
@@ -265,6 +277,7 @@ async function openPicChatThread(threadId, silent = false) {
 
     if (!silent) loadPicChatThreads();
   } catch (err) {
+    setPicChatHeaderLoading(false);
     if (!silent && typeof showToast === 'function') {
       showToast(window.pogiFormatError ? window.pogiFormatError(err, 'Gagal memuat percakapan.') : 'Gagal memuat percakapan.', 'error');
     }
