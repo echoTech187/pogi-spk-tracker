@@ -1,0 +1,338 @@
+openapi: 3.1.0
+info:
+  title: POGI SKP Tracker — Partner & Kemenkes Integration API
+  version: 1.0.0
+  summary: OpenAPI 3.1 untuk integrasi dua arah POGI SKP Tracker dengan Portal PP POGI, LMS Plataran Sehat, dan SATUSEHAT SDMK Kemenkes RI.
+  description: |
+    Spesifikasi resmi integrasi API dua arah (**Two-Way Sync**) antara **POGI SKP Tracker** dengan:
+    - **Portal Pengurus Pusat POGI** (agregasi kepatuhan 160 SKP & 35 Cabang POGI)
+    - **LMS Plataran Sehat Kemenkes RI** (sinkronisasi kegiatan & kredit SKP terverifikasi per ranah KMK No. HK.01.07/MENKES/1111/2026)
+    - **SATUSEHAT SDMK Kemenkes RI** (sinkronisasi status & masa berlaku SIP sesuai PP 28/2024)
+
+    ### Keamanan & Autentikasi
+    - Semua endpoint `/api/v1/integration/*` menggunakan autentikasi **Bearer Token** (`Authorization: Bearer <INTEGRATION_API_KEY>`) atau header `X-Api-Key`.
+    - Endpoint webhook inbound (`POST`) mendukung verifikasi tambahan **HMAC-SHA256** melalui header `X-Webhook-Signature` (`sha256=<hex_hmac_of_raw_body>`) apabila `INTEGRATION_WEBHOOK_SECRET` diaktifkan.
+    - Semua operasi sinkronisasi bersifat **idempoten** (aman dipanggil ulang pada retry jaringan).
+  contact:
+    name: Sekretariat Pengurus Pusat POGI — Tim Integrasi Sistem
+    url: https://pogi.or.id
+    email: sekretariat@pogi.or.id
+
+servers:
+  - url: https://skp.pogi.or.id
+    description: Production Server POGI SKP Tracker
+  - url: http://127.0.0.1:8081
+    description: Local / Staging Development Server
+
+tags:
+  - name: System
+    description: Status konektivitas dan metadata spesifikasi OpenAPI
+  - name: POGI & Doctor Portfolio
+    description: Endpoint tarik data (Pull) portofolio 160 SKP & rekap kepatuhan 35 Cabang POGI
+  - name: Plataran Sehat Sync
+    description: Sinkronisasi dua arah kegiatan & kredit SKP terverifikasi dari LMS Plataran Sehat
+  - name: SATUSEHAT SDMK Sync
+    description: Sinkronisasi status dan masa berlaku Surat Izin Praktik (SIP) dari SATUSEHAT SDMK
+
+security:
+  - BearerApiKey: []
+
+paths:
+  /api/v1/integration/health:
+    get:
+      tags: [System]
+      summary: Cek status kesehatan API Integrasi
+      operationId: getIntegrationHealth
+      responses:
+        '200':
+          description: Layanan integrasi aktif
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  service: { type: string, example: pogi-skp-tracker-integration }
+                  openapi_version: { type: string, example: '3.1.0' }
+                  regulation_standard: { type: string, example: KMK No. HK.01.07/MENKES/1111/2026 }
+                  timestamp_wib: { type: string, format: date-time }
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/v1/integration/doctors/{str_number}/skp-summary:
+    get:
+      tags: [POGI & Doctor Portfolio]
+      summary: Ambil ringkasan capaian 160 SKP & SIP dokter berdasarkan Nomor STR
+      operationId: getDoctorSkpSummaryByStr
+      parameters:
+        - name: str_number
+          in: path
+          required: true
+          description: Nomor STR resmi Dokter Sp.OG
+          schema:
+            type: string
+            example: 32.73.100.2.21.0050
+      responses:
+        '200':
+          description: Ringkasan SKP & SIP dokter ditemukan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    $ref: '#/components/schemas/DoctorSkpSummary'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /api/v1/integration/plataran-sehat/skp-sync:
+    post:
+      tags: [Plataran Sehat Sync]
+      summary: Sinkronisasi inbound kegiatan & kredit SKP terverifikasi dari LMS Plataran Sehat
+      description: |
+        Mendorong satu atau beberapa catatan SKP terverifikasi dari LMS Plataran Sehat ke POGI SKP Tracker.
+        Idempoten berdasarkan `external_entry_id`: pengiriman ulang dengan ID yang sama tidak akan menggandakan kredit.
+      operationId: syncPlataranSehatSkp
+      parameters:
+        - name: X-Webhook-Signature
+          in: header
+          required: false
+          description: Optional HMAC-SHA256 signature (`sha256=<hex>`) bila INTEGRATION_WEBHOOK_SECRET dikonfigurasi
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlataranSehatSyncPayload'
+      responses:
+        '200':
+          description: Sinkronisasi SKP berhasil diproses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      str_number: { type: string, example: 32.73.100.2.21.0050 }
+                      synced_count: { type: integer, example: 1 }
+                      skipped_duplicates: { type: integer, example: 0 }
+                      achieved_total_credits: { type: number, format: float, example: 112.5 }
+                      kemenkes_updated_at: { type: string, format: date-time }
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/v1/integration/satusehat-sdmk/sip-status:
+    post:
+      tags: [SATUSEHAT SDMK Sync]
+      summary: Sinkronisasi inbound status & masa berlaku SIP dari SATUSEHAT SDMK
+      operationId: syncSatusehatSipStatus
+      parameters:
+        - name: X-Webhook-Signature
+          in: header
+          required: false
+          description: Optional HMAC-SHA256 signature (`sha256=<hex>`)
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SatusehatSipSyncPayload'
+      responses:
+        '200':
+          description: Status SIP berhasil disinkronkan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      str_number: { type: string }
+                      sip_number: { type: string }
+                      sip_expiry_date: { type: string, format: date }
+                      kemenkes_updated_at: { type: string, format: date-time }
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/v1/integration/branches/compliance-summary:
+    get:
+      tags: [POGI & Doctor Portfolio]
+      summary: Ambil rekapitulasi kepatuhan 160 SKP seluruh 35 Cabang POGI
+      operationId: getBranchesComplianceSummary
+      responses:
+        '200':
+          description: Rekap kepatuhan nasional per cabang POGI
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  total_branches: { type: integer, example: 35 }
+                  branches:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BranchComplianceItem'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+components:
+  securitySchemes:
+    BearerApiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: API-Key
+      description: Masukkan nilai `INTEGRATION_API_KEY` sebagai Bearer token (atau via header `X-Api-Key`).
+
+  schemas:
+    DoctorSkpSummary:
+      type: object
+      properties:
+        doctor_id: { type: string, format: uuid }
+        npa_pogi: { type: string, example: POGI-2026-0050 }
+        full_name: { type: string, example: dr. Yohana Suryani, Sp.OG(K) }
+        str_number: { type: string, example: 32.73.100.2.21.0050 }
+        branch_name: { type: string, example: POGI Cabang Semarang }
+        sip_number: { type: string, nullable: true, example: SIP.01.2024/0050 }
+        sip_expiry_date: { type: string, format: date, nullable: true }
+        compliance_status:
+          type: string
+          enum: [COMPLETE, INCOMPLETE, PENDING_REVIEW]
+        skp_cycle:
+          type: object
+          nullable: true
+          properties:
+            start_date: { type: string, format: date }
+            end_date: { type: string, format: date }
+            target_total_credits: { type: number, example: 160 }
+            achieved_total_credits: { type: number, example: 112.5 }
+            domains:
+              type: object
+              properties:
+                pelayanan: { type: number, example: 74.0 }
+                pembelajaran: { type: number, example: 32.5 }
+                pengabdian: { type: number, example: 6.0 }
+        kemenkes_updated_at: { type: string, format: date-time, nullable: true }
+
+    PlataranSehatSyncPayload:
+      type: object
+      required: [str_number, entries]
+      properties:
+        str_number:
+          type: string
+          example: 32.73.100.2.21.0050
+        source:
+          type: string
+          enum: [PLATARAN_SEHAT, SATUSEHAT_SDMK, POGI_CENTRAL]
+          default: PLATARAN_SEHAT
+        entries:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            required: [external_entry_id, domain, credits, activity_title, activity_date]
+            properties:
+              external_entry_id:
+                type: string
+                description: ID unik kegiatan dari Plataran Sehat / Kemenkes untuk idempotensi
+                example: PS-2026-PIT-99812
+              domain:
+                type: string
+                enum: [PELAYANAN, PEMBELAJARAN, PENGABDIAN]
+              credits:
+                type: number
+                format: float
+                minimum: 0.5
+                maximum: 80
+                example: 8.0
+              activity_title:
+                type: string
+                example: PIT POGI Nasional 2026 — Simposium Fetomaternal
+              activity_date:
+                type: string
+                format: date
+                example: '2026-08-18'
+              certificate_url:
+                type: string
+                format: uri
+                nullable: true
+
+    SatusehatSipSyncPayload:
+      type: object
+      required: [str_number, sip_number, sip_expiry_date]
+      properties:
+        str_number:
+          type: string
+          example: 32.73.100.2.21.0050
+        sip_number:
+          type: string
+          example: 503/SIP-D/2026/00128
+        sip_expiry_date:
+          type: string
+          format: date
+          example: '2031-08-18'
+        status:
+          type: string
+          enum: [ACTIVE, EXPIRED, REVOKED]
+          default: ACTIVE
+
+    BranchComplianceItem:
+      type: object
+      properties:
+        branch_id: { type: string, format: uuid }
+        branch_code: { type: string, example: POGI-JATENG }
+        branch_name: { type: string, example: POGI Cabang Semarang }
+        total_doctors: { type: integer, example: 142 }
+        complete_doctors: { type: integer, example: 98 }
+        incomplete_doctors: { type: integer, example: 44 }
+        compliance_rate_percent: { type: number, format: float, example: 69.01 }
+
+  responses:
+    UnauthorizedError:
+      description: Token API integrasi tidak valid atau belum dikonfigurasi
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: { type: boolean, example: false }
+              message: { type: string, example: Unauthorized }
+    NotFoundError:
+      description: Data dokter dengan Nomor STR tersebut tidak ditemukan
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: { type: boolean, example: false }
+              message: { type: string, example: Dokter dengan Nomor STR tersebut tidak ditemukan. }
+    ValidationError:
+      description: Payload tidak valid
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string }
+              errors: { type: object }

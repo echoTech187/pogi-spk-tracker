@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-12-25T16:24:12.133Z",
+  "target": "http://127.0.0.1:8093",
+  "scenario": "pit-pogi",
+  "virtual_users": 20,
+  "duration_seconds": 10.71,
+  "total_requests": 264,
+  "requests_per_second": 24.7,
+  "failed_requests": 0,
+  "error_rate_percent": 0,
+  "latency_ms": {
+    "avg": 782.9,
+    "p50": 795,
+    "p95": 1043.7,
+    "p99": 1156.4
+  },
+  "status_breakdown": {
+    "200": 264
+  },
+  "slo_pass": false
+}

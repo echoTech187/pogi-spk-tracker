@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-12-25T16:20:17.914Z",
+  "target": "ws://127.0.0.1:8095",
+  "concurrent_clients": 200,
+  "succeeded": 200,
+  "failed": 0,
+  "error_rate_percent": 0,
+  "duration_seconds": 0.2,
+  "handshake_ms": {
+    "p50": 109.1,
+    "p95": 123.3,
+    "p99": 127.1
+  },
+  "ping_pong_rtt_ms": {
+    "p50": 26.4,
+    "p95": 42.2,
+    "p99": 46.7
+  },
+  "slo_pass": true
+}

@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AdminPerformanceController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Api\KemenkesIntegrationController;
 use App\Http\Controllers\CronController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DoctorController;
@@ -47,6 +48,17 @@ Route::match(['get', 'post'], '/api/cron/scheduled-reminders', [CronController::
 Route::match(['get', 'post'], '/api/cron/wa-process-queue', [CronController::class, 'waProcessQueue'])->name('api.cron.wa-process-queue');
 Route::match(['get', 'post'], '/api/cron/monthly-cutoff', [CronController::class, 'monthlyCutoff'])->name('api.cron.monthly-cutoff');
 Route::match(['get', 'post'], '/api/cron/tick', [CronController::class, 'tick'])->name('api.cron.tick');
+
+// OpenAPI 3.1 & Partner Two-Way Integration API (POGI / Plataran Sehat / SATUSEHAT SDMK)
+Route::get('/api/v1/openapi.yaml', [KemenkesIntegrationController::class, 'openapiSpec'])->name('api.v1.openapi');
+Route::get('/api/v1/docs', [KemenkesIntegrationController::class, 'docs'])->name('api.v1.docs');
+Route::prefix('/api/v1/integration')->middleware('throttle:120,1')->group(function () {
+    Route::get('/health', [KemenkesIntegrationController::class, 'health'])->name('api.v1.integration.health');
+    Route::get('/doctors/{strNumber}/skp-summary', [KemenkesIntegrationController::class, 'doctorSkpSummary'])->name('api.v1.integration.doctor-skp');
+    Route::post('/plataran-sehat/skp-sync', [KemenkesIntegrationController::class, 'syncPlataranSehatSkp'])->name('api.v1.integration.plataran-skp-sync');
+    Route::post('/satusehat-sdmk/sip-status', [KemenkesIntegrationController::class, 'syncSatusehatSipStatus'])->name('api.v1.integration.satusehat-sip-status');
+    Route::get('/branches/compliance-summary', [KemenkesIntegrationController::class, 'branchesComplianceSummary'])->name('api.v1.integration.branches-compliance');
+});
 
 Route::get('/', function (\Illuminate\Http\Request $request) {
     $user = $request->user();

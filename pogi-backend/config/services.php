@@ -39,6 +39,15 @@ return [
         'portal_url' => env('KEMENKES_PORTAL_URL', 'https://satusehat.kemkes.go.id/sdmk/login'),
     ],
 
+    'kemenkes_api' => [
+        'integration_api_key' => env('INTEGRATION_API_KEY', ''),
+        'webhook_secret' => env('INTEGRATION_WEBHOOK_SECRET', ''),
+        'base_url' => env('KEMENKES_API_BASE_URL', ''),
+        'token_url' => env('KEMENKES_API_TOKEN_URL', ''),
+        'client_id' => env('KEMENKES_CLIENT_ID', ''),
+        'client_secret' => env('KEMENKES_CLIENT_SECRET', ''),
+    ],
+
     'whatsapp' => [
         'driver' => env('WHATSAPP_DRIVER', 'generic'),
         'gateway_url' => env('WHATSAPP_GATEWAY_URL'),

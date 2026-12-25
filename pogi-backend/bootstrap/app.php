@@ -16,6 +16,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\SecurityHeadersMiddleware::class);
         $middleware->validateCsrfTokens(except: [
             'api/cron/*',
+            'api/v1/integration/*',
         ]);
         $middleware->alias([
             'role'         => \App\Http\Middleware\RequireRole::class,
