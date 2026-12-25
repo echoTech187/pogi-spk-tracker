@@ -123,7 +123,7 @@
 
     <!-- Branding & Info Side (Desktop Kiri: Header di Atas Map, Map Bersih di Tengah, Deskripsi & Footer di Bawah Map) -->
     <div class="hidden lg:flex lg:order-1 lg:w-1/2 bg-[#063832] text-white flex-col justify-between items-center text-center relative overflow-hidden"
-      style="padding: 40px 136px 36px 44px;">
+      style="padding: 40px 114px 36px 44px;">
       <!-- Background Hero Visual (Dipertahankan) -->
       <img src="{{ \App\Support\AssetUrl::versioned('assets/images/login-admin-hero.jpg') }}" alt="" aria-hidden="true"
         class="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none" />
@@ -187,18 +187,18 @@
         </div>
       </div>
 
-      <!-- Right-Edge Multi-Layered Scalloped Cloud Wave Transition into White Form (Teal Tint) -->
-      <svg aria-hidden="true" viewBox="0 0 150 900" preserveAspectRatio="none"
-        style="position:absolute;top:0;bottom:0;right:-2px;height:100%;width:124px;pointer-events:none;z-index:20;display:block;">
-        <!-- Back Soft Teal Translucent Cloud Layer -->
-        <path fill="rgba(22, 179, 172, 0.34)"
-          d="M150,0 L72,0 C34,26 26,88 58,130 C20,168 18,236 56,280 C18,322 22,390 62,434 C22,478 18,546 54,594 C16,642 18,712 58,758 C22,804 24,864 56,900 L150,900 Z" />
-        <!-- Middle Soft Mint Translucent Cloud Layer -->
-        <path fill="rgba(153, 246, 228, 0.52)"
-          d="M150,0 L92,0 C58,34 54,96 82,140 C48,182 46,248 80,294 C44,338 48,402 86,446 C48,490 44,556 78,604 C42,652 44,720 82,766 C48,812 52,868 78,900 L150,900 Z" />
-        <!-- Front Solid White Cloud Layer Merging Seamlessly into Right White Panel -->
+      <!-- Right-Edge Smooth Liquid 3-Layer S-Curve Transition into White Form (Opsi 1) -->
+      <svg aria-hidden="true" viewBox="0 0 120 900" preserveAspectRatio="none"
+        style="position:absolute;top:0;bottom:0;right:-2px;height:100%;width:96px;pointer-events:none;z-index:20;display:block;">
+        <!-- Back Soft Teal Ribbon -->
+        <path fill="rgba(22, 179, 172, 0.28)"
+          d="M120,0 L62,0 C10,160 12,320 52,470 C92,620 82,770 36,900 L120,900 Z" />
+        <!-- Middle Soft Mint Ribbon -->
+        <path fill="rgba(153, 246, 228, 0.44)"
+          d="M120,0 L78,0 C28,175 34,335 70,485 C106,635 94,780 54,900 L120,900 Z" />
+        <!-- Front Solid White Smooth S-Curve Merging into Right Panel -->
         <path fill="#ffffff"
-          d="M150,0 L110,0 C80,38 78,100 104,146 C72,190 72,254 102,302 C70,348 74,410 108,454 C74,498 70,562 100,612 C68,660 72,726 104,774 C76,818 80,870 100,900 L150,900 Z" />
+          d="M120,0 L94,0 C48,185 52,350 86,500 C116,645 106,785 72,900 L120,900 Z" />
       </svg>
     </div>
   </div>
