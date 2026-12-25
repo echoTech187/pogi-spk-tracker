@@ -134,49 +134,51 @@
       </div>
     </div>
 
-    <!-- Branding & Info Side (Desktop Kiri: Hero Dokter Sp.OG + Medali SPRIN & POGI + Layered Cloud Wave) -->
+    <!-- Branding & Info Side (Desktop Kiri: Header di Atas, Potret Dokter Terbuka di Tengah, Deskripsi & Footer di Bawah) -->
     <div class="hidden lg:flex lg:order-1 lg:w-1/2 bg-[#063832] text-white flex-col justify-between items-center text-center relative overflow-hidden"
-      style="padding: 48px 136px 40px 44px;">
+      style="padding: 40px 136px 36px 44px;">
       <!-- Background Hero Visual (Dipertahankan) -->
       <img src="{{ \App\Support\AssetUrl::versioned('assets/images/login-doctor-hero.jpg') }}" alt="" aria-hidden="true"
         class="absolute inset-0 w-full h-full object-cover object-top select-none pointer-events-none" />
       <div class="absolute inset-0 pointer-events-none"
-        style="background: linear-gradient(180deg, rgba(6, 56, 50, 0.78) 0%, rgba(15, 118, 110, 0.56) 50%, rgba(4, 38, 34, 0.88) 100%);"></div>
+        style="background: linear-gradient(180deg, rgba(4, 34, 30, 0.86) 0%, rgba(6, 56, 50, 0.36) 34%, rgba(6, 56, 50, 0.14) 52%, rgba(6, 56, 50, 0.50) 70%, rgba(3, 28, 25, 0.94) 100%);"></div>
 
-      <!-- Top Spacer for Balanced Vertical Centering -->
-      <div class="w-full relative z-10" style="height: 16px;" aria-hidden="true"></div>
-
-      <!-- Centered Hero Content (Matches Reference Layout with SPRIN + POGI) -->
-      <div class="my-auto py-6 flex flex-col items-center relative z-10" style="max-width: 390px;">
-        <p class="text-lg font-bold tracking-wide text-white/95" style="margin-bottom: 26px;">
+      <!-- Blok Atas: Di Atas Potret Dokter -->
+      <div class="w-full flex flex-col items-center relative z-10" style="max-width: 420px;">
+        <p class="text-base font-bold tracking-wide text-white/90" style="margin-bottom: 16px;">
           Selamat Datang di
         </p>
 
         <!-- Dual-Logo White Pill Medallion (SPRIN + POGI) -->
         <div class="bg-white flex items-center justify-center shrink-0"
-          style="gap: 18px; padding: 16px 30px; border-radius: 9999px; margin-bottom: 22px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), 0 0 0 10px rgba(255, 255, 255, 0.14);">
-          <img src="/SPRIN.png" alt="Logo SPRIN" style="height: 62px; width: auto; object-fit: contain;" width="62" height="62">
-          <span style="display:inline-block;height:40px;width:1px;background:rgba(15,118,110,0.22);" aria-hidden="true"></span>
-          <img src="/logo.png" alt="Logo POGI" style="height: 62px; width: auto; object-fit: contain;" width="62" height="62">
+          style="gap: 16px; padding: 12px 26px; border-radius: 9999px; margin-bottom: 16px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28), 0 0 0 8px rgba(255, 255, 255, 0.14);">
+          <img src="/SPRIN.png" alt="Logo SPRIN" style="height: 48px; width: auto; object-fit: contain;" width="48" height="48">
+          <span style="display:inline-block;height:32px;width:1px;background:rgba(15,118,110,0.22);" aria-hidden="true"></span>
+          <img src="/logo.png" alt="Logo POGI" style="height: 48px; width: auto; object-fit: contain;" width="48" height="48">
         </div>
 
         <h1 class="text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
           Portal Dokter POGI
         </h1>
-        <p class="text-[11px] font-bold uppercase text-emerald-100 mt-1.5" style="letter-spacing: 0.16em;">
+        <p class="text-[11px] font-bold uppercase text-emerald-100 mt-1" style="letter-spacing: 0.16em;">
           Layanan Mandiri Anggota Sp.OG
-        </p>
-
-        <p class="text-xs lg:text-sm text-white/85 leading-relaxed mt-5">
-          Pantau capaian 160 SKP pada 3 ranah KMK 1111/2026, unggah bukti sertifikat kegiatan, ajukan rekomendasi SIP, dan konsultasi langsung dengan Admin PIC Anda.
         </p>
       </div>
 
-      <!-- Bottom Centered Institutional Footer -->
-      <div class="w-full flex items-center justify-center gap-3 text-[11px] font-semibold tracking-wider text-white/80 uppercase relative z-10">
-        <span>PP <strong class="text-white">POGI</strong></span>
-        <span style="display:inline-block;height:14px;width:1px;background:rgba(255,255,255,0.42);" aria-hidden="true"></span>
-        <span>LMS <strong class="text-white">PLATARAN SEHAT</strong></span>
+      <!-- Ruang Tengah Terbuka: Potret Dokter Tampil Jelas -->
+      <div class="w-full relative z-10" style="flex: 1 1 auto; min-height: 220px;" aria-hidden="true"></div>
+
+      <!-- Blok Bawah: Deskripsi & Footer di Bawah -->
+      <div class="w-full flex flex-col items-center relative z-10" style="max-width: 420px;">
+        <p class="text-xs lg:text-sm text-white/90 leading-relaxed" style="margin-bottom: 24px;">
+          Pantau capaian 160 SKP pada 3 ranah KMK 1111/2026, unggah bukti sertifikat kegiatan, ajukan rekomendasi SIP, dan konsultasi langsung dengan Admin PIC Anda.
+        </p>
+
+        <div class="w-full flex items-center justify-center gap-3 text-[11px] font-semibold tracking-wider text-white/80 uppercase">
+          <span>PP <strong class="text-white">POGI</strong></span>
+          <span style="display:inline-block;height:14px;width:1px;background:rgba(255,255,255,0.42);" aria-hidden="true"></span>
+          <span>LMS <strong class="text-white">PLATARAN SEHAT</strong></span>
+        </div>
       </div>
 
       <!-- Right-Edge Multi-Layered Scalloped Cloud Wave Transition into White Form -->
