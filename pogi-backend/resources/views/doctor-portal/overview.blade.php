@@ -98,28 +98,28 @@
     </a>
   </div>
 
-  <!-- Strip Identitas Praktik Terpadu (1 Kontainer Bersih dengan Pembatas Tipis) -->
-  <div class="neu-surface rounded-2xl sm:rounded-3xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-slate-200/70 text-xs overflow-hidden">
-    <div class="p-4 sm:p-5">
+  <!-- 4 Kartu Identitas Praktik (Selaras dengan Grid Aksi Cepat di Atasnya) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+    <div class="neu-surface p-4 rounded-2xl">
       <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Nomor STR</span>
-      <span class="font-mono font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block">{{ $doctor->str_number ?: '-' }}</span>
-      <span class="text-[11px] text-slate-500 mt-0.5 block">Username LMS: <strong class="font-mono text-slate-700">{{ $doctor->plataran_sehat_username ?: '-' }}</strong></span>
+      <span class="font-mono font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block truncate">{{ $doctor->str_number ?: '-' }}</span>
+      <span class="text-[11px] text-slate-500 mt-0.5 block truncate">Username LMS: <strong class="font-mono text-slate-700">{{ $doctor->plataran_sehat_username ?: '-' }}</strong></span>
     </div>
-    <div class="p-4 sm:p-5">
+    <div class="neu-surface p-4 rounded-2xl">
       <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">SIP &amp; Masa Berlaku</span>
-      <span class="font-mono font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block">{{ $doctor->sip_number ?: 'Belum terdata' }}</span>
-      <span class="text-[11px] text-emerald-700 font-semibold mt-0.5 block">Berlaku hingga: {{ $sipExpiryText }}</span>
+      <span class="font-mono font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block truncate">{{ $doctor->sip_number ?: 'Belum terdata' }}</span>
+      <span class="text-[11px] text-emerald-700 font-semibold mt-0.5 block truncate">Berlaku hingga: {{ $sipExpiryText }}</span>
     </div>
-    <div class="p-4 sm:p-5">
+    <div class="neu-surface p-4 rounded-2xl">
       <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">RS / Faskes Utama &amp; Cabang</span>
-      <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block break-words leading-snug">{{ $doctor->institution_name ?: '-' }}</span>
-      <span class="text-[11px] text-slate-500 mt-0.5 block">{{ $doctor->branch_name ?: ('POGI Cabang ' . ($doctor->province_name ?? '-')) }}</span>
+      <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block truncate">{{ $doctor->institution_name ?: '-' }}</span>
+      <span class="text-[11px] text-slate-500 mt-0.5 block truncate">{{ $doctor->branch_name ?: ('POGI Cabang ' . ($doctor->province_name ?? '-')) }}</span>
     </div>
-    <div class="p-4 sm:p-5 flex items-center justify-between gap-2">
+    <div class="neu-surface p-4 rounded-2xl flex items-center justify-between gap-2">
       <div class="min-w-0">
         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Admin PIC Pendamping</span>
-        <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block break-words leading-snug">{{ $doctor->assigned_pic_name ?: 'Sekretariat POGI' }}</span>
-        <span class="text-[11px] text-slate-500 mt-0.5 block break-words leading-snug">{{ $sipStageLabel }}</span>
+        <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block truncate">{{ $doctor->assigned_pic_name ?: 'Sekretariat POGI' }}</span>
+        <span class="text-[11px] text-slate-500 mt-0.5 block truncate">{{ $sipStageLabel }}</span>
       </div>
       @if($picWaDigits)
         <a href="https://wa.me/{{ $picWaDigits }}" target="_blank" rel="noopener noreferrer"
