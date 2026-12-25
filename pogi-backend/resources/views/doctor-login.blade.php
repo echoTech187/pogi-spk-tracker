@@ -135,62 +135,65 @@
     </div>
 
     <!-- Branding & Info Side (Desktop Kiri: Hero Dokter Sp.OG + Centered Medallion + Layered Cloud Wave) -->
-    <div class="hidden lg:flex lg:order-1 lg:w-1/2 bg-[#063832] pl-10 pr-24 xl:pl-14 xl:pr-28 py-12 text-white flex-col justify-between items-center text-center relative overflow-hidden">
+    <div class="hidden lg:flex lg:order-1 lg:w-1/2 bg-[#063832] text-white flex-col justify-between items-center text-center relative overflow-hidden"
+      style="padding: 44px 132px 44px 48px;">
       <!-- Background Hero Visual (Dipertahankan) -->
       <img src="{{ \App\Support\AssetUrl::versioned('assets/images/login-doctor-hero.jpg') }}" alt="" aria-hidden="true"
         class="absolute inset-0 w-full h-full object-cover object-top select-none pointer-events-none" />
-      <div class="absolute inset-0 bg-gradient-to-b from-[#063832]/82 via-[#0f766e]/68 to-[#0d9488]/84 pointer-events-none"></div>
+      <div class="absolute inset-0 pointer-events-none"
+        style="background: linear-gradient(180deg, rgba(6, 56, 50, 0.78) 0%, rgba(15, 118, 110, 0.56) 50%, rgba(4, 38, 34, 0.88) 100%);"></div>
 
       <!-- Subtle Lottie Accent (Top-Left) -->
       <div class="w-full flex items-center justify-start relative z-10">
-        <div class="w-10 h-10 aspect-square rounded-full bg-white/12 backdrop-blur-md border border-white/20 p-1 flex items-center justify-center shrink-0"
+        <div class="w-10 h-10 aspect-square rounded-full bg-white/10 backdrop-blur-md border border-white/20 p-1 flex items-center justify-center shrink-0"
           data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
-          <span data-lottie-fallback class="material-symbols-outlined text-lg text-white/90">stethoscope</span>
+          <span data-lottie-fallback class="material-symbols-outlined text-lg text-white">stethoscope</span>
         </div>
       </div>
 
       <!-- Centered Hero Content (Matches Reference Layout) -->
-      <div class="my-auto py-8 flex flex-col items-center max-w-sm relative z-10">
-        <p class="text-lg xl:text-xl font-bold tracking-wide text-white/95 mb-8">
+      <div class="my-auto py-6 flex flex-col items-center relative z-10" style="max-width: 390px;">
+        <p class="text-lg font-bold tracking-wide text-white/95" style="margin-bottom: 28px;">
           Selamat Datang di
         </p>
 
         <!-- Circular White Medallion Logo -->
-        <div class="w-28 h-28 rounded-full bg-white shadow-2xl ring-8 ring-white/15 flex items-center justify-center p-4 mb-5">
-          <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="80" height="80">
+        <div class="rounded-full bg-white flex items-center justify-center shrink-0"
+          style="width: 112px; height: 112px; padding: 18px; margin-bottom: 20px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), 0 0 0 10px rgba(255, 255, 255, 0.14);">
+          <img src="/logo.png" alt="Logo POGI" style="width: 74px; height: 74px; object-fit: contain;" width="74" height="74">
         </div>
 
-        <h1 class="text-2xl xl:text-3xl font-black tracking-tight text-white leading-tight drop-shadow-xs">
+        <h1 class="text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
           Portal Dokter POGI
         </h1>
-        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-100/90 mt-1.5">
+        <p class="text-[11px] font-bold uppercase text-emerald-100 mt-1.5" style="letter-spacing: 0.16em;">
           Layanan Mandiri Anggota Sp.OG
         </p>
 
-        <p class="text-xs xl:text-sm text-white/85 leading-relaxed mt-6">
+        <p class="text-xs lg:text-sm text-white/85 leading-relaxed mt-5">
           Pantau capaian 160 SKP pada 3 ranah KMK 1111/2026, unggah bukti sertifikat kegiatan, ajukan rekomendasi SIP, dan konsultasi langsung dengan Admin PIC Anda.
         </p>
       </div>
 
-      <!-- Bottom Centered Credits / Institutional Divider -->
+      <!-- Bottom Centered Institutional Footer -->
       <div class="w-full flex items-center justify-center gap-3 text-[11px] font-semibold tracking-wider text-white/80 uppercase relative z-10">
         <span>PP <strong class="text-white">POGI</strong></span>
-        <span class="h-3.5 w-px bg-white/40" aria-hidden="true"></span>
+        <span style="display:inline-block;height:14px;width:1px;background:rgba(255,255,255,0.42);" aria-hidden="true"></span>
         <span>LMS <strong class="text-white">PLATARAN SEHAT</strong></span>
       </div>
 
       <!-- Right-Edge Multi-Layered Scalloped Cloud Wave Transition into White Form -->
-      <svg aria-hidden="true" viewBox="0 0 140 900" preserveAspectRatio="none"
-        class="absolute inset-y-0 -right-px h-full w-24 xl:w-28 pointer-events-none z-20">
+      <svg aria-hidden="true" viewBox="0 0 150 900" preserveAspectRatio="none"
+        style="position:absolute;top:0;bottom:0;right:-2px;height:100%;width:124px;pointer-events:none;z-index:20;display:block;">
         <!-- Back Soft Translucent Cloud Layer -->
         <path fill="rgba(255,255,255,0.22)"
-          d="M140,0 L70,0 C40,35 35,95 62,140 C26,175 24,240 58,285 C22,330 28,395 64,435 C28,478 22,545 56,595 C18,645 20,715 58,760 C24,805 26,865 55,900 L140,900 Z" />
+          d="M150,0 L72,0 C34,26 26,88 58,130 C20,168 18,236 56,280 C18,322 22,390 62,434 C22,478 18,546 54,594 C16,642 18,712 58,758 C22,804 24,864 56,900 L150,900 Z" />
         <!-- Middle Semi-Translucent Cloud Layer -->
         <path fill="rgba(255,255,255,0.52)"
-          d="M140,0 L86,0 C58,42 56,102 82,148 C48,190 48,252 78,298 C44,345 50,405 84,448 C50,492 44,555 76,605 C40,655 44,722 80,768 C48,812 52,868 76,900 L140,900 Z" />
-        <!-- Front Solid White Cloud Layer Merging into Right White Panel -->
+          d="M150,0 L92,0 C58,34 54,96 82,140 C48,182 46,248 80,294 C44,338 48,402 86,446 C48,490 44,556 78,604 C42,652 44,720 82,766 C48,812 52,868 78,900 L150,900 Z" />
+        <!-- Front Solid White Cloud Layer Merging Seamlessly into Right White Panel -->
         <path fill="#ffffff"
-          d="M140,0 L104,0 C78,44 76,105 100,152 C70,196 70,258 98,305 C68,352 72,412 104,455 C72,500 68,562 96,612 C64,662 68,728 100,775 C72,818 76,870 96,900 L140,900 Z" />
+          d="M150,0 L110,0 C80,38 78,100 104,146 C72,190 72,254 102,302 C70,348 74,410 108,454 C74,498 70,562 100,612 C68,660 72,726 104,774 C76,818 80,870 100,900 L150,900 Z" />
       </svg>
     </div>
   </div>
