@@ -246,6 +246,33 @@
       scrollbar-width: none !important;
     }
 
+    /* Tabel & kontainer horizontal (.overflow-x-auto): tampilkan scrollbar horizontal ramping agar mudah digeser di desktop & mobile */
+    .overflow-x-auto {
+      overflow-x: auto !important;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin !important;
+      scrollbar-color: rgba(15, 118, 110, 0.42) rgba(226, 232, 240, 0.72) !important;
+      -ms-overflow-style: auto !important;
+    }
+    .overflow-x-auto::-webkit-scrollbar {
+      display: block !important;
+      height: 8px !important;
+      width: 6px !important;
+    }
+    .overflow-x-auto::-webkit-scrollbar-track {
+      background: rgba(226, 232, 240, 0.72) !important;
+      border-radius: 9999px !important;
+    }
+    .overflow-x-auto::-webkit-scrollbar-thumb {
+      background: rgba(15, 118, 110, 0.42) !important;
+      border-radius: 9999px !important;
+    }
+    .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+      background: rgba(15, 118, 110, 0.68) !important;
+    }
+
     @media (max-width: 639.98px) {
       /* Global Mobile Responsive Guardrails */
       html, body, main {
@@ -1728,7 +1755,7 @@
                   </div>
 
         <form id="skpSettingsForm" onsubmit="saveSkpRegulationSettings(event)" class="space-y-6">
-          <input type="hidden" name="_token" value="YSxBAhqEboVNj6eKL5kn1wdFgwfsJwMCpHfNSLB7" autocomplete="off">
+          <input type="hidden" name="_token" value="k3o0uRyvmpCJXv9UOn7MQfLPei7ZxnJiXgrdUQC5" autocomplete="off">
           <!-- STANDAR BAKU KMK 1111/2026 -->
           <div id="cardPresetSpesialis" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applySkpPreset('spesialis');}" onclick="applySkpPreset('spesialis')"
             class="neu-inset p-4 rounded-2xl border border-teal-300/60 transition-[transform,box-shadow,border-color,background-color] duration-200 cursor-pointer space-y-3.5">
@@ -2933,7 +2960,7 @@
     }
         const MANAGE_SERVER_PAGINATION = {"enabled":false,"cap":500,"totals":{"user":15,"doctor":1,"institution":91,"branch":38,"category":11,"event":178},"api_base":"\/api\/manage"};
   window.__POGI_MANAGE_CONFIG__ = {
-    csrfToken: "YSxBAhqEboVNj6eKL5kn1wdFgwfsJwMCpHfNSLB7",
+    csrfToken: "k3o0uRyvmpCJXv9UOn7MQfLPei7ZxnJiXgrdUQC5",
     skpTargets: {
       total: 160,
       cycleYears: 5,

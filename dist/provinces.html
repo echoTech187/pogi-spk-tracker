@@ -246,6 +246,33 @@
       scrollbar-width: none !important;
     }
 
+    /* Tabel & kontainer horizontal (.overflow-x-auto): tampilkan scrollbar horizontal ramping agar mudah digeser di desktop & mobile */
+    .overflow-x-auto {
+      overflow-x: auto !important;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin !important;
+      scrollbar-color: rgba(15, 118, 110, 0.42) rgba(226, 232, 240, 0.72) !important;
+      -ms-overflow-style: auto !important;
+    }
+    .overflow-x-auto::-webkit-scrollbar {
+      display: block !important;
+      height: 8px !important;
+      width: 6px !important;
+    }
+    .overflow-x-auto::-webkit-scrollbar-track {
+      background: rgba(226, 232, 240, 0.72) !important;
+      border-radius: 9999px !important;
+    }
+    .overflow-x-auto::-webkit-scrollbar-thumb {
+      background: rgba(15, 118, 110, 0.42) !important;
+      border-radius: 9999px !important;
+    }
+    .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+      background: rgba(15, 118, 110, 0.68) !important;
+    }
+
     @media (max-width: 639.98px) {
       /* Global Mobile Responsive Guardrails */
       html, body, main {

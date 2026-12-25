@@ -595,8 +595,8 @@
         </div>
 
         <!-- Desktop Tabel Dokumen Object Storage -->
-        <div class="hidden sm:block w-full overflow-x-auto rounded-xl border border-slate-100">
-          <table class="w-full text-left text-xs">
+        <div class="hidden sm:block w-full max-w-full overflow-x-auto rounded-xl border border-slate-100 pb-1">
+          <table class="w-full min-w-[1040px] text-left text-xs">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
               <tr>
                 <th class="py-2.5 px-2.5" scope="col">Nama Berkas Bukti (PDF)</th>
