@@ -18,15 +18,15 @@
   <div class="flex min-h-screen min-h-[100dvh] w-full flex-col lg:flex-row bg-white lg:bg-[#031f1e] overflow-x-hidden">
 
     <!-- Mobile Editorial Hero Header (Top-Full-Bleed + 3-Layer Horizontal Liquid S-Curve) -->
-    <div class="lg:hidden relative w-full bg-[#063832] text-white overflow-hidden shrink-0 flex flex-col items-center justify-center text-center"
-      style="min-height: 256px; padding: 34px 24px 70px 24px;">
+    <div class="lg:hidden relative w-full bg-[#063832] text-white overflow-hidden shrink-0 flex flex-col items-center justify-start text-center"
+      style="min-height: 330px; padding: 34px 24px 96px 24px;">
       <img src="{{ \App\Support\AssetUrl::versioned('assets/images/login-admin-hero.jpg') }}" alt="" aria-hidden="true"
         class="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none" />
       <div class="absolute inset-0 pointer-events-none"
-        style="background: linear-gradient(180deg, rgba(4, 34, 30, 0.84) 0%, rgba(6, 56, 50, 0.56) 58%, rgba(3, 28, 25, 0.88) 100%);"></div>
+        style="background: linear-gradient(180deg, rgba(4, 34, 30, 0.86) 0%, rgba(6, 56, 50, 0.42) 52%, rgba(3, 28, 25, 0.78) 100%);"></div>
 
       <div class="relative z-10 flex flex-col items-center">
-        <div class="flex items-center justify-center shrink-0" style="gap: 16px; margin-bottom: 14px;">
+        <div class="flex items-center justify-center shrink-0" style="gap: 16px; margin-bottom: 12px;">
           <img src="/SPRIN.png" alt="Logo SPRIN"
             style="height: 44px; width: auto; object-fit: contain; filter: brightness(0) invert(1) drop-shadow(0 3px 10px rgba(0, 0, 0, 0.35));" width="44" height="44">
           <span style="display:inline-block;height:30px;width:1px;background:rgba(255,255,255,0.34);" aria-hidden="true"></span>
@@ -45,19 +45,19 @@
       </div>
 
       <!-- Bottom Horizontal 3-Layer Liquid S-Curve Merging into White Form Sheet -->
-      <svg aria-hidden="true" viewBox="0 0 600 72" preserveAspectRatio="none"
-        style="position:absolute;left:0;right:0;bottom:-2px;width:100%;height:56px;pointer-events:none;z-index:20;display:block;">
+      <svg aria-hidden="true" viewBox="0 0 600 84" preserveAspectRatio="none"
+        style="position:absolute;left:0;right:0;bottom:-2px;width:100%;height:64px;pointer-events:none;z-index:20;display:block;">
         <path fill="rgba(22, 179, 172, 0.32)"
-          d="M0,72 L0,28 C140,4 280,58 430,28 C510,12 560,18 600,32 L600,72 Z" />
+          d="M0,84 L0,30 C145,4 285,68 435,32 C515,14 565,22 600,36 L600,84 Z" />
         <path fill="rgba(153, 246, 228, 0.48)"
-          d="M0,72 L0,38 C155,14 295,62 445,36 C520,22 565,28 600,40 L600,72 Z" />
+          d="M0,84 L0,42 C160,16 300,74 450,42 C525,26 570,32 600,46 L600,84 Z" />
         <path fill="#ffffff"
-          d="M0,72 L0,48 C165,24 305,68 460,44 C530,32 570,38 600,48 L600,72 Z" />
+          d="M0,84 L0,54 C170,28 310,80 465,52 C535,38 575,44 600,56 L600,84 Z" />
       </svg>
     </div>
 
     <!-- Form Autentikasi (Kanan di Desktop, Full-Width White Sheet di Mobile) -->
-    <div class="order-1 lg:order-2 flex-1 lg:flex-initial lg:w-1/2 bg-white flex flex-col justify-between px-6 pt-3 pb-6 sm:px-10 sm:py-8 lg:p-16 relative z-30" style="margin-top: -2px;">
+    <div class="order-1 lg:order-2 flex-1 lg:flex-initial lg:w-1/2 bg-white flex flex-col justify-between px-6 pt-3 pb-6 sm:px-10 sm:py-8 lg:p-16 relative z-30" style="margin-top: -3px;">
       
       <!-- Top / Center Content Wrapper -->
       <div class="w-full max-w-md mx-auto mt-2 lg:my-auto">
