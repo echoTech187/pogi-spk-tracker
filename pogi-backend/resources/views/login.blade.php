@@ -21,7 +21,7 @@
     <div class="lg:hidden relative w-full bg-[#063832] text-white overflow-hidden shrink-0 flex flex-col items-center justify-start text-center"
       style="min-height: 415px; padding: 34px 24px 110px 24px;">
       <img src="{{ \App\Support\AssetUrl::versioned('assets/images/login-admin-hero.jpg') }}" alt="" aria-hidden="true"
-        class="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none" />
+        class="absolute inset-0 w-full h-full object-cover select-none pointer-events-none" style="object-position: center 28%;" />
       <div class="absolute inset-0 pointer-events-none"
         style="background: linear-gradient(180deg, rgba(4, 34, 30, 0.86) 0%, rgba(6, 56, 50, 0.42) 52%, rgba(3, 28, 25, 0.78) 100%);"></div>
 
@@ -160,7 +160,7 @@
       style="padding: 40px 114px 36px 44px;">
       <!-- Background Hero Visual (Dipertahankan) -->
       <img src="{{ \App\Support\AssetUrl::versioned('assets/images/login-admin-hero.jpg') }}" alt="" aria-hidden="true"
-        class="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none" />
+        class="absolute inset-0 w-full h-full object-cover select-none pointer-events-none" style="object-position: center 28%;" />
       <div class="absolute inset-0 pointer-events-none"
         style="background: linear-gradient(180deg, rgba(4, 34, 30, 0.86) 0%, rgba(6, 56, 50, 0.42) 34%, rgba(6, 56, 50, 0.16) 52%, rgba(6, 56, 50, 0.48) 70%, rgba(3, 28, 25, 0.92) 100%);"></div>
 
