@@ -144,7 +144,45 @@ class CronController extends Controller
     }
 
     /**
-     * Unified cron tick: jalankan reminder H-7/H-2, cutoff akhir bulan, & pemrosesan antrean WA bila ada.
+     * Endpoint Vercel Cron / Scheduler untuk pengingat otomatis SIP H-180/H-90/H-30 & SKP tahunan tertinggal (WA + Email).
+     */
+    public function scheduledReminders(Request $request): JsonResponse
+    {
+        if ($authErr = $this->authorizeCron($request)) {
+            return $authErr;
+        }
+
+        $type = strtolower(trim((string) $request->input('type', 'all')));
+        if (!in_array($type, ['all', 'sip', 'skp'], true)) {
+            $type = 'all';
+        }
+
+        $params = [
+            '--type' => $type,
+            '--milestones' => (string) $request->input('milestones', '180,90,30'),
+        ];
+        if ($request->boolean('dry_run')) {
+            $params['--dry-run'] = true;
+        }
+        $date = trim((string) $request->input('date', ''));
+        if ($date !== '') {
+            $params['--date'] = $date;
+        }
+
+        $exitCode = Artisan::call('pogi:scheduled-reminders', $params);
+        $rawOutput = trim(Artisan::output());
+        $decoded = json_decode($rawOutput, true);
+
+        return response()->json([
+            'success' => $exitCode === 0,
+            'executed' => true,
+            'type' => $type,
+            'summary' => is_array($decoded) ? $decoded : $rawOutput,
+        ], $exitCode === 0 ? 200 : 500);
+    }
+
+    /**
+     * Unified cron tick: jalankan reminder H-7/H-2, SIP H-180/H-90/H-30, SKP tahunan tertinggal, cutoff akhir bulan, & antrean WA/Email.
      */
     public function tick(Request $request): JsonResponse
     {
@@ -154,6 +192,16 @@ class CronController extends Controller
 
         $now = Carbon::now('Asia/Jakarta');
         $ran = [];
+
+        // Pengingat harian SIP H-180, H-90, H-30 (idempoten per tanggal)
+        Artisan::call('pogi:scheduled-reminders', ['--type' => 'sip', '--milestones' => '180,90,30']);
+        $ran['sip_reminders'] = json_decode(trim(Artisan::output()), true) ?: trim(Artisan::output());
+
+        // Pengingat bulanan SKP tahunan tertinggal pada tanggal 1 (idempoten per bulan)
+        if ($now->day === 1) {
+            Artisan::call('pogi:scheduled-reminders', ['--type' => 'skp']);
+            $ran['skp_annual_lag'] = json_decode(trim(Artisan::output()), true) ?: trim(Artisan::output());
+        }
 
         $h7Day = $now->copy()->endOfMonth()->subDays(7)->day;
         $h2Day = $now->copy()->endOfMonth()->subDays(2)->day;

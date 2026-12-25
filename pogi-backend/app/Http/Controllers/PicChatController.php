@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Domain\Chat\GuidedChatCatalog;
 use App\Domain\Entities\SystemRole;
 use App\Domain\Services\AccessScopeService;
+use App\Events\PicChatMessageSent;
+use App\Events\PicChatThreadUpdated;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Schema\Blueprint;
@@ -414,6 +417,16 @@ class PicChatController extends Controller
             "pic_chat:{$threadId}"
         );
 
+        $this->broadcastSafely(new PicChatThreadUpdated(
+            threadId: $threadId,
+            status: 'OPEN',
+            eventType: 'created',
+            recipientUserIds: array_values(array_filter([
+                !empty($doctor->assigned_pic_id) ? (string) $doctor->assigned_pic_id : null,
+                !empty($doctor->user_id) ? (string) $doctor->user_id : null,
+            ]))
+        ));
+
         return response()->json([
             'success' => true,
             'message' => "Terima kasih, Dok. Pesan Anda ({$ticketCode}) telah diteruskan ke {$picName}.",
@@ -604,17 +617,28 @@ class PicChatController extends Controller
             'is_image' => str_starts_with((string) $attachmentMime, 'image/'),
         ] : null;
 
+        $messagePayload = [
+            'id' => $msgId,
+            'sender_role' => $senderRole,
+            'sender_name' => (string) ($user->full_name ?: 'Admin PIC POGI'),
+            'body' => $bodyText,
+            'attachment' => $attachmentPayload,
+            'created_at' => $now->format('d M Y, H.i') . ' WIB',
+        ];
+
+        $recipientUserId = null;
+        if ($isDoctor) {
+            $recipientUserId = $thread->assigned_pic_id ? (string) $thread->assigned_pic_id : null;
+        } else {
+            $doctorUserId = DB::table('doctors')->where('id', $thread->doctor_id)->value('user_id');
+            $recipientUserId = $doctorUserId ? (string) $doctorUserId : null;
+        }
+        $this->broadcastSafely(new PicChatMessageSent($id, $messagePayload, $recipientUserId));
+
         return response()->json([
             'success' => true,
             'message' => 'Pesan berhasil dikirim.',
-            'data' => [
-                'id' => $msgId,
-                'sender_role' => $senderRole,
-                'sender_name' => (string) ($user->full_name ?: 'Admin PIC POGI'),
-                'body' => $bodyText,
-                'attachment' => $attachmentPayload,
-                'created_at' => $now->format('d M Y, H.i') . ' WIB',
-            ],
+            'data' => $messagePayload,
         ], 201);
     }
 
@@ -679,6 +703,17 @@ class PicChatController extends Controller
             'updated_at' => $now,
         ]);
 
+        $doctorUserId = DB::table('doctors')->where('id', $thread->doctor_id)->value('user_id');
+        $this->broadcastSafely(new PicChatThreadUpdated(
+            threadId: $id,
+            status: $validated['status'],
+            eventType: 'status_changed',
+            recipientUserIds: array_values(array_filter([
+                $thread->assigned_pic_id ? (string) $thread->assigned_pic_id : null,
+                $doctorUserId ? (string) $doctorUserId : null,
+            ]))
+        ));
+
         return response()->json([
             'success' => true,
             'message' => $validated['status'] === 'RESOLVED'
@@ -686,5 +721,25 @@ class PicChatController extends Controller
                 : 'Sesi konsultasi dibuka kembali.',
             'status' => $validated['status'],
         ]);
+    }
+
+    /**
+     * Broadcast real-time event secara fail-open agar HTTP chat tidak pernah gagal jika Reverb belum aktif.
+     */
+    private function broadcastSafely(object $event): void
+    {
+        $driver = (string) config('broadcasting.default', 'log');
+        if (!in_array($driver, ['reverb', 'pusher'], true)) {
+            return;
+        }
+
+        try {
+            broadcast($event);
+        } catch (\Throwable $e) {
+            Log::warning('Real-time chat broadcast failed; clients will reconcile via polling fallback.', [
+                'event' => get_class($event),
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 }

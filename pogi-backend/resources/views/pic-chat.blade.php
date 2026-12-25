@@ -7,9 +7,15 @@
   <!-- Bare Consistent Page Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
     <div class="space-y-1 min-w-0">
-      <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
-        {{ $isDoctor ? 'Konsultasi Langsung dengan Admin PIC POGI' : 'Inbox Konsultasi Dokter Sp.OG' }}
-      </h1>
+      <div class="flex items-center gap-2 flex-wrap">
+        <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+          {{ $isDoctor ? 'Konsultasi Langsung dengan Admin PIC POGI' : 'Inbox Konsultasi Dokter Sp.OG' }}
+        </h1>
+        <span id="picChatRealtimeBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Terhubung secara real-time via WebSocket">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Live</span>
+        </span>
+      </div>
       <p class="hidden sm:block text-xs text-slate-500 max-w-3xl leading-relaxed">
         {{ $isDoctor
             ? 'Pilih jenis keperluan dan layanan terlebih dahulu agar Admin PIC dapat membantu Anda dengan cepat dan tepat.'
@@ -24,8 +30,6 @@
           <option value="IN_PROGRESS">Sedang Ditangani</option>
           <option value="RESOLVED">Selesai</option>
         </select>
-      @else
-        <select id="doctorThreadSwitcher" onchange="if(this.value) openPicChatThread(this.value)" aria-label="Pilih riwayat topik konsultasi" class="hidden flex-1 sm:flex-initial min-w-0 h-10 sm:h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs"></select>
       @endif
       @if($isDoctor || $role === 'SUPER_ADMIN')
         <button type="button" onclick="openGuidedChatModal()" class="h-10 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs inline-flex items-center gap-1.5 cursor-pointer transition shrink-0 whitespace-nowrap">
@@ -39,7 +43,7 @@
   <!-- WhatsApp-style Responsive Split Inbox Layout (Dokter: Direct 1-on-1 ke PIC; Admin/PIC: Split Inbox Sticky) -->
   <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:items-start">
     <!-- Contact / Thread List (Hidden for Dokter karena chat langsung 1 arah ke PIC terkait) -->
-    <div id="picChatListPanel" class="{{ $isDoctor ? 'hidden' : 'md:col-span-4 neu-surface rounded-2xl sm:rounded-3xl p-4 flex flex-col md:sticky md:top-20 md:h-[calc(100dvh-10.5rem)] md:min-h-[460px] md:max-h-[760px]' }}">
+    <div id="picChatListPanel" class="{{ $isDoctor ? 'hidden' : 'md:col-span-4 rounded-2xl sm:rounded-3xl p-4 flex flex-col bg-white/90 border border-white/85 shadow-sm md:sticky md:top-4 md:h-[calc(100dvh-13.5rem)] md:min-h-[420px] md:max-h-[720px]' }}">
       <div class="flex items-center justify-between pb-3 mb-2.5 border-b border-slate-200/80 shrink-0">
         <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider">Daftar Percakapan</h2>
         <span id="picChatUnreadBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">0 baru</span>
@@ -48,7 +52,7 @@
         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[15px] pointer-events-none" aria-hidden="true">search</span>
         <input id="picChatSearchInput" type="text" oninput="filterPicChatThreads()" placeholder="Cari dokter, tiket, atau topik..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
       </div>
-      <div id="picChatThreadList" class="space-y-2 md:overflow-y-auto flex-1 min-h-0 pr-1" aria-busy="true">
+      <div id="picChatThreadList" tabindex="0" class="space-y-2 overflow-y-auto overscroll-contain touch-pan-y flex-1 min-h-0 pr-1 focus:outline-none" style="-webkit-overflow-scrolling: touch;" aria-busy="true">
         @for($i = 0; $i < 3; $i++)
           <div class="p-3 rounded-2xl bg-white/80 border border-slate-200/80 flex items-start gap-3" aria-hidden="true">
             <div class="pogi-skeleton w-10 h-10 rounded-full shrink-0"></div>
@@ -65,8 +69,8 @@
       </div>
     </div>
 
-    <!-- Conversation Detail (Dokter: Langsung tampil penuh ke PIC terkait; Admin/PIC: Kolom kanan sticky) -->
-    <div id="picChatDetailPanel" class="{{ $isDoctor ? 'flex md:col-span-12' : 'hidden md:flex md:col-span-8' }} neu-surface rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex-col min-h-[460px] md:sticky md:top-20 md:h-[calc(100dvh-10.5rem)] md:max-h-[760px]">
+    <!-- Conversation Detail (Dokter: Langsung tampil penuh ke PIC terkait; Admin/PIC: Kolom kanan sticky; tanpa backdrop-filter agar wheel scroll Chrome stabil) -->
+    <div id="picChatDetailPanel" class="{{ $isDoctor ? 'flex md:col-span-12' : 'hidden md:flex md:col-span-8 md:sticky md:top-4' }} rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex-col bg-white/90 border border-white/85 shadow-sm h-[calc(100dvh-11rem)] md:h-[calc(100dvh-13.5rem)] min-h-[420px] max-h-[720px]">
       <div id="picChatEmptyState" class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
         <div class="neu-icon-well w-14 h-14 rounded-2xl flex items-center justify-center text-[#16b3ac]">
           <span class="material-symbols-outlined text-3xl">forum</span>
@@ -135,16 +139,16 @@
         </div>
 
         <!-- Messages Timeline -->
-        <div id="picChatMessagesBox" class="flex-1 overflow-y-auto space-y-3 pr-1 py-2"></div>
+        <div id="picChatMessagesBox" tabindex="0" class="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y space-y-3 pr-1 py-2 focus:outline-none" style="-webkit-overflow-scrolling: touch; will-change: scroll-position;"></div>
 
         <!-- Reply Composer -->
         @if($canReply)
-          <div class="pt-3 mt-3 border-t border-slate-200/80 space-y-2">
+          <div class="pt-3 mt-3 border-t border-slate-200/80 space-y-2 shrink-0">
             @if(!$isDoctor)
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="insertPicQuickReply('Selamat pagi/siang, Dok. Terima kasih telah menghubungi POGI. Kami sedang memeriksa berkas Anda dan akan segera mengabari perkembangannya.')" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-200/90 hover:border-teal-300 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] shadow-2xs cursor-pointer transition">Salam &amp; Cek Berkas</button>
-                <button type="button" onclick="insertPicQuickReply('Terima kasih, Dok. Berkas SKP Anda sudah kami verifikasi dan saldo SKP telah diperbarui pada sistem.')" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-200/90 hover:border-teal-300 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] shadow-2xs cursor-pointer transition">Konfirmasi Terverifikasi</button>
-                <button type="button" onclick="insertPicQuickReply('Mohon izin, Dok. Untuk kelengkapan berkas, mohon dapat melampirkan dokumen pendukung melalui menu Berkas & Bukti SKP. Terima kasih.')" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-200/90 hover:border-teal-300 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] shadow-2xs cursor-pointer transition">Minta Kelengkapan</button>
+              <div id="picQuickReplyGroup" class="flex flex-wrap gap-1.5" role="group" aria-label="Balasan cepat PIC">
+                <button type="button" data-quick-reply-key="salam" onclick="insertPicQuickReply('salam')" aria-pressed="false" class="pic-quick-reply-btn px-2.5 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-200/90 hover:border-teal-300 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] shadow-2xs cursor-pointer transition">Salam &amp; Cek Berkas</button>
+                <button type="button" data-quick-reply-key="verified" onclick="insertPicQuickReply('verified')" aria-pressed="false" class="pic-quick-reply-btn px-2.5 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-200/90 hover:border-teal-300 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] shadow-2xs cursor-pointer transition">Konfirmasi Terverifikasi</button>
+                <button type="button" data-quick-reply-key="kelengkapan" onclick="insertPicQuickReply('kelengkapan')" aria-pressed="false" class="pic-quick-reply-btn px-2.5 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-200/90 hover:border-teal-300 text-[10px] font-bold text-slate-700 hover:text-[#0f766e] shadow-2xs cursor-pointer transition">Minta Kelengkapan</button>
               </div>
             @endif
             <div id="picChatAttachmentPreview" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-teal-50/80 border border-teal-200/80 text-xs">
@@ -163,7 +167,7 @@
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">attach_file</span>
               </button>
               <label for="picChatReplyInput" class="sr-only">Tulis pesan balasan</label>
-              <textarea id="picChatReplyInput" rows="2" placeholder="Tulis pesan atau lampirkan PDF/Gambar (maks. 5 MB)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#16b3ac] resize-none"></textarea>
+              <textarea id="picChatReplyInput" rows="2" oninput="syncPicQuickReplyButtons()" placeholder="Tulis pesan atau lampirkan PDF/Gambar (maks. 5 MB)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#16b3ac] resize-none"></textarea>
               <button type="submit" id="picChatSendBtn" data-pogi-manual-loading="1" class="h-10 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition">
                 <span class="material-symbols-outlined text-base" aria-hidden="true">send</span>
                 <span>Kirim</span>
@@ -172,7 +176,7 @@
           </div>
         @else
           <div class="pt-3 mt-3 border-t border-slate-200/80 text-center text-[11px] font-semibold text-slate-500">
-            Mode Monitoring Nasional (Hanya-Lihat) &bull; Balasan percakapan dilakukan oleh Admin PIC / Cabang.
+            Mode Hanya-Lihat &bull; Percakapan konsultasi bersifat privat antara Dokter dan Admin PIC Pendamping terkait.
           </div>
         @endif
       </div>
@@ -244,14 +248,28 @@
 @endsection
 
 @section('scripts')
+  @php
+    $reverbEnabled = in_array((string) config('broadcasting.default', 'log'), ['reverb', 'pusher'], true)
+        && trim((string) config('broadcasting.connections.reverb.key', '')) !== '';
+  @endphp
   <script>
     window.__POGI_PIC_CHAT_CONFIG__ = {
       csrfToken: @json(csrf_token()),
+      userId: @json((string) (auth()->id() ?? '')),
       isDoctor: @json($isDoctor),
       topics: @json($topics),
       threadsUrl: @json(route('pic-chat.threads')),
-      storeThreadUrl: @json(route('pic-chat.threads.store'))
+      storeThreadUrl: @json(route('pic-chat.threads.store')),
+      reverb: {
+        enabled: @json($reverbEnabled),
+        key: @json((string) config('broadcasting.connections.reverb.key', '')),
+        host: @json((string) config('broadcasting.connections.reverb.options.host', '127.0.0.1')),
+        port: @json((int) config('broadcasting.connections.reverb.options.port', 8080)),
+        scheme: @json((string) config('broadcasting.connections.reverb.options.scheme', 'http')),
+        authEndpoint: '/broadcasting/auth'
+      }
     };
   </script>
+  <script src="{{ \App\Support\AssetUrl::versioned('js/reverb-client.js') }}"></script>
   <script src="{{ \App\Support\AssetUrl::versioned('js/pages/pic-chat.min.js') }}"></script>
 @endsection

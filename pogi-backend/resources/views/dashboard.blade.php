@@ -392,12 +392,14 @@
           </div>
 
           <!-- Card Footer Link -->
-          <div class="flex justify-end pt-3 border-t border-slate-100">
+          @rbac('menu.provinces')
+          <div class="flex justify-end pt-3 border-t border-slate-100" data-rbac="menu.provinces">
             <a href="/provinces" class="inline-flex items-center gap-1 text-xs font-extrabold text-slate-700 hover:text-[#16b3ac] transition">
               <span>Lihat semua cabang</span>
               <span class="material-symbols-outlined text-sm">chevron_right</span>
             </a>
           </div>
+          @endrbac
           </div>
         </div>
 
@@ -537,10 +539,12 @@
                 <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Pencatatan real-time verifikasi kredit oleh tim data pusat &amp; cabang</p>
               </div>
             </div>
-            <a href="/activity" class="text-xs font-bold text-[#0f766e] hover:text-[#16b3ac] hover:underline inline-flex items-center gap-1 self-start sm:self-auto shrink-0">
+            @rbac('menu.activity')
+            <a href="/activity" data-rbac="menu.activity" class="text-xs font-bold text-[#0f766e] hover:text-[#16b3ac] hover:underline inline-flex items-center gap-1 self-start sm:self-auto shrink-0">
               <span>Semua Log Aktivitas</span>
               <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
             </a>
+            @endrbac
           </div>
 
           <div id="recentActivityList" class="space-y-2.5">

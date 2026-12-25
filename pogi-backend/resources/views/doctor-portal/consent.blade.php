@@ -19,7 +19,7 @@
   $showStep2Initial = request()->query('step') === '2' && $hasActive;
 @endphp
 
-<div class="max-w-5xl mx-auto space-y-5 sm:space-y-6">
+<div class="mx-auto space-y-5 sm:space-y-6">
   <!-- Header Halaman -->
   <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div class="flex items-start sm:items-center gap-3.5">

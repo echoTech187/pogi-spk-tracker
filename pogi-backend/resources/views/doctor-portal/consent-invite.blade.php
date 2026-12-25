@@ -47,7 +47,7 @@
 </head>
 <body class="consent-ambient min-h-screen text-slate-800 antialiased font-sans flex flex-col">
   <header class="bg-white/70 backdrop-blur-xl border-b border-white/80 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class=" w-10 h-10 rounded-xl p-1 flex items-center justify-center shrink-0">
           <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="48" height="48">
@@ -60,7 +60,7 @@
     </div>
   </header>
 
-  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 flex flex-col justify-center space-y-5">
+  <main class="w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 flex flex-col justify-center space-y-5">
     @if(!empty($inviteInvalid))
       @php
         $errReason = $inviteErrorReason ?? 'invalid';

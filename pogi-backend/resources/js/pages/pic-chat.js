@@ -275,21 +275,8 @@ async function loadPicChatThreads() {
 
     // Untuk Dokter: chat langsung 1 arah ke PIC terkait — otomatis buka thread terbaru
     const isDoctorView = Boolean(window.__POGI_PIC_CHAT_CONFIG__?.isDoctor);
-    if (isDoctorView) {
-      const switcher = document.getElementById('doctorThreadSwitcher');
-      if (switcher) {
-        if (threads.length > 1) {
-          switcher.innerHTML = threads.map((t) =>
-            `<option value="${escChatHtml(t.id)}" ${String(t.id) === String(picChatActiveThreadId) ? 'selected' : ''}>${escChatHtml(t.ticket_code)} — ${escChatHtml(t.topic_label)}</option>`
-          ).join('');
-          switcher.classList.remove('hidden');
-        } else {
-          switcher.classList.add('hidden');
-        }
-      }
-      if (!picChatActiveThreadId && threads.length > 0) {
-        openPicChatThread(threads[0].id);
-      }
+    if (isDoctorView && !picChatActiveThreadId && threads.length > 0) {
+      openPicChatThread(threads[0].id);
     }
   } catch (err) {
     if (listEl) {
@@ -401,12 +388,43 @@ async function openPicChatThread(threadId, silent = false) {
   }
 }
 
-function insertPicQuickReply(text) {
+const PIC_QUICK_REPLY_TEMPLATES = {
+  salam: 'Selamat pagi/siang, Dok. Terima kasih telah menghubungi saya selaku Admin PIC pendamping Anda. Saat ini berkas Anda sedang saya periksa dan akan segera saya kabari perkembangannya di chat ini.',
+  verified: 'Terima kasih, Dok. Berkas & kredit SKP Anda sudah saya verifikasi dan saldo SKP telah diperbarui pada sistem. Silakan cek kembali di menu Ringkasan SKP Saya.',
+  kelengkapan: 'Mohon izin, Dok. Untuk kelengkapan verifikasi, silakan kirimkan dokumen pendukung (PDF/foto, maks. 5 MB) langsung melalui tombol lampiran di chat ini atau unggah lewat menu Berkas & Bukti SKP. Terima kasih.'
+};
+
+function syncPicQuickReplyButtons() {
   const input = document.getElementById('picChatReplyInput');
-  if (input) {
-    input.value = text;
-    input.focus();
-  }
+  const currentVal = (input?.value || '').trim();
+  const buttons = document.querySelectorAll('#picQuickReplyGroup .pic-quick-reply-btn');
+  buttons.forEach((btn) => {
+    const key = btn.getAttribute('data-quick-reply-key') || '';
+    const template = PIC_QUICK_REPLY_TEMPLATES[key] || '';
+    const isActive = Boolean(template) && currentVal === template;
+    btn.disabled = isActive;
+    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    btn.classList.toggle('bg-teal-50', isActive);
+    btn.classList.toggle('border-[#16b3ac]', isActive);
+    btn.classList.toggle('text-[#0f766e]', isActive);
+    btn.classList.toggle('cursor-not-allowed', isActive);
+    btn.classList.toggle('opacity-75', isActive);
+    btn.classList.toggle('bg-white', !isActive);
+    btn.classList.toggle('border-slate-200/90', !isActive);
+    btn.classList.toggle('text-slate-700', !isActive);
+    btn.classList.toggle('cursor-pointer', !isActive);
+  });
+}
+
+function insertPicQuickReply(keyOrText) {
+  const input = document.getElementById('picChatReplyInput');
+  if (!input) return;
+  const text = PIC_QUICK_REPLY_TEMPLATES[keyOrText] || String(keyOrText || '');
+  if (!text) return;
+  if (input.value.trim() === text) return;
+  input.value = text;
+  syncPicQuickReplyButtons();
+  input.focus();
 }
 
 async function submitPicChatReply(e) {
@@ -456,6 +474,7 @@ async function submitPicChatReply(e) {
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.success) {
       if (input) input.value = '';
+      syncPicQuickReplyButtons();
       clearPicChatAttachment();
       await openPicChatThread(picChatActiveThreadId, true);
       const box = document.getElementById('picChatMessagesBox');

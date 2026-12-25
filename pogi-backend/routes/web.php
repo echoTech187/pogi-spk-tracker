@@ -43,6 +43,7 @@ Route::post('/switch-role', [AuthController::class, 'switchRole'])->middleware([
 
 // Cron Endpoints (Terproteksi Bearer/Header CRON_SECRET untuk Vercel Crons)
 Route::match(['get', 'post'], '/api/cron/wa-reminder', [CronController::class, 'waReminder'])->name('api.cron.wa-reminder');
+Route::match(['get', 'post'], '/api/cron/scheduled-reminders', [CronController::class, 'scheduledReminders'])->name('api.cron.scheduled-reminders');
 Route::match(['get', 'post'], '/api/cron/wa-process-queue', [CronController::class, 'waProcessQueue'])->name('api.cron.wa-process-queue');
 Route::match(['get', 'post'], '/api/cron/monthly-cutoff', [CronController::class, 'monthlyCutoff'])->name('api.cron.monthly-cutoff');
 Route::match(['get', 'post'], '/api/cron/tick', [CronController::class, 'tick'])->name('api.cron.tick');

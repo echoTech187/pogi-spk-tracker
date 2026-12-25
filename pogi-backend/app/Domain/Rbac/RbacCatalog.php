@@ -165,7 +165,7 @@ class RbacCatalog
                 'description' => 'Menampilkan menu Cabang & Provinsi di sidebar kiri.',
                 'ui_selectors' => ['[data-rbac="menu.provinces"]'],
                 'route_pattern' => 'Sidebar Cabang & Provinsi',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_POGI'],
+                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_CABANG'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -209,7 +209,7 @@ class RbacCatalog
                 'description' => 'Menampilkan menu Laporan di sidebar kiri.',
                 'ui_selectors' => ['[data-rbac="menu.reports"]'],
                 'route_pattern' => 'Sidebar Laporan',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT'],
+                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_CABANG'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -253,7 +253,7 @@ class RbacCatalog
                 'description' => 'Menampilkan grup sidebar Kelola Data Induk serta mengizinkan akses /manage dan /manage/settings.',
                 'ui_selectors' => ['[data-rbac="menu.manage"]'],
                 'route_pattern' => 'GET /manage, GET /manage/settings',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT'],
+                'default_roles' => ['SUPER_ADMIN'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -279,7 +279,7 @@ class RbacCatalog
                 'description' => 'Menampilkan tautan tab Data Dokter di grup Kelola Data Induk.',
                 'ui_selectors' => ['[data-rbac="menu.manage.doctor"]', '#tab-btn-doctor'],
                 'route_pattern' => '/manage?tab=doctor',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT'],
+                'default_roles' => ['SUPER_ADMIN'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -290,7 +290,7 @@ class RbacCatalog
                 'description' => 'Menampilkan tautan tab Fasilitas Kesehatan di sidebar.',
                 'ui_selectors' => ['[data-rbac="menu.manage.institution"]', '#tab-btn-institution'],
                 'route_pattern' => '/manage?tab=institution',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT'],
+                'default_roles' => ['SUPER_ADMIN'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -301,7 +301,7 @@ class RbacCatalog
                 'description' => 'Menampilkan tautan tab Master Cabang POGI di sidebar dan tab Kelola Data Induk.',
                 'ui_selectors' => ['[data-rbac="menu.manage.branch"]', '#tab-btn-branch'],
                 'route_pattern' => '/manage?tab=branch',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT'],
+                'default_roles' => ['SUPER_ADMIN'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -312,7 +312,7 @@ class RbacCatalog
                 'description' => 'Menampilkan tautan tab Kegiatan SKP di sidebar.',
                 'ui_selectors' => ['[data-rbac="menu.manage.event"]', '#tab-btn-event'],
                 'route_pattern' => '/manage?tab=event',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT'],
+                'default_roles' => ['SUPER_ADMIN'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -323,7 +323,7 @@ class RbacCatalog
                 'description' => 'Menampilkan tautan tab Kategori Kegiatan di sidebar.',
                 'ui_selectors' => ['[data-rbac="menu.manage.category"]', '#tab-btn-category'],
                 'route_pattern' => '/manage?tab=category',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT'],
+                'default_roles' => ['SUPER_ADMIN'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -334,7 +334,7 @@ class RbacCatalog
                 'description' => 'Menampilkan tautan & tab Pengguna & Wewenang di /manage.',
                 'ui_selectors' => ['[data-rbac="menu.manage.user"]', '#tab-btn-user'],
                 'route_pattern' => '/manage?tab=user',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT'],
+                'default_roles' => ['SUPER_ADMIN'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -345,7 +345,7 @@ class RbacCatalog
                 'description' => 'Menampilkan tautan tab Regulasi Kredit SKP di sidebar.',
                 'ui_selectors' => ['[data-rbac="menu.manage.settings"]', '#tab-btn-settings'],
                 'route_pattern' => '/manage?tab=settings',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT'],
+                'default_roles' => ['SUPER_ADMIN'],
                 'sort_order' => $nextOrder(),
             ],
 
@@ -360,7 +360,7 @@ class RbacCatalog
                 'description' => 'Menampilkan tombol cepat Portal Kemenkes SDMK di header kanan atas.',
                 'ui_selectors' => ['[data-rbac="header.portal_kemenkes"]'],
                 'route_pattern' => 'GET /kemenkes/launch',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_POGI', 'ADMIN_CABANG'],
+                'default_roles' => ['SUPER_ADMIN', 'ADMIN_POGI'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -593,7 +593,7 @@ class RbacCatalog
                 'description' => 'Menampilkan tombol Daftar Kegiatan & mengizinkan POST /events/{eventId}/register.',
                 'ui_selectors' => ['[data-rbac="btn.events.register"]'],
                 'route_pattern' => 'POST /events/{eventId}/register',
-                'default_roles' => ['SUPER_ADMIN'],
+                'default_roles' => ['SUPER_ADMIN', 'DOKTER'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -700,7 +700,7 @@ class RbacCatalog
                 'description' => 'Menampilkan tombol Export Data Master ke Excel (.xlsx) pada halaman /manage.',
                 'ui_selectors' => ['[data-rbac="btn.manage.export"]'],
                 'route_pattern' => 'UI Export Manage Excel',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT'],
+                'default_roles' => ['SUPER_ADMIN'],
                 'sort_order' => $nextOrder(),
             ],
             [
@@ -1093,7 +1093,7 @@ class RbacCatalog
                 'description' => 'Menampilkan menu Konsultasi PIC & mengizinkan akses ke /chat serta widget Tanya PIC.',
                 'ui_selectors' => ['[data-rbac="menu.pic_chat"]'],
                 'route_pattern' => 'GET /chat',
-                'default_roles' => ['SUPER_ADMIN', 'ADMIN_PUSAT', 'ADMIN_POGI', 'ADMIN_CABANG', 'DOKTER'],
+                'default_roles' => ['SUPER_ADMIN', 'ADMIN_POGI', 'DOKTER'],
                 'sort_order' => $nextOrder(),
             ],
             [
