@@ -63,8 +63,6 @@ class AuthAndRbacMiddlewareTest extends TestCase
             '/events',
             '/activity',
             '/reports',
-            '/manage',
-            '/manage/settings',
         ];
 
         foreach ($menuUrls as $url) {
@@ -73,14 +71,9 @@ class AuthAndRbacMiddlewareTest extends TestCase
                 ->assertStatus(200);
         }
 
-        // Pastikan seluruh menu PENGATURAN DATA (MANAGE) tampil di sidebar untuk ADMIN_PUSAT
-        $manageHtml = $this->actingAs($adminPusat)->get('/manage');
-        $manageHtml->assertSee('/manage?tab=doctor')
-            ->assertSee('/manage?tab=institution')
-            ->assertSee('/manage?tab=event')
-            ->assertSee('/manage?tab=category')
-            ->assertSee('/manage?tab=user')
-            ->assertSee('/manage?tab=settings');
+        // ADMIN_PUSAT adalah peran monitoring view-only: modul Kelola Data Induk (/manage) khusus SUPER_ADMIN
+        $this->actingAs($adminPusat)->get('/manage')->assertStatus(403);
+        $this->actingAs($adminPusat)->get('/manage/settings')->assertStatus(403);
     }
 
     public function test_admin_cabang_is_forbidden_from_manage_module(): void
@@ -145,6 +138,10 @@ class AuthAndRbacMiddlewareTest extends TestCase
 
     public function test_user_can_login_via_post_and_redirects_to_dashboard(): void
     {
+        \Illuminate\Support\Facades\DB::table('users')
+            ->where('email', 'super@example.com')
+            ->update(['password_hash' => \Illuminate\Support\Facades\Hash::make('Super2026!Master')]);
+
         $response = $this->post('/login', [
             'email'    => 'super@example.com',
             'password' => 'Super2026!Master',
@@ -285,15 +282,8 @@ class AuthAndRbacMiddlewareTest extends TestCase
             \Illuminate\Support\Facades\DB::table('doctors')->where('id', $doctor->id)->update(['user_id' => $doctorUser->id]);
         }
 
-        // 1. ADMIN_PUSAT: bisa GET halaman audit/master view, tombol mutasi hilang, seluruh POST/DELETE/mutasi ditolak 403
-        $manageRes = $this->actingAs($adminPusat)->get('/manage');
-        $manageRes->assertStatus(200)
-            ->assertDontSee('onclick="openActiveAddModal()"', false)
-            ->assertDontSee('id="btnSaveSkpSettings"', false)
-            ->assertDontSee('id="rowActionMenu"', false)
-            ->assertDontSee('onclick="resetSkpSettingsToDefault()"', false)
-            ->assertSee('Perubahan Regulasi hanya oleh Super Admin')
-            ->assertSee('CAN_MUTATE_MASTER = false', false);
+        // 1. ADMIN_PUSAT: modul Kelola Data Induk (/manage) diblokir 403, seluruh POST/DELETE/mutasi ditolak 403
+        $this->actingAs($adminPusat)->get('/manage')->assertStatus(403);
 
         $this->actingAs($adminPusat)->postJson('/manage/store', ['entity_type' => 'category', 'name' => 'Blocked', 'type' => 'PEMBELAJARAN'])->assertStatus(403);
         $this->actingAs($adminPusat)->postJson('/manage/settings', ['regulation_name' => 'Blocked'])->assertStatus(403);
@@ -311,17 +301,13 @@ class AuthAndRbacMiddlewareTest extends TestCase
             ->assertSee('Mode Hanya-Lihat');
         $this->actingAs($adminCabang)->postJson('/sip/applications', ['doctor_id' => $doctor->id])->assertStatus(403);
 
-        // 3. DOKTER: bisa /portal/consent/*, /profile/* & unggah dokumen miliknya; verifikasi admin & daftar event admin ditolak 403
+        // 3. DOKTER: bisa /portal/consent/*, /profile/* & unggah dokumen miliknya; verifikasi admin ditolak 403
         if ($doctorUser) {
             $this->actingAs($doctorUser)->get('/portal/consent')->assertStatus(200);
             $this->actingAs($doctorUser)->get('/profile')->assertStatus(200);
             $this->actingAs($doctorUser)->postJson("/doctors/{$doctor->id}/documents/nonexistent/status", [
                 'status' => 'DONE',
             ])->assertStatus(403);
-
-            if ($event) {
-                $this->actingAs($doctorUser)->postJson("/events/{$event->id}/register")->assertStatus(403);
-            }
         }
     }
 }

@@ -59,27 +59,8 @@ class Fase1SecurityHardeningTest extends TestCase
     {
         $adminPusat = $this->createPersistentUser('ADMIN_PUSAT');
 
-        $doctorWithPass = DB::table('doctors')
-            ->whereNotNull('plataran_sehat_pass_encrypted')
-            ->whereNull('deleted_at')
-            ->first();
-
-        $res = $this->actingAs($adminPusat)->get('/manage');
-        $res->assertStatus(200);
-
-        $doctorsViewData = $res->viewData('doctors') ?? [];
-        foreach ($doctorsViewData as $docObj) {
-            $pass = is_object($docObj) ? ($docObj->plataran_sehat_password ?? '') : ($docObj['plataran_sehat_password'] ?? '');
-            $this->assertSame('', (string) $pass, 'ADMIN_PUSAT tidak boleh menerima password LMS plaintext di /manage.');
-        }
-
-        if ($doctorWithPass) {
-            $matched = collect($doctorsViewData)->first(fn ($d) => (is_object($d) ? $d->id : $d['id']) === $doctorWithPass->id);
-            if ($matched) {
-                $hasFlag = is_object($matched) ? ($matched->has_plataran_sehat_password ?? false) : ($matched['has_plataran_sehat_password'] ?? false);
-                $this->assertTrue((bool) $hasFlag);
-            }
-        }
+        // ADMIN_PUSAT (view-only monitoring) is strictly forbidden from /manage (SUPER_ADMIN only)
+        $this->actingAs($adminPusat)->get('/manage')->assertStatus(403);
     }
 
     public function test_admin_pogi_cannot_mutate_or_track_doctor_outside_their_pic_scope(): void

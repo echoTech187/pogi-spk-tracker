@@ -383,7 +383,7 @@ class RunScheduledRemindersCommand extends Command
                         (float) ($doc->peng_credits ?? 0)
                     );
                     $pace = SkpEvaluator::calculateAnnualPace($doc->start_date, $doc->end_date, $achieved, $reg, $now, $doc);
-                    $shortfall = (float) ($pace['year_shortfall'] ?? 0);
+                    $shortfall = (float) $pace['year_shortfall'];
                     if ($shortfall > 0.0) {
                         $laggingDoctors[] = [
                             'doctor_id' => (string) $doc->id,
@@ -392,9 +392,9 @@ class RunScheduledRemindersCommand extends Command
                             'email' => trim((string) ($doc->email ?? '')),
                             'whatsapp_number' => (string) ($doc->whatsapp_number ?? ''),
                             'branch_name' => (string) ($doc->branch_name ?? 'PP POGI'),
-                            'current_year' => (int) ($pace['current_year'] ?? 1),
+                            'current_year' => (int) $pace['current_year'],
                             'achieved' => round($achieved, 1),
-                            'year_target_total' => (float) ($pace['year_target_total'] ?? 32),
+                            'year_target_total' => (float) $pace['year_target_total'],
                             'year_shortfall' => round($shortfall, 1),
                         ];
                     }

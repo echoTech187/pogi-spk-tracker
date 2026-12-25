@@ -108,17 +108,16 @@ class DoctorPortalLoginTest extends TestCase
                 'created_at' => Carbon::now(),
             ]);
 
-            // Doctor sees Card Grid in read-only mode (without Daftar Kegiatan button) and POST /events/{id}/register is 403
+            // Doctor sees Card Grid with Daftar Kegiatan button (btn.events.register granted to DOKTER)
             $eventsRes = $this->get('/events');
             $eventsRes->assertStatus(200)
                 ->assertSee('eventsDoctorCardsGrid', false)
-                ->assertSee('Katalog Aktif (Hanya-Lihat)')
-                ->assertDontSee('Daftar Kegiatan');
+                ->assertSee('Daftar Kegiatan');
 
             $sampleEvent = DB::table('skp_events')->where('id', $sampleEventId)->first();
             if ($sampleEvent) {
                 $this->postJson('/events/' . $sampleEvent->id . '/register')
-                    ->assertStatus(403);
+                    ->assertStatus(200);
             }
 
             $this->get('/dashboard')->assertStatus(403);
@@ -390,9 +389,9 @@ class DoctorPortalLoginTest extends TestCase
             $this->assertNotContains($missingRegStartId, $recIds);
             $this->assertNotContains($missingRegEndId, $recIds);
 
-            // 3. Doctor role is strictly view-only on /events (POST blocked with 403), while SUPER_ADMIN validation rejects incomplete/closed/deactivated events with 422
-            $this->actingAs($doctorUser)->postJson("/events/{$openRegId}/register")->assertStatus(403);
-            $this->actingAs($doctorUser)->postJson("/events/{$missingRegStartId}/register")->assertStatus(403);
+            // 3. Doctor can register for active open event (200), while incomplete/closed/deactivated events are rejected with 422
+            $this->actingAs($doctorUser)->postJson("/events/{$openRegId}/register")->assertStatus(200);
+            $this->actingAs($doctorUser)->postJson("/events/{$missingRegStartId}/register")->assertStatus(422);
             $this->actingAs($superAdmin)->postJson("/events/{$missingRegStartId}/register")->assertStatus(422);
             $this->actingAs($superAdmin)->postJson("/events/{$missingRegEndId}/register")->assertStatus(422);
             $this->actingAs($superAdmin)->postJson("/events/{$sameDayPastId}/register")->assertStatus(422);
