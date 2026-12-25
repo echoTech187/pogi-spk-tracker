@@ -60,7 +60,7 @@
     <div class="order-1 lg:order-2 flex-1 lg:flex-initial lg:w-1/2 bg-white flex flex-col justify-between px-6 pt-3 pb-6 sm:px-10 sm:py-8 lg:p-16 relative z-30" style="margin-top: -3px;">
       
       <!-- Top / Center Content Wrapper -->
-      <div class="w-full max-w-md mx-auto mt-2 lg:my-auto">
+      <div class="w-full max-w-md mx-auto my-auto">
         
         <!-- Mobile Compact Form Heading -->
         <div class="lg:hidden mb-4">
