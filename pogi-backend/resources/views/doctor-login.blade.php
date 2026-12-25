@@ -12,26 +12,61 @@
   <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/tailwind.bundle.css') }}">
   <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('css/style.css') }}">
 </head>
-<body class="h-full bg-[#16b3ac] lg:bg-[#031f1e] text-slate-800 antialiased font-sans">
-  <div class="flex min-h-screen min-h-[100dvh] w-full flex-col lg:flex-row bg-[#16b3ac] lg:bg-[#031f1e] overflow-x-hidden">
+<body class="h-full bg-white lg:bg-[#031f1e] text-slate-800 antialiased font-sans">
+  <div class="flex min-h-screen min-h-[100dvh] w-full flex-col lg:flex-row bg-white lg:bg-[#031f1e] overflow-x-hidden">
 
-    <!-- Form Autentikasi B2C Dokter (Kanan di Desktop) -->
-    <div class="order-1 lg:order-2 flex-1 lg:flex-initial lg:w-1/2 bg-[#16b3ac] lg:bg-white flex flex-col justify-between px-6 py-6 sm:px-12 sm:py-10 lg:p-16 min-h-[100dvh] lg:min-h-0">
+    <!-- Mobile Editorial Hero Header (Potret Dokter Sp.OG + 3-Layer Horizontal Liquid S-Curve) -->
+    <div class="lg:hidden relative w-full bg-[#063832] text-white overflow-hidden shrink-0 flex flex-col items-center justify-center text-center"
+      style="min-height: 256px; padding: 34px 24px 70px 24px;">
+      <img src="{{ \App\Support\AssetUrl::versioned('assets/images/login-doctor-hero.jpg') }}" alt="" aria-hidden="true"
+        class="absolute inset-0 w-full h-full object-cover select-none pointer-events-none" style="object-position: center 22%;" />
+      <div class="absolute inset-0 pointer-events-none"
+        style="background: linear-gradient(180deg, rgba(4, 34, 30, 0.80) 0%, rgba(6, 56, 50, 0.54) 58%, rgba(3, 28, 25, 0.88) 100%);"></div>
 
-      <div class="w-full max-w-md mx-auto my-auto py-4 bg-white border border-slate-100 rounded-[28px] p-6 sm:p-8 shadow-xl lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0 lg:shadow-none">
+      <div class="relative z-10 flex flex-col items-center">
+        <div class="flex items-center justify-center shrink-0" style="gap: 16px; margin-bottom: 14px;">
+          <img src="/SPRIN.png" alt="Logo SPRIN"
+            style="height: 44px; width: auto; object-fit: contain; filter: brightness(0) invert(1) drop-shadow(0 3px 10px rgba(0, 0, 0, 0.35));" width="44" height="44">
+          <span style="display:inline-block;height:30px;width:1px;background:rgba(255,255,255,0.34);" aria-hidden="true"></span>
+          <img src="/logo.png" alt="Logo POGI"
+            style="height: 44px; width: auto; object-fit: contain; filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.45));" width="44" height="44">
+        </div>
+        <p class="uppercase font-bold" style="font-size: 10px; letter-spacing: 0.22em; color: #99f6e4; margin-bottom: 4px;">
+          Selamat Datang di
+        </p>
+        <h1 class="font-extrabold text-white leading-tight" style="font-size: 26px; letter-spacing: -0.02em;">
+          Portal Dokter POGI
+        </h1>
+        <p class="mt-1 font-semibold" style="font-size: 11px; color: rgba(255, 255, 255, 0.84);">
+          Layanan Mandiri Anggota Sp.OG &bull; 160 SKP
+        </p>
+      </div>
 
-        <!-- Mobile Brand & Heading -->
-        <div class="lg:hidden flex flex-col items-center text-center mb-6">
-          <div class="px-5 py-2 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center gap-3 shadow-2xs mb-3.5">
-            <img src="/SPRIN.png" alt="Logo SPRIN" width="44" height="44" class="h-11 w-auto object-contain">
-            <img src="/logo.png" alt="Logo POGI" width="44" height="44" class="h-11 w-auto object-contain">
-          </div>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-[#0f766e] border border-teal-200 text-xs font-extrabold uppercase tracking-wider mb-2">
-            <span class="w-2 h-2 rounded-full bg-[#16b3ac] animate-pulse"></span>
+      <!-- Bottom Horizontal 3-Layer Liquid S-Curve Merging into White Form Sheet -->
+      <svg aria-hidden="true" viewBox="0 0 600 72" preserveAspectRatio="none"
+        style="position:absolute;left:0;right:0;bottom:-1px;width:100%;height:50px;pointer-events:none;z-index:20;display:block;">
+        <path fill="rgba(22, 179, 172, 0.32)"
+          d="M0,72 L0,28 C140,4 280,58 430,28 C510,12 560,18 600,32 L600,72 Z" />
+        <path fill="rgba(153, 246, 228, 0.48)"
+          d="M0,72 L0,38 C155,14 295,62 445,36 C520,22 565,28 600,40 L600,72 Z" />
+        <path fill="#ffffff"
+          d="M0,72 L0,48 C165,24 305,68 460,44 C530,32 570,38 600,48 L600,72 Z" />
+      </svg>
+    </div>
+
+    <!-- Form Autentikasi B2C Dokter (Kanan di Desktop, Full-Width White Sheet di Mobile) -->
+    <div class="order-1 lg:order-2 flex-1 lg:flex-initial lg:w-1/2 bg-white flex flex-col justify-between px-6 pt-3 pb-6 sm:px-10 sm:py-8 lg:p-16">
+
+      <div class="w-full max-w-md mx-auto my-auto">
+
+        <!-- Mobile Compact Form Heading -->
+        <div class="lg:hidden mb-4">
+          <div class="text-[10px] font-bold text-[#16b3ac] uppercase tracking-wider flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#16b3ac] inline-block animate-pulse"></span>
             PORTAL MANDIRI DOKTER SP.OG
-          </span>
-          <h1 class="text-2xl font-black text-slate-900 tracking-tight">Masuk Akun Dokter POGI</h1>
-          <p class="text-sm text-slate-600 mt-1.5 max-w-xs leading-relaxed">
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 mt-1 tracking-tight">Masuk Portal Dokter Sp.OG</h2>
+          <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
             Gunakan <strong>Nomor STR</strong> dan kata sandi LMS Plataran Sehat Anda.
           </p>
         </div>
@@ -123,11 +158,11 @@
       </div>
 
       <!-- Footer -->
-      <div class="w-full max-w-md mx-auto pt-4 pb-2 border-t border-white/20 lg:border-slate-100 flex items-center justify-between text-[11px] text-emerald-100/80 lg:text-slate-400 shrink-0">
+      <div class="w-full max-w-md mx-auto pt-4 pb-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
         <span>&copy; 2026 Pengurus Pusat POGI</span>
-        <span class="text-white lg:text-[#16b3ac] font-bold inline-flex items-center gap-1.5">
+        <span class="text-[#16b3ac] font-bold inline-flex items-center gap-1.5">
           <span class="w-4 h-4 aspect-square inline-flex items-center justify-center shrink-0" data-lottie="/assets/lottie/pogi-sync-wave.json" data-lottie-trigger="autoplay" aria-hidden="true">
-            <span data-lottie-fallback class="w-1.5 h-1.5 rounded-full bg-emerald-300 lg:bg-[#16b3ac]"></span>
+            <span data-lottie-fallback class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
           </span>
           <span>Terintegrasi LMS Plataran Sehat</span>
         </span>
