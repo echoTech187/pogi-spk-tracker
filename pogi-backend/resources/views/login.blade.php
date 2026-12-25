@@ -114,90 +114,63 @@
       </div>
     </div>
 
-    <!-- Branding & Info Side (Desktop Kiri: Soft Pastel Glass + Headline & 3 Pilar Asli) -->
-    <div class="hidden lg:flex lg:order-1 lg:w-1/2 bg-gradient-to-br from-[#d9f3ef] via-[#e4eff8] to-[#ede9fe] p-8 lg:p-14 text-slate-800 flex-col justify-between relative overflow-hidden">
-      <!-- Glow & Vector Ornaments -->
-      <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-teal-300/35 blur-3xl pointer-events-none"></div>
-      <div class="absolute -left-24 -bottom-24 w-96 h-96 rounded-full bg-sky-300/35 blur-3xl pointer-events-none"></div>
+    <!-- Branding & Info Side (Desktop Kiri: Visual Institusional Jaringan 35 Cabang POGI Nusantara) -->
+    <div class="hidden lg:flex lg:order-1 lg:w-1/2 bg-[#063832] p-8 lg:p-12 text-white flex-col justify-between relative overflow-hidden">
+      <img src="{{ \App\Support\AssetUrl::versioned('assets/images/login-admin-hero.jpg') }}" alt="" aria-hidden="true"
+        class="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none" />
+      <div class="absolute inset-0 bg-gradient-to-b from-[#042421]/80 via-[#063832]/25 to-[#031f1c]/92 pointer-events-none"></div>
 
       <!-- Top Header Brand -->
       <div class="flex items-center justify-between gap-4 relative z-10">
-        <div class="flex items-center gap-0 min-w-0">
-          <div class="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0">
-            <img src="/SPRIN.png" alt="Logo SPRIN" class="w-full h-full object-contain" width="44" height="44">
-          </div>
-          <div class="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0">
-            <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="44" height="44">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-white/95 shadow-sm shrink-0">
+            <img src="/SPRIN.png" alt="Logo SPRIN" class="h-9 w-auto object-contain" width="36" height="36">
+            <img src="/logo.png" alt="Logo POGI" class="h-9 w-auto object-contain" width="36" height="36">
           </div>
           <div>
-            <h1 class="text-xl lg:text-2xl font-extrabold text-slate-900 leading-none">POGI SKP TRACKER</h1>
-            <p class="text-xs text-[#0f766e] font-bold uppercase tracking-wider mt-1">Perkumpulan Obstetri dan Ginekologi Indonesia</p>
+            <h1 class="text-xl lg:text-2xl font-extrabold text-white leading-none drop-shadow-xs">POGI SKP TRACKER</h1>
+            <p class="text-[11px] text-emerald-200 font-bold uppercase tracking-wider mt-1">Perkumpulan Obstetri dan Ginekologi Indonesia</p>
           </div>
         </div>
-        <div class="w-12 h-12 aspect-square rounded-2xl  p-1 flex items-center justify-center shrink-0"
+        <div class="w-12 h-12 aspect-square rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 p-1 flex items-center justify-center shrink-0"
           data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
-          <span data-lottie-fallback class="material-symbols-outlined text-xl text-[#0f766e]">monitoring</span>
+          <span data-lottie-fallback class="material-symbols-outlined text-xl text-white">monitoring</span>
         </div>
       </div>
 
-      <!-- Center Feature Highlights -->
-      <div class="my-10 space-y-6 relative z-10">
+      <!-- Bottom Institutional Highlights (Leaves center Nusantara constellation unobstructed) -->
+      <div class="mt-auto pt-32 space-y-5 relative z-10">
         <div>
-          <h3 class="text-2xl lg:text-3xl font-extrabold text-slate-900 leading-tight">
+          <h3 class="text-2xl lg:text-3xl font-extrabold text-white leading-tight drop-shadow-xs">
             Pemenuhan Mandatori 160 SKP / 5 Tahun Dokter Spesialis Obstetri &amp; Ginekologi
           </h3>
-          <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
-            Menyelaraskan data kepatuhan kredit pendidikan berkelanjutan bagi ribuan dokter spesialis obstetri &amp; ginekologi di seluruh faskes dan cabang daerah.
+          <p class="text-sm text-emerald-50/85 mt-2 leading-relaxed">
+            Menyelaraskan pemantauan kepatuhan SKP dan pendampingan perpanjangan SIP bagi seluruh dokter Sp.OG di 35 cabang daerah Indonesia.
           </p>
         </div>
 
-        <!-- 3 Pilar Subbidang Cards (Glassmorphic) -->
-        <div class="grid grid-cols-3 gap-3 pt-2">
-          <div class="p-3.5 rounded-2xl  backdrop-blur-sm shadow-lg">
-            <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 border border-sky-200/70 flex items-center justify-center mb-2">
-              <span class="material-symbols-outlined text-lg">medical_services</span>
-            </div>
-            <div class="font-bold text-xs text-slate-900">1. Pelayanan</div>
-            <div class="text-[10px] text-slate-600 mt-0.5">Praktik klinis, jaga IGD, operasi</div>
+        <!-- Metric Snapshot Bar (Dark Glassmorphic) -->
+        <div class="p-4 rounded-2xl bg-white/12 backdrop-blur-md border border-white/20 flex items-center justify-between text-xs">
+          <div>
+            <div class="text-[10px] text-emerald-200 uppercase font-bold">Cakupan Wilayah</div>
+            <div class="text-base font-extrabold text-white mt-0.5">35 Cabang POGI</div>
           </div>
-          <div class="p-3.5 rounded-2xl   backdrop-blur-sm shadow-lg">
-            <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center mb-2">
-              <span class="material-symbols-outlined text-lg">volunteer_activism</span>
-            </div>
-            <div class="font-bold text-xs text-slate-900">2. Pengabdian</div>
-            <div class="text-[10px] text-slate-600 mt-0.5">Bakti sosial &amp; penyuluhan</div>
+          <div class="h-8 w-px bg-white/20"></div>
+          <div>
+            <div class="text-[10px] text-emerald-200 uppercase font-bold">Standar Regulasi</div>
+            <div class="text-base font-extrabold text-white mt-0.5">160 SKP / 5 Thn</div>
           </div>
-          <div class="p-3.5 rounded-2xl  backdrop-blur-sm shadow-lg">
-            <div class="w-8 h-8 rounded-xl bg-teal-50 text-[#0f766e] border border-teal-200/70 flex items-center justify-center mb-2">
-              <span class="material-symbols-outlined text-lg">school</span>
-            </div>
-            <div class="font-bold text-xs text-slate-900">3. Pembelajaran</div>
-            <div class="text-[10px] text-slate-600 mt-0.5">PIT, simposium &amp; workshop</div>
+          <div class="h-8 w-px bg-white/20"></div>
+          <div>
+            <div class="text-[10px] text-emerald-200 uppercase font-bold">Rujukan Nasional</div>
+            <div class="text-base font-extrabold text-white mt-0.5">Plataran Sehat</div>
           </div>
         </div>
 
-        <!-- Metric Snapshot Bar (Glassmorphic) -->
-        <div class="p-4 rounded-2xl  backdrop-blur-sm shadow-lg flex items-center justify-between text-xs">
-          <div>
-            <div class="text-[10px] text-[#0f766e] uppercase font-bold">Cakupan Wilayah</div>
-            <div class="text-base font-extrabold text-slate-900 mt-0.5">35 Cabang POGI</div>
-          </div>
-          <div class="h-8 w-px bg-slate-200/80"></div>
-          <div>
-            <div class="text-[10px] text-[#0f766e] uppercase font-bold">Target Periode</div>
-            <div class="text-base font-extrabold text-slate-900 mt-0.5">Q4 2026 (8 SKP)</div>
-          </div>
-          <div class="h-8 w-px bg-slate-200/80"></div>
-          <div>
-            <div class="text-[10px] text-[#0f766e] uppercase font-bold">Integrasi Data</div>
-            <div class="text-base font-extrabold text-slate-900 mt-0.5">Plataran Sehat</div>
-          </div>
+        <!-- Bottom Info -->
+        <div class="text-[11px] text-emerald-100/80 pt-3 border-t border-white/20">
+          Sekretariat Pengurus Pusat Perkumpulan Obstetri dan Ginekologi Indonesia
         </div>
-      </div>
-
-      <!-- Bottom Info -->
-      <div class="text-[11px] text-slate-600 pt-4 border-t border-white/60 relative z-10">
-        Sekretariat Pengurus Pusat Perkumpulan Obstetri dan Ginekologi Indonesia
       </div>
     </div>
   </div>
