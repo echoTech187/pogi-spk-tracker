@@ -149,14 +149,9 @@
       </div>
 
       <!-- Footer Pinned at Bottom -->
-      <div class="w-full max-w-md mx-auto pt-4 pb-2 border-t border-slate-200/60 lg:border-slate-100 flex items-center justify-between text-[11px] text-slate-500 lg:text-slate-400 shrink-0">
+      <div class="w-full max-w-md mx-auto pt-4 pb-2 border-t border-slate-100 flex items-center justify-center text-[11px] text-slate-400 shrink-0">
         <span>&copy; 2026 Pengurus Pusat POGI</span>
-        <span class="text-[#0f766e] lg:text-[#16b3ac] font-bold inline-flex items-center gap-1.5">
-          <span class="w-4 h-4 aspect-square inline-flex items-center justify-center shrink-0" data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
-            <span data-lottie-fallback class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
-          </span>
-          <span>Sistem Pemantauan 35 Cabang</span>
-        </span>
+        <span class="sr-only" data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true"></span>
       </div>
     </div>
 
