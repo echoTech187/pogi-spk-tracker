@@ -3,63 +3,58 @@
 @section('title', 'Berkas & Bukti SKP Saya - Portal Mandiri Dokter Sp.OG | POGI SKP Tracker')
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-5 sm:space-y-6">
-  <!-- Header Halaman Berkas & Bukti SKP -->
-  <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div class="flex items-start sm:items-center gap-3.5">
-      <div class="w-12 h-12 rounded-2xl bg-[#16b3ac] text-white flex items-center justify-center shadow-xs shrink-0">
-        <span class="material-symbols-outlined text-2xl">folder_open</span>
-      </div>
-      <div>
-        <h1 class="text-lg sm:text-xl font-black text-slate-900">Berkas &amp; Bukti SKP Saya</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Kelola dan pantau daftar tautan Google Drive sertifikat pembelajaran, logbook pelayanan, dan pengabdian Anda beserta status verifikasi Admin POGI.</p>
-      </div>
+<div class="max-w-7xl mx-auto space-y-6">
+  <!-- Bare Editorial Header Halaman Berkas & Bukti SKP -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
+    <div class="space-y-1 min-w-0">
+      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Berkas &amp; Bukti SKP Saya</h1>
+      <p class="text-xs text-slate-500 max-w-2xl leading-relaxed">Kelola daftar tautan Google Drive sertifikat pembelajaran, logbook pelayanan, dan pengabdian Anda beserta status verifikasi Admin POGI.</p>
     </div>
     @rbac('btn.portal.upload_doc')
-      <button type="button" data-rbac="btn.portal.upload_doc" onclick="openPortalUploadModal()" class="px-4 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer shrink-0">
-        <span class="material-symbols-outlined text-base">upload_file</span>
+      <button type="button" data-rbac="btn.portal.upload_doc" onclick="openPortalUploadModal()" class="h-10 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">upload_file</span>
         <span>Unggah Bukti SKP (Google Drive)</span>
       </button>
     @else
-      <span class="px-3.5 py-2 rounded-xl bg-teal-50 text-[#0f8b85] border border-teal-200 text-xs font-bold inline-flex items-center gap-1.5 shrink-0">
-        <span class="material-symbols-outlined text-base">visibility</span>
+      <span class="h-9 px-3.5 rounded-xl bg-teal-50 text-[#0f8b85] border border-teal-200 text-xs font-bold inline-flex items-center gap-1.5 shrink-0">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
         <span>Mode Hanya-Lihat</span>
       </span>
     @endrbac
   </div>
 
   <!-- 4 Kartu Ringkasan Status Berkas -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-    <div class="glass-kpi-sky p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <div class="glass-kpi-sky p-4 rounded-2xl border border-sky-200/70">
       <span class="text-[11px] font-bold text-sky-900 block">Total Berkas Diunggah</span>
       <span class="text-2xl font-black text-slate-900 mt-1 block">{{ $metrics['total_docs'] }}</span>
     </div>
-    <div class="glass-kpi-emerald p-4 rounded-2xl bg-white border border-emerald-200/90 shadow-2xs">
+    <div class="glass-kpi-emerald p-4 rounded-2xl border border-emerald-200/70">
       <span class="text-[11px] font-bold text-emerald-800 block">Sudah Disahkan</span>
       <span class="text-2xl font-black text-emerald-700 mt-1 block">{{ $metrics['verified_docs'] }}</span>
     </div>
-    <div class="glass-kpi-amber p-4 rounded-2xl bg-white border border-amber-200/90 shadow-2xs">
+    <div class="glass-kpi-amber p-4 rounded-2xl border border-amber-200/70">
       <span class="text-[11px] font-bold text-amber-800 block">Menunggu Verifikasi</span>
       <span class="text-2xl font-black text-amber-700 mt-1 block">{{ $metrics['pending_docs'] }}</span>
     </div>
-    <div class="glass-kpi-rose p-4 rounded-2xl bg-white border border-rose-200/90 shadow-2xs">
+    <div class="glass-kpi-rose p-4 rounded-2xl border border-rose-200/70">
       <span class="text-[11px] font-bold text-rose-800 block">Perlu Perbaikan / Ditolak</span>
       <span class="text-2xl font-black text-rose-700 mt-1 block">{{ $metrics['rejected_docs'] }}</span>
     </div>
   </div>
 
   <!-- Filter & Tabel Daftar Berkas -->
-  <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
+  <div class="neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div class="flex items-center gap-2 flex-wrap">
-        <select id="portalDocDomainFilter" onchange="filterPortalDocuments()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+        <select id="portalDocDomainFilter" onchange="filterPortalDocuments()" aria-label="Filter ranah berkas" class="h-10 px-3 rounded-xl bg-white/90 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
           <option value="">Semua Ranah</option>
           <option value="PEMBELAJARAN">Pembelajaran</option>
           <option value="PELAYANAN">Pelayanan</option>
           <option value="PENGABDIAN">Pengabdian</option>
           <option value="ADMINISTRASI">Administrasi</option>
         </select>
-        <select id="portalDocStatusFilter" onchange="filterPortalDocuments()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
+        <select id="portalDocStatusFilter" onchange="filterPortalDocuments()" aria-label="Filter status berkas" class="h-10 px-3 rounded-xl bg-white/90 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#16b3ac]">
           <option value="">Semua Status</option>
           <option value="DONE">Disahkan</option>
           <option value="SUBMITTED">Menunggu Verifikasi</option>
@@ -68,8 +63,8 @@
         </select>
       </div>
       <div class="relative w-full md:w-72">
-        <span class="material-symbols-outlined text-slate-400 text-[15px] absolute left-3 top-2.5 z-10 pointer-events-none">search</span>
-        <input id="portalDocSearch" type="text" oninput="filterPortalDocuments()" placeholder="Cari nama berkas..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
+        <span class="material-symbols-outlined text-slate-400 text-[15px] absolute left-3 top-1/2 -translate-y-1/2 z-10 pointer-events-none" aria-hidden="true">search</span>
+        <input id="portalDocSearch" type="text" oninput="filterPortalDocuments()" placeholder="Cari nama berkas..." class="w-full h-10 pl-9 pr-3 rounded-xl bg-white/90 border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#16b3ac]" />
       </div>
     </div>
 
@@ -169,8 +164,8 @@
         @endforeach
       </div>
 
-      <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
-        <table class="w-full text-left text-xs">
+      <div class="hidden md:block w-full max-w-full overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/85 pb-1">
+        <table class="w-full min-w-[740px] text-left text-xs">
           <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-500">
             <tr>
               <th class="py-3 px-4" scope="col">Nama Berkas / Kegiatan</th>

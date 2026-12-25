@@ -19,36 +19,31 @@
   $showStep2Initial = request()->query('step') === '2' && $hasActive;
 @endphp
 
-<div class="mx-auto space-y-5 sm:space-y-6">
-  <!-- Header Halaman -->
-  <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div class="flex items-start sm:items-center gap-3.5">
-      <div class="w-12 h-12 rounded-2xl bg-[#16b3ac] text-white flex items-center justify-center shadow-xs shrink-0">
-        <span class="material-symbols-outlined text-2xl">draw</span>
+<div class="max-w-7xl mx-auto space-y-6">
+  <!-- Bare Editorial Header Surat Akses Kemenkes -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
+    <div class="space-y-1 min-w-0">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Surat Pernyataan &amp; Pemberian Akses Kemenkes</h1>
+        <span id="consentHeaderBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border {{ $hasActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
+          {{ $hasActive ? '✓ Surat Pernyataan Aktif' : 'Belum Ditandatangani' }}
+        </span>
       </div>
-      <div>
-        <h1 class="text-lg sm:text-xl font-black text-slate-900">Surat Pernyataan &amp; Pemberian Akses Kemenkes</h1>
-        <p class="text-xs text-slate-500 mt-0.5">
-          Formulir resmi otorisasi pendampingan verifikasi SKP &amp; data Kemenkes oleh PIC Admin POGI. Identitas Anda terisi otomatis; cukup lengkapi bagian yang diperlukan lalu tandatangani di layar.
-        </p>
-      </div>
+      <p class="text-xs text-slate-500 max-w-2xl leading-relaxed">
+        Formulir resmi otorisasi pendampingan verifikasi SKP &amp; data Kemenkes oleh PIC Admin POGI. Identitas Anda terisi otomatis; cukup lengkapi lalu tandatangani di layar.
+      </p>
     </div>
-    <div class="flex items-center gap-2 shrink-0 flex-wrap">
-      <span id="consentHeaderBadge" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold border {{ $hasActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
-        {{ $hasActive ? '✓ Surat Pernyataan Aktif' : 'Belum Ditandatangani' }}
-      </span>
-      @if($hasActive)
-        <button type="button" onclick="openPortalConsentPreviewModal()"
-          class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
-          <span class="material-symbols-outlined text-base">picture_as_pdf</span>
-          <span>Pratinjau PDF Surat</span>
-        </button>
-      @endif
-    </div>
+    @if($hasActive)
+      <button type="button" onclick="openPortalConsentPreviewModal()"
+        class="h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">picture_as_pdf</span>
+        <span>Pratinjau PDF Surat</span>
+      </button>
+    @endif
   </div>
 
   <!-- Indikator 2 Langkah -->
-  <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+  <div class="neu-surface p-3 sm:p-4 rounded-2xl">
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <button type="button" onclick="goToConsentStep(1)" id="stepTab1"
         class="p-3 rounded-xl border text-left transition flex items-center gap-3 cursor-pointer {{ !$showStep2Initial ? 'bg-teal-50/70 border-[#16b3ac] ring-2 ring-[#16b3ac]/15' : 'bg-slate-50 border-slate-200' }}">

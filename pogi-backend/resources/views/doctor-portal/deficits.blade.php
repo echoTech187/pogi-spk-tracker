@@ -3,27 +3,27 @@
 @section('title', 'Detektor Kekurangan SKP - Portal Mandiri Dokter Sp.OG | POGI SKP Tracker')
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-5 sm:space-y-6">
-  <!-- Banner Status Kepatuhan KMK 1111/2026 -->
-  <div class="p-5 sm:p-6 rounded-3xl border shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4 {{ $metrics['is_complete'] ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200/90' }}">
-    <div class="flex items-start sm:items-center gap-3.5">
-      <div class="w-12 h-12 rounded-2xl {{ $metrics['is_complete'] ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white' }} flex items-center justify-center shadow-xs shrink-0">
-        <span class="material-symbols-outlined text-2xl">fact_check</span>
+<div class="max-w-7xl mx-auto space-y-6">
+  <!-- Bare Editorial Header Detektor Kekurangan -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-0.5">
+    <div class="space-y-1 min-w-0">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Detektor Kekurangan SKP (KMK 1111/2026)</h1>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border {{ $metrics['is_complete'] ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200' }}">
+          {{ $metrics['is_complete'] ? 'Kepatuhan Terpenuhi' : 'Perlu Pemenuhan' }}
+        </span>
       </div>
-      <div>
-        <h1 class="text-lg sm:text-xl font-black text-slate-900">Detektor Kekurangan SKP (KMK 1111/2026)</h1>
-        <p class="text-xs text-slate-600 mt-1">
-          Analisis otomatis kecukupan minimum 3 ranah wajib ({{ $reg->regulation_name ?? 'KMK No. HK.01.07/MENKES/1111/2026' }}):
-          Pembelajaran 20%–40%, Pelayanan 60%–80%, dan Pengabdian 2%–10%.
-        </p>
-      </div>
+      <p class="text-xs text-slate-500 max-w-2xl leading-relaxed">
+        Analisis otomatis kecukupan minimum 3 ranah wajib ({{ $reg->regulation_name ?? 'KMK No. HK.01.07/MENKES/1111/2026' }}):
+        Pelayanan 60%–80%, Pembelajaran 20%–40%, dan Pengabdian 2%–10%.
+      </p>
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
       <a href="{{ route('events') }}"
-        class="px-3.5 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition inline-flex items-center gap-1">
+        class="h-10 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition-colors shadow-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
         <span>Lihat Katalog Kegiatan</span>
-        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
       </a>
     </div>
   </div>
@@ -34,8 +34,8 @@
       @php
         $hasGap = $d['shortfall'] > 0;
       @endphp
-      <div class="p-5 rounded-3xl bg-white border {{ $hasGap ? 'border-rose-200' : 'border-emerald-200' }} shadow-2xs flex flex-col justify-between gap-4">
-        <div class="space-y-3">
+      <div class="neu-surface p-5 rounded-3xl border {{ $hasGap ? 'border-rose-200/80' : 'border-emerald-200/80' }} flex flex-col justify-between gap-4">
+        <div class="space-y-3.5">
           <div class="flex items-start justify-between gap-2">
             <div>
               <span class="text-[10px] font-black uppercase tracking-wider {{ $hasGap ? 'text-rose-600' : 'text-emerald-600' }} block">
@@ -48,7 +48,7 @@
             </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs bg-slate-50 p-3 rounded-2xl border border-slate-100">
+          <div class="grid grid-cols-3 gap-2 text-center text-xs bg-white/80 p-3 rounded-2xl border border-slate-200/70">
             <div>
               <span class="text-[10px] text-slate-400 font-semibold block">Capaian</span>
               <span class="font-black text-slate-900">{{ $d['achieved'] }}</span>
@@ -80,7 +80,7 @@
   </div>
 
   <!-- Rekomendasi Kegiatan Ilmiah Penambah SKP -->
-  <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
+  <div class="neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div>
         <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Rekomendasi Kegiatan Ilmiah Terakreditasi</h3>

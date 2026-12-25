@@ -13,31 +13,30 @@
       : null;
 @endphp
 
-<div class="space-y-5">
-  <!-- Header Card -->
-  <div class="neu-surface p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-    <div class="space-y-1.5">
+<div class="max-w-7xl mx-auto space-y-6">
+  <!-- Bare Editorial Header Status & Pengajuan SIP -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-0.5">
+    <div class="space-y-1 min-w-0">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-[#0f766e] border border-teal-200">Portal Mandiri Dokter Sp.OG</span>
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Status &amp; Pengajuan SIP Saya</h1>
         @if($strLifetime)
           <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 inline-flex items-center gap-1">
-            <span class="material-symbols-outlined text-[13px]">verified</span>
+            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">verified</span>
             STR Seumur Hidup (UU 17/2023)
           </span>
         @endif
       </div>
-      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Status &amp; Pengajuan SIP Saya</h1>
-      <p class="text-xs text-slate-600 max-w-2xl">Pantau hingga 3 tempat praktik (SIP Utama &amp; Tambahan), status kecukupan {{ $metrics['target_total'] ?? 160 }} SKP, serta progres penerbitan SIP Dinkes/MPP secara real-time.</p>
+      <p class="text-xs text-slate-500 max-w-2xl leading-relaxed">Pantau hingga 3 tempat praktik (SIP Utama &amp; Tambahan), kelayakan {{ $metrics['target_total'] ?? 160 }} SKP, serta progres penerbitan SIP Dinkes/MPP.</p>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
       @if($waHref)
-        <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold inline-flex items-center gap-1.5 transition">
-          <span class="material-symbols-outlined text-base">chat</span>
+        <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer" class="h-10 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">chat</span>
           <span>Hubungi PIC ({{ $recipientInfo['name'] ?? 'Admin POGI' }})</span>
         </a>
       @endif
-      <button type="button" onclick="openPortalSipModal()" class="px-4 py-2.5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs inline-flex items-center gap-1.5 cursor-pointer transition">
-        <span class="material-symbols-outlined text-base">post_add</span>
+      <button type="button" onclick="openPortalSipModal()" class="h-10 px-4 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold shadow-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">post_add</span>
         <span>Ajukan / Perpanjang SIP</span>
       </button>
     </div>
@@ -45,7 +44,7 @@
 
   <!-- Summary KPI Row -->
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    <div class="neu-surface p-4 flex items-center gap-3.5">
+    <div class="neu-surface rounded-2xl p-4 flex items-center gap-3.5">
       <div class="neu-icon-well w-11 h-11 rounded-2xl flex items-center justify-center {{ $isSkpReady ? 'text-emerald-600' : 'text-amber-600' }}">
         <span class="material-symbols-outlined text-xl">{{ $isSkpReady ? 'verified_user' : 'hourglass_top' }}</span>
       </div>
@@ -58,7 +57,7 @@
       </div>
     </div>
 
-    <div class="neu-surface p-4 flex items-center gap-3.5">
+    <div class="neu-surface rounded-2xl p-4 flex items-center gap-3.5">
       <div class="neu-icon-well w-11 h-11 rounded-2xl flex items-center justify-center text-[#0f766e]">
         <span class="material-symbols-outlined text-xl">local_hospital</span>
       </div>
@@ -69,7 +68,7 @@
       </div>
     </div>
 
-    <div class="neu-surface p-4 flex items-center gap-3.5">
+    <div class="neu-surface rounded-2xl p-4 flex items-center gap-3.5">
       <div class="neu-icon-well w-11 h-11 rounded-2xl flex items-center justify-center text-sky-600">
         <span class="material-symbols-outlined text-xl">support_agent</span>
       </div>
@@ -82,7 +81,7 @@
   </div>
 
   <!-- Daftar Slot SIP Aktif (1 Utama + Maks 2 Tambahan) -->
-  <div class="neu-surface p-5 space-y-3">
+  <div class="neu-surface rounded-3xl p-5 sm:p-6 space-y-3.5">
     <h2 class="text-sm font-black text-slate-900 flex items-center gap-2">
       <span class="material-symbols-outlined text-[#16b3ac] text-lg">badge</span>
       <span>Daftar SIP Praktik Aktif (Maksimal 3 Faskes)</span>
@@ -115,7 +114,7 @@
   </div>
 
   <!-- Riwayat & Progres Pengajuan SIP -->
-  <div class="neu-surface p-5 space-y-3">
+  <div class="neu-surface rounded-3xl p-5 sm:p-6 space-y-3.5">
     <h2 class="text-sm font-black text-slate-900 flex items-center gap-2">
       <span class="material-symbols-outlined text-[#16b3ac] text-lg">timeline</span>
       <span>Progres &amp; Riwayat Pengajuan SIP</span>

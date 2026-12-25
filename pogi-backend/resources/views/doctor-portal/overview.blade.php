@@ -18,181 +18,177 @@
   $sipStageLabel = $sipStages[$sipStageKey]['label'] ?? 'Belum ada pengajuan SIP';
 @endphp
 
-<div class="max-w-7xl mx-auto space-y-5 sm:space-y-6">
-  <!-- Header Sambutan & Identitas Dokter -->
-  <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-5">
-    <div class="space-y-4 border-b border-slate-100 pb-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#16b3ac] text-white font-black text-xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-emerald-50">
-            {{ $initials }}
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap mb-1">
-              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#16b3ac] border border-emerald-200 font-mono text-xs font-black whitespace-nowrap">{{ $pogiId }}</span>
-              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap {{ !empty($metrics['has_active_consent']) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">
-                {{ !empty($metrics['has_active_consent']) ? 'Akses Kemenkes Aktif' : 'Belum TTD Akses Kemenkes' }}
-              </span>
-            </div>
-            <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight break-words leading-snug">{{ $doctor->full_name }}</h1>
-            <p class="text-xs text-slate-500 font-medium mt-0.5 leading-relaxed">
-              {{ $doctor->specialization_title ?? 'Dokter Spesialis Obstetri & Ginekologi' }} &bull; Siklus {{ $metrics['cycle_start'] }} s/d {{ $metrics['cycle_end'] }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Primary CTA -->
-        <a href="{{ route('doctor.portal.sip') }}"
-          class="h-11 px-5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition shadow-xs inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0">
-          <span class="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">assignment_add</span>
-          <span>Status &amp; Pengajuan SIP</span>
-        </a>
+<div class="max-w-7xl mx-auto space-y-6">
+  <!-- Bare Editorial Header Identitas Dokter (Bersih tanpa kotak bertumpuk) -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
+    <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#0f766e] to-[#16b3ac] text-white font-black text-xl flex items-center justify-center shrink-0 shadow-sm ring-4 ring-white/80">
+        {{ $initials }}
       </div>
-
-      <!-- 4 Aksi Cepat Simetris (Sejajar dengan 4 Kartu Identitas di bawahnya) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <a href="{{ route('doctor.portal.documents') }}"
-          class="group p-3 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-[#16b3ac]/50 transition flex items-center gap-3 shadow-2xs">
-          <span class="w-9 h-9 rounded-xl bg-teal-50 text-[#16b3ac] border border-teal-200/70 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">upload_file</span>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50/90 text-[#0f766e] border border-emerald-200/80 font-mono text-[11px] font-black whitespace-nowrap">{{ $pogiId }}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap {{ !empty($metrics['has_active_consent']) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' : 'bg-amber-50 text-amber-800 border border-amber-200/80' }}">
+            {{ !empty($metrics['has_active_consent']) ? 'Akses Kemenkes Aktif' : 'Belum TTD Akses Kemenkes' }}
           </span>
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-extrabold text-slate-800 group-hover:text-[#0f766e] truncate">Unggah Sertifikat SKP</div>
-            <div class="text-[11px] text-slate-500 truncate">Kirim bukti kegiatan baru</div>
-          </div>
-          <span class="material-symbols-outlined text-base text-slate-300 group-hover:text-[#16b3ac] transition shrink-0" aria-hidden="true">chevron_right</span>
-        </a>
-
-        <a href="{{ route('doctor.portal.deficits') }}"
-          class="group p-3 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-[#16b3ac]/50 transition flex items-center gap-3 shadow-2xs">
-          <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/70 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">fact_check</span>
-          </span>
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-extrabold text-slate-800 group-hover:text-indigo-700 truncate">Cek Kekurangan</div>
-            <div class="text-[11px] text-slate-500 truncate">Pantau 3 ranah KMK 160</div>
-          </div>
-          <span class="material-symbols-outlined text-base text-slate-300 group-hover:text-indigo-600 transition shrink-0" aria-hidden="true">chevron_right</span>
-        </a>
-
-        <a href="{{ route('pic-chat.index') }}"
-          class="group p-3 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-300 transition flex items-center gap-3 shadow-2xs">
-          <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 border border-sky-200/70 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">support_agent</span>
-          </span>
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-extrabold text-slate-800 group-hover:text-sky-700 truncate">Tanya Admin PIC</div>
-            <div class="text-[11px] text-slate-500 truncate">Konsultasi langsung tim</div>
-          </div>
-          <span class="material-symbols-outlined text-base text-slate-300 group-hover:text-sky-600 transition shrink-0" aria-hidden="true">chevron_right</span>
-        </a>
-
-        <a href="{{ route('doctor.portal.consent') }}"
-          class="group p-3 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 {{ !empty($metrics['has_active_consent']) ? 'hover:border-emerald-300' : 'hover:border-amber-300' }} transition flex items-center gap-3 shadow-2xs">
-          <span class="w-9 h-9 rounded-xl {{ !empty($metrics['has_active_consent']) ? 'bg-emerald-50 text-emerald-600 border-emerald-200/70' : 'bg-amber-50 text-amber-600 border-amber-200/70' }} border flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">draw</span>
-          </span>
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-extrabold text-slate-800 {{ !empty($metrics['has_active_consent']) ? 'group-hover:text-emerald-700' : 'group-hover:text-amber-700' }} truncate">{{ !empty($metrics['has_active_consent']) ? 'Surat Akses Kemenkes' : 'TTD Akses Kemenkes' }}</div>
-            <div class="text-[11px] text-slate-500 truncate">{{ !empty($metrics['has_active_consent']) ? 'Aktif • Lihat atau unduh PDF' : 'Lengkapi surat izin akses' }}</div>
-          </div>
-          <span class="material-symbols-outlined text-base text-slate-300 {{ !empty($metrics['has_active_consent']) ? 'group-hover:text-emerald-600' : 'group-hover:text-amber-600' }} transition shrink-0" aria-hidden="true">chevron_right</span>
-        </a>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight break-words leading-snug">{{ $doctor->full_name }}</h1>
+        <p class="text-xs text-slate-500 font-medium mt-0.5 leading-relaxed">
+          {{ $doctor->specialization_title ?? 'Dokter Spesialis Obstetri & Ginekologi' }} &bull; Siklus {{ $metrics['cycle_start'] }} s/d {{ $metrics['cycle_end'] }}
+        </p>
       </div>
     </div>
 
-    <!-- 4 Kartu Identitas Praktik -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Nomor STR</span>
-        <span class="font-mono font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block">{{ $doctor->str_number ?: '-' }}</span>
-        <span class="text-[11px] text-slate-500 mt-0.5 block">Username LMS: <strong class="font-mono text-slate-700">{{ $doctor->plataran_sehat_username ?: '-' }}</strong></span>
-      </div>
-      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">SIP &amp; Masa Berlaku</span>
-        <span class="font-mono font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block">{{ $doctor->sip_number ?: 'Belum terdata' }}</span>
-        <span class="text-[11px] text-emerald-700 font-semibold mt-0.5 block">Berlaku hingga: {{ $sipExpiryText }}</span>
-      </div>
-      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">RS / Faskes Utama &amp; Cabang</span>
-        <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block break-words leading-snug">{{ $doctor->institution_name ?: '-' }}</span>
-        <span class="text-[11px] text-slate-500 mt-0.5 block">{{ $doctor->branch_name ?: ('POGI Cabang ' . ($doctor->province_name ?? '-')) }}</span>
-      </div>
-      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Admin PIC Pendamping</span>
-          <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block break-words leading-snug">{{ $doctor->assigned_pic_name ?: 'Sekretariat POGI' }}</span>
-          <span class="text-[11px] text-slate-500 mt-0.5 block break-words leading-snug">{{ $sipStageLabel }}</span>
-        </div>
-        @if($picWaDigits)
-          <a href="https://wa.me/{{ $picWaDigits }}" target="_blank" rel="noopener noreferrer"
-            class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">
-            Chat PIC
-          </a>
-        @endif
-      </div>
-    </div>
+    <!-- Primary CTA -->
+    <a href="{{ route('doctor.portal.sip') }}"
+      class="h-10 px-5 rounded-xl bg-[#16b3ac] hover:bg-[#129993] text-white text-xs font-extrabold transition-colors shadow-xs inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0">
+      <span class="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">assignment_add</span>
+      <span>Status &amp; Pengajuan SIP</span>
+    </a>
+  </div>
 
-    <!-- Daftar Praktik Multi-SIP & Pengajuan SIP Mandiri -->
-    <div class="pt-3 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
-      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wider">Daftar SIP Praktik Aktif (PP 28/2024)</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600 whitespace-nowrap shrink-0">{{ 1 + ($additionalSips?->count() ?? 0) }}/3 SIP</span>
+  <!-- 4 Aksi Cepat Simetris -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <a href="{{ route('doctor.portal.documents') }}"
+      class="neu-card-interactive group p-3.5 rounded-2xl flex items-center gap-3">
+      <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#0f766e] border border-teal-200/70 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[19px] leading-none" aria-hidden="true">upload_file</span>
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="text-xs font-extrabold text-slate-900 group-hover:text-[#0f766e] truncate">Unggah Sertifikat SKP</div>
+        <div class="text-[11px] text-slate-500 truncate">Kirim bukti kegiatan baru</div>
+      </div>
+      <span class="material-symbols-outlined text-base text-slate-300 group-hover:text-[#16b3ac] transition-colors shrink-0" aria-hidden="true">chevron_right</span>
+    </a>
+
+    <a href="{{ route('doctor.portal.deficits') }}"
+      class="neu-card-interactive group p-3.5 rounded-2xl flex items-center gap-3">
+      <span class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/70 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[19px] leading-none" aria-hidden="true">fact_check</span>
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-700 truncate">Cek Kekurangan</div>
+        <div class="text-[11px] text-slate-500 truncate">Pantau 3 ranah KMK 160</div>
+      </div>
+      <span class="material-symbols-outlined text-base text-slate-300 group-hover:text-indigo-600 transition-colors shrink-0" aria-hidden="true">chevron_right</span>
+    </a>
+
+    <a href="{{ route('pic-chat.index') }}"
+      class="neu-card-interactive group p-3.5 rounded-2xl flex items-center gap-3">
+      <span class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 border border-sky-200/70 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[19px] leading-none" aria-hidden="true">support_agent</span>
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="text-xs font-extrabold text-slate-900 group-hover:text-sky-700 truncate">Tanya Admin PIC</div>
+        <div class="text-[11px] text-slate-500 truncate">Konsultasi langsung tim</div>
+      </div>
+      <span class="material-symbols-outlined text-base text-slate-300 group-hover:text-sky-600 transition-colors shrink-0" aria-hidden="true">chevron_right</span>
+    </a>
+
+    <a href="{{ route('doctor.portal.consent') }}"
+      class="neu-card-interactive group p-3.5 rounded-2xl flex items-center gap-3">
+      <span class="w-10 h-10 rounded-xl {{ !empty($metrics['has_active_consent']) ? 'bg-emerald-50 text-emerald-600 border-emerald-200/70' : 'bg-amber-50 text-amber-600 border-amber-200/70' }} border flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[19px] leading-none" aria-hidden="true">draw</span>
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="text-xs font-extrabold text-slate-900 {{ !empty($metrics['has_active_consent']) ? 'group-hover:text-emerald-700' : 'group-hover:text-amber-700' }} truncate">{{ !empty($metrics['has_active_consent']) ? 'Surat Akses Kemenkes' : 'TTD Akses Kemenkes' }}</div>
+        <div class="text-[11px] text-slate-500 truncate">{{ !empty($metrics['has_active_consent']) ? 'Aktif • Lihat atau unduh PDF' : 'Lengkapi surat izin akses' }}</div>
+      </div>
+      <span class="material-symbols-outlined text-base text-slate-300 {{ !empty($metrics['has_active_consent']) ? 'group-hover:text-emerald-600' : 'group-hover:text-amber-600' }} transition-colors shrink-0" aria-hidden="true">chevron_right</span>
+    </a>
+  </div>
+
+  <!-- Strip Identitas Praktik Terpadu (1 Kontainer Bersih dengan Pembatas Tipis) -->
+  <div class="neu-surface rounded-2xl sm:rounded-3xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-slate-200/70 text-xs overflow-hidden">
+    <div class="p-4 sm:p-5">
+      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Nomor STR</span>
+      <span class="font-mono font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block">{{ $doctor->str_number ?: '-' }}</span>
+      <span class="text-[11px] text-slate-500 mt-0.5 block">Username LMS: <strong class="font-mono text-slate-700">{{ $doctor->plataran_sehat_username ?: '-' }}</strong></span>
+    </div>
+    <div class="p-4 sm:p-5">
+      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">SIP &amp; Masa Berlaku</span>
+      <span class="font-mono font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block">{{ $doctor->sip_number ?: 'Belum terdata' }}</span>
+      <span class="text-[11px] text-emerald-700 font-semibold mt-0.5 block">Berlaku hingga: {{ $sipExpiryText }}</span>
+    </div>
+    <div class="p-4 sm:p-5">
+      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">RS / Faskes Utama &amp; Cabang</span>
+      <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block break-words leading-snug">{{ $doctor->institution_name ?: '-' }}</span>
+      <span class="text-[11px] text-slate-500 mt-0.5 block">{{ $doctor->branch_name ?: ('POGI Cabang ' . ($doctor->province_name ?? '-')) }}</span>
+    </div>
+    <div class="p-4 sm:p-5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Admin PIC Pendamping</span>
+        <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 block break-words leading-snug">{{ $doctor->assigned_pic_name ?: 'Sekretariat POGI' }}</span>
+        <span class="text-[11px] text-slate-500 mt-0.5 block break-words leading-snug">{{ $sipStageLabel }}</span>
+      </div>
+      @if($picWaDigits)
+        <a href="https://wa.me/{{ $picWaDigits }}" target="_blank" rel="noopener noreferrer"
+          class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-colors">
+          Chat PIC
+        </a>
+      @endif
+    </div>
+  </div>
+
+  <!-- Daftar Praktik Multi-SIP & Pengajuan SIP Mandiri (2 Kartu Seimbang) -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+    <div class="neu-surface p-5 rounded-3xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-slate-900">Daftar SIP Praktik Aktif (PP 28/2024)</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200/80 text-[10px] font-extrabold text-[#0f766e] whitespace-nowrap shrink-0">{{ 1 + ($additionalSips?->count() ?? 0) }}/3 SIP</span>
+      </div>
+      <div class="space-y-2">
+        <div class="p-3 rounded-2xl bg-white/80 border border-slate-200/75 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 break-words leading-snug">SIP-1 (Utama): {{ $doctor->institution_name ?: 'RS Jejaring Obgyn' }}</div>
+            <div class="text-[11px] font-mono text-slate-500">{{ $doctor->sip_number ?: 'Belum terdata' }}</div>
+          </div>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-bold">{{ $sipExpiryText }}</span>
         </div>
-        <div class="space-y-1.5">
-          <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+        @foreach(($additionalSips ?? collect()) as $idx => $exSip)
+          @php
+            $exExp = !empty($exSip->sip_expiry_date) ? \Carbon\Carbon::parse($exSip->sip_expiry_date)->format('d M Y') : '-';
+          @endphp
+          <div class="p-3 rounded-2xl bg-white/80 border border-slate-200/75 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="font-bold text-slate-900 break-words leading-snug">SIP-1 (Utama): {{ $doctor->institution_name ?: 'RS Jejaring Obgyn' }}</div>
-              <div class="text-[11px] font-mono text-slate-500">{{ $doctor->sip_number ?: 'Belum terdata' }}</div>
+              <div class="font-bold text-slate-900 break-words leading-snug">SIP-{{ $idx + 2 }} (Tambahan): {{ $exSip->facility_name ?: ($exSip->resolved_institution_name ?: '-') }}</div>
+              <div class="text-[11px] font-mono text-slate-500">{{ $exSip->sip_number ?: 'Belum terdata' }}</div>
             </div>
-            <span class="shrink-0 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-bold">{{ $sipExpiryText }}</span>
+            <span class="shrink-0 px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-bold">{{ $exExp }}</span>
           </div>
-          @foreach(($additionalSips ?? collect()) as $idx => $exSip)
+        @endforeach
+      </div>
+    </div>
+
+    <div class="neu-surface p-5 rounded-3xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-slate-900">Riwayat Pengajuan SIP Saya</span>
+        <button type="button" onclick="openPortalSipModal()" class="text-[11px] font-extrabold text-[#0f766e] hover:text-[#16b3ac] hover:underline cursor-pointer">+ Ajukan SIP</button>
+      </div>
+      @if(($sipApplications ?? collect())->isEmpty())
+        <div class="p-4 rounded-2xl bg-white/70 border border-dashed border-slate-200 text-slate-500 text-center">Belum ada permohonan SIP yang diajukan.</div>
+      @else
+        <div class="space-y-2">
+          @foreach($sipApplications->take(3) as $sa)
             @php
-              $exExp = !empty($exSip->sip_expiry_date) ? \Carbon\Carbon::parse($exSip->sip_expiry_date)->format('d M Y') : '-';
+              $saStageKey = strtoupper((string) ($sa->stage ?? 'PENGAJUAN'));
+              $saMeta = $sipStages[$saStageKey] ?? ['short' => $saStageKey, 'badge' => 'bg-slate-100 text-slate-700 border-slate-200'];
             @endphp
-            <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+            <div class="p-3 rounded-2xl bg-white/80 border border-slate-200/75 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="font-bold text-slate-900 break-words leading-snug">SIP-{{ $idx + 2 }} (Tambahan): {{ $exSip->facility_name ?: ($exSip->resolved_institution_name ?: '-') }}</div>
-                <div class="text-[11px] font-mono text-slate-500">{{ $exSip->sip_number ?: 'Belum terdata' }}</div>
+                <div class="font-bold text-slate-900 break-words leading-snug">{{ $sa->application_code }} &bull; {{ $sa->application_type }}</div>
+                <div class="text-[11px] text-slate-500 break-words leading-snug">{{ $sa->facility_name ?: ($sa->resolved_institution_name ?: '-') }}</div>
               </div>
-              <span class="shrink-0 px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-bold">{{ $exExp }}</span>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold border {{ $saMeta['badge'] ?? '' }}">{{ $saMeta['short'] ?? $saStageKey }}</span>
             </div>
           @endforeach
         </div>
-      </div>
-
-      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wider">Riwayat Pengajuan SIP Saya</span>
-          <button type="button" onclick="openPortalSipModal()" class="text-[11px] font-bold text-[#16b3ac] hover:underline cursor-pointer">+ Ajukan SIP</button>
-        </div>
-        @if(($sipApplications ?? collect())->isEmpty())
-          <div class="p-3 rounded-xl bg-white border border-dashed border-slate-200 text-slate-500 text-center">Belum ada permohonan SIP yang diajukan.</div>
-        @else
-          <div class="space-y-1.5">
-            @foreach($sipApplications->take(3) as $sa)
-              @php
-                $saStageKey = strtoupper((string) ($sa->stage ?? 'PENGAJUAN'));
-                $saMeta = $sipStages[$saStageKey] ?? ['short' => $saStageKey, 'badge' => 'bg-slate-100 text-slate-700 border-slate-200'];
-              @endphp
-              <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="font-bold text-slate-900 break-words leading-snug">{{ $sa->application_code }} &bull; {{ $sa->application_type }}</div>
-                  <div class="text-[11px] text-slate-500 break-words leading-snug">{{ $sa->facility_name ?: ($sa->resolved_institution_name ?: '-') }}</div>
-                </div>
-                <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold border {{ $saMeta['badge'] ?? '' }}">{{ $saMeta['short'] ?? $saStageKey }}</span>
-              </div>
-            @endforeach
-          </div>
-        @endif
-      </div>
+      @endif
     </div>
   </div>
 
   <!-- Capaian Total 160 SKP & 3 Ranah KMK 1111/2026 -->
-  <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-5">
+  <div class="neu-surface p-5 sm:p-6 rounded-3xl space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -248,7 +244,7 @@
   <!-- Proyeksi 5 Tahun & Riwayat Kegiatan Terbaru -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
     <!-- Ritme 5 Tahun -->
-    <div class="lg:col-span-5 p-5 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
+    <div class="lg:col-span-5 neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
       <div>
         <h3 class="text-sm font-extrabold text-slate-900">Proyeksi Pemenuhan 5 Tahun</h3>
         <p class="text-xs text-slate-500 mt-0.5">Posisi Anda saat ini: <strong>Tahun ke-{{ $metrics['current_year'] }}</strong></p>
@@ -272,7 +268,7 @@
     </div>
 
     <!-- Logbook Kegiatan SKP Terbaru -->
-    <div class="lg:col-span-7 p-5 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
+    <div class="lg:col-span-7 neu-surface p-5 sm:p-6 rounded-3xl space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-extrabold text-slate-900">Riwayat Kegiatan SKP Terbaru</h3>
