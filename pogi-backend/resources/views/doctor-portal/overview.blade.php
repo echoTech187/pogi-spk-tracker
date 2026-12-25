@@ -355,14 +355,15 @@
           </select>
         </div>
         <div>
-          <label for="portalSipFacility" class="block font-bold text-slate-700 mb-1">RS / Faskes Tujuan</label>
-          <select id="portalSipInstId" onchange="const opt=this.options[this.selectedIndex];if(opt&&opt.dataset.name)document.getElementById('portalSipFacility').value=opt.dataset.name;" aria-label="Pilih RS terdaftar" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold mb-1.5">
-            <option value="">-- Pilih Faskes atau Isi Manual --</option>
+          <label for="portalSipInstId" class="block font-bold text-slate-700 mb-1">RS / Faskes Tujuan</label>
+          <select id="portalSipInstId" onchange="handlePortalSipInstChange()" aria-label="Pilih RS atau Faskes Tujuan" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+            <option value="">-- Pilih RS / Faskes Terdaftar --</option>
             @foreach(($institutionsList ?? collect()) as $instOpt)
-              <option value="{{ $instOpt->id }}" data-name="{{ $instOpt->name }}">{{ $instOpt->name }}</option>
+              <option value="{{ $instOpt->id }}" data-name="{{ $instOpt->name }}" {{ (string)($doctor->primary_institution_id ?? '') === (string)$instOpt->id ? 'selected' : '' }}>{{ $instOpt->name }}</option>
             @endforeach
+            <option value="__MANUAL__">+ Faskes Lainnya (Isi Manual)</option>
           </select>
-          <input id="portalSipFacility" type="text" maxlength="180" value="{{ $doctor->institution_name ?: '' }}" placeholder="Nama RS / Klinik" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          <input id="portalSipFacility" type="text" maxlength="180" value="{{ $doctor->institution_name ?: '' }}" placeholder="Ketik nama RS / Klinik tujuan..." class="hidden w-full mt-2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
         </div>
       </div>
       <div>
@@ -376,8 +377,25 @@
 </x-drawer-bottom>
 
 <script>
-function openPortalSipModal() { document.getElementById('portalSipModal')?.classList.remove('hidden'); }
+function openPortalSipModal() {
+  document.getElementById('portalSipModal')?.classList.remove('hidden');
+  syncPortalSipFacility();
+}
 function closePortalSipModal() { document.getElementById('portalSipModal')?.classList.add('hidden'); }
+function handlePortalSipInstChange() {
+  const instSel = document.getElementById('portalSipInstId');
+  const facInput = document.getElementById('portalSipFacility');
+  if (!instSel || !facInput) return;
+  const opt = instSel.options[instSel.selectedIndex];
+  if (instSel.value === '__MANUAL__') {
+    facInput.classList.remove('hidden');
+    facInput.focus();
+  } else {
+    facInput.classList.add('hidden');
+    if (opt && opt.dataset.name) facInput.value = opt.dataset.name;
+    else if (!instSel.value) facInput.value = '';
+  }
+}
 function syncPortalSipFacility() {
   const sel = document.getElementById('portalSipTarget');
   if (!sel) return;
@@ -385,8 +403,21 @@ function syncPortalSipFacility() {
   const facInput = document.getElementById('portalSipFacility');
   const instSel = document.getElementById('portalSipInstId');
   const typeSel = document.getElementById('portalSipType');
-  if (opt && facInput) facInput.value = opt.dataset.facility || '';
-  if (opt && instSel) instSel.value = opt.dataset.inst || '';
+  const facName = opt?.dataset.facility || '';
+  const instId = opt?.dataset.inst || '';
+  if (facInput) facInput.value = facName;
+  if (instSel) {
+    if (instId && Array.from(instSel.options).some((o) => o.value === instId)) {
+      instSel.value = instId;
+      facInput?.classList.add('hidden');
+    } else if (facName) {
+      instSel.value = '__MANUAL__';
+      facInput?.classList.remove('hidden');
+    } else {
+      instSel.value = '';
+      facInput?.classList.add('hidden');
+    }
+  }
   if (sel.value === 'NEW_ADDITIONAL' && typeSel) typeSel.value = 'BARU';
 }
 async function submitPortalSipApplication(e) {
@@ -394,6 +425,8 @@ async function submitPortalSipApplication(e) {
   const btn = document.getElementById('portalSipSubmitBtn');
   if (btn) btn.disabled = true;
   const targetVal = document.getElementById('portalSipTarget')?.value || 'PRIMARY';
+  const rawInstVal = document.getElementById('portalSipInstId')?.value || '';
+  const institutionId = rawInstVal && rawInstVal !== '__MANUAL__' ? rawInstVal : null;
   try {
     const res = await fetch('{{ route("doctor.portal.sip.store") }}', {
       method: 'POST',
@@ -401,7 +434,7 @@ async function submitPortalSipApplication(e) {
       body: JSON.stringify({
         application_type: document.getElementById('portalSipType')?.value || 'PERPANJANGAN',
         target_practice_sip_id: targetVal || null,
-        institution_id: document.getElementById('portalSipInstId')?.value || null,
+        institution_id: institutionId,
         facility_name: document.getElementById('portalSipFacility')?.value || '',
         notes: document.getElementById('portalSipNotes')?.value || '',
       }),
