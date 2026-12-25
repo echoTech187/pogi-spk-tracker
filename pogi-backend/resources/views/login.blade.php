@@ -19,7 +19,7 @@
 
     <!-- Mobile Editorial Hero Header (Top-Full-Bleed + 3-Layer Horizontal Liquid S-Curve) -->
     <div class="lg:hidden relative w-full bg-[#063832] text-white overflow-hidden shrink-0 flex flex-col items-center justify-start text-center"
-      style="min-height: 330px; padding: 34px 24px 96px 24px;">
+      style="min-height: 415px; padding: 34px 24px 110px 24px;">
       <img src="{{ \App\Support\AssetUrl::versioned('assets/images/login-admin-hero.jpg') }}" alt="" aria-hidden="true"
         class="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none" />
       <div class="absolute inset-0 pointer-events-none"
