@@ -57,7 +57,7 @@
     <!-- Form Autentikasi B2C Dokter (Kanan di Desktop, Full-Width White Sheet di Mobile) -->
     <div class="order-1 lg:order-2 flex-1 lg:flex-initial lg:w-1/2 bg-white flex flex-col justify-between px-6 pt-3 pb-6 sm:px-10 sm:py-8 lg:p-16">
 
-      <div class="w-full max-w-md mx-auto my-auto">
+      <div class="w-full max-w-md mx-auto mt-2 lg:my-auto">
 
         <!-- Mobile Compact Form Heading -->
         <div class="lg:hidden mb-4">
@@ -158,14 +158,9 @@
       </div>
 
       <!-- Footer -->
-      <div class="w-full max-w-md mx-auto pt-4 pb-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
+      <div class="w-full max-w-md mx-auto pt-4 pb-2 border-t border-slate-100 flex items-center justify-center text-[11px] text-slate-400 shrink-0">
         <span>&copy; 2026 Pengurus Pusat POGI</span>
-        <span class="text-[#16b3ac] font-bold inline-flex items-center gap-1.5">
-          <span class="w-4 h-4 aspect-square inline-flex items-center justify-center shrink-0" data-lottie="/assets/lottie/pogi-sync-wave.json" data-lottie-trigger="autoplay" aria-hidden="true">
-            <span data-lottie-fallback class="w-1.5 h-1.5 rounded-full bg-[#16b3ac]"></span>
-          </span>
-          <span>Terintegrasi LMS Plataran Sehat</span>
-        </span>
+        <span class="sr-only" data-lottie="/assets/lottie/pogi-sync-wave.json" data-lottie-trigger="autoplay" aria-hidden="true"></span>
       </div>
     </div>
 
