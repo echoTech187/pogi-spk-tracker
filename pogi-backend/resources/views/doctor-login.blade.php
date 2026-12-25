@@ -134,61 +134,64 @@
       </div>
     </div>
 
-    <!-- Branding & Info Side (Desktop Kiri: Editorial Hero Foto Dokter Sp.OG) -->
-    <div class="hidden lg:flex lg:order-1 lg:w-1/2 bg-[#063832] p-8 lg:p-12 text-white flex-col justify-between relative overflow-hidden">
+    <!-- Branding & Info Side (Desktop Kiri: Hero Dokter Sp.OG + Centered Medallion + Layered Cloud Wave) -->
+    <div class="hidden lg:flex lg:order-1 lg:w-1/2 bg-[#063832] pl-10 pr-24 xl:pl-14 xl:pr-28 py-12 text-white flex-col justify-between items-center text-center relative overflow-hidden">
+      <!-- Background Hero Visual (Dipertahankan) -->
       <img src="{{ \App\Support\AssetUrl::versioned('assets/images/login-doctor-hero.jpg') }}" alt="" aria-hidden="true"
         class="absolute inset-0 w-full h-full object-cover object-top select-none pointer-events-none" />
-      <div class="absolute inset-0 bg-gradient-to-b from-[#042925]/82 via-[#063832]/28 to-[#031f1c]/94 pointer-events-none"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-[#063832]/82 via-[#0f766e]/68 to-[#0d9488]/84 pointer-events-none"></div>
 
-      <div class="flex items-center justify-between gap-4 relative z-10">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-white/95 shadow-sm shrink-0">
-            <img src="/SPRIN.png" alt="Logo SPRIN" class="h-9 w-auto object-contain" width="36" height="36">
-            <img src="/logo.png" alt="Logo POGI" class="h-9 w-auto object-contain" width="36" height="36">
-          </div>
-          <div>
-            <h1 class="text-xl lg:text-2xl font-black tracking-tight text-white leading-none drop-shadow-xs">POGI &bull; PORTAL DOKTER</h1>
-            <p class="text-[11px] text-emerald-100/95 font-bold uppercase tracking-wider mt-1">Perkumpulan Obstetri dan Ginekologi Indonesia</p>
-          </div>
-        </div>
-        <div class="w-12 h-12 aspect-square rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 p-1 flex items-center justify-center shrink-0"
+      <!-- Subtle Lottie Accent (Top-Left) -->
+      <div class="w-full flex items-center justify-start relative z-10">
+        <div class="w-10 h-10 aspect-square rounded-full bg-white/12 backdrop-blur-md border border-white/20 p-1 flex items-center justify-center shrink-0"
           data-lottie="/assets/lottie/pogi-telemetry-orbit.json" data-lottie-trigger="autoplay" aria-hidden="true">
-          <span data-lottie-fallback class="material-symbols-outlined text-2xl text-white">stethoscope</span>
+          <span data-lottie-fallback class="material-symbols-outlined text-lg text-white/90">stethoscope</span>
         </div>
       </div>
 
-      <div class="mt-auto pt-32 space-y-5 relative z-10">
-        <div>
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white text-xs font-bold border border-white/25 mb-3">
-            <span class="material-symbols-outlined text-sm">sync_lock</span> Satu Akun LMS Plataran Sehat (B2C)
-          </span>
-          <h3 class="text-2xl lg:text-3xl font-extrabold text-white leading-tight drop-shadow-xs">
-            Pantau Capaian 160 SKP &amp; Kelayakan SIP Anda dalam Satu Portal
-          </h3>
-          <p class="text-sm text-emerald-50/90 mt-2 leading-relaxed">
-            Gunakan akun <strong>LMS Plataran Sehat Kemenkes</strong> untuk memantau kredit Pelayanan, Pembelajaran, dan Pengabdian serta mengunggah tautan bukti SKP secara mandiri.
-          </p>
+      <!-- Centered Hero Content (Matches Reference Layout) -->
+      <div class="my-auto py-8 flex flex-col items-center max-w-sm relative z-10">
+        <p class="text-lg xl:text-xl font-bold tracking-wide text-white/95 mb-8">
+          Selamat Datang di
+        </p>
+
+        <!-- Circular White Medallion Logo -->
+        <div class="w-28 h-28 rounded-full bg-white shadow-2xl ring-8 ring-white/15 flex items-center justify-center p-4 mb-5">
+          <img src="/logo.png" alt="Logo POGI" class="w-full h-full object-contain" width="80" height="80">
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5">
-          <div class="p-3 rounded-xl bg-white/12 backdrop-blur-md border border-white/20">
-            <div class="font-bold text-xs text-white">Pantau 3 Ranah</div>
-            <div class="text-[10px] text-emerald-100/85 mt-0.5">Kepatuhan KMK 1111/2026</div>
-          </div>
-          <div class="p-3 rounded-xl bg-white/12 backdrop-blur-md border border-white/20">
-            <div class="font-bold text-xs text-white">Unggah Bukti</div>
-            <div class="text-[10px] text-emerald-100/85 mt-0.5">Tautan Google Drive SKP</div>
-          </div>
-          <div class="p-3 rounded-xl bg-white/12 backdrop-blur-md border border-white/20">
-            <div class="font-bold text-xs text-white">Rekomendasi SIP</div>
-            <div class="text-[10px] text-emerald-100/85 mt-0.5">Maks. 3 SIP (PP 28/2024)</div>
-          </div>
-        </div>
+        <h1 class="text-2xl xl:text-3xl font-black tracking-tight text-white leading-tight drop-shadow-xs">
+          Portal Dokter POGI
+        </h1>
+        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-100/90 mt-1.5">
+          Layanan Mandiri Anggota Sp.OG
+        </p>
 
-        <div class="text-[11px] text-emerald-100/85 pt-3 border-t border-white/20">
-          Layanan Mandiri Anggota &bull; Perkumpulan Obstetri dan Ginekologi Indonesia (POGI)
-        </div>
+        <p class="text-xs xl:text-sm text-white/85 leading-relaxed mt-6">
+          Pantau capaian 160 SKP pada 3 ranah KMK 1111/2026, unggah bukti sertifikat kegiatan, ajukan rekomendasi SIP, dan konsultasi langsung dengan Admin PIC Anda.
+        </p>
       </div>
+
+      <!-- Bottom Centered Credits / Institutional Divider -->
+      <div class="w-full flex items-center justify-center gap-3 text-[11px] font-semibold tracking-wider text-white/80 uppercase relative z-10">
+        <span>PP <strong class="text-white">POGI</strong></span>
+        <span class="h-3.5 w-px bg-white/40" aria-hidden="true"></span>
+        <span>LMS <strong class="text-white">PLATARAN SEHAT</strong></span>
+      </div>
+
+      <!-- Right-Edge Multi-Layered Scalloped Cloud Wave Transition into White Form -->
+      <svg aria-hidden="true" viewBox="0 0 140 900" preserveAspectRatio="none"
+        class="absolute inset-y-0 -right-px h-full w-24 xl:w-28 pointer-events-none z-20">
+        <!-- Back Soft Translucent Cloud Layer -->
+        <path fill="rgba(255,255,255,0.22)"
+          d="M140,0 L70,0 C40,35 35,95 62,140 C26,175 24,240 58,285 C22,330 28,395 64,435 C28,478 22,545 56,595 C18,645 20,715 58,760 C24,805 26,865 55,900 L140,900 Z" />
+        <!-- Middle Semi-Translucent Cloud Layer -->
+        <path fill="rgba(255,255,255,0.52)"
+          d="M140,0 L86,0 C58,42 56,102 82,148 C48,190 48,252 78,298 C44,345 50,405 84,448 C50,492 44,555 76,605 C40,655 44,722 80,768 C48,812 52,868 76,900 L140,900 Z" />
+        <!-- Front Solid White Cloud Layer Merging into Right White Panel -->
+        <path fill="#ffffff"
+          d="M140,0 L104,0 C78,44 76,105 100,152 C70,196 70,258 98,305 C68,352 72,412 104,455 C72,500 68,562 96,612 C64,662 68,728 100,775 C72,818 76,870 96,900 L140,900 Z" />
+      </svg>
     </div>
   </div>
 
