@@ -13,7 +13,7 @@
       : null;
 @endphp
 
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="w-full mx-auto space-y-6">
   <!-- Bare Editorial Header Status & Pengajuan SIP -->
   <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-0.5">
     <div class="space-y-1 min-w-0">

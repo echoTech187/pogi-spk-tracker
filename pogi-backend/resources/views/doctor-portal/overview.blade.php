@@ -18,7 +18,7 @@
   $sipStageLabel = $sipStages[$sipStageKey]['label'] ?? 'Belum ada pengajuan SIP';
 @endphp
 
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="w-full mx-auto space-y-6">
   <!-- Bare Editorial Header Identitas Dokter (Bersih tanpa kotak bertumpuk) -->
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
     <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 flex-1">

@@ -3,7 +3,7 @@
 @section('title', 'Detektor Kekurangan SKP - Portal Mandiri Dokter Sp.OG | POGI SKP Tracker')
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="w-full mx-auto space-y-6">
   <!-- Bare Editorial Header Detektor Kekurangan -->
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-0.5">
     <div class="space-y-1 min-w-0">

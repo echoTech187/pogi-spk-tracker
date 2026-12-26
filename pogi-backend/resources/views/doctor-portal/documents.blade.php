@@ -3,7 +3,7 @@
 @section('title', 'Berkas & Bukti SKP Saya - Portal Mandiri Dokter Sp.OG | POGI SKP Tracker')
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="w-full mx-auto space-y-6">
   <!-- Bare Editorial Header Halaman Berkas & Bukti SKP -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
     <div class="space-y-1 min-w-0">
